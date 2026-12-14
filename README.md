@@ -19,7 +19,7 @@ For **exact directed minimum-cost flow** with polynomially bounded integral data
 | [A.2 · Primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md) | $\widetilde O(m)$ work and $\widetilde O(\sqrt m)$ depth using dynamic Schur complement data structures for primal currents and dual voltages under adaptive updates |
 | [A.2.1 · Fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) | **$n^{o(1)}$ worst-case time per update and query** for $(1+\varepsilon)$ approximation against an adaptive adversary |
 | [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md) | **Exact sampling in weighted graphs takes near-linear expected work and polylogarithmic expected depth on a word RAM with $\Theta(\log n)$-bit words.** It uses essentially $\widetilde O(1)$ approximate Laplacian solves per tree. |
-| [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md) | The flow meets demand exactly, satisfies $\lvert f_e\rvert\le (1+\varepsilon)u_e$ on every edge and is at most $(1+\varepsilon)\operatorname{OPT}$ in length. The algorithm uses $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth. |
+| [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md) | The flow meets demand exactly, uses at most 1 + ε times the capacity of each edge and is at most (1 + ε) OPT in length. The algorithm uses $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth. |
 | [D · Oblivious routing](oblivious-routing/README.md) | **$(2+o(1))\ln n$ competitive ratio and $\widetilde O(1)$ parallel depth for both construction and application.** Each uses only $\widetilde O(1)$ approximate Laplacian solves. Work is $\widetilde O(m)$ in expectation for construction and $\widetilde O(m)$ per application. |
 | [E · Constructive bipartite matching](bipartite-matching/README.md) | **Outputs the edges of a maximum-cardinality matching in deterministic $\mathrm{NC}^3$.** The elementary, self-contained proof fits in three pages and uses no coding theory. |
 | [F · Vertex sparsifiers](vertex-sparsifiers/README.md) | **Negative answer to the polynomial-size question** for approximate terminal cuts, even with unrestricted Steiner vertices. The lower bounds extend to fractional multicommodity flows |
@@ -94,16 +94,15 @@ The earlier unweighted result counts exact arithmetic operations. The weighted a
 
 [PDF](approximate-min-cost-flow/area-polylog-flow.pdf) · [`area-polylog-flow.tex`](approximate-min-cost-flow/area-polylog-flow.tex)
 
-Let $B$ map signed flows to net inflow. For feasible demand $d$, positive integer capacities $u$ and nonnegative integer edge lengths $\ell$, let $\operatorname{OPT}(d)$ be the minimum total length of a flow meeting $d$ under the original capacities. For polynomially bounded capacities and lengths and every $0<\varepsilon\le1$, the algorithm returns, with high probability, a flow $f$ satisfying
+Let $B$ map signed flows to net inflow. For feasible demand $d$, positive integer capacities $u$ and nonnegative integer edge lengths $\ell$, let OPT(d) be the minimum total length of a flow meeting $d$ under the original capacities. For polynomially bounded capacities and lengths and every $0<\varepsilon\le1$, the algorithm returns, with high probability, a flow $f$ satisfying
 
 $$
-\begin{gathered}
-Bf=d,\qquad |f_e|\le(1+\varepsilon)u_e\quad(e\in E),\\
-\sum_{e\in E}\ell_e |f_e|\le(1+\varepsilon)\operatorname{OPT}(d).
-\end{gathered}
+Bf=d,\quad
+\lvert f_e\rvert\le (1+\varepsilon)u_e\quad(e\in E),\quad
+\sum_{e\in E}\ell_e\lvert f_e\rvert\le (1+\varepsilon)\,\mathrm{OPT}(d).
 $$
 
-**The flow meets demand exactly, has congestion at most $1+\varepsilon$ and is at most $(1+\varepsilon)\operatorname{OPT}(d)$ in length.** The area-convex solver and recursive graph construction use $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth in the parallel arithmetic model, excluding the cost of reading isolated vertices.
+**The flow meets demand exactly, has congestion at most 1 + ε and is at most (1 + ε) OPT(d) in length.** The area-convex solver and recursive graph construction use $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth in the parallel arithmetic model, excluding the cost of reading isolated vertices.
 
 **Previous bounds.** [Haeupler et al., Theorem 1.1](https://arxiv.org/pdf/2510.20456#page=5) approximate throughput under a cost budget in $m^{1+o(1)}$ work and $m^{o(1)}$ depth for $\varepsilon>1/\operatorname{polylog}(n)$. [Kyng and Sulser, Theorem 1.1](https://doi.org/10.4230/LIPIcs.ICALP.2026.136) achieve exact demand balance and both approximation guarantees on unit-capacity, unit-length graphs of conductance $\phi$ in $\widetilde O(m/(\varepsilon\phi))$ work and $\widetilde O(1/(\varepsilon\phi))$ depth.
 

@@ -1,6 +1,6 @@
 # C · Approximate capacitated undirected minimum-cost flow
 
-**The flow meets demand exactly, satisfies $|f_e|\le(1+\varepsilon)u_e$ on every edge and is at most $(1+\varepsilon)\operatorname{OPT}(d)$ in length.** Here $\operatorname{OPT}(d)$ is the minimum total length of a flow meeting demand $d$ under the original capacities.
+**The flow meets demand exactly, uses at most 1 + ε times the capacity of each edge and is at most (1 + ε) OPT(d) in length.** Here OPT(d) is the minimum total length for demand *d* under the original capacities.
 
 [Theorem 1](area-polylog-flow.pdf) · [TeX source](area-polylog-flow.tex)
 
@@ -11,18 +11,18 @@ Let $G=(V,E)$ be an undirected graph with $n$ vertices and $m=n^{O(1)}$ edges. E
 For $d\in\mathbb R^V$, assume the feasible set in the following minimum is nonempty.
 
 $$
-\operatorname{OPT}(d)=
-\min\left\{\sum_{e\in E}\ell_e |x_e| \ \middle|\
-Bx=d,\quad |x_e|\le u_e\ \text{for all }e\right\}.
+\mathrm{OPT}(d)=\min\left\lbrace
+\sum_{e\in E}\ell_e\lvert x_e\rvert
+\;\middle\vert\; Bx=d,\quad \lvert x_e\rvert\le u_e\quad(e\in E)
+\right\rbrace.
 $$
 
 For every $0<\varepsilon\le 1$, a randomized parallel algorithm returns, with high probability, a flow $f$ satisfying
 
 $$
-\begin{gathered}
-Bf=d,\qquad |f_e|\le(1+\varepsilon)u_e\quad(e\in E),\\
-\sum_{e\in E}\ell_e |f_e|\le(1+\varepsilon)\operatorname{OPT}(d).
-\end{gathered}
+Bf=d,\quad
+\lvert f_e\rvert\le (1+\varepsilon)u_e\quad(e\in E),\quad
+\sum_{e\in E}\ell_e\lvert f_e\rvert\le (1+\varepsilon)\,\mathrm{OPT}(d).
 $$
 
 The algorithm uses $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth with unit-cost arithmetic on demands. Reading isolated vertices adds $O(n)$ work. The suppressed factors are polylogarithmic in $4+n+m+\lceil1/\varepsilon\rceil$.
