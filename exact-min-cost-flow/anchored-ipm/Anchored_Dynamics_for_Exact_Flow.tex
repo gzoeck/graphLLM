@@ -1,0 +1,617 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=14pt,headsep=7mm,footskip=13mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{12364D}\definecolor{teal}{HTML}{00695D}
+\usepackage[colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal]{hyperref}
+\hypersetup{pdftitle={Anchored dynamics for exact minimum-cost flow}}
+\pagestyle{fancy}\fancyhf{}\lhead{\small\sffamily\color{ink}Exact minimum-cost flow}\rhead{\small\sffamily\color{teal}Research manuscript}\cfoot{\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.6pt}\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=1.7em}
+\newcommand{\hd}[1]{\par{\Large\sffamily\bfseries\color{ink}#1\par}\smallskip}
+\newcommand{\sh}[1]{\par{\sffamily\bfseries\color{teal}#1}\par\nopagebreak}
+\newcommand{\ttO}{\widetilde O}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\op}{\mathrm{OPT}}
+\newcommand{\poly}{\operatorname{polylog}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sg}{\operatorname{sgn}}
+\newcommand{\prox}{\operatorname{prox}}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\nn}[1]{\left\|#1\right\|}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\pwr}{\mathcal P}
+\newcommand{\tx}{\widetilde x}
+\newcommand{\tM}{\mathcal M}
+\newcommand{\work}{\mathcal W}
+\newcommand{\dy}{\mathrm{dyad}}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\bfseries\color{teal}RESEARCH MANUSCRIPT\quad / \quad PROPOSED PROOF}\par
+{\fontsize{24}{28}\selectfont\sffamily\bfseries\color{ink}Anchored dynamics for exact\\minimum-cost flow\par}
+\medskip
+\textbf{Theorem claimed.} On a directed graph with $n$ vertices and $m$ arcs, integral balances, integral lower and upper bounds in $[0,U]$, and integral costs in $[-C,C]$, one can find an exact integral minimum-cost flow or report infeasibility in
+\[
+                 O\big((n+m)\log^{O(1)}(2+n+m+U+C)\big)
+\]
+time with high probability. Use word-size balances or canonical binary encodings. A demand exceeding $mU$ in magnitude already certifies infeasibility and can be detected after $O(\log(2+mU))$ significant bits. For padded encodings allow the extra reading time. Arithmetic below can use polylogarithmically many bits. High probability can be taken with respect to $2+n+m$ with any fixed exponent.
+
+\sh{Method and scope}
+This is a proposed new proof, without independent verification. We implement the signed $\ell_1$ threshold search of Chen et al.~\cite{chen} on a trajectory chosen by the algorithm. Each batch is planned by simultaneous changes of primal and dual variables. The same planner gives a direct optimization algorithm. The only specialized approximation result used is a \emph{static} hierarchical congestion approximator~\cite{hmr}. Each call uses fresh random bits. The argument does not require independence of a particular flow trajectory from earlier outputs.
+
+\sh{Outline}
+A sparse convex program with a bounded $\ell_1$ primal-dual solution admits an additive optimality test. Its running time is governed by that first power of the solution size. Sections 1--4 prove this using a continuous parameter and an exact finite schedule of changes of individual coordinates.
+
+Sections 5--7 express conservation by sparse weighted averages, implement exact repair after an approximate solve, and handle long objective coefficients. Both the cost of copying coefficients and the error incurred when adding their stationarity equations have to be included.
+
+Sections 8--12 give the flow phases. There are two separate estimates. The first controls the cost gap and the distance to an optimum in the changing coordinates. The second controls the \emph{absolute} reduced costs paired with every feasible displacement. Its purpose is to permit another sparse solve after a change of scale. Section 13 gives the bit, probability and integral recovery arguments. Sections 14--15 implement the interior-point method by signed cycle directions and give the reported-path variant. Section 16 gives an explicit residual path-or-cut theorem and an algorithm outputting both a maximum flow and a minimum cut.
+
+\textbf{Notation.} All vector inequalities are coordinatewise. A tilde on $O$ hides only fixed powers of logarithms. Polyhedral subgradients below include the normal cone of any stated interval, with outward normals.
+\newpage
+\hd{1\quad A sparse primal-dual problem}
+Let $N$ be a sufficiently large power of two. In this section $N$ dominates the dimension, numerical magnitudes, inverse accuracy, and a bound $B$ below. The input numbers are rationals with $\poly N$ bits. Consider
+\[
+              \min_x F(x)=\sum_i F_i(x_i),\qquad A x=b.               \tag{1}
+\]
+Each $F_i$ is convex piecewise linear on a closed interval containing zero, possibly unbounded, and infinite outside it. There are constantly many linear pieces with slopes of magnitude at most $4$. The rows and columns of $A$ have at most $D=\poly N$ nonzeros, each of magnitude at most one. Assume $\|b\|_\infty\le 1$. Write $d$ for the total number of variables and equations. Suppose there is a pair $(x_*,y_*)$ with
+\[
+ Ax_*=b,\quad 0\in\partial F(x_*)+A^\top y_*,\qquad
+                      \|x_*\|_1+\|y_*\|_1\le B .
+\]
+\textbf{Sparse solver lemma.} For $0<\eps\le1$ with $1/\eps=\poly N$, in deterministic $\ttO(d+B)$ time we can find $x$ in its intervals and $y$ satisfying
+\[
+             \|Ax-b\|_\infty\le\eps,\qquad
+      \text{some }g\in\partial F(x)\text{ has }
+              \|g+A^\top y\|_\infty\le\eps .                         \tag{2}
+\]
+The dependence on $B$ is important, since a single variable may have magnitude comparable with the entire budget. The algorithm needs an upper bound $N$ as stated. It needs no witness to the solution bound.
+
+\sh{A local residual}
+Put $z=(x,y)$, $J(x,y)=(A^\top y,-Ax)$, $a=(0,b)$ and $H(x,y)=F(x)$. Thus $J^\top=-J$. Choose a dyadic power $\beta$ between $1/(8(D+1))$ and $1/(4(D+1))$ and form
+\[
+ p(z)=\prox_{\beta H}(z-\beta(Jz+a)),\quad r=z-p(z),\qquad
+                      M(z)=(I-\beta J)r .                          \tag{3}
+\]
+Here the prox of $v$ minimizes $H(p)+\|v-p\|_2^2/(2\beta)$ over $p$. It is coordinatewise piecewise affine. Indeed an interior linear segment of slope $l$ gives $p_i=v_i-\beta l$ when that lies on the segment, and intervals between these ranges map to their adjoining breakpoint. The $y$ coordinates use the identity.
+
+By prox optimality, $M(z)/\beta\in Jp(z)+a+\partial H(p(z))$. Thus $\|M(z)\|_\infty\le\beta\eps$ suffices by returning $p(z)$. Also $M(z_*)=0$, and $\|M(0)\|_\infty\le 2$ since all intervals contain zero, slopes are bounded, and $\|\beta J\|_\infty\le1/4$.
+\newpage
+\hd{2\quad The differential inequality}
+Use differences $e=z-z'$, $u=p(z)-p(z')$, $v=e-u$. Monotonicity of $\partial H$ gives $\ip{u}{v-\beta Je}\ge0$. Skew symmetry gives
+\[
+ \ip{e}{M(z)-M(z')}=\ip{e}{(I-\beta J)v}
+       \ge \|v\|_2^2\ge \tfrac12\|M(z)-M(z')\|_2^2.                 \tag{4}
+\]
+For the first inequality, $\ip{u}{v}\ge\beta\ip{u}{Jv}$ cancels the only cross term. The last inequality uses $\|\beta J\|_2\le1/4$ by the row and column bounds. Thus $M$ is Lipschitz. Along any piecewise smooth path, almost everywhere $\ip{\dot z}{\dot M}\ge\|\dot M\|_2^2/2$ by difference quotients. Each residual reads only a distance-two neighborhood in the incidence graph of $A$, and each variable occurs in at most $(D+1)^2$ such neighborhoods.
+
+Choose a dyadic power $\rho\in[\beta\eps/4,\beta\eps/2]$, $p=128\log_2 N$ (an exponent, distinguished from $p(z)$ by its argument), and set
+\[
+ \Psi(M)=\frac{\rho}{p}\sum_i (|M_i|/\rho)^p,\quad
+ t_0=(\rho/4)^p,\quad T=N^{12},\quad
+ v_i=t\,\sg(M_i)(|M_i|/\rho)^{p-1}.
+\]
+Use time $s=\ln(t/t_0)$, so $\dot t=t$ and $S=\ln(T/t_0)=\poly N$. The velocity $-v$ concentrates effort on large residuals. The extra term $-z$ makes it possible to control the work using the norm of a solution. The desired velocity is $-z-v$. Start with $z=0$ and use a piecewise constant vector $\bar v$ in
+\[
+                     \dot z=-z-\bar v .
+\]
+Only the following tracking accuracy is needed, with $\alpha=\rho/1024$,
+\[
+ \left|\sg(\bar v_i)\sqrt{|\bar v_i|}-\sg(v_i)\sqrt{|v_i|}\right|
+                       \le\alpha.                                  \tag{5}
+\]
+Write $e=v-\bar v$, $W=v^\top M=\sum_i|v_i M_i|=pt\Psi(M)$.
+The key quantity is $E=t\Psi(M)+z^\top M$. Almost everywhere,
+\[
+\begin{split}
+ \dot E
+ &=t\Psi+(v+z)^\top\dot M+\dot z^\top M\\
+ &=-(1-1/p)W-z^\top M-\dot z^\top\dot M+e^\top(\dot M+M).           
+\end{split}\tag{6}
+\]
+The term involving $\dot M$ has a favorable sign by (4). Further, $z^\top M\ge z_*^\top M\ge-B\|M\|_\infty$. This is where the first power of the solution norm enters.
+\newpage
+\hd{3\quad Residual and variation bounds}
+Until the first time $\|M\|_\infty=8$, we have
+\[
+ \sum |v_i|\le 2W/\rho+1,\qquad
+ |e_i|\le2\alpha\sqrt{|v_i|}+\alpha^2,\qquad
+ \|e\|_2^2\le8\alpha^2\sum |v_i|+2d\alpha^4.
+\]
+For the first estimate, terms with $|M_i|<\rho/2$ sum to at most $dT2^{1-p}\le1$. The second follows by applying $u\mapsto u|u|$ to (5). In (6) use
+$e^\top\dot M\le\|e\|_2^2+\|\dot M\|_2^2/4$ and
+$e^\top M\le\|e\|_2^2+16d$. These give
+\[
+                 \dot E\le -W/2-\|\dot M\|_2^2/4+20d+8B .          \tag{7}
+\]
+Initially $E\le1$. At every prefix, including the first putative crossing,
+\[
+ t\Psi(M)+\int_0^s \big(W/2+\|\dot M\|_2^2/4\big)\,\dd s'
+                   \le 1+8B+(20d+8B)S .                            \tag{8}
+\]
+At a crossing the left side is at least $(\rho/p)2^p$, exceeding the right side for sufficiently large $N$. Thus no crossing occurs. At $T$ a residual of magnitude $2\rho$ would similarly give $(T\rho/p)2^p$ on the left. This proves the accuracy claim. All estimates also hold on partial intervals on which (5) is enforced.
+
+\sh{How many times must the velocity be changed?}
+Put $w_i=\sg(v_i)\sqrt{|v_i|}$. Equation (8) proves
+\[
+          \int_0^S\sum_i w_i^2\,\dd s+\int_0^S\|\dot M\|_2^2\,\dd s
+                          =\ttO(d+B).
+\]
+For $|M_i|\ge\rho/2$ the coefficient of $|\dot M_i|$ in differentiating $w_i$ is at most $p|w_i|/\rho$. Below that threshold it is bounded by $(p/\rho)\sqrt T\,2^{-(p-3)/2}\le1$. Hence
+\[
+     |\dot w_i|\le |w_i|/2+(1+p|w_i|/\rho)|\dot M_i| .
+\]
+Writing $A_0=\int\|w\|_2^2$ and $A_1=\int\|\dot M\|_2^2$, Cauchy--Schwarz on time and coordinates gives
+\[
+  \sum_i\int |\dot w_i|\le \tfrac12\sqrt{Sd A_0}+\sqrt{Sd A_1}
+               +(p/\rho)\sqrt{A_0 A_1}=\ttO(d+B).
+\] Resetting only after the tracked quantity has moved $\Omega(\alpha)$ therefore costs $\ttO(d+B)$ changes. This estimate does not count changes of the active segment of a prox formula.
+\newpage
+\hd{4\quad A finite implementation of the dynamics}
+In the $t$ variable each coordinate between its own resets has the exact form
+\[
+                 z_j(t)=c_j/t-\bar v_j .
+\]
+At a reset to a new velocity coefficient add $t(\bar v_j^{\rm new}-\bar v_j^{\rm old})$ to $c_j$, preserving continuity. Store $\bar v_j=\bar w_j|\bar w_j|$ with $\bar w_j$ a signed multiple of $\alpha/16$. At the initial time and at each reset round $w_j$ within $\alpha/16$. Initialize $c_j=t_0\bar v_j$. Reset at the first later grid point where $|w_j-\bar w_j|\ge\alpha/2$. Reset all due indices together.
+
+\sh{Grid and between-grid error}
+Subdivide each dyadic octave $[2^i,2^{i+1}]$ into $2^k$ equal intervals. A fixed $k=\poly N$ suffices. For example, take
+\[
+ M_0=100 N^4 T(16/\rho)^{2p},\qquad
+                   2^{-k}\le\alpha/(100 M_0^4)
+\]
+using the smallest such integer $k$. As long as the residual is at most eight, reset coefficients have magnitude below $M_0$. The scalar equation for $z_j$ then gives $|z_j|\le M_0$ and $|\dot z_j|\le 2M_0$. By (4) and the derivative estimate on page 4, $|\dot w_i|\le M_0^4$ on this interval. Consecutive grid points differ in $s$ by at most $2^{-k}$. This proves (5) up to a first crossing, hence everywhere by (8). The grid is never enumerated.
+
+\sh{Finding the next reset}
+For each $i$, temporarily continue all velocities in its dependency set. Under this continuation $M_i$ is $a+b/t$ on each of $\poly N$ pieces. List the breakpoints of the scalar prox inputs appearing in (3), affine in $1/t$. Split further at zeros of $a+b/t$ and stationary points of $t|a+b/t|^{p-1}$. Away from zero these latter points satisfy $at-(p-2)b=0$, with constant pieces handled directly. On each resulting interval $w_i$ is monotone. Binary search for the first grid point satisfying the reset test, checking endpoints. For a monotone piece, first test its earliest grid point. If inside the tolerance, any later violation is a suffix. Grid indices have $O(k+\log(2+S))$ bits and are converted to times by octave and within-octave index. All comparisons including rounding use signs and squares of rational quantities. Each search costs $\poly N$ time.
+
+Maintain these predicted times in a heap. When an index resets, recompute its own prediction and those reading the changed coefficient. Every other prediction stays correct up to the next change in its dependencies. Each reset pays at least $7\alpha/16$ of variation since the last reset. There are only polylogarithmically many affected indices per change. Dyadic $c_j$ remain on a common grid with $\poly N$ bits, since the increments have this property and there are polynomially many of them. Temporary divisions and powers have $\poly N$ bits as well. This proves the sparse solver lemma.
+\newpage
+\hd{5\quad Static cut tests}
+Use the underlying undirected graph with an arbitrary orientation, incidence $B_G$ with $+1$ at the tail, positive capacities $s_e$ that are powers of two, and $S_0=\diag(s)$. The graph in our application is connected. For a family $\cC$ of nontrivial vertex sets define
+\[
+  H_C=\sum_{e\in\partial C}s_e,\qquad
+  A_{C,\cdot}=\one_C^\top B_G S_0/H_C .
+\]
+Each row has absolute sum one. We use a family which includes singletons, has polylogarithmic incidence per edge, and satisfies
+\[
+ \forall t\quad \exists u:\quad B_G S_0 u=B_G S_0 t,\qquad
+             \|u\|_\infty\le K\|At\|_\infty                       \tag{9}
+\]
+for $K=\poly N$. Here and below $N$ can be a sufficiently large polynomial in the graph size and numerical range. Section 13 specifies this convention. In particular $\ker A=\ker B_G S_0$.
+
+Use Henzinger, M\"unk and R\"acke~\cite[Corollary 2, Theorem 5 and Lemma 3]{hmr} on the connected padded graph at each level described below. Their static hierarchy for a capacitated graph has logarithmic height and approximates simultaneous single-commodity congestion for every demand vector. Use the actual boundaries of its sets. A physical edge occurs on at most two root paths. Repetition with fresh randomness and taking the union of all tests preserves the guarantee of any successful family. No embedded routing operator is needed.
+
+\sh{Keeping each capacity ratio polynomial in graph size}
+Here are details to allow large numerical data. Write $M_1=1024+n+m$. At each dyadic $W$ in the range of capacities contract all edges larger than $W$ and omit all edges below $W/M_1^8$. Drop loops. Take the hierarchy on the augmented graph described on the next page. Lift its sets to original vertices and use original cut capacities in $A$. Ignore trivial sets. Add original singletons. There are only $O(\log N)$ levels. Parallel edges can be aggregated. Clear the common dyadic factor so all retained capacities are polynomially bounded integers. The augmentation ensures polynomial capacity spread even when contractions have left very few vertices.
+
+To verify (9), take any original cut $X$ and let $W$ be its largest crossing capacity. It survives the contractions. In the retained graph, $\one_X$ can be represented by hierarchy sets plus a constant, with sum of absolute coefficients times retained cut capacities at most $K_0$ times its cut in the augmented graph, where $K_0$ is the static guarantee. The next page proves this assertion with bounded coefficients.
+\newpage
+\hd{5.1\quad Lifting and duality}
+Connect the retained components to a new hub by a single bridge per component and attach $M_1$ leaves at the hub. Use capacity $W/2^{\lceil 8\log_2 M_1\rceil}$ for these new edges. The graph then has size $O(M_1)$ and polynomial spread. Run the static theorem once, intersect each set with the retained vertices and lift it. Extend $\one_X$ by zero to new vertices. The added crossing capacity is $O(W/M_1^7)$. We use this padded version to avoid any component-size qualification.
+
+Let $s'$ denote capacities on the resulting connected graph. For every zero-sum demand $b$ the hierarchy gives a routing with congestion at most $K_0\max_C|b(C)|/s'(\partial C)$. Thus
+\[
+ |b(X)|\le K_0 s'(\partial X)\max_C |b(C)|/s'(\partial C).
+\]
+Finite-dimensional linear programming duality gives the asserted representation of $\one_X$ up to a constant. Equivalently, extend the functional on the image of $b\mapsto(b(C)/s'(\partial C))_C$ in the sup norm without increasing its norm, and use the dual $\ell_1$ norm. Write the constant at the root and the coefficients as parent-to-child label differences. Clip all node labels into $[0,1]$. Leaf values are unchanged, the absolute differences do not increase, and each coefficient now has magnitude at most one.
+
+On lifting, the boundary weight of any set increases by at most $m W/M_1^8$, since no contracted edge crosses it. There are $O(M_1\log M_1)$ hierarchy edges for one good copy. The total representation cost is therefore $O((K_0+1)s(\partial X))$. Testing against $b=B_G S_0 t$ proves $|b(X)|\le K s(\partial X)\|At\|_\infty$ for every cut. The undirected transshipment cut criterion proves (9). One can form the rows by walking the endpoint ancestors for each edge on every level, including omitted edges. Contractions, lifts and path walks take near-linear time per level.
+
+\sh{Price representation}
+For any $a$ in the row space of $A$ there exists $y$ with
+\[
+               A^\top y=a,\qquad \|y\|_1\le K\|a\|_1 .             \tag{10}
+\]
+Indeed $a^\top t=a^\top u$ for the $u$ in (9). Apply the same norm duality to the map $t\mapsto At$. This assertion is used only to bound the norm of a solution of a sparse problem. It requires no algorithm for computing a particular minimum-norm multiplier.
+\newpage
+\hd{6\quad Sparse tests and exact repair}
+Replace a dense row $A_{C,\cdot} t=b_C$ by a balanced binary tree. A leaf is the signed variable $\pm t_i$ of that incidence and has mass $s_i$. At an internal node of mass $w=w_1+w_2$ introduce a free variable $z$ with equation
+\[
+                       z-(w_1 z_1+w_2 z_2)/w=0.
+\]
+Set the root equal to $b_C$. A single leaf needs only the root condition. The total size is near-linear. The degree is polylogarithmic, and all equation coefficients have magnitude at most one.
+
+Write $L$ for a polylogarithmic upper bound on tree depths, row incidences per variable, and their sum, taking $L\ge2$. Exact extension adds at most $L^2\|t\|_1$ to the primal norm by averaging absolute leaf values. A row multiplier $y_C$ extends to multipliers on the internal equations by distributing the opposite sign with the mass fractions. Their total magnitude per level is at most $|y_C|$. The root signs are chosen to produce $A^\top y$ on original coordinates.
+
+If (2) holds with error $\eps$ in this system, the original row error is at most $(L+1)\eps$. The accumulated error in original stationarity after eliminating internal multipliers is at most $(L+1)^2\eps$. To see the latter, test the stationarity residual on the exact extension of the $i$th unit vector for the homogeneous averaging equations. Only the root multipliers contribute and the test vector has $\ell_1$ norm at most $1+L^2$. The constant in this bound is independent of the mass ratios.
+
+\sh{Computing a small exact correction}
+Given $\|At\|_\infty\le a$, $0<a\le1$, find $u$ with $B_G S_0u=B_G S_0 t$ and $\|u\|_\infty\le 3Ka$. Use a dyadic upper bound for $K$. At residual tolerance $a_j=2^{-j}a$ solve
+\[
+        A v=A t_{\rm rem}/(K a_j),\qquad -1\le v_i\le1
+\]
+to original row error at most $1/(4K)$, with zero objective. By (9) the system is feasible. It has a solution of near-linear $\ell_1$ norm after extension, with zero multipliers. Section 1 applies. Round each $v_i$ within $1/(4K)$ on a common dyadic grid inside its box. Subtract $K a_j v$ from the remainder and add it to $u$. The test error at least halves. The sum of the bounds on these corrections is $2K a$.
+\newpage
+\hd{7\quad Large coefficients and stationarity error}
+Finish the repair after $O(\log N)$ steps. Singleton rows give $\|B_G S_0 t_{\rm rem}\|_1\le 2a_j\sum s_i$. Once this is at most $Ka\min_i s_i$, route the remaining divergence exactly on any spanning tree by subtree sums and divide by $s_i$. This uses at most $Ka$ more in normalized magnitude. The divisions are by powers of two. The zero residual case is immediate.
+
+\sh{The program used in a phase}
+Write $a_i,b_i\ge1$ for the two current slacks divided by $s_i$, lower first. They are unrelated to the vector $b$ of Section 1. Fix the numerical constants
+\[
+       \gamma=2^{-10},\qquad \zeta=2^{-80},\qquad \delta=2^{-120}.
+\]
+Let $d$ now denote a vector of scaled reduced costs. Put
+\[
+ \begin{split}
+ I_i&=[-a_i-1/4,b_i+1/4],\quad
+ R_i(t)=\min(a_i+t,32)+\min(b_i-t,32),\\
+ \alpha_i&=\gamma+\zeta|d_i|,\qquad
+ \text{minimize }\quad
+       \sum_i \big(d_i t_i+\alpha_i|t_i|-R_i(t_i)\big)
+       \quad\text{on }t_i\in I_i,\quad At=0 .                    
+\end{split}\tag{11}
+\]
+In the sequel $m$ counts the current physical edges, and $\sum|d_i|\le 2^{40}m$. The negative reward $-R_i$ encourages room on both sides of the next iterate. Enlarging the trial interval leaves the current point at distance at least one from a normal-cone contribution. The term $\zeta|d_i|\,|t_i|$ pays for the primal norm of the cost copies below.
+
+Let $k_i$ be the smallest power of two at least $1+|d_i|$. Use a full binary tree with $k_i$ leaves, the original variable at its root, and enforce equality on each parent-child link. The root keeps $I_i$, the term $-R_i$ and $\gamma|t_i|$. All other variables are free. At each leaf put $(d_i t+\zeta|d_i||t|)/k_i$, combining the terms if it is also the root. The slopes now have magnitude below four. A feasible extension has norm increase at most $2\sum k_i|t_i|$. The multiplier passed up from each leaf is its objective slope, combined by addition. Thus each level costs at most $\sum (1+\zeta)|d_i|$ in dual norm. At a root equal to zero choose the signs in the two absolute-value subgradients consistently with the subgradient of their sum.
+\newpage
+\hd{7.1\quad Output of the phase solver}
+We claim that (11) can be implemented in $\ttO(n+m)$ work, subject to the solution bounds proved in Section 9. We obtain $t_i\in I_i$, an exactly conservative corrected vector $w=t+r$ in normalized units, and a vector
+\[
+  q=d+S_0 B_G^\top \pi,\qquad
+  q_i=g_i-\gamma \xi_i+P_i+e_i,                                  \tag{12}
+\]
+where
+\begin{itemize}
+\item $B_G S_0 w=0$, $\|r\|_\infty\le\delta$, $|e_i|\le 2\zeta(1+|d_i|)$,
+\item $g_i$ is a supergradient of $R_i$ on the real line and $\xi_i\in\partial |t_i|$,
+\item $P_i$ is zero except at a box endpoint, where it is nonnegative at the lower end and nonpositive at the upper end.
+\end{itemize}
+The signs are obtained by moving the outward normal to the other side of the optimality condition. These properties suffice for the phase analysis.
+
+Use Section 1 with a dyadic accuracy $\eps$ small enough that
+\[
+      100(L+1)^3 (K+1)\eps\le\delta ,
+\]
+increasing $L$ to include the copy depths. Sum all stationarity equations of a copy tree. All copy multipliers cancel. The leaf absolute-value subgradients contribute at most $\zeta|d_i|$ in magnitude. The errors in stationarity plus the averaging-tree errors are bounded by $(2k_i+(L+1)^2)\eps$. In fact, if $|t_i|>L\eps$ every leaf has its root's sign. In that case one can use $-\alpha_i\xi_i$ in (12) in place of $-\gamma\xi_i$ with remaining error at most $\delta(1+|d_i|)$. The weaker bound in (12) suffices below.
+
+Take the original root multipliers of the row trees. Their combination of cut rows is exactly $S_0 B_G^\top\pi$, by summing their coefficients divided by $H_C$ on each set. Round each quotient to a common dyadic grid fine enough that the total extra error per edge is at most $\delta/8$. For instance mesh $\delta/(16|\cC|\max(1,\max s_i))$ rounded down to a power of two suffices. Use subtree additions on each hierarchy to accumulate these labels. This error fits the bounds above.
+
+Round the root trial $t$ to a common dyadic grid of mesh at most $\eps$, retaining the original $t$ for (12). Use Section 6 with $a\ge(L+2)\eps$ rounded up by less than two, and subtract its correction from the rounded vector. This gives $w$ with the stated bound. Numerical details for the right hand sides are given in Section 13.
+\newpage
+\hd{8\quad Initialization and the two invariants}
+Use original counts $n_{\rm in},m_{\rm in}$. Reject inconsistent bounds, nonzero total balance and absolute demand larger than $m_{\rm in}U$. Put each loop at an endpoint minimizing its cost and retain fixed arcs at their prescribed amounts, shifting the balances in both cases. Start the other arcs at their midpoints. At each vertex add two opposite arcs to a new root with common bounds $[0,8m_{\rm in}U+4]$ and cost $2m_{\rm in}UC+1$. Put $4m_{\rm in}U+2$ units on both directions and add the absolute imbalance to the correcting one. It is at most $2m_{\rm in}U$. Thus the root balances and all slacks are at least one quarter of their respective widths and at least $1/2$. Trivial empty inputs can be treated separately.
+
+Write $m,n,l,u,c$ for the augmented instance. The incidence convention is $B_G f=b^{\rm dem}$. Choose a power of two $H$ between $2^{30}+n+m+\sum u_i(1+|c_i|)$ and twice this quantity. Let $\lambda_0=1/H$, multiply by $3/2$ at every phase, and stop at the first $\lambda\ge H^4$. Fix an optimum $z$ of cost $\op$. It is used only in the analysis.
+
+Each phase constructs (9), solves (11) by Sections 1--7 and performs (15), in that order. The state passed to the next phase consists of a flow, dyadic scales, a scalar and a vector of vertex prices. All auxiliary trees may be discarded.
+
+At phase entry the current feasible $f$ is strictly interior, $s_i$ is a dyadic power no larger than either slack and $d=S_0(\lambda c+B_G^\top p_0)$ for a stored price vector $p_0$. Initially $p_0=0$ and each $s_i$ is the largest such power. Define for every feasible $h$
+\[
+   u(h)=S_0^{-1}(h-f),\quad V(h)=\|u(h)\|_1,\quad
+   D(h)=\sum_i |d_i u_i(h)|,\quad G(h)=\lambda(c^\top h-\op).
+\]
+Here $u(h)$ denotes displacement, while $u_i$ without an argument denotes an upper bound. Abbreviate $G=G(f)$ and $V=V(z)$. Maintain
+\[
+ \begin{split}
+        G+2\gamma V&\le 2^{18}m,\\
+        \|d\|_1&\le 2^{40}m,\qquad
+        D(h)\le 2^{40}m+4G(h)+128 V(h)\quad\text{for all feasible }h .
+ \end{split}                                                       \tag{13}
+\]
+Initially $G\le1$, $V\le8m$ and $\|d\|_1,D(h)\le1$. The second line controls absolute costs, which can be much larger than the signed cost of a displacement. Keeping the dependence on $G(h)$ makes the inequality meaningful even for expensive feasible flows.
+\newpage
+\hd{9\quad Why the sparse solve is affordable}
+Use $a_i=(f_i-l_i)/s_i$, $b_i=(u_i-f_i)/s_i$ in (11). Its unexpanded feasible region is compact and contains zero strictly inside the boxes. Take an exact minimizer $t^*$. Then $h=f+S_0t^*/2$ is feasible. Since $At^*=0$,
+\[
+         d^\top t^*=2(G(h)-G)\ge-2G .
+\]
+Comparison with zero in (11) gives
+\[
+        \gamma\|t^*\|_1+\zeta\sum |d_i t_i^*|\le64m+2G .
+\]
+In particular, the primal norm after expansion, including the averaging trees, is $\ttO(m)$. The constants here and in the rest of the proof can be large but are independent of all input parameters.
+
+\sh{Existence of a bounded multiplier}
+By linear programming duality applied to a piecewise linear objective on a box, there is a reduced coefficient vector $q^*=d+A^\top y^*$ with
+\[
+      q_i^*=g_i^*-\alpha_i\xi_i^*+P_i^*
+\]
+using the exact version of (12). This also follows by introducing a variable above each convex piecewise linear summand. For all $t_i\in I_i$ and allowed slopes one has
+\[
+                 |g_i|\le1,\qquad g_i t_i\le32 .                   \tag{14}
+\]
+For a positive product the relevant slack is at most $32$ and the move increased it. At a kink one takes a convex combination. Also $P_i^*t_i^*=-|P_i^*||t_i^*|$ and $|t_i^*|\ge1$ whenever $P_i^*\ne0$. Pairing with $t^*$ now gives
+\[
+         \sum_i |P_i^*|\le 32m+2G,\qquad
+          \|q^*-d\|_1\le 33m+2G+\sum_i\alpha_i+\|d\|_1 .
+\]
+By (10) we can choose $y^*$ of norm $\ttO(m)$. Distribute it down the averaging trees and extend through the cost copies as in Sections 6--7. All intermediate dual variables together still have norm $\ttO(m)$.
+
+This proves the solution bounds required by the sparse solver, using only the entry hypotheses (13). It does not presuppose that the output of the approximate solve satisfies the next phase's invariants. In particular no optimizer or multiplier from this existence proof has to be found before starting the dynamics.
+\newpage
+\hd{10\quad Changing the flow and the scales}
+Obtain $w=t+r$ and $q$ as in (12). Make the updates
+\[
+ \begin{split}
+  f'&=f+S_0 w/2,\qquad \lambda'=3\lambda/2,\\
+  s_i'&=\min\{8s_i,\ 2^{\lfloor\log_2\min(f'_i-l_i,u_i-f'_i)\rfloor}\},\\
+  R_i^{\rm sc}&=s_i'/s_i,\qquad d'_i=(3/2)R_i^{\rm sc}\,q_i .
+ \end{split}                                                       \tag{15}
+\]
+The last identity uses the new price $(3/2)(p_0+\pi)$. Each new slack is at least $(1-1/4-\delta)s_i/2>s_i/4$. Thus $1/4\le R_i^{\rm sc}\le8$ and $f'$ is strictly feasible. For any $h$, $q^\top u(h)=G(h)-G$, and $q^\top w=2(G(f')-G)$ by exact conservation.
+
+\sh{First bound the error paired with the computed step}
+Set $T_1=\sum|t_i|$, $J_1=\sum |d_i t_i|$, $P_1=\sum |P_i t_i|$, and $G_1=G(f')$ at the \emph{old} scale. Equations (12)--(14) imply
+\[
+\begin{split}
+  2G_1+\gamma T_1+(1-\delta)P_1
+     &\le 2G+33m+2\zeta(T_1+J_1),\\
+  J_1 &\le2D(f')+\delta\|d\|_1
+     \le 2^{42}m+8G_1+128T_1 .                                   
+\end{split}\tag{16}
+\]
+For the first line, $P^\top r\le\delta P_1$ in absolute value. The products of $r$ with the other terms of (12) total at most $\delta((1+\gamma)m+2\zeta(m+\|d\|_1))$. This fits the allowance of one extra $m$. The second line uses $V(f')\le(T_1+\delta m)/2$.
+
+Substitution of the second line into the first gives
+\[
+ G_1\le 2^{21}m,\quad T_1\le 2^{32}m,\quad
+ P_1\le2^{21}m,\quad J_1\le2^{43}m .                              \tag{17}
+\]
+Indeed the left side retains at least $G_1+(\gamma/2)T_1+P_1/2$ against a right side below $2^{20}m$. This bound also controls the total normalized amount to be applied, even when motion concentrates on one edge.
+\newpage
+\hd{11\quad Contraction of the joint bound}
+Write $u^*=u(z)$. Call an edge exceptional if $R_i^{\rm sc}<8$ and $a_i+b_i>64$. Put $Z=\sum_{\rm exceptional}|u_i^*|$. If $R_i^{\rm sc}<8$ then the smaller new physical slack is below $8s_i$. Suppose it is the lower one. Then $a_i+w_i/2<8$ and $t_i\ge-a_i-1/4$, so $a_i<16+1/4+\delta$, $|t_i|<17$, and $a_i+t_i<16$. The upper case follows by reversing signs. On an exceptional edge the other trial slack exceeds $32$, so the corresponding $g_i$ is exactly $+1$ or $-1$ toward increasing the small slack.
+
+In the lower case $u_i^*\ge-a_i>-17$, hence $g_i(t_i-u_i^*)\le 51-|u_i^*|$, and the upper case gives the same estimate. On every nonexceptional edge $g_i(t_i-u_i^*)\le32$ since a positive contribution requires an active trial slack of at most $32$ and a nonnegative comparator slack. In all cases $P_i(t_i-u_i^*)\le0$. Consequently
+\[
+       G+q^\top w=q^\top(w-u^*)
+              \le 66m-Z+\gamma(V-T_1).                             \tag{18}
+\]
+For clarity, the contribution $|e^\top(t-u^*)|$ is at most
+$2\zeta(T_1+J_1+V+D(z))<m$ by (13) and (17). Also $|q^\top r|\le\delta((1+\gamma)m+P_1+2\zeta(m+\|d\|_1))<m$.
+
+Put $V'=\sum_i |u_i^*-w_i/2|/R_i^{\rm sc}$. On edges with factor eight, charge $|u_i^*|/8+|w_i|/16$. Else use $|w_i|\le18$ and $1/R_i^{\rm sc}\le4$. For the latter edges outside the exceptional set, $|u_i^*|\le64$. Thus
+\[
+                     V'\le V/8+T_1/16+4Z+300m .                  \tag{19}
+\]
+Since $G'=\lambda'(c^\top f'-\op)=3(G+(G+q^\top w))/4$, combining the two estimates gives
+\[
+ G'+2\gamma V'\le
+ \tfrac34G+\gamma V-\tfrac58\gamma T_1-(\tfrac34-8\gamma)Z+51m
+                 \le\tfrac34(G+2\gamma V)+51m .
+\]
+This preserves the first line of (13). The cap of eight is used again in controlling absolute prices.
+\newpage
+\hd{12\quad Absolute reduced costs in the next phase}
+By (12), (13), (15) and (17),
+\[
+           \|d'\|_1\le 12\|q\|_1\le
+           12\big((1+\gamma)m+P_1+2\zeta(m+\|d\|_1)\big)
+                     <2^{40}m .
+\]
+Fix any feasible $h$ and put $v=S_0^{-1}(h-f')$. Then
+$\|v\|_1\le8V'(h)$ where $V'(h)=\|(S_0')^{-1}(h-f')\|_1$. Also
+$q^\top v=G(h)-G_1$. Write $q=P+b$ with $b=g-\gamma\xi+e$. Here $b$ is a temporary vector, independent of the notation for upper slacks. The triangle inequality and (13) give
+\[
+\begin{split}
+   \sum |b_i v_i|&\le 2\|v\|_1+2\zeta(D(h)+D(f'))\\
+     &\le 16 V'(h)+2\zeta\big(2^{42}m+4G(h)+1024V'(h)\big).
+\end{split}\tag{20}
+\]
+In the second line use $V(h)\le\|v\|_1+(T_1+\delta m)/2$ and $V(f')\le (T_1+\delta m)/2$. These are estimates in the old coordinates.
+
+If $P_i>0$, the lower trial box endpoint was attained. From $f'$ a feasible $h$ can go toward that lower bound by at most $(f_i'-l_i)/s_i=a_i+w_i/2\le |t_i|$ in old units. If $P_i<0$, the corresponding upper distance is also at most $|t_i|$. Therefore
+\[
+             \sum |P_i v_i|\le P^\top v+2P_1 .
+\]
+This use of the sign of the normal prevents a large price from being charged to an arbitrarily long displacement in the wrong direction. Substituting $P=q-b$ and using (20),
+\[
+\begin{split}
+ D'(h)&=\tfrac32\sum |q_i v_i|
+     \le \tfrac32\big(G(h)+2P_1+2\sum |b_i v_i|\big)\\
+ &\le 2^{40}m+4\,G'(h)+128\,V'(h),\qquad G'(h)=\tfrac32 G(h).
+\end{split}
+\]
+All the induction hypotheses now hold simultaneously. In particular, the errors on replicated cost coordinates have been paid for before starting the next phase. A signed cost-gap bound alone would not justify this step.
+\newpage
+\hd{13\quad Bit costs, probability and integral recovery}
+Let $N$ be a sufficiently large fixed power of $H$. All scale exponents are $O(\log H)$ in absolute value by (15), since there are $O(\log H)$ phases. Every numerical budget for the sparse solver is bounded by $(n+m)\poly H$ including the constant factors in (13). All data \emph{entering} its local formulas have polylogarithmic bit length. We detail how to keep that invariant.
+
+Store each cut multiplier divided by the cut capacity using the rounding of Section 7.1, with a common grid on a phase. The price vector update thereafter only multiplies by $3/2$ and adds dyadics. The produced scalar trial entries may have larger denominators but are rounded before repair. In repair, use the rounded solutions from Section 6 on a common grid and form each new right hand side directly from the dyadic remainder. Only a single cut denominator and the dyadic normalizer are needed per row. Tree sums and final division by capacities preserve a common dyadic grid. Use exact right hand sides. Concretely, no residual solve takes a rational output from an earlier solve as input before the dyadic rounding just described.
+
+Every normalized movement returned after repair therefore uses a common grid of polynomial reciprocal magnitude. Returning to physical units cancels the last tree division. Averaging with the preceding $f$ adds at most one bit beyond the larger denominator exponent. The grid might also be made uniformly finer at each phase. The resulting bit cost remains polylogarithmic. The very small initial time in Section 2 needs $O(p\log(1/\rho))$ exponent bits in an ordinary binary fraction. None of the time-grid points is iterated over except by binary search.
+
+\sh{Recovery}
+At termination $0\le c^\top f-\op\le 2^{18}m/H^4<1$. An optimal extreme point is integral. The strictly interior edges at an extreme point form an undirected forest, since any cycle gives two-sided perturbations, and leaf elimination then proves integrality. At each dyadic mesh below one, the edges with odd amounts in mesh units have even degrees by integral balances. Orient each Euler tour to give nonpositive cost change and add one mesh unit along it with signs. Bounds are preserved by oddness, balances are unchanged, and the mesh doubles. In polylogarithmically many scans the result is integral and optimal.
+
+A feasible original instance has an integral optimum by the same forest argument. A single positive integral artificial arc costs more than the whole original objective range. Thus any positive artificial amount in the recovered optimum proves infeasibility. Otherwise remove the artificial arcs and restore fixed entries.
+\newpage
+\hd{13.1\quad Time, success probability and a fractional oracle}
+There are $O(\log H)$ outer phases. Each constructs its hierarchy from scratch. Each uses one sparse optimization with the bounds from Section 9 and $O(\log N)$ sparse feasibility solves in the repair. The rows, extensions, event heaps, reads and writes, formation of prices, tree correction and final rounding are included in the $\ttO(n+m)$ bound per phase. So far, the only randomized calls are the static congestion approximators. Conditional on all preceding calls, the current capacitated graph is fixed before sampling. The simultaneous guarantee for all demands is essential to (9)--(10).
+
+Use enough independent copies that the conditional failure probability per construction is at most $N^{-c}$ for a sufficiently large constant $c$. This costs at most a logarithmic factor starting from constant success. As usual, one can truncate a randomized expected-time construction at a large constant times its expectation before amplification. Take only hierarchies with the stated height and size, which are directly checkable. The union of their tests retains the guarantee of a successful copy. Place the proved near-linear work budget on the overall algorithm to abort on exceptional outcomes. The bounds above and a union bound prove high-probability correctness and running time. This establishes the claimed flow algorithm independently of the next implementation.
+
+\sh{The weaker primitive used below}
+In fact the analytical calculation can be stopped as soon as $2^{18}m/\lambda\le \Delta$ for any requested additive tolerance $\Delta$ of inverse-polynomial size or larger. One obtains a dyadic, strictly feasible flow $y$ of cost at most $\op+\Delta$. This needs no target optimum, integral optimizer or prediction of the next query. If needed continue past $H^4$ to meet this test, still within $O(\log H)$ phases. Section 14 only needs $\Delta\ge1/64$.
+
+\sh{Relation to the cycle framework}
+We next implement the threshold search used by the $\ell_1$ interior-point method on the original augmented graph. The fractional primitive supplies a plan once per batch. This is an alternative use of the solver in Sections 1--12. Those sections do not call an exact minimum-cost flow routine or the cycle procedure below. In particular the direction of dependence is from the sparse residual lemma to the fractional primitive and then to the cycle search.
+
+This implementation makes its own choices of cycles. Its update bound concerns the complete optimization run, including every new batch. It does not claim the same bound for an unrelated online stream of arbitrary replacements of lengths and gradients or for an oracle that must accommodate the caller's choice among all improving cycles.
+\newpage
+\hd{14\quad A batch of signed minimum-ratio queries}
+Use the potential and signed threshold framework of Chen et al.~\cite[Definition 4.2 and Section 4]{chen}. At an integer cost target $F$ start at the augmented $f^0$. If $D=c^\top f-F\le1/4$, round as in Section 13 to certify a yes answer. Otherwise use
+\[
+ \Phi(f)=20m\log D+\sum_{\text{slacks }x} x^{-\alpha},\qquad
+        \alpha=\frac{1}{1024\log_2 H}.
+\]
+The current signed gradient is $g=\nabla\Phi$ and the length of an edge is the sum of $x^{-1-\alpha}$ over its two slacks. At each step we will have a signed simple cycle $Z$ satisfying
+\[
+                      -g^\top Z\ge\alpha\|\ell Z\|_1 .             \tag{21}
+\]
+This is the absolute threshold form of the IPM search. We adapt the step size and prove the time bound directly. A relative approximation to an arbitrarily large best ratio is unnecessary.
+
+\sh{Preparing the batch}
+Let $f^b$ be the current flow and $D_b=c^\top f^b-F>1/4$. Run the planner from its own initialization at tolerance $D_b/8$. Stop early with any iterate $y$ if $c^\top y\le F+D_b/8$. If that test still fails at the guaranteed tolerance, then $\op\ge c^\top y-D_b/8>F$. Otherwise the signed circulation $y-f^b$ has cost at most $-7D_b/8$. Orient its support conformally, forward on positive entries and backward on negative ones. Give the oriented edge the absolute flow difference as mass. For each such edge let $s_e$ be the initial slack that will \emph{decrease} under these orientations and $h_e$ the initial slack that will increase.
+
+Decompose the mass into directed simple cycles $Z$ of coefficients $\mu_Z>0$ in this orientation. Define
+\[
+  b_e=2^{\lceil\log_2(1/s_e)\rceil},\qquad
+  B_Z=\sum_{e\in Z}b_e,\qquad C_Z=-c^\top Z .
+\]
+Here $s_e$ and $b_e$ are local to this batch. Conformality and feasibility of $y$ imply
+\[
+          \sum_Z\mu_Z B_Z\le 2m,\qquad
+          \sum_Z\mu_Z C_Z\ge 7D_b/8 .
+\]
+Keep the cycles satisfying $C_Z\ge D_b B_Z/(8m)$. The discarded cycles have total signed improvement at most $D_b/4$, even allowing negative $C_Z$. Send half the coefficient on every kept cycle, stopping the batch as soon as $D\le3D_b/4$. Indeed the available decrease is at least $5D_b/16$. This argument holds for any order of the decomposition.
+\newpage
+\hd{14.1\quad Signed value and changing denominator}
+In a batch, a decreasing slack stays at least $s_e/2$, by conformality and the choice of half coefficients. An increasing slack never goes down. There are at most $1+\lceil\log_{4/3}(8H)\rceil$ batches per target if $|F|\le H$. Thus every slack is between $H^{-16}$ and $H$, using the initial lower bound $1/2$. In particular $1/2\le x^{-\alpha}\le2$ everywhere. These bounds also apply during a step. The batch count uses the reduction on the preceding page and the finite step schedule below, whose proof only needs the bound at the preceding batches and the current one.
+
+For a kept cycle write $L_-$ for the sum of current inverse powers $x^{-1-\alpha}$ on its decreasing slacks and $L_+$ for the analogous sum on its increasing slacks. Thus $L_-\le4B_Z$. The derivative along the cycle satisfies
+\[
+    -g^\top Z=\frac{20m C_Z}{D}+\alpha(L_+-L_-)
+        \ge \frac52 B_Z+\alpha(L_+-L_-)
+        \ge\alpha(L_++L_-).
+\]
+This proves (21), including when some part of a cycle runs against the physical orientation. The length bound uses unsigned traversals. The numerator uses the signed cost and both signed barrier derivatives, even on edges whose slack is increasing rapidly.
+
+\sh{Step rule and count}
+Maintain for an increasing slack an inverse dyadic upper estimate $a_e$ that halves whenever the slack reaches $2/a_e$. Initialize by rounding its inverse up to a power of two. At step boundaries $1/x\le a_e\le 2/x$. Put
+\[
+       R=B_Z+\sum_{e\in Z}a_e,\qquad
+       Q=R+20m C_Z/D .
+\]
+We have $\|\ell Z\|_1\le4R$ and $R\le4\|\ell Z\|_1$. Send the smaller of the remaining half coefficient and a dyadic power in $[1/(128Q),1/(64Q)]$. The step is strictly interior, changes $D$ by a fraction at most $1/(1280m)$, and retains the ratio proof along the segment. The last step obeys the same upper bounds. The total charge $\sum \Delta\,20m C_Z/D$ is $O(m)$ in one batch since it is bounded by $20m\log(D_b/D_{\rm end})$. Here $\Delta$ is the amount sent and the last gap is at least $D_b/2$.
+
+The charge of $B_Z$ is at most $m$. The charge from increasing slacks is $O(m\log H)$ by integrating $1/x$, since one step increases a slack by at most a $1/64$ fraction and the estimates are within two. Every step that does not finish a coefficient pays at least $1/128$ in total charge. Section 14.2 bounds the remaining steps.
+\newpage
+\hd{14.2\quad Reporting the paths and applying the steps}
+Use the forest-path form of a signed cycle. Maintain a rooted forest of live oriented edges pointing to parents. Every edge has a remaining mass in a decomposition of $y-f^b$, separate from the amount actually sent in the IPM. Take any live edge and find the root of its tail. The root has live outflow, either by this edge itself or by conservation and the incoming tree path. Select a live outgoing edge of the root from its adjacency list. Link it if its head is in a different tree. Otherwise this edge followed by the forest path back to the root is a simple directed cycle. Its coefficient is the minimum remaining mass on that path and edge.
+
+Read $B_Z$ and $C_Z$ by path sums and a singleton contribution. Keep the path live during all steps assigned to the cycle. Whether discarded or kept, subtract the entire decomposition coefficient afterwards and cut and retire each depleted edge. The remaining decomposition is a circulation. Every link lasts until depletion or termination, and each cycle consumes an edge. There are at most $m$ coefficient-ending steps and $O(m)$ other forest changes.
+
+\sh{Implementation}
+Dynamic trees~\cite{st} with edge records support the path minimum, signed cost sum, the two inverse sums, additions to remaining mass and delivered flow, and the minimum remaining increase to a dyadic event. For the latter, subtract each delivered amount lazily and report all nonpositive minima. Read the actual edge, halve its inverse estimate as needed, update the sum and reset its event. A nontree edge is handled directly. Read records on retirement. A final scan recovers all delivered amounts. Each edge reports $O(\log H)$ events per batch. Each field uses sums or minima, with additions propagated by a lazy tag. The number of fields is constant. These path operations cost logarithmic amortized time each, in addition to the polylogarithmic arithmetic cost. The dense linear cost factor is handled as one scalar via $D$.
+
+The decomposition and trials are dyadic on inverse-polynomial grids. While $D>1/4$, $Q$ is polynomially bounded by the proved slack bounds and the input magnitudes. A full step therefore has a polynomial reciprocal. Decomposition minima and subtractions preserve the grid, and halving coefficients adds at most one denominator bit per batch. All physical updates, scans and rebuilds take $\ttO(n+m)$ time in total over the polylogarithmically many batches and targets.
+
+\sh{Integer target search}
+Binary search over integer costs in $[-H,H]$. At each target the preceding procedure either proves $\op>F$ via the fractional guarantee or returns an integral flow of cost at most $F$. Keep a successful flow at the smallest successful target. The same artificial-arc test proves feasibility or infeasibility in the original graph. This completes a second implementation of the final optimization step using signed cycle queries.
+\newpage
+\hd{15\quad Using the reported paths in the distance drafts}
+Here is a separate implementation when the oracle may return a circulation, as in the IPM. It explains exactly which guarantees of the distance and projected-current drafts suffice. The simple-cycle implementation above is independent of those drafts.
+
+In the same batch put $v=y-f^b$ and follow $f=f^b+\tau v$ up to $\tau=1/2$ or the batch stopping test, whichever comes first. The decreasing-slack calculation of Section 14.1 now gives $L_-\le4m$ after weighting by $|v_e|$. The signed linear improvement is at least $7D_b/8$. The same proof gives $-g^\top v\ge\alpha\|\ell v\|_1$ on the entire segment before stopping. Split the segment at $H^{-24}$ and subsequent doublings of $\tau$. Within each piece all slacks vary by at most a factor two. For the first piece use $|v_e|\le H$ and the starting lower bound $H^{-16}$. All lengths thus vary by a factor at most four.
+
+\sh{Exact lifting}
+At the start of a piece round inverse slacks up to dyadic powers and add the two on each edge, obtaining a reference length $a_e$. At all times in the piece $\ell_e/4\le a_e\le8\ell_e$. Use the static snapshot of the routing construction in Section 1 of \emph{Decremental Min-Ratio Cycles by Sampling Projected Currents}. The numerical distance partitions give a partition of unity at every scale with adjacent products $\psi_j$ of polylogarithmic incidence. A reported path $P_j$ joins the corresponding representatives. The exact properties needed for the routing $R b=\sum_j\ip{b}{\psi_j}P_j$ are
+\[
+ B_G Rb=b,\qquad
+  \sum_j |(B_G^\top\psi_j)_e|\operatorname{len}_a(P_j)\le K_1 a_e,   \tag{22}
+\]
+for component-balanced $b$ and polylogarithmic $K_1$. The first identity telescopes between successive partitions, starting with singletons and ending with components. The second charges unsigned length by the product variation times the reported radius. The next page constructs such a snapshot independently.
+
+Write $e_i$ for the $i$th unit vector. Store the signed path descriptions of $Z_i=e_i-RB_G e_i$. Return the \emph{whole} combination with coefficients $v_i$. Then
+\[
+   \sum_i v_i Z_i=v,\qquad
+   \sum_i |v_i|\,\operatorname{len}_{\ell}(Z_i)
+                          \le32(1+K_1)\|\ell v\|_1 .               \tag{23}
+\]
+The left side in the inequality counts absolute coefficients and every traversal before cancellation. The equality holds before pairing with any signed gradient, since $B_Gv=0$. A short replacement alone gives no such signed guarantee.
+\newpage
+\hd{15.1\quad A simultaneous path bound at a snapshot}
+Here is a proof of (22). Rescale $a$ to positive integers by a common power of two. Use dyadic scales from one to a power above $2n\max a_e$. At the bottom use the singleton partition and at the top one center per component with any spanning tree. At every intermediate scale $D$ make $L_0=O(\log N)$ independent partitions. Give every vertex an independent integer shift $X$ with $\Pr[X\ge j]=(1-1/(4D))^j$ for $j\ge0$. Assign $u$ to a center $c$ maximizing $X_c-\operatorname{dist}(c,u)$, breaking ties by center index. Run multisource Dijkstra with initial offsets $\max X-X_c$. A shortest path to a winning center stays in its cluster by the triangle inequality. With high probability every shift is $O(D\log N)$, bounding the cluster radii.
+
+For fixed $u$, condition on all shifts except that of a candidate $c$. Its winning event requires meeting some nonnegative integer threshold. Conditional on winning, its shift exceeds that threshold by at least $2D+1$ with probability at least $1-(2D+1)/(4D)\ge1/4$. This margin forces the entire radius-$D$ ball to choose $c$. Summing over winners and repeating proves simultaneous padding of all vertices at every scale with high probability. Shifts can be capped at the stated bound. Sample the capped tail by binary search against a uniform dyadic draw. Repeated squaring on $[0,1]$ incurs at most polynomial times the rounding mesh in error, since the exponent is polynomial. Polynomially many thresholds and draws allow inverse-polynomial total variation error with $O(\log N)$ bits at suitable constants.
+
+For each cluster $C$ set $h_C(u)=\min(D,\operatorname{dist}(u,V\setminus C))$. Compute inside each cluster from its boundary edges by Dijkstra. This costs near-linear time per partition. The sum $H_u=\sum_C h_C(u)$ is at least $D$ by padding. Set $\phi_C(u)=h_C(u)/H_u$. For edge $i=uv$,
+\[
+ \sum_C|\phi_C(u)-\phi_C(v)|
+ \le 2\sum_C|h_C(u)-h_C(v)|/H_u\le4L_0 a_i/D .
+\]
+Each summand before normalization is 1-Lipschitz and at most two per partition are nonzero in the difference. The bottom and top distributions obey the bound as well.
+
+On consecutive scales $D,2D$ use $\psi_{C,E}=\phi_C\phi_E$. For each nonempty intersection fix one witness vertex, and join the center of $C$ to the center of $E$ through it by the two reported center paths. The product distribution has variation at most the sum of the two variations by adding and subtracting a mixed product. The route has length $O(D\log N)$ using the forests. Thus the charge per edge per scale is $O(L_0\log N)a_i$. Summing proves (22). At a vertex the two marginals are the consecutive distributions, giving the claimed incidence telescoping.
+\newpage
+\hd{15.2\quad Applying the implicit combination}
+\sh{Distance and path interfaces}
+Enumerate only positive products, at most $L_0^2$ per vertex and scale, identifying equal pairs by sorting. The numerical distances used to form $h$ must have controlled \emph{differences}. Pure multiplicative estimates on the two endpoints would not suffice. The exact static computations on page 22 ensure this. Numerical SSSP from each center in its cluster, or APSP with the same pairs, may supply upper distance estimates for the connectors. The corresponding path-reporting interface supplies the signed walks. A polylogarithmic stretch simply multiplies $K_1$ by that factor. The sum of the cluster graph sizes is near-linear. Use a fresh initialization per snapshot and implicit path handles. If paths are only reported edge by edge, store the center forests of page 22 instead. These need one parent record per cluster membership.
+
+\sh{Cost of the entire answer}
+Use the upper bound $(1+K_1)\sum_i a_i|v_i|$ from (22) as $D_{\rm ref}$, with $K_1$ rounded up to a power of two. This avoids summing rational coefficients with unrelated denominators. Thus $4D_{\rm ref}$ majorizes the live occurrence length throughout the piece and is at most a polylogarithm times $\|\ell v\|_1$. The ratio of the current signed improvement to this larger denominator is still inverse polylogarithmic.
+
+Use steps in $\tau$ as on page 19 with
+\[
+                 Q=4D_{\rm ref}+20m(-c^\top v)/D .
+\]
+Clip at piece boundaries. Since every current inverse slack is at most twice its inverse power, the relative change of any slack per full step is at most $1/32$. The step count follows also by integration. The sum of the first charges times the step is at most a polylogarithm times
+\[
+           \int_0^{\tau_{\rm end}}\|\ell(f^b+\tau v)v\|_1\,\dd\tau
+              \le 2\sum_{\rm slacks}\left|\log\frac{x_{\rm end}}{x_b}\right|
+              =O(m\log H).
+\]
+The cost charges sum to $O(m)$ as before. The batch can stop once $D\le3D_b/4$. If it reaches the end $\tau=1/2$, the cost bound on $v$ already implies that test. The cost factor is maintained by the scalar $\tau$. Since (23) holds identically, applying the entire projected answer only increments $\tau$ and one obtains the exact amount on any edge in constant many arithmetic operations. At piece boundaries materialize all coordinates, recompute the reference lengths and discard the old descriptions. This pays for long shared paths without adding to them one edge at a time.
+
+For a dyadic implementation choose $H^{-24}$ as above, materialize the new physical flow using dyadic $\tau$ and $v$, and use a polynomial common clearance for the dyadic reference lengths. A full step uses $O(\log H)$ denominator bits as the cost contribution is bounded below by a constant and all charges are polynomial. Multiplying by this scalar increases the flow grid exponent by $O(\log H)$ per batch. Polylogarithmic bit size suffices.
+
+\sh{Scope of the path argument}
+These are fresh initializations on the current graph with no future operations supplied. Increasing and decreasing lengths within a piece are covered by the same bounds. The schedule uses the special monotone segments of the computed plan. The unrestricted graph theorem follows from constructing those segments. A general fully dynamic distance result, or a general guarantee for every externally imposed sequence of changes of the IPM coordinates, does not follow.
+\newpage
+\hd{16\quad A residual path-or-cut theorem for maximum flow}
+Consider ordinary directed $s$--$t$ maximum flow with source $s\ne t$, zero lower bounds and integral capacities. Let $f$ be a feasible dyadic flow of nonnegative value $v$, let $T$ be an integer target and let $\Delta=T-v\ge1$. Write $M=2m+2n+4$ using the original counts. The initial residual graph has a labelled forward and reverse arc per original edge, with positive residuals denoted by $r_a$. Omit zero residuals.
+
+\textbf{Batch theorem.} With high probability, in $\ttO(n+m)$ time we can either give an original $s$--$t$ cut of capacity below $T$, or perform enough path augmentations to increase the value by at least $\Delta/4$. Each augmentation uses the same dyadic power
+\[
+       \Delta/(1024M)\le\eta\le\Delta/(512M).
+\]
+Each path $P$ is simple, has a forest-path description, and satisfies, for the \emph{live} residuals $r^{\rm live}$ just before it is used,
+\[
+              \sum_{a\in P} 1/r^{\rm live}_a\le 64 M/\Delta .       \tag{24}
+\]
+The time includes applying the changes in both residual directions. The bound assumes polylogarithmic input bit lengths. The next page also allows external changes during the augmentation branch.
+
+\sh{Preparing a path packing and extracting a cut}
+Use the residual arcs as a new flow network, with a return arc $t\to s$ of cost $-1$ and capacity $1+\sum_a r_a$. All other costs are zero. Clear dyadic capacities by a power of two, apply Sections 8--13.1 with zero demands, and convert back to original units. Obtain an augmented fractional solution of cost at most $-V+\Delta/(64M)$, where $V$ is the maximum residual flow value. Indeed any residual flow closed by the return edge incurs no artificial cost. The terminal tolerance $2^{18}M/H^4$ suffices, with $H$ chosen for the cleared instance. Divide cost and flow by the clearing factor, retaining the artificial unit price, which is at least one.
+
+Decompose this nonnegative circulation as on page 20. Keep only cycles containing the return arc and no artificial edge, then remove the return edge. Identify them by two path sums of indicator fields. They form a feasible path packing $x$. If $Y$ is the return amount and $A$ the total artificial amount, its value satisfies
+\[
+          |x|\ge Y-A\ge V-\Delta/(64M).
+\]
+Each discarded cycle using the return arc accounts for at least its coefficient on an artificial edge. This construction uses only a fractional solve.
+\newpage
+\hd{16.1\quad Live paths, external changes and termination}
+If $|x|<3\Delta/4$, in the residual network of $x$ follow arcs of capacity strictly greater than $\Delta/(32M)$ from $s$. The sink is unreachable, since a path would increase $|x|$ beyond $V$. At most $2M$ labelled residual arcs cross out of the reachable set. Its cut in the initial residual graph has capacity at most $|x|+\Delta/16<\Delta$. Adding $v$ gives its original capacity by flow conservation. This proves the cut branch.
+
+Otherwise write the packing as paths of coefficients $\mu_P$. Round $1/r_a$ up to a power of two $b_a$ and discard paths with $\sum_{a\in P}b_a>16M/\Delta$. The discarded mass is at most $\Delta/8$ because $\sum_a b_a x_a\le 2M$. In any order, use each remaining path for up to $\lfloor\mu_P/(2\eta)\rfloor$ steps. Stop at the first total increase of at least $\Delta/4$. The total use of arc $a$ is at most $x_a/2\le r_a/2$. Reverse changes only help this lower bound on the remaining capacity.
+
+\sh{An optional online perturbation guarantee}
+Between steps allow polynomially many point increments or decrements of residuals by dyadics of polylogarithmic bit size, keeping residuals nonnegative. Permanently flag an arc once the cumulative \emph{external} decrements on it exceed $r_a/4$. Abandon the rest of any path touching a flag. The guarantee holds as long as the sum of $x_a$ over flagged arcs is at most $\Delta/32$. For example total external decrements at most $\Delta/128$ suffice. These changes concern the residual data structure. For an underlying physical flow they must also respect feasibility. With no external edits this condition is automatic.
+
+An unflagged arc retains at least $r_a/4$, proving (24). Flagging can lose at most $\Delta/32$ of path mass. There are at most $M$ original coefficients. Thus the available increase is at least
+\[
+             \tfrac12(3/4-1/8-1/32)\Delta-M\eta>\Delta/4.
+\]
+Materialize $x$ by lazy path additions, then replay the same deterministic decomposition. Use path sums of $b_a$ and flags. Each path step adds to the usage of its labelled arcs. Both current residuals of a physical edge are read from its two usage records and the external totals. Each edit adds polylogarithmic work. There are $O(M)$ steps per batch.
+
+Without external edits, start a target test at zero and repeat until the cut branch or $\Delta<1$. In the latter case close the flow by a return edge of integral capacity $1+\sum u_i$ and round as on page 16 favoring larger value. This gives value at least $T$. The gap decreases geometrically and $\eta$ has reciprocal $O(M)$ or smaller. Binary search up to $1+\sum u_i$ gives a maximum flow and a matching cut from the first failing target. The total time is $\ttO(n+m)$.
+\newpage
+\hd{17\quad Dependencies and checks}
+The proof uses the following chain of implications.
+\begin{enumerate}
+\item Equations (3)--(8) bound a local computation for a sparse system with small slopes. The derivative is taken along the implemented continuous interpolation. In particular (6) would not follow from an arbitrary discretization of an exact trajectory.
+\item Equations (9)--(10) supply both the repair bound and a short dual representation. The averaging and copy trees preserve the relevant solution norms. In (12) the error is relative to $1+|d_i|$, which can vary widely.
+\item Equations (16)--(20) pay for this error and justify future initializations. The step sent is exactly conservative in the original incidence matrix. Neither the residual solver nor the price calculation assumes advance knowledge of the optimum.
+\item The fractional conclusion can be used with the signed cycle framework, either with individual simple cycles in Section 14 or whole projected circulations in Section 15. Preparing each plan is included. The search guarantee is for the threshold required to make IPM progress. A high-quality approximation to the numerical optimum of every possible cycle query is a different specification.
+\item Section 16 uses the fractional lemma directly to prepare residual paths or recover a literal cut. No min-cut computation is assumed.
+\end{enumerate}
+
+\sh{Places where precision matters}
+The multiplicative accuracy required of the static cut family applies to all demands simultaneously. The tolerance in the sparse solver is absolute per local equation, so intermediate averaging equations cannot simply be rounded without controlling the height. Summing the stationarity equations on a replication tree really does incur a factor proportional to the number of copies. That is why the second invariant in (13) is separate from the gap invariant.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\bibitem{chen} L. Chen, R. Kyng, Y. P. Liu, R. Peng, M. Probst Gutenberg and S. Sachdeva. \href{https://arxiv.org/abs/2203.00671}{Maximum Flow and Minimum-Cost Flow in Almost-Linear Time}. FOCS, 2022. Section 4 provides the potential, lengths and signed direction framework used in Section 14.
+\bibitem{hmr} M. Henzinger, R. M\"unk and H. R\"acke. \href{https://arxiv.org/abs/2511.03716}{An Improved Quality Hierarchical Congestion Approximator in Near-Linear Time}. Corollary 2, Theorem 5 and Lemma 3.
+\bibitem{st} D. D. Sleator and R. E. Tarjan. \href{https://www.cs.cmu.edu/~sleator/papers/dynamic-trees.pdf}{A Data Structure for Dynamic Trees}. Journal of Computer and System Sciences 26(3), 1983.
+\bibitem{draft} Project manuscripts. \emph{Decremental Min-Ratio Cycles by Sampling Projected Currents}, Section 1, and the numerical and path-reporting decremental distance drafts referenced there. Section 15.1 gives an independent snapshot proof of the path estimate required here.
+\end{thebibliography}
+\endgroup
+\end{document}
