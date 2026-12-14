@@ -1,0 +1,31 @@
+\section{Derivation of Transshipment Dual}
+
+\begin{lemma}[Transshipment Dual]
+\label{lem:transDual}
+\begin{align}
+\min_{\BB^\top \ff = \bd, \ff \ge 0} \cc^\top \ff = \max_{\cc - \BB\yy \ge 0} \l\dd, \yy\r
+\end{align}
+\end{lemma}
+\begin{proof}
+The lemma follows from
+\begin{align*}
+\min_{\BB^\top \ff = \bd, \ff \ge 0} \cc^\top \ff
+&= \min_{\ff} \max_{\yy, \ss \ge 0} \cc^\top \ff + \l\yy, \dd - \BB^\top \ff\r + \l\ss, - \ff\r \\
+&= \max_{\yy, \cc - \BB\yy -\ss = 0, \ss \ge 0} \l\dd, \yy\r \\
+&= \max_{\cc - \BB\yy \ge 0} \l\dd, \yy\r.
+\end{align*}
+\end{proof}
+
+% \begin{lemma}
+% \label{lem:slackUB}
+% If $\cc_e - \yy_e \ge 0$ for any $e$, we have $\cc_e - \yy_e \le 3U.$
+% \end{lemma}
+% \begin{proof}
+% We can just add a super source $s$ and bidirection edges toward every other vertex of cost $U.$
+% This won't affect the optimal primal solution as the residue graph induced by any min-cost flow contains no negative cycle.
+% Furthermore, we can ensure that, for any vertex $u$, we have $|\yy_u - \yy_s| \le U.$
+% Thus, for any edge $e = (u, v)$, we have $\cc_e - \yy_e \le |\cc_e| + |\yy_u - \yy_s| + |\yy_v - \yy_s| \le 3U.$
+% \end{proof}
+
+
+\input{reduction}

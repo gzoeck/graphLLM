@@ -1,0 +1,1528 @@
+ \def\ivol{\operatorname{ivol}}
+ 
+\def\gkrv{\gamma_{\textsc{cmp}}}
+\def\indGraph #1#2#3{%
+  #1[#2]^{#3}
+}
+\def\U{\mathcal{U}}
+\def\expansion{\operatorname{expansion}}
+
+
+ \def\fI{f_I}
+  \def\fB{f_B}
+
+
+
+% Usage:
+%$\induced{U}$         %--> G[U]
+%$\induced[G_i]{U}$    %--> G_i[U]
+%$\induced[G_i]{U}[w]$ %--> G_i[U]^w
+%$\induced{U}[w]$      %--> G[U]^w
+
+\section{Boundary-Linked Expander Decomposition and Hierarchy}
+In this section we formally introduce the notion of a boundary-linked expander
+decomposition, which is the main concept of this paper.
+
+\begin{definition}(Boundary-Linkedness)
+For a graph $G=(V,E)$ and parameters $\alpha, \phi\in(0,1)$
+we say that a cluster $U\subseteq V$ is $(\alpha,\phi)$-boundary-linked
+in $G$ if the graph $\induced{U}[\alpha/\phi]$ is a $\phi$-expander.
+\end{definition}
+
+
+
+
+%\thatchaphol{I add this version because I need the definition of expander
+%  hierarchy where $\alpha$ is not fixed.}For a graph $G=(V,E)$ and a parameter
+%$\alpha>0, 1/2\le \gamma <1$, we say that a cluster $C\subseteq V$ is
+%\emph{$(\alpha,\gamma)$-boundary-linked in $G$} if for any set $S \subseteq C$ where $\vol(S) \le \gamma \vol(C)$,
+%\begin{equation}
+%\label{eqn:boundary-linkedness}
+%|E_G(S,C\setminus S)|\ge\alpha\cdot |E_G(S,V\setminus C)|\enspace.
+%\end{equation}
+%We say that $C$ is \emph{$(\alpha,\gamma, \phi)$-linked in $G$} if $C$ is
+%$(\alpha,\gamma)$-boundary-linked in $G$ and $\Phi_{G\{C\}}\ge \phi$.
+%Throughout the paper, $\gamma$ is very close to $1/2$.
+
+Intuitively, the conductance $\Phi_{\induced{U}[1]}$ (i.e., when we choose
+$\alpha=\phi$) measures how well the edges of the cluster $U$ (including the
+boundary edges $\Gamma_G(U)$) are connected \emph{inside} the cluster.
+$\Phi_{\induced{U}[1]}\ge\phi$ means that we can solve an all-to-all
+multicommodity flow problem between the edges of $E_G(U,V)$ (i.e.~edges incident to $U$)
+inside $\induced{U}$ with congestion at most $\ot(1/\phi)$.\footnote{In an
+  all-to-all multicommodity flow problem \emph{between a subset of edges $E'$} in
+  $G[U]$, there is a weight $w(v):= \sum_{e\in E'}|\{v\}\cap e|$ assigned to
+  every vertex $v\in U$. Then the demand between two vertices $u,v\in U$ is
+  $w(u)w(v)/w(U)$.
+}
+Boundary linkedness with a parameter $\alpha\gg\phi$, means that the boundary
+edges themselves have higher connectivity. We can solve an all-to-all
+mutlicommodity flow problem between boundary-edges with congestion
+$\ot(1/\alpha)$ inside $U$.
+
+
+
+
+%\bigskip
+%\hrule
+%\bigskip
+% 
+%In contrast the intuitive meaning of boundary-linkedness is that it measures
+%how well the \emph{boundary-edges} of the cluster are connected. One natural
+%definition to formally capture this notion would be to require that for every
+%subset $S\cup C$,
+%\begin{equation}
+%|E_G(S,C\setminus S)|\ge\alpha\cdot\min\{|E_G(S,V\setminus C)|,|E_G|(C\setminus S,V\setminus C)\}\label{eqn:weaker}
+%\enspace,
+%\end{equation}
+%or,
+%equivalently, to require Equation~\ref{eqn:boundary-linkedness} only for
+%subsets $S$ with $|E_G(S,V\setminus C)|\le\frac{1}{2}|E_G(C,V\setminus C)|$.
+% 
+%The condition in our definition of boundary-linkedness is stronger, because for any cut
+%one side of the cut must fulfill Equation~\ref{eqn:boundary-linkedness}
+%(because $\gamma\ge 1/2$); this yields Equation~\ref{eqn:weaker}.
+% 
+%We need the above stronger definition for stability reasons. Suppose we would
+%just require Equation~\ref{eqn:weaker}. Then it could be that for a cluster $C$
+%that is boundary-linked the induced subgraph $G[C]$ is not connected
+%(this could happen if one of the connected components does not have outgoing edges).
+%If we change $C$ slightly (e.g.\ by deleting a vertex) it could happen that
+%the resulting cluster $C'$ has outgoing edges in several of its connected
+%components. But such a graph should have very poor boundary-linkedness (for any
+%reasonable definition). In
+%Section~\ref{} when we investigate how to dynamically maintain boundary-linked
+%decompositions this stability property will be important. 
+% 
+%Observe, that for $\gamma=1/2$ a conductance of $\phi$ directly gives a 
+%boundary-linkedness parameter $\alpha\ge\phi$. Therefore, the requirement
+%of boundary-linkedness in addition to conductance is mainly interesting when
+%$\alpha\gg\phi$.
+
+Next, we define the notion of a boundary-linked expander decomposition and
+that of an expander hierarchy. These are the central definitions in this paper.
+
+\begin{definition}[Boundary-Linked Expander Decomposition]
+\label{def:decomp}
+Let $G=(V,E)$ be a graph and
+$\alpha,\phi\in(0,1)$ be parameters. Let $U\subseteq V$ be a cluster in $G$.
+%where $\vol_{G}(U)=m$ and $|E_{G}(U,V\setminus U)|\le b$.
+
+An \emph{$(\alpha,\phi)$-boundary-linked expander decomposition of $U$ in $G$} with slack $s\ge1$
+consists of a partition $\uset=\{U_{1},\dots,U_{k}\}$ of $U$ together with a
+conductance-bound $\phi_i\ge\phi$ for every $i\in1,\dots,k$ such that the
+following holds:
+\begin{enumerate}
+\item $\sum_{i=1}^{k}\out_G(U_{i})\le O(\out_G(U))+\Ot(\phi\vol_G(U))$.\label{ed:globalboundary}
+\item For all $i$: $\induced{U_i}[\alpha/\phi_i]$ is a $(\phi_i/s)$-expander.\label{ed:expanding}
+\item For all $i$: $\out_G(U_i)\le \Ot(\phi_i\vol_G(U_i))$.\label{ed:localboundary}
+\end{enumerate}
+% 
+% 
+%Throughout this section, our static algorithm can compute the above
+%decomposition with slack $1$ (i.e.~no slack) and we will omit writing it. The
+%slack parameter is introduced for the dynamic algorithm where we start with the
+%decomposition with no slack, but after update we only maintain the
+%decomposition with some small slack.
+\end{definition}
+
+
+When we have an expander-decomposition with slack $1$, we will usually not
+mention the slack and just call it an $(\alpha,\phi)$-boundary linked expander
+decomposition. The notion of slack will not be important for our static
+constructions but only becomes important for maintaining boundary-linked
+expander decompositions dynamically. Instead of writing
+\enquote{$(\alpha,\phi)$-boundary-linked expander decomposition}, we sometimes
+write \enquote{$(\alpha,\phi)$-expander decomposition} or just
+\enquote{$(\alpha,\phi)$-ED}.
+If $U=V$, then we say that $\uset$ is an $(\alpha,\phi)$-ED of $G$.
+
+
+
+
+\begin{definition}[Expander Decomposition Sequence] Let $G=(V,E)$ be a graph
+with $m$ edges and $\alpha,\phi\in(0,1)$ be parameters. We say that a sequence
+of graphs $(G^{0},G^{1},\dots,G^{t})$ is an \emph{$(\alpha,\phi)$-expander
+  decomposition sequence of $G$ with slack $s$} or $(\alpha,\phi)$-ED-sequence of $G$ if (1)
+$G^{0}=G$, (2) $G^{t}$ has no edge, and (3) $G^{i+1}=G_{\uset^{i}}^{i}$ is the
+contracted graph of $G^{i}$ w.r.t.\ to $\uset^{i}$ where $\uset^{i}$ is an
+$(\alpha,\phi)$-ED of $G^{i}$ with slack $s$.
+\end{definition}
+
+\begin{definition}[Expander Hierarchy]	     
+An $(\alpha,\phi)$-ED sequence $(G^{0},G^{1},\dots,G^{t})$ naturally
+corresponds to a tree $T$ where (1) the set of nodes at level $i$ of $T$ is
+$V_{i}(T)=V(G^{i})$ and (2) a node $u_{i}\in V_{i}(T)$ has a parent
+$u_{i+1}\in V_{i+1}(T)$ if $u_{i}\in V(G^{i})$ is contracted into the
+super-vertex $u_{i+1}\in V(G^{i+1})$. The edge $(u_i,u_{i+1})$ is assigned a
+capacity of $\deg_{G^i}(u_i)$. We call $T$ an \emph{$(\alpha,\phi)$-expander
+  hierarchy} or $(\alpha,\phi)$-EH (with slack $s$).
+\end{definition}
+
+
+
+        
+
+
+\noindent
+The next theorem is the main result in this section. Throughout this section,
+we define $\gkrv=O(\log^2m)$. This is a value derived from the approximation
+guarantee for sparsest cut of the cut-matching-game \cite{khandekar2009graph}
+on an $m$-edge graph.
+	
+\begin{thm}\label{thm:decomp}
+There is a randomized algorithm that, given a graph $G=(V,E)$, a cluster
+$U\subseteq V$ with $\vol_{G}(U)=m$ and $\out_G(U)= b$, and
+parameters $\alpha,\phi$, with $\alpha\le{1}/(4\gkrv\log_2 m)$ computes an
+$(\alpha,\phi)$-ED of $U$ in $\tilde{O}(b/\phi^2+m/\phi)$ time with high
+probability. In particular
+\begin{enumerate}
+\item $\sum_{i=1}^{k}\out_G(U_{i})\le 4\out_G(U)+O(\log^3m\cdot\phi\vol_G(U))$.
+\item For all $i$: $\induced{U_i}[\alpha/\phi_i]$ is a $\phi_i$-expander.
+\item For all $i$: $\out_G(U_i)\le O(\log^6m\cdot\phi_i\vol_G(U_i))$.
+\end{enumerate}
+\end{thm}
+
+	
+	As an $(\alpha,\phi)$-ED-sequence and its corresponding $(\alpha,\phi)$-expander
+	hierarchy can be naturally computed bottom up given the above algorithm,
+	we immediately get the following corollary.
+	\begin{cor}\label{cor:hierarchy}
+		There is a randomized algorithm that, given a graph $G$ with $m$
+		edges and parameters $\alpha,\phi$, with
+                $\alpha\le{1}/(2\gkrv\log_2 m)$ computes an $(\alpha,\phi)$-expander
+		decomposition sequence of $G$ and its corresponding expander hierarchy
+		in $\tilde{O}(m/\phi)$ time with high probability. 
+	\end{cor}
+
+      
+
+\noindent
+The remainder of this section is devoted to proving \Cref{thm:decomp}.
+
+%{\color{gray}
+%\subsection{(old) Boundary-Linked Expander Decomposition and Hierarchy}
+%\label{sec:decomposition}
+% 
+%First, we give some definitions related to boundary-linked expander
+%decomposition and hierarchy. For an unweighted graph $G=(V,E)$ and a parameter
+%$\alpha>0$, we say that a subset $S\subseteq V$ is
+%\emph{$\alpha$-boundary-linked in $G$} if for any bi-partition $(A,B)$ of $S$,
+%$$|E_G(A,B)|\ge\alpha\cdot\min\{|E_G(A,V\setminus S)|,|E_G(B,V\setminus S)|\}.$$ 
+%We say that $S$ is \emph{$(\alpha,\phi)$-linked in $G$} if $S$ is $\alpha$-boundary-linked in $G$ and $\Phi_{G\{S\}}\ge \phi$. 
+%A partition $\vset=\{V_1,\ldots,V_k\}$ of $V$ is an $\alpha$-\emph{\phiep} if $V_i$ is $(\alpha, \phi)$-linked in $G$ for each $1\le i\le k$.
+%%\begin{definition}
+%%Given an unweighted graph $G=(V,E)$ and a parameter $\alpha>0$, we say that a subset $S\subseteq V$ is \emph{$\alpha$-boundary-linked} in $G$ if for any bi-partition $(A,B)$ of $S$, we have
+%%$|E(A,B)|\ge\alpha\cdot\min\{|E(A,V\setminus S)|,|E(B,V\setminus S)|\}$. 
+%%\end{definition}
+%%
+%%\iffalse
+%%We remark that, if a subset $S\subseteq V$ is $\alpha$-boundary-linked in $G$, then for every vertex $v\in S$ such that $\deg(v)\le \Gamma(S)/2$, if we consider the bi-partition $(\{v\},S\setminus\{v\})$, from the definition we have $|E(\{v\},S\setminus\{v\})|\ge \alpha\cdot (\deg(v)-|E(\{v\},S\setminus\{v\})|)$, which implies that
+%%$|E(\{v\},S\setminus\{v\})|\ge \frac{\alpha}{1+\alpha}\cdot \deg(v)$.
+%%\fi
+%%
+%%\begin{definition}
+%%Given an unweighted graph $G=(V,E)$ and real numbers $\alpha,\phi>0$, we say that a subset $S\subseteq V$ is \emph{$(\alpha,\phi)$-linked} in $G$ if $S$ is $\alpha$-boundary-linked in $G$ and $\Phi_{G\{S\}}\ge \phi$. %We also say that the subset $G[S]$ is an \emph{$(\alpha,\phi)$-expander} in $G$.
+%%\end{definition}
+% 
+%%\begin{definition}[Boundary-Linked Expander Partition]
+%%Given an unweighted graph $G=(V,E)$ and a parameter $\phi>0$, we say that a partition $\{V_1,\ldots,V_k\}$ of $V$ is an $\alpha$-\emph{\phiep} if, for each $1\le i\le k$, $V_i$ is $(\alpha, \phi)$-linked in $G$.
+%%\end{definition}
+% 
+%The main technical result in this section is an algorithm for computing
+%$\alpha$-\phiep where there are only $\tilde{O}(\phi)$ fraction of edges
+%crossing the partition. We call this algorithm $\alpha$-\emph{\phied}:
+% 
+%\begin{theorem}[Boundary-Linked Expander Decomposition]
+%\label{thm:strong_expander_decomposition}
+%There is a randomized algorithm, that,
+%given an unweighted multigraph $G=(V,E)$ with $m$ edges and any parameter $\phi$ such that $\phi=\Omega(\log^5m/m)$ and $\phi=O(1/\log^6m)$,
+%computes a partition $\vset=\{V_1,\ldots,V_k\}$ of $V$,
+%such that: 
+%\begin{enumerate}
+%\item With probability $1-o(m^{-8})$, $\vset$ is an $\alpha$-\phiep where $\alpha = \log^{-5}m$.
+%%for each $1\le i\le k$, the subset $V_i$ is $(\Omega(\log^{-5}m), \phi)$-linked in $G$;
+%\item $\sum_{i=1}^k|\Gamma(V_i)|=O(\phi  m\log^5 m)$.
+%\end{enumerate}
+%Moreover, the running time of the algorithm is $O(m\log^4 m/\phi)$.
+%\end{theorem}
+% 
+% 
+% 
+%\begin{theorem}[Boundary-Linked Expander Decomposition]
+%        \label{thm:strong_expander_decomposition}
+%        There is a randomized algorithm, that,
+%        given an unweighted multigraph $\overline{G}=(\overline{V},\overline{E})$, an induced subgraph $G=(V,E) = \overline{G}[V]$ with $m$ edges and $b$ boundary edges in $\overline{G}$,
+%        and any parameter $\phi$ such that $\phi=\Omega(\log^5m/m)$ and $\phi=O(1/\log^6m)$,
+%        computes a partition $\vset=\{V_1,\ldots,V_k\}$ of $V$,
+%        such that: 
+%        \begin{enumerate}
+%        	\item With probability $1-o(m^{-8})$, each $V_i$ is $(\alpha,\phi)$-linked in $\overline{G}$ where $\alpha = \log^{-5}m$.
+%        	\item $\sum_{i=1}^k|\Gamma(V_i)|=O(\phi  m\log^5 m)+b$.
+%        \end{enumerate}
+%        Moreover, the running time of the algorithm is $O((m+b/\phi)\log^4 m/\phi)$.
+%\end{theorem}
+% 
+%%When we apply Theorem~\ref{thm:strong_expander_decomposition} to some graph $G$ with some parameter $\phi$, we also say that we perform a \emph{boundary-linked $\phi$-expander decomposition} on $G$. Clearly, its output partition $\{V_1,\ldots,V_k\}$ of $V(G)$ is a boundary-linked $\phi$-expander partition.
+% 
+%\thatchaphol{TODO: define this algorithm when the input graph has boundary edges.}
+%We can naturally use \Cref{thm:strong_expander_decomposition} to hierarchically decompose  graphs in a bottom-up way: Given an unweighted graph $G$, we proceeds in rounds. First, we set $G^0=G$. For each $i\ge 0$, in the $i$th round, we perform a $\alpha$-\phied on $G^i$ and obtain a partition $\uset_i$ of $V(G^i)$, and then set the graph $G^{i+1}$ to be the contracted multigraph $\tilde{G}^{i}_{\uset_i}$. We continue this process until some computed graph $G^{t}$ contains no edge. 
+%Note that this process indeed ends after $t=O(\log_{1/(\phi\log^5m)}m)$ rounds, because from \Cref{thm:strong_expander_decomposition}, we have $\phi=O(1/\log^6m)$ and,for each $i\ge 0$, $|E(G^{i+1})|\le O(\phi\cdot\log^5m)|E(G^{i+1})|$. 
+%We call $(G^0,G^1,\ldots,G^t)$ the \emph{$(\alpha,\phi)$-expander decomposition sequence} or \emph{$(\alpha,\phi)$-ED-sequence}.
+% 
+% 
+% 
+%%
+%%Given an unweighted connected graph $G$ and a parameter $\phi>0$, the \emph{$\phi$-expander decomposition sequence} (which is also referred to as the $\phi$-ED-sequence) consists of a sequence of unweighted multigraphs $(G^0,G^1,\ldots,G^t)$, such that:
+%%\begin{enumerate}
+%%	\item $G^0=G$;
+%%	\item $G^t$ contains a single vertex and no edges; and
+%%	\item for each $0\le i\le t-1$, the graph $G^{i+1}$ is the contracted multi-graph ${G}^i_{\mathcal{U}_i}$ of $G^{i}$, where $\mathcal{U}_i$ is a boundary-linked $\phi$-expander partition of $V(G^i)$.
+%%\end{enumerate}
+% 
+%Next, we define the central notion of this paper, the expander hierarchy.\thatchaphol{Just say that it is a tree corresponding to the laminar family defined by clusters in $G^0,G^1,\ldots,G^t$. Say that when we maintain the hierarchy, we always maintain the ED-sequence corresponds to it}
+% 
+%\begin{definition}[Expander Hierarchy]
+%        Given a $(\alpha,\phi)$-ED-sequence $(G^0,G^1,\ldots,G^t)$ of a connected graph $G$, we define its \emph{$(\alpha,\phi)$-expander hierarchy} (or $(\alpha,\phi)$-EH) to be a layered weighted tree $T$, such that:
+%        \begin{enumerate}
+%        	\item for each $0\le i\le t$, $V_i(T)=V(G_{t-i})$ (so the root of $T$ is a single node, and $L(T)=V(G_0)=V(G)$); and
+%        	\item for each $0\le i\le t-1$, and for each node $u_j\in V(G_{t-i})=V_i(T)$, denote $U_j\subseteq V(G_{t-i-1})$ to be the cluster in $G_{t-i-1}$ that it corresponds to, then there is an edge connecting $u_j$ to each vertex $v\in U_j\subseteq V(G_{t-i-1})=V_{i+1}(T)$ with capacity $|\Gamma_{G_{t-i-1}}(U_j)|$.
+%        \end{enumerate}
+%\end{definition}
+% 
+%We also call $t$ the \emph{depth} of the expander hierarchy. The definition can be easily extended for a disconnected graph where we obtain a tree for each connected component of the graph.
+%From the above discussion, we see that \Cref{thm:strong_expander_decomposition} immediately implies an algorithm for building expander hierarchies:
+% 
+%\begin{corollary}
+%        \label{lem:static_EH_construction}
+%        There is a randomized algorithm, that,
+%        given any unweighted connected graph $G=(V,E)$ with $m$ edges and any parameter $\phi$ such that $\phi=\Omega(\log^5m/m)$ and $\phi=O(1/\log^6m)$, with high probability, computes a $(\alpha,\phi)$-expander hierarchy of $G$ where $\alpha = \log^{-5}m$. Moreover, the running time of the algorithm is $O(m\log^5m/\phi)$.
+%\end{corollary}
+% 
+% 
+%By the guarantee of \Cref{thm:strong_expander_decomposition}, we will be using the boundary-linkedness parameter $\alpha=\log^{-5}m$ throughout the paper. From now, we usually omit writing $\alpha$ in an $\alpha$-boundary-linked $\phi$-expander partition/decomposition,  $(\alpha,\phi)$-ED-sequence, and $(\alpha,\phi)$-EH whenever $\alpha=\Theta(\log^{-5}m)$.\footnote{We remark that, we did not make any effort to reduce the exponent in the boundary-linkedness parameter, $\Omega(\log^{-5}m)$. It is possible that it can be improved to $\log^{-c}m$ with smaller constant $c\ge 2$, but as we will see, as long as it is $\log^{-O(1)}m$, it will not influence our main results, since the polylog factor can be ``absorbed'' by the $n^{o(1)}$ factor.} The remaining of this section is for proving \Cref{thm:strong_expander_decomposition}.
+% 
+%%\input{static_expander_hierarchy} 
+%}
+
+
+
+
+
+
+
+
+\subsection{The Key Subroutine}
+
+
+
+The major building block for our algorithm is the following sub-routine that
+when applied to a cluster either (1) finds a sparse balanced cut, or (2) finds
+a sparse unbalanced cut such that the large side of the cut forms a cluster
+with good expansion. The sub-routine uses the cut matching game due to
+Khandekar, Rao, and Vazirani\cite{khandekar2009graph} and adds a pruning step
+(\cite{SaranurakW19expander}) for the case that the cut-matching step returns
+a very unbalanced cut. The Pruning step is the same as
+in~\cite{SaranurakW19expander} but here we give a different analysis that shows
+a stronger guarantee.
+
+
+
+
+
+\begin{lemma}[Cut-Matching + Trimming]
+\label{thm:cut-matching-trimming}
+Given an unweighted graph $G=(V,E)$ with $m$ edges and parameters $\phi,w$ with
+$w<{1}/(8\phi)$, a cut-matching+trimming step runs in time $O(m\log
+m/\phi)$ and must end in one of the following two cases:
+\begin{enumerate}
+%\item We conclude that $G$ has conductance $\Phi_G\geq \phi$. This conclusion
+%is wrong with probability $o(m^{-10})$.
+\item We find a cut $(A,\bar{A})$ of $G$
+with $cut_G(A,\bar{A})\le \gkrv\cdot\phi\min\{\vol_G(A),\vol_G(\bar{A})\}$,
+and $\vol_G(A)$, $\vol_G(\bar{A})$
+are both $\Omega(m/\log^2 m)$, i.e., we find a relatively balanced low
+conductance cut.
+\item We find a cut $(A,\bar{A})$,
+with $cut_G(A,\bar{A})\le \gkrv\cdot\phi\min\{\vol_G(A),\vol_G(\bar{A})\}$, and
+$\vol_G(\bar{A})=m/10$. Moreover, we conclude that
+$\induced{A}^w$ is a $\phi$-expander. This conclusion may be wrong with probability
+$o(m^{-10})$. 
+\end{enumerate}
+\end{lemma}
+  
+
+
+
+
+%\begin{comment}
+%\bigskip
+%\hrule
+%\bigskip
+
+\noindent
+In the remainder of this section we prove the above theorem.
+
+%{\color{red} bla bla}
+
+
+\def\gorig{\gamma_{\textsc{krv}}}
+
+\bigskip
+\noindent
+We  use a standard adaptation by
+Saranurak and Wang~\cite{SaranurakW19expander} of the {\em cut-matching
+  framework}, which was originally proposed by Khandekar, Rao and
+Vazirani~\cite{khandekar2009graph}. The following \emph{cut-matching step} was proved
+in~\cite{SaranurakW19expander}.
+\begin{lemma}[Adapted Statement of Theorem 2.2 in~\cite{SaranurakW19expander}]
+\label{thm:cut-matching}
+Given an unweighted graph $G=(V,E)$ with $m$ edges and a parameter $\phi>0$, the
+\emph{cut-matching step} takes $O(m\log m/\phi)$ time and must end with one of
+three cases:
+\begin{enumerate}
+\item We conclude that $G$ has conductance $\Phi_G\geq8\phi$. This conclusion
+is wrong with probability $o(m^{-10})$.
+\item We find a cut $(A,\bar{A})$ of $G$ with conductance
+$\Phi_G(A)\le\gorig\phi$, and $\vol_G(A),\vol_G(\bar{A})$
+are both at least $m/(100\gorig)$, i.e., we find a relatively balanced low
+conductance cut.
+%{\color{red}
+%\item We find a cut $(A,\overline{A})$, such that
+%$\Phi_G(A)\le c_0\phi\log^2 m$ for some constant $c_0$ and
+%$\vol_G(\overline{A})\leq m/(10c_0\log^2 m)$. Moreover, with probability
+%$1-o(m^{-10})$, $A$ is a near $\phi$-expander.
+%}
+\item We find a cut $(A,\bar{A})$, such that
+$\Phi_G(A)\le\gorig\phi$ and
+$\vol_G(\bar{A})\le m/(100\gorig)$. Moreover, we conclude that
+$A$ is a near $8\phi$-expander. This conclusion may be wrong with probability
+$o(m^{-10})$.
+
+
+
+
+
+%with probability
+%$1-o(m^{-10})$, $A$ is a near $\phi$-expander.
+\end{enumerate}
+Here, $\gorig = O(\log^2 m)$. 
+\end{lemma}
+
+
+
+Recall the definition of near expanders from \Cref{defn:nearlyexp}.
+We remark that this is the only building block that is randomized in
+our algorithms. Once we derandomize it, all our algorithms become
+deterministic. In fact, in a recent paper~\cite{ChuzhoyGLNPS19det}, a
+deterministic counterpart of the cut-matching step was constructed. We will use
+their results and roughly show how to make our algorithms deterministic in
+Section~\ref{sec:deterministic-EH}.
+
+
+  In order to obtain \Cref{thm:cut-matching-trimming}, we proceed as
+  follows. We run the cut-matching step from \Cref{thm:cut-matching} on the graph $G$. If we are in Case~1
+  of \Cref{thm:cut-matching} we obtain a valid set $A$ for Case~2 in
+  \Cref{thm:cut-matching-trimming}, where $\bar{A}$ is the empty set. If
+  we are in Case~2 we obtain valids set $A,\bar{A}$ for Case~1 in
+  \Cref{thm:cut-matching-trimming}. If we are in Case~3 we perform a
+  \emph{trimming operation} on the set $A$ to obtain a set $A'$. 
+   We will need to prove that the set $A'$ fulfills all
+  properties required for \Cref{thm:cut-matching-trimming}.
+  
+  The trimming operation (stated below in \Cref{lem:trimming}) is algorithmically exactly the same as in \cite{SaranurakW19expander}. 
+  The only difference is in the analysis; we open their black-box and state the guarantee about flow explicitly. 
+  Then, we give a new analysis and conclude a stronger statement than the one in \cite{SaranurakW19expander}.
+  More precisely, we show that $G[A']^w$ is a $\phi$-expander while they only show that $G[A']^1$ is a $\phi$-expander.
+  
+  
+
+
+  
+
+%\begin{theorem}[trimming step from \cite{SaranurakW19expander}]
+%\label{thm:trimming}
+%Given a graph $H=(U,E)$, and a subset $A\subseteq U$ such that
+%$A$ is a near $\phi$-expander in $H$ and $E_H(A,\bar{A})\le\phi\vol_H(A)/10$.
+%The trimming step finds $A'\subseteq A$
+%such that $H[A']^1$ is a $\phi/6$-expander,
+%$\vol_H(A')\ge\vol_H(A)-4|E_H(A,\bar{A})|/\phi$, and
+%$|E_H(A',\bar{A'})|\le 2|E_H(A,\bar{A})|$. The running time is
+%$O(\frac{1}{\phi^2}|E_H(A,\bar{A})|\log m)$.
+%\end{theorem}
+
+
+
+
+\begin{lemma}[Trimming]\label{lem:trimming}
+We can compute a pruned set $P \subset A$ in time $O(\log m|E_G(A,\bar{A})|/\phi^2)$ with the following properties:
+\begin{enumerate}
+\item $\vol_G(P)\le\frac{4}{\phi}|E_G(A,\bar{A})|$\label{pruning:A}
+\item $|E_G(A',\bar{A'})|\le 2|E_G(A,\bar{A})|$\label{pruning:B}
+\end{enumerate}
+where $A'=A\setminus P$. In addition the following flow problem is feasible
+in $\induced{A'}$. 
+\begin{itemize}
+\item $\Delta(v)=\frac{2}{\phi}|E_G(\{v\},V\setminus A')|$ 
+\item $T(v)=\vol_{G}(v)$ 
+\item $c(e)=2/\phi$ for every edge in $G[A']$. 
+\end{itemize}
+\end{lemma}
+\begin{proof}
+We run the algorithm from 
+Lemma~\ref{lem: incrementalFlow} on $\induced{A}[1]$ with $c(e)=2/\phi$  for every edge.
+Then we increase $\Delta(v)$ by $2/\phi$ for every edge in $E_G(A,\bar{A})$.
+
+The resulting pruned set $P$ fulfills the properties. Property~\ref{pruning:A}
+follows as
+\begin{equation*}
+\vol_{\induced{A}[1]}(P)=\vol_{G}(P)\le 2\textstyle{\sum_v}\Delta(v)=\tfrac{4}{\phi}|E_G(A,\bar{A})|\enspace.\qedhere
+\end{equation*}
+%The second property follows because
+%$  |E_{G}(A',\bar{A'})|
+%=  |E_{\induced{A}[1]}(A',\bar{A'})|
+%\le 2\sum_v\Delta(v)/\tfrac{2}{\phi}
+%\le 2|E_G(A,\bar{A})|\tfrac{2}{\phi}/\tfrac{2}{\phi}
+%=2|E_G(A,\bar{A})|
+%$
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+%\begin{theorem}[trimming step from \cite{SaranurakW19expander}]
+%\label{thm:trimming}
+%Given a graph $H=(U,E)$, and a subset $A\subseteq U$ such that
+%$A$ is a near $\phi$-expander in $H$ and $E_H(A,\bar{A})\le\phi\vol_H(A)/10$.
+%The trimming step finds $A'\subseteq A$
+%such that $H[A']^1$ is a $\phi/6$-expander,
+%$\vol_H(A')\ge\vol_H(A)-4|E_H(A,\bar{A})|/\phi$, and
+%$|E_H(A',\bar{A'})|\le 2|E_H(A,\bar{A})|$. The running time is
+%$O(\frac{1}{\phi^2}|E_H(A,\bar{A})|\log m)$.
+%\end{theorem}
+
+
+We have to argue that $A'=A\setminus P$ fulfills all requirements of set $A$ in
+Case~2 of \Cref{thm:cut-matching-trimming}.
+
+\begin{itemize}
+\item $\Phi_G(A')\le\gkrv\phi$.\hfill\\
+The conductance of the cut is $|E_G(A',\bar{A'})|/\vol_G(\bar{A'})$. We have
+\begin{equation*}
+\begin{split}
+\vol_G(\bar{A'})
+&\ge\vol_G(\bar{A})
+\ge\tfrac{1}{\gorig\phi}|E_G(A,\bar{A})|
+\ge\tfrac{1}{2\gorig\phi}|E_G(A',\bar{A'})|\enspace.
+\end{split}
+\end{equation*}
+Hence, setting $\gkrv=2\gorig=O(\log^2 n)$ is sufficient.
+\item
+$\vol_G(\bar{A'})\le m/10$.\\
+\begin{equation*}
+\begin{split}
+\vol_G(\bar{A'})
+&\le \vol_G(P) + \vol_G(\bar{A})
+\le \tfrac{4}{\phi}|E_G(A,\bar{A})| + \vol_G(\bar{A})
+\le \tfrac{4}{\phi}\gorig\phi\vol_G(\bar{A}) + \vol_G(\bar{A})\\
+&\le 5\gkrv\vol_G(\bar{A}) = m/10\enspace.
+\end{split}
+\end{equation*}
+\end{itemize}
+
+The final property is given by the following lemma.
+  \begin{lemma}
+  If $w\le1/(8\phi)$ then $\induced{A'}[w]$ is a $\phi$-expander.
+  \end{lemma}
+  \begin{proof}
+  %Since $A$ forms a sparse cut in $G$ 
+  Directly from the guarantee of the cut-matching step from \Cref{thm:cut-matching}, we get that 
+  \begin{equation}
+  |E_{G}(A,\bar{A})|\le\gorig\phi\vol_{G}(\bar{A})\le\phi m/16\le\phi\vol_{G}(A)/16. \label{eq:small boundary}
+  \end{equation}
+Now, consider a subset $S\subseteq{A'}$ such that $\vol_{\induced{A'}[w]}(S) \le
+  \vol_{\induced{A'}[w]}(A')/2$. We first show a helpful claim:
+     \begin{claim}
+     $\vol_G(S) \le \frac{2}{3}\vol_G(A')$.
+     \end{claim}
+     \begin{proof}
+       By the guarantee of the trimming operation from \Cref{lem:trimming} and \Cref{eq:small boundary},
+       $\vol_G(P)\le\frac{4}{\phi}\cdot|E_G(A,\bar{A})| \le
+       \frac{4}{\phi}\cdot\frac{\phi}{16}\vol_{G}(A)\le\vol_{G}(A)/4$.
+       So $\vol_{G}(A')=\vol_G(A)-\vol_G(P)\ge3\vol_{G}(A)/4$.
+       Again by \Cref{lem:trimming} and \Cref{eq:small boundary}, we have $|E_G(A',\bar{A'})|\le 2|E_G(A,\bar{A})|\le 2\cdot\frac{\phi}{16}\vol_{G}(A)\le\frac{\phi}{6}\vol_G(A')$.
+       We get
+       \begin{equation*}\begin{split}
+         \vol_G(S)&
+         \le\vol_{\induced{A'}[w]}(S)
+         \le\vol_{\induced{A'}[w]}(A')/2
+           =\tfrac{1}{2}(\vol_{G}(A')+(w-1)|E_{G}(A',\bar{A'})|)\\
+        & \le\tfrac{1}{2}(\vol_{G}(A')+\tfrac{1}{8\phi}\cdot\tfrac{\phi}{6}\vol_{G}(A'))
+         \le\tfrac{2}{3}\vol_{G}(A')\enspace.\\
+        \end{split}
+        \end{equation*}
+        The equality holds because edges between $A'$ and
+        $\bar{A'}=V\setminus A'$ are turned into self-loops of weight $w$ in
+        $\induced{A'}[w]$ while having weight $1$ in $G$. Hence, the degree of a vertex in $A'$ incident to
+        such an edge increases by $w-1$. The following inequality uses $w-1\le
+        1/(8\phi)$ and our previous bound on $|E_{G}(A',\bar{A'})|$.
+        \end{proof}
+
+        \def\H{\induced{A'}[w]}
+
+        \noindent        
+Recall that $\border_{A'}(S):=|E_G(S,V\setminus A')|$ and
+$\cut_{A'}(S):=|E_G(S,A'\setminus S)|$.       
+We have to show that $\cut_{A'}(S)\ge \phi\cdot\vol_{\H}(S)$.
+From $\vol_G(S)\le\frac{2}{3}\vol_G(A')$ we get
+$\vol_G(A'\setminus S)=\vol_G(A')-\vol_G(S)\ge\tfrac{3}{2}\vol_G(S)-\vol_G(S)\ge\vol_G(S)/2$. The fact that $A$ is a near
+${8\phi}$-expander in $G$
+gives that
+\begin{equation}
+\label{eqn:helper}
+\begin{split}
+\cut_{A'}(S)+\border_{A'}(S)
+&\ge 8\phi\cdot\min\{\vol_G(S),\vol_G(A\setminus S)\}\\
+&\ge 8\phi\cdot\min\{\vol_G(S),\vol_G(A'\setminus S)\}\\
+&\ge 4\phi\cdot\vol_G(S)\enspace.
+\end{split}
+\end{equation}
+By the feasibility of the flow problem for $\induced{A'}$ we obtain
+\begin{equation*}
+\begin{split}
+\tfrac{2}{\phi}\cdot\border_{A'}(S)\le\Delta(S)
+&\le T(S)+\tfrac{2}{\phi}\cut_{A'}(S)\\
+&= \vol_G(S)+\tfrac{2}{\phi}\cut_{A'}(S)\\
+&\le \tfrac{1}{4\phi}\border_{A'}(S)+(\tfrac{1}{4\phi}+\tfrac{2}{\phi})\cut_{A'}(S)\enspace,
+\end{split}
+\end{equation*}
+which yields $\border_{A'}(S)\le 9/7\cdot\cut_{A'}(S)\le 2\cut_{A'}(S)$.
+Here, the first inequality is due to the fact that the flow problem
+injects $2/\phi$ units of flow for every border edge.
+The second inequality follows because
+the total flow that can be absorbed at the vertices of $S$ is at most $T(S)$
+and the flow that can be send to $A'\setminus S$ is at most $\tfrac{2}{\phi}\cut_{A'}(S)$ as each edge has capacity $2/\phi$.
+The final step uses Equation~\ref{eqn:helper}.
+        
+Finally, we obtain
+\begin{equation*}
+\begin{split}
+\tfrac{1}{\phi}\cut_{A'}(S)
+&\ge\tfrac{1}{4\phi}(\cut_{A'}(S)+2\cut_{A'}(S))+\tfrac{1}{4\phi}\cut_{A'}(S)\\
+&\ge\tfrac{1}{4\phi}(\cut_{A'}(S)+\border_{A'}(S))+\tfrac{1}{8\phi}\border_{A'}(S)\\
+&\ge\vol_G(S)+w\border_{A'}(S)
+\ge\vol_{\H}(S)\enspace,
+\end{split}
+\end{equation*}
+as desired.
+\end{proof}
+
+\paragraph{Running time.} The running time of the cut-matching step from \Cref{thm:cut-matching} is $O(m\log m/\phi)$. The
+running time of the trimming step from \Cref{lem:trimming} is $O(\log m |E_G(A,\bar{A})|/\phi^2) = O(m\log m/\phi)$ by \Cref{eq:small boundary}. Hence, the total running time is $O(m\log m/\phi)$.
+
+
+
+
+
+\subsection{The Algorithm}
+The algorithm maintains an expansion parameter $\varphi$ and a partitioning
+$\U$ that initially just contains the set $U$ (i.e., the cluster $U\subseteq V$
+on which we startet the algorithm) as an active
+cluster. Recall that $\vol_G(U)=m$.
+Then the algorithm proceeds in rounds, where a round is
+an iteration of the outer while loop. During a round the algorithm tries to
+certify for all active clusters $U_i$ in $\U$ that
+$\induced{U_i}^{\alpha/\varphi}$ is $\varphi$-expanding. For this it uses the
+cut-matching+trimming algorithm from \Cref{thm:cut-matching-trimming} with
+parameter $\varphi$ on the graph
+$\induced{U_i}^{\alpha/\varphi}$. From \Cref{thm:cut-matching-trimming}, there
+are two possible outcomes:
+
+
+\smallskip
+\noindent
+\textbf{Case 1.} The framework finds a sparse fairly balanced cut
+$(A, \bar{A})$. Then the algorithm just replaces $U_i$ by $A$ and $\bar{A}$
+in $\U$.
+
+
+  
+\begin{algorithm}[t]%
+\setstretch{1.1}%
+%\SetAlgoLined
+\SetKwInOut{Input}{input}\SetKwInOut{Output}{output}%
+\SetKwData{false}{false}\SetKwFunction{expansion}{expands}%
+\SetKwData{true}{true}%
+
+\Input{graph $G=(V,E)$, cluster $U\subseteq V$, parameters $\alpha,\phi$}%
+\Output{partition $\U=(U_1,\dots,U_k)$ of $U$, expansion bounds $\phi_1,\dots,\phi_k$}%
+\BlankLine%
+
+%$\varphi\leftarrow 6\phi$\;
+define $\U$ to contain only $U$ as an active cluster\;
+\While{$\exists$ active sub-cluster in $\U$}{%
+    $\varphi\leftarrow\max\Big\{\frac{1}{8\gkrv\log_2^2m}\cdot{\sum_{\text{act.\ $i$}}\out(U_i)}/{\sum_{\text{act.\ $i$}}\vol(U_i)}~,~\phi\Big\}$\;
+    \lFor{ $U_i\in \U$}{ $\expansion(U_i,\varphi)\gets \false$}
+    \While{$\exists$ active cluster $U_i$ with $\expansion(U_i,\varphi)=\false$}{%
+        apply cut-matching + trimming from \Cref{thm:cut-matching-trimming} to $\induced{U_i}[\alpha/\varphi]$\;
+        \textbf{case~1}: replace $U_i$ by active sets $A$ and $\bar{A}$ in $\U$\;
+        \textbf{case~2}: $\expansion(A,\varphi)\gets \true$\tcp*{$A$ is $\varphi$-expanding, w.h.p.}
+        \hphantom{\textbf{case~2}:} replace $U_i$ by active sets $A$ and $\bar{A}$ in $\U$\;
+    }
+    \For{every active set $U_i\in \U$}{%
+      \If(\tcp*[f]{check Property~\ref{ed:localboundary}}){$\out(U_i)\le 80\gkrv\log^4m\cdot\varphi\vol(U_i)$}{%
+         $\phi_i\leftarrow\varphi$\tcp*{set expansion bound for $U_i$}
+        deactivate $U_i$\tcp*{$U_i$ fulfills Property~\ref{ed:expanding} (w.h.p.)~and \ref{ed:localboundary}}    
+      }
+    }
+}
+\caption{An algorithm to compute an $(\alpha,\phi)$-expander decomposition.}%
+\label{algo}
+\end{algorithm}
+
+
+\smallskip
+\noindent
+\textbf{Case 2.} The framework finds an unbalanced cut $(A, \bar{A})$ and concludes that the larger
+part $A$ forms a $\varphi$-expander. Then the algorithm
+replaces $U_i$ by $A$ and $\bar{A}$ and remembers the conclusion that $A$ is
+expanding, i.e., the algorithm will not work on $A$ again during a round.
+
+\medskip
+\noindent
+After the algorithm has determined that w.h.p.\ all active clusters in $\U$ are
+$\varphi$-expanding it checks for every cluster whether
+Property~\ref{ed:localboundary} from \Cref{def:decomp} of the boundary-linked expander-decomposition holds. If this is
+the case for a cluster $U_i$ the algorithm sets $\phi_i$ to the current value
+of $\varphi$ and deactivates the cluster.
+
+
+
+%After the end of the inner while loop all active clusters fulfill that
+%$\induced{U_i}^{\alpha/\varphi}$ is $\varphi$-expanding (as long as the
+%algorithm did not perform a wrong conclusion due to an error in the
+%cut-matching framework). Now, the algorithm deactivates all clusters that
+%fulfill Property~\ref{ed:localboundary} of an expander decomposition. This
+%means these clusters fulfill Property~\ref{ed:expanding} and
+%Property~\ref{ed:localboundary}.
+
+The algorithm then proceeds to the next round (possibly increasing $\varphi$)
+and continues until no active clusters are left. Algorithm~\ref{algo} gives an
+overview of the algorithm.
+%Then it increases the value of $\varphi$
+%and continues on the still active clusters.
+
+\subsection{The Analysis}
+In the following we assume that all conclusions by the algorithm that are
+correct with high probability are indeed correct.
+
+It is clear that when the algorithm terminates all clusters fulfill
+Property~\ref{ed:expanding} and Property~\ref{ed:localboundary}, i.e., we only
+have to prove that the partition $\U$ fulfills
+Property~\ref{ed:globalboundary} and that the algorithm indeed terminates.
+  
+
+\def\cluster{\operatorname{cluster}}
+
+
+  Let for a subset $X$ $\ivol_G(X):=\sum_{x\in X}\out{\{x\}}$ denote the
+  \emph{internal volume} of the set, i.e., the part of the volume that is due
+  to the edges for which both endpoints are in $X$. In the following the
+  notation $\cut_U(A)$, $\border_U(A)$, and $\out(A)$ are always w.r.t.\ the
+  graph $G$. Further we use 
+  $Z:=\log_2(\vol(U))$ as a shorthand notation. For $x\in V$
+  we use $\cluster(x)$ to denote the cluster from the partion $\U$ that $x$ is
+  contained in. If $x\notin U$ then this evaluates to $\texttt{undefined}$.
+
+
+  %Further, let for a subset
+  %$S\subseteq X$ $\border_X(S):=|\Gamma_G(S,X\setminus S)|$ denote the
+  %\emph{border of $S$} w.r.t.\ $X$, and $\cut_X(S):=|\Gamma_G(S,X\setminus S)|$\thatchaphol{Why not $E$ instead of $\Gamma$?}
+  %denote the \emph{cut of $S$} w.r.t.\ $X$. Further we use
+  %$\out(U_i)=\border_{U_i}(U_i)$ to denote the total weight of edges leaving
+  %$U_i$ and we use
+
+
+  In order to derive a bound on $\sum_{i=1}^k\out(U_i)$ we proceed as
+  follows. We distribute an initial charge to the edges incident to vertices in
+  $U$. Whenever we \emph{cut} edges, i.e., we partition a subset $U_i$ into
+  $A$ and $\bar{A}$ we redistribute charge to the edges in the cut. In the
+  end we compare the charge on edges leaving sub-clusters to the initial charge
+  and thereby obain a bound on $\sum_i\out(U_i)$. In addition we will
+  redistribute charge whenever we adjust the value of $\varphi$ in the
+  beginning of a round. However, importantly we will never increase the total
+  charge, hence, in the end we can derive a bound on the number of cut-edges by
+  comparing the charge on a cut-edge to the total \emph{initial charge}.
+
+
+  We call one iteration of the outer while-loop a round of the algorithm. 
+  Let $R$ denote an upper bound on the number of rounds. Later we will show
+  that $R\le\log_2m$. For any round $r \le R$, we maintain the following
+  invariant concerning the distribution of charge on the edges that have at
+  least one end-point from the set $U$:
+
+  \begin{quote}
+  \smallskip\noindent
+  \emph{border edges}\hfill\\
+  An edge $(u,v)$ for which not both endpoints are in the same sub-cluster of $\U$ is
+  assigned a charge of $\fB(r)(Z+\log_2(\ivol(\cluster(x))))$ for each end-point
+  $x\in\{u,v\}\cap U$. We call a charge \emph{active} if it comes from an
+  endpoint within an active cluster. This means that an edge could be assigned
+  active as well as inactive charge.
+
+  \smallskip\noindent
+  \emph{internal edges}\hfill\\
+  An edge $(u,v)$ for which both endpoints are in the same sub-cluster $U_i$ of $\U$ is
+  assigned an active charge of $\fI(r)\log_2(\ivol(U_i))$ if this cluster is
+  active. Otherwise, it is assigned a charge of $0$.
+  \end{quote}
+  
+  %\begin{align*}
+  %\text{edge between cluster $U_i$ and $V\setminus U$:} &\qquad\text{charge:~~}
+  %&\fB(r)&\cdot\log_2(\ivol(U_i))\\
+  %\text{edge between clusters $U_i$ and $U_j$:} &\qquad\text{charge:~~}
+  %&\fB(r)&\cdot(\log_2(\ivol(U_i))+\log_2(\ivol(U_j)))\\
+  %\text{internal edge in active cluster $U_i$:}        &\qquad\text{charge:~~}
+  %&\fI(r)&\cdot\log_2(\ivol(U_i))
+            %    \end{align*}
+
+  \noindent
+  We refer to the charge on border edges as \emph{border charge} and to the
+  charge on internal edges as \emph{internal charge}.
+  The factors $\fI(r)$ and $\fB(r)$ in the above definition depend on the round and are chosen as follows:
+  \begin{align*}
+    \fB(r) &= 2R-r   \\
+    \fI(r) &= 4\gkrv Z\fB(r)\varphi(r).
+  \end{align*}
+  Recall the parameter $\gkrv=O(\log^2 m)$ from the cut-matching + trimming algorithm in \Cref{thm:cut-matching-trimming}. 
+  When we call the algorithm from \Cref{thm:cut-matching-trimming} with conductance parameter $\varphi$ then the non-empty cuts returned in
+  have conductance at most $\gkrv\varphi$. Below, let $\varphi(r)$ denote the value of $\varphi$ during round $r$.
+  For technical reasons we also introduce a round $r=0$, which is the beginning
+  of the algorithm. We set $\varphi(0)=\phi$. This gives that the total
+  \emph{initial charge} is
+  \begin{equation*}
+  \begin{split}
+  \textit{initial-charge}
+  &=\fB(0)\cdot b\cdot(Z+\log_2(\ivol(U)))+4\gkrv Z\fB(0)\varphi(0)\cdot\ivol(U)\log_2(\ivol(U))\\
+  &\le 4RZ\cdot b+8\gkrv RZ^2\cdot \phi m.
+  \end{split}
+  \end{equation*}
+
+  \noindent
+  The following claim gives Property~\ref{ed:globalboundary} provided that we
+  can establish the above charge distribution without generating new charge
+  during the algorithm.
+  
+
+
+
+\begin{claim}
+Suppose that no charge is generated during the algorithm. Then
+at the end of the algorithm $\sum_i\out(U_i)\le 4b+O(\log^3m)\cdot\phi
+m$, i.e., Property~\ref{ed:globalboundary} holds.
+\end{claim}
+\begin{proof}
+Observe that in the end every inter-cluster edge will have a charge of
+at least $\fB(R)Z\ge RZ$. Therefore
+%\begin{equation*}
+%\begin{split}
+$\sum\nolimits_i \out(U_i)
+   \le\tfrac{1}{RZ}\textit{initial-charge}
+   \le4b+8\gkrv Z\cdot\phi m
+   =4b+O(\log^3m)\cdot\phi m\enspace.\hfill
+$
+% \end{split}
+%\end{equation*}
+\end{proof}
+Observe that the number of rounds performed by our algorithm is not important
+for the above claim. This is only important for the running time analysis. 
+
+
+\paragraph{No charge increase during a round.}
+The main task of the analysis is to establish the charging scheme and to show that we do not
+generate charge throughout the algorithm. We first show that we do not generate
+charge \emph{during} a round.
+  
+  Suppose \Cref{thm:cut-matching-trimming} finds a cut of conductance at most
+  $\gkrv\cdot\varphi(r)$ within the graph $H:=\induced{U_i}^{\alpha/\varphi(r)}$.
+ This means we
+  have a set $S\subseteq U_i$ with
+  \begin{equation*}
+  \cut_{U_i}(S) < \gkrv\cdot\varphi(r)\cdot\min\{\vol_H(S),\vol_H(U_i\setminus S)\}\enspace.
+  \end{equation*}
+  W.l.o.g.\ assume that $\ivol(S)\le\ivol(U_i\setminus S)$. Then
+  
+  \begin{equation*}
+  \cut_{U_i}(S) <  \gkrv\cdot\varphi(r)\vol_H(S)
+               = \gkrv\cdot\varphi(r)\cdot(\ivol(S)+\tfrac{\alpha}{\varphi(r)}\border_{U_i}(S))\enspace.
+  % +\alpha\border{U_i}{S}%|\Gamma_G(S,V\setminus U_i)|
+  \end{equation*}
+  By performing the cut, every edge that contributes to $\border_{U_i}(S)$
+  reduces its required charge by at least $\fB(r)$ because one of its endpoints
+  reduces the internal volume of its cluster by a factor of $2$. A similar
+  argument holds for the edges with both endpoints in $S$, which reduce their
+  required charge by at least $\fI(r)$. This means we obtain a charge of at
+  least
+  \begin{equation}\label{availablecharge}
+  \fB(r)\cdot\border_{U_i}(S)+\fI(r)\cdot\ivol(S)
+  \end{equation}
+  that we can redistribute to the edges in the cut so that these fulfill their
+  increased charge requirement. The new charge for the cut edges (i.e., edges in
+  $\Gamma_G(S,U_i\setminus S)$) is at most
+  \begin{equation*}
+  \fB(r)(Z+\log_2(\ivol(S)))+\fB(r)(Z+\log_2(\ivol(U_i\setminus S)))\le 4\fB(r) Z,
+  \end{equation*}
+  where $Z = \log_2(\vol(U))$. 
+  This means the new required charge is
+  \begin{equation*}\begin{split}
+  4\fB(r) Z\cdot\cut_{U_i}(S)
+      &< 4\gkrv\fB(r) Z\cdot(\varphi(r)\ivol(S)+\alpha\border_{U_i}(S))\\
+      &\le 4\gkrv\alpha Z\fB(r)\border_{U_i}(S) + 4\gkrv\varphi(r) Z\fB(r)\ivol(S)\\
+      &\stackrel{!}{\le}
+\fB(r)\cdot\border_{U_i}(S)+\fI(r)\cdot\ivol(S)\enspace,
+  \end{split}
+  \end{equation*}
+where we want to ensure the last inequality so that the new charge on cut-edges
+is at most the charge that we have for redistribution according to Equation~\ref{availablecharge}.
+We ensure the last inequality by requiring that
+\begin{equation*}
+4\gkrv\alpha Z\le 1
+\end{equation*}
+as a precondition of the theorem and by setting
+\begin{equation*}
+\fI(r):=4\gkrv\fB(r) Z\varphi(r).
+\end{equation*}
+This shows that we can redistribute enough charge to border edges and the total
+charge does not increase.
+
+
+
+\def\iact{i\in I}
+
+\paragraph{No charge increase between rounds.} Let $I$ denote the index set of
+active clusters at the start of round $r$. At the
+beginning of a round all border edges decrease their charge as $\fB(r)$
+decreases. If we choose $\varphi(r)=\phi$ then the charge on internal edges
+does not increase because in the previous round we had $\varphi(r-1)\ge\phi$
+and the charge on an internal edge is increasing with $\varphi$. Hence, we only
+need to consider the case if $\varphi(r)$ is chosen larger than $\phi$ and
+hence
+$$\varphi(r)=\frac{1}{8\gkrv
+  RZ}\cdot{\sum_{\iact}\out(U_i)}/{\sum_{\iact}\vol(U_i)}.$$
+
+For this case we show that the decrease in charge on active border edges is
+more than the increase in charge on internal edges. This is sufficient as only
+active internal edges increase their charge. Every edge in the boundary
+of an active cluster $U_i$ decreases its charge by at least
+$(\fB(r-1)-\fB(r))Z\ge Z$. This means the border charge decreases by at least
+$Z\sum_{\iact}\out(U_i)$.
+
+What is the total internal charge?
+Every edge inside an active cluster $U_i$ is assigned a charge of
+$\fI(r)\log_2(\ivol(U_i))$. Recall that we set internal charge of inactive cluster to be zero. Therefore, the total \emph{internal charge} is
+\begin{equation}
+\label{eqn:internal-charge}
+\begin{split}
+\textit{internal-charge}&=\fI(r)\sum_{\iact}\ivol(U_i)\log_2(\ivol(U_i))\\
+                        &\le4\gkrv\fB(r) Z^2\cdot\varphi(r)\cdot\sum_{\iact}\ivol(U_i)\\
+                        &\le8\gkrv R Z^2\cdot\varphi(r)\cdot\sum_{\iact}\vol(U_i)\\ 
+                        &=Z\sum_{\iact}\out(U_i)\\
+\end{split}
+\end{equation}
+where the last step follows by the choice of $\varphi(r)$.
+%\frac{1}{8\gkrv RZ}\cdot{\sum_{\iact}\out(U_i)}/{\sum_{\iact}\vol(U_i)}$.
+This means the reduction of charge on border edges is even lower bounded by the
+\emph{total} internal charge (not just the increase of internal charge). Hence,
+the overall charge is not increasing.
+
+
+%Clearly, Equation~\ref{eqn:border-charge} together with the above equation up
+%to Step~$(*)$ gives Equation~\ref{eqn:totalcharge}.
+
+
+
+\paragraph{Bound on the number of rounds.}
+In order to keep the total number of rounds small we guarantee that the active
+volume, i.e., $\sum_{\iact}\vol(U_i)$ decreases by a constant factor between
+two rounds. In order to guarantee this we first show that the choice of
+$\varphi(r)$ fulfills the following inequality.
+\begin{equation}\label{eqn:totalcharge}
+\textit{active-charge}\le 40\gkrv R^2Z^2\cdot\varphi(r)\cdot\sum_{\iact}\vol(U_i)\enspace.
+\end{equation}
+The active charge consists of the total internal charge and the active border
+charge. Equation~\ref{eqn:internal-charge} gives that
+\begin{equation*}
+\textit{internal-charge} \le8\gkrv R Z^2\cdot\varphi(r)\cdot\sum_{\iact}\vol(U_i)\enspace.
+\end{equation*}
+
+\noindent
+The active border charge is
+\begin{equation}
+\label{eqn:border-charge}
+\begin{split}
+\textit{active-border-charge} &=   \fB(r)\sum_{\iact}\out(U_i)(Z+\log_2(\ivol(U_i)))\\
+                       &\le 2\fB(r)Z\sum_{\iact}\out(U_i)\le 4RZ\sum_{\iact}\out(U_i)\\
+                       &\le 32\gkrv R^2Z^2\varphi(r)\cdot \sum_{\iact}\vol(U_i)
+\end{split}
+\end{equation}
+where the last inequality follows as the algorithm chooses
+$\varphi\ge
+\frac{1}{8\gkrv RZ}\cdot{\sum_{\iact}\out(U_i)}/{\sum_{\iact}\vol(U_i)}$.
+Combining both inequalities gives Inequality~\ref{eqn:totalcharge}.
+
+%At the beginning of a round we first initialize the charge on
+%boundary edges (note that this charge does not depend on $\varphi$). 
+%Then we choose a value for $\varphi$ (at least $\phi$) such that the following
+%inequality holds.
+
+%Observe that increasing $\varphi$ by
+%$\mathrm{d}\varphi$ increases the LHS by at least
+%$17\gkrv RZ^2\sum_{\iact}\vol(U_i)\,\mathrm{d}\varphi$ and the RHS by at most
+%$4\gkrv\fB Z\cdot\sum_{\iact}\ivol(U_i)(\log_2(\ivol(U_i))+Z)\,\mathrm{d}\varphi
+%\le 16\gkrv RZ^2\cdot\sum_{\iact}\ivol(U_i)\,\mathrm{d}\varphi$. This means we
+%can always fulfill the equation if we choose $\varphi$ large enough.
+
+
+%$2\gkrv\fB(r)
+%$Z^2\sum_{\iact}\ivol(U_i)\,\mathrm{d}\varphi$, i.e.,
+%$by choosing $A:= 2\gkrv\fB(r) Z^2$ we can always fulfill the equation by choosing
+%$$\varphi$ sufficiently large.
+
+
+
+\begin{claim}
+The term $\sum_{\iact}\vol(U_i)$ decreases by a factor of at least
+$1/2$ between two rounds of the algorithm. This gives that $R\le\log_2m$.
+\end{claim}
+\begin{proof}
+The active charge on a boundary edge is at least $RZ$. Since we do not generate
+charge during a round and we do not redistribute inactive charge we obtain that at the end of the round
+\begin{equation*}
+\begin{split}
+\sum_{\iact'}\out(U_i)
+&\le \frac{1}{RZ}\textit{active-charge}'
+\le \frac{1}{RZ}\textit{active-charge}
+\le 40\gkrv RZ\varphi(r)\sum_{\iact}\vol(U_i)\\
+&= 40\gkrv RZ\varphi(r)\sum_{\iact}\vol(U_i)\enspace,
+\end{split}
+\end{equation*}
+where $I'$ denotes the set of active cluster after the first inner while-loop
+(i.e., before we start deactivating clusters). We use $\textit{active-charge}'$
+to denote the active charge at this time. The last equation holds because the
+active volume does not change during the first while-loop.
+
+Now a simple averaging argument gives that the volume in ``bad'' clusters (i.e.~active
+clusters that have $80\gkrv\varphi(r) RZ\vol(U_i)<\out(U_i)$)
+is at most half of the active volume. These are the clusters that make it to
+the next round. Hence, the claim follows.
+\end{proof}
+
+%It remains to show that the algorithms choice of $\varphi$ guarantees
+%Equation~\ref{eqn:totalcharge}. For this we derive bounds on the active border
+%charge and the internal charge (recall that internal charge is always active).
+% 
+%\begin{equation}
+%\label{eqn:border-charge}
+%\begin{split}
+%\textit{active-border-charge} &=   \fB(r)\sum_{\iact}\out(U_i)(Z+\log_2(\ivol(U_i)))
+%                       \le 2\fB(r)Z\sum_{\iact}\out(U_i)\\
+%                       &\le 8\gkrv RZ^2\varphi(r)\cdot \sum_{\iact}\vol(U_i)
+%\end{split}
+%\end{equation}
+%where the last inequality follows as the algorithm chooses $\varphi\ge
+%\frac{1}{2\gkrv Z}\cdot{\sum_{\iact}\out(U_i)}/{\sum_{\iact}\vol(U_i)}$.
+% 
+% 
+%%we choose $\varphi(r)$ for the new round as
+%% so that the last inequality holds.
+%%{\color{red} what happens if we choose $\varphi=\phi$; then the charge on an
+%%  internal edge does not increase as in the previous round I had at least such
+%%  a value of $\varphi$;}
+% 
+% 
+%Every edge inside an active cluster $U_i$ is assigned a charge of
+%$\fI(r)\log_2(\ivol(U_i))$. Hence the total \emph{internal charge} is
+%\begin{equation}
+%\label{eqn:internal-charge}
+%\begin{split}
+%\textit{internal-charge}&=\fI(r)\sum_{\iact}\ivol(U_i)\log_2(\ivol(U_i))
+%                        %&\le2\fB(r) Z^2\cdot\varphi(r)\cdot\sum_{\text{act.\ $i$}}\ivol(U_i)\\
+%                        \le A\cdot\varphi\cdot\sum_{\iact}\vol(U_i)~~~~~(*)\\
+%                        &=\frac{\fB(r)}{2Z}\cdot\sum_{\iact}\out(U_i)
+%                        \le\sum_{\iact}\out(U_i)
+%\end{split}
+%\end{equation}
+%Clearly, Equation~\ref{eqn:border-charge} together with the above equation up
+%to Step~$(*)$ gives Equation~\ref{eqn:totalcharge}.
+
+
+
+
+
+
+%However, the internal charge is at most
+%this quantity according to Equation~\ref{eqn:internal-charge}. Therefore the
+%total charge is not increasing.
+
+
+\paragraph{Running time.}
+We first derive a bound on the running time of a single round. When we apply
+the cut-matching+trimming algorithm from \Cref{thm:cut-matching-trimming} to a
+subgraph $G[U_i]^w$ we can charge the running time to the edges in
+$G[U_i]^w$. %Let $m_{U_i}$ denote the number of these edges.
+We charge $O(\frac{1}{\varphi}\log m)= O(\frac{1}{\phi}\log m)$ to every edge.
+Whenever we charge an edge $e$ at least one cluster $U_i$ that contains an
+endpoint of $e$ changed. We either set
+$\expansion(U_i,\varphi) \gets \operatorname{true}$ for this cluster (and,
+hence, stop processing this cluster for this round) or $\vol_G(U_i)$ decreases
+by a $(1-1/\log^2m)$ factor. This implies that an edge can be charged at most
+$O(\log^3 m)$ times during a round.
+
+It remains to derive a bound on the total number of edges in active clusters.
+Note that we cannot simply use $m$ as an upper bound because the algorithm acts
+on sub-cluster $G[U]^w$, i.e., graphs where $w$ self-loops are added for each
+border-edge. 
+
+The total number of border edges during a round is at most
+\begin{equation*}
+\textit{initial-charge}/RZ\le  O(b+\gkrv Z\phi m)
+\end{equation*}
+because every border-edge has charge at least $RZ$.
+
+For each such border edge we add $w=\lceil\alpha/\varphi\rceil\le 1/(\gorig
+Z\phi)$ self-loops (where we use $\phi\le\alpha\le 1/(\gkrv Z)$).
+Therefore there are at most $\ot(b/\phi+m)$ edges in all graphs
+$\induced{U_i}[\alpha/\phi]$. Hence, the cost of a single round is only
+$O(\log^4m(b/\phi^2+m/\phi))$. Since, the number of rounds is logarithmic the running
+time follows.
+
+
+\begin{comment}
+
+\bigskip
+\hrule
+\bigskip
+
+\begin{comment}
+\begin{theorem}[adapted version of the trimming step]
+	There is a deterministic algorithm, that given
+	a graph $G=(V,E)$ with $m$ edges\harry{not used anywhere}, a cluster $A\subseteq V$ where
+	$A$ is a near $\phi$-expander in $G$\harry{why in $G$??}, return a pruned set $P\subseteq A$
+	in time $O(|E(A,V\setminus A)|/\phi^{2})$ such that
+	\begin{itemize}
+		\item $\vol_{G}(P)\le O(|E(A,V\setminus A)|/\phi)$ and $|E(P,A\setminus P)|=O(|E(A,V\setminus A)|)$,
+		and
+		\item $A\setminus P$ is $(1/4,1/2,\phi/6)$-linked in $G$.
+	\end{itemize}
+\end{theorem}
+
+Call the above blackbox with $G\langle U\rangle$ and $A\subseteq U$,
+and obtain $P$ and $A'=A\setminus P$ such that $A'$ is $(1/4,1/2,\phi/6)$-linked
+in $G\langle U\rangle$. 
+\begin{lemma}
+	If $A'$ is $(1/4,1/2,\phi/6)$-linked in $G\langle U\rangle$, then $A'$
+	is $(\alpha,1/2,\phi/6)$-linked in $G$. 
+\end{lemma}
+
+\begin{proof}
+{	\color{red}From Thatchaphol and Harald's email.}
+\end{proof}
+
+
+%Use something like this instead
+%\begin{theorem}[Restatement of Theorem 1.3 in~\cite{expander-pruning}]\label{thm: expander pruning}
+%	There is a deterministic algorithm, that, given an access to the adjacency list of a graph $G=(V,E)$ with $|E|=m$, a parameter $0<\phi\leq 1$, and a sequence $\sigma=(e_1,e_2,\ldots,e_k)$ of $ {k\leq \phi m/10}$ online edge deletions, maintains a vertex set $P\subseteq V$ with the following properties. Let $G_i$ be the graph $G$ after the edges $e_1,\ldots,e_i$ have been deleted from it; let $P_0=\emptyset$ be the set $P$ at the beginning of the algorithm, and for all $0<i\leq k$, let $P_i$ be the set $P$ after the deletion of $e_1,\ldots,e_i$. Then, for all $1\leq i\leq k$:
+%	
+%	\begin{itemize}
+%		\item $P_{i-1}\subseteq P_i$;
+%		\item $ {\vol_G(P_i)\leq 8i/\phi}$;
+%		\item $|E(P_i,V\setminus P_i)|\leq 4i$; and
+%		\item if  $G$ is a $\phi$-expander, then $G_i[V\setminus P_i]$ is a $\phi/6$-expander.
+%	\end{itemize}
+%	
+%	The total running time of the algorithm is $ {O(k\log m/\phi^2)}$.
+%\end{theorem}
+
+%\begin{theorem}[Restatement of Theorem 2.1 in~\cite{SaranurakW19expander}]
+%\label{thm:trimming}
+%Given an unweighted graph $G=(V,E)$ and a subset $A\subseteq V$ of its vertices
+%such that $|E_G(A,\overline{A})|\leq \phi\vol_G(A)/10$, the trimming step
+%deterministically finds
+%a subset $A' \subseteq A$ of vertices in time
+%$O(\frac{1}{\phi^2}|E_G(A,\overline{A})|\log m)$, such that
+%$\vol_G(A')\geq\vol_G(A)-4|E_G(A,\overline{A})|/\phi$, and
+%$|E_G(A',\overline{A'})|\leq 2|E_G(A,\overline{A})|$. Moreover, if $A$ is a
+%near $\phi$-expander in $G$, then $\Phi_{G\{A'\}}\geq \phi/6$.
+%\end{theorem}
+
+Recall that $G\{S\}$ is the graph obtained from $G[S]$ by adding self-loops to
+vertices of $S$, so that each vertex in $S$ has the same degree as its degree
+in $G$. We define $G\langle S\rangle$ to be the graph obtained from $G\{S\}$ by
+adding $(\alpha/\phi-1)$ copies for each self-loop in $G\{S\}$.\harry{may not
+  be integral}
+%where $c_1$ is a large enough constant.
+
+\begin{observation}
+\label{obs:case_1_inactive}
+If $G\langle S\rangle$ is a $\phi$-expander, then $S$ is
+$(\alpha,1/2,\phi)$-linked in $G$.
+\end{observation}
+\begin{proof}
+By definition, it suffices to show that $\Phi_{G\{S\}}\ge \phi$ and $S$ is
+$(\alpha,1/2)$-boundary-linked in $G$.
+
+We first show that $\Phi_{G\{S\}}\ge \phi$. By definition, $G\{S\}$ is a
+subgraph of $G\langle S\rangle$, so for every subset $A\subseteq S$,
+$\vol_{G\{S\}}(A)\le \vol_{G\langle S\rangle}(A)$.
+%and $\vol_{G\{S\}}(\overline{A})\le \vol_{G\langle S\rangle}(\overline{A})$.
+On the
+other hand, since the set of non-self-loop edges in $G\{S\}$ is the same
+as the
+set of non-self-loop edges in $G\langle S\rangle$,
+the capacity of every cut $(A,\bar{A})$ is the same in both graphs.
+% 
+%for every $A\subseteq S$,
+%$|E_{G\{S\}}(A,\overline{A})|=|E_{G\langle S\rangle}(A,\overline{A})|$.
+%From
+%the definition of conductance,
+This gives
+$\Phi_{G\{S\}}\ge \Phi_{G\langle S\rangle}\ge \phi$.
+
+We then show that $S$ is $(\alpha,1/2)$-boundary-linked in $G$. Let
+$(A,B)$ be a partition of $S$ and assume that
+
+$\vol_{G}(A)\le \frac{1}{2}\vol_{G}(S)$, i.e., $\vol_{G}(A)\le\vol_{G}(B)$.
+By definition,
+$E_G(A,B)=E_{G[S]}(A,B)=E_{G\langle S\rangle}(A,B)$. Note that for each edge of
+$E_G(A,S\setminus A)$, we have, in $G\langle S\rangle$,
+$\alpha/\phi$ self-loops on its endpoint in $A$, so we have
+$\vol_{G\langle S\rangle}(A)\ge \alpha|E_G(A,S\setminus A)|/\phi$.
+
+% 
+%\frac{|\Gamma_G(A)\cap \Gamma_G(S)|}{\phi\log^5 m}$.
+% 
+%$\vol_{G\langle S\rangle}(A)\le \vol_{G\langle S\rangle}(B)$. By definition,
+%$E_G(A,B)=E_{G[S]}(A,B)=E_{G\langle S\rangle}(A,B)$. Note that for each edge of
+%$\Gamma_G(A)\cap \Gamma_G(S)$, we have, in $G\langle S\rangle$,
+%${1}/{(\phi\log^5 m)}$ self-loops on its endpoint in $A$, so we have
+%$\vol_{G\langle S\rangle}(A)\ge \frac{|\Gamma_G(A)\cap \Gamma_G(S)|}{\phi\log^5
+%  m}$.
+
+
+Since $G\langle S\rangle$ is a $\phi$-expander we get
+\[|E_G(A,B)|%=|E_{G\langle S\rangle}(A,B)|
+\ge \phi \vol_{G\langle S\rangle}(A)\ge \frac{\phi|\Gamma_G(A)\cap\Gamma_G(S)|}{\phi\log^5 m}
+\ge \frac{\min\{|\Gamma_G(A)\cap\Gamma_G(S)|,|\Gamma_G(B)\cap\Gamma_G(S)|\}}{\log^5 m}\enspace,\] 
+which means that $S$ is 
+$({1}/{\log^5m})$-boundary-linked in $G$.% This finishes the proof of Observation~\ref{obs:case_1_inactive}.
+\end{proof}
+
+%Before we show the proof Theorem~\ref{thm:strong_expander_decomposition}, we
+%give a brief sketch of it. The proof follows the same line as the proof of the
+%main theorem (Theorem 1.2) of~\cite{SaranurakW19expander}, except that, when we
+%decompose a graph into two or more subgraphs by cutting along a cut, we add
+%$\tilde O(t/\phi)$ self-loops to each node that is incident to $t$ edges in the
+%cut, instead of $O(t)$ self-loops. This ensures us that the subsets of vertices
+%are $\tilde\Omega(1)$-boundary-linked, and the number of self-loops that we
+%added into the graph is not too many, so that the running time can be still
+%bounded by $\tilde{O}(m/\phi)$.
+
+We now proceed to prove Theorem~\ref{thm:strong_expander_decomposition}. First
+we describe the algorithm. Throughout the algorithm, we maintain a partition
+$\cal{U}$ of $V$ into mutually disjoint subsets, where some of the subsets are
+marked \emph{active} and others are marked \emph{inactive}. In addition we
+maintain a set $\hat{E}\subseteq E$ of edges that we have deleted. At the
+beginning $\cal{U}$ contains a single active subset $V$ and $\hat{E}$ is
+initialized to be $\emptyset$.
+
+The algorithm terminates once all subsets in the partition $\mathcal{U}$ 
+have become inactive.
+
+%The algorithm proceeds in iterations and
+%maintains a counter recording the number of operations that have been executed.
+% 
+%The algorithm continues to be executed iff the partition $\cal{U}$ contains at
+%least one active subset, and the number in the counter is below
+%$c_2m\log^4m/\phi$, where $c_2$ is a large enough constant. In other words, if
+%the running time of the algorithm reaches $c_2m\log^4m/\phi$ but there is still
+%some subset $U\in \cal{U}$ that is active, the algorithm aborts and returns
+%$\mathsf{Fail}$.
+
+%We now describe the execution of an iteration of the algorithm. 
+
+In an iteration, the algorithm arbitrarily picks an active subset
+$U\in \cal{U}$, and applies the cut-matching step to $G\langle U\rangle$. From
+Theorem~\ref{thm:cut-matching}, we consider the following three cases:
+
+
+\medskip\noindent
+\textbf{Case 1.} We conclude that $G\langle U\rangle$ is a $\phi$-expander.
+In this case we simply mark the subset $U$ inactive.
+Recall that the conclusion might be wrong with probability at most $o(m^{-10})$. \harry{Should we give this algorithm a name?}
+%
+%From Observation~\ref{obs:case_1_inactive}, $G[U]$ is an $(\frac{1}{\log^5 m},\phi)$-expander in $G$.
+
+\medskip\noindent \textbf{Case 2.} We find a cut $(A,U\setminus A)$ in
+$G\langle U\rangle$ of conductance $O(\phi\log^2 m)$, and both
+$\vol_{G\langle U\rangle}(A)$ and $\vol_{G\langle U\rangle}(U\setminus A)$ are
+$\Omega(\vol(G\langle U\rangle)/\log^2 m)$.
+In this case we add the edges of
+$E_{G\langle U\rangle}(A,U\setminus A)$ to $\hat{E}$. We replace the subset $U$
+in $\cal{U}$ by subsets $A$ and $U\setminus A$, and mark both of them as active.
+
+\medskip\noindent
+\textbf{Case 3.} We find a cut $(A,U\setminus A)$ in $G\langle U\rangle$, such
+that $\Phi_G(U\setminus A)\le c_0\phi\log^2 m$ and
+$\vol_{G\langle U\rangle}(U\setminus A)\leq m/(10c_0\log^2 m)$. Moreover, with
+probability $1-o(m^{-10})$, $A$ is a near $\phi$-expander in
+$G\langle U\rangle$. In this case we apply the trimming step with parameter
+$\phi$ to $G\langle U \rangle$ and $A$. From Theorem~\ref{thm:trimming}, let
+$A'\subseteq A$ be the subset of $A$ that we get from the trimming step. We add
+the edges of $E_{G\langle U\rangle}(A',U\setminus A')$ to $\hat{E}$. We replace
+the subset $U$ in $\cal{U}$ by subsets $A'$ and $U\setminus A'$, and then mark
+$A'$ inactive and mark $U\setminus A'$ active.
+
+\medskip
+This finishes the description of an iteration.
+%If the algorithm does not abort,
+%then it outputs the final status of $\cal{U}$ as the partition of $V$.
+Observe that the total number of iterations performed by the algorithm is
+at most $2n-1$ because in every iteration the algorithm either splits a subset
+into two non-empty parts or declares a subset to be inactive. There can be at
+most $n-1$ split operations and the total number of subsets clearly can be at
+most $n$. Therefore a union bound gives the following observation.
+
+\begin{observation}
+With probability at least $1-o(m^{-8})$ all conclusions made by the expander
+decomposition algorithm\harry{name?} are correct.
+\end{observation}
+
+
+
+%It is clear that the running time of the algorithm is $O(m\log^4m/\phi)$
+%(either it terminates correctly or it aborts and returns $\mathsf{Fail}$). From
+%the algorithm, at most $c_1m\log^4m/\phi$ iterations are executed before it
+%terminates. Let $B$ be the event that there exists at least one iteration,
+%where the cut-matching step ends in either Case 1 or Case 3, but outputs
+%incorrectly (i.e., it certifies incorrectly that $\Phi_G\ge \phi$ in Case 1 or
+%it finds a cut $(A, U\setminus A)$ that does not meet the conditions in Case
+%3). From Theorem~\ref{thm:cut-matching} and the union bound over all
+%iterations, the probability that $B$ happens is
+%$o(m\log^4 m/\phi m^{10})=o(m^{-8})$. From now on we assume that $B$ does not
+%happen.
+
+In the remainder we assume that all conclusions made by the algorithm are correct.
+%
+We now show that the partition of $V$ output by the algorithm satisfies
+the first condition in Theorem~\ref{thm:strong_expander_decomposition}. From
+the algorithm, it suffices to show that whenever a subset $U\in\cal{U}$ is
+inactive, it is $({1}/{\log^5 m},{\phi}/{6})$-linked in $G$. From the
+algorithm, a subset $U\in\cal{U}$ may become inactive from either Case 1 or
+Case 3. If it becomes inactive from Case 1, from
+Observation~\ref{obs:case_1_inactive}, $U$ is
+$({1}/{\log^5 m},\phi)$-linked in $G$, and therefore it is also
+$({1}/{\log^5 m},{\phi}/{6})$-linked in $G$. Now we assume that it
+becomes inactive from Case~3. We use the following lemma, whose proof is
+deferred to Appendix~\ref{apd:trimming_boundary_linked} since it requires some
+technical details in~\cite{SaranurakW19expander}.
+\begin{proposition}
+\label{pro:trimming_boundary_linked}
+If the event $B$ does not happen, and $A'\subseteq A$ is the subset of $A$ that
+we get from the trimming step in Case 3 in some iteration, then $A'$ is
+$\Omega(1)$-boundary-linked in $G$.
+\end{proposition}
+Since the event $B$ does not happen, we are guaranteed that the set $A$ that we
+obtain from Case 3 is a near $\phi$-expander. From Theorem~\ref{thm:trimming},
+the subset $A'\subseteq A$ that we get from the trimming step is a
+$(\phi/6)$-expander. Together with
+Proposition~\ref{pro:trimming_boundary_linked}, this implies that the first
+condition of Theorem~\ref{thm:strong_expander_decomposition} is satisfied by
+$A'$.
+
+We now proceed to show that second condition of
+Theorem~\ref{thm:strong_expander_decomposition} is also satisfied. First, we
+need the following auxiliary notion and observations. If, in some iteration, a
+subset $U\in \cal{U}$ is decomposed (through either Case 2 or Case 3), then we
+say that every edge in $G[U]$ is \emph{processed} in this iteration. We prove
+the following observations, and then use them to verify the correctness of the
+algorithm and to show that the second condition of
+Theorem~\ref{thm:strong_expander_decomposition} is satisfied.
+\begin{observation}
+\label{obs:process_time}
+Every edge is processed $O(\log^3 m)$ times.
+\end{observation}
+\begin{proof}
+Assume that, in some iteration, a subset $U\in \cal{U}$ is decomposed into $U'$
+and $U''$. We claim that, if $U'$ is marked active, then
+$\vol(G\langle U'\rangle)\le \vol(G\langle
+U\rangle)(1-\Omega(\frac{1}{\log^2m}))$. We will prove the claim later, after
+we prove Observation~\ref{obs:process_time} assuming the claim is true.
+
+Let $e$ be an edge that is processed in some iteration, and after this
+iteration the two endpoints of $e$ still belong to the same active subset. From
+the claim, the volume of $G\langle U\rangle$, where $U\in \mathcal{U}$ is the
+subset that contains both endpoints of $e$, decreases by a factor of
+$1-\Omega(\frac{1}{\log^2m})$, which can happen at most $O(\log^3 m)$ times
+since originally such volume is $O(m)$.
+
+Now we prove the claim. If the active subset $U'$ is obtained from $U$ through
+Case 2, then from Theorem~\ref{thm:cut-matching},
+\begin{equation}
+\begin{split}
+\vol(G\langle U'\rangle)
+\le & \vol_{G\langle U\rangle}(U')+\frac{|E_{G\langle U\rangle}(U',U\setminus U')|}{\phi\log^5 m}\\
+\le & \vol_{G\langle U\rangle}(U')+\frac{\phi \log^2m\cdot \vol_{G\langle U\rangle}(U')}{\phi\log^5 m}\\
+\le & \vol_{G\langle U\rangle}(U')\left(1+\frac{1}{\log^3m}\right)\\
+\le & \vol(G\langle U\rangle)\left(1-\Omega(\frac{1}{\log^2m})\right)\left(1+\frac{1}{\log^3m}\right)\\
+\le & \vol(G\langle U\rangle)\left(1-\Omega(\frac{1}{\log^2m})\right).
+\end{split}
+\end{equation}
+If $U'$ is obtained from $U$ through Case 3, then from Theorem~\ref{thm:cut-matching}, 
+\begin{equation}
+\begin{split}
+\vol(G\langle U'\rangle)
+\le & \vol_{G\langle U\rangle}(U')+\frac{|E_{G\langle U\rangle}(U',U\setminus U')|}{\phi\log^5 m}\\
+\le & \vol_{G\langle U\rangle}(U')+O\left(\frac{\phi \log^2m\cdot \vol_{G\langle U\rangle}(U')}{\phi\log^5 m}\right)\\
+\le & \vol_{G\langle U\rangle}(U')\left(1+\frac{1}{\log^3m}\right)\\
+\le & \text{ }O\left(\frac{\vol(G\langle U\rangle)}{\log^2m}\right)\left(1+\frac{1}{\log^3m}\right)\\
+\le & \text{ }O\left(\frac{\vol(G\langle U\rangle)}{\log^2m}\right)\le \vol(G\langle U\rangle)\left(1-\Omega(\frac{1}{\log^2m})\right).
+\end{split}
+\end{equation}
+This finishes the proof of the claim, and also finishes the proof of
+Observation~\ref{obs:process_time}.
+\end{proof}
+\begin{observation}
+\label{obs:total_edge}
+Let $\mathcal{U}=\{U_1,\ldots,U_k\}$ be the final partition output by the
+algorithm, then total number of self-loops in graphs
+$G\langle U_1\rangle,\ldots,G\langle U_k\rangle$ is
+$O(|E|)$.%\thatchaphol{Maybe better to say that $< c_0 |E|$ where $c_0>0$ can be made arbitrarily small number.}
+\end{observation}
+\begin{proof}
+From the algorithm, the new self-loops are created only when a subset
+$U\in \cal{U}$ are decomposed into two subsets $U'$ and $U''$, and this can
+only happen with either Case 2 or Case 3 in an iteration. We upper bound the
+total number of self-loops in graphs
+$G\langle U_1\rangle,\ldots,G\langle U_k\rangle$ by a charging scheme defined
+as follows.
+
+Note that, in either Case 2 or Case 3, when we decompose $U$ into subsets $U'$
+and $U''$, new self-loops are created in graphs $G\langle U'\rangle$ and
+$G\langle U''\rangle$ (compared to $G\langle U\rangle$), and they are added to
+vertices that are incident to some edge in $E(U',U'')$. From the algorithm, the
+number of new self-loops is
+$\frac{|E(U',U'')|}{c_1\phi\log^5 m}= O\left(\frac{\min\{\vol_{G\langle
+    U\rangle}(U),\vol_{G\langle U\rangle}(U')\}}{\log^3 m}\right)$. We charge
+the new self-loops added to vertices of $U'$ uniformly to the edges in
+$E(U')\cup\Gamma_{G\langle U\rangle}(U')$, and similarly charge the new
+self-loops added to vertices of $U''$ uniformly to the edges in
+$E(U'')\cup\Gamma_{G\langle U\rangle}(U'')$. We call such charging
+\emph{direct}. Therefore, each edge of $G[U]$ is directly charged
+$O(\frac{1}{\log^3n})$. Note that it is possible that we also charged the
+self-loops in $\Gamma_{G\langle U\rangle}(U')$ and
+$\Gamma_{G\langle U\rangle}(U'')$, but eventually we only want to charge the
+edges in $G$. To ensure this, we transfer the charge on the self-loops
+uniformly to the edges that these self-loops were charged to. We call such
+charging \emph{indirect}.
+
+\iffalse
+In Case 3. Note that when we decompose $V(U)$ into $A'$ and
+$\overline{A'}$, we add self-loops in to every node that is incident to at
+least one edge in $E(A',\overline{A'})$. From the algorithm, we add a total of
+$\frac{|E(A',\overline{A'})|}{\phi\log^5 m}\le
+O\left(\frac{\min\{\vol_{G\langle U\rangle}(A'),\vol_{G\langle
+    U\rangle}(\overline{A'})\}}{\log^3 m}\right)$ new self-loops. We charge the
+number of newly-added self-loops added on nodes of $A'$ to the edges in
+$E(A')\cup\Gamma(A')$, and similarly charge the number of newly-added
+self-loops added on nodes of $\overline{A'}$ to the edges in
+$E(\overline{A'})\cup\Gamma(\overline{A'})$. So each edge receives at most
+$O(\frac{1}{\log^3n})$ unit of charge. We call this charge \emph{type-$3'$}
+charge. \fi
+
+Let $\mathcal{U}=\{U_1,\ldots,U_k\}$ be the final partition output by the algorithm.
+We bound the total number of self-loops in graphs $G\langle U_1\rangle,\ldots,G\langle U_k\rangle$ by computing the total amount of direct and indirect charge. From Observation~\ref{obs:process_time}, each edge is processed $O(\log^3m)$ times, so each edge is directly charged  $O(\log^3m)$ times. Therefore, each edge is directly charged $O(1)$ in total. We can make sure that each edge is directly charged at most $1/2$ in total by making the constant $c_1$ large enough. Therefore, the total direct charge is $O(|E|)$. If we sum up the indirect charge for every edge, we obtain a geometric series, and so the total indirect charge can be bounded by $1/2^2+1/2^3+\ldots<1/2$. Therefore, the total number of self-loops in graphs $G\langle U_1\rangle,\ldots,G\langle U_k\rangle$ is $O(|E|)$.
+\end{proof}
+
+We now show that the second condition of Theorem~\ref{thm:strong_expander_decomposition} is also satisfied.
+Let $\mathcal{U}=\{U_1,\ldots,U_k\}$ be the final partition output by the algorithm and let $E'$ be the set $\hat{E}$ at the end of the algorithm, then clearly $\sum_{i=1}^k|\Gamma_G(U_i)|=2|E'|$. We now define a charging scheme and then upper bound $|E'|$ using it. Note that, from Observation~\ref{obs:total_edge}, for each subset $U$ that ever appears in $\cal{U}$ throughout the course of the algorithm, the volume of $G\langle U\rangle$ is $O(m)$.
+
+From the algorithm, an edge $e\in E(G)$ may be added to $\hat{E}$ from either Case 2 or Case 3 in an iteration. We consider the two cases separately. In Case 2, we find a cut $(A,U\setminus A)$ of $G\langle U\rangle$ for some $U\in \cal{U}$, such that $|E(A,U\setminus A)|=O(\phi\log^2m)\cdot\min\{\vol_{G\langle U\rangle}(A),\vol_{G\langle U\rangle}(U\setminus A)\}$. We assume without loss of generality that $\vol_{G\langle U\rangle}(A)\le \vol_{G\langle U\rangle}(U\setminus A)$. We charge the edges in $E(A,U\setminus A)$ uniformly to the edges in $E(A)\cup\Gamma_{G\langle U\rangle}(A)$, so each edge is charged $O(\phi\log^2m)$. We call it \emph{type-$2$ charge}. 
+In Case 3, we find a cut $(A,U\setminus A)$ of $G\langle U\rangle$ for some $U\in \cal{U}$ such that $A$ is a near $\phi$-expander in $G\langle U\rangle$, and then we apply the trimmimg step to find a subset $A'\subseteq A$ such that $A'$ is a $(\phi/6)$-expander in $G\langle U\rangle$. From Theorem~\ref{thm:trimming}, we have 
+$$\vol_{G\langle U\rangle}(A')\geq \vol_{G\langle U\rangle}(A)-4|E(A,U\setminus A)|/\phi\ge \vol_{G\langle U\rangle}(A)-\frac{4}{10}\vol_{G\langle U\rangle}(A)=\frac{3}{5}\vol_{G\langle U\rangle}(A),$$ 
+and 
+$|E(A',U\setminus A')|\leq 2|E(A,U\setminus A)|\le \frac{\phi}{5}\vol_{G\langle U\rangle}(A)$.
+Therefore, $|E(A',A\setminus A')|\le \frac{\phi}{3}\vol_{G\langle U\rangle}(A')$.
+Moreover, from Theorem~\ref{thm:trimming}, 
+$|E(A',U\setminus A)|\le 2|E(A,U\setminus A)|\le \frac{\phi}{5}\vol(G\langle U\rangle)$.
+Since $\vol_{G\langle U\rangle}(A')\ge \frac{3}{5}\vol_{G\langle U\rangle}(A)\ge \frac{3}{10}\vol(G\langle U\rangle)$, we have $|E(A',U\setminus A)|\le \frac{\phi}{3}\vol_{G\langle U\rangle}(A')$. Therefore, 
+$$|E(A',U\setminus A')|\le |E(A',U\setminus A)|+|E(A',A\setminus A')|\le \frac{2\phi}{3}\vol_{G\langle U\rangle}(A').$$
+We charge the edges in $E(A',U\setminus A')$ uniformly to the edges in $E(A')\cup\Gamma_{G\langle U\rangle}(A')$, so each edge is charged at most $\frac{2\phi}{3}$. We call it \emph{type-$3$ charge}.
+
+We now bound the number of edges in $E'$ using the charging scheme. From Observation~\ref{obs:process_time}, each edge is type-$2$ charged $O(\log^3 m)$ times. According to our charging scheme, each time an edge is type-$2$ charged, it is charged $O(\phi\log^2m)$. Therefore, every edge is type-$2$ charged $O(\phi\log^5m)$ in total. On the other hand, each edge may be type-$3$ charged at most twice, since whenever it is type-$3$ charged, at least one subset of $\cal{U}$ that contains some endpoint of the edge is marked inactive. According to our charging scheme, each time an edge is type-$3$ charged, it is charged $O(\phi)$. Therefore, every edge is type-$3$ charged $O(\phi)$ in total. As a result, the amount of all charge (including both type-$2$ and type-$3$ charge) over all edges is $O(\phi m\log^5m)$. The second condition of Theorem~\ref{thm:strong_expander_decomposition} now follows.  
+
+
+
+
+\paragraph{The Running Time}. We then verify the correctness of the algorithm by showing that the algorithm always terminates correctly (without abortion) in time $O(m\log^4m/\phi)$. To do this, we use two different charging schemes. 
+
+In each iteration we apply the cut-matching step to $G\langle U\rangle$, for some active subset $U\in\cal{U}$. From Theorem~\ref{thm:cut-matching}, the running time of the cut-matching step is $O(\frac{\vol(G\langle U\rangle)\log m}{\phi})$. We charge it uniformly to all the edges in $G\langle U\rangle$, so each edge is charged $O(\frac{\log m}{\phi})$. If we end up in Case 1, then the subset $U$ is marked inactive after this iteration and the edges of $G\langle U\rangle$ will never be charged again. If we end up in Case 2 or Case 3, from Observation~\ref{obs:process_time}, each edge is charged at most $O(\log^3 m)$ times. Therefore, we conclude that the running time of all cut-matching steps is $O(\frac{m\log^4 m}{\phi})$ in total.
+
+We still need to upper bound the running time of all trimming steps. 
+In an iteration that is executed through Case 3, a cut $(A,U\setminus A)$ is found and the trimming step is applied to $A$, which takes time $O(\frac{|E(A,U\setminus A)|\log m}{\phi^2})$.
+After this trimming step, a new subset $A'\subseteq A$ is found and added to $\cal{U}$, and then $A'$ is marked inactive. 
+We charge the running time uniformly to all the edges in $E(A')\cup\Gamma_{G\langle U\rangle}(A')$. Note that each edge is charged at most twice. Since $|E(A,U\setminus A)|= O(\phi\log^2m)\vol_{G\langle U\rangle}(A)$, and $\vol_{G\langle U\rangle}(A')\ge 3/5 \vol_{G\langle U\rangle}(A)$. Each edge is charged in total $O(\frac{\log^3 m}{\phi})$. Therefore, we conclude that the running time of all trimming steps is $O(\frac{m\log^3 m}{\phi})$ in total.
+  
+Combine the above arguments together, we conclude that the total running time of all cut-matching steps and all trimming steps is $O(\frac{m\log^4m}{\phi})$. We can therefore pick a large enough constant $c_2$ to guarantee that our algorithm never aborts. This finishes the proof of Theorem~\ref{thm:strong_expander_decomposition}.
+
+\iffalse
+We remark that, boundary-linked expander decomposition can also be applied to unweighted multi-graphs, in which parallel edges are allowed. This is because all the ingredients we used and proofs we showed generalize immediately to uniweighted multi-graphs. Only, in a multigraph, the number of edges $m$ is not necessarily $O(n^2)$, where $n$ is the number of vertices in the graph. Therefore, the running time of the boundary-linked expander decomposition is not necessarily bounded by $\ot(\phi n^2)$.
+
+However, we would like to additionally remark that, if the graph has only constant number of vertices (namely $n=O(1)$), the boundary-linked expander decomposition can still be done in $O(1)$ time, regardless of the number of edges in the graph. This is because we can enumerate all cuts (there are only $O(1)$ many of them) and check their sparsity in $O(1)$ time.
+\fi
+
+
+
+
+
+
+
+
+\end{comment}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "main_RaeckeTree.tex"
+%%% End:

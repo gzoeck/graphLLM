@@ -1,0 +1,334 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{xcolor}
+\hypersetup{pdftitle={Conductance-independent sparsity and recourse for adaptive expander refreshes}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\SC}{\operatorname{Sc}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\K}{\mathcal K}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.34em}
+\title{\vspace{-2.3em}Conductance-independent sparsity and recourse\\ for adaptive expander refreshes}
+\author{}\date{}
+\begin{document}
+\maketitle\vspace{-3.1em}
+
+\begin{theorem}\label{th:main}
+Let $G_0$ be an unweighted, loopless undirected multigraph with $m\ge2$ edges, $n$ vertices and distinct edge IDs. The positive-degree graph has conductance at least a supplied $0<\phi\le1$ initially and after every deletion. An adversary may use the entire history of the published weighted subgraphs. For $0<\eps\le1/2$ there is an adjacency-access algorithm with the following bounds, for $h=2+\lceil\log_2(2m)\rceil$ and $P=2+h+\eps^{-1}+\phi^{-2}$:
+\[
+\begin{aligned}
+\text{initialization work}&\le mP^{O(1)},&
+\text{worst-case work per deletion}&\le P^{O(1)},\\
+\text{worst-case public edits per deletion}&\le\Oh(\eps^{-3}),&
+\text{published edges at every time}&\le\Oh(n\eps^{-3}).
+\end{aligned}
+\]
+The initial published sparsifier has at most $\Oh(n\eps^{-2})$ edges. With probability at least $1-m^{-c}$, simultaneously at every time $t$,
+$(1-\eps)L_{G_t}\preceq L_{H_t}\preceq(1+\eps)L_{G_t}$.
+Insertions, removals and reweightings of individual public IDs are counted. Constants can depend on the fixed confidence exponent $c$. In particular for $\eps^{-1}\le\log^A(2m)$, with $A$ fixed, the work is $\Oh(\operatorname{poly}(1/\phi))$ and recourse is $\Oh(1)$ uniformly over $\phi$.
+\end{theorem}
+
+The starting point is the vertex-refresh framework of Probst Gutenberg, Yeh and Z\"ocklein, \emph{Adaptive Sparsifier Revisited}, Section~2. We refresh individual bits in dyadic sampling-rate classes. Initial rates are proportional to effective resistance, following \href{https://doi.org/10.1137/080734029}{Spielman and Srivastava}. The issue under adaptive deletions is to keep those rates valid on every branch of the repair schedule. A transfer-current inequality bounds the \emph{number of original edge IDs} whose resistance changes appreciably in any batch. Walks on the old graph find these IDs. This maintains narrow rate classes at the same edit cost as the degree-based construction. We include the local spectral-slack repair and publication schedule to give the full result.
+
+\section{How many edge resistances can change in one batch?}
+
+Let $G_-=G_s$ and $G=G_t$ be frozen snapshots $s<t$. The deleted ID set $\mathcal D$ has size $L=t-s$. Write $R_s(e)=b_e^\top L_{G_-}^\dagger b_e$ and $R_t(e)=b_e^\top L_G^\dagger b_e$ for the effective resistance of the endpoints of a surviving unit edge. The oriented edge-vertex incidence matrix of $G_-$ is $B_-$. Its transfer-current matrix is $\Pi_s=B_- L_{G_-}^\dagger B_-^\top$. For a matrix, $|\cdot|$ in the next lemma is entrywise absolute value.
+
+\begin{lemma}[Resistance changes under unit deletions]\label{lem:stability}
+Let $n_-$ be the number of positive-degree vertices of the nonempty parent. For every surviving edge $e$ put $g_e=1-R_s(e)/R_t(e)$. Then
+\[
+  0\le g_e\le (|\Pi_s|\mathbf1_{\mathcal D})_e,\qquad
+  \sum_{e\in G} g_e^2\le 4\log^2(n_-)\,L.                          \tag{A}
+\]
+In particular the number with $g_e\ge\eta$ is at most $4L\log^2(n_-)/\eta^2$. This estimate uses no conductance parameter.
+\end{lemma}
+\begin{proof}
+The lower bound is Rayleigh monotonicity. Send one unit of current between the ends of $e$ in each snapshot. Let $x$ be the new potential and $y=L_{G_-}^\dagger b_e$ the old one. By the maximum principle the range of $x$ on its component is $R_t(e)$. Give other vertices, including new isolates, a constant in that interval. Then $L_Gx=b_e$ on the old vertex set. Symmetry gives the exact identity
+\[
+ R_t(e)-R_s(e)=x^\top(L_{G_-}-L_G)y
+              =\sum_{f\in\mathcal D}(b_f^\top x)(b_f^\top y).
+\]
+Every first factor has modulus at most $R_t(e)$, and the second is $\Pi_s(f,e)$. Now use the electrical-flow localization bound $\|\,|\Pi_s|\,\|_{2\to2}\le2\log(n_-)$ of \href{https://arxiv.org/html/2605.24130v1\#S1}{Gurel-Gurevich, Nachmias and Sachdeva, Theorems 1.2--1.3}. The earlier $O(\log^2 n_-)$ bound of \href{https://doi.org/10.1137/1.9781611975031.103}{Schild, Rao and Srivastava} also suffices for all the soft-O results. Parallel unit IDs are covered directly, or orient parallel copies alike and aggregate a bundle of $k$ to conductance $k$. The absolute ID matrix is $U|\Pi_{\rm weighted}|U^\top$ for the isometry that expands a bundle coordinate into $k$ entries of value $1/\sqrt{k}$ times that coordinate. Finally $\|\mathbf1_{\mathcal D}\|_2^2=L$.
+\end{proof}
+
+\section{Listing the changes using the expander}
+
+Take $\eta=1/(100h)$. Let $\gamma=\max(\phi,1/m)^2/2$. Every connected graph of positive degree with at most $m$ unit edges has conductance at least $1/m$, so $\gamma$ is a valid lower bound on the normalized spectral gap throughout, by Cheeger's inequality. This convention also keeps the number of private calls polynomial in $m$. Empty snapshots are handled directly.
+
+\begin{lemma}[Batch search]\label{lem:search}
+In $(L+1)P^{O(1)}$ work one can find a list $\mathcal J$ of $O(Lh^4)$ surviving IDs such that every unlisted survivor satisfies $R_t(e)\le(1+4\eta)R_s(e)$. For each listed ID one also obtains a relative $\eta/20$ estimate of $R_t(e)$. These assertions hold with arbitrarily high fixed polynomial confidence conditional on the frozen snapshots.
+\end{lemma}
+\begin{proof}
+Use the parent degrees $d_v$, the lazy random walk $W$, and $S=D^{1/2}WD^{-1/2}=I-N/2$ where $N$ is the normalized Laplacian. Set
+\[
+ k_*=\left\lceil(2/\gamma)\log(1000m/(\gamma\eta))\right\rceil .
+\]
+On the subspace perpendicular to $D^{1/2}\mathbf1$, the approximation $N^\dagger\simeq \tfrac12\sum_{j<k_*}S^j$ has operator error at most $\gamma^{-1}(1-\gamma/2)^{k_*}$. The normalized edge demands are in this subspace and have norm at most $\sqrt2$. Thus all the omitted tails together contribute less than $\eta/8$ to a single row sum on $\mathcal D$. Detailed balance writes each truncated entry as an alternating sum of four nonnegative transition terms. Taking absolute values gives, for $e=uv$,
+\[
+ (|\Pi_s|\mathbf1_{\mathcal D})_e
+ \ \le\ \eta/8+Y(u)+Y(v),\qquad
+ Y(v)=\frac1{2d_v}\sum_{f\in\mathcal D}\sum_{w\in f}
+                      \sum_{j=0}^{k_*-1}W^j(w,v).                  \tag{B}
+\]
+Indeed $D^{-1/2}S^jD^{-1/2}$ has $(w,v)$ entry $W^j(w,v)/d_v$. Also $\sum_v d_vY(v)=k_* L$.
+
+Generate $N_*=\lceil C_c k_* L\log(2m)/\eta\rceil$ independent endpoints by picking a uniform deleted incidence, a uniform length in $\{0,\ldots,k_*-1\}$, and walking in $G_-$. The endpoint law is $d_vY(v)/(k_*L)$. Flag a vertex hit at least $c_1 d_v\log(2m)$ times. With $C_c$ sufficiently large, Chernoff and a union bound flag all vertices with $Y(v)\ge\eta/4$. Deterministically the flagged volume is at most $N_*/(c_1\log(2m))$. Enumerate its incident old IDs, discard deleted edges and deduplicate. Every surviving edge with $g_e\ge\eta$ appears, by (A) and (B). Incidence scans and walk generation take $(L+1)P^{O(1)}$ work even with parallel copies.
+
+We describe the per-candidate test to specify the required accuracy and its cost. In either snapshot $X$ with live edge $uv$, write $s_e=1/d_u+1/d_v$. The Rayleigh quotient in normalized coordinates gives $R_X(e)\ge s_e/2$. Take a uniform $j<k_*$ and independent $j$-step walks from $u$ and $v$ with endpoints $U_j,V_j$. The scalar
+\[
+ \frac{k_*}{2}\left(
+ \frac{\mathbf1_{U_j=u}-\mathbf1_{V_j=u}}{d_u}
+ +\frac{\mathbf1_{V_j=v}-\mathbf1_{U_j=v}}{d_v}\right)
+\]
+has expectation equal to the truncated resistance and absolute value at most $k_*s_e$. The tail is at most $s_e\eta/(1000m)$. Averaging $O_c(k_*^2\eta^{-2}\log(2m))$ independent trials gives relative error $\eta/20$ by Hoeffding. Each walk uses only indexed adjacency access. We can clip estimates to $[1/(2m),2]$.
+
+List the candidate whenever $\widehat R_t(e)>(1+2\eta)\widehat R_s(e)$. On the good event every listed edge has $g_e\ge\eta$, and every surviving edge of ratio greater than $1+4\eta$ is listed. Lemma~\ref{lem:stability} bounds the accepted list by $O(Lh^4)$, since $n_-\le2m$. The private candidate list may be larger by a polynomial in $1/\phi$; only the accepted list can change sampling classes. All candidate tests use fresh randomness conditional on the first scan. A work or list cap can be enforced before any publication.
+\end{proof}
+
+\section{Dyadic rates on the repair schedule}
+
+Write $F[x]=x^\top L_Fx$, summing over coordinates for vector-valued potentials. Set $\xi=\eps/(C h^2)$ for a sufficiently large absolute $C$, and $\alpha=C_c\xi^{-2}\log(2m)$. The schedule in Section~\ref{sec:schedule} produces complete samples by a chain of at most $h+1$ repairs from the initial sample. Every node has its own immutable sampling-rate table on its snapshot. Let $\operatorname{up}_2(x)=2^{\lceil\log_2 x\rceil}$ for $x>0$. At the root estimate the resistance of every edge by the two-walk estimator above, and set
+\[
+ p_0(e)=\min\{1,\operatorname{up}_2(8\alpha\widehat R_0(e))\}.
+\]
+This costs $mP^{O(1)}$ work. Conditionally on the table, generate independent bits at the specified rates; an included ID has weight $1/p_0(e)$. For a parent and child at times $s<t$, delete the dead IDs and run Lemma~\ref{lem:search} once, shared by all rate classes of that batch. On $e\in\mathcal J$ take the maximum of its parent rate and $\min\{1,\operatorname{up}_2(8\alpha\widehat R_t(e))\}$. Give every other survivor its parent rate. Only $O(Lh^4)$ explicit IDs can change class. Use path copying on the parent rate and class-incidence dictionaries. Equal-time steps use the same table.
+
+\begin{lemma}[Rate and endpoint bounds]\label{lem:rates}
+At every node, every live edge has $p(e)\le C_2\alpha R_t(e)$, and $p(e)<1$ implies $p(e)\ge\alpha R_t(e)$. There are at most $h$ distinct rates. In a nonsaturated class of rate $p$, put $q=\alpha/p$. Both endpoint degrees are at least $q$.
+\end{lemma}
+\begin{proof}
+At the root or the most recent listing of $e$, its post-test rate is either one or at least $8(1-\eta/20)\alpha$ times its then resistance. Across subsequent unlisted steps that resistance grows by at most $(1+4\eta)^{h+1}<2$. A rate of one persists on its branch. This proves the lower bound. All rates used in the maximum were computed at earlier snapshots or at the current one. Rayleigh monotonicity, the upper estimation guarantee and a single upward dyadic rounding on each proposal give the upper bound, including saturated rates. The maximum of dyadic proposals does not incur a fresh rounding factor. The variational test supported on one endpoint gives $R_t(uv)\ge1/d_u$ and $R_t(uv)\ge1/d_v$. Hence $d_u,d_v\ge\alpha/p$ in a nonsaturated class, and all rates lie between $1/(2m)$ and one on the good event. Equivalently the estimate clipping enforces this range in the implementation. The number of dyadic rates is at most $h$.
+\end{proof}
+
+By Lemma~\ref{lem:rates}, the normalized norm of a sampled unit edge at weight $1/p$ is at most $1/\alpha$ in a nonsaturated class. Conditional matrix Bernstein gives initial signed error at most $\xi L_{G_0}$ per class. Saturated classes are exact. If $\alpha\ge m$ one can keep the entire graph, whose size is then within the theorem's support bound. In the remaining regime $\eps^{-1}$ and $\gamma^{-1}$ are polynomially bounded in $m$. All algorithms can omit isolated vertices.
+
+Fix one nonsaturated rate $p$ for a parent-child pair. The parent class $F_-$ and its sample $J_-$ satisfy $|E_-[x]|\le\rho G_-[x]$, where $E_-=L_{J_-}-L_{F_-}$ and $0\le\rho\le1$. Write $F$ for the new class. Keep surviving parent bits still in the class and start arrivals at zero. Trim old bits until the remaining $J^0$ has weighted degree at most $2d_G(v)$ everywhere. The parent weighted degree is at most $2d_{G_-}(v)$. Thus a vertex needs at most $2p(d_{G_-}(v)-d_G(v))+1$ trims if overfull, and only deletion endpoints can be overfull. There are $O(L)$ trims and $O(Lh^4)$ ID changes overall, including class migrations. For $E^0=L_{J^0}-L_F$ the signed ID changes in $E^0-E_-$ have coefficient $\ell_1$ norm at most $d/p$ for a recorded $d=O(Lh^4)$.
+
+\begin{lemma}[Local batch repair]\label{lem:batch}
+Given these lists and the two immutable snapshots, one can construct a new class sample with signed error at most $(\rho+C_0\xi)L_G$ and edit distance $O_c((Lh^4+\log(2m))/\xi)$ from the parent. It costs $(L+1)P^{O(1)}$ work. The success probability conditional on the frozen input, valid rates and arbitrary certified parent is at least $1-m^{-c'}$, for any specified fixed $c'$ with suitable constants.
+\end{lemma}
+
+\section{A grounded reference with bounded old slack}
+
+Set $\lambda=\gamma\xi/16$. Give every live vertex a ground edge of weight $\lambda d_v$ and write $M=L_G+\lambda D_G$. Its old counterpart is $M_-$. Let $B$ be the endpoints of edges deleted from the input during the batch. Use the terminal set
+\[
+ U=\{v:d_G(v)\ge q/8\}\cup B .
+\]
+Its membership can be tested by a degree query and a lookup in $B$. Every current class endpoint has degree at least $q$, by Lemma~\ref{lem:rates}. Every old class endpoint had degree at least $q$ and either still has degree at least $q/8$ or is incident to a deletion. This puts both old and new class edges in $U$ while keeping $|B|\le2L$. Write $\K=\SC_U M$, where the Schur energy is the minimum energy of an extension, and $\K_-=\SC_U M_-$. Live terminals carry degrees $D=\diag(d_G(v):v\in U,\ d_G(v)>0)$. Current isolates in $U$ take value zero. Before this restriction they are zero rows of $\K$. Since every deleted edge has both endpoints in $U$, eliminating the other vertices changes the two pencils identically. On the full $U$ we have
+\[
+ \K_-=\K+T_d,\qquad
+ T_d=\sum_{uv\ {\rm deleted}}
+ \bigl(b_{uv}b_{uv}^\top+\lambda(e_ue_u^\top+e_ve_v^\top)\bigr).
+ \tag{1}
+\]
+Vertices isolated at both times can be dropped from the minimization. On live coordinates,
+$\lambda D\preceq\K\preceq(2+\lambda)D$, by the ground edges and by the zero extension.
+
+Call $v$ unstable if $d_{G_-}(v)>2d_G(v)$. Such vertices are in $B$ and $\sum_{\rm unstable}d_{G_-}(v)\le4L$. Let $A$ zero their coordinates, padding old-only vertices with zero. Define on current live coordinates
+\[
+ K_b=A^\top\K_- A,\qquad E_b=A^\top E_- A,\qquad S_a=\rho K_b-aE_b \quad(a=\pm1).
+\]
+Old class errors depend only on $U$, so energy minimization gives $\pm E_-\preceq\rho\K_-$. Consequently
+\[
+ 0\preceq S_a\preceq2\rho K_b\preceq C_1 D.                       \tag{2}
+\]
+The last inequality uses the zero extension in $G_-$ and degree stability on every retained coordinate. This operation controls width even if a former high-degree vertex becomes isolated.
+
+\section{Clipping and a local lower bound for the slack}
+
+For the two signs take any Hilbert-space vertex embeddings $z^a$ on the live $U$ for which $\sum_a\K[z^a]\le1$. They encode arbitrary PSD dual tests. Put $u=\xi p/(L+d)$, $f(t)=u(1-e^{-t/u})$. There is a map $\Phi$ with $\Phi(0)=0$ and
+\[
+ \|\Phi(z)-\Phi(w)\|^2=f(\|z-w\|^2),\qquad
+ \Pi_1\Phi(z)=g(z)=e^{-\|z\|^2/u}z .                              \tag{3}
+\]
+Indeed take the Gaussian kernel tensor feature map with degree-$j$ coordinate
+$e^{-\|z\|^2/u}(\sqrt{2/u}\,z)^{\otimes j}/\sqrt{j!}$, subtract the feature of zero and multiply by $\sqrt{u/2}$. Its inner product before translation is $e^{-\|z-w\|^2/u}$. Write $y^a_v=\Phi(z^a_v)$. Each row has squared norm at most $u$.
+
+For each live class edge $e$ set $a^\pm_e=\|z^\pm_v-z^\pm_w\|^2$. Take $1-r_e$ as the divided difference of $f$ at $a^+_e,a^-_e$, using the derivative at equality. Then $0\le r_e\le1$. Redrawing bit $e$ with probability $r_e$ has mean coefficient $\mu_e=(1-r_e)J^0_e+r_e$. With $E_\mu=L_\mu-L_F$ the signed score satisfies
+\[
+ \sum_a a E_\mu[z^a]=\sum_a a E^0[y^a].                            \tag{4}
+\]
+In addition, $r_e\le (f(a^+_e)+f(a^-_e))/u$, by integrating $1-f'$ on the line segment between the two energies. Extend the $z^a$ by their current grounded harmonic extensions and apply $\Phi$ pointwise. The total current grounded energy of the resulting embeddings is at most one, by (3), also on ground edges. The old grounded energy adds $O(Lu)$. Thus $J^0\subseteq J_-$, the old certificate and $F\subseteq G$ imply
+\[
+ \sum_{e\in F}(p+\mathbf1_{e\in J^0})r_e
+ \le C p(1+Lu)/u=O((L+d)/\xi).                                    \tag{5}
+\]
+All constants in this edit budget are absolute.
+
+On the same clipped embeddings,
+\[
+ \sum_a K_b[y^a]\le\sum_a\K[z^a]+O(Lu),\qquad
+ |(E^0-E_b)[y^a]|\le C(d/p+L)u.                                  \tag{6}
+\]
+For the first inequality extend the clipped embeddings as above and set the unstable vertex values to zero in the old graph. Only $O(L)$ incident unit edges and their ground weights are affected, each by $O(u)$. Minimize old energy with the prescribed terminal values. For the second inequality the ID changes cost at most $du/p$. Zeroing unstable coordinates in the old discrepancy affects old class and weighted sample incidences of total weight $O(L)$, by the parent degree bound. Here and in (6) embeddings at current isolates use zero.
+
+Take $\delta=c_2\xi\lambda$, $\nu=(c_2\xi\lambda)^2$, with $c_2>0$ a small absolute constant. Choose a vertex set $S$ containing every live $v\in U$ where $\|z_v^a\|^2>\delta u$ for either sign. Let $I_S$ be coordinate inclusion and $D_S=I_S^\top D I_S$. For each sign form the regularized Nystr\"om lower bound and residual
+\[
+ B_{a,S}=S_a I_S (I_S^\top S_a I_S+\nu D_S)^{-1}I_S^\top S_a,
+ \qquad R_{a,S}=S_a-B_{a,S}.                                      \tag{7}
+\]
+Then $0\preceq R_{a,S}\preceq S_a$ and $I_S^\top R_{a,S}I_S\preceq\nu D_S$. These follow by factoring out $S_a^{1/2}$ and applying $t-t^2/(t+\nu)\le\nu$ in $D_S$-normalized coordinates. The empty set gives $B_{a,S}=0$.
+
+\begin{lemma}[The residual on a clipped test]\label{lem:res}
+For either sign, $R_{a,S}[z^a]\le S_a[y^a]+O(\xi)$.
+\end{lemma}
+\begin{proof}
+Write $R=R_{a,S}$, $z=z^a$ and $g=\Pi_1 y^a$. Outside $S$, (3) implies $\|z_v-g_v\|\le\delta\|z_v\|$. On $S$ use $\|z_v-g_v\|\le\|z_v\|$. Apply the triangle inequality for the Frobenius norm after multiplication by $R^{1/2}$, separately on $S$ and its complement. Since $\sum d_v\|z_v\|^2\le1/\lambda$, (2) and (7) give
+\[
+ \|R^{1/2}(z-g)\|_F\le(\sqrt\nu+\sqrt{C_1}\delta)/\sqrt\lambda ,
+ \qquad \|R^{1/2}z\|_F\le\sqrt{C_1/\lambda}.
+\]
+Their product bounds the error in passing from $R[z]$ to $R[g]$, up to a factor two and the squared first error. This is $O(\xi)$. Positivity gives $R[g]\le S_a[g]\le S_a[y^a]$, since $g$ is an orthogonal feature component.
+\end{proof}
+
+The response to the test is the refresh together with its two matrices $B_{a,S}$. Its losses in physical coordinates are
+\[
+ Z_a=a(E_\mu-E_b)+\rho(K_b-\K)-B_{a,S}.                            \tag{8}
+\]
+The sum of their test scores is $O(\xi)$. Indeed it equals
+$\sum_a(aE_\mu[z^a]-\rho\K[z^a]+R_{a,S}[z^a])$. Apply (4), replace $E^0$ by $E_b$ using (6), and write $aE_b[y^a]=\rho K_b[y^a]-S_a[y^a]$. Lemma~\ref{lem:res} cancels the latter term. The remaining cost is $O(\xi)$ by (6) and the choice of $u$. The set $S$ is private. Its size may depend on $\phi$; the redraw budget in (5) does not.
+
+\section{The game and its published sample}
+
+Use two matrix-exponential-weights blocks, one per sign, in the energy coordinates of $\K$. Congruence by $\K^{-1/2}$ is understood up to an isometry. A trace-at-most-one physical density in these coordinates gives embeddings of total $\K$-energy at most one. In a round, compute a response and use for its private mean $J^0(1-r)$ plus independent $p$-proposals in $F$ of weight $r_e/p$. Write $E_j$ for its error versus $F$. The only random approximation to its conditional mean here comes from $F(r)$. The maximum normalized summand is at most $1/\alpha$ and the variance at most $1/\alpha$, since $F(r)\preceq G$ and grounded edge resistances are bounded by $R_G(e)$. This also holds on $U$ by Schur complementation. Matrix Bernstein gives $\pm(E_j-E_{\mu_j})\preceq O(\xi)\K$. Using this fractional private graph avoids paying the raw sample width in the concentration bound. Each loss (8) with $E_j$ has normalized width $W=C_3/\lambda$: use (2), $J^0\preceq4D$, $F\preceq\K$, and $0\preceq B_{a,S}\preceq S_a$. The signed score of this private response is still $O(\xi)$.
+
+For $R=\lceil C_4 W^2\log N/\xi^2\rceil$ rounds use the density proportional to $\exp(\eta\sum_{i<j} Z_i')$ with $\eta=c_3\xi/W^2$, where primes mean energy normalization and the two sign blocks are adjoined. Zero padding to a common polynomial dimension $N$ is specified below. Golden--Thompson and $e^{\eta Z}\preceq I+\eta Z+O(\eta^2W^2)I$ bound the increase of log trace by $O(\eta\xi+\eta^2W^2)$ at each round. The final log trace is at least $\eta\lambda_{\max}(\sum_j Z'_j)$. Thus each block of the average loss is at most $O(\xi)I$, also for the true means by the preceding private concentration. Since every $B_{a,S_j}\preceq S_a$, (8) gives
+\[
+ a\,\overline E_\mu
+ \preceq aE_b-\rho(K_b-\K)+S_a+O(\xi)\K
+ =(\rho+O(\xi))\K .                                               \tag{9}
+\]
+
+Lift (9) to the original graph by using the energy-minimizing definition of $\K$. Center a scalar test on the $d_G$-weighted mean of its live vertices. Centering preserves every class edge difference, and Poincar\'e gives $M[x]\le(1+\lambda/\gamma)G[x]$ on these tests. The true mean error is therefore at most $(\rho+O(\xi))G$ in both directions. In particular the mean sample is bounded above by $(1+\rho+O(\xi))G$ because $F\subseteq G$.
+
+Independently for each ID, refresh using the average of the rounds' probabilities and a fresh $p$-bit on a refresh. This has the certified mean. In ordinary $G$-energy the normalized summands have norm at most $1/\alpha$ and their variance sum is bounded by the normalized mean divided by $\alpha$. Bernstein costs another $O(\xi)$. Scalar Chernoff and (5) bound the edited IDs by $O((L+d)/\xi+\log(2m))$. The rounding of probabilities described below only decreases the budget.
+
+\section{Local matrix operations for a round}
+
+This section proves the work claim in Lemma~\ref{lem:batch}. All operator accuracies required for the following graph estimates are inverse fixed powers of $P$. In particular their exponents are independent of the number of rounds and of the depth of the publication schedule. Write $K=D^{-1/2}\K D^{-1/2}$ and put a tilde on any other matrix to mean the same degree normalization on live coordinates. Then $\lambda I\preceq K\preceq(2+\lambda)I$. Work in $K$-energy after this normalization. Denote the live unstable coordinates by $W_0$, let $P_0=I_{W_0}I_{W_0}^\top$, and $A_0=I-P_0$ on the live space. Old coordinates padded with zero are handled before normalization. Denote the normalized, already zeroed deletion and raw change lists by
+\[
+ D_1=\widetilde{A^\top T_d A},\qquad D_2=\widetilde{A^\top(E_--E^0)A}.
+\]
+They have $O(Lh^4)$ entries and bounded operator norm. The sum of old and new absolute incident weights on stable vertices is at most a constant times their current degrees. This also bounds grounded diagonal contributions. Eq.~(1) gives the implementable identities
+\[
+ \widetilde K_b=A_0KA_0+D_1,\qquad
+ \widetilde E_b=A_0\widetilde E^0A_0+D_2.                         \tag{10}
+\]
+In particular $\widetilde K_b-K=-P_0K-KP_0+P_0KP_0+D_1$; there is the identical expansion for $\widetilde E_b-\widetilde E^0$ with $D_2$. Differences $\widetilde E_j-\widetilde E^0$ are private change lists. These formulas avoid large intermediate coefficients when an old degree has collapsed.
+
+\textbf{Columns that the losses use.}
+Let $C$ contain $W_0$ and all preceding slack sets $S_i$. Let $T$ also contain $C$, the endpoints of the sparse change lists and the extra neighbors from the next paragraph. Eq.~(10), and (7) written with $\widetilde S_a$ and ridge $\nu I$, express the cumulative normalized loss in each sign block in the form $V M_a V^\top$, to an arbitrarily prescribed inverse-polynomial error, where
+\[
+ V=(K^{-1/2}I_T,\ K^{1/2}I_C),\qquad
+ V^\top V=
+ \begin{pmatrix}(K^{-1})_{TT}&I_T^\top I_C\\ I_C^\top I_T& K_{CC}\end{pmatrix}.
+                                                                    \tag{11}
+\]
+For detail, each Nystr\"om column before energy normalization is
+$\widetilde S_a I_{S_i}=(\rho A_0 K A_0-aA_0\widetilde E^0A_0+\rho D_1-aD_2)I_{S_i}$.
+The $K$ term uses $KI_C$ and subtracts rows at $W_0$ using $K_{CC}$. The $\widetilde E^0$ term uses the sparse column estimates below. Restriction of the same expression to $S_i$ supplies the matrix to invert. Each other term of (8) uses a sparse list, $KI_{W_0}$, or $\widetilde E^0 I_{W_0}$ and transposes. This proves (11) by addition and multiplication, including the two terms of the Nystr\"om outer product. The inclusion maps have norm one. The signed raw matrix has bounded norm in degree coordinates by the degree trim, as do the projected lists. Ridge inverses have norm at most $1/\nu$. The middle matrices thus have norms $P^{O(1)}$, including the sum of $R$ terms. Their matvecs consist of restrictions, sparse matvecs and fixed-depth compositions with ridge inverses. A change $v$ in the operands alters one inverse by $O(v/\nu^2)$ if $v<\nu/2$. The other products have a fixed number of bounded factors. Summing their errors over $R$ introduces a factor $R$, rather than a factor exponential in $R$.
+
+\textbf{Sparse raw columns.}
+Only edges incident to $C$ are needed for $\widetilde E^0 I_C$. For either $F$ or $J^0$, of weights $w=1$ or $1/p$, sample incident edges independently with rate $\min(1,C_c w\log(2m)/(qv^2))$ and reweight by the inverse rate. The two endpoints of each class edge have current degree at least $q/4$, so its normalized edge norm is at most $8w/q$. The entire incident graph has degree-normalized norm $O(1)$. Matrix Bernstein gives additive operator error at most $v$, also after restricting to columns $C$. Geometric skips on indexed incidence lists, with a fixed ownership rule for duplicates, cost
+\[
+ \bigl(|C|+\sum_{i\in C}d_i/q+\log(2m)\bigr)P^{O(1)}
+                                                                    \tag{12}
+\]
+for any $v=P^{-O(1)}$, with polynomially small failure probability. The estimate has at most this many entries. Their endpoints enter $T$ only as sources. They do not enter $C$ unless a later voltage test selects them.
+
+\textbf{Two positive Schur queries.}
+Compute $(K^{-1})_{TT}$ by inverting the normalized trace of the grounded graph onto $T$. To get $K_{CC}$, trace onto $U$ but retain only the principal block on $C$. Both can be estimated with sparse matvecs using $|T|P^{O(1)}$ work. From each requested terminal $i$ start independent excursions with step probability $\lambda/(1+\lambda)$ of going to ground and otherwise use a uniform original neighbor. Stop at the first subsequent terminal or at ground. For the first query the stopping set is $T$. For the second it is $U$, tested by membership. A ground hit contributes a diagonal at $i$. In the second query a hit of $U\setminus C$ also contributes a diagonal. For a hit of another requested terminal retain only runs started at the endpoint of smaller degree, using fixed tie breaking, and add the edge Laplacian. Discard self returns. With $k$ walks per start, use weight $(1+\lambda)d_i/k$ per retained term. The hitting-probability formula for a Schur complement follows by summing the killed transition series on the eliminated vertices; reversibility gives identical two-endpoint weights in both directions. These rules therefore have the required matrix as their expectation.
+
+In degree coordinates each retained term has norm at most $2(1+\lambda)/k$ by the orientation. The expectation is at least $\lambda I$. Matrix Chernoff, with $k=O_c(\log(2m)/(\lambda v^2))$, gives relative error $O(v)$ for either trace. Truncate walks after $O_c(\lambda^{-1}\log(2m))$ steps by declaring a cap failure. The spectra of the normalized traces lie in $[\lambda,2+\lambda]$, so the estimated inverse has operator error $O(v/\lambda)$ and sparse matvecs via polynomial iteration. Tightening $v$ by a polynomial factor suffices for any claimed accuracy. In particular, computing $K_{CC}$ costs walks from $C$ only, even when $U$ contains almost all vertices.
+
+\textbf{Compressed exponential weights.}
+Here are numerical details that ensure a cost linear in $|T|$ up to $P^{O(1)}$. At the beginning of a round freeze the preceding response descriptions and reconstruct their sum by (10)--(12) with fresh estimates. With operator errors sufficiently small, the middle factors $\widehat M_a$ differ from the ideal sparse-column representation up to normalized loss error $P^{O(1)}v$. More explicitly, substituting the sparse raw column estimate replaces every occurrence of that column by an operator within $v$, after which the factorization in (11) uses exactly the displayed physical $V$. Approximate $K_{CC}$ in the coefficients and symmetrize. All errors are controlled by the fixed-depth bounds above. Add a small ridge to the estimated Gram to obtain
+\[
+  \tau I\preceq G_+-V^\top V\preceq C_5\tau I
+\]
+for a chosen $\tau=P^{-O(1)}$, by requesting both Gram blocks to accuracy at most $\tau/4$. For analysis stack $V$ above $(G_+-V^\top V)^{1/2}$, padding with zero rows, to obtain $V_+$. It is within $O(\sqrt\tau)$ of the zero-padded $V$. Hence $V_+\widehat M_a V_+^\top$ approximates the exact padded cumulative loss in operator norm by $P^{O(1)}(v+\sqrt\tau)$. Both $v,\tau$ can be chosen as inverse fixed powers of $P$ to make the resulting normalized Gibbs expectation change by $O(\xi)$ on any width-$W$ loss. Indeed Duhamel's formula and Schatten H\"older bound $\|e^A-e^{A'}\|_1$ by $\|A-A'\|e^{\|A-A'\|}\tr e^A$ for symmetric $A,A'$; normalization costs at most another factor two.
+
+Take each padded block to have dimension at least $C_6(2m+1)(1+W)/\xi$, enlarged if necessary to contain its extra rows (there are at most $4m$ columns). On the orthogonal complement of the two column spaces the approximate exponential equals the identity. The physical loss has rank at most $4m$ across both signs, so this complement contributes at most $O(\xi)$ to a normalized score. Within the column spaces put $D_a^*=G_+^{1/2}\widehat M_aG_+^{1/2}$. The normalized physical Gaussian for each sign is $V b_a$, where for independent standard Gaussian vectors $g_a$,
+\[
+ b_a=
+ G_+^{-1/2}\frac{\exp(\eta D_a^*/2)\,g_a}
+ {(\sum_{s=\pm1}\tr\exp(\eta D_s^*))^{1/2}} .                    \tag{13}
+\]
+Empty column spaces contribute zero. These two physical covariances have total trace at most one by orthogonal projection of the padded column-space density. Thus the response proved in (8) applies. Its conditional column-space score has nonnegative upper bound $O(\xi)$; multiplying by the column-space probability in the full Gibbs distribution preserves this upper bound.
+
+Every numerical matrix function here acts on a fixed approximate operator with sparse matvecs. Ridge inverses and powers $\pm1/2$ on intervals $[P^{-O(1)},P^{O(1)}]$ admit polynomial iterations of degree $P^{O(1)}$ to $m^{-C'}e^{-P^{O(1)}}$ absolute error, for example via scaled binomial series. The exponential on $[-\eta RW-O(1),\eta RW+O(1)]$ admits the same degree bound by Taylor expansion. A polynomial number of independent Gaussian norm estimates gives the common trace in (13) to any inverse-polynomial relative error, with failure $m^{-c'}$ by blocks and medians. One may use an upper confidence bound, making trace at most one and within relative $O(\xi/W)$ of the normalized column-space density. An absolute perturbation of that order in trace norm costs $O(\xi)$ in score. The coefficient norms of (13) are $P^{O(1)}$ with high probability: before $G_+^{-1/2}$ the sum of expected squared norms is one, and Gaussian squared norms have exponential upper tails. Deterministic arithmetic and Gaussian discretization may use $P^{O(1)}+\!O(\log m)$ bits with arbitrarily large fixed exponents. High internal arithmetic precision requires only polynomially many operations on the frozen operators. The sampled graph matrices themselves need only inverse-polynomial-in-$P$ operator accuracy.
+
+\section{Recovering voltage lists and bounding the batch work}
+
+In physical terminal coordinates a probe in (13) has the form
+\[
+ D^{-1/2}K^{-1}I_T b_1+D^{-1/2}I_C b_2 .
+\]
+The first term is the restriction of a positive solve on the full current grounded graph, with degree-normalized source $b_1$ supported on $T$. The second is an explicit sparse array. There is a local estimator for all large entries of the first term. Write $N_G=D_G^{-1/2}L_GD_G^{-1/2}$ and $P_\ell=I-N_G/2$. The series for $(N_G+\lambda I)^{-1}$ equals $\lambda^{-1}\mathbb E P_\ell^k$, where $k$ is geometric on $\{0,1,\ldots\}$ with success probability $\lambda/(2+\lambda)$. Pick $i$ with probability $s_i=b_i^2/\|b\|^2$, for the sparse normalized source $b$, and run $k$ steps of the original lazy walk to $v$. The one-entry vector
+\[
+ \lambda^{-1}(b_i/s_i)\sqrt{d_i/d_v}\,e_v
+\]
+is an unbiased estimator of the normalized voltage. Reversibility bounds the second moment at each coordinate by $\lambda^{-2}\|b\|^2$, since $\sum_i(d_i/d_v)\Pr_i[X_k=v]=1$. Zero sources cost no walks. Coordinatewise medians of block means therefore give additive physical voltage error $b_0$ simultaneously on vertices of degree at least $q/8$ for work
+\[
+ (|T|+1+\|b\|^2/(q b_0^2))\,\lambda^{-O(1)}\log^{O(1)}(2m).
+\]
+Store the union of sampled coordinates with default zero. Walk lengths and Gaussian norms are capped at polynomial-confidence bounds.
+
+Choose $\vartheta=c_4\xi\lambda$ sufficiently small. Use $O_c(\vartheta^{-2}\log(2m))$ independent probes for each sign to estimate the Euclidean distances in its exact covariance embedding, including distances to zero. Scale by the inverse square root of the probe count. Gaussian squared-norm concentration gives relative error $O(\vartheta)$ on every live edge distance and every vertex norm simultaneously; this statement conditions on the current approximate Gibbs law. Set the per-probe voltage tolerance so that the resulting row vector has Euclidean error at most $c_5\vartheta\sqrt u$ on all degree-$\ge q/8$ vertices. It suffices to take $b_0=c_5\vartheta\sqrt u$ on the unscaled probes, or any polynomially smaller multiple of $\sqrt u$. This costs $(L+|T|+1)P^{O(1)}$, since $\|b\|\le P^{O(1)}$ and $(qu)^{-1}=(L+d)/(\xi pq)\le (L+1)P^{O(1)}$.
+
+Include in $S$ every live terminal below degree $q/8$ (all belong to $B$) and every higher-degree terminal whose estimated norm in either sign exceeds $\sqrt{\delta u}/2$. Constants can ensure that all the required vertices enter $S$, and higher-degree vertices included have true squared norm at least $c_6\delta u$. The trace-energy bound for the actual physical dual therefore gives
+\[
+ |S|+\sum_{v\in S}d_v/q
+   =O\!\left(L+1+\frac{1}{\lambda\delta u q}\right)
+   \le (L+1)P^{O(1)} .                                             \tag{14}
+\]
+For the low-degree portion use $|B|=O(L)$ and $d_v/q<1/8$. The high set can be enumerated from the sparse dictionaries. Degree comparison is needed here only on the vertices actually listed. In particular a touched endpoint of enormous current degree enters the expensive column list only if its voltage qualifies or it is unstable; unstable vertices have total current degree $O(L)$.
+
+For computing $r$, list the high-degree vertices with estimated row norm above $C_7\vartheta\sqrt u$ in either sign. Their total current degree is at most $O(1/(\lambda\vartheta^2 u))$. At their incident class edges use lower bounds on the true distances, obtained by subtracting the additive error, dividing by $1+O(\vartheta)$ for the relative error, and truncating at zero. At other edges put $\widehat r_e=0$. Then $0\le\widehat r_e\le r_e$ and $\sup_e|r_e-\widehat r_e|\le O(\vartheta)$. Indeed on unlisted edges both squared distances are $O(\vartheta^2u)$. Elsewhere the error in each distance divided by $\sqrt u$ is $O(\vartheta)(1+\text{distance}/\sqrt u)$. The integral formula for $1-r_e$ and the boundedness of $(1+t)|\frac{d}{dt}e^{-t^2}|$ (also under a small relative change in $t$) give the uniform bound. Applied to the signed score this rounding costs $O(\vartheta/\lambda)=O(\xi)$, since $L_{J^0}+L_F\preceq O(D)$. It preserves (5). Further downward rounding of inverse-polynomial accuracy has the same effect.
+
+Visit the old sampled IDs on these stars and generate fresh independent $p$-proposals by geometric skipping on the true class incidence arrays. A fixed endpoint ownership rule handles double visits. The degree trim bounds the old list size by twice $p$ times the listed degree. The expected new list size is at most $p$ times that degree. Thus each private change list has length $(L+1)P^{O(1)}$ with high probability. Store the voltage dictionaries and star lists to evaluate each round's probabilities later. For the final draw use the union of these lists, independent proposals on absent bits, accepting with the averaged probability, and removal probability $(1-p)\overline r_e$ for old bits. This implements independent bits conditional on all the rounds.
+
+For completeness, the size bound in this computation does not iterate an input-dependent exponent. At every round (14) depends only on the normalized physical energy. Over all $R=P^{O(1)}$ rounds it bounds the sum of the volumes in (12), including $W_0$. The number of private change entries has its own energy-based bound above. The extra neighbor rows used to represent raw columns enter only $T$ in (11); the work of a new round need only reconstruct columns for $C$. Consequently $|T|$, all lists and every sparse matvec are bounded by $(L+1)P^{O(1)}$ with fixed exponents. Multiplying by the polynomial numbers of matvecs, probes and rounds proves Lemma~\ref{lem:batch}. All private samplers can use fresh coins conditional on the actual inputs selected by earlier probes. Tail bounds and caps hold with any prescribed fixed polynomial confidence.
+
+\section{From batches to individual deletions}\label{sec:schedule}
+
+We give the publication schedule to specify both worst-case bounds. Summing the class lists in a length-$L\ge1$ repair gives edit distance at most $\mathcal A L$, with $\mathcal A=\eps^{-1}\log^{O(1)}(2m)$ independent of $\phi$. Class changes at rate one cost $O(Lh^4)$. At equal snapshots use the same anchor without edits. Give a depth-$j$ parent the deterministic certificate parameter $\rho=\xi+C_0j\xi$. A chain has at most $h+1$ repairs. Set the absolute constant in $\xi$ so that summing the resulting errors over the classes gives accuracy $\eps_0=\eps/4$.
+
+\textbf{Support of a complete sample.} At its own time, each selected ID in a complete sample $J$ has weight $w_e=1/p(e)$. Lemma~\ref{lem:rates} and $L_J\preceq(1+\eps_0)L_G$ give
+\[
+ |E(J)|=\sum_{e\in J}w_ep(e)
+ \le C_2\alpha\sum_{e\in J}w_eR_G(e)
+ =C_2\alpha\tr(L_G^\dagger L_J)
+ \le C_2\alpha(1+\eps_0)\operatorname{rank}L_G .                    \tag{C}
+\]
+This applies to an adaptively obtained sample and to rate-one IDs. At time zero all copies use exactly the same sample. Thus (C) gives $|E(H_0)|=\Oh(n\eps^{-2})$. Later, the number of complete samples whose edges can be public simultaneously will cost a factor $O(h/\eps)$.
+
+\textbf{Copies and times.}
+Publish the average of $k$ copies, where $k$ is the smallest power of two at least $16h/\eps$, and let $M_0=2k$. Each copy is a tree, initially a chain with the common initialization at every node. Below the root the node scales decrease by factors of two from the largest in $\{M_0,2M_0,\ldots\}$ at most $m$ down to $M_0$. A child of scale $D'$ born at time $b$ has a fixed sample, its anchor, made from its parent's anchor for the snapshot at $\max(0,b-4D')$. Each new child receives a single descendant at every finer scale, all with the same birth time. At the bottom make a complete sample for the current graph from the bottom anchor; if there are no scales use the root. These parent-to-child times are nondecreasing. Complete leaves on both sides of each switch always refer to the current graph.
+
+At each scale $D'$ split deletion times into epochs of $D'$ steps starting at $1+jD'$. List the parents present at the start of the epoch. Reserve a distinct slot of $D'/M_0$ steps for each listed parent. In its slot, if still active, it adds a new child next to the old one, switches to the new child as described below, and retires the old subtree at the end. A newly born parent starts with a child and waits for the next epoch. Freeze lists before births at a step, then process births in top-down order. There is at most one switch per scale across all copies. A new subtree creates a chain; only forks increase the leaf count. Thus at most $h$ forks and $k+h$ complete leaves are present, and $M_0$ slots suffice at each scale. A child lives through at most the rest of its birth epoch and the next one, so its anchor is at most $6D'+2$ steps behind the current time (including initial children). Consecutive anchors at scale $D'$ therefore use batches of length $O(D')$; a bottom completion uses $O(M_0)$.
+
+\textbf{Changing the explicit output.}
+At the start of a switch, freeze the concatenation of the changed-ID lists on paths from the common parent anchor through both sets of descendants to their complete leaves. All IDs on which the two sides differ are included. List lengths on a path telescope to at most $\mathcal A$ times the time since the common parent, at most $O(D')$ steps (for a root, $m<2D'$). There are at most $h+2$ paths in the copy. Start each listed ID on the old side and every unlisted ID on the new side. This initially changes no weights. Move listed IDs to the new side by advancing $Q=\lceil C_8(h+2)\mathcal A M_0\rceil$ records per step. Duplicates are harmless. New changes outside the frozen list use the new side. A switch closing after its list finishes changes no extra weight.
+
+For any edge assignment, a copy with $r$ forks is nonnegative and bounded above by the sum of $r+1$ complete current samples. An unforked copy has error at most $\eps_0 G_t$. Since the total number of forks is at most $h$, the absolute relative error of the average is at most $\eps_0+(1+\eps_0)h/k\le\eps$. Its support is contained in the union of $k+h$ complete samples, yielding the stated sparsity. From one deletion to the next each surviving bottom leaf changes $O(\mathcal A M_0)$ IDs, by comparing both samples with its anchor. First advance old leaves to the current graph, then make branches and advance cursors. The union of candidate public changes has size
+\[
+ O\big((k+h)\mathcal A M_0+hQ+1\big)=\Oh(\eps^{-3})
+\]
+on this individual deletion. Look up each candidate through the active branches and report its final aggregate weight if changed. Store the cursor lists by handles to the already prepared batch lists and their membership dictionaries. Testing initial membership takes polynomial-logarithmic overhead per list, and a dictionary records IDs passed by each cursor. No large list needs to be copied or scanned at a switch's first step.
+
+\textbf{Scheduling private work.}
+All births and slots are determined by $m$ and $k$ and can be simulated at initialization in $mP^{O(1)}$ work. Keep persistent balanced incidence and sample dictionaries so frozen arrays support indexed access, geometric skips, degree queries and time-stamped edits. A positive-time anchor $s'=b-4D'$ is computed during steps $s'+1,\ldots,s'+D'$. The parent of scale $2D'$ was born at $b_P\le b$ and its computation finishes by $b_P-6D'\le s'$, or it has the time-zero sample. In a window of $D'$ consecutive steps a scale $D''\ge D'$ has at most $M_0D'/D''+O(1)$ starts of handoffs, since its slots have length $D''/M_0$. Each such start births at most one node of scale $D'$. Summing the geometric series bounds simultaneous preparation windows for this scale by $O(M_0+h)$. Allocate $P^{O(1)}$ operations per window per step. Lemma~\ref{lem:batch} completes every $O(D')$ batch within its window, and all scales together still cost $P^{O(1)}$ work per deletion. The $k+h$ current completions and the extra completions at births cost $P^{O(1)}$ per step because their batches have length $O(M_0)$. Immutable records can be retained for the run, so retiring a subtree takes a pointer change.
+
+Every batch search, certification and random estimate is conditional on the frozen input and actual earlier choices. A union bound over the polynomial number of jobs, rounds and walks gives the claimed simultaneous event. Fix caps for work, accepted rate changes, support and edit lists before committing any public step. On a cap failure one may fall back to the preceding public dictionary and remove deleted IDs as they arrive, including the current deletion. Copy-on-write evaluation permits this even on the triggering step; an initial cap failure can publish the empty subgraph. This gives the stated worst-case resource bounds on every execution and spectral accuracy on the high-probability event. The construction works on the promised expander itself and uses only its adjacency data, degrees and the explicit earlier samples. \hfill$\square$
+
+\end{document}

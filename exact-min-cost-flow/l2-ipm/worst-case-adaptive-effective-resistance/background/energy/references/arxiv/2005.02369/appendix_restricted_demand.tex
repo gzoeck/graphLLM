@@ -1,0 +1,90 @@
+\section{Proof of Lemma~\ref{lem:restricted_demand}}
+\label{apd:restricted}
+
+
+	We show this via an approximate maxflow-mincut theorem. It is well
+	known \cite{LeightonR99}
+	that the optimum congestion required for solving a
+	multicommodity flow problem with demands $D$ in an undirected graph $G=(V,E)$ is at most
+	$O(\log n / \operatorname{sparsity}(G,D))$, where
+	$\operatorname{sparsity}(G,D)=\max_{X\subseteq{V}}{|E_G(X,V\setminus X)|/ D(X,V\setminus X)}$, and $D(X,V\setminus X)=\sum_{(x,y)\in X\times
+		V\setminus X}(D(x,y)+D(y,x))$ is the demand that has to cross the cut $X$.
+	
+	With this in mind we prove the lemma by showing that $D$ has low sparsity in
+	$G[S]$. Fix a subset $X$. The demand that originates at vertices in $X$ is at
+	most $\sum_x\gamma\deg_G(x)$ because the demand is $\gamma$-restricted. The
+	same holds for the demand that ends at vertices in $X$. This means that the
+	total demand that can cross the cut can be at most
+	$\gamma\min\{\vol_G(X),\vol_G(V\setminus X)\}$.
+	But since $\induced{S}^{\alpha/\phi}$ is a $\phi$-expander we know that
+	$|E_G(X,S\setminus
+	X)|\ge
+	\phi
+	\min\{\vol_{\induced{S}[\alpha/\phi]}(X),\vol_{\induced{S}[\alpha/\phi]}(S\setminus
+	X)\}
+	\ge
+	\phi\min\{\vol_G(X),\vol_{G}(S\setminus
+	X)\}$. Using approximate maxflow-mincut gives the first statement.
+	
+	For the second statement the demand that has to cross the cut can be at most
+	
+	\begin{equation*}
+	\begin{split}
+	D(X,S\setminus X) &\le \gamma\cdot\min\{{\textstyle\sum}_{v\in X}|E_G(\{v\},V\setminus S)|,{\textstyle\sum}_{v\in
+		S\setminus X}|E_G(\{v\},V\setminus S)|\}\\
+	&\le\gamma\cdot\tfrac{\phi}{\alpha}\cdot\min\{\vol_{\induced{S}[\alpha/\phi]}(X),\vol_{\induced{S}[\alpha/\phi]}(S\setminus X)\}\\
+	&\le\gamma\cdot\tfrac{\phi}{\alpha}\cdot\tfrac{1}{\phi}|E_G(X,S\setminus X)|\enspace,
+	\end{split}
+	\end{equation*}
+	where the first inequality is due to the $\gamma$-boundary restriction, the
+	second due to the reweighting of boundary edges in the graph
+	$\induced{S}[\alpha/\phi]$ and the last inequality follows from the
+	$\phi$-expansion of $\induced{S}[\alpha/\phi]$.
+
+\endinput
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+We prove Lemma~\ref{lem:restricted_demand} using similar arguments as in~\cite{chuzhoy2012vertex}.
+For an unweighted graph $H=(V,E)$ and a special subset $T\subseteq V$ of its vertices (which we will refer to as the set of \emph{terminals}) such that $|T|=k$, we define the \emph{sparsity} of a cut $(S,\overline{S})$ of $H$ to be $\frac{|\Gamma_H(S)|}{\min\{|S\cap T|,|\overline{S}\cap T|\}}$. The sparsest cut of $H$ is defined to be the cut $(S^*,\overline{S^*})$ with the smallest sparsity, and the value of the sparsest cut in $H$ is $\frac{|\Gamma_H(S^*)|}{\min\{|S^*\cap T|,|\overline{S^*}\cap T|\}}$.
+The results of~\cite{garg1996approximate,linial1995geometry,aumann1998log,leighton1999multicommodity} showed that, if the value of the sparsest cut in graph $H$ is $\alpha$, then every pair of vertices of $T$ can send $\Omega(\frac{\alpha}{k\log k})$ unit of flow to each other simultaneously with congestion $O(1)$.
+
+We consider the graph $G'$ and denote $V(G')=V(G)\cup \hat{V}$ where $\hat{V}=\{u_e\mid e\in E(G)\}$. Let $\hat{V}$ be the set of terminals. We claim that the value of the sparsest cut in $G'$ is at least $\phi$. Indeed, let $(S,\overline{S})$ be a cut of $G'$, we define the cut $(S',\overline{S'})$ of $G$ to be $S'=S\cap V(G)$ and $\overline{S'}\cap V(G)$.
+Since $G$ is a $\phi$-expander, $|E_G(S',\overline{S'})|\ge \phi\cdot\min\{\vol_G(S'),\vol_G(\overline{S'})\}$.
+It is not hard to see that $|S\cap \hat{V}|\le \vol_{G}(S')$ and $|\overline{S}\cap \hat{V}|\le \vol_{G}(\overline{S'})$. From the definition of $G'$, we know that $G'$ is a subdivision of $G$, so $|E_{G'}(S,\overline{S})|\ge |E_{G}(S',\overline{S'})|$. Therefore, 
+$$|E_{G'}(S,\overline{S})|\ge |E_{G}(S',\overline{S'})|
+\ge \phi\cdot\min\{\vol_G(S'),\vol_G(\overline{S'})\}
+\ge \phi\cdot\min\{|S\cap \hat{V}|,|\overline{S}\cap \hat{V}|\}.$$
+
+We now show that any $O(1)$-restricted set $D$ of demands on $\hat{V}$ can be routed with congestion $O(\frac{\log n}{\phi})$. Let $D$ be an $O(1)$-restricted set of demands. Since the value of the sparsest cut in $G'$ is at least $\phi$, every pair of vertices of $\hat{V}$ can send $\Omega(\frac{\phi}{|\hat{V}|\log |\hat{V}|})$ unit of flow to each other simultaneously with congestion $O(1)$. Let $F$ be this flow, and let $F'$ be the same flow scaled up by a factor of 
+$\frac{\log |\hat{V}|}{\phi}$. So every pair of vertices sends $\frac{1}{|\hat{V}|}$ unit of flow of $F'$ to each other, and $\text{cong}_{G'}(F')=O(\frac{\log |\hat{V}|}{\phi})$. We now construct a routing of $D$ as the follows. For each pair $v,v'\in \hat{V}$, we use the flow $F'$ to send $D(v,v')/|\hat{V}|$ unit of flow from $v$ to every vertex in $\hat{V}$ (by scaling up the flow of $F'$ that originates from $v$ by a factor of $D(v,v')$), and then we use the flow $F'$ to collect $D(v,v')/|\hat{V}|$ unit of flow at $v'$ from every vertex in $\hat{V}$ (by scaling up the flow of $F'$ that terminates at $v'$ by a factor of $D(v,v')$).
+It is clear that the flow constructed above is a routing of $D$. Since the set $D$ of demands is $1$-restricted, it is not hard to verify that the total congestion of this flow is $O(\frac{\log |\hat{V}|}{\phi})=O(\frac{\log m}{\phi})$.
+This finishes the proof of Lemma~\ref{lem:restricted_demand}. 
+%The Lemma~\ref{lem:restricted_demand_2} can be proved in a similar way.

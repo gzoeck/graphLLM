@@ -1,0 +1,232 @@
+\section{An Edge-Sparsifier for Fully-Dynamic 2-Edge Connectivity}
+\label{sec:2edgeconn}
+
+In this section, we introduce a novel edge sparsifier for the $2$-edge connectivity problem. This is the key primitive required to solve the fully-dynamic $2$-edge connectivity problem, as we show in \Cref{subsec:complete2EdgeConn}.
+
+\begin{restatable}{theorem}{edgeSparsifier2Conn}
+\label{thm:edgeSparsifier2conn}
+Let $G$ be a decremental graph. Then, there is an algorithm that maintains a sparsifier $H$ along with a set of $2$-edge connected edges/non-bridges $N \subseteq E(G)$ such that: 
+\begin{enumerate}
+    \item at any stage $t$, $H^{(t)} \subseteq G^{(t)}$ and $H^{(t)}$ always contains a maximal spanning forest of $G^{(t)}$, and
+    \item $|E(H^{(0)})| \leq n - (\text{\#connected components of }G^{(0)}) + m/16$ and after each deletion to $G$, at most $\tilde{O}(1)$ new edges are added to $H$, and
+    \item the set $N \subseteq E(G^{(t)})$ is decremental, has at most $\tilde{O}(1)$ edges removed after each edge deletion to $G$, and for each edge $e \in E(G^{(t)})$, we have:
+    \begin{itemize}
+        \item \underline{if $e \in N^{(t)}$:} then the endpoints of $e$ are $2$-edge connected in $G^{(t)}$, and
+        \item \underline{otherwise:} the endpoints of $e$ are $2$-edge connected in $G^{(t)}$ if and only if they are $2$-edge connected in $H^{(t)}$.
+    \end{itemize}
+\end{enumerate}
+The algorithm takes $\tilde{O}(m)$ time to initialize. Every update to $G$ can be processed in $\tilde{O}(1)$ time. The algorithm succeeds with high probability. 
+\end{restatable}
+
+\subsection{The Algorithm}
+\label{subsubsec:decremental_expander_algorithm}
+
+\paragraph{Decomposing the Graph into Expanders.}
+We use the algorithm from  \Cref{lem:expander_decomp} to compute a $\phi$-expander decomposition $\mathcal{X}$ of $G$ for $\phi = 1/(16q) = \tilde{\Omega}(1)$, which ensures that $\partial_G \mathcal{X}$ contains at most $m/16$ edges of $G$ between clusters. 
+
+We henceforth refer to each expander $X \in \mathcal{X}$ as \emph{large} if $G^{(0)}[X]$ has volume at least $4\gamma/\phi$, and otherwise we say it is \emph{small}. We let $\mathcal{X}^\text{large}$ denote the set of large expanders and $\mathcal{X}^\text{small}$ the set of small expanders. For each $X \in \mathcal{X}^\text{large}$, we initialize a data structure $\mathcal{P}_X$ from \Cref{lem:expander_pruning} on $G[X]$ and let $P_X^{(t)}$ be the set of all edges returned by the data structure after processing the first $t$ deletions to $G$. Each deletion in $G$ only affects at most one induced graph $G[X]$, so $P_Y$ is not affected for all $Y \neq X$ at that time step. 
+
+For $X \in \mathcal{X}^\text{large}$, we define $\bar{G}_X^{(t)} = G^{(t)}[X] \setminus P_X^{(t)}$. Recall that $\bar{G}_X^{(t)}$ remains a $\phi/\gamma$-expander ($\gamma = \tilde{O}(1)$, see \Cref{lem:expander_pruning}). For small expanders $X \in \mathcal{X}^\text{small}$, we simply set $\bar{G}_X^{(t)} = G^{(t)}[X]$. 
+
+For each expander $X \in \mathcal{X}$, we maintain a local maximal spanning tree $\bar{F}_X^{(t)}$ of $\bar{G}_X^{(t)}$. To uniquely define $\bar{F}_X^{(t)}$, we assign edges $e \in \bar{G}_X$ unique weights at initialization, and maintain $\bar{F}_X^{(t)}$ to be $\msf(\bar{G}_X^{(t)})$. Note that an edge in $\bar{F}_X$ is only removed once the edge is deleted by $\bar{G}_X^{(t)}$. Any edge that becomes a bridge, i.e., not $2$-edge connected, will be part of $\bar{F}_X^{(t)}$ at this stage, because it is the only edge connecting the connected components of its endpoints.
+
+\paragraph{Non-Bridge Sets via Covers.}
+
+The main part of our algorithm is to maintain the set $N$ of edges whose endpoints are $2$-edge connected in their expander. More precisely, for each expander $X \in \mathcal{X}$ we let $N_X^{(t)}$ be the set of edges in $\bar{G}^{(t)}_X$ that are $2$-edge connected/non-bridges in $\bar{G}^{(t)}_X$. Finally, we let  $N = \bigcup_{X \in \mathcal{X}} N_X$. Note that once an edge is no longer $2$-edge connected in its expander, it remains a bridge for the rest of the algorithm because the graph is decremental. 
+
+For small expanders $X \in \mathcal{X}^\text{small}$, after any edge deletion to $G[X]$, we can simply update the set $N_X$ to consist of all edges in $\bar{G}_X^{(t)}$ whose endpoints are $2$-edge connected in $\bar{G}_X^{(t)}$. 
+
+Let us next discuss how we maintain the set of $2$-edge connected edges/non-bridges $N_X$ for large expanders $X \in \mathcal{X}^\text{large}$. We need the following definitions.
+
+\begin{definition}[Covered]
+    Given a graph $G'$ and a forest $F'$ of $G'$. For a vertex $x$ (and an edge $f$ in $G'$), we denote by $C_{F', x, f}$ the connected component of $F' \setminus f$ that contains $x$. We say an edge $f \in F'$ is
+    \begin{itemize}
+        \item \emph{volume-covered} if for its endpoints $x,y$, we have $\vol_{G'}(C_{F', x, f}), \vol_{G'}(C_{F', y, f}) \geq 2\gamma/\phi$, and
+        \item \emph{cut-covered} if for at least one endpoint $y$ of $f$, we have $\vol_{G'}(C_{F', y, f}) < 2\gamma/\phi$ \textbf{and} there is an edge $f' \in \partial_{G'} C_{F', y, f}$ with $f' \neq f$. We call such an edge $f'$ a \emph{covering edge} for $f$.
+    \end{itemize}
+    See \Cref{fig:covered} for an illustration. For any stage $t$, we say an edge $f \in G'$ is \emph{covered} if $f \not\in F'$ \textbf{or} $f \in F'$ and $f$ is volume- or cut-covered.
+\end{definition}
+
+Henceforth, we let $N_X^{(t)}$ be the set of all edges $f \in \bar{G}_X^{(t)}$ that are covered in $\bar{G}_X^{(t)}$ with forest $\bar{F}^{(t)}_X$. We defer implementation details on how to maintain the covering information until later.
+
+\paragraph{The Sparsifier and Non-bridge Set.}
+
+We output the set $N = \bigcup_{X \in \mathcal{X}} N_X$ to be the set of edges that are non-bridges. Finally, we maintain $H^{(t)} = (G^{(t)} \setminus N^{(t)}) \cup \msf(G^{(t)} \cap N^{(t)})$, where we again use the identifiers of edges as edge weights to uniquely determine the minimum spanning forest. Note that every edge $f$ in some local spanning forest $\bar{F}_X^{(t)}$ and all pruned sets $P_X^{(t)}$ are in $H^{(t)}$.
+
+\subsection{Analysis}
+
+For expander $X \in \mathcal{X}$, stage $t$, vertex $x \in X$, and edge $f$ in $\bar{G}^{(t)}_X$, we denote the connected component $C_{\bar{F}_X^{(t)}, x, f}$ by $C^{(t)}_{x,f}$. We further write $C^{(t)}_x$ to mean the connected component containing $x$ in $\bar{F}_X^{(t)}$.
+
+\subsubsection{Correctness}
+
+We first prove the following fact about expansion.
+
+\begin{fact}\label{prop:expander_center}
+    For any $\phi$-expander graph $A$ and disjoint sets $S, T \subseteq V(A)$ with 
+    \[
+        \vol_A(S), \vol_A(T) \geq \frac{2}{\phi},
+    \]
+    $S$ and $T$ are $2$-edge connected in $A$, or put differently, there are at least two edge-disjoint paths starting in $S$ and ending in $T$.
+    \begin{proof}
+    Let $(S^*, T^* \coloneqq V(A) \setminus S^*)$ be any cut that separates $S$ and $T$, i.e., $S \subseteq S^*, T \subseteq T^*$. If $\vol_A(S^*) \leq \vol_A(T^*)$, then
+    \[
+        |E_A(S^*, T^*)| \geq \phi \cdot \vol_A(S^*) \geq \phi \cdot \vol_A(S) \geq 2.
+    \]
+    The case where $\vol_A(S^*) > \vol_A(T^*)$ follows analogously. This proves that every $S$-$T$ cut is of size at least $2$, and therefore, by the max-flow min-cut theorem, there are at least two disjoint paths from $S$ to $T$, as desired.
+    \end{proof}
+\end{fact}
+
+\Cref{prop:expander_center} can be used to establish that endpoints of edges in $N_X^{(t)}$ are $2$-edge connected. We now prove our key invariant.
+
+\begin{restatable}{lemma}{invBridgeIff}\label{inv:nonBridgeIffCovered}
+    For any stage $t$, expander $X \in \mathcal{X}$ and an edge $f \in \bar{G}_X^{(t)}$, $f$ is a non-bridge in $\bar{G}_X^{(t)}$ if and only if $f \in N_X^{(t)}$.
+\end{restatable}
+\begin{proof}
+For $X \in \mathcal{X}^\text{small}$, the claim is true by construction, so assume $X \in \mathcal{X}^\text{large}$ below. 
+
+For $f = xy \in \bar{G}^{(t)}_X \setminus \bar{F}^{(t)}_X$, since $f$ was not added to $\bar{F}^{(t)}_X$, $x$ and $y$ are spanned by $\bar{F}^{(t)}_X$. Thus, we can travel from $x$ to $y$ either along their unique path in $\bar{F}^{(t)}_X$, or along $f$. Thus, $x$ and $y$ are $2$-edge connected. Each such edge is added to $N_X^{(t)}$.
+
+For $f \in \bar{F}^{(t)}_X$, we have $f \in N_X^{(t)}$ if either
+\begin{itemize}
+    \item \underline{$f$ is \emph{volume-covered}:} Since, by definition, $\vol_{\bar{G}^{(t)}_X}\left(C_{y,f}^{(t)}\right), \vol_{\bar{G}^{(t)}_X}\left(C_{x,f}^{(t)}\right) \geq 2\gamma/\phi$, we have by \Cref{prop:expander_center} that there are at least $2$ edge-disjoint paths in $\bar{G}_X^{(t)}$ between $C_{y,f}^{(t)}$ and $C_{x,f}^{(t)}$. Thus, there is at least one such path $P$ that does not contain $f$. But since both $C_{y,f}^{(t)}$ and $C_{x,f}^{(t)}$ are spanned by $\bar{F}_X^{(t)} \setminus f$, there is an $x$-to-$y$ path in $\left(\bar{F}_X^{(t)} \setminus f\right) \cup P$, so $x$ and $y$ are $2$-edge connected.
+
+    \item \underline{$f$ is \emph{cut-covered}:} Then there is an edge $f' \in \partial_{\bar{G}^{(t)}_X} C^{(t)}_{x,f}$ for $x$ being an endpoint of $f$ with $f' \neq f$. But since $\bar{F}^{(t)}_X$ is a maximal spanning forest and $f'$ is not in $\bar{F}_X^{(t)}$, we have that $\left(\bar{F}^{(t)}_X \setminus f\right) \cup f'$ spans the same connected components and thus contains a path from $x$ to $y$. Thus, again, $x$ and $y$ are $2$-edge connected.
+\end{itemize}
+
+Finally, consider that $f \in \bar{F}_X^{(t)}$ is not covered and therefore not in $N^{(t)}_X$. Then $f$ is not volume-covered and at least one endpoint $x$ of $f$ has $\vol_{\bar{G}^{(t)}_X}(C_{x,f}^{(t)}) < 2\gamma/\phi$. But since $f$ is also not cut-covered, it must have $\partial_{\bar{G}^{(t)}_X} C^{(t)}_{x,f} = \{f\}$, i.e., $f$ is the only edge in the cut, implying that $f$ is a bridge.
+\end{proof}
+
+Since $N^{(t)} = \bigcup_{X \in \mathcal{X}} N_X^{(t)}$ and $\bar{G}_X^{(t)} \subseteq G^{(t)}$ for every $X \in \mathcal{X}$, the following corollary is immediate.
+
+\begin{corollary}
+For any time $t$ and edge $f \in N^{(t)}$, the endpoints of $f$ are $2$-edge connected in $G^{(t)}$.
+\end{corollary}
+
+It remains to establish that it can be recovered from $H^{(t)}$ whether an edge $e \in G^{(t)} \setminus N^{(t)}$ is a bridge or $2$-edge connected. 
+
+\begin{lemma}
+If $e \in G^{(t)} \setminus N^{(t)}$, then the endpoints of $e$ are $2$-edge connected in $G^{(t)}$ if and only if they are $2$-edge connected in $H^{(t)}$.
+\end{lemma}
+\begin{proof}
+We first recall the following standard graph-theoretic fact.
+
+\begin{fact}
+For graphs $A$ and $B \subseteq A$, suppose the connected components of $A$ and $B$ coincide. Then, for any edge $e$, the connected components of graphs $A \cup e$ and $B \cup e$ coincide. 
+\end{fact}
+
+Now, since $\msf(G^{(t)} \cap N^{(t)})$ spans the connected components of $G^{(t)} \cap N^{(t)}$ (with minimum weight edges), we get that $H^{(t)} \setminus e = \msf(G^{(t)} \cap N^{(t)}) \cup (G^{(t)} \setminus (N^{(t)} \cup e))$ spans the connected components of 
+$(G^{(t)} \cap N^{(t)}) \cup (G^{(t)} \setminus (N^{(t)} \cup e)) = G^{(t)} \setminus e$. For $e = uv$, $u$ and $v$ are connected in $G^{(t)} \setminus e$ if and only if they are connected in $H^{(t)} \setminus e$. The proof follows.
+\end{proof}
+
+\subsubsection{Recourse Analysis}
+\label{subsubsec:recourse}
+
+It remains to argue about the recourse. To enable a rigorous analysis, we define and prove various properties of forests undergoing changes. Here, we talk about a general vertex measure $\mu$, but the reader can imagine this measure referring to the volume of the underlying graph $G$.  
+
+\begin{definition}[Centroid]
+    Assume we have a forest $F' = (V', E')$ and a measure $\mu \colon V' \mapsto \mathbb{N}_{\geq 0}$. Let $C_{F', x}$ be the connected component in $F'$ containing vertex $x$. Then, we let $c_{F', \mu}(C_{F',x})$ denote the centroid of $C = C_{F',x}$, that is, the vertex with the largest identifier such that each connected component of $F'[C] \setminus \{c\}$ contains at most $\mu(C) / 2$ mass from measure $\mu$. 
+
+    We use the shorthand $c_{F', \mu}(x) = c_{F', \mu}(C_{F',x})$, for convenience. For $x \neq c_{F', \mu}(x)$, we denote by $T_{F', \mu, x}$ the subtree containing $x$ obtained from removing the first edge on the $x$-to-$c_{F', \mu}(x)$ path from $F'[C_{F', x}]$. Note that $\mu(T_{F', \mu, x}) \leq \mu(C_{F', x}) / 2$ by definition for each such $x \neq c_{F', \mu}(x)$. When $F'$ and $\mu$ are clear from context, we often omit them in the subscript.
+\end{definition}
+
+We use the following two properties of centroids, whose proofs can be found in \Cref{app:centroid}.
+
+\begin{restatable}[Small Subtrees are Robust to Measure Changes]{claim}{robustToMeasureChange}
+    \label{clm:robustToMeasureChange}
+    Suppose we have a forest $F'$ and a measure $\mu$ such that $\mu(v) \geq \deg_{F'}(v)$. Let $\mu'$ be a measure obtained by increasing or decreasing a single coordinate of $\mu$ by $1$. Then, the set $Q$ of all vertices $q$ in $V'$ where $\mu'(T_{F', \mu', q}) \neq \mu(T_{F', \mu, q})$ and $\mu'(T_{F', \mu', q}) < 2\gamma/\phi$ is of size $\tilde{O}(1)$.
+\end{restatable}
+
+\begin{restatable}[Small Subtrees are Robust to Forest Changes]{claim}{robustToForestChange}
+    \label{clm:robustToForestChange}
+    Consider any forest $F'$ and measure $\mu$ such that $\mu(v) \geq \deg_{F'}(v)$. Consider the update of inserting or deleting an edge $f$ into/from $F'$. Let $F''$ be the resulting forest. Then, the set $Q$ of all vertices $q$ in $V'$ where $\mu(T_{F', \mu, q}) \neq \mu(T_{F'', \mu, q})$ and $\mu(T_{F'', \mu, q}) < 2\gamma/\phi$ is of size $\tilde{O}(1)$.
+\end{restatable}
+
+We can now argue about the number of edges that need to be checked for whether they are covered after each update to $\bar{G}_X$. 
+
+\begin{claim}
+    \label{clm:littleVolumeInSmallComponents}
+    For any $X \in \mathcal{X}$, any edge deletion in $\bar{G}_X$ has at most $\tilde{O}(1)$ edges changing their covering status. That is, they transition between being covered (volume- or cut-covered) and uncovered, or they enter/leave $\bar{F}_X$.
+\end{claim}
+
+\begin{proof}
+    Let $e = uv$ be the edge deleted from $\bar{G}_X$ and $\bar{G}_X' = \bar{G}_X \setminus \{e\}$. Let $\bar{F}'_X$ denote the updated minimum spanning forest in $\bar{G}_X'$, which is obtained from $\bar{F}_X$ by removing $e$ (if $e \in \bar{F}_X$) and possibly inserting a replacement edge $e'$. We henceforth use $c(x)$ as shorthand for $c_{\bar{F}_X, \vol_{\bar{G}_X}}(x)$ and $c'(x)$ for $c_{\bar{F}'_X, \vol_{\bar{G}'_X}}(x)$. Similarly, we use $T_x$ as shorthand for $T_{\bar{F}_X, \vol_{\bar{G}_X}, x}$ and define $T'_x$ with respect to $\bar{F}_X'$ and $\bar{G}_X'$.
+
+    Deleting $e$ results in it being removed and possibly replaced by an edge $e'$ in $\bar{F}_X$. We can emulate this process by at most one deletion from $\bar{F}_X$, one insertion into $\bar{F}_X$, and two decreases in the volume measure $\vol_{\bar{G}_X}$ at the endpoints. Thus, we have from \Cref{clm:robustToMeasureChange} and \Cref{clm:robustToForestChange}, that the number of vertices $q \in Q$ with $T'_q \neq T_q$\footnote{The monotonicity of single updates ensures that $T'_{q} \neq T_q$ results in $\vol_{\bar{G}'_X}(T'_q) \neq \vol_{\bar{G}_X}(T_{q})$, and so this is implied in \Cref{clm:robustToMeasureChange} and \Cref{clm:robustToForestChange}, but here we need to be slightly more careful.} or $\vol_{\bar{G}'_X}(T'_{q}) \neq \vol_{\bar{G}_X}(T_{q})$ \textbf{and} $\vol_{\bar{G}'_X}(T'_q) < 2\gamma/\phi$ is of size $\tilde{O}(1)$.
+
+    We argue by cases:
+    \begin{itemize}
+        \item \underline{Edge $e$ and replacement edge $e'$:} we count them as edges that change their status; however, they contribute $O(1)$ edges. All edges $f$ considered below are taken to be $f \neq e, e'$.
+        \item \underline{Change in volume-covered status:} Let an edge $f$ be volume-covered in $\bar{G}_X$ but not in $\bar{G}_X'$. Then, at least one endpoint $q$ has
+        \[
+            \vol_{\bar{G}_X'}\left(C_{\bar{F}_X', q, f}\right) < \frac{2\gamma}{\phi} \leq \vol_{\bar{G}_X}\left(C_{\bar{F}_X, q, f}\right).
+        \]
+        We may assume that $\vol_{\bar{G}'_X}\left(C_{\bar{F}'_X, q}\right) \geq 4\gamma/\phi$. Otherwise, trivially, there can be at most $\tilde{O}(1)$ edges affected in $C_{\bar{F}_X', q}$. Deleting $e$ only affects the components containing its endpoints, so at most two such components can undergo such changes.
+    
+        Now, given the assumption, $q$ is either the centroid of the connected component, or $C_{\bar{F}_X', q, f} = T'_q$ (there is only a unique edge that can be removed such that the remaining volume is mostly in the other component, namely, the first edge on the path towards the centroid). Thus, $q \in Q$. But $Q$ is of size $\tilde{O}(1)$ and each vertex $q \in Q$ has $\deg_{\bar{G}'}(q) \leq \vol_{\bar{G}'_X}(T'_q) < 2\gamma/\phi$. Thus, there are at most $\tilde{O}(1) \cdot 2\gamma/\phi = \tilde{O}(1)$ such edges. Edges incident to the centroid only need to be considered if the centroid has degree less than $2\gamma/\phi$ in $\bar{G}'_X$, and thus this contributes at most another $\tilde{O}(1)$ edges.
+
+        For edges $f$ that were previously not volume-covered, but are volume-covered in $\bar{F}'_X$ and $\bar{G}'_X$, an identical argument applies by reversing the updates (transitioning from $\bar{G}'_X$ back to $\bar{G}_X$), yielding at most $\tilde{O}(1)$ edges.
+
+        \item \underline{Change in cut-covered status:} recall that edge $f$ is cut-covered in $\bar{G}_X$ if for at least one endpoint $p$ of $f$, we have $\vol_{\bar{G}_X}\left(C_{\bar{F}_X, p, f}\right) < 2\gamma/\phi$ \textbf{and} there is an edge $f' \in \partial_{\bar{G}_X} C_{F', p, f}$ and $f' \neq f$. It is thus immediate from the arguments from the volume-covered case to see that any such edge $f$ has an endpoint in $Q$ or in one of at most two centroids of degree at most $2\gamma/\phi$, and thus there are at most $\tilde{O}(1)$ such edges. The same goes for edges that are newly cut-covering.
+    \end{itemize}
+    Since there is at most one edge $e'$ joining $\bar{F}_X$, all other edges in $\bar{G}_X \setminus \bar{F}_X$ are also present in $\bar{G}_X' \setminus \bar{F}_X'$. The claim follows. 
+\end{proof}
+
+The following corollary is immediate from \Cref{clm:littleVolumeInSmallComponents} and the fact that a single deletion to $G$ can only affect one of the expanders $G[X]$ for $X \in \mathcal{X}$, which in turn can result in at most $\tilde{O}(1)$ deletions from $\bar{G}_X$ by \Cref{lem:expander_pruning}.
+
+\begin{corollary}
+    \label{cor:fewStatusUpdates}
+    For any stage $t > 0$, at most $\tilde{O}(1)$ edges have a different covering status at time $t$ than at time $t-1$. That is, they are volume-covered or cut-covered at one time but no longer at the other, or joined $\bar{F}_X$ for some $X \in \mathcal{X}$.
+\end{corollary}
+
+Our central claim for the recourse is now implied, since only edges that change their covering status can become bridges.
+
+\begin{corollary}
+    \label{cor:NisStable}
+    At any time $t$, at most $\tilde{O}(1)$ edges are removed from $N$.
+\end{corollary}
+
+We can next prove the upper bound on the number of edges in the sparsifier. 
+
+\begin{lemma}
+    $|E(H^{(0)})| \leq n - (\text{\#connected components of }G^{(0)}) + m/16$, and after each deletion to $G$, at most $\tilde{O}(1)$ new edges are added to $H$.
+\end{lemma}
+\begin{proof}
+    Below, we write $G = G^{(0)}$, $H = H^{(0)}$, and $N_X = N_X^{(0)}$ for each cluster $X \in \mathcal{X}$. For a graph $G'$, let $c(G')$ be the number of its connected components.
+    
+    Clearly, $G \setminus \partial_{G} \mathcal{X} = \bigcup_{X \in \mathcal{X}} G[X]$, and by the disjointness of expanders, every bridge in some $G[X]$ is also a bridge in $G \setminus \partial_{G} \mathcal{X}$. By \Cref{inv:nonBridgeIffCovered}, for each $X \in \mathcal{X}$, the set of bridges in $G[X]$ is $G[X] \setminus N_X$. Thus, $G \setminus \partial_{G} \mathcal{X}$ contains at least $b = |\bigcup_{X \in \mathcal{X}} G[X] \setminus N_X|$ bridges. 
+
+    Next, note that
+    \[
+        G \cap N = \bigcup_{X \in \mathcal{X}} G[X] \cap N_X = (G \setminus \partial_{G} \mathcal{X}) \setminus \left(\bigcup_{X \in \mathcal{X}} G[X] \setminus N_X\right).
+    \]
+    Since removing a bridge increases the number of components by $1$, we conclude that
+    \[
+        c(G \cap N) = c(G \setminus \partial_{G} \mathcal{X}) + b \geq c(G) + b.
+    \]
+    Thus, the number of edges in $\msf(G \cap N)$ is at most $n - (c(G) + b)$. 
+
+    Recall that $H = (G \setminus N) \cup \msf(G \cap N)$. It is now easy to see that 
+    \begin{align*}
+        |E(H)| &\leq |E(G \setminus N)| + |E(\msf(G \cap N))| \\
+        &\leq  |\partial_{G} \mathcal{X}| + \left|\bigcup_{X \in \mathcal{X}} G[X] \setminus N_X\right| + |E(\msf(G \cap N))| \\
+        &\leq m/16 + b + n - c(G) - b = m/16 + n - c(G),
+    \end{align*}
+    where we use in the second inequality $G \setminus N = G \setminus ( \bigcup_{X \in \mathcal{X}} N_X) = \partial_{G} \mathcal{X} \cup (\bigcup_{X \in \mathcal{X}} G[X] \setminus N_X)$, and in the last inequality the upper bound on $|\partial_{G} \mathcal{X}|$ from our choice of $\phi$.
+
+    Finally, by \Cref{cor:NisStable}, the set $N$ shrinks by at most $\tilde{O}(1)$ edges per deletion in $G$, and no edge removed from $N$ can be added again. Recall that $H^{(t)} = (G^{(t)} \setminus N^{(t)}) \cup \msf(G^{(t)} \cap N^{(t)})$. The above recourse bound immediately bounds the number of changes in $G^{(t)} \setminus N^{(t)}$ by $\tilde{O}(1)$, and since each deletion in a graph can cause the minimum spanning tree to change by at most one edge, $\msf(G^{(t)} \cap N^{(t)})$ also undergoes at most $\tilde{O}(1)$ changes. Thus, $H^{(t)}$ has at most $\tilde{O}(1)$ new edges present.
+\end{proof}
+
+\paragraph{Runtime Analysis.}
+
+Finally, let us bound the runtime of the algorithm.
+
+\begin{lemma}
+The algorithm requires $\tilde{O}(m)$ time to initialize and then processes each edge update to $G$ in worst-case time $\tilde{O}(1)$. The algorithm succeeds with high probability.
+\end{lemma}
+\begin{proof}
+By \Cref{lem:expander_decomp} and \Cref{lem:expander_pruning}, we can initialize and update all expanders in the claimed runtime. Since  \Cref{lem:expander_decomp} is randomized and only succeeds with high probability, so does our algorithm. Whenever an expander $X \in \mathcal{X}^\text{small}$ is affected, we can rerun a static algorithm to compute all bridges/non-bridges, which runs in time $\tilde{O}(1)$ since the graph is small. 
+
+For $X \in \mathcal{X}^\text{large}$, we can update all forests $\bar{F}_X$ efficiently using the minimum spanning forest algorithm from \Cref{thm:main}. Using a link-cut tree data structure for each forest $\bar{F}_X$, we can maintain the centroid of each component and query in $O(\log n)$ time for each vertex $x$ the size of $T_x$ (if $x$ is not the centroid) and the incident volume to $T_x$. Thus, the constructive proofs from \Cref{clm:robustToMeasureChange}, \Cref{clm:robustToForestChange}, and \Cref{cor:fewStatusUpdates} allow us to find all $\tilde{O}(1)$ edges that change their covering status in time $\tilde{O}(1)$ and compute the new covering status. This allows us to maintain the set $N$ efficiently. 
+
+Finally, to maintain the sparsifier $H$, we use the fact that by \Cref{cor:NisStable}, the set $N$ changes by at most $\tilde{O}(1)$ edges, which results in at most $\tilde{O}(1)$ changes to the graphs $G \setminus N$ and $G \cap N$. From \Cref{thm:main}, we can thus maintain the minimum spanning forest on the latter graph with $\tilde{O}(1)$ worst-case update time per time step. 
+\end{proof}

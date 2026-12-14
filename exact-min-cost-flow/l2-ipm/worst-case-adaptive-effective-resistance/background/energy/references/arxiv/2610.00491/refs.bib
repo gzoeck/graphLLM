@@ -1,0 +1,568 @@
+@article{frederickson1985data,
+  title={Data structures for on-line updating of minimum spanning trees, with applications},
+  author={Frederickson, Greg N},
+  journal={SIAM Journal on Computing},
+  volume={14},
+  number={4},
+  pages={781--798},
+  year={1985},
+  publisher={SIAM}
+}
+
+@inproceedings{van2024almost,
+  title={Almost-linear time algorithms for decremental graphs: Min-cost flow and more via duality},
+  author={Van Den Brand, Jan and Chen, Li and Kyng, Rasmus and Liu, Yang P and Meierhans, Simon and Gutenberg, Maximilian Probst and Sachdeva, Sushant},
+  booktitle={2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS)},
+  pages={2010--2032},
+  year={2024},
+  organization={IEEE}
+}
+
+@inproceedings{driscoll1986making,
+  title={Making data structures persistent},
+  author={Driscoll, James R and Sarnak, Neil and Sleator, Daniel Dominic and Tarjan, Robert Endre},
+  booktitle={Proceedings of the eighteenth annual ACM symposium on Theory of computing},
+  pages={109--121},
+  year={1986}
+}
+
+@inproceedings{thorup2005worst,
+  title={Worst-case update times for fully-dynamic all-pairs shortest paths},
+  author={Thorup, Mikkel},
+  booktitle={Proceedings of the thirty-seventh annual ACM symposium on Theory of computing},
+  pages={112--119},
+  year={2005}
+}
+
+@article{bernstein2021deamortization,
+  title={A deamortization approach for dynamic spanner and dynamic maximal matching},
+  author={Bernstein, Aaron and Forster, Sebastian and Henzinger, Monika},
+  journal={ACM Transactions on Algorithms (TALG)},
+  volume={17},
+  number={4},
+  pages={1--51},
+  year={2021},
+  publisher={ACM New York, NY}
+}
+
+
+@inproceedings{SW19,
+author = {Thatchaphol Saranurak and Di Wang},
+title = {Expander Decomposition and Pruning: Faster, Stronger, and Simpler},
+booktitle = {Proceedings of the 2019 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+chapter = {},
+year = {2019},
+pages = {2616-2635},
+doi = {10.1137/1.9781611975482.162},
+URL = {https://epubs.siam.org/doi/abs/10.1137/1.9781611975482.162},
+eprint = {https://epubs.siam.org/doi/pdf/10.1137/1.9781611975482.162},
+    abstract = { Abstract We study the problem of graph clustering where the goal is to partition a graph into clusters, i.e. disjoint subsets of vertices, such that each cluster is well connected internally while sparsely connected to the rest of the graph. In particular, we use a natural bicriteria notion motivated by Kannan, Vempala, and Vetta [27] which we refer to as expander decomposition. Expander decomposition has become one of the building blocks in the design of fast graph algorithms, most notably in the nearly linear time Laplacian solver by Spielman and Teng [48], and it also has wide applications in practice. We design algorithm for the parametrized version of expander decomposition, where given a graph G of m edges and a parameter ϕ, our algorithm finds a partition of the vertices into clusters such that each cluster induces a subgraph of conductance at least ϕ (i.e. a ϕ expander), and only a Õ(ϕ) fraction of the edges in G have endpoints across different clusters. Our algorithm runs in Õ(m/ϕ) time, and is the first nearly linear time algorithm when ϕ is at least 1/logO(1) m, which is the case in most practical settings and theoretical applications. Previous results either take Ω(m1+o(1)) time (e.g. [34, 54]), or attain nearly linear time but with a weaker expansion guarantee where each output cluster is guaranteed to be contained inside some unknown b expander (e.g. [50, 2]). Our result achieve both nearly linear running time and the strong expander guarantee for clusters. Moreover, a main technique we develop for our result can be applied to obtain a much better expander pruning algorithm, which is the key tool for maintaining an expander decomposition on dynamic graphs. Finally, we note that our algorithm is developed from first principles based on relatively simple and basic techniques, thus making it very likely to be practical. }
+}
+
+@inproceedings{patrascu2007planning,
+  title={Planning for fast connectivity updates},
+  author={Patrascu, Mihai and Thorup, Mikkel},
+  booktitle={48th Annual IEEE Symposium on Foundations of Computer Science (FOCS'07)},
+  pages={263--271},
+  year={2007},
+  organization={IEEE}
+}
+
+@article{spira1975finding,
+  title={On finding and updating spanning trees and shortest paths},
+  author={Spira, Philip M. and Pan, A},
+  journal={SIAM Journal on Computing},
+  volume={4},
+  number={3},
+  pages={375--380},
+  year={1975},
+  publisher={SIAM}
+}
+
+@inproceedings{meierhans2026dynamic,
+  title={Dynamic Connectivity with Expected Polylogarithmic Worst-Case Update Time},
+  author={Meierhans, Simon and Gutenberg, Maximilian Probst},
+  booktitle={Proceedings of the 2026 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  pages={6184--6198},
+  year={2026},
+  organization={SIAM}
+}
+
+@InProceedings{kyng2024bootstrapping,
+  author =	{Kyng, Rasmus and Meierhans, Simon and Z\"{o}cklein, Gernot},
+  title =	{{Bootstrapping Dynamic APSP via Sparsification}},
+  booktitle =	{33rd Annual European Symposium on Algorithms (ESA 2025)},
+  pages =	{113:1--113:15},
+  series =	{Leibniz International Proceedings in Informatics (LIPIcs)},
+  ISBN =	{978-3-95977-395-9},
+  ISSN =	{1868-8969},
+  year =	{2025},
+  volume =	{351},
+  editor =	{Benoit, Anne and Kaplan, Haim and Wild, Sebastian and Herman, Grzegorz},
+  publisher =	{Schloss Dagstuhl -- Leibniz-Zentrum f{\"u}r Informatik},
+  address =	{Dagstuhl, Germany},
+  URL =		{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2025.113},
+  URN =		{urn:nbn:de:0030-drops-245826},
+  doi =		{10.4230/LIPIcs.ESA.2025.113},
+  annote =	{Keywords: Dynamic Graph Algorithms, Spanners, Vertex Sparsification, Bootstrapping}
+}
+
+@inproceedings{haeupler2024low,
+  title={Low-step multi-commodity flow emulators},
+  author={Haeupler, Bernhard and Hershkowitz, D Ellis and Li, Jason and Roeyskoe, Antti and Saranurak, Thatchaphol},
+  booktitle={Proceedings of the 56th Annual ACM Symposium on Theory of Computing},
+  pages={71--82},
+  year={2024}
+}
+
+@inproceedings{van2023deterministic,
+  title={A deterministic almost-linear time algorithm for minimum-cost flow},
+  author={Van Den Brand, Jan and Chen, Li and Kyng, Rasmus and Liu, Yang P and Peng, Richard and Gutenberg, Maximilian Probst and Sachdeva, Sushant and Sidford, Aaron},
+  booktitle={2023 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS)},
+  pages={503--514},
+  year={2023},
+  organization={IEEE}
+}
+
+@inproceedings{chen2020fast,
+  title={Fast dynamic cuts, distances and effective resistances via vertex sparsifiers},
+  author={Chen, Li and Goranci, Gramoz and Henzinger, Monika and Peng, Richard and Saranurak, Thatchaphol},
+  booktitle={2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)},
+  pages={1135--1146},
+  year={2020},
+  organization={IEEE}
+}
+
+@article{chin1978algorithms,
+  title={Algorithms for updating minimal spanning trees},
+  author={Chin, Francis and Houck, David},
+  journal={Journal of Computer and System Sciences},
+  volume={16},
+  number={3},
+  pages={333--344},
+  year={1978},
+  publisher={Elsevier}
+}
+
+@inproceedings{chuzhoy2020deterministic,
+  title={A deterministic algorithm for balanced cut with applications to dynamic connectivity, flows, and beyond},
+  author={Chuzhoy, Julia and Gao, Yu and Li, Jason and Nanongkai, Danupon and Peng, Richard and Saranurak, Thatchaphol},
+  booktitle={2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)},
+  pages={1158--1167},
+  year={2020},
+  organization={IEEE}
+}
+
+@inproceedings{kapron,
+  title={Dynamic graph connectivity in polylogarithmic worst case time},
+  author={Kapron, Bruce M and King, Valerie and Mountjoy, Ben},
+  booktitle={Proceedings of the twenty-fourth annual ACM-SIAM symposium on Discrete algorithms},
+  pages={1131--1142},
+  year={2013},
+  organization={SIAM}
+}
+
+
+@INPROCEEDINGS{NSW17,
+  author={Nanongkai, Danupon and Saranurak, Thatchaphol and Wulff-Nilsen, Christian},
+  booktitle={2017 IEEE 58th Annual Symposium on Foundations of Computer Science (FOCS)}, 
+  title={Dynamic Minimum Spanning Forest with Subpolynomial Worst-Case Update Time}, 
+  year={2017},
+  volume={},
+  number={},
+  pages={950-961},
+  keywords={Heuristic algorithms;Graph theory;Approximation algorithms;Vegetation;Topology;Monte Carlo methods;dynamic graph algorithms;minimum spanning forests;graph decomposition},
+  doi={10.1109/FOCS.2017.92}}
+
+
+@article{holm01, author = {Holm, Jacob and de Lichtenberg, Kristian and Thorup, Mikkel}, title = {Poly-logarithmic deterministic fully-dynamic algorithms for connectivity, minimum spanning tree, 2-edge, and biconnectivity}, year = {2001}, issue_date = {July 2001}, publisher = {Association for Computing Machinery}, address = {New York, NY, USA}, volume = {48}, number = {4}, issn = {0004-5411}, url = {https://doi.org/10.1145/502090.502095}, doi = {10.1145/502090.502095}, abstract = {Deterministic fully dynamic graph algorithms are presented for connectivity, minimum spanning tree, 2-edge connectivity, and biconnectivity. Assuming that we start with no edges in a graph with n vertices, the amortized operation costs are O(log2 n) for connectivity, O(log4 n) for minimum spanning forest, 2-edge connectivity, and O(log5 n) biconnectivity.}, journal = {J. ACM}, month = jul, pages = {723–760}, numpages = {38}, keywords = {minimum spanning tree, dynamic graph algorithms, connectivity, Biconnectivity, 2-edge connectivity} }
+
+@inproceedings{HenzingerKing95, author = {Henzinger, Monika Rauch and King, Valerie}, title = {Randomized dynamic graph algorithms with polylogarithmic time per operation}, year = {1995}, isbn = {0897917189}, publisher = {Association for Computing Machinery}, address = {New York, NY, USA}, url = {https://doi.org/10.1145/225058.225269}, doi = {10.1145/225058.225269}, booktitle = {Proceedings of the Twenty-Seventh Annual ACM Symposium on Theory of Computing}, pages = {519–527}, numpages = {9}, location = {Las Vegas, Nevada, USA}, series = {STOC '95} }
+
+@article{it97, author = {Eppstein, David and Galil, Zvi and Italiano, Giuseppe F. and Nissenzweig, Amnon}, title = {Sparsification—a technique for speeding up dynamic graph algorithms}, year = {1997}, issue_date = {Sept. 1997}, publisher = {Association for Computing Machinery}, address = {New York, NY, USA}, volume = {44}, number = {5}, issn = {0004-5411}, url = {https://doi.org/10.1145/265910.265914}, doi = {10.1145/265910.265914}, abstract = {We provide data strutures that maintain a graph as edges are inserted and deleted, and keep track of the following properties with the following times: minimum spanning forests, graph connectivity, graph 2-edge connectivity, and bipartiteness in timeO(n1/2) per change; 3-edge connectivity, in time O(n2/3) per change; 4-edge connectivity, in time O(nα(n)) per change; k-edge connectivity for constant k, in time O(nlogn) per change;2-vertex connectivity, and 3-vertex connectivity, in the O(n) per change; and 4-vertex connectivity, in time O(nα(n)) per change. Further results speed up the insertion times to match the bounds of known partially dynamic algorithms.All our algorithms are based on a new technique that transforms an algorithm for sparse graphs into one that will work on any graph, which we call sparsification.}, journal = {J. ACM}, month = sep, pages = {669–696}, numpages = {28}, keywords = {dynamic graph algorithms, edge and vertex connectivity, minimum spanning trees} }
+
+@article{alstrup, author = {Alstrup, Stephen and Holm, Jacob and Lichtenberg, Kristian De and Thorup, Mikkel}, title = {Maintaining information in fully dynamic trees with top trees}, year = {2005}, issue_date = {October 2005}, publisher = {Association for Computing Machinery}, address = {New York, NY, USA}, volume = {1}, number = {2}, issn = {1549-6325}, url = {https://doi.org/10.1145/1103963.1103966}, doi = {10.1145/1103963.1103966}, abstract = {We design top trees as a new simpler interface for data structures maintaining information in a fully dynamic forest. We demonstrate how easy and versatile they are to use on a host of different applications. For example, we show how to maintain the diameter, center, and median of each tree in the forest. The forest can be updated by insertion and deletion of edges and by changes to vertex and edge weights. Each update is supported in O(log n) time, where n is the size of the tree(s) involved in the update. Also, we show how to support nearest common ancestor queries and level ancestor queries with respect to arbitrary roots in O(log n) time. Finally, with marked and unmarked vertices, we show how to compute distances to a nearest marked vertex. The latter has applications to approximate nearest marked vertex in general graphs, and thereby to static optimization problems over shortest path metrics.Technically speaking, top trees are easily implemented either with Frederickson's [1997a] topology trees or with Sleator and Tarjan's [1983] dynamic trees. However, we claim that the interface is simpler for many applications, and indeed our new bounds are quadratic improvements over previous bounds where they exist.}, journal = {ACM Trans. Algorithms}, month = oct, pages = {243–264}, numpages = {22}, keywords = {Fully dynamic forest} }
+
+@inproceedings{NS17, author = {Nanongkai, Danupon and Saranurak, Thatchaphol}, title = {Dynamic spanning forest with worst-case update time: adaptive, Las Vegas, and $O(n^{1/2} - \epsilon)$-time}, year = {2017}, isbn = {9781450345286}, publisher = {Association for Computing Machinery}, address = {New York, NY, USA}, url = {https://doi.org/10.1145/3055399.3055447}, doi = {10.1145/3055399.3055447}, abstract = {We present two algorithms for dynamically maintaining a spanning forest of a graph undergoing edge insertions and deletions. Our algorithms guarantee worst-case update time and work against an adaptive adversary, meaning that an edge update can depend on previous outputs of the algorithms. We provide the first polynomial improvement over the long-standing O(√n) bound of [Frederickson STOC'84, Eppstein, Galil, Italiano and Nissenzweig FOCS'92] for such type of algorithms. The previously best improvement was O(√n (loglogn)2/logn) [Kejlberg-Rasmussen, Kopelowitz, Pettie and Thorup ESA'16]. We note however that these bounds were obtained by deterministic algorithms while our algorithms are randomized. Our first algorithm is Monte Carlo and guarantees an O(n0.4+o(1)) worst-case update time, where the o(1) term hides the O(√loglogn/logn) factor. Our second algorithm is Las Vegas and guarantee an O(n0.49306) worst-case update time with high probability. Algorithms with better update time either needed to assume that the adversary is oblivious (e.g. [Kapron, King and Mountjoy SODA'13]) or can only guarantee an amortized update time. Our second result answers an open problem by Kapron et al. To the best of our knowledge, our algorithms are among a few non-trivial randomized dynamic algorithms that work against adaptive adversaries. The key to our results is a decomposition of graphs into subgraphs that either have high expansion or sparse. This decomposition serves as an interface between recent developments on (static) flow computation and many old ideas in dynamic graph algorithms: On the one hand, we can combine previous dynamic graph techniques to get faster dynamic spanning forest algorithms if such decomposition is given. On the other hand, we can adapt flow-related techniques (e.g. those from [Khandekar, Rao and Vazirani STOC'06], [Peng SODA'16], and [Orecchia and Zhu SODA'14]) to maintain such decomposition. To the best of our knowledge, this is the first time these flow techniques are used in fully dynamic graph algorithms.}, booktitle = {Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Computing}, pages = {1122–1129}, numpages = {8}, keywords = {Dynamic spanning forest, Graph decomposition, Local graph partitioning, Sparse recovery}, location = {Montreal, Canada}, series = {STOC 2017} }
+ 
+@inproceedings{W17, author = {Wulff-Nilsen, Christian}, title = {Fully-dynamic minimum spanning forest with improved worst-case update time}, year = {2017}, isbn = {9781450345286}, publisher = {Association for Computing Machinery}, address = {New York, NY, USA}, url = {https://doi.org/10.1145/3055399.3055415}, doi = {10.1145/3055399.3055415}, abstract = {We give a Las Vegas data structure which maintains a minimum spanning forest in an n-vertex edge-weighted undirected dynamic graph undergoing updates consisting of any mixture of edge insertions and deletions. Each update is supported in O(n1/2 - c) worst-case time w.h.p. where c > 0 is some constant, and this bound also holds in expectation. This is the first data structure achieving an improvement over the O(√n) deterministic worst-case update time of Eppstein et al., a bound that has been standing for 25 years. In fact, it was previously not even known how to maintain a spanning forest of an unweighted graph in worst-case time polynomially faster than Θ(√n). Our result is achieved by first giving a reduction from fully-dynamic to decremental minimum spanning forest preserving worst-case update time up to logarithmic factors. Then decremental minimum spanning forest is solved using several novel techniques, one of which involves keeping track of low-conductance cuts in a dynamic graph. An immediate corollary of our result is the first Las Vegas data structure for fully-dynamic connectivity where each update is handled in worst-case time polynomially faster than Θ(√n) w.h.p.; this data structure has O(1) worst-case query time.}, booktitle = {Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Computing}, pages = {1130–1143}, numpages = {14}, keywords = {dynamic graph connectivity, ynamic minimum spanning forest}, location = {Montreal, Canada}, series = {STOC 2017} }
+
+
+@article{frederickson1997ambivalent,
+author = {Frederickson, Greg N.},
+title = {Ambivalent Data Structures for Dynamic 2-Edge-Connectivity and $k$ Smallest Spanning Trees},
+journal = {SIAM Journal on Computing},
+volume = {26},
+number = {2},
+pages = {484-538},
+year = {1997},
+doi = {10.1137/S0097539792226825},
+
+URL = { 
+    
+        https://doi.org/10.1137/S0097539792226825
+    
+    
+
+},
+eprint = { 
+    
+        https://doi.org/10.1137/S0097539792226825
+    
+    
+
+}
+,
+    abstract = { Ambivalent data structures are presented for several problems on undirected graphs. These data structures are used in finding the k smallest spanning trees of a weighted undirected graph in \$O(m \log \beta (m,n) + \min \{ k^{3/2}, km^{1/2} \} )\$ time, where m is the number of edges and n the number of vertices in the graph. The techniques are extended to find the k smallest spanning trees in an embedded planar graph in \$O(n + k (\log n)^3 )\$ time. Ambivalent data structures are also used to dynamically maintain 2-edge-connectivity information. Edges and vertices can be inserted or deleted in \$O(m^{1/2})\$ time, and a query as to whether two vertices are in the same 2-edge-connected component can be answered in \$O(\log n)\$ time, where m and n are understood to be the current number of edges and vertices, respectively. }
+}
+
+@inproceedings{expander_hierarchy,
+  title={The expander hierarchy and its applications to dynamic graph algorithms},
+  author={Goranci, Gramoz and R{\"a}cke, Harald and Saranurak, Thatchaphol and Tan, Zihan},
+  booktitle={Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  pages={2212--2228},
+  year={2021},
+  organization={SIAM}
+}
+
+@INPROCEEDINGS {decrflow,
+author = { van den Brand, Jan and Chen, Li and Kyng, Rasmus and Liu, Yang P. and Meierhans, Simon and Gutenberg, Maximilian Probst and Sachdeva, Sushant },
+booktitle = { 2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS) },
+title = {{ Almost-Linear Time Algorithms for Decremental Graphs: Min-Cost Flow and More via Duality }},
+year = {2024},
+volume = {},
+ISSN = {},
+pages = {2010-2032},
+abstract = { We give the first almost-linear total time algorithm for deciding if a flow of cost at most $F$ still exists in a directed graph, with edge costs and capacities, undergoing decremental updates, i.e., edge deletions, capacity decreases, and cost increases. This implies almost-linear time algorithms for approximating the minimum-cost flow value and s-t distance on such decremental graphs. Our framework additionally allows us to maintain decremental strongly connected components in almost-linear time deterministically. These algorithms also improve over the current best known runtimes for statically computing minimum-cost flow, in both the randomized and deterministic settings. We obtain our algorithms by taking the dual perspective, which yields cut-based algorithms. More precisely, our algorithm computes the flow via a sequence of $m^{1+o(1)}$-dynamic min-ratio cut problems, the dual analog of the dynamic min-ratio cycle problem that underlies recent fast algorithms for minimum-cost flow. Our main technical contribution is a new data structure that returns an approximately optimal min-ratio cut in amortized $m^{o(1)}$ time by maintaining a tree-cut sparsifier. This is achieved by devising a new algorithm to maintain the dynamic expander hierarchy of [$\text{Goranci-Racke-}$ SaranurakTan, SODA 2021] that also works in capacitated graphs. All our algorithms are deterministc, though they can be sped up further using randomized techniques while still working against an adaptive adversary. },
+keywords = {Computer science;Costs;Runtime;Heuristic algorithms;Directed graphs;Approximation algorithms;Data structures;Optimization},
+doi = {10.1109/FOCS61266.2024.00120},
+url = {https://doi.ieeecomputersociety.org/10.1109/FOCS61266.2024.00120},
+publisher = {IEEE Computer Society},
+address = {Los Alamitos, CA, USA},
+month =Oct}
+
+@inproceedings{CKL24, author = {Chen, Li and Kyng, Rasmus and Liu, Yang P. and Meierhans, Simon and Probst Gutenberg, Maximilian}, title = {Almost-Linear Time Algorithms for Incremental Graphs: Cycle Detection, SCCs, s-t Shortest Path, and Minimum-Cost Flow}, year = {2024}, isbn = {9798400703836}, publisher = {Association for Computing Machinery}, address = {New York, NY, USA}, url = {https://doi.org/10.1145/3618260.3649745}, doi = {10.1145/3618260.3649745}, abstract = {We give the first almost-linear time algorithms for several problems in incremental graphs including cycle detection, strongly connected component maintenance, s-t shortest path, maximum flow, and minimum-cost flow. To solve these problems, we give a deterministic data structure that returns a mo(1)-approximate minimum-ratio cycle in fully dynamic graphs in amortized mo(1) time per update. Combining this with the interior point method framework of Brand-Liu-Sidford (STOC 2023) gives the first almost-linear time algorithm for deciding the first update in an incremental graph after which the cost of the minimum-cost flow attains value at most some given threshold F. By rather direct reductions to minimum-cost flow, we are then able to solve the problems in incremental graphs mentioned above. Our new data structure also leads to a modular and deterministic almost-linear time algorithm for minimum-cost flow by removing the need for complicated modeling of a restricted adversary, in contrast to the recent randomized and deterministic algorithms for minimum-cost flow in Chen-Kyng-Liu-Peng-Probst Gutenberg-Sachdeva (FOCS 2022)Brand-Chen-Kyng-Liu-Peng-Probst Gutenberg-Sachdeva-Sidford (FOCS 2023). At a high level, our algorithm dynamizes the ℓ1 oblivious routing of Rozho\v{n}-Grunau-Haeupler-Zuzic-Li (STOC 2022), and develops a method to extract an approximate minimum ratio cycle from the structure of the oblivious routing. To maintain the oblivious routing, we use tools from concurrent work of Kyng-Meierhans-Probst Gutenberg (STOC 2024) which designed vertex sparsifiers for shortest paths, in order to maintain a sparse neighborhood cover in fully dynamic graphs. To find a cycle, we first show that an approximate minimum ratio cycle can be represented as a fundamental cycle on a small set of trees resulting from the oblivious routing. Then, we find a cycle whose quality is comparable to the best tree cycle. This final cycle query step involves vertex and edge sparsification procedures reminiscent of the techniques introduced in Chen-Kyng-Liu-Peng-Probst Gutenberg-Sachdeva (FOCS 2022), but crucially requires a more powerful dynamic spanner, which can handle far more edge insertions than prior work. We build such a spanner via a construction that hearkens back to the classic greedy spanner algorithm of Alth\"{o}fer-Das-Dobkin-Joseph-Soares (DiscreteComputational Geometry 1993).}, booktitle = {Proceedings of the 56th Annual ACM Symposium on Theory of Computing}, pages = {1165–1173}, numpages = {9}, keywords = {Dynamic Spanner, Incremental Cycle Detection, Incremental Shortest Path, Incremental Strongly Connected Components, Minimum-Cost Flow}, location = {Vancouver, BC, Canada}, series = {STOC 2024} }
+
+@INPROCEEDINGS{maxflow,
+  author={Chen, Li and Kyng, Rasmus and Liu, Yang P. and Peng, Richard and Gutenberg, Maximilian Probst and Sachdeva, Sushant},
+  booktitle={2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS)}, 
+  title={Maximum Flow and Minimum-Cost Flow in Almost-Linear Time}, 
+  year={2022},
+  volume={},
+  number={},
+  pages={612-623},
+  keywords={Computer science;Directed acyclic graph;Costs;Heuristic algorithms;Integral equations;Directed graphs;Approximation algorithms;Maximum flow;Minimum cost flow;Data structures;Interior point methods;Convex optimization},
+  doi={10.1109/FOCS54457.2022.00064}}
+
+@inproceedings{detmax,
+author = {J. Brand and L. Chen and R. Kyng and Y. P. Liu and R. Peng and M. Gutenberg and S. Sachdeva and A. Sidford},
+booktitle = {2023 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS)},
+title = {A Deterministic Almost-Linear Time Algorithm for Minimum-Cost Flow},
+year = {2023},
+volume = {},
+issn = {},
+pages = {503-514},
+abstract = {We give a deterministic $m^{1+o(1)}$ time algorithm that computes exact maximum flows and minimum-cost flows on directed graphs with m edges and polynomially bounded integral demands, costs, and capacities. As a consequence, we obtain the first running time improvement for deterministic algorithms that compute maximum-flow in graphs with polynomial bounded capacities since the work of Goldberg-Rao [J.ACM ’98].Our algorithm builds on the framework of Chen-Kyng-Liu-Peng-Gutenberg-Sachdeva [FOCS ’22] that computes an optimal flow by computing a sequence of $m^{1+o(1)}$-approximate undirected minimum-ratio cycles. We develop a deterministic dynamic graph data-structure to compute such a sequence of minimum-ratio cycles in an amortized $m^{o(1)}$ time per edge update. Our key technical contributions are deterministic analogues of the vertex sparsification and edge sparsification components of the data-structure from Chen et al. For the vertex sparsification component, we give a method to avoid the randomness in Chen et al. which involved sampling random trees to recurse on. For the edge sparsification component, we design a deterministic algorithm that maintains an embedding of a dynamic graph into a sparse spanner. We also show how our dynamic spanner can be applied to give a deterministic data structure that maintains a fully dynamic low-stretch spanning tree on graphs with polynomially bounded edge lengths, with subpolynomial average stretch and subpolynomial amortized time per edge update.},
+keywords = {computer science;costs;heuristic algorithms;integral equations;directed graphs;data structures;polynomials},
+doi = {10.1109/FOCS57990.2023.00037},
+url = {https://doi.ieeecomputersociety.org/10.1109/FOCS57990.2023.00037},
+publisher = {IEEE Computer Society},
+address = {Los Alamitos, CA, USA},
+month = {nov}
+}
+
+@inproceedings{kejlberg2016faster,
+  title={Faster Worst Case Deterministic Dynamic Connectivity},
+  author={Kejlberg-Rasmussen, Casper and Kopelowitz, Tsvi and Pettie, Seth and Thorup, Mikkel},
+  booktitle={24th Annual European Symposium on Algorithms (ESA 2016)},
+  pages={53--1},
+  year={2016},
+  organization={Schloss Dagstuhl--Leibniz-Zentrum f{\"u}r Informatik}
+}
+
+@inproceedings{holm2015faster,
+  title={Faster fully-dynamic minimum spanning forest},
+  author={Holm, Jacob and Rotenberg, Eva and Wulff-Nilsen, Christian},
+  booktitle={Algorithms-ESA 2015: 23rd Annual European Symposium, Patras, Greece, September 14-16, 2015, Proceedings},
+  pages={742--753},
+  year={2015},
+  organization={Springer}
+}
+
+@article{nagamochi1992linear,
+  title={A linear-time algorithm for finding a sparse k-connected spanning subgraph of ak-connected graph},
+  author={Nagamochi, Hiroshi and Ibaraki, Toshihide},
+  journal={Algorithmica},
+  volume={7},
+  number={1},
+  pages={583--596},
+  year={1992},
+  publisher={Springer}
+}
+
+@inproceedings{kyng2023dynamic, author = {Kyng, Rasmus and Meierhans, Simon and Probst Gutenberg, Maximilian}, title = {A Dynamic Shortest Paths Toolbox: Low-Congestion Vertex Sparsifiers and Their Applications}, year = {2024}, isbn = {9798400703836}, publisher = {Association for Computing Machinery}, address = {New York, NY, USA}, url = {https://doi.org/10.1145/3618260.3649767}, doi = {10.1145/3618260.3649767}, abstract = {We present a general toolbox, based on new vertex sparsifiers, for designing data structures to maintain shortest paths in graphs undergoing edge insertions and/or deletions. In particular, we obtain the following results: the first data structure to maintain mo(1)-approximate all-pairs shortest paths (APSP) in an m-edge graph undergoing edge insertions and deletions with worst-case update time mo(1) and query time \~{O}(1), and a data structure to maintain a tree T that has diameter no larger than a subpolynomial factor than the underlying graph G that is undergoing edge insertions and deletions where each update is handled in amortized subpolynomial time, and a simpler and more efficient data structure to maintain a (1+є)-approximate single-source shortest paths (SSSP) tree T in a graph undergoing edge deletions in amortized time mo(1) per update. All our data structures are deterministic. For the last two data structures, we further have that while the trees T are not subgraphs of G, they do embed with small edge congestion into G. This is in stark contrast to previous approaches and is particularly useful for algorithms that use these data structures internally to route flow along shortest paths. To illustrate the power of our new toolbox, we show that our SSSP data structure can be used directly to give a deterministic implementation of the classic MWU algorithm for approximate undirected minimum-cost flow running in time m1+o(1). Previously, Bernstein-Gutenberg-Saranurak [FOCS’21] had built a randomized data structure achieving m1+o(1) time whp. By using our SSSP data structure in the recent almost-linear time algorithm for computing Gomory-Hu trees by Abboud-Li-Panigrahi-Saranurak [FOCS’23], we simplify their algorithm significantly and slightly improve their runtime. To obtain our toolbox, we give the first algorithm that, given a graph G undergoing edge insertions and deletions and a dynamic terminal set A, maintains a vertex sparsifier H that approximately preserves distances between terminals in A, consists of at most |A|mo(1) vertices and edges, and can be updated in worst-case time mo(1). Crucially, our vertex sparsifier construction allows us to maintain a low edge-congestion embedding of H into G. This low congestion embedding is needed when using our toolbox in data structures that are then in turn used to implement algorithms routing flows along shortest paths. A concurrent work Chen-Kyng-Liu-Meierhans-Probst Gutenberg [STOC’24] takes our toolbox as the starting point for developing new data structures that solve min-ratio cycle problems on fully dynamic graphs, which in turn leads to the first almost-linear time algorithms for a host of problems on incremental graphs including cycle detection, maintaining SCCs, s-t shortest paths, and minimum-cost flow.}, booktitle = {Proceedings of the 56th Annual ACM Symposium on Theory of Computing}, pages = {1174–1183}, numpages = {10}, keywords = {All-Pair Shortest-Paths, Dynamic Graph Algorithms, Shortest-Paths}, location = {Vancouver, BC, Canada}, series = {STOC 2024} }
+
+@inproceedings{galil1991fully,
+  title={Fully dynamic algorithms for edge connectivity problems},
+  author={Galil, Zvi and Italiano, Giuseppe F},
+  booktitle={Proceedings of the twenty-third Annual ACM Symposium on Theory of Computing},
+  pages={317--327},
+  year={1991}
+}
+
+@inproceedings{thorup2000near,
+  title={Near-optimal fully-dynamic graph connectivity},
+  author={Thorup, Mikkel},
+  booktitle={Proceedings of the thirty-second annual ACM symposium on Theory of computing},
+  pages={343--350},
+  year={2000}
+}
+
+@inproceedings{holm2025fully,
+  title={Fully dynamic biconnectivity in  $\tilde{O}(\log^2 n)$ time},
+  author={Holm, Jacob and Nadara, Wojciech and Rotenberg, Eva and Soko{\l{}}owski, Marek},
+  booktitle={Proceedings of the 57th Annual ACM Symposium on Theory of Computing},
+  pages={156--165},
+  year={2025}
+}
+
+@inproceedings{henzinger1995certificates,
+  title={Certificates and fast algorithms for biconnectivity in fully-dynamic graphs},
+  author={Henzinger, Monika R and La Poutr{\'e}, Han},
+  booktitle={European Symposium on Algorithms},
+  pages={171--184},
+  year={1995},
+  organization={Springer}
+}
+
+@article{henzinger2000improved,
+  title={Improved data structures for fully dynamic biconnectivity},
+  author={Henzinger, Monika R},
+  journal={SIAM Journal on Computing},
+  volume={29},
+  number={6},
+  pages={1761--1815},
+  year={2000},
+  publisher={SIAM}
+}
+
+@article{henzinger1995fully,
+  title={Fully dynamic biconnectivity in graphs},
+  author={Henzinger, Monika Rauch},
+  journal={Algorithmica},
+  volume={13},
+  number={6},
+  pages={503--538},
+  year={1995},
+  publisher={Springer}
+}
+
+@inproceedings{el2025fully,
+  title={Fully dynamic approximate minimum cut in subpolynomial time per operation},
+  author={El-Hayek, Antoine and Henzinger, Monika and Li, Jason},
+  booktitle={Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  pages={750--784},
+  year={2025},
+  organization={SIAM}
+}
+
+@inproceedings{de2025tree,
+  title={Tree-packing revisited: Faster fully dynamic min-cut and arboricity},
+  author={De Vos, Tijn and Christiansen, Aleksander BG},
+  booktitle={Proceedings of the 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  pages={700--749},
+  year={2025},
+  organization={SIAM}
+}
+
+@inproceedings{jin2024fully,
+  title={Fully dynamic min-cut of superconstant size in subpolynomial time},
+  author={Jin, Wenyu and Sun, Xiaorui and Thorup, Mikkel},
+  booktitle={Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  pages={2999--3026},
+  year={2024},
+  organization={SIAM}
+}
+
+@article{thorup2007fully,
+  title={Fully-dynamic min-cut},
+  author={Thorup, Mikkel},
+  journal={Combinatorica},
+  volume={27},
+  number={1},
+  pages={91--127},
+  year={2007},
+  publisher={Springer}
+}
+
+@article{galil1992fully,
+  title={Fully dynamic algorithms for 2-edge connectivity},
+  author={Galil, Zvi and Italiano, Giuseppe F},
+  journal={SIAM Journal on Computing},
+  volume={21},
+  number={6},
+  pages={1047--1069},
+  year={1992},
+  publisher={SIAM}
+}
+
+@misc{kyng2024simpledynamicspannerapsp,
+      title={A Simple Dynamic Spanner via APSP}, 
+      author={Rasmus Kyng and Simon Meierhans and Gernot Zöcklein},
+      year={2024},
+      eprint={2408.11368},
+      archivePrefix={arXiv},
+      primaryClass={cs.DS},
+      url={https://arxiv.org/abs/2408.11368}, 
+}
+
+@inproceedings{el2026deterministic,
+  title={Deterministic and Exact Fully-dynamic Minimum Cut of Superpolylogarithmic Size in Subpolynomial Time},
+  author={El-Hayek, Antoine and Henzinger, Monika and Li, Jason},
+  booktitle={Proceedings of the 2026 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  pages={613--663},
+  year={2026},
+  organization={SIAM}
+}
+
+@inproceedings{chalermsook2021vertex,
+  title={Vertex sparsification for edge connectivity},
+  author={Chalermsook, Parinya and Das, Syamantak and Kook, Yunbum and Laekhanukit, Bundit and Liu, Yang P and Peng, Richard and Sellke, Mark and Vaz, Daniel},
+  booktitle={Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+  pages={1206--1225},
+  year={2021},
+  organization={SIAM}
+}
+
+@inproceedings{chen23simple,
+author = {Li Chen and Rasmus Kyng and Maximilian Probst Gutenberg and Sushant Sachdeva},
+title = {A Simple Framework for Finding Balanced Sparse Cuts via {APSP}},
+booktitle = {2023 Symposium on Simplicity in Algorithms (SOSA)},
+chapter = {},
+year = {2023},
+pages = {42-55},
+doi = {10.1137/1.9781611977585.ch5},
+URL = {https://epubs.siam.org/doi/abs/10.1137/1.9781611977585.ch5},
+eprint = {https://epubs.siam.org/doi/pdf/10.1137/1.9781611977585.ch5},
+    abstract = { We present a very simple and intuitive algorithm to find balanced sparse cuts in a graph via shortest-paths. Our algorithm combines a new multiplicative-weights framework for solving unit-weight multi-commodity flows with standard ball growing arguments. Using Dijkstra's algorithm for computing the shortest paths afresh every time gives a very simple algorithm that runs in time Õ(m2/ø) and finds an Õ(ø)-sparse balanced cut, when the given graph has a ø-sparse balanced cut. Combining our algorithm with known deterministic data-structures for answering approximate All Pairs Shortest Paths (APSP) queries under increasing edge weights (decremental setting), we obtain a simple deterministic algorithm that finds mo(1)ø-sparse balanced cuts in m1+o(1)/ø time. Our deterministic almost-linear time algorithm matches the state-of-the-art in randomized and deterministic settings up to subpolynomial factors, while being significantly simpler to understand and analyze, especially compared to the only almost-linear time deterministic algorithm, a recent breakthrough by Chuzhoy-Gao-Li-Nanongkai- Peng-Saranurak (FOCS 2020). }
+}
+
+
+@inproceedings{meierhans2025expanderpruningpolylogarithmicworstcase,
+      title={Expander Pruning with Polylogarithmic Worst-Case Recourse and Update Time}, 
+      author={Simon Meierhans and Maximilian Probst Gutenberg and Thatchaphol Saranurak},
+      year={2025},
+    booktitle = {Proceedings of the 2026 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}
+}
+
+@article{harel1982line,
+  title={On line maintenance of the connected components of dynamic graphs},
+  author={Harel, Dov},
+  journal={Unpublished manuscript},
+  volume={5},
+  pages={95--97},
+  year={1982}
+}
+
+@misc{gibb2015dynamicgraphconnectivityimproved,
+      title={Dynamic graph connectivity with improved worst case update time and sublinear space}, 
+      author={David Gibb and Bruce Kapron and Valerie King and Nolan Thorn},
+      year={2015},
+      eprint={1509.06464},
+      archivePrefix={arXiv},
+      primaryClass={cs.DS},
+      url={https://arxiv.org/abs/1509.06464}, 
+}
+
+@misc{wang2015improvedrandomizeddatastructure,
+      title={An Improved Randomized Data Structure for Dynamic Graph Connectivity}, 
+      author={Zhengyu Wang},
+      year={2015},
+      eprint={1510.04590},
+      archivePrefix={arXiv},
+      primaryClass={cs.DS},
+      url={https://arxiv.org/abs/1510.04590}, 
+}
+
+@article{huang2023fully,
+    title      = {Fully Dynamic Connectivity in {$O(\log n(\log\log n)^2)$} Amortized Expected Time},
+    author     = {Shang-En Huang and Dawei Huang and Tsvi Kopelowitz and Seth Pettie and Mikkel Thorup},
+    url        = {https://theoretics.episciences.org/9645},
+    doi        = {10.46298/theoretics.23.6},
+    journal    = {TheoretiCS},
+    issn       = {2751-4838},
+    volume     = {Volume 2},
+    eid        = 6,
+    year       = {2023},
+    month      = {May},
+    keywords   = {Computer Science - Data Structures and Algorithms},
+}
+
+@inproceedings{WulffNilsen13, author = {Wulff-Nilsen, Christian}, title = {Faster deterministic fully-dynamic graph connectivity}, year = {2013}, isbn = {9781611972511}, publisher = {Society for Industrial and Applied Mathematics}, address = {USA}, abstract = {We give new deterministic bounds for fully-dynamic graph connectivity. Our data structure supports updates (edge insertions/deletions) in O(log2 n/log log n) amortized time and connectivity queries in O(log n/log log n) worst-case time, where n is the number of vertices of the graph. This improves the deterministic data structures of Holm, de Lichtenberg, and Thorup (STOC 1998, J. ACM 2001) and Thorup (STOC 2000) which both have O(log2 n) amortized update time and O(log n/log log n) worst-case query time. Our model of computation is the same as that of Thorup, i.e., a pointer machine with standard AC0 instructions.}, booktitle = {Proceedings of the Twenty-Fourth Annual ACM-SIAM Symposium on Discrete Algorithms}, pages = {1757–1769}, numpages = {13}, location = {New Orleans, Louisiana}, series = {SODA '13} }
+
+@inproceedings{sleator1981data,
+  title={A data structure for dynamic trees},
+  author={Sleator, Daniel D and Tarjan, Robert Endre},
+  booktitle={Proceedings of the thirteenth annual ACM symposium on Theory of computing},
+  pages={114--122},
+  year={1981}
+}
+
+@inproceedings{eppstein90planarmst, author = {Eppstein, David and Italiano, Giuseppe F. and Tamassia, Roberto and Tarjan, Robert E. and Westbrook, Jeffery and Yung, Moti}, title = {Maintenance of a minimum spanning forest in a dynamic planar graph}, year = {1990}, isbn = {0898712513}, publisher = {Society for Industrial and Applied Mathematics}, address = {USA}, booktitle = {Proceedings of the First Annual ACM-SIAM Symposium on Discrete Algorithms}, pages = {1–11}, numpages = {11}, location = {San Francisco, California, USA}, series = {SODA '90} }
+
+@article{EPPSTEIN1994237,
+title = {Offline Algorithms for Dynamic Minimum Spanning Tree Problems},
+journal = {Journal of Algorithms},
+volume = {17},
+number = {2},
+pages = {237-250},
+year = {1994},
+issn = {0196-6774},
+doi = {https://doi.org/10.1006/jagm.1994.1033},
+url = {https://www.sciencedirect.com/science/article/pii/S0196677484710339},
+author = {D. Eppstein},
+abstract = {We describe an efficient algorithm for maintaining a minimum spanning tree (MST) in a graph subject to a sequence of edge weight modifications. The sequence of minimum spanning trees is computed offline, after the sequence of modifications is known. The algorithm takes time O(k log n) for a sequence of k updates to a graph of n vertices, giving a bound of O(log n) on the average time per update. We use our techniques to solve the offline geometric MST problem for a planar point set subject to insertions and deletions; our algorithm for this problem takes time O(k log2n), for an average of O(log2n) time per update. We describe a further refinement of our technique which solves the problem in the rectilinear metric in time O(k log n log log n), for an average of O(log n log log n) time per update.}
+}
+
+
+@article{westbrook1992bridge,
+	abstract = {We consider the twin problems of maintaining the bridge-connected components and the biconnected components of a dynamic undirected graph. The allowed changes to the graph are vertex and edge insertions. We give an algorithm for each problem. With simple data structures, each algorithm runs inO(n logn +m) time, wheren is the number of vertices andm is the number of operations. We develop a modified version of the dynamic trees of Sleator and Tarjan that is suitable for efficient recursive algorithms, and use it to reduce the running time of the algorithms for both problems toO(mα(m,n)), where αis a functional inverse of Ackermann's function. This time bound is optimal. All of the algorithms useO(n) space.},
+	author = {Westbrook, Jeffery and Tarjan, Robert E.},
+	date = {1992/06/01},
+	date-added = {2026-03-28 14:07:52 +0100},
+	date-modified = {2026-03-28 14:07:52 +0100},
+	doi = {10.1007/BF01758773},
+	id = {Westbrook1992},
+	isbn = {1432-0541},
+	journal = {Algorithmica},
+	number = {1},
+	pages = {433--464},
+	title = {Maintaining bridge-connected and biconnected components on-line},
+	url = {https://doi.org/10.1007/BF01758773},
+	volume = {7},
+	year = {1992},
+	bdsk-url-1 = {https://doi.org/10.1007/BF01758773}}
+
+@inproceedings{holm2017bridge,
+author = {Jacob Holm and Eva Rotenberg and Mikkel Thorup},
+title = {Dynamic Bridge-Finding in $\tilde{O}(\log^2 n)$ Amortized Time},
+booktitle = {Proceedings of the 2018 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+year={2018},
+chapter = {},
+pages = {35-52},
+doi = {10.1137/1.9781611975031.3},
+URL = {https://epubs.siam.org/doi/abs/10.1137/1.9781611975031.3},
+eprint = {https://epubs.siam.org/doi/pdf/10.1137/1.9781611975031.3},
+    abstract = { Abstract We present a deterministic fully-dynamic data structure for maintaining information about the bridges in a graph. We support updates in Õ((log n)2) amortized time, and can find a bridge in the component of any given vertex, or a bridge separating any two given vertices, in O(log n/ log log n) worst case time. Our bounds match the current best for bounds for deterministic fully-dynamic connectivity up to log log n factors. The previous best dynamic bridge finding was an Õ((log n)3) amortized time algorithm by Thorup [STOC2000], which was a bittrick-based improvement on the O((log n)4) amortized time algorithm by Holm et al.[STOC98, JACM2001]. Our approach is based on a different and purely combinatorial improvement of the algorithm of Holm et al., which by itself gives a new combinatorial Õ((logn)3) amortized time algorithm. Combining it with Thorup's bittrick, we get down to the claimed Õ((log n)2) amortized time. Essentially the same new trick can be applied to the biconnectivity data structure from [STOC98, JACM2001], improving the amortized update time to Õ((logn)3). We also offer improvements in space. We describe a general trick which applies to both of our new algorithms, and to the old ones, to get down to linear space, where the previous best use O(m + n log n log log n). Our result yields an improved running time for deciding whether a unique perfect matching exists in a static graph. }
+}
+
+@INPROCEEDINGS{jin2021fully,
+  author={Jin, Wenyu and Sun, Xiaorui},
+  booktitle={2021 IEEE 62nd Annual Symposium on Foundations of Computer Science (FOCS)}, 
+  title={Fully Dynamic $s$-$t$ Edge Connectivity in Subpolynomial Time (Extended Abstract)}, 
+  year={2022},
+  volume={},
+  number={},
+  pages={861-872},
+  keywords={Computer science;Heuristic algorithms;dynamic algorithms;edge connectivity},
+  doi={10.1109/FOCS52979.2021.00088}}

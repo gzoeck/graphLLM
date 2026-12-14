@@ -1,0 +1,52 @@
+\subsection{Dynamic Connectivity}
+
+We observe that the data-structure representation of the expander hierarchy from Theorem~\ref{thm:derand_deamort_main} leads to a dynamic algorithm for maintaining connectivity information of $G$. More precisely, a graph $G$ is connected iff the top level our expander hierarchy consists of a single vertex. Moreover, two vertices $u$ and $v$ are connected iff the roots of $u$ and $v$ in the hierarchy are the same. These observations lead to the following result, which proves Corollary~\ref{cor:conn} from the introduction.
+
+\begin{corollary}
+	There is a deterministic fully dynamic algorithm on a $n$-vertex graph $G$ that maintains connectivity of $G$ using $2^{-O(\log^{5/6} n)}$ worst-case update time and also supports pairwise connectivity queries in $O(\log^{1/6} n)$ time.  
+\end{corollary}
+
+%Given that we can maintain an expander hierarchy $T$ of depth $O(\sqrt{\log n})$
+%dynamically, it is clear that we can answer connectivity query between
+%any two vertices $u$ and $v$ in $O(\sqrt{\log n})$ time by checking
+%if $u$ and $v$ have the same root in $T$. By using the deterministic
+%algorithm for maintaining $T$, we obtain \Cref{cor:connectivity}.
+
+%TODO: Refer the right Lemma from the techinical part and explicitly state the subpolynomial time. 
+
+
+\endinput
+
+To maintain a spanning forest, observe that the union of spanning
+trees over all cluster graphs in the expander hierarchy $T$ forms
+a spanning forest of $G$. 
+
+We will implement this idea on top of our randomized dynamic $\phi$-expander
+hierarchy algorithm with $2^{O(\log^{2/3}n)}$ worst-case update time
+where $\phi=2^{-O(\log^{2/3}n)}$. Note that\thatchaphol{Refer as a remark.} all cluster graphs in the expander hierarchy $T$ are also explicitly
+maintained, and cluster graphs are maintained in such a way that they
+remains $\phi$-expanders until the whole cluster is destroyed because
+the algorithm restarts the phase. Therefore, we can reduce the problem
+to maintaining a spanning tree on a graph that is always a $\phi$-expander.
+
+Let $T'$ be a spanning tree of a $\phi$-expander $G'=(V,E)$. We
+will implement the ET-tree data structure \cite{HenzingerK99} on
+top of $T'$. During the update sequence, we do not need to do anything
+until a tree edge $e$ of $T$ is deleted separated $T'$ into $T'_{1}$
+and $T'_{2}$ where $T'=T'_{1}\cup\{e\}\cup T'_{2}$. In this case,
+we need to find a replacement edge from $E(V(T'_{1}),V(T'_{2}))$
+connecting $T'_{1}$ and $T'_{2}$ back together. Suppose that $\vol(V(T'_{1}))\le\vol(V(T'_{2}))$.
+By using the ET-tree data structure, we can (almost) uniformly sample
+an edge $E(V(T'_{1}),V)$ incident to vertices from $T'_{1}$. As
+we know that $\frac{|E(V(T'_{1}),V(T'_{2}))|}{|E(V(T'_{1}),V)|}\ge\Omega(\phi)$,
+one of the $O(\phi^{-1}\log n)$ many samples must be from $E(V(T'_{1}),V(T'_{2}))$
+with high probability, and we are done. Note that this algorithm does
+not assume an oblivious adversary. The worst-case update time is $O(\phi^{-1}\log n)=2^{-O(\log^{2/3}n)}$
+which holds with high probability. 
+
+Although such algorithm is not Las Vegas, in the context of spanning
+forest, we can detect that the algorithm works incorrectly with high
+probability whenever, in some cluster graph, we need to sample for
+the replacement edge too many times. This happens with very low probability.
+If it happens, we can just recompute everything from scratch. That
+is why our final algorithm is Las Vegas as stated in \Cref{cor:SF}.

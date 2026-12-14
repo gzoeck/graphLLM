@@ -1,0 +1,304 @@
+%
+\documentclass[11pt,english,a4paper]{article}
+
+%\usepackage[linktocpage=true,
+%pagebackref=true,colorlinks,
+%linkcolor=DarkRed,citecolor=ForestGreen,
+%bookmarks,bookmarksopen,bookmarksnumbered]
+%{hyperref}
+
+\usepackage[T1]{fontenc} 
+\usepackage[latin9]{inputenc}   
+
+%\documentclass[11pt]{article}
+%\usepackage[utf8]{inputenc} 
+%\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[DIV=8]{typearea} % large value = less margin (roughly speaking), recommended values: 10pt: 8, 11pt: 10, 12pt: 12
+
+\usepackage{geometry}
+\geometry{verbose,tmargin=1in,bmargin=1in,lmargin=1in,rmargin=1in}
+
+%\usepackage{algorithmic}\algsetup{indent=2em}
+\usepackage{microtype,xparse,ifmtarg}  
+\usepackage{array}
+\usepackage{multirow,setspace}
+\usepackage{amsmath} 
+\usepackage{amssymb}
+\usepackage{amsthm} 
+\usepackage{thmtools}
+\usepackage{csquotes}
+\usepackage{subfigure}
+
+\usepackage{cleveref}
+
+%thatchaphol: I think it is better to have indentation
+%\setlength\parindent{0pt}
+%\setlength{\parskip}{2mm} \setlength{\parindent}{0mm}
+
+\usepackage%[procnumbered,ruled,vlined,linesnumbered]
+{algorithm2e}
+%\newcommand\mycommfont[1]{\small\ttfamily\textcolor{gray}{#1}} 
+%\SetCommentSty{mycommfont} % set comment style for algorithms 
+% (e.g. when use \tcp) 
+%\RestyleAlgo{boxruled}
+%\LinesNumbered
+
+\usepackage[svgnames]{xcolor}  
+\usepackage{xspace}
+\usepackage[shortlabels]{enumitem}    
+\usepackage{tikz}   
+
+\usepackage{comment} 
+
+\usepackage{graphicx} 
+\usepackage{caption} 
+%\usepackage{subcaption}  
+
+\usepackage{authblk} 
+
+
+\definecolor{ForestGreen}{rgb}{0.1333,0.5451,0.1333}
+\definecolor{DarkRed}{rgb}{0.8,0,0}
+\definecolor{Red}{rgb}{1,0,0}
+
+
+
+\textheight 9.3in 
+%\advance \topmargin by -1.0in \textwidth 6.7in
+%\advance \oddsidemargin by -0.8in
+%\newcommand{\myparskip}{3pt}
+%\parskip \myparskip
+%\setlength\parindent{0pt}
+
+
+
+% Custom (non-math) commands
+\input{commands}
+\renewcommand{\paragraph}[1]{\medskip\noindent{\bfseries #1}\xspace}
+
+
+% Theorem environments
+
+
+\declaretheorem[numberwithin=section,refname={Theorem,Theorems},Refname={Theorem,Theorems},name={Theorem}]{thm}
+\declaretheorem[numberlike=thm,refname={Theorem,Theorems},Refname={Theorem,Theorems},name={Theorem}]{theorem}
+\declaretheorem[numberlike=thm,refname={Lemma,Lemmas},Refname={Lemma,Lemmas},name={Lemma}]{lem}
+\declaretheorem[numberlike=thm,refname={Lemma,Lemmas},Refname={Lemma,Lemmas},name={Lemma}]{lemma}
+\declaretheorem[numberlike=thm,refname={Corollary,Corollaries},Refname={Corollary,Corollaries},name={Corollary}]{cor}
+\declaretheorem[numberlike=thm,refname={Corollary,Corollaries},Refname={Corollary,Corollaries},name={Corollary}]{corollary}
+\declaretheorem[numberlike=thm,refname={Question,Questions},Refname={Question,Questions},name={Question}]{question}
+\declaretheorem[numberlike=thm,refname={Fact,Facts},Refname={Fact,Facts},name={Fact}]{fact}
+\declaretheorem[numberlike=thm,name={Conjecture},refname={Conjecture,Conjectures},Refname={Conjecture,Conjectures}]{conjecture}
+\declaretheorem[numberlike=thm,refname={Proposition,Propositions},Refname={Proposition,Propositions},name={Proposition}]{prop}
+\declaretheorem[numberlike=thm,refname={Proposition,Propositions},Refname={Proposition,Propositions},name={Proposition}]{proposition}
+\declaretheorem[numberlike=thm,refname={Observation,Observations},Refname={Observation,Observations}]{observation}
+\declaretheorem[numberlike=thm,refname={Assumption,Assumptions},Refname={Assumption,Assumptions}]{assumption}
+\declaretheorem[style=remark,numberlike=thm,refname={Example,Examples},Refname={Example,Examples}]{example}
+\declaretheorem[style=remark,numberlike=thm,refname={Definition,Definitions},Refname={Definition,Definitions},name={Definition}]{defn}
+%\declaretheorem[style=defstyle2,numberlike=thm,refname={Assumption,Assumptions},Refname={Assumption,Assumptions},name={Assumption}]{assum}
+%\declaretheorem[style=defstyle2,numberlike=thm,refname={Definition,Definitions},Refname={Definition,Definitions},name={Definition}]{definition}
+\declaretheorem[style=remark,numberwithin=section,refname={Remark,Remarks},Refname={Remark,Remarks},name={Remark}]{rem}
+\declaretheorem[style=remark,numberlike=thm,refname={Claim,Claims},Refname={Claim,Claims}]{claim}
+
+%
+%\declaretheorem[numberwithin=section]{theorem}
+%\declaretheorem[numberlike=theorem]{lemma}
+%\declaretheorem[numberlike=theorem]{proposition}
+%\declaretheorem[numberlike=theorem]{corollary}
+%\declaretheorem[numberlike=theorem]{claim}
+%\declaretheorem[numberlike=theorem]{observation}
+\declaretheorem[numberlike=theorem]{invariant} 
+
+%new  declaration
+%\declaretheorem[numberlike=theorem]{assumption} 
+
+
+\crefname{algorithm}{Algorithm}{Algorithms}
+\Crefname{algorithm}{Algorithm}{Algorithms}
+
+
+
+%\declaretheorem[numberlike=theorem]{definition} 
+
+% -- Definition --   
+% Use below for definitions WITH italic font 
+\theoremstyle{definition}
+\declaretheorem[numberlike=theorem]{definition}
+
+% Use below for definitions WITHOUT italic font ending with a triangle  
+%\declaretheoremstyle[ 
+%headfont=\normalfont\bfseries, 
+%numbered=unless unique,
+%bodyfont=\normalfont,
+%spaceabove=1em plus 0.75em minus 0.25em,
+%spacebelow=1em plus 0.75em minus 0.25em,
+%qed={$\triangle$},
+%]{defstyle3}
+%%
+%\declaretheorem[
+%title=Definition,
+%style=defstyle3,
+%numberlike=theorem,
+%refname={definition,definitions},
+%Refname={Definition,Definitions}
+%]{definition}
+
+
+
+% Algorithm2e
+%\DontPrintSemicolon
+%\SetKw{KwAnd}{and}
+%\SetProcNameSty{textsc}
+%\SetFuncSty{textsc}
+
+
+% Some Macros
+\newcommand{\ot}{\tilde{O}}
+\newcommand{\ignore}[1]{}
+\newcommand{\omt}{\tilde{\Omega}}
+\newcommand{\phied}{boundary-linked $\phi$-expander decomposition\xspace}
+\newcommand{\phiep}{boundary-linked $\phi$-expander partition\xspace}
+\newcommand{\psied}{boundary-linked $\psi$-expander decomposition\xspace}
+\newcommand{\psiep}{boundary-linked $\psi$-expander partition\xspace}
+
+% Math commands
+\newcommand{\C}{\mathcal{C}\xspace}
+\newcommand{\A}{\mathcal{A}\xspace}
+\newcommand{\D}{\mathcal{D}\xspace}
+\newcommand{\pset}{\mathcal{P}}
+\newcommand{\uset}{\mathcal{U}}
+\newcommand{\tset}{\mathcal{T}}
+\newcommand{\vset}{\mathcal{V}}
+\newcommand{\bset}{\mathcal{B}}
+\newcommand{\R}{R\"{a}cke }
+\newcommand{\weight}{\ell}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\str}{\operatorname{stretch}}
+\newcommand{\avstr}{\operatorname{avg-stretch}}
+\newcommand{\vt}{\mathsf{VT}}
+\newcommand{\re}{\mathsf{Re}}
+\newcommand{\tL}{\tilde L}
+
+\newcommand{\capacity}{c}
+\newcommand{\Ot}{\tilde{O}}
+\newcommand{\Oh}{\widehat{O}}
+\newcommand{\fin}{\operatorname{In}}
+\newcommand{\out}{\operatorname{out}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\pru}{\mathsf{Prune}}
+\newcommand{\tw}{\mathrm{tw}}
+\newcommand{\mincut}{\mathrm{mincut}}
+\newcommand{\dep}{\mathsf{dep}}
+\newcommand{\mlp}{\textsf{Multi-level Pruning}\xspace}
+\newcommand{\cp}{\textsf{Cluster Decomposition}\xspace}
+\newcommand{\ep}{\textsf{Expander Decomposition}\xspace}
+
+% Author comments                        
+\def\ShowComment{True} % Switch comments on or  off            
+
+\ifdefined\ShowComment
+\def\thatchaphol#1{\marginpar{$\leftarrow$\fbox{T}}\footnote{$\Rightarrow$~{\sf\textcolor{purple}{#1 --Thatchaphol}}}}
+\def\zihan#1{\marginpar{$\leftarrow$\fbox{Z}}\footnote{$\Rightarrow$~{\sf\textcolor{orange}{#1 --Zihan}}}}
+\def\gramoz#1{\marginpar{$\leftarrow$\fbox{G}}\footnote{$\Rightarrow$~{\sf\textcolor{red}{#1 --Gramoz}}}}
+\def\harry#1{\marginpar{$\leftarrow$\fbox{H}}\footnote{$\Rightarrow$~{\sf\textcolor{blue}{#1 --Harry}}}}
+\def\hrnote #1#2{{\color{blue}#1}\harry{#2}}
+\def\note#1{#1}
+
+\else
+\def\thatchaphol#1{}
+\def\zihan#1{}
+\def\note#1{} 
+
+\fi 
+
+
+% Titlepage information          
+
+\title{The Expander Hierarchy\\and its Applications to Dynamic Graph Algorithms}
+
+\author[1]{Gramoz Goranci}
+\author[2]{Harald R\"{a}cke}
+\author[3]{Thatchaphol Saranurak}
+\author[4]{Zihan Tan}
+\affil[1]{University of Toronto, Canada}
+\affil[2]{TU Munich, Germany}
+\affil[3]{Toyota Technological Institute at Chicago, USA}
+\affil[4]{University of Chicago, USA}
+
+
+\date{} 
+              
+ 
+% Main document       
+\begin{document}  
+        
+        
+        \begin{titlepage}   
+                \maketitle
+                \pagenumbering{gobble}   
+                %\vspace{-.7cm} 
+                \input{abstract} 
+                %\setcounter{tocdepth}{3}          
+                \newpage   
+                \setcounter{tocdepth}{2}  
+                \tableofcontents    
+                %\newpage           
+                %\listoftheorems                         
+        \end{titlepage}          
+        
+        
+        \newpage         
+        \pagenumbering{arabic}           
+        
+        \input{intro_new} 
+%        \input{intro} 
+    \input{overview}
+        \input{prelim} 
+        
+        \input{well-linked_decomposition}
+        
+        
+                \input{application_static}
+        		%\input{R_tree_technical}
+                        
+        
+        \input{dynamic_expander_pruning}        
+
+\iffalse
+\input{dynamic_expander_hierarchy}       
+\input{dynamic_expander_hierarchy_warmup}
+\input{dynamic_expander_hierarchy_decremental}
+\input{dynamic_expander_hierarchy_scheduling}
+\input{dynamic_ED_newer}
+\input{dynamic_ED_sub1}
+\input{dynamic_ED_sub2}
+\fi
+\input{dynamic-ED-newest}
+
+\input{deran_deamort}
+%\input{deterministic_EH}
+\input{application_dynamic}	   
+%\input{static_low_stretch_tree}
+\input{connSF.tex}
+\input{treewidth}
+
+\clearpage
+\appendix
+\input{appendix_restricted_demand}
+%\input{appendix_expander_decomposition}
+%\input{appendix_subroutine}
+%\input{appendix_dynamic_expander_decomposition}
+ 
+\clearpage		  
+\bibliographystyle{alpha}
+\bibliography{references} 
+         
+\end{document}        
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "main_RaeckeTree.tex"
+%%% End:

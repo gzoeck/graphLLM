@@ -1,0 +1,38 @@
+\section{Applications to Decremental Shortest Paths}
+\label{sec:SSSP}
+
+In this section, we show how to extend the currently fastest algorithms to maintain the $(1+\epsilon)$-approximate distances from a fixed source $s \in V$, in the decremental graph $G$ to report shortest paths in time $O(n)$. We therefore turn to the algorithms in \cite{Bernstein17} for weighted dense graphs and the algorithm \cite{gutenberg2020deterministic} for sparse graphs. Both algorithms are built around the framework introduced in \cite{BernsteinC16} that essentially partitions the graph $G$ into a \emph{light} graph $G^{light}$ and a \emph{heavy} graph $G^{heavy}$ (here we mean that the edge sets of the graphs $G^{light}, G^{heavy}$ partition the edge set of $G$). Both algorithms try to keep $G^{light}$ sparse and at the same time, they ensure that connected components of $G^{heavy}$ have small diameter. Thereby both algorithm satisfy the conditions stated below.
+
+\begin{definition}[Heavy-light Algorithm]\label{def:heavyLightFramework}
+We say an algorithm runs within the \emph{heavy-light framework} if given a decremental graph $G$, a fixed source $s \in V$, and an integer $i \leq \lg n$ and some real $\epsilon, \delta > 0$, it maintains the decremental graphs $G^{heavy}_i$ and $G^{light}_i$ such that at any stage
+\begin{enumerate}
+    \item $G^{heavy}_i$ and $G^{light}_i$ partition the edge set of graph $G$ while having the same vertex set, and
+    \item $G^{heavy}_i$ is a decremental algorithm, and 
+    \item given the connected components $\mathcal{C} = C_1, C_2, \dots, C_k$ in graph $G^{heavy}_i$, distances in the graph $G / \mathcal{C}$ ,i.e. the graph $G$ after contracting each connected component $C_i$ for $i \in [1,k]$, are only distorted by an additive error of $\delta 2^i$ compared to $G$, and
+    \item for any $v \in V$, such that $\mathbf{dist}_G(s,v) \in [2^{i}, 2^{i+1})$, the algorithm can be queries for an $(1\pm \epsilon/2)$-approximate shortest paths $\pi_{s,v}$ in the graph $G^{light}_i / \mathcal{C}$.
+\end{enumerate}
+\end{definition}
+
+We state the results obtained by the two algorithms below. While these theorems are not explicitly stated in their papers, it is not hard to verify that the theorems are straight-forward to obtain by closely inspecting the main result of both articles.
+
+\begin{theorem}[see \cite{BernsteinC16, Bernstein17}]
+For any decremental weighted graph $G=(V,E,w)$, fixed source $s$, any integer $i \leq \log n$, and reals $\epsilon, \delta > 0$, there is an algorithm $\mathcal{A}_i$ that runs within the \emph{heavy-light framework} and can return $(1\pm\epsilon/2)$-approximate shortest-paths in $G^{light}_i / \mathcal{C}$ in time linear in the number of edges. Algorithm $\mathcal{A}_i$ is deterministic and runs in total update time $\tilde{O}(n^2 / (\epsilon + \delta))$. 
+\end{theorem}
+
+\begin{theorem}[see \cite{gutenberg2020deterministic}]
+For any decremental unweighted graph $G=(V,E)$, fixed source $s$, any integer $i \leq \log n$, constant $\epsilon > 0$ and real $\delta > 0$, there is an algorithm $\mathcal{B}_i$ that runs within the \emph{heavy-light framework} and can return $(1\pm\epsilon/2)$-approximate shortest-paths in $G^{light}_i / \mathcal{C}$ in time linear in the number of edges. Algorithm $\mathcal{B}_i$ is deterministic and runs in total update time total update time $\tilde{O}\left(\frac{mn^{0.5 + o(1)} }{ \delta}\right)$.
+\end{theorem}
+
+Now, for each $i \leq \log nW$ (where $W$ is $1$ for unweighted graphs), we maintain a data structure $\mathcal{A}_i$ (or $\mathcal{B}_i$) with $\delta = \epsilon/2\alpha$ such that $\alpha$ is the approximation factor in the algorithm to maintain an $\alpha$-spanner $\tilde{G}_i$ as described in \Cref{thm:SpannerMainResult} on the graph $G^{heavy}_i$, i.e. $\alpha = O(\polylog n)$. Then, for a path query from $s$ to any vertex $v \in V$ where $\mathbf{dist}_G(s,v) \in [2^i, 2^{i+1})$, we first query for a path $\pi_{s,v}$ in the graph $G^{light}_i / \mathcal{C}$. 
+
+Then for every vertex $w$ on $\pi_{s,v}$ that corresponds to a connected component $C_i \in \mathcal{C}$ in $G^{heavy}_i$, we identify the two vertices $x$ and $y$ in $C_i$ such that the edges on $\pi_{s,v}$ ending in $w$ in $G^{light}_i / \mathcal{C}$ have endpoints in $G$ in $x$ and $y$. (We let $x$ be set to $s$ if $s \in C_i$, and $y$ be set to $v$ if $v \in C_i$.) 
+
+Then, we run Dijkstra's algorithm on the $\alpha$-spanner $\tilde{G}_i$ from $x$ to the shortest-path in the spanner from $x$ to $y$. We do so for every connected component $C_i$ that is as vertex $w$ on the path and replace the vertex $w$ then with the path from $x$ to $y$ found in $\tilde{G}_i$. Thus, the final path $\pi_{s,v}'$ that we obtain is a path in $G$.
+
+To see that $\pi_{s,v}'$ is a $(1+\epsilon)$-approximate shortest-path, we observe that there are no edges between distinct connected components in the graph $G^{heavy}_i$ by the definition of connected components, and since a spanner is a subgraph of $G^{heavy}_i$ we have the same set of connected components in $\tilde{G}_i$. Now, since contracting the connected components $\mathcal{C}$ in $G^{heavy}_i$ only distorts distances by $\delta 2^i$ by \Cref{def:heavyLightFramework} and distances in $G^{heavy}_i$ are preserved up to an $\alpha$-factor in $\tilde{G}_i$, we have that the final shortest path has weight at most $(1+\epsilon/2)\dist_G(s,t) + \alpha\delta2^i = (1+\epsilon/2)\dist_G(s,t) + \frac{\alpha\epsilon}{2\alpha} \cdot2^i =  (1+\epsilon)\dist_G(s,t)$, as required. We observe that since a path between two vertices in $G$ can only be longer than their shortest path, we have that all paths are overestimates and at least one level $i$, we obtain a $(1+\epsilon)$-approximate shortest path. 
+
+To bound the running time, we observe that for every vertex $w$ on the shortest path $\pi_{s,v}$ that corresponds to a connected component $C_i$, we run at most one Dijkstra computation on the graph $\tilde{G}_i$ which also only explores the edge set in $\tilde{G}_i[C_i]$ by the very definition of a connected component. Thus, every edge in $\tilde{G}_i$ is explored during a shortest path query at most once. Thus, by the classic bound on Dijkstra's algorithm, and the upper bound on the size of $\tilde{G}_i$, we can upper bound the query time for a single level $i$ by $\tilde{O}(n \log W)$. We observe that using the distance estimate we can determine directly a constant number of levels at which we can run shortest path queries and can be certain to find a $(1+\epsilon)$-approximate shortest path. Thus, the total query time is $\tilde{O}(n \log W)$. The time to maintain the spanners $\tilde{G}_i$ is subsumed in the total update time of both data structures. Finally, since all data structures used are either deterministic or work against an adaptive adversary, the resulting algorithm also works against an adaptive adversary. The following theorems follow.
+
+\bernsteinExtension*
+
+\gutenbergExtension*

@@ -1,0 +1,253 @@
+
+\iffalse
+In this section we provide the proof of Lemma~\ref{lem:fully_dynamic_expander_decomposition}.
+%Recall that $\phi=2^{-\Theta(\sqrt{\log m})}$, $\psi=2^{\Theta(\log^{3/4} m)}=n^{o(1)}$, and $L=\log_{\psi}m=\Theta(\log^{1/4}m)$.
+We will use the following auxiliary lemma, which can be seen as a variant of Lemma~\ref{lem:dynamic_expander_pruning}, whose proof is deferred to
+Section~\ref{sec:advanced_expander_pruning}.
+\begin{lemma}
+\label{lem:advanced_dynamic_expander_pruning}
+There is a deterministic algorithm, that, given any graph $G=(V,E)$ on $n$ vertices that initially contains $m$ edges, a cluster $U$ that is $(\alpha,\phi)$-linked in the initial graph $G$, and a sequence of at most $\phi m/12$ updates on $G$, where an update can be an edge insertion or an edge deletion, maintains a pruned set $P\subseteq U$ of vertices such that the following property holds. For each $i\ge 1$, denote by $P_i$ ($G_i$, resp.) the set $P$ (graph $G$) after the $i$th update. We have, for all $i$,
+\begin{enumerate}
+\item $\vol_{G_0}(P_i)= O(i\cdot6^{L}/\phi)$; note however that $P_i\subseteq P_{i+1}$ does not necessarily hold;
+\item the cluster $V\setminus P_i$ is $(\alpha/38^L,\phi/38^{L})$-linked in $G_i$; and
+%\item the number of boundary edges of $U\setminus P$ over the first $i$ updates is at most $O(i\cdot\psi)$.
+\item $\sum_{1\le t\le i}\dist(G_t[V\!\setminus\!P_t], G_{t+1}[V\!\setminus\!P_{t+1}])\le O(i\cdot\psi)$.
+\end{enumerate}
+Moreover, the amortized update time is $\tilde{O}(\psi\cdot(38^L/\phi)^2)$.
+\end{lemma}
+\fi
+
+\subsubsection*{The Process \cp}
+Before defining the process \cp, we need the following notations on the process \mlp.
+Fix an index $1\le i\le N$. We define the set $\tilde P^{L}_{i}$ as the latest pruned set sent from $M_L$ to $M_{\tL-1}$ upon the $i$th update, namely 
+$\tilde P^{\tL}_{i}=P^{\tL}_{R_{\tL-1}\cdot\lfloor i/R_{\tL-1}\rfloor}$.
+For each $2\le s\le \tL-1$, we define $\tilde P^{s}_{i}=P^{s}_{R_{s-1}\cdot\lfloor i/R_{s-1}\rfloor}\setminus P^{s+1}_{R_{s}\cdot\lfloor i/R_{s}\rfloor}$.
+Intuitively, the set $\tilde P^{s}_{i}$ is the latest progress made by machine $M_s$ in its current stage, that has been sent to machine $M_{s-1}$.
+Lastly, we define the set $\tilde P^1_i=P^{1}_{i}\setminus P^{2}_{R_{1}\cdot\lfloor i/R_{1}\rfloor}$ as the pruned set maintained by the local prune process on machine $M_1$.
+By definition, the sets $\tilde P^{1}_{i},\tilde P^{2}_{i},\ldots,\tilde P^{\tL}_{i}$ are mutually disjoint.
+From the \mlp, it is easy to verify that, for each $1\le s\le \tL-1$, the working cluster for $M_s$ in its current stage is $U\setminus (\bigcup_{s+1\le j\le \tL}\tilde P^s_i)$, and $P^1_i=\bigcup_{1\le j\le \tL}\tilde P^s_i$.
+We sometimes omit the subscript $i$ in the above definitions when the index $i$ refers to the index of the current update.
+
+Similar to \mlp, let $U$ be a cluster that is $(\alpha,\phi')$-linked in the graph $G$ in the beginning of the process for some parameter $0<\phi'<1/2$ is known to us.
+The input to \cp (CD-process) is the cluster $U$ and the parameter $\phi'$.
+%\thatchaphol{Is this ok?}\thatchaphol{We do not need that $\phi' > \phi$ for the proof about \cp process, right? so I removed it}\thatchaphol{Emphasize again that the cluster $U$ that \cp works on is always w.r.t. original $\alpha$. }
+%the input to \cp (CD-process) is a cluster $U$ that is $(\alpha,\phi')$-linked in the current graph $G$, for some parameter $\phi'\ge \phi$ that is known to us. 
+We refer to $U$ as the \emph{working cluster} of the CD-process.
+Upon up to $N=\lfloor\frac{\phi'\vol_{G}(U)}{1200}\rfloor$ updates
+%\thatchaphol{should be $G[U]^w$ for some $w$?} 
+on $G$ that are relevant to $U$, the CD-process maintains an $(\alpha/38^L,\phi'/38^{L})$-expander decomposition of $U$. 
+%Namely, each cluster in this partition is $(\alpha/38^L,\phi/38^{L})$-linked in the current graph $G$.
+In particular, the CD-process will use \mlp as a subroutine to maintain a set $P^1\subseteq U$, such that $U\setminus P^1$ is $(\alpha/38^L,\phi'/38^L)$-linked in $G$, and additionally, for each $1\le s\le \tL$, the CD-process will maintain a sub-partition of vertices in $\tilde P^s$. Clearly, these sub-partitions, together with the cluster $U\setminus P^1$ maintained by the \mlp process on $U$, form a partition of $U$, and this partition of $U$ is the decomposition maintained by the CD-process.  
+%Moreover, from Theorem~\ref{thm:dynamic_expander_pruning}, for each $1\le s\le L$, $\vol_G(\tilde P^s)\le O(\psi^{s}\cdot 38^L/\phi)$.
+
+We now describe the CD-process in detail. 
+%Denote $m=\vol_{G}(U)$. 
+The CD-process is defined recursively. When the number of vertices in its input cluster $U$ is below some large enough constant $c_0$, then upon each update, the CD-process simply recomputes the $(\alpha,\phi')$-expander decomposition on $U$ in $G$. 
+%by computing the sparsity of each cut by brute force. 
+Clearly, the update time is $O(1)$. 
+Now we define the CD-process when the number of vertices in $U$ is larger than $c_0$.
+%Assume now that the CD-process for all clusters of size at most $k$ are defined\thatchaphol{what is $k$? some constant?}, consider now the case where $U$ contains $k+1$ vertices. 
+We start a \mlp process on $U$, maintaining the sets $\tilde P^1,\ldots,\tilde P^{\tL}$. Recall that, from \mlp, for each $1\le s\le \tL$, the set $\tilde P^s$ changes every $R_{s-1}$ updates, and as it changes, the sets $\tilde P^{s-1},\ldots,\tilde P^{1}$ becomes $\emptyset$. 
+For each $1\le s\le \tL$, whenever the set $\tilde P^s$ changes, we compute an $(\alpha,\phi')$-decomposition on $\tilde P^{s}$ using the algorithm in Theorem~\ref{thm:decomp}. 
+For each cluster $U'' \subseteq \tilde P^{s}$ from the decomposition for which \Cref{thm:decomp} also returns $\phi'' \ge \phi'$ and guarantees that $U$ is $(\alpha,\phi'')$-linked in $G$, we start a CD-process on it with $\alpha,\phi''$ as the parameters, that we also refer to as a \emph{sub-CD-process} of the CD-process on $U$.
+
+The CD-process on the cluster $U$ is terminated whenever it has handled $N$ updates relevant to $U$. We say that a cluster $U$ \emph{expires} if the CD-process on it has just been terminated.
+Whenever some cluster $U$ expires, we immediately terminate all its sub-CD-process, and then recompute an $(\alpha,\phi)$-expander decomposition on $U$ in the current graph and start a new CD-process on each cluster in the obtained decomposition. We call this step \emph{recycling}.  This finishes the description of the process \cp.
+%Note that, since $\tilde P^1$ changes upon each update, we recompute an $(\alpha,\phi)$-decomposition on the new cluster $\tilde P^{1}$ upon each update as well.
+
+We use the following observations on analyzing the update time of \cp.
+%The following observations follow from the definition of sets $\{\tilde P^s\}_{1\le s\le \tL}$, the definition of an $(\alpha,\phi')$-decomposition, Theorem~\ref{thm:decomp} and Theorem~\ref{thm:dynamic_expander_pruning}, and the property of \mlp that a stage on machine $M_s$ has length $O(\psi^{s})$.
+\begin{observation}
+\label{obs:downward_inter}
+For each $1\le s\le \tL$, at any time, $|E(\tilde P^s, V\setminus \tilde P^s)|\le O(\psi^s/\alpha)$.
+\end{observation}
+\begin{proof}
+From Claim~\ref{obs:cluster_linkedness}, the working graph at the beginning of each stage on machine $M_s$ is $(\alpha/38^{\tL-s}, \phi'/38^{\tL-s})$-linked in $G$.
+From the discussion in the proof of Claim~\ref{obs:cluster_linkedness}, the number of updates handled in a stage of $M_{s+1}$ is proper for the algorithm of the run of the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} within the stage.
+Therefore, from the second property of Theorem~\ref{thm:dynamic_expander_pruning}, the number of edge between $\tilde P^s$ and $U\setminus(\bigcup_{s\le j\le \tL}\tilde P^j))$ is at most $O(\psi^s)$. From the third property of Theorem~\ref{thm:dynamic_expander_pruning}, the number of edges between $\tilde P^s$ and $(V\setminus U)\cup (\bigcup_{s\le j\le \tL}\tilde P^j)$ is at most $O(\psi^s/\alpha)$. Altogether, we have $|E(\tilde P^s, V\setminus \tilde P^s)|\le O(\psi^s/\alpha)$.
+\end{proof}
+\begin{observation}
+\label{obs:intra}
+For each $1\le s\le \tL$, at any time, the number of inter-cluster edges between clusters of the CD-process on $U$ in $\tilde P^s$ is at most $\tilde O(\psi^s\cdot 38^{L})$.
+\end{observation}
+\begin{proof}
+From the definition of \mlp and Theorem~\ref{thm:dynamic_expander_pruning}, the volume of $\tilde P^s$ is always at most $O(\psi^{s}/(\phi'/38^{\tL}))$. From the definition of an $(\alpha,\phi')$-expander decomposition, the number of inter-cluster edges between the cluster in $\tilde P^s$ is at most $\tilde O( \phi'\cdot\psi^{s}/(\phi'/38^{\tL}))=\tilde O(\psi^s\cdot 38^{L})$.
+\end{proof}
+
+
+
+
+
+\paragraph{Amortized update time of \cp.}
+Since the CD-process is defined recursively, the CD-process on a cluster $U$
+may have other CD-process running on sub-clusters of
+$U$. %We call them sub-CD process. Therefore,
+It is easy to see that, within a CD-process, all working-clusters of
+sub-CD-process form a laminar family. For the CD-process on $U$, from
+Observation~\ref{obs:vol_decrease} $\vol(U\setminus P^1)\ge
+\vol(U)/2$. %\thatchaphol{We are working on $G[U]^w$, this volume is w.r.t. which graph?}
+%\zihan{need to tune the parameters, including $N$ and the number of updates in Lemma~\ref{lem:fully_dynamic_expander_decomposition}}
+Therefore, for each of its sub-CD-process, the volume of its working graph is at most $1/2$ the volume of $U$.
+
+
+If an update is the insertion or deletion of an isolated vertex $u$, then all
+sub-CD-process of $U$ whose working cluster contains $u$ forms a chain:
+$u\in U_1\subseteq U_2\subseteq\ldots\subseteq U_r=U$. Moreover, for each
+$1\le i\le r-1$, $\vol(U_{i+1})\le\vol(U_i)/2$. Therefore, the number of these
+working clusters is at most $O(\log n)$, and the CD-process on $U$ takes
+$O(\log n)$ time to handle it. Now consider an update that is the insertion or
+deletion of an edge $(u,u')$. Similarly, all the sub-CD-process containing $u$
+or $u'$ form two chains. Consider now the work in the CD-process on $U$ alone
+(without taking into account the work of its sub-CD-process). For each
+$1\le s\le \tL$, an $(\alpha,\phi')$-expander decomposition on $\tilde P^s$ is
+recomputed after every $\psi^s$ updates on $\tilde P^s$. Therefore, from
+Theorem~\ref{thm:decomp} and Observation~\ref{obs:downward_inter}, the
+amortized update time for computing an $(\alpha,\phi')$-decomposition on
+$\tilde P^{s}$ is
+$$\tilde O\left(\frac{1}{\psi^s}\left(\frac{|E(\tilde P^s, V\setminus \tilde P^s)|}{\phi'^2}+\frac{\vol(\tilde P^s)}{\phi'}\right)\right)=\tilde O\left(\frac{1}{\psi^s}\left(\frac{\psi^s}{\alpha \phi'^2}+\frac{\psi^s/(\phi'/38^{\tL})}{\phi'}\right)\right)=\tilde O\left(\frac{38^{L}}{\alpha\phi'^2}\right)
+,$$ as $\tL\le L$.
+Therefore, the total amortized update time for computing the $(\alpha,\phi')$-decompositions on $\tilde P^{1},\ldots,\tilde P^{\tL}$ is $\tilde O\left(\frac{38^{L}}{\alpha\phi'^2}\right)$.
+Together with Corollary~\ref{cor:mlp_update_time}, the CD-process on $U$ alone handles the update in $\tilde{O}(\frac{\psi\cdot16^{2L}}{\alpha\phi'^2})$ amortized time. It is easy to see that the amortized update time of each sub-CD-process in the chain is bounded by that of the CD-process on $U$. We claim that the CD-process on $U$ (together with all its sub-CD-process) takes $\tilde{O}(\frac{\psi\cdot16^{2L}}{\alpha\phi'^2})$ amortized time in handling an update.
+
+
+
+
+
+%For a cluster $U\subseteq V(G)$ that is $(\alpha,\phi)$-linked in $G$, by \emph{starting an CD-process on $U$} we mean that we start a \cp process applied to $G$ and $U$ to deal with, from this timepoint, all the next up to $\lfloor\frac{\phi\vol_{G}(U)}{12}\rfloor$ updates on $G$ that is relevant to $U$ (i.e., an edge insertion/deletion with at least one endpoints of the edge in $U$). %Recall that the CP-process maintains a subset $P\subseteq U$, and we say that the vertices in $P$ are \emph{pruned out} from $U$ by the CP-process.
+
+
+\subsection{Proof of Lemma~\ref{lem:fully_dynamic_expander_decomposition}}
+\label{sec:dyn decomp proof}
+%\subsubsection*{The Algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition}}
+
+
+%Throughout the algorithm, we maintain an $(\alpha/38^{\tL}, \phi/38^{\tL})$-partition $\uset$ of vertices of $G$, that is initialized to be the $(\alpha,\phi)$-decomposition of the initial graph $G$.
+%and, for each cluster $U\in \uset$, a $U$-counter whose value is either a non-negative integer or a default symbol $\perp$. For a cluster $U\subseteq V$, 
+%By \emph{initializing $U$ into $\cal{U}$}, we mean adding the cluster $U$ into $\cal{U}$ and starting an CD-process on $U$ in $G$.
+%We now start describing the algorithm.
+%\iffalse
+%We consider the following cases upon an update on $G$.
+%\paragraph{Case 1. Vertex insertion.} 
+%If the update is a vertex insertion, we simply create a new cluster in $\uset$ that contains only this new vertex.
+%\paragraph{Case 2. Intra-cluster edge insertion/deletion.} 
+%If the update is an edge insertion/deletion within a cluster $U$, then we feed an update to the CD-process of $U$ in $G$, which is the insertion/deletion of the corresponding edge, and obtain a subset $Q\subseteq U$ of vertices that are newly pruned out after this update. 
+%\iffalse
+%We then compute an $(\alpha,\phi)$-decomposition of $Q$ in $G$ and let $Q_1,\ldots,Q_{r'}$ be the clusters we get. We replace the cluster $U$ by the cluster $U\setminus Q$ and decrease the $U$-counter by $1$, and then continue the EP-process on it. For each $1\le j\le r'$, we initialize the cluster $Q_j$ into $\cal{U}$.
+%\fi
+%\paragraph{Case 3. Inter-cluster edge insertion/deletion.} If the update is an edge insertion/deletion of an edge that connects vertices from two distinct clusters of $\cal{U}$: $v$ from $U$ and $v'$ from $U'$, we feed the deletion of a self-loop on $v$ to the CD-process of $U$ in $G$, and we feed the deletion of a self-loop on $v'$ to the CD-process of $U'$ in $G$.
+%\fi
+%Let $Q$ ($Q'$, resp.) be the set newly pruned out from $U$ ($U'$, resp.) after this update. We compute an $(\alpha,\phi)$-decomposition of $Q\cup Q'$ in $G$ and let $Q_1,\ldots,Q_{r'}$ be the clusters we get. We replace the clusters $U$ and $U'$ by the clusters $U\setminus Q$ and cluster $U'\setminus Q'$, and continue the EP-process on it. We set the counter of the cluster $U\setminus Q$ ($U'\setminus Q'$, resp.) to be the counter of $U$ ($U'$, resp.) before the update minus $1$. For each $1\le j\le r'$, we initialize the cluster $Q_j$ into $\cal{U}$.
+%Whenever the counter of some cluster $U$ expired after an update, we terminate all the CD-process on its sub-clusters, and compute an $(\alpha,\phi)$-decomposition on $U$ in the current graph and start a new CD-process on each cluster in the obtained decomposition. We call this a \emph{recycle operation}. 
+%Let $W_1,\ldots,W_{r'}$ be the clusters we get. We delete from $\cal{U}$ the clusters whose counter is $0$ and terminate their EP-process. For each $1\le j\le r'$, we initialize the cluster $W_j$ into $\cal{U}$.
+%\iffalse
+%We first show (i). See Figure~\ref{fig:boundary_edge} for an example of Case 3. First, from Lemma~\ref{lem:dynamic_expander_pruning}, $|E_{G}(Q,U\setminus Q)|=O(1)$. Since $U$ is $\frac{1}{\log^5m}$-boundary linked, the number of edges in $E_G(Q,V(G)\setminus U)$ is at most $\log^5n$. Note that the clusters $Q_1,\ldots,Q_t$ are obtained from an $(\frac{1}{\log^5m},\phi)$-expander decomposition of $G\{Q\}$. From Lemma~\ref{lem:dynamic_expander_pruning}, $\vol_{G}(Q)=O(1/\phi)$. From Theorem~\ref{thm:strong_expander_decomposition}, the number of edges between clusters $Q_1,\ldots,Q_t$ is at most $\phi\log^5m\cdot O(1/\phi)=O(\log^5m)$. This completes the proof of (i).
+%\begin{figure}[h]\centering
+%	\includegraphics[scale=0.5]{boundary_edge.jpg}
+%	\caption{The partition of cluster $U$ into cluster $U\setminus Q$ and clusters $Q_1,\ldots,Q_t$; the new edges of $E_{G}(Q,U\setminus Q)$ are shown in red; and the new edges between clusters $Q_1,\ldots,Q_t$ are shown in green.}
+%	\label{fig:boundary_edge}
+%\end{figure}
+%\fi
+
+%For each update, if it is in Case 1, then it is clear that the update time is $O(1)$. If it is either in Case 2 or 3, then the update time can be divided into three parts: the time for the existing EP-process, the time for computing an $(\alpha,\phi)$-decomposition in the pruned-out part, and the time for recycle operation. From Lemma~\ref{lem:advanced_dynamic_expander_pruning}, the amortized update time in the EP-process is $\tilde{O}(\psi\cdot(38^\tL/\phi)^2)$, and the volume of the subsets that are newly pruned out is $O(38^\tL/\phi)$. From Theorem~\ref{thm:strong_expander_decomposition}, the update time for computing an $(\alpha,\phi)$-decomposition on the cluster consisting of vertices that we newly pruned out is $\tilde O(38^\tL)$. For the time of recycle. we define a charging scheme to bound it.
+
+%It remains to bound the number new boundary edges. For each update, if it is in Case 1, then it is clear that the number of new boundary edges is $O(1)$. If it is either in Case 2 or 3, then the new boundary edges can be divided into three parts: the new boundary edges from the existing EP-process, the new boundary edges from computing an $(\alpha,\phi)$-decomposition in the pruned-out part, and the new boundary edges for recycle operation. From Lemma~\ref{lem:advanced_dynamic_expander_pruning}, the amortized number of new boundary edges from the existing prune process is $O(\psi)$. {\color{red}to expand} We can deduce that the amortized number if new boundary edges from the the expander decomposition on the newly pruned out part is $O(\psi)$. For the new boundary edges from the recycle operation. we define a charging scheme to bound it. From Theorem~\ref{thm:strong_expander_decomposition}, whenever some $(\alpha,\phi)$-decomposition is performed on some cluster $V'$, it is because there is a set of clusters $U_1,\ldots,U_{r'}$, such that $V'=\bigcup_{1\le j\le r'}U_j$, and for each $1\le j\le r'$, the cluster $U_j$ has endure $\lfloor\frac{\phi\vol_{G}(U_j)}{12}\rfloor$ updates in its EP-process. Therefore, let $m'=\sum_{j=1}^{r'}\vol_{G}(U_j)$, then the total number of updates that the clusters $U_1,\ldots,U_r$ have endured is $\Omega(\phi m')$. On the other hand, the new boundary edges for recycle $V'$ is $\tilde{O}(\phi m)$. We charge the running time of the $(\alpha,\phi)$-decomposition uniformly to the updates endured by the clusters clusters $U_1,\ldots,U_{r'}$. So each update is charged $\tilde{O}(1)$. Therefore, the amortized update time for the recycle operation is $\tilde{O}(1)$. From the above discussion, the amortized number of new boundary edges for our algorithm is $\tilde{O}(\psi)$.
+%\fi
+We now describe the algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition}. %which is extremely simple once we have the CD-process.
+First we compute an $(\alpha,\phi)$-decomposition of $G$ using Theorem~\ref{thm:decomp} as a pre-processing step. 
+For each cluster $U_i$ in the decomposition for which Theorem~\ref{thm:decomp} returns $\phi_i \ge \phi$ and guarantees that $U_i$ is $(\alpha,\phi')$-linked in $G$, 
+we start a CD-process on $U_i$ with the parameters $\alpha,\phi_i$. This completes the description of the algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition}.
+
+\paragraph{Bounding the Number of Inter-cluster Edges}\thatchaphol{is this ok?}
+From the \cp and the \mlp, it is clear that each cluster $U_i$ in the partition maintained by the algorithm is $(\alpha/38^{L}, \phi/38^{L})$-linked in $G$ because $\phi_i \ge \phi$.
+We first show that the the number of inter-cluster edges between the clusters in the partition maintained is bounded by $\tilde O(\phi \vol(G))$.
+From Theorem~\ref{thm:decomp}, after pre-processing, the number of inter-cluster edges in the initial partition is $\tilde O(\phi \vol(G))$.
+Since the total number of updates is $O(\phi \vol(G)/(\psi\cdot 38^L/\alpha))$, if we can show that the amortized recourse for the contracted graph is $\tilde O(\psi\cdot 38^L/\alpha)$, then at the end of the sequence of updates, the number of edges in the contracted graph is at most 
+$\tilde O(\phi \vol(G))+\tilde O(\psi\cdot 38^L/\alpha)\cdot O(\phi \vol(G)/(\psi\cdot 38^L/\alpha))=\tilde O(\phi \vol(G))$.
+Therefore, it remains to bound the amortized update time and amortized recourse between the contracted graphs before and after an update.
+
+\paragraph{Amortized update time.}
+%We now proceed to bound the amortized update time due to recycling.
+From the definition of \cp process, whenever some cluster $U$ expires, it is because its CD-process has handled $\lfloor\frac{\phi'\vol_{G'}(U)}{12}\rfloor$ updates in its previous \cp process, where $G'$ is the graph when the \cp process on $U$ was started, and $\phi'$ is the expansion parameter of $U$ when the CD-process on it was started. 
+Observe that the current volume of $U$ in the current graph $G$ is at most $\vol_{G'}(U)+O(\phi'\vol_{G'}(U))=O(\vol_{G'}(U))$.
+Moreover, since initially the number of boundary edges of $U$ is at most $\tilde O(\phi'\vol_{G'}(U))$ (from the definition of an $(\alpha,\phi')$-decomposition), and the number of updates that the CD-process on $U$ has handled is $\tilde O(\phi'\vol_{G'}(U))$, it can be derived that, when $U$ is being recycled, the number of its boundary edges is at most $\tilde O(\phi'\vol_{G'}(U))$.
+Therefore, from Theorem~\ref{thm:decomp}, the time for recycling $U$ is $\tilde{O}(\vol_{G'}(U)/\phi')$.
+We charge this uniformly to the updates handled by its CD-process. 
+Therefore, the amortized update time for the recycling is $\tilde{O}(1/\phi'^2)=\tilde{O}(1/\phi^2)$.
+Note that, from the algorithm, the cluster $U$ and the parameter $\phi'$ that is given to the CD-process is always a cluster of some $(\alpha,\phi)$-expander decomposition produced by the algorithm in Theorem~\ref{thm:decomp}. Therefore, $\phi'\ge \phi$ always holds, and the amortized update time for the recycling is $\tilde{O}(1/\phi'^2)=\tilde{O}(1/\phi^2)$.
+Combined with previous discussion on the amortized update time of a CD-process, the amortized update time for the algorithm is $\tilde{O}(\frac{\psi\cdot 38^{2L}}{\alpha\phi^2})$.
+%From the above discussion, the amortized update time for our algorithm is $\tilde{O}(\psi\cdot(38^L/\phi)^2)$.
+
+\paragraph{Amortized recourse.}
+Let $U$ be a cluster that is $(\alpha,\phi')$-linked in $G$ when the CD-process on it is started. 
+We consider the amortized recourse in cluster $U$. 
+The recourse between the contracted graphs before and after an update can be divided into two parts, the recourse inside $U$ and the recourse between $U$ and $V\setminus U$ (or equivalently, the recourse within the edges of $\Gamma_G(U)$). 
+
+We first consider the case where $U$ does not expire after an update.
+Recall that the CD-process maintains the sets $\tilde P^1,\ldots,\tilde P^{\tL}$.
+Assume first that the sets $\tilde P^2,\ldots,\tilde P^{\tL}$ do not change after this update, then only the clusters $\tilde P^1$ and $U\setminus \tilde P^1$ change. 
+Note that, from Theorem~\ref{thm:dynamic_expander_pruning}, $\vol(\tilde P^1)\le O(\psi\cdot 38^{\tL}/\phi')$, and from Observation~\ref{obs:downward_inter}, $|E(\tilde P^1, V\setminus \tilde P^1)|\le O(\psi/\alpha)$.
+Therefore, after computing an $(\alpha,\phi')$-decomposition on $\tilde P^1_i$ using Theorem~\ref{thm:decomp}, the number of the inter-cluster edges between these clusters is $O(\psi\cdot 38^{\tL}/\alpha)$,
+%Moreover, from Observation~\ref{obs:intra}, $|E(\tilde P^1,U\setminus \tilde P^1)|=O(\psi)$ always holds. 
+and the amortized recourse is at most $O(\psi\cdot 38^{\tL}/\alpha)$.
+Assume now that the set $\tilde P^s$ changes for some $2\le s\le \tL$. Recall that this happens after every $\psi^{s}$ updates on $\tilde P^s$.
+%According to \cp, the sets $\tilde P^1,\ldots,\tilde P^{s-1}$ change as well, and we recompute an $(\alpha,\phi')$-decomposition individually on each of the clusters $\tilde P^1,\ldots,\tilde P^s$.
+From the Observation~\ref{obs:intra} and~\ref{obs:downward_inter}, the number of new inter-cluster edges between clusters in $\tilde P^s$ is $\tilde O(\psi^s\cdot 38^{\tL}/\alpha)$. 
+Therefore the amortized recourse is $\tilde O(38^{\tL}/\alpha)$.
+%We charge this uniformly to the $\psi^{s}$ updates handled by machine $M_s$ in this stage, so each update is charged $\tilde O(\psi\cdot 38^{\tL}/\alpha)$. 
+Summing over all $1\le s\le \tL$, we get that the amortized recourse in cluster $U$ is $\tilde O(\psi\cdot 38^{L}/\alpha)$.
+
+
+For the recourse between $U$ and $V\setminus U$. We first consider the recourse in $E(\tilde P^s,V\setminus U)$ for each $1\le s\le \tL$ separately. Fix an index $2\le s\le \tL$. From Observation~\ref{obs:downward_inter}, the number of edges in $E(\tilde P^s,V\setminus U)$ is always at most $O(\psi^s/\alpha)$. Since the set $\tilde P^s$ and the subpartition on $\tilde P^s$ maintained by the CD-process on $U$ change every $\psi^s$ updates, the amortized recourse in $E(\tilde P^s,V\setminus U)$ is $O(1/\alpha)$.
+Now consider the recourse in $E(\tilde P^1,V\setminus U)$. Again from Observation~\ref{obs:downward_inter}, the number of edges in $E(\tilde P^s,V\setminus U)$ is always at most $O(\psi/\alpha)$. Therefore, the amortized recourse in $E(\tilde P^s,V\setminus U)$ is also bounded by $O(\psi/\alpha)$. Altogether, the amortized recourse in $E(P^1,V\setminus U)$ is $O(\psi/\alpha)$.
+On the other hand, the recourse in $E(U\setminus P^1,V\setminus U)$ can be also divided into two parts: (i) an edge in $E(U\setminus P^1,V\setminus U)$ is inserted or deleted; or (ii) an edge in $E(U\setminus P^1,V\setminus U)$ is moved to 
+$E(P^1,V\setminus U)$ due to the change on the partition maintained by the CD-process.
+The amortized recourse for updates in (i) is clearly $O(1)$. Observe that each recourse in (ii) corresponds to one recourse in $E(P^1,V\setminus U)$. Therefore, the amortized recourse in (ii) is $O(\psi/\alpha)$.
+Altogether, the amortized recourse between $U$ and $V\setminus U$ is $O(\psi/\alpha)$.
+
+\iffalse
+For the recourse between between $U$ and $V\setminus U$, we use the following observation, that follows immediately from Observation~\ref{obs:cluster_linkedness}.
+\begin{observation}
+For each $1\le s\le \tL$, $|E(\tilde{P}^s,V\setminus U)|\le O\left(|E\left( \tilde{P}^s,U\setminus(\bigcup_{s\le j\le \tL}\tilde P^j) \right)|/(\alpha/38^{\tL-s})\right)$.
+\end{observation}
+Since the amortized recourse inside the cluster $U$ is $O(\psi\cdot 38^{\tL}/\alpha)$, from the above observation, the recourse in $\Gamma_G(U)$ caused by $\tilde P^s$ is at most $O(\psi\cdot 38^{2L}/\alpha^2)$ for each $s$\thatchaphol{why?}. Summing up over all $1\le s\le \tL$, the amortized recourse within $\out(U)$ is $\tilde O(\psi\cdot 38^{2L}/\alpha^2)$.
+\fi
+
+We consider next the recourse caused by the recycling. Let $U$ be a cluster that expires after the current update. 
+We first consider the amortized recourse inside $U$.
+Assume that $U$ was $(\alpha,\phi')$-linked when the CD-process on it was started.
+Therefore, from Theorem~\ref{thm:decomp}, at that time the number of edges between $U$ and $V\setminus U$ is at most $\phi'\vol(U)$. Since $U$ has handled $O(\phi'\vol(U))$ updates before it expires, at the time when it expires, the number of edges edges between $U$ and $V\setminus U$ is $O(\phi'\vol(U))$.
+From the algorithm, we recompute an $(\alpha,\phi)$-decomposition on $U$ in the current graph. From Theorem~\ref{thm:decomp}, the total number of edges between these clusters is at most 
+$\tilde O\left(\phi'\vol(U)+\phi\vol(U)\right)=\tilde O\left(\phi'\vol(U)\right)$.
+We charge this uniformly to all updates that its CD-process has handled, then the amortized recourse is $\tilde{O}(1)$.  
+We now consider the amortized recourse in $E(U,V\setminus U)$.
+From Theorem~\ref{thm:decomp}, after we recompute the $(\alpha,\phi)$-decomposition on $U$, the number of edges between $U$ and $U\setminus V$ is 
+%\zihan{add reference here}
+$\tilde O\left(\phi'\vol(U)\right)$.
+Therefore, the amortized recourse is $\tilde{O}(1)$. 
+
+Altogether, the amortized recourse for the algorithm is $\tilde O(\psi\cdot 38^{L}/\alpha)$.
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

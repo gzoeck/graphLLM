@@ -1,0 +1,517 @@
+\section{Fully-Dynamic Tree Cut Sparsifiers}
+\label{sec:tree_cut_spars}
+
+The main graph-theoretic object in this paper is the notion of a tree cut sparsifier. 
+
+\TreeCutSparsifer*
+
+In this section, we show that tree cut sparsifiers can be maintained efficiently in a fully-dynamic graph. Previously, this result was only known for uncapacitated graphs \cite{goranci2021expander}. Our main result is summarized in \Cref{thm:mainTreeSparsifier}. 
+
+\begin{restatable}{theorem}{mainTreeCutSparisifer}\label{thm:mainTreeSparsifier}
+Given an $m$-edge graph $G=(V, E, \uu)$ where $\uu \in [1, U = m^{O(1)}]^E$. Let $G$ be undergoing up to $\tilde{O}(m)$ edge deletions/edge insertions and vertex splits. Then, there is a randomized algorithm that maintains a tree  $T = (V', E', c')$ undergoing insertions and deletions of edges and isolated vertices, such that $T$ is a tree cut sparsifier of quality $\gamma_q = 2^{O(\log^{3/4}(m) \log\log(m))}$ with total update time $m \cdot 2^{O(\log^{3/4}(m) \log\log(m))}$. The algorithm succeeds w.h.p.
+\end{restatable}
+
+We further augment the above theorem to maintain a dependency graph $H$ that allows us to track approximately which edges are in the cut induced by each tree edge of $T$. This graph $H$ is crucial in our final min-cost flow algorithm as it allows us to implicitly maintain flow and potentials in the IPM. 
+
+\begin{restatable}{definition}{DirectedLayerGraphDef}
+\label{def:directed_layer_graph}
+    Given a tree cut sparsifier $T$ of quality $q$, a directed layer graph $H = (V_0 \cup V_1 \cup \cdots \cup V_k, E_H)$ has $k$ layers where $V_0$ has a vertex for each edge $e \in E$, and all edges $e_H \in E_H$ have their tail in $V_{i+1}$ and head in $V_i$ for some $0 \leq i < k$, such that every vertex $v \in V(H)$ has in-degree $d = O(\log^{c'} m)$ for some constant $c' > 0$.
+
+    For every edge $e_T \in T$, let $E_{e_T}$ be the set of edges in $G$ that cross the cut induced by $T \setminus \{e_T\}$, i.e. let $A, B$ be the connected components of $T \setminus \{e_T\}$, then $E_{e_T} = E_G(A \cap V, B \cap V)$. Let $E'_{e_T}$ be the set of edges in $G$ whose corresponding vertices in $V_0$ are reached by the vertex $v_{e_T}$ that represents the edge $e_T$ in the graph $H$. Then, we have at any time that $E_{e_T} \subseteq E'_{e_T}$ and $\uu_G(E'_{e_T}) \leq q \cdot \uu_G(E_{e_T})$. 
+\end{restatable}
+
+% \begin{restatable}{lemma}{DirectedLayerGraph}
+% \label{rem:directed_layer_graph}
+% The algorithm in  \Cref{thm:mainTreeSparsifier} can be extended to explicitly maintain a directed layer graph $H = (V_0 \cup V_1 \cup \cdots \cup V_k, E_H)$ where $k = O(\log^{1/4}(m) \log\log (m))$ where $V_0$ has a vertex for each edge $e \in E$, and all edges $e_H \in E_H$ have their tail in $V_{i+1}$ and head in $V_i$ for some $0 \leq i < k$, such that every vertex $v \in V(H)$ has in-degree $d = O(\log^{c'} m)$ for some constant $c' > 0$.
+
+% For every edge $e_T \in T$, let $E_{e_T}$ be the set of edges in $G$ that cross the cut induced by $T \setminus \{e_T\}$, i.e. let $A, B$ be the connected components of $T \setminus \{e_T\}$, then $E_{e_T} = E_G(A \cap V, B \cap V)$. Let $E'_{e_T}$ be the set of edges in $G$ whose corresponding vertices in $V_0$ are reached by the vertex $v_{e_T}$ that represents the edge $e_T$ in the graph $H$. Then, we have at any time that $E_{e_T} \subseteq E'_{e_T}$ and $\uu_G(E'_{e_T}) \leq 2^{O(\log^{3/4}(m)\log\log(m))} \cdot \uu_G(E_{e_T})$. 
+
+% The additional total runtime for maintaining the graph $H$ is again $m \cdot 2^{O(\log^{3/4}(m) \log\log(m))}$. The total number of updates to $H$ consisting of insertions/deletions of edges and isolated vertices is bounded by $m \cdot 2^{O(\log^{3/4}(m) \log\log m)}$.
+% \end{restatable}
+
+\begin{restatable}{lemma}{DirectedLayerGraphRand}
+\label{rem:directed_layer_graph}
+The algorithm in \Cref{thm:mainTreeSparsifier} can be extended to explicitly maintain a directed layer graph $H = (V_0 \cup V_1 \cup \cdots \cup V_k, E_H)$ where $k = O(\log^{1/4}(m) \log\log (m))$. 
+
+The additional total runtime for maintaining the graph $H$ is again $m \cdot 2^{O(\log^{3/4}(m) \log\log(m))}$. The total number of updates to $H$ consisting of insertions/deletions of edges and isolated vertices is bounded by $m \cdot 2^{O(\log^{3/4}(m) \log\log m)}$.
+\end{restatable}
+
+Finally, we discuss how to derandomize the above result at the cost of obtaining a slightly worse approximation guarantee and runtime.
+
+\begin{theorem}
+\label{thm:det_mainTreeSparsifier}
+Given an $m$-edge graph $G=(V, E, \uu)$ where $\uu \in [1, U = m^{O(1)}]^E$. Let $G$ be undergoing up to $\tilde{O}(m)$ edge deletions/edge insertions and vertex splits. Then, there is a \textbf{deterministic} algorithm that maintains a tree cut sparsifier $T = (V', E', c')$ of quality $\gamma_q = 2^{O(\log^{5/6}(m) \log\log(m))}$ with total update time $m \cdot 2^{O(\log^{5/6}(m) \log\log(m))}$.
+\end{theorem}
+
+\begin{restatable}{lemma}{DirectedLayerGraphDet}
+\label{rem:directed_layer_graph_det}
+The deterministic algorithm in \Cref{thm:det_mainTreeSparsifier} can be extended to explicitly maintain a directed layer graph $H = (V_0 \cup V_1 \cup \cdots \cup V_k, E_H)$ where $k = O(\log^{1/6}(m) \log\log (m))$. 
+
+The additional total runtime for maintaining the graph $H$ is again $m \cdot 2^{O(\log^{5/6}(m) \log\log(m))}$. The total number of updates to $H$ consisting of insertions/deletions of edges and isolated vertices is bounded by $m \cdot 2^{O(\log^{5/6}(m) \log\log(m))}$.
+\end{restatable}
+
+\begin{remark}
+    \label{rem:DiamTreeSparsifier}
+    The tree cut sparsifers maintained by \Cref{thm:mainTreeSparsifier} and \Cref{thm:det_mainTreeSparsifier} have hop diamter $\tilde{O}(1)$.
+\end{remark}
+
+For the rest of the section, we implicitly assume that all (dynamic) graphs $G$ under consideration are connected (at all times). We obtain our main result summarized in \Cref{thm:mainTreeSparsifier} in three steps: first, in \Cref{subsec:capTounCapExpander}, we give a reduction that allows us to maintain a decremental expander decomposition of \textbf{capacitated} graphs by using existing techniques to maintain an expander decomposition of a decremental, \textbf{un-capacitated} graph. We then show that we can maintain a tree cut sparsifier of a decremental graph via expander decompositions in \Cref{subsec:decrTreeSpars}. Finally, we reduce the problem of maintaining a tree cut sparsifier on a dynamic graph to a decremental graph problem in \Cref{subsec:fullydyntoDecrTreeSpars}. We then discuss how to derandomize our result to obtain \Cref{thm:det_mainTreeSparsifier} in \Cref{subsec:detTreeCutSparsifiers}.
+
+\subsection{Decremental Expander Decompositions for Capacitated Graphs}
+\label{subsec:capTounCapExpander}
+
+In this section, we generalize a recent result about the maintenance of expander decompositions to graphs with capacities. We summarize our result in \Cref{thm:weightedExpDecomp} below. We point out that our proof techniques in this section can be used to obtain expander decompositions of directed, capacitated graphs, however, here we focus only on undirected graphs.
+
+\begin{theorem}[Capacitated Expander Decomposition]\label{thm:weightedExpDecomp}
+Given a parameter $0 <\phi \leq 1$ and a capacitated $m$-edge graph $G = (V,E, \uu)$, where $\uu \in [1, U]^E$ and $U$ being any positive number, undergoing a sequence of $\tilde{O}(m)$ updates consisting of edge deletions, vertex splits and self-loop insertions.
+
+There is a randomized algorithm that explicitly maintains tuple $(\mathcal{X}, E^{\text{cut}})$ where $\mathcal{X}$ is a partition of the vertex set of $G$ that refines over time and $E^{\text{cut}}$ is a monotonically increasing set of intercluster edges with $E^{\text{cut}} \subseteq E$ such that: 
+\begin{enumerate}
+    \item at any stage, for every \emph{cluster} $X \in \mathcal{X}$, we have that the current graph $G[X]$ is a $(\phi/c_0)$-expander for some fixed $c_0 = \tilde{O}(1)$, and
+    \item at any stage, for every edge $e$ in the current graph $G$, we have that if its endpoints are not in the same cluster $X \in \mathcal{X}$, then the edge is intercluster and therefore in $E^{\text{cut}}$, and at any time $\uu(E^{\text{cut}}) \leq c_1 \cdot \phi \cdot U^{\text{total}}$ where $U^{\text{total}}$ is the total capacity of all edges present in $G$ at any point in time and $c_1 = \tilde{O}(1)$. 
+    % \sushant{Why don't we use $\uu_{\max}$ notation for the total capacity as in the boundary linked expander decomposition theorem?} \mprobst{I don't quite understand where that is in the boundary linked exp decomp?}
+\end{enumerate}
+The algorithm takes total time $\tilde{O}(m / \phi^3)$ and succeeds w.h.p.
+\end{theorem}
+
+To prove \Cref{thm:weightedExpDecomp}, we give a reduction to the uncapacitated setting and then use the following result. We point out that the theorem below generalizes the theorem in \cite{sulser2024} as it also allows for vertex splits and self-loop insertions. This generalization can be obtained straightforwardly by combining the framework from \cite{sulser2024} with standard techniques from \cite{hua2023maintaining} to deal with vertex splits and self-loop insertions.
+
+\begin{theorem}[Expander Decomposition \cite{sulser2024}]\label{thm:uncapExpDecomp}
+Given a parameter $0 <\phi \leq 1$ and an \textbf{un-capacitated} $m$-edge \mbox{(multi-)graph} $G = (V,E)$ undergoing a sequence of $\tilde{O}(m)$ updates consisting of edge deletions, vertex splits and self-loop insertions.
+
+There is a randomized algorithm that explicitly maintains tuple $(\mathcal{X}, E^{\text{cut}})$ where $\mathcal{X}$ is a partition of the vertex set of $G$ that refines over time and $E^{\text{cut}}$ is a monotonically increasing set of intercluster edges with $E^{\text{cut}} \subseteq E$ such that:
+\begin{enumerate}
+    \item at any stage, for every \emph{cluster} $X \in \mathcal{X}$, we have that the current graph $G[X]$ is a $(\phi/c_0)$-expander for $c_0 = \tilde{O}(1)$, and
+    \item at any stage, for every edge $e$ in the current graph $G$, we have that if its endpoints are not in the same cluster $X \in \mathcal{X}$, then the edge is intercluster and therefore in $E^{\text{cut}}$, and at any time $|E^{\text{cut}}| \leq c_1 \cdot \phi m$ for $c_1 = \tilde{O}(1)$.
+\end{enumerate}
+The algorithm takes total time $\tilde{O}(m/ \phi^2)$ and succeeds  w.h.p.
+\end{theorem}
+
+
+\paragraph{The Algorithm.} For the proof of \Cref{thm:weightedExpDecomp}, we first assume that the total capacity of all edges inserted since the start of the algorithm is at most equal to the total capacity $U^{\text{total}}$ of the initial graph. This is w.l.o.g. as otherwise the algorithm can be restarted with edges in the set $E^{\text{cut}}$ removed from the graph and added to the new set of intercluster edges produced.\footnote{Because capacities are not polynomially-bounded, the number of restarts could be large, however, using the techniques introduced below, an edge can effectively be ignored if its capacity is below $\phi \cdot U^{\text{total}}/m$ and thus any edge is only considered by the algorithm during $O(\log m)$ restarts.}
+
+Then, consider the dynamic graph $G'$ obtained from the graph $G$ by deleting/not inserting all edges with capacity less than $\phi \cdot \frac{U^{\text{total}}}{m}$. Throughout, let $G''$ be the uncapacitated dynamic graph obtained from graph $G'$ by replacing each edge $e$ of capacity $\uu(e)$ by $\lceil \frac{m \cdot \uu(e)}{U^{\text{total}}\phi} \rceil$ multi-edges between the same endpoints and by additionally having $\lceil \frac{m \cdot \vol_G(v)}{U^{\text{total}} \phi} \rceil$ self-loops at each vertex $v \in V$.
+
+Finally, maintain the tuple $(\mathcal{X}, E'')$ by running the algorithm from \Cref{thm:uncapExpDecomp} on graph $G''$. Maintain the output tuple $(\mathcal{X}, E^{\text{cut}})$ to have the same partition and let $E^{\text{cut}}$ be the union of all edges that appear at any time in $G \setminus G''$ and all edges in $E$ such that a corresponding multi-edge is in $E''.$
+
+\paragraph{Analysis.} We prove the two main properties claimed in \Cref{thm:weightedExpDecomp} and then analyze the remaining properties claimed.
+
+\begin{claim}\label{clm:sizeOfGPrimePrime}
+The total number of edges to ever appear in $G''$ is at most $\tilde{O}(m/\phi)$. Thus, the total capacity of all edges in $G$ that become intercluster for $\mathcal{X}$ is at most $\tilde{O}(\phi \cdot U^{\text{total}})$.
+
+% $ \in [c' \cdot \frac{\vol(v)}{} \cdot \vol_{G''[X]}(v), c'' \cdot \vol_{G''[X]}(v)]$ for some $c', c'' \in \tilde{\Theta}(1)$.
+\end{claim}
+\begin{proof}
+The total capacity of all edges that ever appear in $G$ is by assumption at most $2 \cdot U^{\text{total}}$. Since we replace each edge of capacity $\uu(e)$ by $\lceil \frac{m \cdot \uu(e)}{U^{\text{total}}\phi} \rceil$ multi-edges, we can thus upper bound the number of such multi-edges by $\frac{m \cdot U^{\text{total}}}{U^{\text{total}}\phi} + \tilde{O}(m) = \tilde{O}(m/\phi)$ since we can charge each edge $e$ its capacity $\uu(e)$ and where the second term $\tilde{O}(m)$ stems from the fact that we are rounding up $\tilde{O}(m)$ terms.
+
+Let us next bound the number of self-loops added to $G''$. We have that the total volume at all vertices is at most $4 \cdot U^{\text{total}}$ at any time by assumption, and we have that there are at most $\tilde{O}(m)$ vertices. Thus, there are again at most $\tilde{O}( \frac{m \cdot U^{\text{total}}}{U^{\text{total}} \cdot \phi}) + \tilde{O}(m) = \tilde{O}(m/\phi)$ self-loops added this way, as desired.
+
+Finally, it suffices to observe that at most a $\tilde{O}(\phi)$-fraction of the edges in $G''$ ever become intercluster for the partition $\mathcal{X}$ by \Cref{thm:uncapExpDecomp}. But for each edge $e$ in the graph $G'$, we add $\lceil \frac{m \cdot \uu(e)}{U^{\text{total}}\phi} \rceil$ corresponding multi-edges to $G''$. Thus, the total capacity of all edges in $G'$ that becomes intercluster for $\mathcal{X}$ is at most $\tilde{O}(\phi \cdot U^{\text{total}})$. Further, the capacity of all edges in $G$ that do not appear in $G'$ is at most $\tilde{O}(m) \cdot \phi \cdot \frac{U^{\text{total}}}{m} = \tilde{O}(\phi \cdot U^{\text{total}})$ by our construction of $G'$.
+\end{proof}
+
+\begin{claim}
+The partition $\mathcal{X}$ is such that at any time, for any $X \in \mathcal{X}$, we have that $G[X]$ is a $\tilde{\Omega}(\phi)$-expander.
+\end{claim}
+\begin{proof}
+Consider at any time, any cluster $X \in \mathcal{X}$. Let $S \subseteq X$ such that $\vol_{G''[X]}(S) \leq \vol_{G''[X]}(X)/2$. Then, we have from \Cref{thm:uncapExpDecomp}, that $|E_{G''[X]}(S, X \setminus S)| = \tilde{\Omega}(\phi) \cdot \vol_{G''[X]}(S)$. 
+
+Since we have a one-to-one correspondence between non-self-loop multi-edges $e'$ of multiplicity $a$ in $G''$ and edges $e$ in $G'$ such that $\lceil \frac{m \cdot \uu(e)}{U^{\text{total}}\phi} \rceil = a$ and since all edges in $G'$ have capacity at least $\phi \cdot \frac{U^{\text{total}}}{m}$, we have that $\lceil \frac{m \cdot \uu(e)}{U^{\text{total}}\phi} \rceil = a \leq 2\frac{m \cdot \uu(e)}{U^{\text{total}}\phi}$. We further have that 
+\begin{align*}
+|E_{G''[X]}(S, X \setminus S)| &= \sum_{e \in E_{G'[X]}(S, X \setminus S)} \left\lceil \frac{m \cdot \uu(e)}{U^{\text{total}}\phi} \right\rceil\\
+&\leq 2 \uu(E_{G'[X]}(S, X \setminus S)) \cdot \frac{m}{U^{\text{total}}\phi}
+\\
+&\leq 2 \uu(E_{G[X]}(S, X \setminus S)) \cdot \frac{m}{U^{\text{total}}\phi}
+\end{align*}
+where we use that $G' \subseteq G$ in the last inequality. Thus, we obtain
+\[
+\uu(E_{G[X]}(S, X \setminus S)) \geq |E_{G''[X]}(S, X \setminus S)| \cdot \frac{U^{\text{total}}\phi}{2m} = \tilde{\Omega}(\phi) \cdot \vol_{G''[X]}(S) \cdot \frac{U^{\text{total}}\phi}{2m} = \tilde{\Omega}(\phi) \cdot \vol_G(S)
+\]
+where we use in the last inequality that since each vertex $v \in V$ has at least degree $\lceil \frac{m \cdot \vol(v)}{U^{\text{total}} \phi} \rceil$ in $G''$ and since we add self-loops, we also have that $\vol_{G''[X]}(S) \geq \frac{m \cdot \vol_G(S)}{U^{\text{total}} \phi}$.
+\end{proof}
+
+Given the two claims above, it suffices for a proof of \Cref{thm:weightedExpDecomp} to observe that $\mathcal{X}$ is refining by \Cref{thm:uncapExpDecomp}, that $E^{\text{cut}}$ is monotonically increasing by adding only edges that become intercluster for $\mathcal{X}$ and that the time to maintain $\mathcal{X}$ on $G''$ is at most $\tilde{O}(m/\phi^3)$ by the size upper bound from \Cref{clm:sizeOfGPrimePrime} on $G''$ and again by \Cref{thm:uncapExpDecomp}, and that all additional operations take time at most $\tilde{O}(m/\phi^3)$. 
+
+\subsection{Decremental Tree Cut Sparsifiers}
+\label{subsec:decrTreeSpars}
+
+In this section, we prove the following result that was previously obtained in \cite{goranci2021expander} for uncapacitated graphs. Our proof follows a similar high-level strategy, however, we require more refined building blocks and arguments to obtain our result.
+
+\begin{theorem}\label{thm:decrTreeCutSparsifier}
+Given an $m$-edge graph $G=(V,E,\uu)$ undergoing up to $\tilde{O}(m)$ edge deletions, vertex splits and self-loop insertions where $\uu \in [1, U = m^{O(1)}]^E$. 
+
+Then, there is a randomized algorithm that maintains a tree cut sparsifier $T = (V', E', \uu')$ of $G$ of quality $\gamma_{quality} = 2^{O(\sqrt{\log m} \log\log m)}$ such that $T$ is a graph consisting of at most $\tilde{O}(m)$ vertices and undergoing at most $\tilde{O}(m)$ edge weight decreases and edge un-contractions where the latter is an update that splits a vertex $v$ into vertices $v'$ and $v''$ and inserts an edge $(v', v'')$. The algorithm takes total time $m \cdot 2^{O(\sqrt{\log m})}$. The algorithm succeeds w.h.p. 
+
+Furthermore, the hop diameter of $T$ is at most $O(\log m)$ throughout. 
+\end{theorem}
+
+To obtain the above result, we maintain a decremental boundary-linked expander hierarchy as defined in \cite{goranci2021expander}.
+
+\begin{definition}[Dynamic Boundary-Linked Expander Decomposition]\label{def:boundaryLinkedExp}
+  Given a dynamic graph $G$ and parameters $\phi \in
+  (0,1], \beta > 0, s \geq 1$, we say that a partition $\mathcal{X}$ of the vertex set of $G$ is an $(\beta,
+  \phi, s)$ boundary-linked expander decomposition
+  of $G$ if 
+  \begin{enumerate}
+        \item at any stage, for every edge $e$ in the current graph $G$, we have that if its endpoints are not in the same cluster $X \in \mathcal{X}$, then the edge is intercluster and therefore in $E^{\text{cut}}$, and at any time $\uu(E^{\text{cut}}) \leq \beta \cdot \phi \cdot U^{\text{total}}$ where $U^{\text{total}}$ is the total capacity of all edges present in $G$ at any point in time.
+      \item at any time, for any $X \in \mathcal{X}$, we have that the graph $G^{1/(s\beta\phi)}_{\mathcal{X}}[X]$ is $\phi$-expander where we have a one-to-one correspondence between edges $e = (u,v) \in E^{cut}$ and self-loops at $u$ and $v$ of capacity $\frac{1}{s\beta\phi} \uu(e)$. Here, $G^{1/(s\beta\phi)}_{\mathcal{X}}$ is the graph $G$ plus self-loops of total capacity $\frac{1}{s\beta\phi} \cdot \uu(E_G(v, V) \cap E^{cut})$ at each vertex $v \in V$.
+      \label{prop:boundaryLinkedNumSelfLoops}
+  \end{enumerate}
+\end{definition}
+
+We next define the crucial concept of expander hierarchies.
+
+\begin{definition}[Dynamic Expander Hierarchy]\label{def:exphierarchy}
+Given a dynamic graph $G$ and parameters $\phi \in
+  (0,1], \beta > 0$, $s \geq 1$, we define an $(\beta, \phi, s)$-expander hierarchy recursively to consist of levels $0 \leq i \leq k$ where for each level $i$, we maintain a dynamic graph $G_i$ and an $(\beta,
+  \phi, s)$ boundary-linked expander decomposition $\mathcal{X}_i$ of $G_i$. We let $G_0 = G$, and for $i \geq 0$, we define $G_{i+1}$ to be the dynamic graph obtained from $G_i$ after contracting all vertices in the same partition set in $\mathcal{X}_i$ into a single super node and removing all self-loops. We let $k$ be the first index such that $G_k$ consists of only a single vertex.
+\end{definition}
+\begin{remark}
+We point out that the partitions $\mathcal{X}_0, \mathcal{X}_1, \ldots, \mathcal{X}_k$ can be extended to partitions of $V$ and it is straightforward to see that the extension of $\mathcal{X}_{i}$ refines the extension of $\mathcal{X}_{i+1}$ and that $G_{i+1}$ can be obtained from contracting $\mathcal{X}_i$ in $G_i$ or from contracting the extension of $\mathcal{X}_i$ in $G$. We use these partitions and their extensions interchangeably when the context is clear. Further, again when the context is clear, we refer to the sets $X \in \mathcal{X}_{i}$ as the vertices of $G_{i+1}$. 
+\end{remark}
+
+In our algorithm, for $\phi =  1/2^{\sqrt{\log m}}$, we maintain a $(2c_1, \phi/c_0, 2)$ expander hierarchy for our decremental input graph $G$ as described in \Cref{def:exphierarchy} (the values $c_0, c_1$ are defined in \Cref{thm:weightedExpDecomp}). To maintain the boundary-linked expander decomposition $\mathcal{X}_i$ for each graph $G_i$, we simply run the algorithm from \Cref{thm:weightedExpDecomp} on the graph $\tilde{G}_i = (G_i)^{1/(4c_1 \cdot \beta\phi)}_{\mathcal{X}_{i}}$ where $\beta = 2 c_i$ with parameter $\phi$.\footnote{Note that technically, \Cref{thm:weightedExpDecomp} requires capacities to be at least $1$ while some of the self-loops might be smaller. However, since correctness is not affected by scaling all capacities and all capacities in $\tilde{G}_i$ are polynomially lower bounded in $m$, we can simply scale up all capacities by a large polynomial factor to increase them to be at least of size $1$.} We denote by $E^{cut}_{\mathcal{X}_i}$ the set of cut edges maintained by the algorithm in \Cref{thm:weightedExpDecomp} that is run on $\tilde{G}_i$.
+
+To obtain a tree cut sparsifier $T$ from our dynamic expander hierarchy, we finally appeal to the following theorem. We note that the theorem below from \cite{goranci2021expander} was proven only in the uncapacitated setting, however, their proof extends seamlessly.
+
+\begin{theorem}[see Theorem 5.2 in \cite{goranci2021expander}]\label{thm:GRSTcorrectness}
+Given a (dynamic) $(\beta, \phi, s)$-expander hierarchy $\mathcal{H} = \{ (G_0, \mathcal{X}_0), (G_1, \mathcal{X}_k), \ldots, (G_k, \mathcal{X}_k)\}$, and let $\mathcal{X}_{-1}$ denote the partition of the vertex set of $G$ into singleton sets. Let $T_{\mathcal{H}}$ denote the tree that has a node for each set $X$ in any of the partitions $\mathcal{X}_{i}$ and if $i < k$ then the node in $T_{\mathcal{H}}$ associated with $X$ is a child of the node $Y \in \mathcal{X}_{i+1}$ where $X \subseteq Y$ where the capacity of the edge $(X,Y)$ in $T_{\mathcal{H}}$ is $\vol_{G_{i}}(X)$. 
+
+Then, $T_{\mathcal{H}}$ is a tree cut sparsifier of $G$ with quality $O((s\beta)^{O(k)}/\phi)$.
+\end{theorem}
+
+From the definitions, maintenance of tree $\mathcal{T}_{\mathcal{H}}$ is straightforward. We note that to reduce the number of updates to the tree cut sparsifier $T$ that we output, we let $T$ be a version of $\mathcal{T}_{\mathcal{H}}$ where all edge capacities are rounded up to the nearest power of two, and enforce that all edge capacities in $T$ are monotonically decreasing by using the smallest capacity value of an edge in $\mathcal{T}_{\mathcal{H}}$ that has been observed so far. Proving that $T$ is still a correct tree cut sparsifier (only worse in quality by a constant factor) is trivial since by the decremental nature of $G$ any fixed cut has monotonically decreasing capacity.
+
+\begin{proof}[Proof of \Cref{thm:decrTreeCutSparsifier}.] We prove by induction on $i$ that
+\begin{enumerate}
+    \item \label{prop:validExp} it is valid to invoke \Cref{thm:weightedExpDecomp} on the graph $\tilde{G}_i$, i.e. $\tilde{G}_i$ is undergoing only edge deletions, vertex splits and self-loop insertions, and
+    \item \label{prop:totalCapExp} the total capacity on all edges in $E_{\mathcal{X}_i}^{cut}$ is at most $(2c_1\phi)^{i+1} U_G^{total}$, and
+    \item \label{prop:updateNumExp} the number of updates to $\tilde{G}_i$ is $\tilde{O}(m)$.
+\end{enumerate}
+
+\underline{Property \ref{prop:validExp}:} Since for every $i$, $\tilde{G}_i$ is obtained from $G_i$ by self-loop insertions/ deletions, we can conclude that Property \ref{prop:validExp} holds, if it holds for each graph $G_i$. For $i = 0$, it is vacuously true since $G_0 = G$ which is a decremental graph by assumption. For $i > 0$, we use that $\mathcal{X}_{i-1}$ is a refining partition which implies that $G_i$ which is obtained from contracting partition sets of $\mathcal{X}_{i-1}$ in $G$ and removing self-loops, only undergoes the deletions that $G$ undergoes if the corresponding edge in $G_i$, and vertex splits for when $\mathcal{X}_{i-1}$ refines, possibly preceded by insertions of the removed self-loop at the vertex that is split in the current update. 
+
+\underline{Property \ref{prop:totalCapExp}:} By \Cref{def:boundaryLinkedExp}, we have that the total volume of all self-loops added to $\tilde{G}_i$ that are not in $G_i$ already is at most $\frac{1}{4 c_1 \phi} \cdot 2\uu(E^{cut})$ (since each edge $e \in E^{cut}$ adds a self-loop of capacity $\frac{1}{4 c_1 \phi} \uu(e)$ to both $u$ and $v$). Thus, $U^{\text{total}}_{\tilde{G}_i} \leq U^{\text{total}}_{G_i} + \frac{1}{2 c_1 \phi} \cdot \uu(E^{cut})$ (see \Cref{prop:boundaryLinkedNumSelfLoops} in \Cref{def:boundaryLinkedExp}).
+
+On the other hand, since \Cref{thm:weightedExpDecomp} maintains $\mathcal{X}_i$ to be an expander decomposition of $\tilde{G}_i$ with parameter $\phi$, we have that the capacity of all cut edges $E^{cut}_{\mathcal{X}_i}$ is bounded by $c_1 \phi \cdot U^{\text{total}}_{\tilde{G}_i}$.
+
+Combining these inequalities, we obtain
+\begin{align*}
+    U^{\text{total}}_{\tilde{G}_i} 
+    &\leq U^{\text{total}}_{G_i} + \frac{1}{2 c_1 \phi} \cdot c_1 \phi \cdot U^{\text{total}}_{\tilde{G}_i} = U^{\text{total}}_{G_i} + \frac{1}{2} \cdot U^{\text{total}}_{\tilde{G}_i}.
+\end{align*}
+Subtracting $\frac{1}{2} \cdot U^{\text{total}}_{\tilde{G}_i}$ from both sides on the inequality thus yields $U^{\text{total}}_{\tilde{G}_i} \leq 2 \cdot U^{\text{total}}_{G_i}$. 
+
+Finally, for $i = 0$, we have that $G_0 = G$ has total capacity $U_G^{total}$  by definition, and thus the capacity of all cut edges $E_{\mathcal{X}_0}^{cut}$ is at most $c_1\phi \cdot 2 U_G^{total}$. For $i > 0$, we have that $G_i$ can only obtain edges in $E^{cut}_{\mathcal{X}_{i-1}}$ as can be seen from \Cref{def:exphierarchy}. Thus, we have $U_{G_i}^{total} \leq \uu(E^{cut}_{\mathcal{X}_{i-1}}) \leq (2c_1\phi)^{i} U_G^{total}$ where we used the induction hypothesis for the last inequality. This yields by \Cref{thm:weightedExpDecomp} and our bound $U^{\text{total}}_{\tilde{G}_i} \leq 2 \cdot U^{\text{total}}_{G_i}$ that $\uu(E_{\mathcal{X}_i}^{cut}) \leq 2c_1\phi \cdot U^{\text{total}}_{G_i} \leq (2c_1\phi)^{i+1} \cdot U^{\text{total}}_{G}$, as desired.
+
+\underline{Property \ref{prop:updateNumExp}:} For $G_0 = G$, we have at most $\tilde{O}(m)$ updates. For $i > 0$, we have that $G_i$ undergoes at most $\tilde{O}(m)$ updates since $\mathcal{X}_{i-1}$ is refining and thus, for $G^{final}$ being the final graph $G$, causes at most $|V(G^{final})|-1$ vertex splits and $|V(G^{final})|-1$ self-loop insertions (to compensate for earlier removals of self-loops that go between two vertices in the graph $G_i$ after the vertex splits) and additionally, undergoes the sequence of updates that $G$ is undergoing if the corresponding edges are present in $G_i$. Thus, $G_i$ undergoes $\tilde{O}(m)$ updates. 
+
+Finally, we have that $\tilde{G}_i$ undergoes $2$ self-loop insertions whenever an edge is added to the set $E^{cut}_{\mathcal{X}_i}$. But since $E^{cut}_{\mathcal{X}_i}$ is monotonically increasing (see \Cref{thm:weightedExpDecomp}), this can cause at most twice as many updates as there are edges in $G_i$. Thus, $\tilde{G}_i$ undergoes at most $\tilde{O}(m)$ updates.
+
+\underline{Putting it All Together:} From Property \ref{prop:totalCapExp}, we can conclude that the number of levels of the hierarchy is $O(\log_{1/(2c_1\phi)}(U^{\text{total}})) = O(\sqrt{\log m} \log\log m)$ by choice of $\phi$ and the fact that capacities are polynomially-bounded. 
+
+Correctness of our algorithm thus follows immediately from \Cref{thm:weightedExpDecomp}.
+
+Combining the bound on the number of levels of the expander hierarchy with the runtime bounds obtained by \Cref{thm:weightedExpDecomp} and the bound on the number of updates to each graph $\tilde{G}_i$ by Property \ref{prop:updateNumExp}, we obtain that the expander hierarchy can be maintained in time $\tilde{O}(m/\phi^3)$. From \Cref{thm:GRSTcorrectness}, it can be observed that maintenance of tree $\mathcal{T}_{\mathcal{H}}$ and also of our modified tree $T$ is straightforward and can be done in time $\tilde{O}(m/\phi^3)$ as only $\tilde{O}(1)$ operations suffice to update both trees after any update to the dynamic expander hierarchy. This yields the total runtime of our algorithm.
+
+Finally, to bound the hop diameter of $T$ follows immediately from the fact that $T_{\mathcal{H}}$ and thus $T$ is a tree with $k$ levels where $k = O(\log m)$.
+\end{proof}
+
+\begin{comment}
+\subsection{Decremental Tree Cut Sparsifiers with Arbitrary Capacities}
+
+We next remove the assumption on \Cref{thm:decrTreeCutSparsifier} that $G$ has a polynomially-bounded aspect ratio. We prove the following result. 
+
+\begin{theorem}\label{thm:decrTreeCutSparsifierArbitraryCaps}
+Given an $m$-edge graph $G=(V,E,\uu)$ undergoing up to $\tilde{O}(m)$ edge deletions, vertex splits and self-loop insertions where $\uu \in \mathbb{R}_{\geq 0}^E$. 
+
+Then, there is a randomized algorithm that maintains a tree cut sparsifier $T = (V', E', \uu')$ of $G$ of quality $\gamma_{quality} = 2^{O(\sqrt{\log m} \log\log m)}$ such that $T$ is a graph consisting of at most $\tilde{O}(m)$ vertices and undergoing at most $\tilde{O}(m)$ edge weight decreases and edge un-contractions where the latter is an update that splits a vertex $v$ into vertices $v'$ and $v''$ and inserts an edge $(v', v'')$. The algorithm takes total time $m \cdot 2^{O(\sqrt{\log m} \log\log m)}$. The algorithm succeeds w.h.p. 
+\end{theorem}
+
+\paragraph{Core Graphs.} Before we describe our reduction, let us introduce the concept of core graphs which have been crucial in the design of recent dynamic graph algorithms. 
+
+\begin{definition}[Core graph]
+  \label{def:coregraph}
+ Given a graph $G=(V, E, \uu)$, a rooted spanning forest $F$ (i.e. each component of $F$ has a dedicated root vertex) of $G$. We define the \emph{core graph} $\mathcal{C}(G, F)$ to be the graph obtained from contracting every connected component in $F$ into the root vertex of the component, i.e. the vertex set of $\mathcal{C}(G, F)$ is the set of roots of $F$. We let the capacities of edges in $\mathcal{C}(G, F)$ be equal to their capacities in $G$. 
+\end{definition}
+
+In our algorithm, we use induced core graphs. For the definition, we also need to define the notion of a branch-free set. 
+
+\begin{definition}[Branch-Free Set]
+Given a tree $T = (V,E,\uu)$, we say that $B \subseteq V$ is a branch-free set for $T$ if we have that $\mathcal{P}_{T, B}$, the collection of all paths $T[a,b]$ for $a,b \in B$ that contain no internal vertex in $B$, consists of pairwise edge-disjoint paths.
+\end{definition}
+
+\begin{definition}[Induced Core Graph]\label{def:inducedCoreGraph}
+Given a graph $G=(V, E, \uu)$ a tree $T$ with $V \subseteq V(T)$ and a set of roots $B \subseteq V$ such that $B$ is a branch-free set for $T$. We let $F(T, B)$ denote the rooted forest obtained by removing from the tree $T$ the lexicographically-first edge $e_P$ of minimum capacity from each path $P \in \mathcal{P}_{T, B}$. Note, that this yields a forest $F(T,B)$ where each connected component contains exactly one node in $B$. We let the corresponding vertex in $B$ be the root of its component to make $F(T,B)$ a rooted forest. We define the \emph{induced core graph} $\mathcal{C}(G, T, B)$ to be the core graph $\mathcal{C}(G, F(T,B))$.
+\end{definition}
+
+Finally, we state the following algorithmic result that extends any set $R$ to a branch-free set $B$ that is not much larger. To unambiguously define the result, here, we require the notion of a monotonically increasing vertex set for a graph undergoing vertex splits.
+
+\begin{definition}[Monotonically Increasing Set in Graph Undergoing Vertex Splits]
+Given a graph $G=(V,E, \uu)$ undergoing a sequence of vertex splits. Whenever a vertex $v$ is split into vertices $v'$ and $v''$, we say that $v'$ and $v''$ descend from $v$ and we further extend this notion to be transitively closed, i.e. if $v'$ is further split into $v'''$ and $v''''$, then $v'''$ and $v''''$ also descend from $v$, and so on. 
+Then, we say that a set $X \subseteq V$ is monotonically increasing over time, if every vertex $v$ that is in $X$ at some time, we have that at all future times at least one descendant of $v$ is in $X$.
+\end{definition}
+
+The following result is then straight-forwardly obtained via link-cut trees \cite{ST83}.
+
+\begin{theorem}\label{thm:maintainBranchFreeSet}
+Given an $m$-vertex tree graph $T = (V,E,\uu)$ undergoing $\tilde{O}(m)$ edge un-contractions, i.e. updates that split a vertex $v$ into vertices $v'$ and $v''$ and add an edge $(v', v'')$, and a monotonically increasing set $R \subseteq V$. Then, there is a deterministic algorithm that maintains a monotonically increasing set $B$ such that at any time, $R \subseteq B$, $B$ is branch-free for the current tree $T$, and $|B| \leq 2|R|$. The algorithm outputs $B$ explicitly after every update to $T$ or $R$, and runs in total time $\tilde{O}(m)$. 
+\end{theorem}
+
+
+\paragraph{A Hierarchy of Tree Cut Sparsifiers.} We are now ready to describe our reduction. Given a decremental connected $m$-edge graph $G= (V,E, \uu)$ where we assume $\uu \in [1, U)^E$ for some arbitrary number $U \in \mathbb{R}_{\geq 1}$ that is a power of $m$. We let $L_{max} = \log_m(U) + 5$. We then maintain for each level $0 \leq i \leq L_{max}$, the graph $G_i$ consisting of all edges in $G$ with capacity in $[U / m^{L_{max}-i+5}, U / m^{L_{max}-i+2})$.
+
+For each level $i \in [0,L_{max}]$, our goal is to maintain a tree cut sparsifier $T_i$ of the current graph $G_i$. For $i = L_{max}$, we have that $G_{L_{max}}$ is the empty graph and we can therefore let $T_{L_{max}}$ be an arbitrary tree over the vertices in $G$ with capacities equal to $0$. We let $T^{large}_i$ be the forest obtained from $T_i$ by removing all edges of capacity less than $U / m^{k-i}$ and let $B_i^{large}$ be an arbitrary set of roots of the components of $T^{large}_i$. Let $T_i'$ be the graph $\mathcal{C}(T_{i+1}, T_{i+1}^{large}, B_{i+1}^{large})$ (as defined in \Cref{def:inducedCoreGraph}).
+
+For any level $i < k$, we further maintain $B_i$ be the monotonically increasing set obtained by running the algorithm in \Cref{thm:maintainBranchFreeSet} on the tree $T_{i+1}$ for the endpoints of edges in $G_i' = \mathcal{C}(G_i, T_{i+1}^{large}, B_{i+1}^{large})$. We then let $\hat{T}_i$ be the tree obtained from running the data structure in \Cref{thm:decrTreeCutSparsifier} on the graph $\hat{G}_i = \mathcal{C}(G'_i, T'_{i+1}, B_i)$ (again as defined in \Cref{def:inducedCoreGraph}). Then, we maintain $T_i = 2 \cdot (F(T_{i+1}', B_i) \cup \hat{T}_i) \cup T_{i+1}^{large}$. Note here in particular that we are not adding the pre-images of edges in $\hat{T}_i$ to $T_i$ but instead the real edges in $\hat{T}_i$ which are supported on $B_i$ only.
+
+We output the tree $T = T_0$ which is a tree cut sparsifier of $G = G_0$.
+
+\paragraph{Analysis.} 
+
+
+\begin{claim}
+At all times, $T$ is a tree cut sparsifier of $G$ of quality $\gamma'_{quality} = 2^{O(\sqrt{\log m} \log\log m)}$.
+\end{claim}
+\begin{proof}
+We prove by induction on $i \in [0, L_{max}]$ that $T_i$ is a tree cut sparsifier of $G_i$. 
+
+We first observe that since $G_{L_{max}}$ is the empty graph, and $T_{L_{max}}$ an arbitrary spanning tree of $G_{L_{max}}$ with $0$-capacities that it is a tree cut sparsifier of quality $1$. 
+
+For $i < L_{max}$, we have that $T_{i+1}$ is a tree cut sparsifier of $G_{i+1}$ by definition and thus spanning the vertex set of $V(G)$. To see that $T_i = 2 \cdot (F(T_{i+1}', B_i) \cup \hat{T}_i) \cup T_{i+1}^{large}$ is a tree, we use the standard fact that the union of a tree in a graph contracted along a forest and the forest itself yields a tree spanning the original graph. 
+
+It remains to prove the quality guarantee on the tree cut sparsifier $T$ w.r.t. $G$. We prove the following two claims.
+
+\underline{For all disjoint sets $A, B \subseteq V$, $\text{min-cut}_{G}(A, B) \leq \text{min-cut}_{T}(A, B)$:} Note that $\text{min-cut}_{G}(A, B)$ is realized by some bi-partition $(A', V \setminus A')$ for some $A \subseteq A' \subseteq V \setminus B$. Thus, we can assume without loss of generality that $B = V \setminus A$ for the rest of the proof. 
+
+Let $i$ be such that $\uu(E_G(A, V \setminus A)) \in [U/m^{k -i+3}, U/m^{k-i+2})$. Let $E'$ be the subset of edges in $E_G(A, V \setminus A)$ such that every edge $e \in E'$ has capacity $\uu(e) \geq U/m^{k - i+3}$. By a standard averaging argument and the fact that the number of vertices in $G$ is at most $2m$ (since $G$ is connected), we have that $\uu(E') > \frac{1}{2} \cdot \uu(E_G(A, V \setminus A))$.
+
+Next, we prove that $\text{min-cut}_{T_{j} \cup G_{j}}(A, V \setminus A) \geq \max\{1, \gamma_{quality}^{i - j}\} \cdot \text{min-cut}_{G_{j}}(A, V \setminus A)$ for $j \in \{L_{max}, L_{max}-1, \ldots, i - 5\}$. For $j = L_{max}$, the claim is trivial as $T_{L_{max}}$ has no capacity on any edge and $G_{L_{max}}$ is the empty graph. For $j \geq i$, we first observe that no edge from $E_G(A, V \setminus A)$ can be in the graphs $G_j$ and $G_{j+1}$ since each of these graphs only contains edges of capacity at least $U/m^{k - i + 2}$. The former implies by the induction hypothesis that there is no capacity on any edge crossing the cut in $T_{j+1}$ and the latter that by \Cref{thm:decrTreeCutSparsifier} and \Cref{def:tree_cut_sparsifer} and the definition of $T_i$, we have that also $\text{min-cut}_{T_{i}}(A, V \setminus A) = 0$ and thus $\text{min-cut}_{T_{i} \cup G_i}(A, V \setminus A) = \text{min-cut}_{G_i}(A, V \setminus A) = 0$, as desired.
+
+
+
+
+tree $T_i$ has zero capacity on all edges crossing the cut from $A$ to $A \setminus A$.  
+
+Next, assume that there is a path between any two vertices $u \in A$ and $v \in V \setminus A$ in $\tilde{T}_{>i}$. Since $\tilde{T}_{>i}$ consists only of edges of capacity at least $U/m^{k-i}$, every edge on this path is of capacity at least $U/m^{k-i}$. But note that the final tree $T$, then has a path between $u$ and $v$ with each edge having capacity at least $2U/m^{k-i}$. Since every cut that separates $u$ and $v$ in $T$ must cut at least one such edge, we have that $\text{min-cut}_{T}(A, B) \geq 2U/m^{k-i} > \uu(E_G(A, B = V \setminus A)) = \text{min-cut}_{G}(A, B)$.
+
+
+
+
+On the other hand, if there is no path between any vertex in $A$ and vertex in $B$ in $\tilde{T}_{>i}$ then all edges of capacity at least $U/m^{k-i+3}$ from $E_G(A, V \setminus A)$ appear in $G_i$ (recall that edges with lower capacity are removed). Using \Cref{thm:decrTreeCutSparsifier} and appealing to the max-flow min-cut theorem, we further note that in $T_i$, we route 
+
+
+\end{proof}
+
+
+
+Let us now analyze the algorithm. We abuse notation slightly and do not distinguish between an edge $e$ and the image of $e$ in a graph $\tilde{G}_i$ under the mapping of vertices induced by the contractions. The following claim bounds the number of graphs $\tilde{G}_i$ that an edge $e$ appears in.
+
+\begin{claim}
+For every edge $e = (u,v)$ in $G$ with $\uu(e) \in [U/m^{k - i+1}, U/m^{k-i})$, we have that $u$ and $v$ are in the same connected component of $T_i$. 
+\end{claim}
+\begin{proof}
+Observe that if the endpoints of $e$ are already in the same component in ${T}_{i+1}$, then they are also in the same component in ${T}_{i} \subseteq T_{i+1}$.
+
+Otherwise, we have that the edge $e$ appears in $G_i$ but this implies the tree $T_i$ contains a path from the connected component in $\tilde{T}_{>i}$ containing $u$ to the connected component containing $v$ where each edge has capacity at least $\uu(e)$ (by the lower bound property on tree cut sparsifiers and the gurantees of \Cref{thm:decrTreeCutSparsifier}). But since every edge in $T_i$ appears in $\tilde{T}_i$ if its capacity is at least $U/m^{k-i+1} \geq \uu(e)$, each of these edges is present in $\tilde{T}_i$. Thus, $\tilde{T}_{\geq i}$ contains a path from $u$ to $v$. 
+\end{proof}
+
+\begin{claim}
+At all times, $T$ is a tree cut sparsifier of $G$ of quality $\gamma'_{quality} = 2^{O(\sqrt{\log m} \log\log m)}$.
+\end{claim}
+\begin{proof} 
+We first note that since no edge has capacity less than $1$ by assumption and by $\text{min-cut}_{G_0}(A, B) \leq \text{min-cut}_{T_0}(A, B)$ (from \Cref{thm:decrTreeCutSparsifier}), we have that every edge in $T_0$ has capacity at least $1$. Thus, $\tilde{T}_0 = T_0$ and we can conclude that $V(T) \subseteq V(G)$. 
+
+To see that $T$ is a forest, we observe that each tree $T_i$ and thus also forest $\tilde{T}_i$ is found on the graph $G_i$ which is obtained by contracting all forests $\tilde{T}_{i+1}, \ldots, \tilde{T}_k$ on higher levels. It remains to establish the quality of the tree cut sparsifier $T$.
+
+\underline{For all disjoint sets $A, B \subseteq V$, $\text{min-cut}_{G}(A, B) \leq \text{min-cut}_{T}(A, B)$:} Note that $\text{min-cut}_{G}(A, B)$ is realized by some bipartition $(A', V \setminus A')$ for some $A \subseteq A' \subseteq V \setminus B$, we can assume without loss of generality that $B = V \setminus A$ for the rest of the proof. Next, let $i$ be such that $\uu(E_G(A, V \setminus A)) \in [U/m^{k - i+1}, U/m^{k-i})$. 
+
+
+
+\underline{For all disjoint sets $A, B \subseteq V$, $\text{min-cut}_{T}(A, B) = 2^{O(\sqrt{\log m} \log\log m)} \cdot \text{min-cut}_{G}(A, B)$:} 
+
+
+\end{proof}
+\end{comment}
+
+\subsection{Fully Dynamic Tree Cut Sparsifiers}
+\label{subsec:fullydyntoDecrTreeSpars}
+
+Finally, we present an algorithm to maintain a tree cut sparsifier as described in \Cref{thm:mainTreeSparsifier} by giving a reduction to the decremental setting.
+
+\mainTreeCutSparisifer*
+\DirectedLayerGraphDef*
+\DirectedLayerGraphRand*
+
+%\simon{Added something for detection to the theorem, Lmk if this is legible:}
+%Furthermore, the data structure explicitly maintains a hierarchy of sets $S^{(i)}_j$, where $S^{(i)}_j$ denotes the $j-th$ set at layer $i$ and contains edges $e \in E$ and/or sets $S^{(i  - 1)}_k$ of a lower indexed level. Every edge $e$ and every set $S_j^{(i)}$ is contained in at most $\alpha = m^{o(1)}$ (s.t. $\alpha^d = m^{o(1)}$) other sets (of higher level). 
+
+%For every edge $e$ in $T$, there is a unique associated set set $S_e = S^{(d)}_j$ at level $d = m^{o(1)}$. We let $S^{c}_e$ denote the transitive closure of $S_e$ restricted to edges in $E$, and we let $E_e$ denote the set of edges crossing the cut induced by edge $e$ in $G$. Then, we have $\norm{\uu[S_e]}_1 \leq m^{o(1)} \norm{\uu[E_e]}_1$ and $S_e \subseteq E_e$. 
+
+\paragraph{Core Graphs.} Before we describe our reduction, let us introduce the concept of core graphs which have been crucial in the design of recent dynamic graph algorithms. 
+
+\begin{definition}[Core graph]
+  \label{def:coregraph}
+ Given a graph $G=(V, E, \uu)$, a rooted forest $F$ (i.e. each component of $F$ has a dedicated root vertex) with $V(F) \supseteq V$. We define the \emph{core graph} $\mathcal{C}(G, F)$ to be the graph obtained from graph $G$ by contracting the vertices of every connected component in $F$ into a super-vertex that is then identified with the root vertex of the corresponding tree in $F$, i.e. the vertex set of $\mathcal{C}(G, F)$ is the set of roots of $F$. We let the capacities of edges in $\mathcal{C}(G, F)$ be equal to their capacities in $G$. 
+\end{definition}
+
+In our algorithm, we use induced core graphs. For the definition, we also need to define the notion of a branch-free set. 
+
+\begin{definition}[Branch-Free Set]
+Given a tree $T = (V,E,\uu)$, we say that $B \subseteq V$ is a branch-free set for $T$ if we have that $\mathcal{P}_{T, B}$, the collection of all paths $T[a,b]$ for $a,b \in B$ that contain no internal vertex in $B$, consists of pairwise edge-disjoint paths.
+\end{definition}
+
+\begin{definition}[Induced Core Graph]\label{def:inducedCoreGraph}
+Given a graph $G=(V, E, \uu)$, a tree $T$ with $V \subseteq V(T)$, and a set of roots $B \subseteq V$ such that $B$ is a branch-free set for $T$. We let $F(T, B)$ denote the rooted forest obtained by removing from the tree $T$ the lexicographically-first edge $e_P$ of minimum capacity from each path $P \in \mathcal{P}_{T, B}$. Note, that this yields a forest $F(T,B)$ where each connected component contains exactly one node in $B$. We let the corresponding vertex in $B$ be the root of its component to make $F(T,B)$ a rooted forest. We define the \emph{induced core graph} $\mathcal{C}(G, T, B)$ to be the core graph $\mathcal{C}(G, F(T,B))$.
+\end{definition}
+
+Finally, we state the following algorithmic result that extends any set $R$ to a branch-free set $B$ that is not much larger. To unambiguously define the result, here, we require the notion of a monotonically increasing vertex set for a graph undergoing vertex splits.
+
+\begin{definition}[Monotonically Increasing Set in Graph Undergoing Vertex Splits]
+Given a graph $G=(V,E, \uu)$ undergoing a sequence of vertex splits. Whenever a vertex $v$ is split into vertices $v'$ and $v''$, we say that $v'$ and $v''$ descend from $v$ and we further extend this notion to be transitively closed, i.e. if $v'$ is further split into $v'''$ and $v''''$, then $v'''$ and $v''''$ also descend from $v$, and so on. 
+Then, we say that a set $X \subseteq V$ is monotonically increasing if for any two time steps $t' < t$, every $v$ in $X$ at time $t'$ has a descendent in $X$ at time $t$.
+\end{definition}
+
+The following standard result is then obtained via link-cut trees \cite{ST83} (See e.g. \cite{chen2022maximum}).
+
+\begin{theorem}\label{thm:maintainBranchFreeSet}
+Given an $m$-vertex tree graph $T = (V,E,\uu)$ undergoing $\tilde{O}(m)$ edge un-contractions, i.e. updates that split a vertex $v$ into vertices $v'$ and $v''$ and add an edge $(v', v'')$, and a monotonically increasing set $R \subseteq V$. Then, there is a deterministic algorithm that maintains a monotonically increasing set $B$ such that at any time, $R \subseteq B$, $B$ is branch-free for the current tree $T$, and $|B| \leq 2|R|$. The algorithm outputs $B$ explicitly after every update to $T$ or $R$, and runs in total time $\tilde{O}(m)$. 
+\end{theorem}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=14cm]{figures/GraphReduction.png}
+    \caption{1) shows a tree cut sparsifier $T_{i-1}$ (for a graph $G_{i-1}$). Red vertices are the vertices in $B_i$. The grey components show the connected components of $F(T_{i-1}, B_i)$, edges crossing such components are of minimum capacity on a path in $\mathcal{P}_{T_{i-1}, B_i}$. \\
+    2) shows the induced core graph $\mathcal{C}(T_{i-1}, T_{i-1}, B_i)$. \\
+    3) shows the induced core graph $\hat{G}_i = \mathcal{C}(T_{i-1} \cup (I_{i-1} \setminus I_i), T_{i-1}, B_i)$, i.e., the previous graph with all edges that are in $G_i$ but not in $G_{i-1}$ (in green). \\
+    4) shows a tree cut sparsifier $\hat{T}_i$ of the graph $\hat{G}_i$. \\
+    5) shows the final tree cut sparsifier $ T_i$ of $G_i$ which is formed by the union of $F(T_{i-1}, B_i)$ and the tree cut sparsifier $\hat{T}_i$ of the induced core graph $\hat{G}_i$.}
+    \label{fig:graphReduction}
+\end{figure}
+
+\paragraph{A Hierarchy of Tree Cut Sparsifiers.} We are now ready to describe our reduction (see also \Cref{fig:graphReduction}). Let $\tilde{m} = \tilde{O}(m)$ be a strict upper bound on the number of updates to $G$. Our algorithm maintains levels $0, 1, \ldots, L_{max} = \lceil \log^{1/4}(\tilde{m}) \rceil$. We use a simple batching approach over the update sequence where we associate with each level $i \in [0, L_{max}]$, at current time $t$, an associated time $t_i = \lfloor t / \tilde{m}^{(L_{max} - i)/L_{max}} \rfloor \cdot \tilde{m}^{(L_{max} -i)/ L_{max}}$ at which level $i$ was last re-built.\footnote{We assume here that $\tilde{m}^{(L_{max} -i)/L_{max}}$ is integer which is w.l.o.g.}
+
+We further maintain with each level $i \in [0,L_{max}]$, a batch $I_i$ consisting of all edges in the current graph $G$ that were inserted after time $t_i$ (note in particular that edges added and deleted after time $t_i$ are not in $I_i$). We define $G_i = G \setminus I_i$ for all $0 \leq i \leq L_{max}$. We note in particular that $I_{L_{max}} = \emptyset$ since $t_{L_{max}} = t$ and therefore $G_{L_{max}} = G$. 
+
+For each level $i \in [0,L_{max}]$, our goal is to maintain a tree cut sparsifier $T_i$ of the current graph $G_i$, thus in particular, $T_{L_{max}}$ is a tree cut sparsifier of the current graph $G$. For $i = 0$, we let $T_0$ be the tree cut sparsifier obtained by running the data structure from \Cref{thm:decrTreeCutSparsifier} on the graph $G_0 = G \setminus I_0$, that is, the initial graph where only decremental updates are applied. For $i > 0$, we let $B_i$ be the monotonically increasing set obtained by running the algorithm in \Cref{thm:maintainBranchFreeSet} on the tree $T_{i-1}$ for vertices $V(I_{i-1} \setminus I_{i})$ since time $t_{i}$. Let $\hat{T}_i$ be the tree obtained from running the data structure in \Cref{thm:decrTreeCutSparsifier} on the graph $\hat{G}_i = \mathcal{C}(T_{i-1} \cup (I_{i-1} \setminus I_{i}), T_{i-1}, B_i)$ (as defined in \Cref{def:inducedCoreGraph}) since time $t_i$. Then, we maintain $T_i = 2 \cdot (F(T_{i-1}, B_i) \cup \hat{T}_i)$. Note here in particular that we are not adding the pre-images of edges in $\hat{T}_i$ to $T_i$ but instead the real edges in $\hat{T}_i$ which are supported on $B_i$ only.
+
+
+% $i > 0$, let $G_i = G \setminus (I_{i-1} \setminus I_i)$. While the goal of our data structure is to maintain a tree cut sparsifier $T_i$ of $G_i$, we have the problem that $G_i$ is again a large graph which prevents us from inspecting it explicitly. Instead, we show that it suffices to find the tree $T_i$ to preserve the cuts in $T_{i-1} \cup (I_{i-1} \cup I_i)$. This allows for a more efficient update strategy since we can significantly reduce the support size of the graph by applying some contractions without having to fear violating the cut structure too much.
+
+%Formally, we define the dynamic graph $\hat{G}_i$ that is small and has all important information from $T_{i-1} \cup (I_{i-1} \cup I_i)$. To define the graph, we need to maintain the following sets: we denote by $V(I_{i-1} \setminus I_i)$ the set of endpoints of edges in $I_{i-1} \setminus I_i$, and maintain $B_i = \textsc{LCA}(T_{i-1}, V(I_{i-1} \setminus I_i))$ which is the set of vertices in $T_{i-1}$ that are least common ancestors (LCAs) of vertices in $V(I_{i-1})$. Letting $\mathcal{P}_i$ denote the set of paths in $T_{i-1}$ that start and end with a vertex in $B_i$ but do not contain any vertex in $B_i$ as an internal vertex. With each path $P \in \mathcal{P}_i$, we further associate $e_P$ to be the edge on $P$ of minimum capacity (ties broken arbitrarily but consistently). Then, we take the graph $\hat{G}_i$ to be the graph $T_{i-1} \cup (I_{i-1} \setminus I_i)$ after contracting all connected components in $T_{i-1} \setminus \cup_{P \in \mathcal{P}_i} e_P$. 
+
+%We further maintain a tree cut sparsifier $\hat{T}_i$ of $\hat{G}_i$ by running the data structure from \Cref{thm:decrTreeCutSparsifier} on $\hat{G}_i$ where we round down all capacities to the nearest power of $2$ (for a technical reason); and re-start it at any time $t$ when $t_i = t$. This ensures that while we use the data structure $\hat{G}_i$ behaves decremental.
+
+%Finally, we maintain the tree $T_i$ to be the tree obtained from $T_{i-1}$ by removing all edges $e_P$ where the edge corresponding to path $P \in \mathcal{P}_i$, and then adding all edges in $\hat{T}_i$ and by multiplying all capacities by $2$. I.e. $T_i = 2 \cdot (T_{i-1} \setminus \cup_{P \in \mathcal{P}_i} e_P) \cup \hat{T}_{i}$. We emphasize that we add the tree $\hat{T}_i$ without taking pre-images again which ensures that all edges in $\hat{T}_i$ have their endpoints in $B_i$.
+
+As previously mentioned, we output the tree $T_{L_{max}}$ as our tree cut sparsifier $T$ of $G$.
+
+\paragraph{Analysis.} We first establish correctness of the algorithm.
+
+\begin{claim}[Correctness]
+The graph $T$ is a tree cut sparsifier of $G$ of quality $2^{O(\log^{3/4}(m) \log\log(m))}$ at all times.
+\end{claim}
+\begin{proof}
+We prove by induction on $i$ that $T_i$ is a tree cut sparsifier of $G_i$ of quality $q_i = (2\gamma_{quality})^{i+1}$. For $i = 0$, we have, by definition of $\tilde{m}$, that all inserted edges since the start of the algorithm are in $I_0$. Thus, the data structure from  \Cref{thm:decrTreeCutSparsifier} maintains $T_0$ correctly to be a tree cut sparsifier of $G_0$ of quality $\gamma_{quality}$. 
+
+For $i > 0$, we have by the induction hypothesis that $T_{i-1}$ is a tree cut sparsifier of $G_{i-1}$ of quality $q_{i-1}$. It is straightforward from the definition of $G_i$ to see that $G_i = G \setminus I_i = (G \setminus I_{i-1}) \cup (I_{i-1} \setminus I_i) = G_{i-1} \cup (I_{i-1} \setminus I_i)$ since $I_{i-1} \supseteq I_i$.
+
+Thus, it is straightforward to verify that by the induction hypothesis, we have that $T_{i-1} \cup (I_{i-1} \setminus I_i)$ is a cut sparsifier of $G_i = G_{i-1} \cup (I_{i-1} \setminus I_i)$ of quality $q_{i-1}$. Finally, consider the graph $T_i$ as maintained by the hierarchy. To see that $T_i = 2\cdot (F(T_{i-1}, B_i) \cup \hat{T}_i)$ is a tree, we use the standard fact that the union of a tree in a graph contracted along a forest and the forest itself yields a tree spanning the original graph. It remains to verify the quality of $T_i$ w.r.t. $G_i$.
+
+\underline{$\text{min-cut}_{G_i}(A, B) \leq \text{min-cut}_{T_i}(A, B)$:} Let us consider any disjoint sets $A, B \subseteq V(G_i) = V$. By sub-modularity of graph cuts in $G_i$, it suffices to focus on the special case that the $AB$-min-cut in $T_i$ consists only of a single edge $e$. 
+%added some explanation can be removed if too specific
+To show this by induction on the number of cut tree edges, we first extend the $AB$-min-cut to a realization $(A', V_{T_i} \setminus A')$ in $T_i$. Then, we assume that the claimed inequality holds for cuts involving at most $k$ tree edges. Consider a cut involving $k + 1$ tree edges. Remove one of the $k + 1$ cut edges such that the remaining $k$ edges are in the same tree component. Then, let $A'_1$ be the cut induced by the remaining $k$ edges, and $A'_2$ be the cut induced by the removed edge such that $A' \subseteq A'_1$ and $A' \subseteq A'_2$. Then, we have 
+\begin{align*}
+    \text{min-cut}_{G_i}(A', V \setminus A') &= \text{min-cut}_{G_i}(A'_1 \cap A'_2, V \setminus (A'_1 \cap A'_2)) \\
+    &\leq \text{min-cut}_{G_i}(A'_1, V \setminus A'_1 ) +\text{min-cut}_{G_i}( A'_2, V \setminus A'_2) \\
+    &\leq \text{min-cut}_{T_i}(A'_1 \cap A'_2, V \setminus (A'_1 \cap A'_2))
+\end{align*}
+where the first inequality is by sub-modularity of cuts, and the second follows from the induction hypothesis. 
+%end what I added
+We then distinguish by cases:
+\begin{itemize}
+ \item \underline{if $e \in F(T_{i-1}, B_i)$:} We now give a formal proof of this case and discuss an example of such a proof in \Cref{fig:analysisGraphReduction}.
+ 
+ Since $F(T_{i-1}, B_i)$ is a forest where each component contains exactly one vertex on $B_i$ (see \Cref{def:inducedCoreGraph}), we have that $F(T_{i-1}, B_i) \setminus \{e\}$ contains a single connected component $A'$ that contains no vertex in $B_i$. Further note that since $T_i$ consists of $F(T_{i-1}, B_i)$ and edges supported only on $B_i$, we have that also $T_i \setminus \{e\}$ contains $A'$ as one of its connected components. Thus, by assumption either $A \subseteq A' \subseteq V(T_i) \setminus B$, or $B \subseteq A' \subseteq V(T_i) \setminus A$. Let us assume for the rest of the proof that $A' \supseteq A$ (the case where $A' \supseteq B$ is analogous). 
+
+ Our key claim is that for any edge $e_1, e_2, \ldots, e_k$ in $E_{T_{i-1}}(A', V(T_{i-1}) \setminus A') \setminus \{e\}$ the path $P_j \in \mathcal{P}_{T_{i-1}, B_i}$ that contains edge $e_j$ also contains edge $e$. Note that this implies that $k \leq 1$, since all paths in $\mathcal{P}_{T_{i-1}, B_i}$ are edge-disjoint. To see the claim, observe that for every path $P_j \in \mathcal{P}_{T_{i-1}, B_i}$ there is only a single edge on $P_j$ removed from $T_{i-1}$ to obtain $F(T_{i-1}, B_i)$ and thus if two edges $e_j$ and $e_{\ell}$ for some $\ell \neq j$ appear on $P_j$ then one of them would still be in the cut $E_{F(T_{i-1}, B_i)}(A', V(T_{i-1}) \setminus A')$ which contradicts that the latter set consists only of the edge $e$. But since all paths $P_1, P_2, \ldots, P_k$ must be distinct, each path $P_j$ enters the component $A'$ via edge $e_j$. But all paths in $\mathcal{P}_{T_{i-1}, B_i}$ start and end in a vertex in $B_i$. Since $A' \cap B_i = \emptyset$, the path $P_j$ must therefore use the edge $e$ to reach a vertex in $B_i$ as it is the only edge to leave $A'$ that is not already on another path.
+
+
+    We observe that if $E_{T_{i-1}}(A', V(T_{i-1}) \setminus A') \setminus \{e\} = \emptyset$, then trivially \[ \uu_{T_{i-1}}(e) = \uu_{T_{i-1}}(A', V(T_{i-1}) \setminus A') = \uu_{F(T_{i-1}, B_i)}(A', V(T_{i-1}) \setminus A'). \] If it contains an additional edge $e_1$, then we have that the path $P_1$, defined as above, contains the edge $e$. But we have from \Cref{def:inducedCoreGraph} that removing $e_1$ instead of $e$ from $T_{i-1}$ to obtain $F(T_{i-1}, B_i)$ implies $\uu_{T_{i-1}}(e_1) \leq \uu_{T_{i-1}}(e)$. And thus, we have in this case, $\uu_{T_{i-1}}(A', V(T_{i-1}) \setminus A') =  \uu_{T_{i-1}}(e) + \uu_{T_{i-1}}(e_1) \leq 2 \cdot \uu_{T_{i-1}}(e) = 2 \cdot \uu_{F(T_{i-1}, B_i)}(A', V(T_{i-1}) \setminus A')$. We can thus finally use the induction hypothesis on $T_{i-1}$ to obtain that $2\uu_{F(T_{i-1}, B_i)}(A', V(T_{i-1}) \setminus A') \geq \uu_{G_{i-1}}(A', V \setminus A')$ from which we can conclude 
+    \begin{align*}
+    \uu_{T_{i}}(A', V(T_{i-1}) \setminus A') &= 2 \cdot \uu_{F(T_{i-1}, B_i) \cup \hat{T}_i}(A', V(T_{i}) \setminus A') \\
+    &\geq 2 \cdot \uu_{F(T_{i-1}, B_i)}(A', V(T_{i}) \setminus A') \\ 
+    &\geq \uu_{G_{i-1}}(A, V\setminus A) \\
+    &= \uu_{G_{i}}(A, V \setminus A)
+    \end{align*}
+    where the last equality follows since no edge from $G_i \setminus G_{i-1}$ is incident to $A$ (since $A \cap B_i \subseteq A' \cap B_i = \emptyset$). 
+ 
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=9cm]{figures/AnalysisGraphRed.png}
+    \caption{Consider the example from \Cref{fig:graphReduction} where edges in $T_{i-1}$ that are not in $T_i$ are dashed, red vertices are the vertices of $B_i$ and blue edges and vertices and the vertices of $B_i$ form $\hat{T}_i$. \\   Let us argue for the cut induced by the orange edge $e$ in $F(T_{i-1}, B_i)$, where $T_i \setminus \{e\}$ is the $AB$-min-cut of $T_i$. We have that $F(T_{i-1}, B_i) \setminus \{e\}$ contains a connected component $A'$ that has no vertex in $B_i$ since it contains exactly one more connected component than vertices in $B_i$. This component $A'$ is also a connected component of $T_i \setminus \{e\}$ since no edges of $\hat{T}_i$ are incident to $A'$ and $T_i = F(T_{i-1}, B_i) \cup \hat{T}_i$.\\     We prove that either, we are in a case where $T_{i-1}$ has no edge leaving $A'$ other than $e$ in which case we obtain a rather straightforward lower bound on the cut size, or, at most one such edge $e_1$ (in our case the dotted edge incident to the orange edge). But in this case, we have that $e$ and $e_1$ are on a common path $P \in \mathcal{P}_{T_{i-1}, B_i}$ and since from each such path only the edge of smallest capacity is removed, we have $\uu_{T_{i-1}}(e_1) \geq \uu_{T_{i-1}}(e)$. Thus, we can again bound the capacity of the cut $(A', V(T_i) \setminus A')$ by $2\uu(e)$.  }
+    \label{fig:analysisGraphReduction}
+\end{figure}
+
+    \item \underline{otherwise:} in this case, we have $e \in \hat{T}_i$. Let $A'' \supseteq A$ and $B'' \supseteq B$ be the connected components of $T_i \setminus \{e\}$. Let $A' = A'' \cap V(T_{i-1})$ and $B' = B'' \cap V(T_{i-1})$. We clearly have that $A \subseteq A' \subseteq A''$ and $B \subseteq B' \subseteq B''$ because $V \subseteq V(T_{i-1})$ by induction on $T_{i-1}$. Observe further that $A, B$ partition $V$; $A', B'$ partition $V(T_{i-1})$; and $A'', B''$ partition $V(T_{i})$.  
+
+    Next, let $\hat{A}, \hat{B}$ be the connected components of $\hat{T}_i \setminus \{e\}$ such that $\hat{A} \subseteq A'', \hat{B} \subseteq B''$. Then, we have by \Cref{thm:decrTreeCutSparsifier}, that $\uu_{\hat{T}_i}(\hat{A}, \hat{B}) \geq \uu_{\hat{G}_i}(\hat{A} \cap B_i, \hat{B} \cap B_i)$ where we use that $B_i = V(\hat{G_i})$. By construction, we have that $\uu_{\hat{G}_i}(\hat{A} \cap B_i, \hat{B} \cap B_i)) = \uu_{\mathcal{C}(T_{i-1} \cup (I_{i-1} \setminus I_i), T_{i-1}, B_i)}(\hat{A} \cap B_i, \hat{B} \cap B_i) = \uu_{T_{i-1} \cup (I_{i-1} \setminus I_i)}(A', B') = \uu_{T_{i-1}}(A', B') + \uu_{I_{i-1} \setminus I_i}(A', B')$. By induction, we have that $\uu_{T_{i-1}}(A', B') \geq \uu_{G_{i-1}}(A, B)$ and since $I_{i-1} \setminus I_i \subseteq G_i$, we have that $\uu_{I_{i-1} \setminus I_i}(A', B') = \uu_{I_{i-1} \setminus I_i}(A, B)$. 
+
+    It remains to use that $T_i \supseteq 2 \cdot \hat{T}_i$ and to combine inequalities which yields $\uu_{T_i}(\hat{A}, \hat{B}) \geq 2\uu_{\hat{T}_i}(\hat{A}, \hat{B}) \geq 2\uu_{G_{i-1}}(A, B) + 2\uu_{I_{i-1} \setminus I_i}(A, B)$. 
+\end{itemize}
+\underline{$\text{min-cut}_{T_i}(A, B) \leq q_i \cdot \text{min-cut}_{G_i}(A, B)$:} For this claim, note that it suffices to prove for all sets $A \subseteq V$ that $\text{min-cut}_{T_i}(A, B) \leq q_i \cdot \uu_{G_i}(A,B)$ for $B = V \setminus A$. 
+
+Let us fix such a cut $(A, B = V \setminus A)$ in $G_i$. We have for $T_i = 2 \cdot (F(T_{i-1}, B_i) \cup \hat{T}_i)$ that since $F(T_{i-1}, B_i) \subseteq T_{i-1}$ and $G_{i-1} \subseteq G_i$, we have that $\text{min-cut}_{F(T_{i-1}, B_i)}(A, B) \leq q_{i-1} \cdot \uu_{G_i}(A,B)$. 
+
+It thus only remains to obtain an upper bound on $\text{min-cut}_{\hat{T}_i}(A, B)$. Since all edges in $\hat{T}_i$ are either incident to vertices in $B_i$ or to newly created vertices (not in $V$), we have that $\text{min-cut}_{\hat{T}_i}(A, B) = \text{min-cut}_{\hat{T}_i}(A \cap B_i, B \cap B_i)$. We have from \Cref{thm:decrTreeCutSparsifier} that $\text{min-cut}_{\hat{T}_i}(A \cap B_i, B \cap B_i) \leq \gamma_{quality} \cdot \uu_{\hat{G}_i}(A \cap B_i, B \cap B_i)$. But for every edge $e$ in $\hat{G}_i$, we either have that $e \in I_{i-1} \setminus I_i$ and thus the edge is also present in $G_i$ with the same quality. Or, there is a path $P_e \in \mathcal{P}_{T_{i-1}, B_i}$ between the two endpoints of $e$ in $T_{i-1}$ where each edge on the path has capacity at least $\uu_{\hat{G}_i}(e)$. Since all of these paths $P_e$ are edge-disjoint, we have that for every edge $e \in E_{\hat{G}_i}(A \cap B_i, B \cap B_i)$, we have at least one edge in $E_{T_{i-1}}(A \cap B_i, B \cap B_i)$ on $P_e$ that has no less capacity than $\uu_{\hat{G_i}}(e)$. Thus, $\text{min-cut}_{\hat{G}_i}(A \cap B_i, B \cap B_i) \leq \uu_{G_i}(A, B) + \uu_{T_{i-1}}(A, B)$. Combining these inequalities, we obtain that 
+\begin{align*}
+    \text{min-cut}_{\hat{T}_i}(A, B) &\leq \gamma_{quality} (\uu_{G_i}(A, B) + \uu_{T_{i-1}}(A, B)) \\
+    &\leq \gamma_{quality} (\uu_{G_i}(A, B) + q_{i-1} \cdot \uu_{G_{i-1}}(A, B)) \\
+    &\leq \gamma_{quality} \cdot (q_{i-1} + 1) \cdot \uu_{G_i}(A, B)
+\end{align*}
+where we used in the second inequality the induction hypothesis on $T_{i-1}$ and in the final inequality that $G_{i-1} \subseteq G_i$.
+
+This yields that $\text{min-cut}_{T_i}(A, B) \leq  (\gamma_{quality} + 1) \cdot (q_{i-1} + 1) \cdot \uu_{G_i}(A, B)$ where we have that $(\gamma_{quality} + 1) \cdot (q_{i-1} + 1) < 2\gamma_{quality} \cdot q_{i-1} = q_i$, as required.
+\end{proof}
+
+It now only remains to bound the runtime.
+
+\begin{claim}[Runtime]
+The algorithm has amortized update time $2^{O(\log^{3/4}(m)\log\log(m))}$.
+\end{claim}
+\begin{proof}
+The set $I_{i-1}$ contains at most $t - t_{i-1}$ edges at any time which can be bounded by $\tilde{m}_{i - 1}$ where $\tilde{m}_j := \tilde{m}^{(L_{\max} - j)/L_{max}}$ for $j = 0, \ldots L_{\max}$ by definition of $t_{i-1}$. 
+
+But this implies that for level $i$, the set $V(I_{i-1}\setminus I_i)$ is of size at most $2 \tilde{m}_{i - 1}$, and thus the set $B_i$ is of size at most $4 \tilde{m}_{i - 1}$ (see  \Cref{thm:maintainBranchFreeSet}). Since each graph $\hat{G}_i$ consists only of a forest supported on the vertices in $B_i$, and the images of edges in $I_{i-1}\setminus I_i$ under the contractions (see \Cref{def:inducedCoreGraph}), we can bound the number of edges in $\hat{G}_i$ at any time by $4 \tilde{m}_{i - 1} - 1 + \tilde{m}_{i - 1} \leq 5 \tilde{m}_{i - 1}$. 
+
+Thus, the runtime of the decremental tree cut sparsifier run on the graph $\hat{G}_i$ has total update time $2^{O(\sqrt{\log \tilde{m}_{i - 1}})} \cdot \tilde{m}_{i - 1}$ in-between rebuilds by \Cref{thm:decrTreeCutSparsifier}. Since $\widehat{G}_i$ gets re-built after $\tilde{m}_i$ updates and there are $\tilde{m}$ updates in total, the total time spend by all decremental tree cut sparsifier data structures for $\widehat{G}_i$ is at most $\tilde{m}_{i-1} \cdot 2^{O(\sqrt{\log \tilde{m}_{i - 1}})}  \cdot \frac{\tilde{m}}{\tilde{m}_i} = 2^{O(\sqrt{\log \tilde{m}_{i - 1}})} \cdot \tilde{m}^{1 + 1/L_{max}} = 2^{O(\log^{3/4}\tilde{m})} \cdot \tilde{m}$ since $L_{\max} = \ceil{\log^{3/4} m}$. The time to implement the remaining operations of our algorithm is asymptotically subsumed by this bound.
+\end{proof}
+
+\paragraph{Extending \Cref{thm:mainTreeSparsifier} to Maintain Cut Edges.} Finally, we will prove \Cref{rem:directed_layer_graph} and \Cref{rem:directed_layer_graph_det}.
+
+To this end, we maintain the layer graph $L$ with levels $i \in [0, k]$ where we choose $k = L_{max} + 1$. We define $\hat{G}_0 = G$ and $\hat{T}_0 = T_0$, and recall the definition of $\hat{G}_i$ for $i > 0$ to be $\hat{G}_i = \mathcal{C}(T_{i-1} \cup (I_{i-1}\setminus I_i), T_{i-1}, B_i)$. From the runtime analysis, we have that every graph $\hat{G}_i$ undergoes at most $m \cdot 2^{\log^{3/4}(m) \log\log(m)}$ updates over the entire course of the algorithm.
+
+Now, we maintain for the graph $L$ the vertex set $V_i$ at level $i$ to be in one-to-one correspondence with the edges of $\hat{G}_i$. We then add for every edge $e = (u,v) \in E(\hat{G}_i)$ and edge $e' \in \hat{T}_i[u,v]$, an edge from the vertex $v_{e'} \in V_{i+1}$ (in one-to-one correspondence with $e'$) to the vertex $v_e \in V_i$ (in one-to-one correspondence with $e$) to the graph $L$. 
+
+For the analysis, let us first observe that the edges of $\hat{G}_0$ are exactly the edges in $G$ and thus $V_0$ is in one-to-one correspondence with the edges in $G$ as required. We further use that the hop diameter of every tree $\hat{T}_i$ is at most $O(\log m)$ by \Cref{thm:decrTreeCutSparsifier}. This implies that the out-degree of every vertex in $L$ is at most $O(\log m)$. Finally, we observe that each graph $\hat{G}_i$ undergoes at most $m \cdot 2^{\log^{3/4}(m)\log\log(m)}$ updates which follows trivially from our runtime analysis and the fact that each such graph is maintained explicitly. It remains to observe that once an edge $e \in E(\hat{G}_i)$ is embedded into an edge $e' \in \hat{T}_i$, it remains embedded until the end of the algorithm or until $e$ is deleted. And since each edge $e'$ that $e$ embeds into can be detected in constant time:
+\begin{itemize}
+    \item if $e$ is newly inserted, then it suffices to walk towards the root of $\hat{T}_i$ (which we can root arbitrarily for this purpose such that vertices in $\hat{G}_i$) from both endpoints of $e$ to detect all edges that $e$ currently embeds into. By walking in parallel and aborting once the two explorations meet, this operation can be implemented in constant time per detected edge, or
+    \item if $\hat{T}_i$ is undergoing an un-contraction (see \Cref{thm:decrTreeCutSparsifier}), then for the newly created edge $e'$, it suffices to copy the set of edges embedded into $e''$, where $e''$ is the edge that is incident to $e'$ and closer to the root of $\hat{T}_i$.
+\end{itemize}
+This yields both runtime and recourse bounds for the maintenance of graph $L$, as required.
+
+\paragraph{Bounding the hop-diameter. } Since the decremental trees have depth $O(\log n)$, composing $L_{max} + 1 = O(\log^{1/4} m)$ such trees as described above yields a tree of depth $\tilde{O}(1)$. This proves \Cref{rem:DiamTreeSparsifier}. 
+
+\subsection{A Deterministic Algorithm to Maintain Fully Dynamic Tree Cut Sparsifiers}
+\label{subsec:detTreeCutSparsifiers}
+
+We finally describe how to derandomize our result. We first note that all algorithmic reductions presented in this paper are already deterministic. Thus, the only algorithm that uses randomization in our data structure above is the algorithm from \Cref{thm:uncapExpDecomp}. We note that a deterministic version of  \Cref{thm:uncapExpDecomp} was already given in  \cite{hua2023maintaining} with only subpolynomially worse runtime and approximation guarantees. Here, however, we describe how to derandomize \Cref{thm:uncapExpDecomp} more directly to obtain sligthly better subpolynomial factors. We note that both \cite{hua2023maintaining, sulser2024} work even in the directed setting while we describe a derandomization for the undirected setting only.
+
+The algorithm from \Cref{thm:uncapExpDecomp} given in \cite{sulser2024} in turn is also deterministic except for $\tilde{O}(1/\phi)$ invocations of the static cut-matching game algorithm from \cite{khandekar2009graph} (the algorithm from \cite{sulser2024} in fact uses a generalization of  \cite{khandekar2009graph} to directed graphs, however, since we only work with undirected graphs, using \cite{khandekar2009graph} in their algorithm is sufficent for our purposes). This algorithm obtains approximation guarantees of $\tilde{O}(1)$ and runtime $\tilde{O}(m/\phi)$ on a graph with $m$ edges. Recently, this algorithm was derandomized in \cite{chuzhoy2020deterministic}, however, the authors obtained a slightly weaker result: their approximation guarantee is $e^{O(\log^{1/3}(m)\log\log m)}$ while their runtime is $m \cdot e^{O(\log^{2/3}(m)\log\log m)} / \phi^2$ (this is implied in particular by Theorem 5.3 in \cite{chuzhoy2020deterministicArxiv}, the second ArXiv version of \cite{chuzhoy2020deterministic}). 
+
+Using this algorithm internally in the framework from \cite{sulser2024}, we obtain a deterministic algorithm implementing \Cref{thm:uncapExpDecomp} with $c_0 = e^{O(\log^{1/3}(m)\log\log m)}$, $c_1 = e^{O(\log^{1/3}(m)\log\log m)}$ and total update time $m \cdot e^{O(\log^{2/3}(m)\log\log m)} / \phi^3$. We thus obtain a deterministic version of \Cref{thm:weightedExpDecomp} with the same values for $c_0$ and $c_1$ and total update time $m \cdot e^{O(\log^{2/3}(m)\log\log m)} / \phi^4$.
+
+By carefully re-parameterizing the algorithm in \Cref{subsec:decrTreeSpars} to use $\phi = 1/2^{\log^{2/3}(m)}$, we obtain that the number of levels of the expander hierarchy can be bounded by $O(\log^{1/3}(m)\log\log(m))$. We thus recover a quality of the final tree cut sparsifier of $\gamma_{quality} = 2^{O(\log^{2/3}(m)\log\log(m))}$ and a runtime of $m \cdot e^{O(\log^{2/3}(m)\log\log m)}$. The bound on the hop diameter of the tree cut sparsifier $T$ is again $O(\log m)$.
+
+Finally, we use our deterministic algorithm to maintain a tree cut sparsifier of a decremental graph in lieu of the randomized algorithm, and re-parametrizing the algorithm in \Cref{subsec:fullydyntoDecrTreeSpars} to only use $L_{max} = \lceil \log^{1/6}(\tilde{m}) \rceil$ levels. This yields \Cref{thm:det_mainTreeSparsifier}. 
+
+

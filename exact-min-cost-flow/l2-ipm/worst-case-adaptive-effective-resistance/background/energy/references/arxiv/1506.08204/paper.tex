@@ -1,0 +1,385 @@
+ \documentclass[11pt]{article}
+%\usepackage{amsmath,amsfonts,amsthm,amssymb,ifthen}
+\usepackage{amsmath,amsfonts,amsthm,amssymb,color}
+\usepackage{fancybox}
+\usepackage{multirow}
+
+
+\usepackage{ifthen}
+
+
+\newboolean{@full}
+%\text{?}\setboolean{@full}{false}  % in the short version
+\setboolean{@full}{true}  % in the full version
+
+\newcommand{\iffull}{\ifthenelse{\boolean{@full}}}
+%%\newcommand{\iffull}[2]
+%%{
+%%  \if{\boolean{long}}
+%%      #1
+%%  \else
+%%     #2
+%%  \fi
+%%}
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{warning}[theorem]{Warning}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newenvironment{fminipage}%
+  {\begin{Sbox}\begin{minipage}}%
+  {\end{minipage}\end{Sbox}\fbox{\TheSbox}}
+
+
+\iffull{
+	\textheight 8.5in
+	\topmargin -0.2in
+	\oddsidemargin 0.20in
+	\textwidth 6.3in
+	
+	\newenvironment{algbox}[0]{\vskip 0.2in
+	\noindent 
+	\begin{fminipage}{6.3in}
+	}{
+	\end{fminipage}
+	\vskip 0.2in
+	}
+}{
+	\usepackage[margin=1in]{geometry}
+	\usepackage{paralist}
+	\renewenvironment{itemize}[1]{\begin{compactitem}#1}{\end{compactitem}}
+	\renewenvironment{enumerate}[1]{\begin{compactenum}#1}{\end{compactenum}}
+	\renewenvironment{description}[0]{\begin{compactdesc}}{\end{compactdesc}}
+	\setlength{\abovecaptionskip}{5pt}
+	\setlength{\belowcaptionskip}{-15pt}
+	
+	\expandafter\def\expandafter\normalsize\expandafter{%
+	    \normalsize
+	    \setlength\abovedisplayskip{5pt}
+	    \setlength\belowdisplayskip{5pt}
+	    \setlength\abovedisplayshortskip{5pt}
+	    \setlength\belowdisplayshortskip{5pt}
+	}
+	
+	\newenvironment{algbox}[0]{
+	\noindent 
+	\begin{fminipage}{6.3in}
+	}{
+	\end{fminipage}
+	}
+	\usepackage{comment}
+	\excludecomment{proof}
+	
+	\usepackage{titlesec}
+	\titlespacing*{\section}{0pt}{0.2\baselineskip}{0.2\baselineskip}
+	\titlespacing*{\subsection}{0pt}{0.2\baselineskip}{0.2\baselineskip}
+	\titlespacing*{\theorem}{0pt}{0\baselineskip}{0\baselineskip}
+	\titlespacing*{\lemma}{0pt}{0\baselineskip}{0\baselineskip}
+}
+
+
+\newcommand{\impact}[1]{\mathsf{impact}(#1)}
+
+\def\trace#1{\mathrm{Tr} \left(#1 \right)}
+\def\trs#1{\mathrm{Tr}_{\sigma} \left(#1 \right)}
+
+
+\def\pleq{\preccurlyeq}
+\def\pgeq{\succcurlyeq}
+\def\pge{\succ}
+\def\ple{\prec}
+
+\def\Approx#1{\approx_{#1}}
+\def\poly{\text{poly}}
+
+
+\def\Span#1{\textbf{Span}\left(#1  \right)}
+\def\bvec#1{{\mbox{\boldmath $#1$}}}
+
+
+\def\prob#1#2{\mbox{Pr}_{#1}\left[ #2 \right]}
+\def\pvec#1#2{\vec{\mbox{P}}^{#1}\left[ #2 \right]}
+\def\expec#1#2{{\mathbb{E}}_{#1}\left[ #2 \right]}
+\def\var#1{\mbox{\bf Var}\left[ #1 \right]}
+\newcommand{\E}{\mbox{{\bf E}}}
+
+\def\defeq{\stackrel{\mathrm{def}}{=}}
+\def\setof#1{\left\{#1  \right\}}
+\def\sizeof#1{\left|#1  \right|}
+
+
+
+
+\def\floor#1{\left\lfloor #1 \right\rfloor}
+\def\ceil#1{\left\lceil #1 \right\rceil}
+
+\def\dim#1{\mathrm{dim} (#1)}
+\def\sgn#1{\mathrm{sgn} (#1)}
+
+\def\union{\cup}
+\def\intersect{\cap}
+\def\Union{\bigcup}
+\def\Intersect{\bigcap}
+
+\def\abs#1{\left|#1  \right|}
+
+\def\norm#1{\left\| #1 \right\|}
+\def\smallnorm#1{\| #1 \|}
+
+
+\def\calC{\mathcal{C}}
+\def\calE{\mathcal{E}}
+\def\calG{\mathcal{G}}
+\def\calL{\mathcal{L}}
+\def\calS{\mathcal{S}}
+
+
+\newcommand\Ppsi{\boldsymbol{\mathit{\Psi}}}
+\newcommand\PPsi{\boldsymbol{\mathit{\Psi}}}
+\newcommand\ppsi{\boldsymbol{\mathit{\psi}}}
+\newcommand\pphi{\boldsymbol{\mathit{\phi}}}
+\newcommand\Llambda{\boldsymbol{\mathit{\Lambda}}}
+\newcommand\PPi{\boldsymbol{\Pi}}
+
+\newcommand\ppi{\boldsymbol{\pi}}
+\newcommand\cchi{\boldsymbol{\chi}}
+\newcommand\aalpha{\boldsymbol{\alpha}}
+\newcommand\bbeta{\boldsymbol{\beta}}
+\newcommand\ggamma{\boldsymbol{\gamma}}
+\newcommand\ddelta{\boldsymbol{\delta}}
+\newcommand\eepsilon{\boldsymbol{\epsilon}}
+
+\newcommand\er{R_{eff}}
+
+
+\def\aa{\pmb{\mathit{a}}}
+\newcommand\bb{\boldsymbol{\mathit{b}}}
+\newcommand\bbbar{\overline{\boldsymbol{\mathit{x}}}}
+\newcommand\cc{\boldsymbol{\mathit{c}}}
+\newcommand\dd{\boldsymbol{\mathit{d}}}
+\newcommand\ee{\boldsymbol{\mathit{e}}}
+\newcommand\ff{\boldsymbol{\mathit{f}}}
+\renewcommand\gg{\boldsymbol{\mathit{g}}}
+\newcommand\ii{\boldsymbol{\mathit{i}}}
+\newcommand\jj{\boldsymbol{\mathit{j}}}
+\newcommand\kk{\boldsymbol{\mathit{k}}}
+\renewcommand\ll{\boldsymbol{\mathit{l}}}
+\newcommand\pp{\boldsymbol{\mathit{p}}}
+\newcommand\qq{\boldsymbol{\mathit{q}}}
+\newcommand\bs{\boldsymbol{\mathit{s}}}
+\newcommand\nn{\boldsymbol{\mathit{n}}}
+\newcommand\rr{\boldsymbol{\mathit{r}}}
+\renewcommand\ss{\boldsymbol{\mathit{s}}}
+\def\tt{\boldsymbol{\mathit{t}}}
+\newcommand\uu{\boldsymbol{\mathit{u}}}
+\newcommand\vv{\boldsymbol{\mathit{v}}}
+\newcommand\ww{\boldsymbol{\mathit{w}}}
+\newcommand\yy{\boldsymbol{\mathit{y}}}
+\newcommand\zz{\boldsymbol{\mathit{z}}}
+\newcommand\xx{\boldsymbol{\mathit{x}}}
+\newcommand\xxbar{\overline{\boldsymbol{\mathit{x}}}}
+\newcommand\yybar{\overline{\boldsymbol{\mathit{y}}}}
+\newcommand\zzbar{\overline{\boldsymbol{\mathit{z}}}}
+
+\renewcommand\AA{\boldsymbol{\mathit{A}}}
+\newcommand\BB{\boldsymbol{\mathit{B}}}
+\newcommand\CC{\boldsymbol{\mathit{C}}}
+\newcommand\DD{\boldsymbol{\mathit{D}}}
+\newcommand\EE{\boldsymbol{\mathit{E}}}
+\newcommand\GG{\boldsymbol{\mathit{G}}}
+\newcommand\II{\boldsymbol{\mathit{I}}}
+\newcommand\JJ{\boldsymbol{\mathit{J}}}
+\newcommand\KK{\boldsymbol{\mathit{K}}}
+\newcommand\NN{\boldsymbol{\mathit{N}}}
+\newcommand\MM{\boldsymbol{\mathit{M}}}
+\newcommand\Mtil{\boldsymbol{\widetilde{\mathit{M}}}}
+\newcommand\PP{\boldsymbol{\mathit{P}}}
+\newcommand\QQ{\boldsymbol{\mathit{Q}}}
+\newcommand\LL{\boldsymbol{\mathit{L}}}
+\newcommand\Ltil{\boldsymbol{\widetilde{\mathit{L}}}}
+\newcommand\RR{\boldsymbol{\mathit{R}}}
+\renewcommand\SS{\boldsymbol{\mathit{S}}}
+\newcommand\UU{\boldsymbol{\mathit{U}}}
+\newcommand\WW{\boldsymbol{\mathit{W}}}
+\newcommand\VV{\boldsymbol{\mathit{V}}}
+\newcommand\XX{\boldsymbol{\mathit{X}}}
+\newcommand\YY{\boldsymbol{\mathit{Y}}}
+
+
+
+\newcommand\AAn{\boldsymbol{\mathcal{A}}}
+\newcommand\ZZ{\boldsymbol{\mathit{Z}}}
+
+\newcommand\AAhat{\boldsymbol{\widehat{\mathit{A}}}}
+\newcommand\AAapprox{\boldsymbol{\widetilde{\mathit{A}}}}
+\newcommand\DDhat{\boldsymbol{\widehat{\mathit{D}}}}
+\newcommand\DDapprox{\boldsymbol{\widetilde{\mathit{D}}}}
+\newcommand\LLhat{\boldsymbol{\widehat{\mathit{L}}}}
+\newcommand\LLapprox{\boldsymbol{\widetilde{\mathit{L}}}}
+\newcommand\MMhat{\boldsymbol{\widehat{\mathit{M}}}}
+\newcommand\MMapprox{\boldsymbol{\widetilde{\mathit{M}}}}
+\newcommand\UUhat{\boldsymbol{\widehat{\mathit{U}}}}
+
+\newcommand\xxhat{\boldsymbol{\widehat{\mathit{x}}}}
+\newcommand\bbhat{\boldsymbol{\widehat{\mathit{b}}}}
+
+
+\newcommand\AAtil{\boldsymbol{\widetilde{\mathit{A}}}}
+\newcommand\DDtil{\boldsymbol{\widetilde{\mathit{D}}}}
+
+\newcommand\xxtil{\boldsymbol{\tilde{\mathit{x}}}}
+
+
+\newcommand\Otil{\widetilde{O}}
+
+\newcommand\xhat{\boldsymbol{\hat{\mathit{x}}}}
+\newcommand\uhat{{\hat{{u}}}}
+\newcommand\vhat{{\hat{{v}}}}
+\newcommand\what{{\hat{{w}}}}
+
+\newcommand\Ghat{{\widehat{{G}}}}
+\newcommand\Vhat{{\widehat{{V}}}}
+\newcommand\Ehat{{\widehat{{E}}}}
+\newcommand\ddhat{{\hat{\dd}}}
+\newcommand\dhat{{\hat{{d}}}}
+\newcommand\nhat{{\hat{{n}}}}
+\def\Gtil{\widetilde{G}}
+
+\newcommand{\sym}[1]{\mathrm{sym} (#1)}
+
+
+\newcommand{\schur}[2]{Sc \left(#1,  #2\right) }
+\newcommand{\splitG}[3]{Split_{#3} \left(#1,  #2\right) }
+
+
+%%\newcommand{\yintat}[1]{{\bf \color{green} YinTat: #1}}
+%%\newcommand{\dan}[1]{{\bf \color{blue} Dan: #1}}
+%%\newcommand{\richard}[1]{{\bf \color{magenta} Richard: #1}}
+%%\newcommand{\todo}[1]{{\bf \color{red} TODO: #1}}
+
+\newcommand{\todo}[1]{}
+\newcommand{\yintat}[1]{}
+\newcommand{\dan}[1]{}
+\newcommand{\richard}[1]{}
+
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\diag}{\textsc{diag}}
+
+
+\usepackage{thm-restate}
+
+\begin{document}
+
+\title{
+Sparsified Cholesky Solvers for SDD linear systems}
+%Existence of Optimal Parallel Solvers for SDD Linear Systems
+\author{
+Yin Tat Lee
+\thanks{Supported in part by NSF awards 0843915 and 1111109.  Part of this work was done while visiting the Simons Institute for the Theory of Computing, UC Berkeley.}
+\\
+M.I.T.\\
+yintat@mit.edu
+\and
+Richard Peng\\
+M.I.T.\\
+rpeng@mit.edu
+\and
+Daniel A. Spielman\thanks{Supported by AFOSR Award FA9550-12-1-0175,
+   NSF grant CCF-1111257, a Simons Investigator Award, and a MacArthur Fellowship.}
+\\ 
+Yale University\\
+spielman@cs.yale.edu
+}
+
+
+\maketitle
+
+\input{abstract}
+
+\iffull{}{
+\pagenumbering{gobble}
+
+\newpage
+
+
+\pagenumbering{arabic}
+}
+
+\input{intro}
+
+\iffull{\input{related}}{}
+
+\input{background}
+
+\input{cholesky}
+
+
+\input{vertexReduction}
+
+
+\input{udu_dan}
+%\input{udu}
+%\input{udu_sandbox}
+%\input{overview}
+
+
+\dan{There are a few issues in the writing below this point that we should eventually fix, but maybe not for this version:
+\begin{itemize}
+\item [1.] Sometimes we talk about Laplacians of graphs, sometimes SDDM matrices, and sometimes SDD.  We should just do SDDM.
+\item [2.] We sometimes refer to vertices of a graph, columns and rows of a matrix, or variables.  We should fix one (or one and a half).
+  I personally dislike ``variables'', as it can refer to many other things.  Or, we could use ``coordinates''.
+\end{itemize}}
+
+\iffull{
+\input{smaller_depth}
+}{}
+
+\input{vertexSparsifier}
+
+\input{master}
+
+\section*{Acknowledgements}
+
+We thank Michael Cohen for notifying us of several issues
+in previous versions of this manuscript.
+
+%%\bibliographystyle{alpha}
+%%\bibliography{ref}
+\input{paper.bbl}
+
+\iffull{
+\begin{appendix}
+\input{weightedExpander}
+\end{appendix}
+}{
+\newpage
+
+{\Large
+This page is intentionally left (almost) blank.
+
+The full version starts after this page.
+}
+
+%%\begin{appendix}
+%%\newpage
+%%\section{Full version starts after this page}
+%%
+%%This page is left blank intentionally.
+%%\newpage
+%%\end{appendix}
+}
+
+
+\end{document}
+

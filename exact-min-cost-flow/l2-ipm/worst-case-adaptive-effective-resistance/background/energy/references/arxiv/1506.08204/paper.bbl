@@ -1,0 +1,230 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{CKM{\etalchar{+}}14}
+
+\bibitem[AZLO15]{Allen-ZhuLL15}
+Zeyuan Allen-Zhu, Zhenyu Liao, and Lorenzo Orecchia.
+\newblock Spectral sparsification and regret minimization beyond matrix
+  multiplicative updates.
+\newblock In {\em Proceedings of the Forty-Seventh Annual ACM on Symposium on
+  Theory of Computing}, STOC '15, pages 237--245, New York, NY, USA, 2015. ACM.
+
+\bibitem[BGH{\etalchar{+}}06]{SupportGraph}
+M.~Bern, J.~Gilbert, B.~Hendrickson, N.~Nguyen, and S.~Toledo.
+\newblock Support-graph preconditioners.
+\newblock {\em SIAM J. Matrix Anal. \& Appl}, 27(4):930--951, 2006.
+
+\bibitem[BHV08]{BomanHV04}
+Erik~G. Boman, Bruce Hendrickson, and Stephen~A. Vavasis.
+\newblock Solving elliptic finite element systems in near-linear time with
+  support preconditioners.
+\newblock {\em SIAM J. Numerical Analysis}, 46(6):3264--3284, 2008.
+
+\bibitem[Bra77]{brandt1977multi}
+Achi Brandt.
+\newblock Multi-level adaptive solutions to boundary-value problems.
+\newblock {\em Mathematics of computation}, 31(138):333--390, 1977.
+
+\bibitem[BSS12]{BSS}
+Joshua Batson, Daniel~A Spielman, and Nikhil Srivastava.
+\newblock Twice-{Ramanujan} sparsifiers.
+\newblock {\em SIAM Journal on Computing}, 41(6):1704--1721, 2012.
+
+\bibitem[CKM{\etalchar{+}}11]{ChristianoEtAl}
+Paul Christiano, Jonathan~A. Kelner, Aleksander Madry, Daniel~A. Spielman, and
+  Shang-Hua Teng.
+\newblock Electrical flows, laplacian systems, and faster approximation of
+  maximum flow in undirected graphs.
+\newblock In {\em Proceedings of the 43rd annual ACM symposium on Theory of
+  computing}, STOC '11, pages 273--282, New York, NY, USA, 2011. ACM.
+
+\bibitem[CKM{\etalchar{+}}14]{CohenKMPPRX}
+Michael~B. Cohen, Rasmus Kyng, Gary~L. Miller, Jakub~W. Pachocki, Richard Peng,
+  Anup~B. Rao, and Shen~Chen Xu.
+\newblock Solving sdd linear systems in nearly mlog1/2n time.
+\newblock In {\em Proceedings of the 46th Annual ACM Symposium on Theory of
+  Computing}, STOC '14, pages 343--352, New York, NY, USA, 2014. ACM.
+
+\bibitem[CLM{\etalchar{+}}14]{cohen2014uniform}
+Michael~B Cohen, Yin~Tat Lee, Cameron Musco, Christopher Musco, Richard Peng,
+  and Aaron Sidford.
+\newblock Uniform sampling for matrix approximation.
+\newblock {\em arXiv preprint arXiv:1408.5099}, 2014.
+
+\bibitem[DS08]{daitch2008faster}
+Samuel~I Daitch and Daniel~A Spielman.
+\newblock Faster approximate lossy generalized flow via interior point
+  algorithms.
+\newblock In {\em Proceedings of the 40th annual ACM symposium on Theory of
+  computing}, pages 451--460. ACM, 2008.
+
+\bibitem[Fed64]{fedorenko1964speed}
+Radii~Petrovich Fedorenko.
+\newblock The speed of convergence of one iterative process.
+\newblock {\em USSR Computational Mathematics and Mathematical Physics},
+  4(3):227--235, 1964.
+
+\bibitem[Hac82]{hackbusch1982multi}
+Wolfgang Hackbusch.
+\newblock {\em Multi-grid convergence theory}.
+\newblock Springer, 1982.
+
+\bibitem[Hac85]{hackbusch1985multi}
+Wolfgang Hackbusch.
+\newblock {\em Multi-grid methods and applications}, volume~4.
+\newblock Springer-Verlag Berlin, 1985.
+
+\bibitem[HZ96]{halperin1996optimal}
+Shay Halperin and Uri Zwick.
+\newblock An optimal randomised logarithmic time connectivity algorithm for the
+  erew pram.
+\newblock {\em Journal of Computer and System Sciences}, 53(3):395--416, 1996.
+
+\bibitem[KFS13]{krishnan2013efficient}
+Dilip Krishnan, Raanan Fattal, and Richard Szeliski.
+\newblock Efficient preconditioning of laplacian matrices for computer
+  graphics.
+\newblock {\em ACM Transactions on Graphics (TOG)}, 32(4):142, 2013.
+
+\bibitem[KMP12]{KelnerMillerPeng}
+Jonathan~A. Kelner, Gary~L. Miller, and Richard Peng.
+\newblock Faster approximate multicommodity flow using quadratically coupled
+  flows.
+\newblock In {\em Proceedings of the 44th symposium on Theory of Computing},
+  STOC '12, pages 1--18, New York, NY, USA, 2012. ACM.
+
+\bibitem[KOSZ13]{KOSZ}
+Jonathan~A Kelner, Lorenzo Orecchia, Aaron Sidford, and Zeyuan~Allen Zhu.
+\newblock A simple, combinatorial algorithm for solving sdd systems in
+  nearly-linear time.
+\newblock In {\em Proceedings of the 45th annual ACM symposium on Symposium on
+  theory of computing}, pages 911--920. ACM, 2013.
+
+\bibitem[Kou14]{Koutis14}
+Ioannis Koutis.
+\newblock Simple parallel and distributed algorithms for spectral graph
+  sparsification.
+\newblock In {\em Proceedings of the 26th ACM Symposium on Parallelism in
+  Algorithms and Architectures}, SPAA '14, pages 61--66, New York, NY, USA,
+  2014. ACM.
+
+\bibitem[LM10]{LeightonM10}
+Frank~Thomson Leighton and Ankur Moitra.
+\newblock Extensions and limits to vertex sparsification.
+\newblock In {\em Proceedings of the 42nd {ACM} Symposium on Theory of
+  Computing, {STOC} 2010, Cambridge, Massachusetts, USA, 5-8 June 2010}, pages
+  47--56, 2010.
+
+\bibitem[LPS88]{LPS}
+A.~Lubotzky, R.~Phillips, and P.~Sarnak.
+\newblock {Ramanujan} graphs.
+\newblock {\em Combinatorica}, 8(3):261--277, 1988.
+
+\bibitem[LRS13]{LeeRS13}
+Yin~Tat Lee, Satish Rao, and Nikhil Srivastava.
+\newblock A new approach to computing maximum flows using electrical flows.
+\newblock In {\em Proceedings of the 45th annual ACM symposium on Symposium on
+  theory of computing}, STOC '13, pages 755--764, New York, NY, USA, 2013. ACM.
+
+\bibitem[LS13]{lsMaxflow}
+Yin~Tat Lee and Aaron Sidford.
+\newblock Path finding ii: An$\backslash$\~{} o (m sqrt (n)) algorithm for the
+  minimum cost flow problem.
+\newblock {\em arXiv preprint arXiv:1312.6713}, 2013.
+
+\bibitem[Mad13]{Madry13}
+Aleksander Madry.
+\newblock Navigating central path with electrical flows: From flows to
+  matchings, and back.
+\newblock In {\em 54th Annual {IEEE} Symposium on Foundations of Computer
+  Science, {FOCS} 2013, 26-29 October, 2013, Berkeley, CA, {USA}}, pages
+  253--262, 2013.
+
+\bibitem[Mar88]{Margulis88}
+G.~A. Margulis.
+\newblock Explicit group theoretical constructions of combinatorial schemes and
+  their application to the design of expanders and concentrators.
+\newblock {\em Problems of Information Transmission}, 24(1):39--46, July 1988.
+
+\bibitem[Moi13]{Moitra13}
+Ankur Moitra.
+\newblock Vertex sparsification and oblivious reductions.
+\newblock {\em {SIAM} J. Comput.}, 42(6):2400--2423, 2013.
+
+\bibitem[MP13]{MillerP13}
+Gary~L. Miller and Richard Peng.
+\newblock Approximate maximum flow on separable undirected graphs.
+\newblock In {\em Proceedings of the Twenty-Fourth Annual ACM-SIAM Symposium on
+  Discrete Algorithms}, pages 1151--1170. SIAM, 2013.
+
+\bibitem[MSS15]{IF4}
+Adam~W Marcus, Nikhil Srivastava, and Daniel~A Spielman.
+\newblock Interlacing families {IV}: {Bipartite} {Ramanujan} graphs of all
+  sizes.
+\newblock {\em arXiv preprint arXiv:1505.08010}, 2015.
+\newblock to appear in FOCS 2015.
+
+\bibitem[MV77]{ICC}
+J.~A. Meijerink and H.~A. van~der Vorst.
+\newblock An iterative solution method for linear systems of which the
+  coefficient matrix is a symmetric $m$-matrix.
+\newblock {\em Mathematics of Computation}, 31(137):148--162, 1977.
+
+\bibitem[Nic78]{nicolaides1978multigrid}
+RA~Nicolaides.
+\newblock On multigrid convergence in the indefinite case.
+\newblock {\em Mathematics of Computation}, pages 1082--1086, 1978.
+
+\bibitem[NN12]{napov2012algebraic}
+Artem Napov and Yvan Notay.
+\newblock An algebraic multigrid method with guaranteed convergence rate.
+\newblock {\em SIAM journal on scientific computing}, 34(2):A1079--A1109, 2012.
+
+\bibitem[OV11]{OrecchiaV11}
+Lorenzo Orecchia and Nisheeth~K. Vishnoi.
+\newblock Towards an sdp-based approach to spectral methods: a
+  nearly-linear-time algorithm for graph partitioning and decomposition.
+\newblock In {\em Proceedings of the Twenty-Second Annual ACM-SIAM Symposium on
+  Discrete Algorithms}, SODA '11, pages 532--545. SIAM, 2011.
+
+\bibitem[PS14]{PengS14}
+Richard Peng and Daniel~A. Spielman.
+\newblock An efficient parallel solver for {SDD} linear systems.
+\newblock In {\em Symposium on Theory of Computing, {STOC} 2014, New York, NY,
+  USA, May 31 - June 03, 2014}, pages 333--342, 2014.
+
+\bibitem[SS11]{SpielmanS08:journal}
+D.~Spielman and N.~Srivastava.
+\newblock Graph sparsification by effective resistances.
+\newblock {\em SIAM Journal on Computing}, 40(6):1913--1926, 2011.
+
+\bibitem[ST11]{SpielmanT11}
+D.~Spielman and S.~Teng.
+\newblock Spectral sparsification of graphs.
+\newblock {\em SIAM Journal on Computing}, 40(4):981--1025, 2011.
+
+\bibitem[ST14]{SpielmanTengLinsolve}
+Daniel~A. Spielman and Shang-Hua Teng.
+\newblock Nearly-linear time algorithms for preconditioning and solving
+  symmetric, diagonally dominant linear systems.
+\newblock {\em SIAM. J. Matrix Anal. \& Appl.}, 35:835–885, 2014.
+
+\bibitem[Tch36]{Tchudakoff}
+Nikolai Tchudakoff.
+\newblock On the difference between two neighbouring prime numbers.
+\newblock {\em Rec. Math. [Mat. Sbornik] N.S.}, 1(6):799--814, 1936.
+
+\bibitem[Vai90]{Vaidya}
+Pravin~M. Vaidya.
+\newblock Solving linear equations with symmetric diagonally dominant matrices
+  by constructing good preconditioners.
+\newblock Unpublished manuscript UIUC 1990. A talk based on the manuscript was
+  presented at the IMA Workshop on Graph Theory and Sparse Matrix Computation,
+  October 1991, Minneapolis., 1990.
+
+\bibitem[ZGL03]{Zhu03}
+X.~Zhu, Z.~Ghahramani, and J.~D. Lafferty.
+\newblock Semi-supervised learning using gaussian fields and harmonic
+  functions.
+\newblock {\em ICML}, 2003.
+
+\end{thebibliography}

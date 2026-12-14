@@ -1,0 +1,858 @@
+In this section we extend our dynamic approximate Schur complement algorithm to obtain a dynamic Laplacian solver for unweighted, bounded degree graphs. Specifically, as described in Theorem~\ref{thm:Solver}, our goal is to design a data-structure that maintains a solution to the Laplacian system $\LL \xx = \bb$ under updates to both the underlying graph and the demand vector vector $\bb$ while being able to query a few entries of the solution vector. For the sake of exposition, in what follows we assume that the underlying graph is always connected. 
+
+Consider the dynamic Schur complement data-structure provided by Lemma~\ref{lem:Dynamic}. If the demand vector $\bb$ has up to $O(\beta m)$ non-zero entries, for some parameter $\beta \in (0,1)$, we can simply incorporate the vertices corresponding to these entries in the terminal set $T$ using operation $\textsc{AddTerminal}$ of the dynamic Schur complement data-structure~(Lemma~\ref{lem:Dynamic}). Upon receipt of a query index, we add the corresponding vertex to the Schur complement and (approximately) solve a Laplacian system on the maintained Schur complement. The obtained solution vector can then be lifted back to the Laplacian matrix using the following lemma, which we introduced in the preliminaries.
+
+\SolveByScAndProj*
+However, the demand vector $\bb$ may have a large number of non-zero entries, thus preventing us from obtaining a sub-linear algorithm with this approach. We alleviate this by projection this demand vector onto the current set of terminals and showing that such a projection can be maintained dynamically while introducing controllable error in the approximation guarantee. At a high level, our solver can be viewed as an one layer version of sparsified block-Cholesky algorithms~\cite{KyngLPSS16}.
+
+We next discuss specific implementation details. Recall that $\proj{G}{T}$ is the matrix projection of non-terminal vertices $F$ onto $T$. By Lemma~\ref{fac:solve_by_sc_and_proj}, it is sufficient to maintain a solution $\xx_{T} = \SC(G,T)^{\dagger} \proj{G}{T} \bb$ dynamically. Since Lemma~\ref{lem:Dynamic} already allows us to maintain a dynamic Schur complement, we need to devise a routine that maintains the projection $\proj{G}{T} \bb$ of $\bb$ under vertex additions to the terminal set.
+
+To this end, we describe an algorithm that maintains such a projection which in turn allows us to again achieve sub-linear running times. The algorithm itself can be viewed as a numerically minded generalization of the approach for the small-support case. Concretely, let $S$ denote the current set of terminals that the algorithm maintains~($S$ and $T$ will always be equal, and we differentiate between them only for the sake of presentation). We initialize $S$ with $O(\beta m)$ vertices from the corresponding entries in $\bb$ that have the largest value. Our key structural observation is that if the entries of $\bb$ are small,
+adding vertices to $S$ does not change the projection significantly. To measure the error incurred by declaring some vertex a terminal, we exploit the fact that the projection $\proj{G}{S} \bb$ itself is tightly connected to specific random walks in the underlying graph. In Subsection~\ref{subsec:Stability}, we show that one can reuse earlier projections, even when new terminals are added to $S$, while paying an error corresponding to the lengths of these random walks and the magnitude of entries in $\bb$. We then analyze how to control the accumulation of these errors over a sequence of terminal additions, and also describe an initialization procedure that involves solving a Laplacian system for computing the starting (approximate) projection vector. These together lead to the main lemma of this section, whose implementation details and analysis are deferred to Section~\ref{subsec:DynamicProjection}.
+
+%The following Lemma, which we show in Subsection~\ref{subsec:Stability},
+%essentially allows us to reuse earlier projections while paying an error
+%corresponding to the lengths of the walks and the magnitude of entries in $\bb$.
+
+
+
+%We will formally prove this bound in Subsection~\ref{subsec:Stability}.
+%Incorporating the split of $\bb$ into large and small magnitude entries
+%then leads to an analog of the Schur complement maintenance routine
+%from Lemma~\ref{lem:Dynamic}, but now for the projected vector.
+
+\begin{restatable}{lemma}{DynamicProjection}
+	\label{lem:DynamicProjection}
+Given an error parameter $\epsilon > 0$, an unweighted unweighted bounded-degree $G=(V,E)$ with $n$ vertices, a vector $\bb\in \mathbb{R}^n$ in the image of $\LL$, a subset of terminal vertices $S'$ and a parameter $\beta \in (0,1)$ such that $|S'|=O(\beta m)$, there is a data-structure
+	\textsc{DynamicProj}$(G,S',\beta)$ for maintaining a vector $\bbtil$ with $\vecnorm{\bbtil-\proj{G}{S}\bb}_{\LL^\dag} \le \epsilon \vecnorm{\bb}_{\LL^\dag}$ for some $S$ with $S'\subseteq S$, $|S|=O(\beta m)$, while supporting at most $\beta^3 m^{1/2} \epsilon (\poly \log n)^{-1}$ operations in the following running times: 
+	\begin{itemize}
+	\setlength{\itemsep}{0em}
+		\item \textsc{Initialize}$(G, S', \beta)$: Initialize the data-structure $\tilde{O}(m)$ time.
+		\label{case:initialize_P}
+		\item \textsc{Insert$(u,v)$}: Insert the edge $(u,v)$ to $G$ in $O(1)$ time while keeping $G$ bounded-degree.
+		\label{case:Insert_P}
+		\item \textsc{Delete$(u,v)$}: Delete the edge $(u,v)$ from $G$ in $O(1)$ time.
+		\label{case:Delete_P}
+		\item \textsc{Change$(u,\bb'(u), v, \bb'(v))$}: Change $\bb(u)$ to $\bb'(u)$ and changes $\bb(v)$ to $\bb'(v)$ while keeping $\bb$ in the range of $\LL$ in $O(1)$ time.
+		\label{case:Change_P}
+		\item \textsc{AddTerminal$(u)$}: Add $u$ to $S$ in $O(1)$ time.
+		\label{case:AddTerminal_p}
+		\item \textsc{Query$()$}: Output the maintained $\bbtil$ in $O(\beta m)$ time.
+		\label{case:Query}
+	\end{itemize}
+\end{restatable}
+%By Fact ~\ref{fac:solve_by_sc_and_proj}, in order to output an approximation $\xxtil_v(v\in S)$ for some $\xx$ satisfying $\LL_G\xx=\bb$, it is sufficient to approximate $\SC(G,S)^\dag\proj{G}{S}\bb$.
+
+The following lemma, whose proof will be shortly provided, allows us to combine the approximation guarantees of the data-structures (1) dynamic Schur complement and (2) dynamic Projection.
+
+\begin{lemma}
+	\label{lem:SolverApprox}
+	Let $0<\epsilon\le \frac{1}{2}$. Let $k$ be a positive number such that $\vecnorm{\bb}_{\LL^\dag}\le k$. Suppose $\tilde{\LL}\approx_{\epsilon} \LL$, $\vecnorm{\bbtil-\bb}_{\LL^\dag}\le \epsilon k$ and $\vecnorm{\xxtil-\tilde{\LL}^\dag\tilde{\bb}}_{\LLtil}\le \epsilon \vecnorm{\tilde{\LL}^\dag\bbtil}_{\LLtil}$. Then $\vecnorm{\tilde{\xx}-\LL^\dag \bb}_{\LL}\le 10\epsilon k$.
+\end{lemma}
+
+%We can now combine the dynamic projection routine from
+%Lemma~\ref{lem:DynamicProjection} with the dynamic Schur
+%complement routine from Lemma~\ref{lem:Dynamic} to give the main
+%result of this section: a data structure that maintains approximate
+%solutions to $\LL \xx = \bb$ on undirected unweighted graphs in time
+%sublinear in the number of edges.
+
+We now have all the necessary tools to present the data-structure for solving Laplacian systems in bounded-degree graphs, which essentially entails combining Lemma~\ref{lem:Dynamic} and Lemma~\ref{lem:DynamicProjection}.
+
+\begin{proof}[Proof of Theorem \ref{thm:Solver}] 
+Let $\mathcal{D}(\tilde{H})$ and $\mathcal{D}(\bbtil)$ denote the data-structure that maintains a dynamic (sparse) Schur complement $\tilde{H}$ of $G$ and an approximate dynamic Projection $\bbtil$ of $\proj{G}{S}\bb$, respectively. Set $\epsilon \gets (\epsilon / 10)$ for both data-structures. Our dynamic solver simultaneously maintains $\mathcal{D}(\tilde{H})$ and $\mathcal{D}(\bbtil)$. Since $\mathcal{D}(\bbtil)$ supports only up to $\beta^3 m^{1/2} \epsilon (\poly \log n)^{-1}$, we rebuild both data-structures after such many operations. 
+
+We now describe the implementation of the operations. First, we find the first $\beta m$ entries with maximum value in $\bb$. We then take the corresponding vertices and initialize $S'$ and $T'$ to be these $\beta m$ vertices. The implementation of these data-structures involves including the endpoints of each edge with probability $\beta$ to $S$ and $T$, respectively. We couple these algorithms such that $S = T$, and this property will be maintained throughout the algorithm. The operations \textsc{Insert} and \text{Delete} on $G$ are simply passed to $\mathcal{D}(\tilde{H})$ and $\mathcal{D}(\bbtil)$. The operation \textsc{Change$(u,\bb'(u), v, \bb'(v))$} is passed to $\mathcal{D}(\bbtil)$. Upon receipt of a query $\xx(u)$, for some vertex $u \in V$, i.e., operation $\textsc{Solve}(u)$, we declare $u$ a terminal (using the operation $\textsc{AddTerminal}(u)$ of both $\mathcal{D}(\tilde{H})$ and $\mathcal{D}(\bbtil)$). We then proceed by extracting an approximate Schur complement $\tilde{H}$ of $G$  from $\mathcal{D}(\tilde{H})$ and an approximate projection vector $\bbtil$ from $\mathcal{D}(\bbtil)$. Finally, using a black-box Laplacian solver~\cite{KoutisMP11}, we compute a solution vector $\xxtil_T$ to the system $\LL_{\tilde{H}} \xxtil_T = \bbtil$ and output $\xxtil_T(u)$ (this is possible since $u$ was added to $T$).
+
+We next show the correctness of the operation $\textsc{Solve}(u)$. The Laplacian solver guarantees that the vector $\tilde{\xx}_T$ satisfies
+\begin{equation}
+\label{eq: laplacGuarantee}
+\vecnorm{\xxtil_T-\LL_{\tilde{H}}^\dag\bbtil}_{\LL_{\tilde{H}}}\le (\epsilon/10) \vecnorm{\LL_{\tilde{H}}^\dag\bbtil}_{\LL_{\tilde{H}}}.
+\end{equation}
+
+Data-structure $\mathcal{D}(\bbtil)$ guarantees that
+\begin{equation}
+\label{eq: projGaurantee}
+	\vecnorm{\bbtil - \proj{G}{T} \bb}_{\SC(G,T)^\dag} \leq (\epsilon/10) \vecnorm{\bb}_{\LL^\dag}.
+\end{equation}
+
+By Lemma~\ref{lem:energy_decomp}, we know $\vecnorm{\proj{G}{T} \bb}_{\SC(G,T)^\dag}\le \vecnorm{\bb}_{\LL^\dag}$. 
+Bringing together Equations~(\ref{eq: laplacGuarantee}) and~(\ref{eq: projGaurantee}) and applying Lemma~\ref{lem:SolverApprox} with $k=\vecnorm{\bb}_{\LL^\dag}$, $\LL := \SC(G,T)$, $\bb := \proj{G}{T} \bb$, $\LL_{\tilde{H}}$ and $\bbtil$ yield
+\[	\vecnorm{\xxtil_T-\SC(G,T)^\dag \proj{G}{T} \bb}_{\SC(G,T)}\le \epsilon k.
+\]
+Using Lemma~\ref{fac:solve_by_sc_and_proj} we can lift the vector $\xxtil_T$ to a solution $\xxtil$ such that
+\[
+	\vecnorm{\xxtil-\LL^{\dag}\bb}_{\LL}\le \epsilon k= \epsilon \vecnorm{\bb}_{\LL^\dag} = \epsilon \vecnorm{\LL^\dag\bb}_{\LL}.
+\] 
+
+Finally, we bound the running time of our dynamic solver. Changes in the demand vector $\bb$ can be performed in $O(1)$ times, thus having negligible affect in our running times.  The insertion or deletion of an edge in $G$ can be supported in $\tilde{O}(1)$ expected amortized time by both $\mathcal{D}(\tilde{H})$ and $\mathcal{D}(\bbtil)$. Since we build our data-structures every $\beta^3 m^{1/2} \epsilon (\poly \log n)^{-1}$ operations, and the total rebuild cost is dominated by $\tilde{O}(m \beta^{-2} \epsilon^{-4})$, it follows that the amortized cost per edge insertion or deletion is 
+\[
+	\frac{\tilde{O}(m \beta^{-2} \epsilon^{-4})}{\beta^3 m^{1/2} \epsilon (\poly \log n)^{-1}} = \tilde{O}(m^{1/2} \beta^{-5} \epsilon^{-5}).
+\]
+
+The cost of any query is dominated by (1) the cost of declaring the queried vertex $u$ a terminal and (2) the cost of extracting $\tilde{H}$ and $\bbtil$. Since (1) can be performed in $\tilde{O}(1)$ amortized time, we only need to analyze (2). Size of the terminal set $S=T$, which can be easily shown to be $O(\beta m)$ with high probability, immediately implies that the running time for (2) is dominated by $\tilde{O}(\beta m \epsilon^{-2}) = \tilde{O}(\beta m \epsilon^{-5})$, which also bounds the query cost.
+
+Combining the above bounds on the query and update time, we obtain the following trade-off
+\[
+	\tilde{O}\left( (m^{1/2} \beta^{-5} + \beta m )\epsilon^{-5} \right)
+\]
+which is minimized when $\beta = m^{-1/12}$, thus giving an expected amortized update and query time of
+\[
+	\tilde{O}(m^{11/12} \epsilon^{-5}).
+\]
+
+We can replace $m$ by $n$ in the above running time guarantee since by assumption $G$ has bounded-degree throughout the algorithm.
+\end{proof}
+
+We next prove Lemma~\ref{lem:SolverApprox}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:SolverApprox}]
+We will use triangle inequality to decompose the error as: 
+\begin{align}
+\vecnorm{\xxtil-\LL^\dag\bb}_{\LL}
+=&\vecnorm{\xxtil-\LLtil^\dag\bbtil+\LLtil^\dag\bbtil-\LLtil^\dag\bb+\LLtil^\dag\bb-\LL^\dag\bb}_{\LL}
+\nonumber \\
+\le&\vecnorm{\xxtil-\LLtil^\dag\bbtil}_{\LL}+\vecnorm{\LLtil^\dag\bbtil-\LLtil^\dag\bb}_{\LL}+\vecnorm{\LLtil^\dag\bb-\LL^\dag\bb}_{\LL},
+\label{eq:ErrorSplit}
+\end{align}
+and bound each of them separately.
+
+\begin{tight_enumerate}
+\item The first term can be bounded by first
+invoking the similarity of $\LL$ and $\LLtil$ to
+change the norm to $\LLtil$,
+and applying the guarantees of the solve involving $\LLtil$:
+\[
+\vecnorm{\xxtil-\LLtil^\dag\bbtil}_{\LL}
+\leq
+\sqrt{(1+2\epsilon)} \vecnorm{\xxtil-\LLtil^\dag\bbtil}_{\LLtil}
+\leq
+2
+\vecnorm{\xxtil-\LLtil^\dag\bbtil}_{\LLtil}
+\leq
+2 \epsilon \vecnorm{\bbtil}_{\LLtil^\dag}.
+\]
+This norm can in turn be transferred back to $\LL$,
+and the discrepancy between $\bb$ and $\bbtil$ absorbed
+using triangle inequality:
+\[
+\leq
+3 \epsilon \vecnorm{\bbtil}_{\LL^\dag}
+\leq
+3 \epsilon \left(\vecnorm{\bb}_{\LL^\dag}+\vecnorm{\bbtil-\bb}_{\LL^\dag}\right)
+\le 3 \epsilon (1+\epsilon) k\\
+\le 5 \epsilon k.
+\]
+%\begin{align*}
+%&\vecnorm{\xxtil-\LLtil^\dag\bbtil}_{\LL}\\
+%\le &\sqrt{(1+2\epsilon)} \vecnorm{\xxtil-\LLtil^\dag\bbtil}_{\LLtil}\\
+%\le &\sqrt{(1+2\epsilon)} \epsilon \vecnorm{\LLtil^\dag\bbtil}_{\LLtil}\\
+%= &\sqrt{(1+2\epsilon)} \epsilon \vecnorm{\bbtil}_{\LLtil^\dag}\\
+%\le &(1+2\epsilon) \epsilon \vecnorm{\bbtil}_{\LL^\dag}\\
+%\le &(1+2\epsilon) \epsilon \left(\vecnorm{\bb}_{\LL^\dag}+\vecnorm{\bbtil-\bb}_{\LL^\dag}\right)\\
+%\le &(1+2\epsilon) \epsilon (1+\epsilon)\vecnorm{\bb}_{\LL^\dag}\\
+%\le &4 \epsilon \vecnorm{\bb}_{\LL^\dag}.
+%\end{align*}
+\item The second term follows from combining the norms
+in $\LLtil$ and $\LL$ using the approximations between
+these matrices:
+\[
+\vecnorm{\LLtil^\dag\bbtil-\LLtil^\dag\bb}_{\LL}
+=
+\vecnorm{\bbtil-\bb}_{\LLtil^\dag\LL\LLtil^\dag}
+\leq
+2 \vecnorm{\bbtil-\bb}_{\LLtil^\dag\LLtil\LLtil^\dag}
+=
+2 \vecnorm{\bbtil-\bb}_{\LLtil^\dag},
+\]
+and once again converting the norm back from $\LLtil$ to $\LL$:
+\[
+\leq
+4 \vecnorm{\bbtil-\bb}_{\LL^\dag}
+\leq
+4 \epsilon  k.
+\]
+%\begin{align*}
+%&\vecnorm{\LLtil^\dag\bbtil-\LLtil^\dag\bb}_{\LL}\\
+%=&\vecnorm{\bbtil-\bb}_{\LLtil^\dag\LL\LLtil^\dag}\\
+%\le&\sqrt{1+2\epsilon}\vecnorm{\bbtil-\bb}_{\LLtil^\dag\LLtil\LLtil^\dag}\\
+%=&\sqrt{1+2\epsilon}\vecnorm{\bbtil-\bb}_{\LLtil^\dag}\\
+%\le&\sqrt{1+2\epsilon}\sqrt{1+\epsilon}\vecnorm{\bbtil-\bb}_{\LL^\dag}\\
+%\le&2\vecnorm{\bbtil-\bb}_{\LL^\dag}\\
+%\le&2\epsilon\vecnorm{\bb}_{\LL^\dag}.
+%\end{align*}
+\item The third term can first be written in terms
+of the norm of $\bb$ against a matrix involving the
+difference between $\LL$ and $\LLtil$:
+\[
+\vecnorm{\LLtil^\dag\bb-\LL^\dag\bb}_{\LL}
+=
+\vecnorm{\left(\LLtil^\dag-\LL^\dag\right)\bb}_{\LL}
+=
+\vecnorm{\LL^{\dag /2} \bb}_{
+	\left( \LL^{1/2} \left(\LLtil^\dag-\LL^\dag\right) \LL^{1/ 2} \right)^2}
+\]
+where because $\LL^{1/2} \left(\LLtil^\dag-\LL^\dag\right) \LL^{1/ 2}$ is a symmetric matrix, we have by
+the definition of operator norm:
+\begin{equation}
+\leq
+\vecnorm{ \LL^{1/2} \left(\LLtil^\dag-\LL^\dag\right) \LL^{1/ 2}}_{2}^2
+\vecnorm{\LL^{\dag/2}\bb}_{2}
+=
+\norm{ \LL^{1/2} \left(\LLtil^\dag-\LL^\dag\right) \LL^{1/ 2}}_{2}^2
+\vecnorm{\bb}_{\LL^{\dag}}.
+\label{eq:EigBound}
+\end{equation}
+%\begin{align*}
+%&\vecnorm{\LLtil^\dag\bb-\LL^\dag\bb}_{\LL}\\
+%=&\left(\bb^\top (\LLtil^\dag-\LL^\dag)\LL(\LLtil^\dag-\LL^\dag)\bb\right)^{\frac{1}{2}}\\
+%=&\left(\bb^\top \LL^{\dag/2}\LL^{1/2}(\LLtil^\dag-\LL^\dag)\LL^{1/2}\LL^{1/2}(\LLtil^\dag-\LL^\dag)\LL^{1/2}\LL^{\dag/2}\bb\right)^{\frac{1}{2}}\\
+%=&\left(\bb^\top \LL^{\dag/2}\left(\LL^{1/2}(\LLtil^\dag-\LL^\dag)\LL^{1/2}\right)^2\LL^{\dag/2}\bb\right)^{\frac{1}{2}}\\
+%\le&\left(\left|\lambda_{max}\left(\LL^{1/2}(\LLtil^\dag-\LL^\dag)\LL^{1/2}\right)\right|^2\cdot \left(\bb^\top \LL^{\dag/2}\LL^{\dag/2}\bb\right)\right)^{\frac{1}{2}}\\.
+%\end{align*}
+Composing both sides of $\LLtil\approx_\epsilon \LL$
+by $\LL^{1/2}$ gives $\LL^{1/2}\LLtil\LL^{1/2}\approx_\epsilon \LL^{1/2}\LL\LL^{1/2}$, or upon rearranging:
+\[
+-\epsilon \II \preceq
+\LL^{1/2}(\LLtil^\dag-\LL^\dag)\LL^{1/2}
+\preceq \epsilon \II,
+\]
+or $\norm{\LL^{1/2}(\LLtil^\dag-\LL^\dag)\LL^{1/2}}_2^2
+\leq \epsilon$.
+Substituting this bound into Equation~\ref{eq:EigBound}
+above then gives the result.
+%
+%\begin{align*}
+%&\vecnorm{\LLtil^\dag\bb-\LL^\dag\bb}_{\LL}\\
+%\le&\left(\left|\lambda_{max}\left(\LL^{1/2}(\LLtil^\dag-\LL^\dag)\LL^{1/2}\right)\right|^2\cdot \left(\bb^\top \LL^{\dag/2}\LL^{\dag/2}\bb\right)\right)^{\frac{1}{2}}\\
+%\le& \epsilon \vecnorm{\bb}_{\LL^\dag}
+%\end{align*}
+\end{tight_enumerate}
+Summing up these three cases as
+in Equation~\ref{eq:ErrorSplit}
+then gives the overall result
+\[
+\vecnorm{\xxtil-\LL^\dag\bb}_{\LL}
+\le 10\epsilon k
+.
+\]
+\end{proof}
+
+\subsection{Dynamic Projection}
+\label{subsec:DynamicProjection}
+
+%We first study this separate problem of maintaining
+%projections and its associated structural results.
+
+We next discuss the main ideas behind the dynamic algorithm that maintains an approximate projection in Lemma~\ref{lem:DynamicProjection} and then formally describe the implementation of this data-structure together with its running time guarantees. To this end, suppose we are given an approximate projection $\bbtil$ of $\proj{G}{S} \bb$ satisfying the following inequality
+\begin{equation}
+\label{eq:proj_approx_guarantee}
+\vecnorm{\bbtil-\proj{G}{S}\bb}_{\LL^\dag}
+\leq
+\epsilon \vecnorm{\bb}_{\LL^\dag}
+\end{equation}
+The crucial idea is to exploit the fact that the right hand side of the above inequality $\vecnorm{\bb}_{\LL^\dag}$ corresponds to the square root of the energy need by the electrical flow to route $\bb$ (see Lemma~2.1 in~\cite{MillerP13}). Since we assume that our dynamic graph $G$ has bounded-degree, this energy is lower-bounded by
+
+\[
+	\vecnorm{\bb}_{L^{\dagger}} \geq \sqrt{\sum_{u \in V} \left(\frac{|\bb(u)|}{\deg(u)} \right)} = \Omega \left(\sqrt{\sum_{u \in V} |\bb(u)|}\right).
+\]
+
+Let $S'$ be the set of $\beta m$ vertices such that their corresponding coordinates in $\bb$ have the largest values. Without loss of generality, scale all the entries in the vector $\bb$ such that 
+\begin{equation}
+\label{eq:scaling}
+\abs{\bb(u)} \ge 1, \quad \forall u \in S' \quad \text{ and } \quad
+\abs{\bb(u)} \le 1, \quad \forall u\in V \setminus S'
+\end{equation}
+
+By definition of $S'$, after 
+up to $(\beta m)/2$ operations in our data-structure, we know that at least half of the vertices in $S'$ will keep their corresponding $\bb$ values.
+Thus the allowable error from right hand side of
+Equation~(\ref{eq:proj_approx_guarantee}), $\vecnorm{\bb}_{\LL^{\dag}}$, is lower bounded by $\Omega(\sqrt{\beta m})$. Our goal is to control the error between the maintained approximate projection $\bbtil$ and the true projection $\proj{G}{S} \bb$. Our algorithm has two main components. First, it shows how to use a Laplacian solver that computes an approximate projection $\bbtil$ of $\proj{G}{S} \bb$ satisfying Equation~(\ref{eq:proj_approx_guarantee}) in nearly-linear time. Second, it gives a way to control the error of the projection $\proj{G}{S} \bb$ under terminal additions to $S$ with respect to the $\vecnorm{\cdot}_{\LL^{\dag}}$ norm.  
+
+The initialization lemma, whose proof is deferred to Subsection~\ref{subsec:Errors} is given below.
+
+\begin{lemma}
+\label{lem:proj_init} 
+Given an unweighted graph $G=(V,E)$ with $n$ vertices and $m$ edges,  a demand vector $\bb\in \mathbb{R}^n$, set of vertices $S\subseteq V$ and an error parameter $\epsilon > 0$, there is an $\tilde{O}(m)$ time algorithm that computes a vector $\bbtil$ such that \[ \vecnorm{\bbtil-\proj{G}{S} \bb}_{\LL^\dag}\le \epsilon \vecnorm{\bb}_{\LL^\dag}. \]
+\end{lemma}
+
+%To change $\bb_u$ to $\bb_u'$ for some $u\in S$, we simply add the difference $\bb_u'-\bb_u$ to the maintained $\bbtil$.
+%In this case, the difference between $\bbtil$ and
+%$\bbast$ does not change.
+%Also, to insert or delete some edge $e$ whose endpoints are
+%in $S$, we do not need to change $\bbtil$ since $\proj{G}{S}$
+%is independent from the edges in $S$ by definition.
+
+To elaborate on the second component of the algorithm, consider the error induced on $\proj{G}{S} \bb$ when we add a vertex $u$ to some terminal set $S$
+\[
+\vecnorm{\proj{G}{S}\bb-\proj{G}{\newS}\bb}_{\LL^\dag}, \quad \text{ where } \newS = S \cup \{u\}. 
+\]
+
+In other words, the above expression gives the error when we simply keep the same vector $\bb$ under a terminal addition to the set $S$. We will show that over a certain number of such addition we can bound the compounded error by $O(\sqrt{\beta m})$. Since the latter is a lower bound on $\vecnorm{\bb}_{\LL^\dag}$, it follows that the maintained projection still provides a good approximation guarantee. The following lemma, whose proof is deferred to Subsection~\ref{subsec:Stability}, bounds the error after one terminal addition.
+
+\begin{restatable}{lemma}{DoNothing}
+	\label{lem:DoNothing} 
+Consider an unweighted undirected bounded-degree graph $G=(V,E)$, a demand vector $\bb \in \mathbb{R}^{n}$ and a parameter $\beta \in (0,1)$. Let $S \subseteq V$ with $|S| = O(\beta m)$ such that $\abs{\bb(u)} \geq 1$ for all $u \in S$, and $\abs{\bb(u)} \leq 1$ for all $u \in V \setminus S$. For each edge in $G$, include its endpoints to $S$ independently, with probability at least $\beta$. Then, for any vertex $u \in V \setminus S$, with high probability
+	\[
+	\vecnorm{\proj{G}{S}\bb-\proj{G}{\newS}\bb}_{\LL^\dag}=\tilde{O}(\beta^{-5/2}), \quad \text{ where } \newS = S \cup \{u\}.
+	\]
+	%Note that the length of $\proj{G}{S}\bb-\proj{G}{S\cup\{u\}}\bb$ is $|S|$, not $n$. We assume $\bb_{x}=0$ for all $x\in \bar{S}$ to calculate its $\LL_{G}^\dag$ norm.
+\end{restatable}
+
+We now have all the necessary tools to give a dynamic data-structure that maintains an approximate projection, i.e., prove Lemma~\ref{lem:DynamicProjection}.
+\begin{proof}[Proof of Lemma~\ref{lem:DynamicProjection}]
+Given the input demand vector $\bb$, let $S'$ be the set of $\beta m$ vertices such that their corresponding coordinates in $\bb$ have the largest values.  Without loss of generality, scale $\bb$ according to Equation~(\ref{eq:scaling}). For each edge in $G$ include its endpoints to $S'$ independently, with probability at least $\beta$. %If such scaling is not possible, the we just added all non-zero $\bb$ and all vertices used by the updates into $S$. The size of $S$ is $O(m\beta)$ and we can maintain the projection exactly because $\proj{G}{S}\bb=\bb$.)
+
+\sloppy We next describe the implementation of the operations. For implementing procedure  $\textsc{Initialize}(G,S',\beta)$, we invoke Lemma~\ref{lem:proj_init} with $\epsilon/2$. Let $\bbtil$ be the output approximate projection satisfying Equation~(\ref{eq:proj_approx_guarantee}) with error parameter $\epsilon/2$ and set $S = S'$. As we will shortly see, operations $\textsc{Insert}$ and $\textsc{Delete}$ will be reduced to adding terminals to the set $S$. Thus we first discuss the implementation of the operation $\textsc{AddTerminal}$. To this end, let $u$ be a non-terminal vertex that we want to append to $S$. We set $S = S \cup \{ u \}$ and simply add an entry $\bbtil(u) = 0$ to $\bbtil$ while keeping the rest of the entries unaffected. To insert or delete an edge from the current graph, we simply run $\textsc{AddTerminal}$ procedure for the edge endpoints. 
+
+Consider the operation $\textsc{Change}(u, \bb(u)', v, \bb(v)')$. We first invoke $\textsc{AddTerminal}$ on both $u$ and $v$ and then add $\bb(u)' - \bb(u)$ to $\bbtil(u)$ and $\bb(v)' - \bb(v)$ to $\bbtil(v)$. Finally, to implement $\textsc{Query}$ we simply return the approximate projection $\bbtil$.
+
+We next analyze the correctness of our data-structure which solely depends on the correctness of \textsc{AddTerminal} and \textsc{Change} operations.  We will show that after $k$ many such operations, our maintained approximate projection $\bbtil$ satisfies
+\begin{equation}
+\label{eq: compundedError}
+\vecnorm{\bbtil-\proj{G}{S}\bb}_{\LL^\dag} \leq
+\tilde{O}(k \beta^{-5/2}) + (\epsilon/2) \vecnorm{\bb}_{\LL^\dag},
+\end{equation}
+where $S$ denotes the set of terminals after $k$ operations. Note that when $(k = 0)$, the above inequality holds by Lemma~\ref{lem:proj_init} that implements the initialization. Let us analyze the error when a single terminal is added to $S$, i.e., $(k=1)$. Then Lemma~\ref{lem:DoNothing} implies that
+\[
+	\vecnorm{\proj{G}{S}\bb-\proj{G}{\newS}\bb}_{\LL^\dag}=\tilde{O}(\beta^{-5/2}), \quad \text{ where } \newS = S \cup \{u\}.
+\]
+
+Combining these two guarantees and applying triangle inequality, we get that the error after one terminal addition is
+\begin{align*}
+	\vecnorm{\bbtil-\proj{G}{\newS}\bb}_{\LL^\dag} & = \vecnorm{\bbtil-\proj{G}{\newS}\bb + \proj{G}{S}\bb - \proj{G}{S}\bb}_{\LL^\dag} \\
+	& \leq \vecnorm{\bbtil -\proj{G}{S}\bb}_{\LL^\dag} + \vecnorm{\proj{G}{S}\bb-\proj{G}{\newS}\bb}_{\LL^\dag} \\
+	& \leq \tilde{O}(\beta^{-5/2}) + (\epsilon/2) \vecnorm{\bb}_{\LL^\dag}.
+\end{align*}
+
+Next, to analyze the changes in the values of $\bb$, let the updated $\bb'$ be the updated vector $\bb$. Let $\bbtil'$ be the updated $\bbtil$ and let $\proj{G}{S} \bb '$ be the updated $\proj{G}{S} \bb$. Using the fact that $u$ and $v$ are added to $S$, we get that
+\[
+		(\bbtil - \bbtil') = (\bb - \bb') = (\proj{G}{S} \bb - \proj{G}{S} \bb'),
+\]
+which in turn implies that
+\[
+		(\bbtil - \proj{G}{S} \bb) = (\bbtil' - \proj{G}{S} \bb'),
+\]
+and thus the error vector does not change.
+
+We showed that after each operation, either the correct vector moves by at most $\tilde{O}(\beta^{-5/2})$ with respect to its $\vecnorm{\cdot}_{\LL^{\dag}}$ norm, or $\bbtil - \proj{G}{S}$ does not changes. Thus repeating the above argument $k$ times yields Equation~(\ref{eq: compundedError}). Setting $k = c_{\textrm{EN}} \cdot m^{1/2} \beta^{3} \epsilon (\poly \log n)^{-1})$ such that $\vecnorm{\bb}_{\LL^\dag} = c_{\textrm{EN}} \cdot \sqrt{\beta m}$, we get that
+\[
+	\vecnorm{\bbtil-\proj{G}{S}\bb}_{\LL^\dag} \leq (\epsilon/2) c_{\textrm{EN}} \sqrt{\beta m} + (\epsilon/2) \vecnorm{\bb}_{\LL^\dag} \leq \epsilon \vecnorm{\bb}_{\LL^\dag}.
+\]
+%where the last inequality uses the fact that $\vecnorm{\bb}_{\LL^\dag} = \Omega(\sqrt{\beta m})$.
+
+For the running time, Lemma~\ref{lem:proj_init} implies that the initialization cost is bounded by $\tilde{O}(m)$. Since the size of the maintained vector $\bbtil$ is bounded by $|S|$, it follows that the query cost is $O(\beta m)$. All the remaining operations can be implemented in $O(1)$ time.
+\end{proof}
+
+\subsection{Initialization of Approximate Projection Vector}
+\label{subsec:Errors}
+
+In this subsection we show how to compute an initial approximate projection vector of $\proj{G}{S} \bb$, i.e., we prove Lemma~\ref{lem:proj_init}. 
+
+
+%as well as the combination
+%of errors from Lemma~\ref{lem:SolverApprox}.
+
+%--- REVIEW POTENTIALS HERE ----
+
+%\begin{fact}[\cite{DoyleS84}]
+%\label{fac:voltage_interpret}
+%For a given graph $G$, consider the (unique) electrical flow from $u$ to $v$ satisfying $\ppi(u) =1$, $\ppi(v) = 0$ and $\ppi(y) = \frac{1}{\deg(y)} \sum_{z \sim y} \ppi(z)$, for any $y \in V \setminus \{u,v\}$, where $\ppi$ is the vector of vertex potentials. Then $\ppi(y)$ is the probability of a random walk starting at $y$ reaches $u$ before hitting $v$.
+%In the unique electrical flow on $G$ satisfying $\ppi(u)=1$, $\ppi(v)=0$ and $\ppi_y=\frac{1}{\deg(y)}\sum_{z\sim y}\ppi(z)$ for any $y\neq u, v$, $\ppi_y$ is the probability of a random walk starting at $y$ and reaching $u$ before $v$.
+%\end{fact}
+
+\begin{proof}[Proof of Lemma~\ref{lem:proj_init}]
+%Without lose of generality, assume $G$ is connected and $S\neq \emptyset$.
+
+Define $F = V \setminus S$ and let $G'$ be an $n'$-vertex graph obtained from $G$ by contracting all vertices in $S$ within $G$ into a single vertex $s$ and keeping parallel edges. Let $\LL'$ denote the corresponding Laplacian matrix of $G'$ and consider the induced vertex mapping $\gamma : V \rightarrow V(G')$ with $\gamma(u) = u$ for $u \in F$ and $\gamma(u)  = s$ for $u \in S$. Let $\bb' \in \mathbb{R}^{n'}$ be the corresponding demand vector in $G'$  such that for $u \in V$, $\bb'(\gamma(u)) = \bb(u)$ if $\gamma(u) = u$ and $\bb'(\gamma(u)) = \sum_{v \in S} \bb(v)$ otherwise. For the given error parameter $\epsilon > 0$, we can invoke a black-box Laplacian solver to compute an approximate solution vector $\tilde{\vv}'$ to $\vv' = \LL'^{\dag}\bb'$ such that
+\begin{equation}
+\label{eq:voltage_error}
+	\vecnorm{\tilde{\vv}' - \vv'}_{\LL'} \leq \epsilon \vecnorm{\vv'}_{\LL'}.
+\end{equation}
+
+Now, to lift back the vector $\tilde{\vv}'$ to $G$ we define new vectors $\tilde{\vv}$ and $\vv$ such that for all $u \in V$
+\[
+	\tilde{\vv} (u) : = \tilde{\vv}'(\gamma(u)) \text{ and } \vv(u) : = \vv'(\gamma(u)).
+\]
+
+Observe that for any edge $e=(u,v)$ in $G$, we have that
+\[ (\tilde{\vv} (u)- \tilde{\vv} (v)) = (\tilde{\vv}' (u)- \tilde{\vv} (v)) \text{ and } (\vv (u)- \vv (v)) = (\vv' (u)- \vv' (v)).
+\]
+
+The above relations imply that the approximation guarantee from Equation~(\ref{eq:voltage_error}) can be written as follows
+\begin{equation}
+\label{eq: liftedVoltageError}
+	\vecnorm{\tilde{\vv} - \vv}_{\LL} \leq \epsilon \vecnorm{\vv}_{\LL}.
+\end{equation}
+
+It is well known that if we interpret $G$ as a resistor network, $\vv$ represents the voltage vector on the vertices induced by the electrical flow that routes a certain demand in the network~(see e.g.,~\cite{DoyleS84}). Thus, by linearity of electrical flows and our construction, we can view $\vv$ as being the sum of the voltage vectors corresponding to the electrical flows that route $\bb(u)$ amount of flow to $S$, where sum is taken over all $u \in F$. By Lemma~\ref{lem:min_energy_to_S}, for each $u \in F$, the demand corresponding to the electrical flow that send $\bb(u)$ units of flow to $S$ is given by 
+\[
+  \bb(u) (\boldone_u - \proj{G}{S} \boldone_u).
+\]
+
+Summing over all $u \in F$ we get the demand vector corresponding to $\vv$
+\begin{align*}
+	\sum_{u \in F} \bb(u) (\boldone_u - \proj{G}{S} \boldone_u) & = \left(\bb|_F - \proj{G}{S} \bb|_F \right) = \left( \bb|_F - \proj{G}{S} (\bb - \bb|_S) \right) \\
+	&  = \left( \bb|_F - \proj{G}{S} \bb - \bb|_S\right),
+\end{align*}
+where $\bb|_U$ is the restriction of $\bb$ on the subset $U$ with $\bb|_U (u) = \bb(u)$ if $u \in U$, and $\bb|_U(u) = 0$ otherwise. Since we determined the demand vector corresponding to $\vv$, we get that
+\begin{equation}
+\label{eq: relationApprox}
+	\LL \vv = \left( \bb|_F - \proj{G}{S} \bb - \bb|_S\right).
+\end{equation}
+
+Define the approximate project vector $\tilde{\bb}$ that our algorithm outputs using the following relation
+\begin{equation}
+\label{eq: relationExact}
+	\bbtil := \left( \bb|_F - \LL \tilde{\vv} - \bb|_S \right),
+\end{equation}
+
+where $\tilde{\vv}$ is the extended voltage vector we defined above. To complete the proof of the lemma, it remains to bound the difference between $\bbtil$ and $\proj{G}{S} \bb$ with respect to the $\LL^\dag$ norm. To this end, using Equations~(\ref{eq: relationApprox}) and~(\ref{eq: relationExact}) we have
+\begin{align*}
+	\vecnorm{\bbtil - \proj{G}{S} \bb}_{\LL^{\dag}} & = \vecnorm{\bb|_F - \LL \tilde{\vv} - \bb|_S - \left( \bb|_F - \LL \vv - \bb|_S\right)}_{\LL^{\dag}} \\
+	& = \vecnorm{\LL \tilde{\vv} - \LL \vv}_{\LL^{\dag}} = \vecnorm{ \tilde{\vv} - \vv}_{\LL}.
+\end{align*} 
+Using the approximate guarantee in Equation~(\ref{eq: liftedVoltageError}) we have that
+\[
+  \vecnorm{\tilde{\vv} - \vv}_{\LL} \leq \epsilon \vecnorm{\vv}_{\LL} = \epsilon \vecnorm{\vv'}_{\LL'} = \epsilon \vecnorm{\bb'}_{\LL'^{\dag}} \leq \epsilon  \vecnorm{\bb}_{\LL^\dag},
+\]
+where the last inequality follows from the fact that the minimum energy needed to route $\bb$ becomes smaller when contracting vertices.
+\end{proof}
+
+
+
+\subsection{Stability of Projected Vectors}
+\label{subsec:Stability}
+
+In this subsection we prove our core structural observation, namely that  the projection vectors remain stable under the addition of a new terminal vertex, as stated in Lemma~\ref{lem:DoNothing}.
+
+We start by considering the projection vector $\proj{G}{S} \boldone_u$, where $u \in F = V \setminus S$. Recall that for $s \in S$, Lemma~\ref{fac:StopVertexDistribution} gives that $[\proj{G}{S} \boldone_u](s)$ is the probability that the random walk that starts at $u$ hits the set $S$ at the vertex $s$. Equivalently, we can view the probability of this walk as routing a fraction of $\boldone_u$ from $u$ to $s$. Now, consider the operation of adding a non-terminal $u \in F$ to $S$, i.e., $\newS = S \cup \{u\}$. We observe that the fraction of $\boldone_u$ that we routed to some vertex $v$ in $S$ might have used the vertex $u \in F$. This indicates that this this fraction should have stopped at $u$, instead of going to other vertices in $S$, which in turn implies that the old projection vector $\proj{G}{S} \boldone_u$ is not valid anymore. We will later show that this change is tightly related to the load that random walks from other vertices in $F$ put on the new terminal vertex $u$. In the following we focus on showing a provable bound on this load, which in turn will allow us to control the error for the maintained projection vector.
+
+Concretely, for each vertex $u \in F$, we want to bound the load incurred by the random walks of the other vertices $v \in F \setminus u$ to the set $S$. For the purposes of our proof, it will be useful to introduce some random variable. For $v \in F$, let $Z_v(S)$ be the set of vertices visited in a random walk starting at $v$ and ending at some vertex in $S$. For $t \geq 0$, let $X_v(t)$ be the set of vertices visited in a random walk starting at $v \in F$ after $t$ steps. For a demand vector $\bb$ and any two vertices $u,v \in F$, the contribution of $v$ to the load of $u$, denoted by $Y_v(u)$, is defined as follows
+\[
+	Y_v(u) = \bb(v) \cdot \boldone_{(u \in Z_v(S))}.
+\] 
+
+The \emph{load} of a vertex $u \in F$, denoted by $N_u$, is obtained by summing the contributions over all vertices in $F$, i.e.,
+\[
+	N_u = \sum_{v \in F} Y_v(u).
+\]
+
+The following lemma gives a bound on the expected load of every non-terminal vertex.
+
+\begin{lemma} 
+\label{lem:VertexLoad}
+For a parameter $\beta \in (0,1)$ and every vertex $u \in F$ we have that $\expec{}{N_u} = \tilde{O}(\beta^{-2})$. 
+\end{lemma}
+
+For proving the above lemma it will be useful to rewrite the load quantity. To this end, recall that in the proof of Theorem~\ref{thm:RandomWalkProperties} we have shown that any random walk that start at a vertex $v$ of length $\ell = \tilde{O}(\beta^{-2})$ hits a vertex in the terminal set $T$ with probability at least $1 - 1/n^{c}$, for some large constant $c$. Note that by construction of $S$ in Lemma~\ref{lem:DoNothing}, the exact same argument applies to the set $S$. Thus, instead of terminating the random walks once they hit $S$, we can run all the walks from the vertices in $F$ up to $\ell$ steps. The latter together with the assumption $\bb(v) \leq 1$ for all $v \in F$~(provided by Lemma~\ref{lem:DoNothing}) give that
+\begin{align*}
+\label{eq: expectedloadU}
+	\expec{}{N_u} & = \sum_{v \in F} \bb(v) \cdot \prob{v}{v \in Z_v(S)} \\
+	    & \leq \sum_{v \in F} \left( \prob{v}{\text{walk $w$ from $v$ uses $u$ in its first $\ell$ steps}} + \prob{v}{|w| > \ell} \right) \\
+	    & \leq \sum_{v \in F} \left(\sum_{0 \leq t \leq \ell}  \prob{v}{u \in X_v(t)} + 1/n^{c}\right) \\
+	    & \leq \sum_{0 \leq t \leq \ell} \left( \sum_{v \in V} \deg(v)\cdot \prob{v}{u \in X_v(t)} \right) + o(1). \numberthis
+\end{align*}
+
+It turns out that that the term contained in the brackets of Equation~(\ref{eq: expectedloadU}) equals $\deg(u)$. Formally, we have the following lemma.
+
+\begin{lemma}
+\label{lem:LULZ}
+Let $G$ be an undirected unweighted graph. For any vertex $u \in V$ and any length $t \geq 0$, we have \normalfont
+\[
+\sum_{v \in V} \deg\left(v\right) \cdot \prob{}{u \in X_v(t)}
+= \deg\left( u \right).
+\]
+\end{lemma}
+
+To prove this, we use the reversibility of random walks, along with the
+fact that the total probability over all edges of a walk starting at
+$e$ is $1$ at any time. Below we verify this fact in a more principled manner.
+
+\begin{proof}[Proof of Lemma~\ref{lem:LULZ}]
+The proof is by induction on the length of the walks $t$. When $t = 0$, we have
+\[
+\prob {}{u \in X_v(0)}
+=
+\begin{cases}
+1 & \text{if $u = v$},\\
+0 & \text{otherwise},
+\end{cases}
+\]
+which gives a total of $\deg(u)$.
+
+For the inductive case, assume the result is true for $t - 1$.
+The probability of a walk reaching $u$ after $t$ steps can then be written in terms of its location at time $t - 1$, the neighbor $x$ of $u$, as well as the probability of reaching there:
+\[
+\prob{}{u \in X_v(t)}
+=
+\sum_{x: (u, x) \in E}
+\frac{1}{\deg\left( x \right)}
+\prob{} {\vhat \in X_v(t-1)}
+.
+\]
+Substituting this into the summation to get
+\[
+\sum_{v \in V} \deg\left(v\right) \cdot \prob{}{u \in X_v(t)}
+=
+\sum_{v \in V} \deg\left(v\right)
+\sum_{x: (u, x) \in E}
+\frac{1}{\deg\left( x \right)}
+\prob{} {\vhat \in X_v(t-1)},
+\]
+which upon rearranging of the two summations gives:
+\[
+\sum_{x: (u,x) \in E}
+\frac{1}{\deg\left( x \right)}
+\left( 
+\sum_{v \in V} \deg\left(v\right) \cdot
+\prob{} {x \in X_v(t-1)}\right).
+\]
+By the inductive hypothesis, the term contained in the bracket
+is precisely $\deg(x)$, which cancels with the division,
+and leaves us with $\deg(u)$.
+Thus the inductive hypothesis holds for $t$ as well.
+\end{proof}
+
+Plugging Lemma~\ref{lem:LULZ} in Equation~(\ref{eq: expectedloadU}), along with the fact that by assumption $G$ has bounded degree we get that
+\[
+	\expec{}{N_u} \leq \deg(u) \cdot \ell = \tilde{O}(\beta^{-2}),
+\]
+thus proving Lemma~\ref{lem:VertexLoad}.
+
+
+
+
+
+
+
+
+
+
+
+
+%In other words, we want to obtain bounds on the ``load'' of any vertex $u \in \bar{S}$ incurred by the random walks from other vertices in $\bar{S}$. For the purposes of the proof, it will be useful to introduce some random variables. Let $\YY_{v}(u)$ denote the contribution of $v$ to the load of $u$: 
+%\[\YY_{v}(u)=\bb_v\prob{w_{v,S}}{u\in w_{v,S}}
+%\].
+%The \emph{load} of $u$, denoted by $\NN_{u}$, is the sum of all $\YY_v(u)$ for $v\in \bar{S}$:
+%\[
+%\NN_u=\sum_{v\in \bar{S}} \YY_{v}(u).
+%\]
+%
+%
+%
+%
+%\begin{proof}
+%	
+%	We can expand the expectation of $N_{u}$ as follows:
+%	\begin{align*}
+%	\NN_u & = \sum_{v \in \bar{S}} \YY_v(u) \\
+%	&\le \sum_{v \in \bar{S}} \prob{w_{v,S}}{u\in w_{v,S}}\\
+%	&\le \sum_{v \in \bar{S}} \sum_{t\ge 0}\prob{w_{v,S}}{u=(w_{v,S})_t}
+%	\end{align*}
+%	where the first inequality is because the assumption of $\bb_v\le 1$. The second inequality is not equality in general because the random walk $w_{v,S}$ may hit $u$ multiple times (at different $t$s).
+%	
+%	We expand this probability 
+%	\begin{align*}
+%	&\sum_{v \in \bar{S}} \sum_{t\ge 0}\prob{w_{v,S}}{u=(w_{v,S})_t}\\
+%	=& \sum_{v \in \bar{S}} \sum_{t\ge 0}\sum_{w\in W(v,S), w_t=u} \prob{w_{v,S}}{w_{v,S}=w}\\
+%	=& \sum_{v \in \bar{S}} \sum_{t\ge 0}\sum_{w\in W(v,S), w_t=u} \frac{1}{\deg(w_0=v)}\ldots \frac{1}{\deg(w_{t-1})}
+%	\end{align*}. Any $w\in W_{v,S}$ satisfying $w_t=u$ is just a path inside $G-S$ from $v$ to $u$. We can view $w$ as a path from $u$ to $v$ as well. Thus we can arrange the equation as 
+%	\begin{align*}
+%	&= \sum_{v \in \bar{S}} \sum_{t\ge 0}\sum_{w\in W(v,S), w_t=u} \frac{1}{\deg(w_0=v)}\ldots \frac{1}{\deg(w_{t-1})}\\
+%	&=\frac{\deg(u)}{\deg(v)} \sum_{v \in \bar{S}} \sum_{t\ge 0}\sum_{w\in W(v,S), w_t=u} \frac{1}{\deg(w_1)}\ldots \frac{1}{\deg(w_{t}=u)}\\
+%	&=\frac{\deg(u)}{\deg(v)} \sum_{v \in \bar{S}} \sum_{t\ge 0}\sum_{w\in W(u,S), w_t=v} \frac{1}{\deg(w_0=u)}\ldots \frac{1}{\deg(w_{t-1})}\\
+%	&=\frac{\deg(u)}{\deg(v)} \sum_{v \in \bar{S}} \sum_{t\ge 0}\sum_{w\in W(u,S), w_t=v} \prob{w_{u,S}}{w_{u,S}=w}\\
+%	&=\frac{\deg(u)}{\deg(v)} \sum_{t\ge 0}\sum_{v \in \bar{S}}\sum_{w\in W(u,S), w_t=v} \prob{w_{u,S}}{w_{u,S}=w}\\
+%	&=\frac{\deg(u)}{\deg(v)} \sum_{t\ge 0}\sum_{v \in \bar{S}}\prob{w_{u,S}}{(w_{u,S})_{(t)}=v}\\
+%	&=\frac{\deg(u)}{\deg(v)} \sum_{t\ge 0} \prob{w_{u,S}}{\ell(w_{u,S})\ge t+1}.
+%	\end{align*}
+%	By Corollary~\ref{cor:NumDistinctEdges} and Theorem \ref{thm:RandomWalkProperties}, a walk of length $\Omega(\beta^{-2}\log^3n)$
+%	is highly likely to visit at least $\Omega(\beta^{-1} \log{n})$ distinct edges,
+%	among which at least one should be added to $S$ with high probability. Thus, we bound $\NN_u$ by
+%	\begin{align*}
+%	\NN_u&=\frac{\deg(u)}{\deg(v)} \sum_{t\ge 0} \prob{w_{u,S}}{\ell(w_{u,S})\ge t+1}\\
+%	&\le \frac{\deg(u)}{\deg(v)} \sum_{0\le t\le c\cdot \beta^{-2}\log{n}^2} 1 + \sum_{t< c\cdot \beta^{-2}\log^2{n}}\prob{w_{u,S}}{\ell(w_{u,S})\ge t+1}.
+%	\end{align*}
+%	We split the summation into segments, each of length $L=c\cdot \beta^{-2}\log^2{n}$. The $k-th$ segment is 
+%	\[
+%	s_k=\sum_{kL< t\le (k+1)L}\prob{w_{u,S}}{len(w_{u,S})\ge t+1}
+%	\]. Since a random walk will hit $S$ with high probability after $L$ steps, so 
+%	\[\prob{w_{u,S}}{len(w_{u,S})\ge t+1}\le \frac{1}{2}\prob{w_{u,S}}{len(w_{u,S})\ge t+1+L}.
+%	\] Thus, $s_k\le \frac{1}{2}s_{k-1}$. Since $s_0\le L$, and by the sum of geometric series, $\sum_{k\ge 0}s_k$ is bounded by $\Otil(\beta^{-2})$. 
+%\end{proof}
+
+
+We now have all the tools to prove Lemma \ref{lem:DoNothing}.
+
+\begin{proof}[Proof of Lemma \ref{lem:DoNothing}]
+Recall that $\newS = S \cup \{u\}$, where $u$ is vertex in $F = V \setminus S$. We want to obtain a bound  on the difference $(\proj{G}{S} \bb - \proj{G}{\newS} \bb)$ with respect to the $\LL^{\dag}$ norm. We distinguish the following types of entries of the difference vector: (1) newly  added terminal $u$, (2) the old terminals $S$ and (3) the remaining non-terminal vertices $F \setminus \{u\}$. Note that $\proj{G}{S} \bb$ and $\proj{G}{\newS} \bb$ are not $n$-dimensional vectors, so we assume that all missing entries are appended with zeros. This also makes it possible to compute the $\LL^{\dag}$ norm.
+
+In what follows, we will repeatedly make use of the following relation by Lemma~\ref{fac:StopVertexDistribution} for vertices $u \in F$ and $v \in S$
+\[
+	\proj{G}{S}\boldone_u (v) = \sum_{\substack{u_0=u,\ldots,u_{k-1}\in F, \\ u_k=v}} \frac{\prod_{i=0}^{k-1} \ww_{u_i u_{i+1}}}{\prod_{i=1}^{k-1} \dd(u_i)}.
+\]
+
+For the type (1) entry, i.e., newly added terminal $u$, using the definition of the load $N_u$, we get:
+\begin{align*}
+\label{eq: type1}
+	[ \proj{G}{S} \bb - \proj{G}{\newS} \bb ] (u) & = -\sum_{\substack{u_0=u,\ldots,u_{k-1}\in F \setminus \{u\}, \\ u_k=u}} \bb(u_0) \cdot \frac{\prod_{i=0}^{k-1} \ww_{u_i u_{i+1}}}{\prod_{i=1}^{k-1} \dd(u_i)} \\
+	& = - \sum_{u_0 \in F} \expec{}{Y_{u_0}(u)} = - \expec{}{N_u}. \numberthis
+\end{align*}
+
+Note that for type (3) entries, i.e., the remaining non-terminals $v \in F \setminus \{u\}$, we have that
+\begin{align*}
+\label{eq: type3}
+	[ \proj{G}{S}\bb - \proj{G}{\newS} \bb ] (v) = 0. \numberthis
+\end{align*}
+
+Finally, for type (2) entries, i.e., old terminals $v \in S$, similarly to the type (1) entries we get
+\begin{align*} \label{eq: type2}
+[ \proj{G}{S}\bb & - \proj{G}{\newS} \bb ] (v) \\
+& = \sum_{\substack{u_0=u,\ldots,u_{k-1}\in F, \\ u_k=v}} \bb(u_0) \cdot \frac{\prod_{i=0}^{k-1} \ww_{u_i u_{i+1}}}{\prod_{i=1}^{k-1} \dd(u_i)} - \sum_{\substack{u_0=u,\ldots,u_{k-1}\in F \setminus \{u\}, \\ u_k=v}} \bb(u_0) \cdot \frac{\prod_{i=0}^{k-1} \ww_{u_i u_{i+1}}}{\prod_{i=1}^{k-1} \dd(u_i)} \\
+& = \sum_{\substack{u_0=u,\ldots,u_{k} = u, \\ u_{k+1},\ldots,u_{r-1} \in F, u_r = v}} \bb(u_0) \cdot \frac{\prod_{i=0}^{r-1} \ww_{u_i u_{i+1}}}{\prod_{i=1}^{r-1} \dd(u_i)} \\
+& = \sum_{\substack{u_0=u,\ldots,u_{k-1}\in F \setminus \{u\}, \\ u_k=v}} \bb(u_0) \cdot \frac{\prod_{i=0}^{k-1} \ww_{u_i u_{i+1}}}{\prod_{i=1}^{k-1} \dd(u_i)} \sum_{\substack{u_0=u,\ldots,u_{k-1}\in F, \\ u_k=v}} \frac{\prod_{i=0}^{k-1} \ww_{u_i u_{i+1}}}{\prod_{i=1}^{k-1} \dd(u_i)} \\
+& = \expec{}{N_u} \cdot [\proj{G}{S} \boldone_u](v). \numberthis
+\end{align*}
+
+Bringing together Equations~(\ref{eq: type1}),~(\ref{eq: type3}) and~(\ref{eq: type2}) we get that
+\[
+	[ \proj{G}{S}\bb  - \proj{G}{\newS} \bb ] = -(\expec{}{N_u} (\boldone_u - \proj{G}{S} \boldone_u)).
+\]
+
+The right-hand side of the equation can be interpreted as routing $\expec{}{N_u}$ unit of flows from $u$ to $S$. Thus, to measure the error, we simply need to upper-bound the square root of the energy need to route $\expec{}{N_u}$ amount of flow from $u$ to $S$~(Lemma~\ref{lem:min_energy_to_S}),i.e.,
+\[
+	\vecnorm{\expec{}{N_u} (\boldone_u - \proj{G}{S} \boldone_u)}_{\LL^\dag}.
+\] 
+
+By the simplifying assumption that $G$ is connected and the fact that each endpoint of an edge in $E$ is added to $S$ independently, with probability at least $\beta$, it is easy to show that with high probability, there exists a path $p(v,S)$ from $u$ to $S$ that uses at most $O(\beta^{-1} \log n)$ edges. Hence, if we route $\expec{}{N_u}$ units of flow from $u$ to $S$ along the path $p(v,S)$, the energy of such a flow is upper-bounded by
+\[
+	(\expec{}{N_u})^2 \cdot \tilde{O}(\beta^{-1}) = \tilde{O}((\expec{}{N_u})^2 \beta^{-1}).
+\]
+
+Using the latter we get that 
+\begin{align*}
+\vecnorm{\proj{G}{S}\bb  - \proj{G}{\newS} \bb}_{\LL^\dag} & = \vecnorm{\expec{}{N_u} (\boldone_u - \proj{G}{S} \boldone_u)}_{\LL^\dag} \\ & \leq \tilde{O}\left(\sqrt{(\expec{}{N_u})^2 \beta^{-1}}\right) \\ & = \tilde{O}(\expec{}{N_u} \beta^{-1/2}) \\
+& = \tilde{O}(\beta^{-5/2}),
+\end{align*}
+where the last inequality uses the fact that $\expec{}{N_u} = \tilde{O}(\beta^{-2})$ by Lemma~\ref{lem:VertexLoad}. This completes the proof the lemma.
+\end{proof}
+
+
+
+
+%
+%
+%	By Fact \ref{fac:StopVertexDistribution} and definition of $\NN_u$, 
+%	\begin{align*}
+%	&(\proj{G}{S}\bb-\proj{G}{S\cup\{u\}}\bb)_u\\
+%	=&-\sum_{u_0,u_1,\ldots,u_{k-1}\in \bar{S}-\{u\}, u_k=u}\bb_{u_0}\frac{\ww_{u_0u_1}\cdot\ldots\cdot\ww_{u_{k-1}u_k}}{\deg(u_1)\cdot\ldots\cdot \deg(u_k)}\\
+%	=&-\sum_{u_0\in \bar{S}}\YY_{u_0}(u)\\
+%	=&-\NN_u
+%	\end{align*}
+
+%	\begin{align*}
+%	&(\proj{G}{S}\bb-\proj{G}{S\cup\{u\}}\bb)_v\\
+%	=&\sum_{u_0,u_1,\ldots,u_{k-1}\in \bar{S}, u_k=v}\bb_{u_0}\frac{\ww_{u_0u_1}\cdot\ldots\cdot\ww_{u_{k-1}u_k}}{\deg(u_1)\cdot\ldots\cdot \deg(u_k)}-\sum_{u_0,u_1,\ldots,u_{k-1}\in \bar{S}-\{u\}, u_k=v}\bb_{u_0}\frac{\ww_{u_0u_1}\cdot\ldots\cdot\ww_{u_{k-1}u_k}}{\deg(u_1)\cdot\ldots\cdot \deg(u_k)}\\
+%	=&\sum_{u_0,u_1,\ldots,u_{k-1},u_k=u,u_{k+1},\ldots,u_{r-1}\in \bar{S}, u_r=v}\bb_{u_0}\frac{\ww_{u_0u_1}\cdot\ldots\cdot\ww_{u_{r-1}u_r}}{\deg(u_1)\cdot\ldots\cdot \deg(u_r)}\\
+%	=&\left(\sum_{u_0,u_1,\ldots,u_{k-1}\in\bar{S}-\{u\},u_k=u}\bb_{u_0}\frac{\ww_{u_0u_1}\cdot\ldots\cdot\ww_{u_{k-1}u_k}}{\deg(u_1)\cdot\ldots\cdot \deg(u_k)}\right)\left(\sum_{u_0=u,u_1,\ldots,u_{k-1}\in \bar{S},u_k=v}\frac{\ww_{u_0u_1}\cdot\ldots\cdot\ww_{u_{k-1}u_k}}{\deg(u_1)\cdot\ldots\cdot \deg(u_k)}\right)\\
+%	=&\NN_u\left(\sum_{u_0=u,u_1,\ldots,u_{k-1}\in \bar{S},u_k=v}\frac{\ww_{u_0u_1}\cdot\ldots\cdot\ww_{u_{k-1}u_k}}{\deg(u_1)\cdot\ldots\cdot \deg(u_k)}\right)\\
+%	=&(\proj{G}{S}\NN_u\boldone_u)_v,
+%	\end{align*} for any $v\in S$, by Fact ~\ref{fac:StopVertexDistribution}. If $v\not\in S$, $(\proj{G}{S}\bb-\proj{G}{S\cup\{u\}}\bb)_v=0$. 
+%	So 
+%	\[\proj{G}{S}\bb-\proj{G}{S\cup\{u\}}\bb
+%	\]
+%	is equal to 
+%	\[\proj{G}{S}\NN_u\boldone_u-\NN_u\boldone_u
+%	\], i.e. routing $\NN_u$ current by random walks to $S$.
+%	By Lemma \ref{lem:min_energy_to_S}
+%	\[\vecnorm{\proj{G}{S}\NN_u\boldone_u-\NN_u\boldone_u}_{\LL_G^\dag}
+%	\] is the square root of minimum energy needed to route $\NN_u$ current from $u$ to $S$. This value is $0$ if $u$ is in some component with no vertex in $S$.
+%	
+%	Otherwise, we find $c\cdot \beta^{-1}\log n$ distinct edges $E_u=\{e_1,\ldots,e_{c\cdot \beta^{-1}\log n}\}$ such that the subgraph $H$ of $G$ induced by $u$ and $E_u$ is connected. If we are not able to find such edges, then $u$ is in a component with no more than $c\cdot \beta^{-1}\log n$ edges. We can find a path from $u$ to $S$ using at most $c\cdot \beta^{-1}\log n$ edges. Otherwise, since each vertex in $G$ is included in $S$ with probability at least $\beta$ independently, $H$ contains some vertex in $S$ with high probability. Since $H$ has only $c\cdot \beta^{-1}\log n$ edges, we can still find a path from $u$ to $S$ using only $c\cdot \beta^{-1}\log n$ edges.
+%	
+%	If we route $\NN_u$ current from $u$ to $S$ by the path we found, the energy cost is 
+%	\[c\cdot \NN_u^2\beta^{-1}\log n
+%	\]. So 
+%	\begin{align}
+%	&\vecnorm{\proj{G}{S}\bb-\proj{G}{S\cup\{u\}}\bb}_{\LL_{G}^\dag}\\
+%	=&\vecnorm{\NN_u\boldone_u-\proj{G}{S}\NN_u\boldone_u}_{\LL_G^\dag}\\
+%	\le &\sqrt{c\cdot \NN_u^2\beta^{-1}\log n}\\
+%	=&\tilde{O}\left(\NN_u\beta^{-0.5}\right)\\
+%	=&\tilde{O}\left(\beta^{-2.5}\right)
+%	\end{align}
+%\end{proof}
+
+
+
+
+
+
+
+
+
+\subsection{Maintaining Energy of the Electrical Flow}
+
+In this subsection we show how our dynamic solver can be extended to maintain the energy of electrical flows for routing an arbitrary demand vector $\bb$. This extension can be thought as a generalization of the All-Pair Effective Resistance problem with $\bb = (\boldone_u - \boldone_v)$.
+
+\begin{theorem}
+\label{thm:Energy}
+For any given error threshold $m^{-1} < \epsilon < 1$,
+there is a data-structure for maintaining an unweighted, undirected bounded degree multi-graph $G=(V,E)$ with $n$ vertices, $m$ edges and a vector $\bb\in \mathbb{R}^n$ that supports the following operations
+in $\Otil(\epsilon^{-25/6}m^{5/6})$ expected amortized time:
+\begin{itemize}
+\itemsep0em 
+	\item \textsc{Insert}$(u,v)$: Insert the edge $(u,v)$ with resistance $1$ in $G$.
+	\item \textsc{Delete}$(u,v)$: Delete the edge $(u,v)$ from $G$.
+	\item \textsc{Change}$(u,\bb'_u,v,\bb'_v)$: Change $\bb_u$ to $\bb'_u$ and $\bb_v$ to $\bb'_v$ while keeping $\bb$ in the range of $\LL$.
+	\item \textsc{Energy}$()$: Return the energy of the electrical flow routing $\bb$ on $G$, up to an $\pm \epsilon$ relative error.
+\end{itemize}
+\end{theorem}
+
+The main idea behind the proof of the above theorem is to express the energy of the electrical flow routing $\bb$ as sum of the energy to route  $\bb_F$ to $S$ and the energy to route $\proj{G}{S} \bb$ inside some arbitrary vertex set $S \subseteq V$, where $F = V \setminus S$ and $\proj{G}{S}$ is the projection vector. We formalize this approach in the lemma below.
+
+%The total energy of the electrical flow can be expressed as 
+%\[
+%\vecnorm{\bb_{\bar{S}}}_{\LL_{[\bar{S},\bar{S}]}^\dag}^2+%\vecnorm{\proj{G}{S}\bb}_{\LL_{\SC(G, S)}^\dag}^2,
+%\] sum of the energy to route $\bb_{\bar{S}}$ to $S$ and the energy to route $\proj{G}{S}\bb$ inside $S$.
+\begin{lemma}
+\label{lem:energy_decomp}
+For any undirected graph $G=(V,E)$, demand vector $\bb$ in the image of $\LL$ and vertex set $S\subseteq V$,
+\[\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}^2+\vecnorm{\proj{G}{S}\bb}_{{\SC(G, S)}^\dag}^2=\vecnorm{\bb}_{\LL^\dag}^2, \text{ where } F = V \setminus S.
+\] 
+\end{lemma}
+\begin{proof}
+Since it is easy to verify that
+\[
+\left[\begin{array}{cc}\LL_{[F,F]} & 0 \\ 0 & \SC(G,C) \end{array}\right]
+=
+\left[\begin{array}{cc}\II_{F} & 0 \\ -\LL_{[S,F]}\LL_{[F,F]}^\dag & \II_S \end{array}\right]
+\LL 
+\left[\begin{array}{cc}\II_{F} & -\LL_{[F,F]}^\dag\LL_{[F,S]} \\ 0 & \II_S \end{array}\right],
+\]
+it follows that
+\[
+\LL^\dag=
+\left[\begin{array}{cc}\II_{F} & -\LL_{[F,F]}^\dag\LL_{[F,S]} \\ 0 & \II_S \end{array}\right]
+\left[\begin{array}{cc}\LL_{[F,F]}^\dag & 0 \\ 0 & \SC^\dag(G,S) \end{array}\right] 
+\left[\begin{array}{cc}\II_{F} & 0 \\ -\LL_{[S,F]}\LL_{[F,F]}^\dag & \II_S \end{array}\right].
+\]
+Multiplying the above equation with $\bb^{\top}$ from the left and $\bb$ from the right yields
+\begin{align*}
+\bb^\top\LL_G^\dag\bb=&
+\left[\begin{array}{c} \bb_{F}\\ \bb_{S} \end{array}\right]^\top
+\left[\begin{array}{cc}\II_{F} & -\LL_{[F,F]}^\dag\LL_{[F,S]} \\ 0 & \II_S \end{array}\right]
+\left[\begin{array}{cc}\LL_{[F,F]}^\dag & 0 \\ 0 & \SC^\dag(G,S) \end{array}\right]
+\left[\begin{array}{cc}\II_{\bar{S}} & 0 \\ -\LL_{[S,F]}\LL_{[F,F]}^\dag & \II_S \end{array}\right]
+\left[\begin{array}{c} \bb_{F}\\ \bb_{S} \end{array}\right]\\
+=&\left[\begin{array}{c} \bb_{F}\\ \proj{G}{S}\bb \end{array}\right]^\top
+\left[\begin{array}{cc}\LL_{[F,F]}^\dag & 0 \\ 0 & \SC^\dag(G,S) \end{array}\right]
+\left[\begin{array}{c} \bb_{F}\\ \proj{G}{S}\bb \end{array}\right]\\
+=&\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}^2+\vecnorm{\proj{G}{S}\bb}_{{\SC(G, S)}^\dag}^2.
+\end{align*}
+\end{proof}
+
+Let us have a closer look at the equation of Lemma~\ref{lem:energy_decomp}. In particular, consider the sum on the left-hand side of this equation and its two terms. Observe that the second term can be approximated using a black-box Laplacian solver since we already know how to dynamically maintain a sparsifier $\tilde{H}$ of $\SC(G,S)$ as well as an approximation projection $\tilde{\bb}$ of $\proj{G}{S} \bb$. For the first term, similar to the algorithm for maintaining projections, we employ lazy updates. Concretely, we show that that this term does not change too much when moving a vertex $u$ to $S$, which is equivalent to deleting it from $F$. The latter is formalized in the lemma below. 
+
+%Since we maintain a sparsifier $\tilde{H}$ of $\SC(G, S)$ and an approximation of the projection of $\bb$ on $S$, it is easy for our algorithm to calculate 
+%\[
+%\vecnorm{\bbtil}_{\LL_{\tilde{H}}^\dag}\approx \vecnorm{\proj{G}{S}\bb}%_{\LL_{\SC(G, S)}^\dag}
+%\] by a solver in \cite{KoutisMP11}. 
+ %Similar to our analysis in Lemma~\ref{lem:DoNothing}, the former term does not change too much when moving $u$ to $S$. 
+\begin{lemma}
+\label{lem:DoNothingEnergy}
+Consider an unweighted, undirected, bounded-degree graph $G=(V,E)$, a demand vector $\bb \in \mathbb{R}^{n}$ and a parameter $\beta \in (0,1)$. Let $S \subseteq V$ with $|S| = O(\beta m)$ such that $\abs{\bb(u)} \geq 1 $ for all $u \in S$ and $\bb(u) \leq 1$ for all $u \in V \setminus S$. For each edge in $G$, include its endpoints to $S$ with probability at least $\beta$. For any $u \in (F = V \setminus S)$, define $\newF = F \setminus \{u\}$. Then the following two equations hold with high probability,
+\begin{equation} 
+\label{eq: donothing1}
+\abs{\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}^2-\vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}^2}=\Otil(\beta^{-5/2})\max\left(\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}, \vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}\right),
+\end{equation}
+and
+\begin{equation}
+\label{eq: donothing2}
+\abs{\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}-\vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}}=\Otil(\beta^{-5/2}).
+\end{equation}
+
+\end{lemma}
+\begin{proof}
+We first show Equation~(\ref{eq: donothing2}). To this end, let us start by showing that
+\[
+\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}=\vecnorm{\bb_{F}-\proj{G}{S}\bb_{F}}_{\LL^\dag}.
+\] 
+Indeed, the following chain of equations give that
+\begin{align*}
+(\bb_{F} - \proj{G}{S}\bb_{F})^\top \LL^\dag (\bb_{F}-\proj{G}{S}\bb_{F}) 
+ & = \left[\begin{array}{c} \bb_{F}\\ -\proj{G}{S}\bb_{F} \end{array}\right]^\top
+\left[\begin{array}{cc}\II_{F} & -\LL_{[F,F]}^\dag\LL_{[F,S]} \\ 0 & \II_S \end{array}\right] \\
+& \cdot
+\left[\begin{array}{cc}\LL_{[F,F]}^\dag & 0 \\ 0 & \SC^\dag(G,S) \end{array}\right]  \left[\begin{array}{cc}\II_{F} & 0 \\ -\LL_{[S,F]}\LL_{[F,F]}^\dag & \II_S \end{array}\right]
+\left[\begin{array}{c} \bb_{F}\\ -\proj{G}{S}\bb_{F} \end{array}\right] \\
+& = \left[\begin{array}{c} \bb_{F}\\ 0 \end{array}\right]^\top
+\left[\begin{array}{cc}\LL_{[F,F]}^\dag & 0 \\ 0 & \SC^\dag(G,S) \end{array}\right]
+\left[\begin{array}{c} \bb_{F}\\ 0 \end{array}\right]\\
+& = \vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}^2.
+\end{align*}
+Using this equality and letting $\newS = S \cup \{u\}$ we get that
+\begin{align*}
+\abs{\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}-\vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}}
+& =\abs{\vecnorm{\bb_{F}-\proj{G}{S}\bb_{F}}_{\LL^\dag}-\vecnorm{\bb_{\newF}-\proj{G}{\newS}\bb_{F}}_{\LL^\dag}}\\
+& \le \vecnorm{\bb_{F}-\proj{G}{S}\bb_{F}-\bb_{\newF}+\proj{G}{\newS}\bb_{\newF}}_{\LL^\dag}\\
+& \le \vecnorm{\bb_{u}-\proj{G}{S}\bb_{F}+\proj{G}{\newS}\bb_{\newF}}_{\LL^\dag}.\\
+\end{align*}
+Using the fact that $\proj{G}{S}\bb_S=\bb_S$ for any $\bb$ and $S \subseteq V$ yields
+\begin{align*}
+\vecnorm{\bb_{u}-\proj{G}{S}\bb_{F}+\proj{G}{\newS}\bb_{\newF}}_{\LL^\dag}
+& =\vecnorm{-\proj{G}{S}\left(\bb_{F}+\bb_{S}\right)+\proj{G}{\newS}\left(\bb_{\newF}+\bb_S+\bb_{u}\right)}_{\LL^\dag}\\
+& =\vecnorm{-\proj{G}{S}\bb+\proj{G}{\newS}\bb}_{\LL^\dag}\\
+& =\Otil(\beta^{-5/2}),
+\end{align*}
+where the last equality follows from Lemma~\ref{lem:DoNothing}, thus proving Equation~(\ref{eq: donothing2}). 
+
+Equation~(\ref{eq: donothing1}) follows from the following chain of inequalities
+\begin{align*}
+\abs{\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}^2-\vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}^2}
+& = \abs{\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}-\vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}}\cdot \left(\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}+\vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}\right)\\
+& \le \Otil(\beta^{-5/2}) \cdot \left(\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag}+\vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}\right)\\
+& = \Otil(\beta^{-5/2})\cdot \max\left(\vecnorm{\bb_{F}}_{\LL_{[F,F]}^\dag},\vecnorm{\bb_{\newF}}_{\LL_{[\newF,\newF]}^\dag}\right). \qedhere \\ 
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:Energy}]
+For the sake of exposition, we rename the energy terms described in Lemma~\ref{lem:energy_decomp}. Specifically, let $\mathcal{E}(\bb): = \vecnorm{\bb}^{2}_{\LL^{\dag}}$, $\mathcal{E}(\bb_F) := \vecnorm{\bb_F}^{2}_{\LL^{\dag}_{F,F}}$ and $\mathcal{E}(\proj{G}{S} \bb) := \vecnorm{\proj{G}{S} \bb}^{2}_{\SC(G,S)^{\dag}}$. 
+
+Let $\mathcal{D}(\tilde{H})$ and $\mathcal{D}(\tilde{\bb})$ denote the data-structure that maintains a dynamic~(sparse) Schur complement $\tilde{H}$ of $G$ and an approximate dynamic projection $\tilde{b}$ of $\proj{G}{S} \bb$, respectively. Set $\epsilon \gets (\epsilon/7)$. Similar to the dynamic Laplacain solver, our algorithm simultaneously maintains $\mathcal{D}(\tilde{H})$ and $\mathcal{D}(\tilde{\bb})$ and it rebuilds after $\beta^{3} m^{1/2} \epsilon (\poly \log n)^{-1}$ operations. 
+
+We now describe the implementation of the operations. The operations \textsc{Inserte} and \textsc{Delete} are implemented similarly to the dynamic solver so we only focus on the differences here. In the initialization step, we calculate an approximation $\tilde{\mathcal{E}}(\bb) : = \vecnorm{\xxtil-\LL_G^\dag\bb}_{\LL}^2$ to the energy $\mathcal{E}(\bb)$ by using a black-box approximate Laplacian solver. Moreover, using the approximate projection $\tilde{\bb}$ and the approximate Schur Complement $\tilde{H}$, we calculate an approximation $\tilde{\mathcal{E}}(\proj{G}{S} \bb)$ to $\mathcal{E}(\proj{G}{S} \bb)$ using black-box Laplacian solver. Finally, we define
+\[
+	\tilde{\mathcal{E}}(\bb_F) := \tilde{\mathcal{E}}(\bb)-\tilde{\mathcal{E}}(\proj{G}{S} \bb),
+\] 
+and we will shortly show that this a good approximation to $\tilde{\mathcal{E}}(\bb_F)$. We note that the approximation $\tilde{\mathcal{E}}(\bb_F)$ is remains unchanged until we rebuild the data-structure from scratch. 
+
+To handle the \textsc{Query} operation, i.e., output the (approximate) energy needed to route $\bb$ in $G$, we calculate $\tilde{\mathcal{E}}(\proj{G}{S} \bb)$ using black-box Laplacian solver as in the initialization step, and output \[ \tilde{\mathcal{E}}(\proj{G}{S} \bb) + \tilde{\mathcal{E}}(\bb_F) .\] 
+
+We next show the correctness of our algorithm. Consider the errors introduced when approximating $\mathcal{E}(\bb)$ and $\mathcal{E}(\proj{G}{S} \bb)$ during initialization. For the former we have that
+\begin{align*}
+\abs{\tilde{\mathcal{E}}(\bb) - \mathcal{E}(\bb)} & = 
+\abs{\vecnorm{\xxtil-\LL^\dag\bb}_{\LL}^2-\vecnorm{\LL^\dag\bb}_{\LL}^2}\\
+& \le \abs{\vecnorm{\xxtil-\LL^\dag\bb}_{\LL}-\vecnorm{\LL^\dag\bb}_{\LL}}\left(\vecnorm{\xxtil-\LL^\dag\bb}_{\LL}+\vecnorm{\LL^\dag\bb}_{\LL}\right)\\
+& \le \epsilon \vecnorm{\LL^\dag\bb}_{\LL}\left(\vecnorm{\xxtil-\LL^\dag\bb}_{\LL}+\vecnorm{\LL^\dag\bb}_{\LL}\right)\\
+& \le 2\epsilon \vecnorm{\LL^\dag\bb}_{\LL}^2 = 2\mathcal{E}(\bb).
+\end{align*}
+
+For the latter, we can similarly show that $\tilde{\mathcal{E}}(\proj{G}{S} \bb)$ approximates $\mathcal{E}(\proj{G}{S} \bb)$ within a $\pm 2\epsilon \mathcal{E}(\bb)$ absolute error. Combining these two errors gives that $\tilde{\mathcal{E}}(\bb_F)$ approximates $\mathcal{E}(\bb_F)$ within a $\pm 4\epsilon \mathcal{E}(\bb)$ absolute error.
+
+We next study the correctness of the \textsc{Query} operation. Let us first consider the error incurred by keeping the same $\tilde{\mathcal{E}}(\bb_F)$ until the next rebuild. By Lemma~\ref{lem:DoNothingEnergy}, Equation~\ref{eq: donothing1}, the change of $\mathcal{E}(\bb_F)$ is bounded by
+
+\begin{align*}
+\abs{\mathcal{E}'(\bb_F)-\vecnorm{\bb'_{\newF}}_{\LL_{[\newF,newF]}^\dag}^2} \leq \Otil(\beta^{-5/2})\sqrt{\mathcal{E}_{\max}(\bb_F,\bb_{\tilde{F}})}
+\end{align*} 
+where $\mathcal{E}'(\bb_F)$ and $\bb'$ are the corresponding values before the update and \[ \mathcal{E}_{\max}(\bb_F,\bb_{\tilde{F}}) := \max\left(\vecnorm{\bb_{F}}^2_{\LL_{[F,F]}^\dag},\vecnorm{\bb_{\newF}}^2_{\LL_{[\newF,\newF]}^\dag}\right). \]
+
+Observe that $\mathcal{E}(\bb)$ is $O(\beta m)$. If $\mathcal{E}_{\max}(\bb_F,\bb_{\tilde{F}})$ is $O(\beta m)$, then the above error is bounded by $\Otil((\beta^{-5/2}/\sqrt{\beta m}) \cdot \mathcal{E}(\bb))$. Otherwise, $\mathcal{E}_{\max}(\bb_F,\bb_{\tilde{F}})$ is at least $c \sqrt{\beta m}$ for some constant $c$. Since we only process up to $\beta^{3} m^{1/2} \epsilon (\poly \log n)^{-1}$ operations and $\sqrt{\mathcal{E}(\bb)}$ can change by at most $\tilde{O}(\beta^{-5/2})$ per update~(Lemma~\ref{lem:DoNothingEnergy}~Equation~\ref{eq: donothing2}), the current $\sqrt{\mathcal{E}(\bb)}$ is at least $O( \sqrt{\beta m} - \epsilon \sqrt{\beta m}) = \Omega(\sqrt{\beta m})$. So again the above error is bounded by $\Otil((\beta^{-5/2}/\sqrt{\beta m}) \cdot \mathcal{E}(\bb))$.
+
+As the number of updates until next rebuild is bounded by $\beta^{3} m^{1/2} \epsilon (\poly \log n)^{-1}$, we get the total error incurred by keeping the same $\tilde{\mathcal{E}}(\bb_F)$ is $\tilde{O}(\frac{\beta^{-5/2}}{\sqrt{\beta m}} \mathcal{E}(\bb) \cdot \epsilon \beta^{3} m^{1/2} (\poly \log n)^{-1})) = \epsilon \mathcal{E}(\bb)$.
+
+Recall that upon a query our algorithm outputs $\tilde{\mathcal{E}}(\proj{G}{S} \bb) + \tilde{\mathcal{E}}(\bb_F)$. We next show that this value approximates $\mathcal{E}(\bb)$ within a $\pm \epsilon \mathcal{E}(\bb)$ absolute error, thus concluding the correctness proof. Indeed, summing over the error of $\tilde{\mathcal{E}}(\proj{G}{S} \bb)$, the initial error of $\tilde{\mathcal{E}}(\bb_F)$ and the error incurred during the updates for $\tilde{\mathcal{E}}(\bb_F)$ yields an approximation with $\pm 7 \epsilon \mathcal{E}(\bb) = \pm \epsilon \mathcal{E}(\bb)$ absolute error, where the last equality follows by our choice of $\epsilon$.
+
+The time complexities of our update and query operations in the data-structure are similar to the dynamic solver and can be shown to be $\tilde{O}(n^{11/12} \epsilon^{-5})$. 
+\end{proof}
+

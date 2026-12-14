@@ -1,0 +1,305 @@
+\section{Expander Pruning via Batching}
+\label{sec:amortized}
+
+We first present the foundation of our algorithm based on the batch pruning algorithm of \cite{saranurak2021expander}. It's runtime guarantees are also amortized, but unlike \cite{saranurak2021expander} it processes batches $B_1, \ldots, B_{k}$ for $k = \ceil{\log_2 m}$ in time \emph{proportional} to $|B_i|$ up to poly-logarithmic factors, where we choose batches that partition the set of edges deleted from $G$ up to the current time such that batch $B_i$ consists of $O(m/2^i)$ such deleted edges (later, we will additionally ensure that the pruned set only grows but it is useful to first ignore this technicality). This is achieved by extending a technique that was previously used in \cite{chen2025parallel} to parallelize \cite{saranurak2021expander}. 
+
+Because the runtime per batch is roughly proportional to its size, standard de-amortization techniques could directly yield an algorithm with worst-case runtime guarantees. Unfortunately, algorithms derived in this manner rely on pre-computing information in the background and occasionally switching pointers to the current answer. This method creates large recourse. In particular, another algorithm using the data structure can only read all the changes in fast amortized time when they are published. 
+
+We address this caveat in the following two sections. In \Cref{sec:amortized_low_rec} we show that low-recourse can be achieved in our framework, albeit still with amortized run-time. To the best of our knowledge, this is the first proof that low recourse expander pruning is structurally possible. Then, in \Cref{sec:worst_case_low_rec} we use relatively involved de-amortization techniques to improve this runtime to be poly-logarithmically bounded in the worst case. 
+
+\begin{lemma}[Expansion Certificate, See Proposition A.3 in \cite{saranurak2021expander}] \label{lem:exp_cert}
+    Let $G = (V, E)$ be a $\phi$-expander, $A \subset V$ and $B \subset E$. Let $G' = G[V \setminus A] \setminus B$.
+    If there exists a flow $\ff$ routing $(\frac{8}{\phi}(\deg_G - \deg_{G'}))[V \setminus A]$ source to sinks $2\deg_G[V \setminus A]$ in $G'$ with edge capacities $\frac{32}{\phi}$, then $G'$ is a $\phi/10$ expander. 
+\end{lemma} 
+\begin{proof}
+    To arrive at a contradiction, consider a cut $S$ that is $\phi/10$ sparse in $G'$, i.e., $|E_{G'}(S, V(G') \setminus S)| < \phi/10 \cdot \vol_G(S)$
+    We know that $|E_G(S, V \setminus S)| \geq \phi \vol_G(S)$ as $G$ is a $\phi$-expander. Therefore, the amount of source in $G'[S]$ is at least $\frac{8}{\phi}|E_G(S, V \setminus S)| - |E_{G'}(S, V(G') \setminus S)| \geq \frac{9\cdot 8}{10} \vol_G(S) = \frac{72}{10} \vol_G(S)$. But there are less than $\frac{\phi}{10}\vol_G(S)$ edges leaving the cut $S$ in $G'$, and therefore the total capacity of these edges is at most $\frac{32}{10}\vol_G(S)$ which yields a contradiction since at least $\frac{72}{10}\vol_G(S) - 2\vol_G(S) > \frac{32}{10}\vol_G(S)$ flow has to leave the set $S$ as only $\vol_G(S)$ of the flow can be absorbed by sinks in $S$.
+\end{proof}
+
+\subsection{The Meta-Algorithm: Batch Pruning}
+
+For a given number of levels $k = \ceil{\log_2(m)}$ and $\lambda \defeq k + \ceil{\log_2(\phi^{-1})} + 1 \leq 4 \log_2 m$, the algorithm \textsc{BatchPruning}($G = (V, E), \{B_i\}_{i = 1}^\lambda$, $\{A_i\}_{i = 1}^\lambda$, $\phi$) (\Cref{alg:batch_pruning}) processes a sequence of batches $\{B_i\}_{i = 1}^{\lambda}$, where each batch $B_i$ consists of either $0$, $2^{k - i - 1}$ or $2^{k - i}$ edges to be deleted from a $\phi$-expander $G$ (the auxiliary batches $B_{k + 1}, \ldots B_{\lambda}$ are always empty).
+
+It is additionally given a sequence $\{A_i\}_{i = 1}^\lambda$, where each $A_i \subseteq V$ consists of a set of vertices. These sets correspond to previously pruned vertices and are used to ensure the monotonicity of the pruned set. In the end, the algorithm returns a set $\widehat{V}$ so that $G' = G[\widehat{V}] \setminus \bigcup_{i = 1}^k B_i$ is still a $\Omega(\phi)$-expander and $\widehat{V} \cap A_i = \emptyset$ for all $i \in [k]$, i.e. all the vertices in the sets $\{A_i\}_{i = 1}^\lambda$ are pruned. The reader might want to assume they are all empty for an initial read. 
+
+Throughout, the algorithm maintains sources $\ss$, sinks $\tt$ as well as a flow $\ff$ with edge capacity $8/\phi$ that routes part of the sources to some sinks in a subgraph $\widehat{G}$ of $G$. Our flow problems always attempt to route source $\ss$ to sinks $\tt$. However, for algorithmic efficiency, the flow problems are phrased in terms of a residual graph $\widehat{G}_{\ff}$ over the course of the algorithm. To ensure correctness of our algorithm, whenever an edge $e$ is deleted from $G$, we add $\BB \ff[e]$ to some additional demand vector $\ddelta$ after every edge deletion. 
+
+We now describe the algorithm in more detail (see \Cref{alg:batch_pruning} for pseudocode). Initially $\widehat{G} \gets G$. Since the flow $\ff$ does not route all the demands, there may be some excess source (and sink) capacity left at some vertices over the course of the algorithm. The main loop at \Cref{alg:batch_pruning:main_loop} of \Cref{alg:batch_pruning} removes batch $B_i$ from the graph $\widehat{G}$, and then adds $8/\phi$ units of source to both endpoints of each removed edge in $\ss$. Then, it also removes the set $A_i$ from $\widehat{G}$ and again adds $8/\phi$ source to endpoints of removed edges. Finally, it adjusts the extra demand vector $\ddelta$ values of the endpoints with regards to the flow on the removed edge by adding the net demand of the removed edges to $\ddelta$. It finally removes the set of vertices in $S_i$ from the graph, and adds $8/\phi$ source to every endpoint of an edge in $\widehat{E}(S_i, \widehat{V} \setminus S_i)$ and again adjusts the source for flow going over that edge as before by reducing the source by the amount of flow carried from $S_i$ to $\widehat{V} \setminus S_i$, or increasing it if the flow went in the other direction. 
+
+Furthermore, in every iteration, it adds $\frac{1}{\lambda} \cdot \deg(v)$ sink capacity to every vertex $v$, where we recall that $\lambda \defeq k + \log_2(1/\phi) + 1$ which yields a very structured flow problem.\footnote{In the following, we assume that all degrees are multiples of $\lambda$. This can be achieved by replacing every edge with $\lambda$ multi-edges, and causes a single $O(\log n)$ factor overhead.} Then, it reduces the amount of excess by first running a few iterations of Dinitz's blocking flow algorithm, which can be implemented very quickly given the structure of the problem. If the excess source is not reduced enough, we show that a cut whose removal reduces the source exists and is found. Once the excess is reduced enough, the next batch is processed. See the pseudocode presented in \Cref{alg:batch_pruning} for a detailed description of our algorithm. 
+
+\begin{algorithm}[ht]
+\caption{\textsc{BatchPruning}($G = (V, E), \{B_i\}_{i = 1}^{\lambda}, \{A_i\}_{i = 1}^{\lambda} , \phi$)}
+\label{alg:batch_pruning}
+\DontPrintSemicolon
+$\widehat{G} = (\widehat{V}, \widehat{E}, {\cc}) \gets (V, E, \cc = \frac{8}{\phi} \cdot \vecone$); $\ss_0 \gets \veczero$; $\tt_0 \gets \veczero$; $\ff_0 \leftarrow \veczero$; $\ddelta_0 \gets \veczero$ \\
+\For{$i = 1, \ldots , \lambda \defeq k + \log_2(\phi^{-1}) + 1$}{ \label{alg:batch_pruning:main_loop}
+    $\widehat{G}_{\text{new}} = (\widehat{V}_{\text{new}}, \widehat{E}_{\text{new}}) \gets \widehat{G}[\widehat{V} \setminus A_i] \setminus B_i$ \tcp*{Compute next graph}
+    $\ss_{i} \gets (\ss_{i - 1} + \frac{8}{\phi}(\deg_{\widehat{G}} - \deg_{\widehat{G}_{\text{new}}}))[\widehat{V}_{\text{new}}]$ \label{alg:batch_pruning:source_start} \tcp*{Add source values for $\widehat{G}_{\text{new}}$}
+    $\ddelta_{i} \gets \ddelta_{i - 1}[\widehat{V}_{\text{new}}] + (\BB \ff_{i - 1})[\widehat{V}_{\text{new}}] - \BB_{\widehat{G}} \ff_{i - 1}[\widehat{E}_{\text{new}}]$ \\
+    $\tt_i \gets \tt_{i - 1}[\widehat{V}_{\text{new}}]$ \\
+    $\widehat{G} \gets \widehat{G}_{\text{new}}$ \label{alg:batch_pruning:graph} \\ 
+    $\tt_i \gets \tt_i + \frac{1}{\lambda} \cdot \deg_{G}[\widehat{V}]$ \tcp*{Add extra sink for this round}
+    $\ff_i \gets \ff_{i - 1}[\widehat{E}] + \textsc{Dinitz}({\widehat{G}}_{\ff_{i - 1}[\hat{E}]}, \ss_i - \tt_i - \BB \ff_{i - 1}, h = \frac{C \cdot \lambda \cdot \log_2 n \log_2 \log_2 n}{\phi})$ \label{alg:batch_pruning:f} \tcp*{$C \defeq 10^8$}
+    \uIf(\tcp*[f]{Recall $\xx_{\ss_i, \tt_i, \ff_i} \defeq \max(\ss_i - \tt_i - \BB \ff_i, \veczero)$}){$\norm{\xx_{\ss_i, \tt_i, \ff_i}}_1 > 2^{k-i}/\phi $}{ \label{alg:batch_pruning:if} 
+        $j \gets 0$; $S_{\leq 0} \gets \text{supp}(\xx_{\ss_i, \tt_i, \ff_i})$ \\
+        \While{$|\widehat{E}_{\ff_i}(S_{\leq j}, \widehat{V} \setminus S_{\leq j})| \geq \frac{\phi}{10^6 \cdot \lambda \cdot \log_ n} (\vol_{G}(S_{\leq j}) + \norm{\xx_{\ss_i, \tt_i, \ff_i}}_1)$}{ \label{alg:batch_pruning:while}
+            $j \gets j + 1$; $S_{\leq j} \gets \{v \in \widehat{V}: \dist_{\widehat{G}_{\ff_i}} (S_{\leq 0}, v) \leq j \}$ \\
+        }
+        $S_i \gets S_{\leq j}$ \label{alg:batch_pruning:proposal} \\
+        $\ss_i \gets \ss_i[\widehat{V} \setminus S_i] + \frac{8}{\phi} \cdot (\mathbf{deg}_{\widehat{G}} - \mathbf{deg}_{\widehat{G}[\widehat{V} \setminus S_i]})$ \label{alg:batch_pruning:src_update}\\
+        $\ddelta_i \gets \ddelta_i + (\BB \ff_i)[\widehat{V} \setminus S_i] - \BB \ff_i[E(\widehat{G}[\widehat{V}])]$ \\
+        $\tt_i \gets \tt_i[\widehat{V} \setminus S_i]$ \label{alg:batch_pruning:st_end} \\
+        $\widehat{G} \gets \widehat{G}[\widehat{V} \setminus S_i]$; \label{alg:batch_pruning:G_end} \\
+        $\ff_i \gets \ff_i[\widehat{E}]$ \label{alg:batch_pruning:f_end} 
+    }
+    }
+    \Return{$\widehat{V}$}
+\label{alg:batchPruningAlg}
+\end{algorithm}
+
+\subsection{Analysis of Batch Pruning} 
+
+In this section, we prove various properties of the batch pruning algorithm in a series of claims. These will set us up for the proving the main result of this chapter: A dynamic pruning algorithm that is directly suitable for de-amortization. We first show that the while loop at \Cref{alg:batch_pruning:while} terminates in less than $h$ iterations whenever it is called and the excess is bounded. 
+
+\begin{claim}
+    \label{clm:while_terminates}
+    Assume that the total excess after \Cref{alg:batch_pruning:graph} of \Cref{alg:batch_pruning} is at most $\norm{\xx_{\ss_i, \tt_i, \ff_{i - 1}}}_1 \leq (64 \log_2 n) \cdot 100 \cdot 2^{k - i} / \phi$, and that $\norm{\ss_i}_1 \geq \norm{\tt_i}_1$. Then, the while loop at \Cref{alg:batch_pruning:while} terminates after $j < h$ iterations if it is entered. 
+\end{claim}
+\begin{proof}
+    Using the if condition ($\norm{\xx_{\ss_i, \tt_i, \ff_i}}_1 > 2^{k-i}/\phi $), we have that every iteration of the while loop adds at least $2^{k - i}/(10^6  \cdot \lambda \cdot \log_2 n)$ to $\vol_G(S_{\leq j})$. Therefore, after $r_1 = \frac{5 \cdot 10^7 \cdot \lambda \log_2 n}{\phi}$ iterations, we have $\vol(S_{\leq r_1}) \geq 2^{k - i}/\phi$. 
+    
+    Since the volume $\vol(S_{\leq j})$ also grows multiplicatively by $\left(1+\frac{\phi}{10^6 \cdot \lambda \cdot \log_2 n}\right)$, we have after $r_1 + r_2$ iterations for any $r_2$ that $\vol(S_{\leq r_1 + r_2}) \geq \left(1 + \frac{\phi}{10^6 \cdot \lambda \cdot \log_2 n}\right)^{r_2} 2^{k - i}/\phi$. Fixing $r_2 = \frac{5 \cdot 10^7 \cdot \lambda \cdot \log_2 n \log_2 \log_2 n}{\phi}$ and thus $r_1 + r_2 \leq h$ this yields $\vol_G(S_{\leq r_1 + r_2}) > 10^5 \cdot \log_2^2(n) \cdot 2^{k - i}/\phi $ since $(1 + \epsilon)^{1/\epsilon} \geq 2$ for $\epsilon \leq 1$ and therefore $\vol_G(S_{\leq r_1 + r_2}) \geq 2^{50 \log_2 \log_2 n} \cdot 2^{k - i}/\phi \geq 10^5 \log_2^2 n 2^{k - i}/\phi$. But since the shortest path from a sources to sinks in the residual graph is at least $h$ by \Cref{fct:dinitz}, all the sinks inside $\vol(S_{\leq h})$ are saturated. 
+    Thus, $\vol(S_{\leq h}) \leq (64 \log_2 n \lambda) \cdot 100 \cdot 2^{k - i}/\phi \leq 512 \log_2^2n  \cdot 100 \cdot 2^{k - i}/\phi$ by the assumption on the initial excess, and therefore we obtain a contradiction. This proves that the while loop terminates for some $j < h$. 
+\end{proof}
+
+\begin{claim}\label{clm:source_reduction}
+Assume that the total excess after \Cref{alg:batch_pruning:graph} of \Cref{alg:batch_pruning} is at most $\norm{\xx_{\ss_i, \tt_i, \ff_{i - 1}}}_1 \leq (64 \log_2 n) \cdot 100 \cdot 2^{k - i} / \phi$, $A_i = \emptyset$, and that $\norm{\ss_i}_1 \geq \norm{\tt_i}_1$. Then, at the end of the $i$-th iteration of the for loop in \Cref{alg:batch_pruning:main_loop} of \Cref{alg:batch_pruning}, we have $\norm{\xx_{\ss_i, \tt_i, \ff_{i} }}_1 \leq 2^{k - i}/\phi$. Furthermore, $\vol_G(S_i) \leq (64 \log_2 n) 100 \cdot \lambda \cdot 2^{k - i}/\phi.$
+\end{claim}
+\begin{proof}
+    If the condition at \Cref{alg:batch_pruning:if} evaluates to false, then the claim immediately follows. Otherwise, the while-loop at \Cref{alg:batch_pruning:while} terminates after less than $h$ iterations by \Cref{clm:while_terminates}. 
+
+    Then, we notice that every edge $e = (u,v)$ in $E_G(S_i, \widehat{V} \setminus S_i)$ that is not leaving $S_i$ in the residual graph is saturated with flow. Therefore, the adjustment in $\ddelta_i$ cancels out the contribution to $\ss_i$ of all such edges. Thus, only edges that are cut in the residual graph contribute excess source. 
+
+    Observe that the total volume of $\vol_G(S_i) \leq (64 \log_2 n) \cdot 100 \cdot \lambda \cdot 2^{k - i}/\phi$ because all the sinks inside $S_i$ are saturated by \Cref{fct:dinitz} and each vertex is a sink of at least $\frac{1}{\lambda}$ times its volume. We have that 
+    \begin{align*}
+        |\widehat{E}_{\ff}(S_i, \widehat{V} \setminus S_i)| &\leq \frac{\phi}{10^6  \cdot \lambda \cdot \log_2 n} \left(\vol_G(S_i) + \norm{\xx_{\ss_{i}, \tt_{i}, \ff_{i}}}_1\right) \\
+        &< \frac{\phi}{10^6 \cdot \lambda \cdot \log_2 n}\left(2 \cdot (64 \log_2 n) 100 \cdot \lambda \cdot 2^{k - i}/\phi\right) \\
+        &\leq 2^{k - i}/16
+    \end{align*}
+    where the first inequality follows from the termination condition of the while loop, the second inequality follows from the upper bound on the initial excess and total volume.
+
+    Therefore, the total excess is at most $2^{k - i}/\phi$, since every such edge contributes at most $16/\phi$ total source (it contributes only to the endpoint not in $S_i$ with $8/\phi$ added to $\ss_i$ and at most $8/\phi$ from $\ddelta_i$). This concludes the proof. 
+\end{proof}
+
+Given that at every level $i$, the amount of new source added due to deleted edges in $B_i$ is at most $\frac{16}{\phi} 2^{k - i}$, we could directly conclude that the algorithm produces a valid flow whenever all the sets $A_i$ are empty. In the next section, we carefully describe the batching scheme and prove that it always produces a flow routing the demands. 
+
+\subsection{A Dynamic Algorithm via Batching} \label{sec:batching}
+
+Before we wrap up the analysis, we describe the update scheme that we employ. While simpler update schemes exist, this particular one is tailored towards de-amortization. This deamortization is explained in detail in \Cref{sec:worst_case_low_rec}.
+
+\paragraph{The Update Scheme. } In this paragraph we describe how we run \Cref{alg:batch_pruning} in conjunction with a batching scheme. Whenever an new deletion occurs, we update the contents of the sets $B_i, \ldots, B_k$ and $A_i, \ldots, A_{\lambda}$ for some $i$. Then, we re-start the main-loop at \Cref{alg:batch_pruning:main_loop} of \Cref{alg:batch_pruning} at index $i$. The total number of updates the algorithm processes is $\phi 2^{k - 1} /(10^7 \log_2^6 n)$.
+
+Concretely, all the deletions received so far are stored in the sets $B_1, \ldots, B_k$, where every edge deletion is stored in a distinct set $B_i$. For all $i$, the set $B_i$ always contains either $0, 2^{k - i - 1}$ or $2^{k - i}$ edges. 
+
+\begin{definition}
+    If the set $B_i$ contains $0$ edges we call it empty, if it contains $2^{k - i - 1}$ edges we call it half-full, and if it contains $2^{k - i}$ edges we call it full. 
+\end{definition}
+
+Initially, all the sets $\{B_i\}_{i = 1}^{\lambda}$ and $\{A_i\}_{i = 1}^{\lambda}$ are empty. We then process updates as follows. To enable our update scheme, we additionally ensure that the set $B_k$ is always empty after we finished processing a deletion. 
+\begin{itemize}
+    \item When a new deletion arrives, it first gets added to $B_k$.
+    \item We let $i \in [k]$ be the largest index such that $B_i$ is either empty or half-full. Notice that $i < k$ because $B_k$ is full when it contains a single edge. %
+    We then say the update triggers a rebuild at level $i$ and we say that all layers $j \geq i$ are affected by this rebuild. 
+    \item We update the level $i$ as follows: $B_i \gets B_i \cup B_{i + 1}$. $A_i \gets S_i \cup A_i \cup S_{i + 1} \cup A_{i + 1}$. 
+    \item We update levels $j = i + 1, \ldots, \lambda$ as follows: $B_j \gets B_{j + 1}$, $A_j \gets S_{j + 1} \cup A_{j + 1}$. To simplify the description, we let $B_{\lambda + 1}, A_{\lambda + 1}, S_{\lambda + 1} = \emptyset$ be empty sets. Notice that $B_{k}, \ldots, B_{\lambda}$ are then empty by the description of our algorithm. 
+    \item Then, we re-run the main-loop  at \Cref{alg:batch_pruning:main_loop} of \Cref{alg:batch_pruning} from index $i$. 
+\end{itemize}
+
+We notice that this description directly ensures that the graph $\widehat{G}$ considered at level $i$ of the algorithm is a smaller and smaller sub-graph of $G$ as time goes on. This provides the monotonicity we are after. We first show that the volume of the pruned set grows nicely with the number of deletions. 
+
+We then prove a simple claim about our batching scheme that is required for synchronization. 
+
+\begin{claim}
+    \label{clm:rebuild_timing}
+    Whenever level $i$ is affected by a rebuild, it is not affected by a rebuild for the next $2^{k - i - 1} - 1$ deletions.
+\end{claim}
+\begin{proof}
+    The batch $B_i$ for every level $i = 0, \ldots, k$ is initialized to be empty. Then, whenever an edge $e$ is deleted, we look for the empty or half-empty batch (containing $0$ or $2^{k - l - 1}$ edges) of highest index $l$. Thereafter, all the batches larger than this batch are half-full, and $i$ can only be affected by a rebuild after they are all full again. This can only happen after $2^{k - i - 1} - 1$ additional deletions. 
+\end{proof}
+
+\begin{claim}[Volume of the Pruned Set] \label{clm:volume}
+    After $D$ deletions occurred, we have $\vol_G(\bigcup_{j \in [\lambda]} S_j \cup A_j) \leq O(D \cdot \frac{\log^3 n}{\phi})$. 
+\end{claim}
+\begin{proof}
+    Whenever a layer $i$ is affected by a rebuild it adds at most volume $\vol_G(S_i) \leq (64 \log_2 n) 100 \cdot \lambda \cdot 2^{k - i}/\phi$ to the pruned set by \Cref{clm:source_reduction}. Since layer $i$ is affected by a rebuild after $2^{k - i - 1}$ deletions since the last rebuild and $\lambda \leq 8 \log_2 n$, the claim follows. 
+\end{proof}
+
+However, these sets $A_i$ unfortunately also complicate the analysis, because we have to carefully bound the amount of extra excess they introduce. By examining our algorithm, we observe that every set $A_i$ is the union of various (previous) sets $S_j$ where $j \geq i$. When these were initially pruned, they were chosen because they did not increase the source by too much. In the following, we show that this is a structural property independent of the current flow $\ff_i$. We first define bottleneck cuts, the structural property we aim to exploit. See also \Cref{fig:bottleneck} for an illustration of \Cref{def:bottleneck_cut}. 
+
+\begin{definition}[$\gamma$-Bottleneck Cut] \label{def:bottleneck_cut}
+    Let $G = (V, E)$, $A \subseteq V$, and $B \subseteq E$. We call $C$ a $\gamma$-bottleneck cut of $G$ at level $i$ with respect to $(A, B)$ if for all $A' \supseteq A$ and $B' \supseteq B$ we have 
+    \begin{align*}
+        \frac{8}{\phi}(|\partial_G(A' \cup C)| - |\partial_G(A')| - (\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})(C \setminus A')) \leq \gamma - \frac{i}{\lambda} \vol_G(C \setminus A').
+    \end{align*}
+\end{definition}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.35\linewidth]{figures/bottleneck_cut.pdf}
+    \caption{$C$ is a $\gamma$-bottleneck cut with respect to $(A, B)$ if $\frac{8}{\phi}(\text{\#red} - \text{\#blue}) + \frac{8}{\phi}(\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B})(C \setminus A') + \frac{i}{\lambda}\vol_G(C \setminus A') \leq \gamma$ for every set $A' \supseteq A$.  Notice that $\frac{i}{\lambda}\vol_G(C \setminus A') = \tt(C \setminus A')$ and that $\frac{8}{\phi}(\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B})(C \setminus A')$ corresponds to the amount of source added for endpoints of deleted edges in $B$ inside the set $C \setminus A'$. In the figure, the deleted edges are marked with $x$ at both endpoints. For each such endpoint, a deleted edge adds $\frac{8}{\phi}$ source.}
+    \label{fig:bottleneck}
+\end{figure}
+We first observe that we can can add to the sets $A$ and $B$ and decrease the level while maintaining that a cut is a bottleneck cut. 
+
+\begin{observation}[Relaxations] \label{clm:weaker}
+    Let $G = (V, E)$, $A \subseteq V$, and $B \subseteq E$. Let $C$ a $\gamma$-bottleneck cut of $G$ at level $i$ with respect to $(A, B)$. Then, C is a $\gamma$-bootleneck cut of $G$ at level $j \leq i$ with respect to $(A', B')$ for all $A' \supseteq A$ and $B' \supseteq B$. 
+\end{observation}
+\begin{proof}
+    Directly follows from the definition of bottleneck cuts. 
+\end{proof}
+
+Next, we show that bottleneck cuts compose nicely. 
+
+\begin{claim}[Composition] \label{clm:comp}
+    Assume that $C_1$ is a $\gamma_1$-bottleneck cut of a graph $G$ with respect to $(A, B)$ at level $i$, and that $C_2$ is a $\gamma_2$-bottleneck cut of a graph $G$ with respect to $(A \cup C_1, B)$ at level $i$. Then $C_1 \cup C_2$ is a $(\gamma_1 + \gamma_2)$-bottleneck cut with respect to $(A, B)$ at level $i$. 
+\end{claim}
+\begin{proof}
+    For $A' \supseteq A$, we have 
+    \begin{align} \label{eq:decomp_boundary}
+        |\partial_G(A' \cup C_1 \cup C_2)|  - |\partial_G(A')| = |\partial_G(A' \cup C_1 \cup C_2)| - |\partial_G(A' \cup C_1)| + |\partial_G(A' \cup C_1)| - |\partial_G(A')|.
+    \end{align}
+    We also have 
+    \begin{align} \label{eq:decomp_bsource}
+        - (\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})((C_1 \cup C_2) \setminus A')) = &- (\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})(C_1 \setminus A')) \\ & - (\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})(C_2 \setminus (A'\cup C_1))). 
+    \end{align}
+    To bound 
+    \begin{align*}
+        |\partial_G(A' \cup C_1 \cup C_2)|  - |\partial_G(A')| - (\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})((C_1 \cup C_2) \setminus A'))
+    \end{align*}
+    it then suffices to bound 
+    \begin{align} \label{eq:first_prune}
+        |\partial_G(A' \cup C_1 \cup C_2)| - |\partial_G(A' \cup C_1)| - (\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})(C_2 \setminus (A'\cup C_1)))
+    \end{align}
+    and
+    \begin{align} \label{eq:second_prune}
+        |\partial_G(A' \cup C_1)| - |\partial_G(A')| - (\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})(C_1 \setminus (A' \cup C_1)) 
+    \end{align}
+    separately by \eqref{eq:decomp_boundary} and \eqref{eq:decomp_bsource}. By our assumption \eqref{eq:first_prune} is bounded by $\gamma_2 - \frac{i}{k}\vol_G(C_2 \setminus A')$ and \eqref{eq:second_prune} is bounded by $\gamma_1 - \frac{i}{\lambda}\vol_G(C_1 \setminus A')$. We then conclude that $\eqref{eq:first_prune} + \eqref{eq:second_prune}$ is bounded by $\gamma_1 + \gamma_2 - \frac{i}{\lambda}\vol_G(C_1 \cup C_2 \setminus A')$. This concludes the proof of the claim. 
+\end{proof}
+
+In the following, we show that pruning a $\gamma$-bottleneck cut does not increase excess by more than $\gamma$. This will be sufficient for bounding the extra pruning due to the sets $A_i$. 
+
+\begin{claim}[Excess Preservation] \label{clm:excess_preservation}
+    Consider the $i$-th iteration of the \Cref{alg:batch_pruning}. Assume that after replacing $A_i$ with $\emptyset$, the excess after \Cref{alg:batch_pruning:graph} of \Cref{alg:batch_pruning} is at most $\xi$. Furthermore, assume that $A_i$ is a $\gamma$-bottleneck cut with respect to $\left(\bigcup_{j < i} A_j \cup S_j, \bigcup_{j \leq i} B_j\right)$. Then, the excess after \Cref{alg:batch_pruning:graph} of \Cref{alg:batch_pruning} of batch pruning is at most $\xi + \gamma$.
+\end{claim}
+\begin{proof}
+Let $\hat{V}_i^{\text{(before)}} = V \setminus \left(\bigcup_{j < i} A_j \cup S_j\right)$ denote the vertex set of the graph at the start of the $i$-th iteration, $A_i' = A_i \cap V_i^{\text{(before)}}$ and $\hat{V}_i = \hat{V}_i^{\text{(before)}} \setminus A_i$. 
+
+We start by considering the amount of excess that is currently placed on $A_i'$ (and hence removed when we take away $A_i$ from the graph). Let $\eta$ denote the total amount of flow routed across the cut from $A'_i$ to $\hat{V}_i^{\text{(before)}}$, i.e. $\eta = \sum_{(u,v) \in \partial_{G[\hat{V}_i^{\text{(before)}}]}(A'_i)} \ff_{i - 1}(u, v)$. Then, the excess inside $A'_i$ is exactly 
+\[
+\ss_i(A_i')  - \frac{i}{\lambda} \vol_G(A_i') - \eta
+\]
+since $\ff_{i-1}$ is supported on $\hat{V}^{(before)}$ and thus the excess on $A_i'$ is the amount of flow that originates from $A_i'$, i.e. $\ss_i(A_i')$, minus the amount of flow absorbed on $A_i'$ or routed away.
+
+On the other hand, the amount of new excess that is produced by inducing on the complement of $A_i'$ can be upper bounded by 
+\[
+\frac{8}{\phi}|\partial_{G[\hat{V}_i^{\text{(before)}}]}(A'_i)| - \eta
+\]
+because every edge in the cut can contribute at most $8/\phi$ units of source and inducing the flow means that the flow previously routed into $A_i'$ is now no longer routed and thus considered excess.
+
+Thus, the net change in excess can be upper bounded by
+\begin{align*}
+    \xi - \underbrace{\left(\ss_i(A'_i) - \eta - \frac{i}{\lambda}\vol_G(A'_i)\right)}_{\geq \text{ excess inside $A'_i$}} &+  \underbrace{\frac{8}{\phi}|\partial_{G[\hat{V}_i^{\text{(before)}}]}(A'_i)| - \eta}_{= \text{ additional excess}} \\ &= \xi + \frac{8}{\phi}|\partial_{G[\hat{V}_i^{\text{(before)}}]}(A'_i) - \ss_i(A'_i) - \frac{i}{\lambda}\vol_G(A'_i).
+\end{align*}
+It remains to observe that for $C = A_i'$ and $A' = V \setminus \hat{V}_i^{\text{(before)}} $, we have 
+    \begin{enumerate}
+        \item $|\partial_{G[\hat{V}_i^{\text{(before)}}]}(A'_i)| - |\partial_{G[A_i]}(A'_i)| = |\partial_G(A' \cup C)| - |\partial_G(A')|$: this follows by investigating the cuts carefully.
+        \item $\ss_{i}(A'_i) \geq \frac{8}{\phi}((\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})(C \setminus A') + |\partial_{G[A_i]}(A'_i)|)$: it can be seen from the algorithm that $\ss_{i}(A'_i) = \frac{8}{\phi}((\deg_{G} - \deg_{G[V \setminus A'] \setminus B'})(C \setminus A')$ and $\deg_G(C \setminus A')$ can be seen to be the sum of degree within the subgraph induced on $G \setminus A'$ and all the edges incident to $C \setminus A'$ leaving to $A'$. 
+    \end{enumerate}
+It follows that the total excess can be upper bounded by 
+\begin{align*}
+\xi &+ \frac{8}{\phi}|\partial_{G[\hat{V}_i^{\text{(before)}}]}(A'_i) - \ss_i(A'_i) - \frac{i}{\lambda}\vol_G(A'_i)\\
+&\leq \xi + |\partial_G(A' \cup C)| - |\partial_G(A')| - (\frac{8}{\phi}((\deg_{G[V \setminus A']} - \deg_{G[V \setminus A'] \setminus B'})(C \setminus A')) - \frac{i}{\lambda}\vol_G(A'_i)\\
+&\leq \xi + \gamma
+\end{align*}
+where the last inequality stems from the definition of bottleneck cuts in \Cref{def:bottleneck_cut} and the assumptions of the claim.  
+\end{proof}
+
+Given \Cref{clm:excess_preservation}, the main remaining difficulty lies in proving that all $A_i$ are $\gamma$-bottleneck cuts with respect to $\left(\bigcup_{j < i} A_j \cup S_j, \bigcup_{j < i} B_j\right)$ at level $i$. 
+
+\begin{claim}
+    Assume that the total excess after \Cref{alg:batch_pruning:graph} of \Cref{alg:batch_pruning} in iteration $i$ is at most $\norm{\xx_{\ss_{i}, \tt_{i}, \ff_{i}}}_1 \leq 100 \cdot 2^{k - i}$, then we have that $S_i$ is a $\gamma_i$-bottleneck cut at level $i$ with respect to $\left(A_i \cup \bigcup_{j < i} A_j \cup S_j, \bigcup_{j \leq i} B_i\right)$ where $\gamma_i = 2^{k - i}/\phi$. 
+\end{claim}
+\begin{proof}
+Assume that $S_i \neq \emptyset$ is not empty. Otherwise, we are done. 
+    
+The while loop terminated by \Cref{clm:while_terminates}. Therefore, the flow $\ff_i$ routed all but $2^{k - i}/\phi$ of the source inside $S_i$. But now consider a larger pruned set or more deletions. Every extra deletion can cause at most $8/\phi$ flow to no-longer be routed out, but also introduces at least $8/\phi$ extra source flow inside $S_i$. The claim follows. 
+\end{proof}
+
+\begin{invariant} \label{lem:main_invariant}
+    The following invariants hold after processing any update.  
+    \begin{enumerate}
+        \item For all $i \in [\lambda]$, $A_i$ is a $12 \gamma_i \log_2 n$-bottleneck cut with respect to $\left(\bigcup_{j < i} A_j \cup S_j, \bigcup_{j < i} B_j\right)$ at level $i$ where $\gamma_{i} = 2^{k - 1}/\phi$. \label{inv:item1}
+        \item The total excess after \Cref{alg:batch_pruning:graph} of \Cref{alg:batch_pruning} is at most $\norm{\xx_{\ss_{i}, \tt_{i}, \ff_{i - 1}}}_1 \leq (64 \log_2 n) 100 \cdot 2^{k - i} / \phi$, $A_i = \emptyset$, and that $\norm{\ss_{i}}_1 \geq \norm{\tt_{i}}_1$. \label{inv:item2}
+        \item For all $i \in [\lambda]$, $\vol_G(A_i \cup S_i) \leq 10^7 \log_2^3(n) \cdot 2^{k - i}/\phi$. 
+        \label{inv:item3}
+    \end{enumerate}
+\end{invariant}
+\begin{proof}
+    Before we prove the invariant, we strengthen \Cref{inv:item1} to simplify the proof. In the following, we prove that:
+    \begin{itemize}
+        \item If $B_i$ is full, then $A_i$ is a $4(\lambda - i + 1) \gamma_i$-bottleneck cut at level $i$. 
+        \item If $B_i$ is half-full or empty, then $A_i$ is a $2(\lambda - i + 1) \gamma_i$-bottleneck cut at level $i$.
+    \end{itemize}
+    We first observe that whenever $B_i$ is empty, so is $A_i$ by the description of our batching scheme because then all sets $B_{i'}$ (and $A_{i'}$ by induction) with $i' \leq i$ are empty as well. Therefore the invariant follows directly. Furthermore, we observe that whenever layer $i$ is affected by an update and $B_i$ was full before the update, $B_i$ is empty after the update. Thus, \Cref{inv:item1} is satsified after initialization. 
+    \begin{itemize}
+        \item \underline{\Cref{inv:item1} implies \Cref{inv:item2}:} We first show that if \Cref{inv:item1} holds after an update, then \Cref{inv:item2} follows by induction. For level $1$, we have that the initial amount of source is at most $\frac{8}{\phi} 2^{k - 1}$, and therefore the invariant is true at level $1$ by \Cref{clm:excess_preservation}. Then, at layer $i$, we have that the excess from the previous layer is at most by $2^{k - i + 1}/\phi$. The new excess due to $B_i$ is at most $\frac{8}{\phi} 2^{k - i}$. Therefore, the invariant at level $i$ follows from \Cref{clm:excess_preservation} and \Cref{inv:item2} since $\lambda < 8 \log_2 n$
+        \item \underline{\Cref{inv:item2} implies \Cref{inv:item1} after update:} We now show  that \Cref{inv:item2} holds before an update implies that \Cref{inv:item1} holds after updating the sets $A_i$. This then, implies that \Cref{inv:item2} holds after re-running the algorithm from index $i$ by the previous item. 
+
+        We refer to some object $X$ before and after the update as $X^{\text{(before)}}$ and $X^{\text{(after)}}$ respectively. Then, we have $A_i^{\text{(after)}} = A_i^{\text{(before)}}  \cup S_i^{\text{(before)}} \cup A_{i + 1}^{\text{(before)}} \cup S_{i + 1}^{\text{(before)}}$. Firstly, $A_i^{\text{(before)}} \cup S_{i + 1}^{\text{(before)}}$ is a 
+        \begin{align*}
+            2(\lambda - i + 1)\gamma_i + \gamma_i 
+        \end{align*} bottleneck cut at level $i$ with respect to $(\bigcup_{j < i} A_j \cup S_j, \bigcup_{j \leq i} B_j)$ by the invariant, \Cref{clm:weaker}, and \Cref{clm:comp}. Then, $A_i^{\text{(before)}}  \cup S_i^{\text{(before)}} \cup A_{i + 1}^{\text{(before)}}$ is a 
+        \begin{align*}
+            4(\lambda - i + 1)\gamma_i - \gamma_i 
+        \end{align*} bottleneck cut at level $i$ with respect to $(\bigcup_{j < i} A_j \cup S_j, \bigcup_{j \leq i} B_j)$, again by the invariant, \Cref{clm:weaker}, and \Cref{clm:comp}. Finally, another application of these claims yields that 
+        $A_i^{\text{(before)}}$ is a $4(\lambda - i + 1)\gamma_i$-bottleneck cut as desired. 
+
+        Finally, for the levels $i' > i$, we have that $A_{i'}^{\text{(after)}} = A_{i' + 1}^{\text{(before)}} + S_{i' + 1}^{\text{(before)}}$ is a $2(\lambda - i' + 1)\gamma_{i'}$-bottleneck cut  for $(\bigcup_{j < i'} A_j \cup S_j, \bigcup_{j \leq i} B_j)$ at level $i'$, again by the invariant, \Cref{clm:weaker}, and \Cref{clm:comp}.
+        \item \underline{Proof of \Cref{inv:item3}:} Given \Cref{inv:item1} and \Cref{inv:item2}, we now prove \Cref{inv:item3}. We have $\vol_G(S_i) \leq (64 \log_2 n) 100 \cdot \lambda \cdot 2^{k - i}/\phi \leq 10^5 \log^2(n) \cdot 2^{k - i}/\phi$ throughout by \Cref{clm:source_reduction} and $\lambda \leq 8 \log_2 n$. We then strengthen the invariant to $\vol_G(A_i) \leq 2(\lambda - i + 1) \leq 10^5 \log^2(n) \cdot 2^{k - i}/\phi$ when $B_i$ is half-full or empty and $\vol_G(A_i) \leq 4(\lambda - i + 1) \leq 10^5 \log^2(n) \cdot 2^{k - i}/\phi$ when $B_i$ is full. The invariant intially holds because all sets are empty. Then, whenever a rebuild at layer $i$ happens, it is full after and the volume is bounded by the sum of 
+        \begin{align*}
+            \vol_G(A_i^{\text{(before)}}) + \vol_G(A_{i + 1}^{\text{(before)}}) \leq 4(\lambda - i + 1) \leq 10^5 \log^2(n) \cdot 2^{k - i}/\phi - 2 \cdot 10^5 \log^2(n) \cdot 2^{k - i}/\phi
+        \end{align*}
+        and
+        \begin{align*}
+            vol_G(S_i^{\text{(before)}}) + \vol_G(S_{i + 1}^{\text{(before)}}) \leq 2 \cdot 10^5 \log^2(n) \cdot 2^{k - i}/\phi. 
+        \end{align*}
+        For the layers $j > i$, we have that
+        \begin{align*}
+            \vol_G(A_{i + 1}^{\text{(before)}}) + \vol_G(S_{i + 1}^{\text{(before)}}) \leq 4(\lambda - j + 1) \leq 10^5 \log^2(n) \cdot 2^{k - i}/\phi
+        \end{align*}
+        as desired. The item follows directly from the definition of the new sets $A_j^{(after)}$. 
+    \end{itemize}   
+    Finally, we remark that $\norm{\ss_{i}}_1 \geq \norm{\tt_{i}}_1$ throughout because the total amount of source at layer $i$ is at most $(24 \log_2 n) 100 \cdot 2^{k - i} / \phi$. But because our pruning algorithm ensures stops whenever $2^{k - 1}/(10^7 \log_2^4 n)$ edges are deleted, and a layer only contributes source if it is half-full or full, this is at most $2^{k - 1}/(10 \phi \log_2^3 n)$. Therefore, this condition is fulfilled throughout. 
+\end{proof}
+
+Next, we show that the amortized runtime is $\tilde{O}(\phi^{-1})$
+
+\begin{claim} \label{clm:runtime}
+    The algorithm processes $D$ deletions in total time $\tilde{O}(D/\phi)$ and rebuilding layer $i$ takes time $\tilde{O}(2^{k - i}/\phi)$.
+\end{claim}
+\begin{proof}
+    Layer $i$ gets rebuilt every $2^{k - i - 1}$ deletions, and a rebuild of layer $i$ takes time $\tilde{O}(2^{k - i}/\phi^2)$ since the runtime is dominated by the call to \textsc{Dinitz}(), whose runtime follows from \Cref{lem:main_invariant} and \Cref{fct:dinitz}. The claim follows from summing up the layers.
+\end{proof}
+
+We finally prove that the graph $G[\hat{V}] \setminus B$ remains a $\Omega(\phi)$-expander. 
+
+\begin{lemma}\label{lem:maintains_exp}
+    $G[\hat{V}] \setminus B$ is a $\phi/10$-expander throughout.
+\end{lemma}
+\begin{proof}
+    The batching scheme maintains a valid flow certificate since the excess of the final layer is $0$. Therefore, the lemma follows from \Cref{lem:flow_cert_guarantees_exp}. 
+\end{proof}
+
+Given the previous claims, we could already give an expander pruning algorithm that processes every update in poly-logarithmic time by noting that the rebuild at layer $i$ can be started as soon as layer $i + 1$ is full, which allows us to adequately distribute the computational cost. However, this algorithm would still require a pointer switch when the pre-processing finished. This means that the set $\vol_G(\bigcup_{j \in [\lambda]} S_j \cup A_j)$ sometimes grows a lot, and an algorithm could not read all the updates in poly-logarthmic time after an update finished. We will address this caveat in the following two sections. 

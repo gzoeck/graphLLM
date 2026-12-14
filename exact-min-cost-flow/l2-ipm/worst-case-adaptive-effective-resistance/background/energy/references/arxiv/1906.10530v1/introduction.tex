@@ -1,0 +1,224 @@
+Problems arising from analyzing and understanding graph structures have
+motivated the development of many powerful tools for storing and compressing
+graphs and networks.
+One such tool that has received a considerable amount of attention over
+the past two decades is graph sparsification~\cite{BenczurK96,BatsonSST13}.
+Roughly speaking, a graph sparsifier is a ``compressed'' version of a large input graph that preserves important properties like distance information~\cite{PelegS89}, cut value~\cite{BenczurK96} or graph spectrum~\cite{SpielmanT11}.
+Graph Sparsifiers fall into two main categories:
+\emph{edge sparsifiers}, which are graphs that reduce the number of edges, and
+\emph{vertex sparsifiers}, which are graphs that reduce the number of vertices.
+Both categories have many applications in approximation algorithms~\cite{FakcharoenpholRT04,Racke08},
+machine learning~\cite{LoukasV18,Loukas18,WagnerGKM18},
+and most recently efficient graph algorithms~\cite{SpielmanTengSolver:journal,Madry10,Sherman13,KelnerLOS14}.
+While edge sparsifiers have played an instrumental role in obtaining nearly linear time algorithms~\cite{BatsonSST13}, their practical applicability is somewhat limited due to the fact most of the large networks are already sparse.
+On the other hand, vertex sparsifiers address the ``real'' compression of
+large networks by reducing the number of vertices.
+
+While vertex sparisifers in general are significantly more difficult to generate~\cite{Moitra09,CharikarLLM10,MakarychevM10},
+a notable exception is vertex sparsifiers for quadratic minimization problems,
+otherwise known as Schur complements.
+Concretely, given an undirected, weighted graph $G$, a subset of terminal vertices
+$T$ and its corresponding Laplacian matrix, a graph $H$ with $V(H) = T$ is a vertex resistance sparsifier of $G$ with respect to $T$ if the Laplacian matrix of $H$ is obtained by the Schur complement of the Laplacian of $G$ with respect to $T$.
+Schur complement is a central concept in physics and linear algebra with a
+wide range of applications including multi-grid solvers,
+Markov chains and finite-element analysis~\cite{DorflerB13},
+and has also recently found extensive applications in
+graph algorithms~\cite{KyngLPSS16,KyngS16,DurfeeKPRS17,DurfeePPR17,SchildRS18,Schild18}.
+%\todo{cite Schild's localization stuff}
+
+Most of the massive graphs in the real world, such as
+social networks, the web graph, are subject to frequent changes over time.
+%This raises a multitude of challenges in handling such updates more efficiently
+%than rebuilding the entire graph from scratch.
+This dynamic behavior of graphs has been studied for several important graph
+problems, where the basic idea is to maintain problem solutions as graphs undergo edge insertions and deletions in time faster than recomputing the solution from scratch.
+Dynamic graph algorithms have also been formulated for many problems that
+involve edge sparsifiers~\cite{HolmDT01,Thorup07,KapronKM13,GoranciHT16},
+as well important variants of edge sparsifiers themselves,
+including minimum spanning trees~\cite{HolmRW15,NanongkaiS17,Wulffnilsen17,NanongkaiSW17},
+spanners~\cite{BaswanaKS12},
+spectral sparsifiers~\cite{AbrahamDKKP16},
+and low-stretch spanning trees~\cite{GoranciK18:arxiv}.
+However, despite the increasing importance of high quality vertex sparsifiers
+in graph algorithms, very little is known about
+their maintenance in the dynamic setting.
+
+In this paper we give the first non-trival \emph{dynamic} algorithms for maintaining Schur complements of general graphs with respect to a set of terminal of our choice. Our data-structure maintains at any point of time a $(1 \pm \epsilon)$ approximation to the Schur complement while supporting insertions and deletions of edges, and arbitrary vertex additions to the terminal set. To the best of our knowledge, prior dynamic Schur complement algorithms were only known for minor-free graphs~\cite{GoranciHP17,GoranciHP18:arxiv}.
+
+\begin{restatable}{lemma}{Dynamic}
+\label{lem:Dynamic}
+Given an error parameter $\epsilon>0$, an unweighted undirected multi-graph $G=(V,E)$ with $n$ vertices, $m$ edges, a subset of terminal vertices $T'$  and a parameter $\beta \in (0,1)$ such that $|T'|=O(\beta m)$, there is a data-structure \textsc{DynamicSC}$(G,T', \beta)$ for maintaining a graph $\tilde{H}$ with $\LL_{\tilde{H}} \approx_\epsilon \SC(G, T)$ for some $T$ with $T'\subseteq T$, $|T|=O(\beta m)$, while supporting $O(\beta m)$ operations in the following running times: 
+%$\Otil(m\beta^{-2}\epsilon^{-4}+m^2\beta^2\epsilon^{-2})$ expected time: 
+\begin{itemize}
+\setlength\itemsep{0em}
+\item \textsc{Initialize}$(G, T', \beta)$: Initialize the data-structure, in \sloppy $\Otil(m \beta^{-2} \epsilon^{-4})$\footnote{We use $\Otil(f)$ to denote $O\left(f\cdot \poly\left(\log n \right)\right)$ for a function $f$.} expected amortized time.
+\label{case:initialize}
+\item \textsc{Insert$(u,v)$}: Insert the edge $(u,v)$ to $G$ in $\tilde{O}(1)$ amortized time.
+\label{case:Insert}
+\item \textsc{Delete$(u,v)$}: Delete the existing edge $(u,v)$ from $G$ in $\tilde{O}(1)$ amortized time.
+\label{case:Delete}
+\item \textsc{AddTerminal$(u)$}: Add $u$ to $T'$ in $\tilde{O}(1)$ amortized time.
+\label{case:AddTerminal}
+%\item \textsc{Query$()$} that outputs $H$.
+%\label{case:Query}
+\end{itemize}
+Our guarantees hold against an oblivious adversary.
+\end{restatable}
+
+Our algorithm extends to weighted graphs, albeit with slightly larger running time guarantees. Concretely we give an algorithm that maintains an approximate Schur Complement with $\tilde{O}(m\beta^{-4}\epsilon^{-4})$ expected amortized time for initializing the data-structure, and $\tilde{O}(1)$ amortized time for the remaining operations. %We discuss such extensions in Section~\ref{sec:DynamicSCWeighted}.
+
+The key algorithmic components behind the result in unweighted graphs are (1) the interpretation of Schur complement as a sum of random walks and (2) randomly picking a terminal vertex subset onto which the vertex resistance sparsifiers is constructed. Specifically, in a novel way we combine random walk based methods for generating resistance vertex sparsifiers~\cite{DurfeePPR17} with results in combinatorics that bound the speed at which such walks spread among \emph{distinct} edges~\cite{BarnesF96}. Our result in the weighted case essentially follows the same idea except that the speed at which random walks visit distinct edges in weighted networks could be very slow. To control this, we show how to efficiently sample a distinct edge without the need to simulate every step of the walk. This interacts well with other parts of our data structure and leads to comparable running time guarantees.
+
+We show the applicability of our dynamic Schur complement to two cornerstone problems in graph Laplacian literature,
+namely \emph{dynamic} Laplacian solver~\cite{SpielmanTengSolver:journal}
+and \emph{dynamic} All-Pairs Effective Resistances~\cite{SpielmanS08:journal}.
+
+Solving linear systems lies at the heart of many problems arising in scientific computing, numerical linear algebra, optimization and computer science. An important subclass of linear systems are Laplacian systems, which arise in many natural contexts, including computation of voltages and currents in electrical network. Solving Laplacian system has received increasing attention over the past years after the breakthrough work of Spielman and Teng~\cite{SpielmanTengSolver:journal} who gave the first near-linear time algorithm. Motivated by fast Laplacian solvers in different model of computations~\cite{AndoniKP18:arxiv,PengS14}, we initiate the study of algorithms for dynamically solving Laplacian systems. Concretely, given a graph Laplacian $\LL\in \mathbb{R}^{n\times n}$ and a vector $\bb\in\mathbb{R}^n$  in the range of $\LL$, the goal is to maintain an $\xx$ such that $\LL \xx=\bb$, while off-diagonals of $\LL$ and the entries of $\bb$ change over time. To allow for sub-linear query times, here we focus on querying one (or a few) coordinates of $\xx$. Formally, given any index $u \in \{1,\ldots,n\}$, the goal is to output $\xxtil(u)$ for some approximation $\xxtil$ of $\LP \bb$. Our contribution is the first sub-linear dynamic Laplacian solver in bounded degree graphs.
+%For Laplacians of unweighted, bounded degree graphs, and any vector $b$, we give the first non-trivial dynamic Laplcain solver with $\tilde{O}(m^{5/6}\epsilon^{-1/6})$ expected amortized update and query time such that upon a queried index $u$ returns an approximation $\tilde{x}_u$ of $x_u$ with $\vecnorm{\tilde{x}-\LP b}_{L}\le \epsilon \vecnorm{\LP b}_{L}$.
+
+
+% --- MIGHT BE NEEDED FOR RELATED WORK ----
+
+\begin{theorem}
+\label{thm:Solver}
+For any given error threshold $m^{-1} < \epsilon < 1$,
+there is a data-structure for maintaining an unweighted, undirected bounded degree multi-graph $G=(V,E)$ with $n$ vertices, $m$ edges and a vector $\bb\in \mathbb{R}^n$ that supports the following operations
+in $\Otil(n^{11/12} \epsilon^{-5})$ expected amortized time:
+\begin{itemize}
+\setlength\itemsep{0em}
+	\item \textsc{Insert}$(u,v)$: Insert the edge $(u,v)$ with resistance $1$ in $G$.
+	\item \textsc{Delete}$(u,v)$: Delete the edge $(u,v)$ from $G$.
+	\item \textsc{Change}$(u,\bb'(u),v,\bb'(v))$: Change $\bb(u)$ to $\bb'(u)$ and $\bb(v)$ to $\bb'(v)$ while keeping $\bb$ in the range of $\LL$.
+	\item \textsc{Solve}$(u)$: Return $\tilde{\xx}(u)$ with $\tilde{\xx}$ such that $ \vecnorm{\xxtil-\LL^{\dag} \bb}_{\LL}\le \epsilon\vecnorm{\LL^{\dag} \bb}_{\LL}. $ %where $L$ is the Laplacian of the current graph $G$. 
+\end{itemize}
+Our guarantees hold against an oblivious adversary.
+\end{theorem}
+
+Note that the $\tilde{\xx}$ in the theorem above is not guaranteed to be inside the range of $\LL_G$ and it only preserves the differences between vertices in the same connected component. %We believe that our data-structure can be extended to SDDM-matrices so that this issue no longer exists.
+
+We observe that conditioning on the vector $\bb$ having small support, i.e., a small number of non-zero elements, immediately leads to a dynamic solver by just including the corresponding vertices into the Schur complement, and maintaining a dynamic Schur complement onto these vertices augmented with some carefully chosen additional terminals. Upon receipt of a query index, we add the corresponding vertex to the current Schur complement and simply solve a linear system there. However, note that the demand vector may have a large number of non-zero entries, thus preventing us from obtaining a sub-linear time algorithm with this approach. We alleviate this by projecting this vector onto the set of current terminals and showing that such projection can be maintained dynamically while introducing controllable error in the approximation guarantee. 
+
+A consequence of dynamic Laplacian solver is that we can maintain the energy of the electrical flow when routing any vector $\bb$ in the range of $\LL$, which is a generalization of the All-Pairs Effective Resistance problem with $\bb$ having exactly two non-zero entries, one of them being $1$ and the other $-1$. 
+
+%\gramoz{Explain here some technical details how this is extended to works for Laplacians}
+
+Another application of our technique is dynamic maintainance of effective resistance, a well studied quantity that has direct applications in random walks, spanning trees~\cite{MadryST15} and graph sparsification~\cite{SpielmanS08:journal}. We maintain (approximate) All-Pairs Effective Resistances of a graph $G$ among any pair of query vertices while supporting an intermixed sequence of edge insertions and deletions in $G$. Our study is also motivated in part by the wide usage of \emph{commute distances}, a random walk-based similarity measure that has been successfully employed in important practical applications such as link predictions~\cite{Liben-NowellK07}. Since commute distance is a scaled version of effective resistance, our dynamic algorithm readily extends to this graph measure while achieving the same approximation and running time guarantees. 
+
+\begin{theorem}
+\label{thm:UnweightedER}
+For any given error threshold $\epsilon > 0$,
+there is a data-structure for maintaining an unweighted, undirected multi-graph $G=(V,E)$ with up to $m$ edges that supports the following operations
+in $\tilde{O}(m^{3/4}\epsilon^{-4})$ expected amortized time:
+\begin{itemize}
+\setlength\itemsep{0em}
+	\item \textsc{Insert}$(u,v)$: Insert the edge $(u,v)$ with resistance $1$ in $G$.
+	\item \textsc{Delete}$(u,v)$: Delete the edge $(u,v)$ from $G$.
+	\item \textsc{EffectiveResistance}$(s,t)$: Return a $(1 \pm \epsilon)$-approximation to the effective resistance between $s$ and $t$ in the current graph $G$. 
+\end{itemize}
+Our guarantees hold against an oblivious adversary.
+\end{theorem}
+
+%\todo{maybe rephrase this? Weighted immediately implies $n$ instead of $m$.}
+Our algorithm can also handle weighted graphs, albeit with a bound of $\tilde{O}(m^{5/6}\epsilon^{-4})$ on the expected amortized update and query time. By running this algorithm on the output of a dynamic spectral sparsifier~\cite{AbrahamDKKP16}, we obtain a bound of $\tilde{O}(n^{5/6} \epsilon^{-6})$ per operation, which is truly sub-linear irrespective of graph density.
+We discuss such improvements in Sections~\ref{sec:DynamicSCWeighted}.
+
+We are optimistic that our algorithmic ideas could be useful for dynamically
+maintaining a wider range of graph properties.
+Both the results that we give dynamic algorithms for,
+vertex sparsifiers and Schur complements, have wide ranges of applications
+in static settings, with the latter being at the core of the `Laplacian paradigm' of graph
+algorithms~\cite{Spielman10,Teng10:survey}.
+While it's less clear that solutions across multiple Laplacian solves can be
+propagated to each other as the input dynamically changes, repeated sparsification
+on the other hand represents a routine that composes and interacts well
+with a much wider range of primitives.
+As a result, we are optimistic that it can be used as a building block in dynamic
+versions of many existing applications of Laplacian solvers.
+
+\subsection{Related Works}
+\label{subsec:related}
+
+
+The recent data structures for maintaining effective resistances in planar
+graphs~\cite{GoranciHP17,GoranciHP18:arxiv} drew direct connections between
+Schur complements and data structures for maintaining them
+in dynamic graphs.
+This connection is due to the  preservation of effective resistances
+under vertex eliminations (Fact~\ref{fact:SchurER}).
+From this perspective, the Schur complement can be viewed as a
+vertex sparsifier for preserving resistances among a set of terminal vertices.
+
+The power of vertex or edge graph sparsifiers,
+which preserve certain properties while reducing problem sizes,
+has long been studied in data structures~\cite{Eppstein91,EppsteinGIN97}.
+Ideas from these results are central to recent works on offline
+maintenance for $3$-connectivity~\cite{PSS17:arxiv}, generating
+random spanning trees~\cite{DurfeeKPRS17}, and new notions of centrality for networks~\cite{LiZ18}.
+Our result is the first to maintain such vertex sparsifiers,
+specifically Schur complements, for \emph{general} graphs in online settings.
+
+While the ultimate goal is to dynamically maintain (approximate)
+minimum cuts and maximum flows, 
+effective resistances represent a natural `first candidate' for this
+direction of work due to them having perfect vertex sparsifiers.
+That is, for any subset of terminals, there is a sparse graph on them
+that approximately preserves the effective resistances among all
+pairs of terminals.
+This is in contrast to distances, where it's not known whether
+such a graph can be made sparse, or in contrast to cuts, where the existence of
+such a dense graph is not known~(assuming that we are not content with large constant or poly-logarithmic approximations).
+
+
+
+%in Sections~\ref{subsec:RelatedNumerical}
+%and~\ref{subsec:RelatedDynamic} respectively.
+
+\paragraph*{Dynamic Graph Algorithms.}
+%\label{subsec:RelatedDynamic}
+
+The maintenance of graph properties in dynamic algorithms has been a major area of ongoing research in data structures. The problems being maintained include $2-$ or $3-$connectivity~\cite{EppsteinGIN97,HolmDT01,HolmRW15},
+shortest paths~\cite{HenzingerKN14,HenzingerKN16,BernsteinC16,AbrahamCK17,DemetrescuI04},
+global minimum cut~\cite{Henzinger97,Thorup07,LackiS11,GoranciHT16},
+maximum matching~\cite{OnakR10,GuptaP13,BhattacharyaHN16},
+and maximal matching~\cite{Baswana15,NeimanS16,Solomon16}. Perhaps most closely related to our work are dynamic algorithms that maintain properties related to paths~\cite{Frederickson85,
+EppsteinGIN97,HolmDT01,KapronKM13,Wulffnilsen17,NanongkaiSW17,NanongkaiS17}. In particular, the work of Wulff-Nilsen~\cite{Wulffnilsen17} also utilizes
+the behavior of random walks under edge deletions to keep track of
+low-conductance cuts. 
+
+
+%A key difficulty facing paths on graphs is that general graphs are not
+%decomposable: piecing together connectivity information from an arbitrary
+%partition of a graph is difficult, and there are classes of graphs such as %expanders that are not partitionable.
+
+
+Dynamic algorithms for evaluating algebraic functions such as matrix determinant and matrix inverse has also been considered~\cite{Sankowski04}. One application of such algorithms is that they can be used to dynamically maintain single-pair effective resistance. Specifically, using the dynamic matrix inversion algorithm, one can dynamically maintain \emph{exact} $(s,t)$-effective resistance in $O(n^{1.575})$ update time and $O(n^{0.575})$ query time. 
+
+
+\paragraph*{Vertex Sparsifiers.}
+%\label{subsec:RelatedNumerical}
+
+
+Vertex sparsifiers have been studied in more general settings for
+preserving cuts and flows among terminal
+vertices~\cite{Moitra09,CharikarLLM10,KrauthgamerR13}.
+Efficient versions of such routines have direct applications in
+data structures, even when they only work in restricted
+settings: terminal sparsifiers on quasi-bipartite graphs~\cite{AndoniGK14}
+were core routines in the data structure for
+maintaining flows in bipartite undirected graphs~\cite{AbrahamDKKP16}.
+
+Our data structure utilizes vertex sparsifiers, but in even more
+limited settings as we get to control the set of vertices to sparsify onto.
+Specifically, the local maintenance of this sparsifier under insertions
+and deletions hinges upon the choice of a random subset of terminals,
+while vertex sparsifiers usually need to work for any subset of terminals.
+Evidence from numerical algorithms~\cite{KyngLPSS16,DurfeePPR17} suggest
+this choice can significantly simplify interactions between algorithmic
+components.
+We hope this flexibility can motivate further studies of vertex sparsifiers
+in more restrictive, but still algorithmically useful settings.
+
+
+\paragraph*{Organization. }
+The paper is organized as follows. We discuss preliminaries
+in Section~\ref{sec:Preliminaries} and give an overview of the key techniques in Section~\ref{sec:Overview}. After that we give a data-structure for dynamic Schur complement on unweighted graphs in Section~\ref{sec:DynamicSchurComplement}, which can be applied to the dynamic All-Pairs Effective Resistance problem. In Section~\ref{sec:DynamicSCWeighted}, we briefly discuss the extension of our data-structure to weighted graphs. In Section~\ref{sec:DynamicSolver}, we give a high-level idea behind a data-structure that dynamically maintains the projection of a vector onto a subset of vertices of an unweighted bounded degree graph, which can be combined with dynamic Schur complement to give a dynamic Laplacian solver. In Appendix~\ref{sec:LowerBound}, we show that our bound on the maximum load of a vertex from Lemma~\ref{lem:VertexLoad} is essentially tight. In Appendix~\ref{sec:SchurComplement}, we provide details on the graph approximation guarantees and properties of projections that our random walk sampling and other routines rely on. Finally, in Appendix~\ref{sec:approx_sample}, we provide an algorithm for approximately sampling the sum of reciprocals of the edge weights of a random walk which allows us to generate long random walks without going through each step.

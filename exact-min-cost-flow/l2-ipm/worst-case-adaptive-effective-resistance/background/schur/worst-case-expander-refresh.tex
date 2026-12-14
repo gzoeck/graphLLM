@@ -1,0 +1,196 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Worst-case update work for adaptive expander sparsification}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\EE}{\mathbb E}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.4em}
+\setlist{nosep,leftmargin=*}
+\title{\vspace{-2.4em}Worst-case update work for adaptive expander sparsification}
+\author{}\date{}
+\begin{document}
+\maketitle\vspace{-3.5em}
+
+\begin{theorem}\label{th:main}
+Let $G$ be an unweighted, undirected, loopless multigraph with $m\ge2$ initial edges. Suppose the graph on its positive-degree vertices stays connected with conductance at least a supplied $\phi>0$ as edges are deleted. Fix $0<\eps\le1/2$ and a constant $c>0$. There is a direct randomized algorithm with $\Oh(m)$ initialization and
+\[
+   \Oh(\eps^{-2}\phi^{-4})\quad\text{worst-case work per deletion}.
+\]
+With probability at least $1-m^{-c}$, every published weighted subgraph $H_t\subseteq G_t$ satisfies
+\[
+ (1-\eps)L_{G_t}\preceq L_{H_t}\preceq(1+\eps)L_{G_t},\qquad
+ |E(H_t)|=\Oh(n\eps^{-2}\phi^{-4}).
+\]
+Its worst-case number of published edge edits per deletion is $\Oh(\eps^{-2}\phi^{-4})$. Every prefix of $t\ge1$ deletions incurs at most $\Oh(t\eps^{-1}\phi^{-2})$ published edits, excluding initialization. The deletion may depend on the entire history of published sparsifiers. The powers hidden by $\Oh$ are logarithms of $2m$. Isolates may be implicit, or one may add $O(n)$ initialization for an explicit vertex array.
+\end{theorem}
+
+The algorithm uses local star refreshes, edge arrays and priority queues. The star may consist of just one block of incidences of an original vertex. The proof uses the contractive adjacency martingale of Probst Gutenberg, Yeh and Z\"ocklein. A bound on degree drift over disjoint time intervals allows one greedy degree repair per elementary edge update. All dyadic intervals in this proof are for analysis. The algorithm performs no interval scans, terminal solves or global spectral tests.
+
+The worst-case work bound scales as $\phi^{-4}$ and the amortized published recourse bound as $\phi^{-2}$. The earlier electrical construction gives $\phi$-independent amortized recourse and $\Oh_\eps(n\phi^{-2})$ size with an amortized work bound.
+
+\section{Three star refreshes per elementary update}
+
+First consider a dynamic unweighted multigraph $F$ of maximum degree $\Delta$. Insertions and deletions are allowed as long as this degree bound holds. Write $J$ for its published sample. All matrices in this section and the next two use the same vertex labels, reserving zero rows for inactive labels. Let $M$ be a polynomial bound on the number of vertex labels, the number of steps, and the virtual edge draws in any one instance. We can take a sufficiently large fixed polynomial in $m+2$ for the application. Set
+\[
+ h=\lceil\log_2(2M)\rceil,\quad
+ \delta=\frac{\eta}{100h^2},\quad
+ k=2^{\lceil\log_2(C_c\,\delta^{-2}h^2)\rceil},\quad
+ p=\min(1,k/\Delta)
+\]
+for requested additive accuracy $0<\eta\le1/2$. When $p=1$, maintain the entire instance exactly. Otherwise each active sampled edge has weight $1/p$. Initialize using independent Bernoulli $p$ bits, and initialize nonnegative counters $b_v$ to zero.
+
+A refresh at $u$ discards its old sampled star and independently samples its current star. For the counter update, zero $b_u$. If $d_F(u)>0$, choose a uniform incident edge $uv$ and deposit $d_F(u)/\Delta$ in $b_v$, independently of the new sample. All random choices are fresh after the center and the new star have been determined. Define
+\[
+ E=A_J-A_F,\qquad g=\Delta^{-1}E\one.
+\]
+The signed degree error in units of $\Delta$ is $g(v)$. On every elementary insertion or deletion execute three operations in order.
+\begin{enumerate}
+ \item Refresh one endpoint of the edited edge, using the post-edit star for the new draw. Treat the deletion of the old star and its replacement as one refresh.
+ \item Refresh a vertex with largest counter $b_v$.
+ \item Refresh a vertex with largest absolute degree error $\abs{g(v)}$.
+\end{enumerate}
+Arbitrary deterministic tie breaking suffices. If an instance is empty, its steps can be idle. A maximum-counter reset with maximum zero and a maximum-error reset with maximum zero can also be idle. For analysis these are time steps with zero change.
+
+\section{Adaptive control of the adjacency error}
+
+\textbf{Estimated counters.} Between consecutive selections of a maximum counter, at most three units of mass are deposited in total. Other resets only decrease the counters. For $N$ available labels, at the snapshots just before these selections let $B_j$ denote the sum of the $j$ largest counters. After removing one maximum, the sum of the next $j$ largest is at most $jB_{j+1}/(j+1)$. Thus at the next snapshot
+\[
+ B'_j/j\le B_{j+1}/(j+1)+3/j\quad(j<N),\qquad
+ B'_N/N\le(1-1/N)B_N/N+3/N .
+\]
+Initially at most one unit has arrived at the first snapshot. Induction gives $B_N/N\le3$ and $B_j/j\le3+3\sum_{\ell=j}^{N-1}1/\ell$ for all snapshots. Up to three further deposits bound every intermediate $b_v$ by $O(h)$.
+
+\textbf{True counters.} For a fixed $v$, let $Y_i(v)\in[0,1]$ be the deposit at the $i$th refresh, and $\mu_i(v)$ its conditional mean after the center and graph are fixed. For a center $u\ne v$, $\mu_i(v)$ is the number of current $uv$ edges divided by $\Delta$. Set both quantities to zero for $u=v$. For each deterministic starting index $a$, the exponential of
+\[
+ (1-e^{-1})\sum_{i=a+1}^{b}\mu_i(v)-\sum_{i=a+1}^{b}Y_i(v)
+\]
+is a nonnegative supermartingale in $b$, starting at one. This follows from $e^{-y}\le1-(1-e^{-1})y$ on $[0,1]$. The maximal inequality and a union bound over $a,v$ show, except with inverse-polynomial probability of any desired exponent, that the displayed quantity is $O_c(h)$ for every interval. From the last reset at $v$ to the current state the realized deposits sum to $b_v$. The sum of conditional mean deposits on that interval is therefore $O_c(h)$. This argument permits the reset time, the center, and the end of the interval to depend on past outputs.
+
+\textbf{Adjacency and fresh degrees.} Use the filtration of the complete past, including private counters. On a star deletion the adjacency error is mapped to $P_u E P_u$ with $P_u=I-e_ue_u^\top$. Each fresh edge $uv$ then adds the mean-zero matrix
+\[
+ Z=(X/p-1)(e_u e_v^\top+e_v e_u^\top),\qquad
+ \norm Z\le 1/p,\qquad
+ \EE[Z^2\mid{\rm past}]\preceq(e_ue_u^\top+e_ve_v^\top)/p.
+\]
+The contraction erases the $u$ entry of the diagonal variance bound. Initialization or the most recent own refresh contributed at most $\Delta/p$ to the current entry. Refreshes of other vertices since then contribute at most $(\Delta/p)O_c(h)$ by the true-counter estimate. Partial stars also obey this bound, with one extra $\Delta/p$ sufficient. The same representation includes an insertion or deletion, since the entire old star at its chosen endpoint is discarded.
+
+Apply contractive matrix Freedman, Theorem 3.5 of Goranci et al., to both signs with width $1/p$, variance bound $O_c(\Delta h/p)$ and threshold $\delta\Delta$. Its failure bound is at most
+\[
+ 2N(M+1)\exp\left(-\frac{\delta^2\Delta^2}
+ {O_c(\Delta h/p)+2\delta\Delta/(3p)}\right)
+\]
+in addition to counter failure. Our choice of $k=p\Delta$ makes this an arbitrarily small inverse polynomial. Independently of any previous public graph, a refreshed center's new sampled degree is $p^{-1}\mathrm{Bin}(d_F(u),p)$. Scalar Bernstein bounds $\abs{g(u)}$ after its own refresh by $\delta$, simultaneously over refreshes. It gives the same bound on all initial degrees. Altogether, with the stated probability,
+\begin{equation}\label{eq:good}
+ \norm{E_i}\le\delta\Delta\text{ at every star snapshot},\qquad
+ \abs{g_i(u)}\le\delta\text{ immediately after refreshing }u .
+\end{equation}
+The star counts and centers can be adaptive. The fixed three-operation schedule gives a deterministic polynomial horizon for the concentration inequalities.
+
+\section{The degree bound on every update}\label{sec:degree}
+
+Index states by completed star refreshes. The argument in this section is deterministic on event \eqref{eq:good}. Over an interval $(a,b]$ let $U$ be the set of centers that were refreshed. For $v\notin U$, the entries in row $v$ which changed all have their column in $U$. Hence
+\begin{equation}\label{eq:drift}
+ \sum_{v\notin U}\abs{g_b(v)-g_a(v)}^2
+ \le \Delta^{-2}\norm{(E_b-E_a)\one_U}_2^2
+ \le 4\delta^2\abs U\le 4\delta^2(b-a).
+\end{equation}
+This bound holds for every interval and every choice of centers on the same event.
+
+\begin{lemma}[Drift over different intervals for different vertices]\label{lem:drift}
+Inside $(s,t]$ choose any collection $(v,I_v)$, allowing multiple intervals per vertex. The intervals for any single vertex must be disjoint and contain no refresh centered at that vertex. Write $D_Ig(v)=g_b(v)-g_a(v)$ for $I=(a,b]$. Then
+\[
+ \sum_{(v,I_v)}\abs{D_{I_v}g(v)}^2
+ \le 16\delta^2 h^2(t-s).
+\]
+\end{lemma}
+\begin{proof}
+Partition each interval into at most $2h$ canonical dyadic intervals and apply Cauchy--Schwarz to its telescoping sum. A given dyadic interval $B$ is used at most once for any particular $v$. All vertices using $B$ were unrefreshed there, so \eqref{eq:drift} bounds the sum of their squared drifts on $B$ by $4\delta^2\abs B$. The lengths of the dyadic intervals in $(s,t]$ at one scale sum to at most $t-s$. There are at most $h+1$ scales. Multiplying gives the bound.
+\end{proof}
+
+\textbf{The greedy service argument.} Let $D_j$ be the time just before the third operation of elementary update $j$ and let $D_0=0$ be initialization. Put $a_j=\norm{g_{D_j}}_\infty$. Consecutive snapshots are at most three star operations apart. Set $\lambda=16\delta h$ and $\tau_\ell=\delta+\ell\lambda$. Fix an arbitrary target index $j$. Let $q_\ell$ be the length of the consecutive suffix of indices $1,\ldots,j$ on which $a_i>\tau_\ell$. In particular $q_0\le M$.
+
+For $\ell\ge1$ with $q_\ell>0$, start at $D_s$, $s=j-q_{\ell-1}$. All degrees there have absolute error at most $\tau_{\ell-1}$, also when $s=0$. In each of the final $q_\ell$ snapshots $D_i$, select the greedy maximum $v_i$. It has absolute error greater than $\tau_\ell$. Start its individual interval at its last completed refresh after $D_s$, or at $D_s$ if it has had none. The absolute starting error is at most $\tau_{\ell-1}$ by \eqref{eq:good}. Each interval ending at $D_i$ therefore has drift of magnitude greater than $\lambda$. Intervals for the same vertex are disjoint because the algorithm refreshes the chosen vertex immediately after $D_i$. Applying Lemma~\ref{lem:drift} gives
+\[
+ q_\ell\lambda^2\le16\delta^2h^2(D_j-D_s)
+ \le48\delta^2h^2q_{\ell-1},\qquad q_\ell\le q_{\ell-1}/2.
+\]
+After $h+1$ levels the suffix is empty. As $j$ was arbitrary, every pre-service maximum is at most $\delta+16(h+1)h\delta$. In the last refresh the center returns to error at most $\delta$ and every other coordinate moves by at most $2\delta$ by \eqref{eq:drift}. Thus the maximum absolute degree error is at most $\eta/2$ after each update. The same argument with at most two intermediate operations gives $\norm g_\infty\le\eta$ at all implementation snapshots. Combining the post-update bound with $\norm E\le\delta\Delta$ yields
+\begin{equation}\label{eq:additive}
+ \norm{L_J-L_F}\le\eta\Delta
+\end{equation}
+after initialization and every elementary update.
+
+\textbf{Work of a star.} Store edge IDs in an order-statistic incidence structure for $F$ and an explicit incidence structure for $J$. The signed degree keys and counter keys use ordinary max-heaps. The old list of a center has length $p\,d_J(u)\le 2p\Delta=2k$ on the good event. Generate fresh Bernoulli successes in the current star by geometric skips. There are $O_c(k+\log M)$ successes at every call with high probability by conditional binomial concentration. Updating both endpoints' heaps on each sampled edit and the two degree keys of an input edit costs $O(\log M)$ per operation. Thus a refresh takes $\Oh(k)$ work and changes $O_c(k)$ sampled edges on the simultaneous event.
+
+For a fixed worst-case time cap, check the old list size before scanning, cap the number of generated successes, and report failure if a cap is exceeded. Coupling to the uncapped process shows that the probability of such a failure is at most the preceding failure estimates. In a random-word model one can draw each truncated geometric skip by inversion on $0,\ldots,\Delta$, with tail probabilities $(1-p)^j$ evaluated by repeated squaring. Rounding the uniform variable and the tail probabilities to $C_c\log M$ bits incurs inverse-polynomial total error over the polynomial horizon because a rounded uniform falls within the numerical tolerance of one of the at most $\Delta+1$ thresholds with probability at most $O(\Delta)$ times that tolerance. Extra guard bits absorb the polynomial error of the squarings. This implementation also has polylogarithmic worst-case overhead per skip. Uniform-neighbor draws have the same finite-precision implementation. When $p=1$ all updates are just explicit edits of the given edge.
+
+\section{Buffering edits between refreshes}\label{sec:buffer}
+
+The preceding algorithm already gives the claimed worst-case work. The following modification gives the stronger amortized recourse in Theorem~\ref{th:main}. Set $\delta=\eta/(1000h^2)$ and $\beta=\eta/(1000h)$, and use the same formula for $k$. Classes with $p=1$ are kept exact. Consider a class with $p<1$.
+
+Let $F$ denote the true current class graph. Define a private graph $F^*$ and a private sample $J^*$, initialized as $F$ and its Bernoulli sample. A raw edit changes only $F$. At a refresh of $u$ replace its entire star in $F^*$ with its current star in $F$, and redraw that star in $J^*$. The published graph in this class consists of the live edges of $J^*$ with their sample weights. Use a fresh incarnation ID for each elementary insertion, including a reinserted edge or one that changes endpoints. At publication the surviving incarnation maps back to the original ID.
+
+Keep a nonnegative load $c_v$ in edge-weight units. On an elementary edit add $1$ at both endpoints. If a deleted edge is in $J^*$, add another $1/p$ at both endpoints and immediately remove its public copy. Initialize loads to zero and set $c_u=0$ at every refresh centered at $u$. When either endpoint of the edit exceeds $\beta\Delta$, perform a mandatory refresh there, followed by one maximum-counter refresh and one maximum-degree-error refresh. Check the second endpoint if it is still above threshold. These are at most two groups of three refreshes per elementary edit. Use the observable degree proxy
+\[
+ \widehat g(v)=(d_{J^*}(v)-d_F(v))/\Delta
+\]
+for the third selection. The private matrix for analysis is $E=A_{J^*}-A_{F^*}$ with true degree error $g=E\one/\Delta$.
+
+At all times $c_v\le2\beta\Delta$. Indeed, every externally completed update leaves $c_v\le\beta\Delta$, a single new edit adds at most $1+1/p\le2\Delta/k\le\beta\Delta$, and the subsequent refreshes only decrease loads. Moreover
+\begin{equation}\label{eq:buffer}
+ d_{F^*\triangle F}(v)\le c_v,\qquad
+ d_{J^*\setminus F}(v)\le c_v,\qquad
+ \abs{\widehat g(v)-g(v)}\le2\beta .
+\end{equation}
+Immediately after an own refresh the entire star is synchronized. Any disagreement still present must arise from a subsequent incident edit. A refresh of the opposite endpoint synchronizes that edge as well. In particular a sampled edge which is private but no longer live had to be deleted while sampled, so its full weight was charged.
+
+The adjacency and fresh-degree proof applies verbatim to $F^*,J^*$. Only a refresh changes them, each such change contracts one star, and every newly drawn star has at most $\Delta$ edges. The counter proxy receives the same deposits with the same conditional means. There are still three star operations per mandatory refresh. At the third selection, the chosen vertex has true absolute error at least $\norm{g}_\infty-4\beta$ by \eqref{eq:buffer}. In the suffix proof of Section~\ref{sec:degree}, use $\lambda=16\delta h+4\beta$. Each individual interval then has drift exceeding $\lambda-4\beta=16\delta h$, giving the identical factor-of-two decrease in $q_\ell$. If a selection with proxy maximum zero is idle, a true maximum above the first positive threshold precludes that case. With the present parameters the private Laplacian error is at most $\eta\Delta/2$ after each group, including initialization, and stays fixed between groups.
+
+For any unsigned graph $K$, $\norm{L_K}\le2\max_v d_K(v)$. The signed difference $L_{F^*}-L_F$ is bounded in both semidefinite directions by $L_{F^*\triangle F}$. Passing from private to public therefore costs at most
+\[
+ \norm{L_{F^*}-L_F}+\norm{L_{J^*\setminus F}}\le8\beta\Delta
+\]
+at any time, proving \eqref{eq:additive} for the published graph after each elementary edit. This also covers a sequence of edits with no refreshes.
+
+\textbf{Implementing the buffer.} The full graph $F^*$ exists only in the proof. Keep actual incidence arrays for $F$, lists for $J^*$, and a live flag on sampled IDs. On a refresh the algorithm scans only the old private sampled star, then draws from the true current star. It maintains $d_{J^*}$, $d_F$, two priorities and the loads explicitly. Equation \eqref{eq:buffer} gives $d_{F^*}\le(1+2\beta)\Delta$ and the degree proof gives $\norm g_\infty\le\eta$ also at intermediate star snapshots. Thus every old private list has $O(k)$ entries. Raw edits with no refresh require only $\Oh(1)$ work. The same caps used for the immediate-refresh algorithm apply.
+
+\textbf{Counting published edits.} In a prefix of $T$ elementary edits in this class, the total load deposited is at most $2(1+1/p)T\le4\Delta T/k$. Each mandatory refresh discards more than $\beta\Delta$ at its center. Consequently the number of mandatory refreshes is at most $4T/(\beta k)$. Each induces at most three star replacements of $O(k)$ sampled edges each on the simultaneous good event. Including immediate removals, a prefix incurs $O(T/\beta)$ public edits. The same accounting bounds total refresh work with an additional polylogarithmic factor. The per-edit cap of six star replacements gives the worst-case bound independently of this accounting.
+
+\section{Removing the degree restriction}
+
+\textbf{Updating degree classes one incidence at a time.} Give each live incidence $(v,e)$ a power-of-two tag $a_{v,e}$ satisfying $d_v\le a_{v,e}\le4d_v$. Initially tag it with the power of two rounding $d_v$ up. At the start of an epoch with degree $D$ a power of two, the old tags are at most $2D$. On the next $D/2$ incident deletions, retag up to two surviving pending incidences with $D$ per deletion. At most $D$ incidences were pending, so all surviving tags are $D$ when degree reaches $D/2$. A doubly linked list of pending incidences, with handles and a processed list, costs constant work per item. Swap the lists at the epoch boundary. For a non-power-of-two initial degree, wait until the first lower power of two is reached to start the schedule. Degree one and zero take constant work. This maintains the tag inequality throughout at publication times.
+
+Assign $e=uv$ to class $s=\min(a_{u,e},a_{v,e})$. At either endpoint $v$ of a class-$s$ edge, $s\le4d_v$, and $s\ge\min(d_u,d_v)$. A deletion and the at most four retaggings generate only a constant number of removals and insertions in these classes.
+
+\textbf{Splitting stars.} At each original vertex $v$ pack its $d_s(v)$ class-$s$ incidences into blocks of capacity $s$, all full except possibly the last. Each nonempty block is a separate vertex in the class graph $F_s$. A class edge joins the blocks of its two incidences and keeps its original edge ID. Append each inserted incidence and fill each removal with the last incidence. Reconnecting that moved incidence changes one other edge endpoint in the class graph and preserves all other block assignments. With handles, packing both endpoints requires only a constant number of elementary edge edits. Equivalently, plan the changed edge list first, delete the old versions, then insert their final versions. This order preserves the maximum-degree bound $s$ also at intermediate times. Empty block labels can be kept as zero rows. Across initialization and the $m$ deletions a polynomial label and step bound $M$ suffices. Lookup tables for original vertex, class, block and incidence cost at most polylogarithmic worst-case time. In particular a high-degree vertex never has to scan its entire star on a deletion.
+
+Maintain the buffered additive routine with $\Delta=s$ on $F_s$. Let $J_s$ be its output. Publish the union of the $J_s$ after identifying each block vertex with its original vertex. Parallel edges retain distinct IDs. Since a live class edge has exactly one original ID and one sampling weight, the result is an explicit reweighted subgraph. The internal candidate changes over a constant number of elementary edits upper-bound the number of published insertions, withdrawals and reweightings. Use distinct block labels for new blocks even if an old block is empty, so its private stale sample is tracked on its old labels. The total number of labels created over the decremental run is $O(m)$ beyond initialization.
+
+\textbf{Quadratic forms and size.} Let $x$ be any original potential. Set $y_v=x_v-\sum_w d_w x_w/\sum_w d_w$, ignoring isolates, and give all block copies of a vertex its value $y_v$. If there are no edges the conclusion is immediate. From \eqref{eq:additive} the absolute error on $x$ after identifying blocks is at most
+\[
+ \eta\sum_v y_v^2 \sum_{s:d_s(v)>0}s\lceil d_s(v)/s\rceil
+ \le 9\eta\sum_v d_v y_v^2 .
+\]
+Indeed, the inner sum is at most $d_v+\sum_{s\le4d_v}s\le9d_v$ by dyadicity. Normalized Cheeger gives $x^\top L_Gx\ge(\phi^2/2)\sum_v d_v y_v^2$. Taking $\eta=\eps\phi^2/18$ proves the relative error.
+
+There are $O(n\log(2m))$ active block vertices in total. The nonempty-class overhead is at most $O(n\log(2m))$, and the remaining count is bounded by
+\[
+ \sum_{v,s}d_s(v)/s
+ =2\sum_{e=uv}1/s(e)
+ \le2\sum_{e=uv}(1/d_u+1/d_v)\le2n.
+\]
+Each active block has $O(k)$ published incidences, including exact classes with $s\le k$. Since $k=O_c(\eta^{-2}\log^6(2M))$, this proves the claimed size and worst-case work. Summing the prefix bound $O(T/\beta)$ over classes gives $\Oh(t\eps^{-1}\phi^{-2})$ published edits in any $t$ original deletions. Initial packing, building the incidence structures and sampling all initial edges take $\Oh(m)$ work on the active vertices. A union bound over the logarithmically many classes establishes Theorem~\ref{th:main}.
+
+\smallskip
+\textbf{Sources.} The adjacency contraction, one-neighbor counter estimator and independent star sampling are from M. Probst Gutenberg, Y.-C. Yeh and G. Z\"ocklein, \emph{Adaptive Sparsifier Revisited}, Section 4. The matrix inequality is G. Goranci, R. Kyng, M. Probst Gutenberg, Y. Zhao and G. Z\"ocklein, \href{https://arxiv.org/abs/2607.23098}{\emph{An Online Sparsification Algorithm from the Book}}, Theorem 3.5.
+\end{document}

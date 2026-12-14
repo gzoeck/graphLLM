@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\input{defs}
+\usepackage[margin=1in]{geometry}
+\usepackage{orcidlink} % Supports Orcids
+\usepackage{lscape}
+\newcommand{\paper}[2]{\href{file://refs/#1.pdf}{#1: #2}}
+\newcommand{\papershort}[1]{\href{file://refs/#1.pdf}{#1}}
+
+\newcommand{\todo}[1]{{\bf \color{red} TODO: #1}}
+\newcommand{\todolow}[1]{{\bf \color{orange} TODOLOW: #1}}
+
+\newcommand{\rasmus}[1]{{\bf \color{orange} Rasmus: #1}}
+\newcommand{\mprobst}[1]{{\bf \color{red} Max: #1}}
+\newcommand{\simon}[1]{{\bf \color{olive} Simon: #1}}
+\newcommand{\li}[1]{{\bf \color{purple} Li: #1}}
+\newcommand{\jan}[1]{{\bf \color{purple} Jan: #1}}
+\newcommand{\yang}[1]{{\bf \color{red} Yang: #1}}
+\newcommand{\sushant}[1]{{\textbf{ \color{DarkBlue} Sushant: #1}}}
+\renewcommand{\paragraph}[1]{
+\medskip \noindent \textbf{#1}}
+%Remove comments
+% \renewcommand{\rasmus}[1]{}
+% \renewcommand{\mprobst}[1]{}
+% \renewcommand{\simon}[1]{}
+% \renewcommand{\li}[1]{}
+% \renewcommand{\jan}[1]{}
+% \renewcommand{\yang}[1]{}
+% \renewcommand{\sushant}[1]{}
+
+
+\DeclareMathOperator{\dirlap}{dirlap}
+\DeclareMathOperator{\outdef}{outdef}
+\DeclareMathOperator{\outexc}{outex}
+\DeclareMathOperator{\cost}{cost}
+\DeclareMathOperator{\level}{level}
+\DeclareMathOperator{\reset}{reset}
+\DeclareMathOperator{\master}{master}
+\DeclareMathOperator{\eproj}{proj}
+
+
+\def\gammahrg{\gamma_{\text{HRG}}}
+\def\kappahrg{\kappa_{\text{HRG}}}
+\def\gammadiam{\gamma_{\text{diam}}}
+\def\gammadiamabs{\gamma_{\text{AbsDiam}}}
+\def\TCyc{T_\circlearrowleft}
+
+\newcommand\dir{\overrightarrow}
+
+
+\usepackage[backend=biber, isbn=false, style=alphabetic, backref=true, doi=false, url=false, maxcitenames=10, mincitenames=5, maxalphanames=10, maxbibnames=10, minbibnames=5, minalphanames=5, defernumbers=true, sortlocale=en_US]{biblatex}
+\addbibresource{refs.bib}
+
+%\title{Decremental Maximum Flow}
+%\title{Almost-Linear Time Algorithms for\\ Decremental Min-Cost Flow via the Dual}
+
+% \title{Almost-Linear Time Algorithms for Decremental Graphs:\\ Min-Cost Flow and More via Duality}
+
+\title{Almost-Linear Time Algorithms for Decremental Graphs:\\ Min-Cost Flow and More via Duality}
+
+\date{}
+\newcommand*\samethanks[1][\value{footnote}]{\footnotemark[#1]}
+\author{
+}
+\author{Jan van den Brand\thanks{Jan van den Brand was supported by NSF Award CCF-2338816.} \\ Georgia Tech \\ vdbrand@gatech.edu
+\and Li Chen\thanks{Li Chen was supported by NSF Grant CCF-2330255.} \\ Carnegie Mellon University \\ lichenntu@gmail.com
+\and Rasmus Kyng\thanks{The research leading to these results has received funding from grant no. 200021 204787 of the Swiss National Science Foundation.} \\ ETH Zurich \\ kyng@inf.ethz.ch \and Yang P. Liu\thanks{This work is partially supported by
+ NSF DMS-1926686.}\\ Institute for Advanced Study \\ yangpliu@ias.edu \and Simon Meierhans\samethanks[3] \\ ETH Zurich \\ mesimon@inf.ethz.ch \and Maximilian Probst Gutenberg\samethanks[3] \\
+ETH Zurich \\ maximilian.probst@inf.ethz.ch
+\and Sushant Sachdeva\thanks{Sushant Sachdeva’s research is supported by an Natural Sciences and Engineering Research Council of Canada (NSERC) Discovery Grant RGPIN-2018-06398, an Ontario Early Researcher Award (ERA) ER21-16-283, and a Sloan Research Fellowship} \\ University of Toronto \\ sachdeva@cs.toronto.edu}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+We give the first almost-linear total time algorithm for deciding if a flow of cost at most $F$ still exists in a directed graph, with edge costs and capacities, undergoing decremental updates, i.e., edge deletions, capacity decreases, and cost increases.
+This implies almost-linear time algorithms for approximating the minimum-cost flow value and $s$-$t$ distance on such \emph{decremental} graphs. 
+Our framework additionally allows us to maintain decremental strongly connected components in almost-linear time deterministically. 
+These algorithms also improve over the current best known runtimes for \emph{statically} computing minimum-cost flow, in both the randomized and deterministic settings. 
+
+We obtain our algorithms by taking the dual perspective, which yields cut-based algorithms.
+More precisely, our algorithm computes the flow via a sequence of $m^{1+o(1)}$ dynamic \emph{min-ratio cut} problems, the dual analog of the dynamic min-ratio cycle problem that underlies recent fast algorithms for minimum-cost flow. Our main technical contribution is a new data structure that returns an approximately optimal min-ratio cut in amortized $m^{o(1)}$ time by maintaining a \emph{tree-cut sparsifier}. This is achieved by devising a new algorithm to maintain the dynamic expander hierarchy of [Goranci-R\"{a}cke-Saranurak-Tan, SODA 2021] that also works in \emph{capacitated} graphs. All our algorithms are deterministc, though they can be sped up further using randomized techniques while still working against an adaptive adversary. 
+\end{abstract}
+
+\pagenumbering{gobble}
+
+\pagebreak
+
+\tableofcontents
+
+\pagebreak
+
+\pagenumbering{arabic}
+
+\pagebreak
+
+% \section*{TODO/ Discussion}
+
+% \begin{itemize}
+% \item pitch static algo in overview
+% \item related work: 
+% \begin{itemize}
+%     \item also do static?
+%     \item and discuss cut-based flow algorithms somewhere (cut-toggling Lap solver, Goran's transshipment) \cite{zuzic2021simple}
+% \end{itemize} 
+% \item refactoring fully dyn tree cut sparsifier correctness proof?
+% \item look into existing data structure for our detection problem: Euler tour tree is a candidate 
+% \item can we simplify anything about IPM? (additive term is not needed. More?)
+% \end{itemize}
+
+\pagebreak
+\input{intro}
+\input{overview}
+\input{preliminaries}
+\input{dynamic_tree_cut_sparsifier}
+\input{dyn_min_ratio_cut}
+\input{detection}
+\input{IPM}
+
+% \section*{Acknowledgments}
+% Yang P. Liu was partially supported by NSF DMS-1926686.
+
+\pagebreak
+
+\printbibliography[heading=bibintoc]
+
+% \bibliographystyle{alpha}
+% \bibliography{refs}
+\pagebreak
+
+\appendix
+\input{appendix}
+
+\end{document}
+
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: t
+%%% End:

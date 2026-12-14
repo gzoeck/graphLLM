@@ -1,0 +1,279 @@
+\section{The Trimming Step}
+\label{section:trimming}
+\input{overview-trimming}
+\subsection{Efficient Trimming}
+As we cannot afford to use exact max flow for efficiency purpose, in general we can only expect to find a pair of flow and cut that are approximately tight, that is, the flow saturates most of the outgoing capacity of the cut. As a result, there is no guarantee that if we remove a cut, the flow problem in the next round will have a feasible routing as in the exact max flow case. The main challenge is that the trimming step can take many rounds to converge, and although approximate max flow only takes nearly linear time to compute, it will be too slow for us to solve the flow problem in each round from scratch. This is the main reason it is not sufficient to directly apply efficient approximate max flow methods such as \cite{KelnerLOS14,Sherman13,OrecchiaZ14,HenzingerRW17}.
+
+Consider the sequence of flow problems in our trimming step as described in \Cref{alg:trimming}, we can view it as a dynamic flow problem, where in each round we update the graph by trimming the cut found in the last round, and add new source mass to the graph. Thus, we need a flow subroutine to handle these flow problems dynamically instead of starting from scratch in each round. Note the changes to the flow problems are quite regularized, where the graph strictly shrinks across rounds, any source from one round either remains a source in the next round or is removed from the graph, and new sources are added exactly at the new cut edges. In the extreme case of exact max flow min cut, the argument is simple because of the strong optimality condition where the max flow $f$ saturates every edge from $S$ to $A\setminus S$. This allows us to reuse the flow in a trivial manner by constraining the routing $f$ to the subgraph $G\{A\setminus S\}$. If we only compute an approximately tight pair of flow and cut (instead of exact max-flow and min-cut), we get weaker optimality conditions such as the routing saturates most of the outgoing capacity of the cut (instead of all of the outgoing capacity). When we proceed from round $i$ to round $i+1$ with the cut removed, the routing still tells us how to route \emph{most} of the source mass in round $i+1$. This strongly suggests we should be able to reuse the flow routing across rounds, and only pay update time proportional to how much the flow problems have changed. 
+\subsubsection{Reusing Flow Information}
+\label{section:trimming_fast}
+%To motivate our algorithm, let's first consider the ideal case where
+%we solve a max-flow problem exactly. Here, \Cref{alg:trimming} will finish in only two
+%rounds! If we do not get a feasible flow from the first round, the exact algorithm will return a minimum cut $S$ together with a routing $f$ with the following crucial property: every edge $(u,v)$
+%where $u\in S$ and $v\in V-S$, $(u,v)$ is saturated in the direction
+%from $u$ to $v$, i.e. $f(u,v)=2/\phi$. Once we consider $A'=A-S$,
+%the routing $f$ immediately gives us the feasible flow for the flow
+%problem on $G\{A'\}$ and we are done by reusing such routing. 
+%We prove this fact formally in \Cref{sec:trimming_slow} because it can be instructive but is not necessary for understanding our final trimming algorithm.
+%
+%Although solving max flow exactly takes $m^{1+\Omega(1)}$ time
+%(\cite{LeeS14,Madry16}) which is too slow for us, this still motivates our algorithm as follows. 
+To really make an approximate flow method work in our dynamic setting, we need much more detailed knowledge of the pair of flow and cut we compute in addition to that they are approximately tight. Thus, we adapt the local flow method {\em Unit-Flow} by Henzinger, Rao, and Wang \cite{HenzingerRW17}, which is based on the Push-Relabel framework \cite{GT88}.
+
+%\noindent
+%\fbox{
+%\parbox{0.97\columnwidth}{
+\paragraph{Why push-relabel?}  
+The reason behind this choice is that the flow and cut computed by {\em Unit-Flow} have certain nice invariants that make reusing flow routing across rounds very simple in terms of both operation and analysis. We need amortization in our analysis; the worst-case cost of one round maybe very high but they are fast amortized over all rounds. The potential function based analysis of {\em Unit-Flow} is very natural to adapt for the amortized analysis. 
+
+It is conceivable that one can adapt blocking-flow based methods such as \cite{OrecchiaZ14} to be dynamic, but the two-level structure of Dinic's algorithm (i.e. multiple rounds of blocking flow computations) makes it more difficult to carry out the adaptation and running time analysis. In particular, blocking-flow based algorithms do not have the flexibility as push-relabel to extend naturally to amortized running time analysis.
+ 
+Note that although we start with an undirected graph, if we want to reuse flow routing across rounds, it is natural to work with the residual network which is directed. Thus, it is not clear how to adapt approximate max flow algorithms designed for undirected graphs\footnote{whereas push-relabel based methods naturally work with directed graphs.} (\cite{KelnerLOS14,Sherman13}) to our dynamic setting.
+%}}
+
+%We show that reusing the routing efficiently is possible by using the {\em Unit-Flow} algorithm by Henzinger, Rao, and Wang \cite{HenzingerRW17}, which is a specific push-relabel based flow algorithm.
+%%from \cite{HenzingerRW17}, and show how to reuse flow routing across rounds so the total running time is $O(\frac{|E(A,V-A)|\log m}{\phi^2})$ as stated in \ref{thm:trimming}. We defer this discussion to \ref{section:trimming}.
+%It is conceivable that a variant of blocking-flow based algorithm by Orecchia and Zhu \cite{OrecchiaZ14} can be adapted as well.
+%%Both algorithms are efficient by the same reason; they explicitly bound labels of nodes by a small number.
+%We choose to use a push-relabel based algorithm because it is much simpler to analyze its running time. We need amortization in our analysis; the worst-case cost of one round maybe very high but they are fast amortized over all rounds. The potential function from push-relabel based algorithms is very flexible for the amortized analysis. Blocking-flow algorithms do not have such flexibility.
+%%\footnote{Another high level explanation why push-relabel and blocking-flow algorithms with explicit bounds on the labels (e.g \cite{HenzingerRW17,OrecchiaZ14}) are efficient in our setting is from the observation that they indeed give $(1+\epsilon)$-approx max-flow on directed graphs with running time $\widetilde{O}(m/\epsilon)$ when each node $u$ is a sink of capacity $\deg(u)$.}
+\subsubsection{Dynamic Adaptation of {\em Unit-Flow}}
+\label{sec:dynamic unitflow}
+Before we describe our dynamic adaptation of $\uf$, we need to define pre-flow.
+%We give a quick overview of the {\em Unit-Flow} algorithm, which is a particular adaptation of the generic Push-Relabel algorithm. 
+Given a flow problem $\Pi = (\Delta,T,c)$, a {\em pre-flow} $f$ is a feasible routing for $\Pi$ except the condition $\forall v: f(v) \leq T(v)$. We say that there is an \emph{excess} mass at $v$ is $f(v) > T(v)$.
+%As pre-flow may not obey sink capacity on nodes, we call the {\em absorbed} mass on a node $v$ as $\ab(v) = \min(f(v),T(v))$. We have $\ab(v) = T(v)$ iff $v$'s sink is saturated.
+%The {\em excess} on $v$ is $\ex(v) = f(v)-\ab(v)$.
+%Observe that when there is no excess, $\forall v:\ex(v)=0$, $f$ is a feasible flow for $\Pi$.
+%
+%As in the generic Push-Relabel framework, each node $v$ has a non-negative integer label $l(v)$, which starts at $0$ and only increases throughout the algorithm, and we say a node $v$ is at level $i$ if $l(v)=i$. We also maintain the standard residual network , where each undirected edge $\{u,v\}$ corresponds to two directed arcs $(u,v),(v,u)$, and the residual capacity of an arc $(u,v)$ is $r_f(u,v)=c(\{u,v\})-f(u,v)$. 
+%
+%In the generic Push-Relabel algorithm, an arc $(u,v)$ is {\em eligible} if $r_f(u,v)>0$ and $l(u)=l(v)+1$. The generic algorithm picks any node $u$ with excess mass, and tries to push the excess mass away from $u$ along eligible arcs. If there is no eligible arcs adjacent to $u$ to push the excess, the algorithm raises $l(u)$ by $1$. The algorithm keeps doing this until there is no excess on any node. 
+%
+%{\em Unit-Flow} uses a parameter $h$ to upper-bound the labels on nodes, and simply leaves the excess mass on a node once it is raised to level $h$. This makes {\em Unit-Flow} very efficient, but it may only find a pre-flow even when a feasible flow exists. However, picking an appropriate value of $h$ allows us to find a pair of pre-flow and cut that are sufficient for our purpose. We note similar intuition is exploited previously in \cite{OrecchiaZ14} on Dinic's algorithm.
+%\paragraph{Invariant of push-relabel algorithms.} 
+%We define a pre-flow which is an output of {\em Unit-Flow}.
+% A pre-flow is a 
+% We define the {\em absorbed} mass on a node $v$ as $\ab_f(v) = \min(f(v),T(v))$. We have $\ab_f(v) = T(v)$ iff $v$'s sink is saturated.
+%The {\em excess} on $v$ is $\ex_f(v) = f(v)-\ab_f(v)$.
+%Observe that when there is no excess, $\forall v:\ex_f(v)=0$, then $f$ is a feasible flow for $\Pi$.
+%In this work we always consider flow problems where $\forall v:T(v)=\deg(v)$ and $\forall e: c(e)=U$ for some $U$. 
+%
+We always consider flow problems where $\forall v:T(v)=\deg(v)$ and $\forall e: c(e)=2/\phi$ so we leave them implicit. 
+
+Next, we just state some properties of $\uf$ that we need in this section (see \Cref{app:unit-flow} for the proof).
+Given a graph $G=(V,E)$, a parameter $h$, and a source function $\Delta$ as inputs,
+in the execution of {\em Unit-Flow}, it maintains a pre-flow $f$ and labels on nodes $l:V \rightarrow \{0,\dots,h\}$ with the following invariant:
+\begin{enumerate}
+	\item If $l(u) > l(v)+1$ where $(u,v)$ is an edge, then $(u,v)$ is saturated in the direction from $u$ to $v$, i.e. $f(u,v) = 2/\phi$.
+	\item If $l(u) \ge 1$, then $u$'s sink is saturated, i.e. 
+	$f(u) = \Delta(u) +  \sum_v f(v,u) \ge \deg(u)$.   
+\end{enumerate}
+We say that a tuple $(\Delta,f,l)$ is a {\em $G$-valid} state if it satisfies the invariant above. This notion captures what a intermediate state in the execution of {\em Unit-Flow} must obey (in addition to the conditions of a pre-flow). Furthermore, we say a tuple $(\Delta,f,l)$ is a {\em $G$-valid solution} if it satisfies the additional invariant
+\begin{enumerate}
+\setcounter{enumi}{2}
+	\item If $l(u) < h$, then there is no excess mass at $u$, i.e. 
+	$f(u) = \Delta(u) +  \sum_v f(v,u) \le \deg(u)$.   
+\end{enumerate}
+A $G$-valid solution is what {\em Unit-Flow} at termination must obey. Note by the last two invariants, we know $f(u)=\deg(u)$ if $1\le l(u)<h$ in a $G$-valid solution.
+
+Normally, when we initialize {\em Unit-Flow}, the pre-flow $f$ is set as empty, i.e. $f(u,v)=0, \forall u,v$, and as well as the labels $l(u) =0, \forall u$. 
+But {\em Unit-Flow} can in fact ``warm start'' on $G$ given any $G$-valid $(\Delta,f,l)$ since it is a valid intermediate state of the algorithm, and return a $G$-valid solution. We can use the pre-flow and node labels to find a cut. The lemma below makes this precise. As this can be derived directly from the analysis in \cite{HenzingerRW17}, we give the proof for completeness in \Cref{app:unit-flow}.
+Let $|\Delta(\cdot)| = \sum_v \Delta(v)$ denote the total amount of initial mass. 
+\begin{lem}\label{lem:key}
+	Given a graph $G = (V,E)$ where $m = |E|$, a parameter $h$ and a $G$-valid state $(\Delta,f,l)$ where $|\Delta(\cdot)| \le 3m/2$,
+%	\footnote{For efficiency, we assume that a list of nodes $u$ where $\ex_f(u)>0$ is also given as input. This can be easily handled because {\em Unit-Flow} already maintains this list.},
+	{\em Unit-Flow} outputs a $G$-valid solution $(\Delta,f',l')$ 
+%	where $\ex_{f'}(u)=0$ if $l'(u)<h$ 
+	and a set $S \subseteq V$ where we must have one of the following two cases:
+	\begin{enumerate}
+		\item $S = \emptyset$ and $f'$ is a feasible flow for $\Delta$, or
+		\item $S \neq \emptyset$ is a level cut, i.e., $S = \{u \in V \mid l'(u)\ge k\}$ for some $k\ge1$. Moreover, the number of edges $(u,v)$ such that $u\in S, v \in V\setminus S$ and $-2/\phi \leq f'(u,v) < 2/\phi$ is at most $\frac{5\vol(S)\ln 2m}{h}$. Note these edges include all the edges across the cut except those sending exactly $2/\phi$ units of mass {\em from $S$ into $V\setminus S$}.
+	\end{enumerate}
+%The algorithm takes $O(|\ex_f(\cdot)|h+\vol(S))$ time\footnote{For efficiency, we assume that a list of nodes $u$ where $\ex_f(u)>0$ is also given as input. This can be easily handled because {\em Unit-Flow} already maintains this list.}.
+\end{lem}
+
+
+\paragraph{The dynamic version.} 
+%Recall \Cref{alg:trimming} for our trimming step. 
+%When we apply \ref{lem:key} to the flow problem in any round of the trimming step, if we get case $(1)$, the trimming step can terminate since a feasible flow certifies the graph is a $\phi/6$ expander by \Cref{prop:certify}. If we get case $(2)$, the bound on the number of unsaturated edges across the cut $(S,V\setminus S)$ limit the amount of computation in the next round when we remove $S$, since for the new sources corresponding to the saturated cut edges, and $f'$ already routes $2/\phi$ units of mass from most of them to the part of the graph not removed.
+%Given \Cref{lem:key}, we can describe the final trimming algorithm for \Cref{thm:trimming}.
+Given $(G,A,\phi)$ as inputs from \Cref{thm:trimming}, we implement \Cref{alg:trimming} by using \Cref{lem:key} for finding a flow (and a cut) in each round. Between each round, we will dynamically update the underlying graph and the input parameters to \Cref{lem:key}.
+It only remains to describe the parameters we feed to \Cref{lem:key} in each round. Instead of using the variable $A'$ as in \Cref{alg:trimming}, we use $A_1,A_2,\dots$ where $A_t$ denotes $A'$ in round $t$, and use $R$ to denote $\overline{A}$.
+
+The parameter $h$ is fixed to be $h=\frac{40\ln 2m}{\phi}$ for every round. Initially, we set $A_{1}=A$. Set $f_{1}(u,v)=0$ and $l_{1}(u)=0$ for all $u,v\in A$. Set each edge from $E(A,R)$ as a source of $2/\phi$ units. Formally,
+for each $u\in A$, $\Delta_{1}(u)=2/\phi\times|\{e\in E(A,R)\mid u\in e\}|$. 
+Recall that each node $u$ is a sink of capacity $\deg(u)$, and each edge has capacity $2/\phi$. 
+At round $t$, {\em Unit-Flow} is given as inputs $G\{A_t\}$ and $(\Delta_t,f_t,l_t)$ which is a $G\{A_t\}$-valid state, and then outputs a $G\{A_t\}$-valid solution $(\Delta_t,f'_t,l'_t)$ and a set $S_t$. These outputs from round $t$ is used to defined the inputs for the next round as follows.
+\noindent
+\fbox{
+	\parbox{0.97\columnwidth}{
+		{\bf Operations between round $t$ and $t+1$}
+		\begin{enumerate}
+			\item Let $(\Delta{}_{t},f'_{t},l'_{t})$ be the $G\{A_{t}\}$-valid solution
+			and $S_{t}$ be the level cut outputted by \emph{Unit-Flow} at round
+			$t$.
+			\item Set $A{}_{t+1}\gets A_{t}-S_{t}$. 
+			\item Let $f{}_{t+1}$ and $l{}_{t+1}$ be obtained from $f'_{t}$ and $l'_{t}$
+			by restricting their domain from $A_{t}\times A_{t}$ to $A_{t+1}\times A_{t+1}$
+			and from $A_{t}$ to $A_{t+1}$, respectively.
+			\item \label{step: add mass}For each edge $e=(v,u)\in E(S_{t},A_{t+1})$
+			where $u\in A_{t+1}$, set $e$ to be a source of $2/\phi$ units.
+			More formally, for each $u\in A_{t+1}$, 
+			\[
+			\Delta_{t+1}(u)\gets\Delta_{t}(u)+\frac{2}{\phi}\times|\{e\in E(S_{t},A_{t+1})\mid u\in e\}|.
+			\]
+			
+			\item Use $(\Delta{}_{t+1},f{}_{t+1},l{}_{t+1})$ as input for \emph{Unit-Flow}
+			at round $t+1$.
+		\end{enumerate}
+}}
+
+To digest the above process, consider any edge $e=(u,v)$ across the cut with $u\in S_t,v\in A_{t+1}$. In the flow problem of round $t+1$ in the trimming step, we need to route $2/\phi$ initial mass from $e$ to sinks in $A_{t+1}$. What we are doing between the rounds is indeed reusing the flow routing $f'_t$. Note the contribution of cutting $e$ to the change of mass on $v$\footnote{i.e. $e$'s contribution to $f_{t+1}(v)-f'_t(v)$} is exactly $2/\phi-f'_t(u,v)$. In particular, if $f'_t$ already routes $2/\phi$ mass from $u$ to $v$, we simply reuse the routing as if these are the $2/\phi$ units of initial mass out of $e$. If $0\leq f'_t(u,v) < 2/\phi$, then $f'_t$ only tells us how to route $f'_t(u,v)$ of the $2/\phi$ units of initial mass mass out $e$ into $A_{t+1}$, so we need to add the remaining mass on $v$ and let {\em Unit-Flow} further route these mass starting from the state $f_{t+1}$. When $f'_t(u,v)<0$, the pre-flow $f'_t$ actually routes mass in the wrong direction, that is, some of the initial mass from sources remaining in $A_{t+1}$ routes mass into $S_t$. However, in the flow problem of round $t+1$, we already removed $S_t$ from our graph, the routing of these mass given by $f'_t$ is no longer valid. Thus, we have to truncate the old routing of these mass at the cut edge $e$, and let {\em Unit-Flow} reroute these mass from $e$ back into $A_{t+1}$ (instead of into $S_t$ as in $f'_t$). Thus, the amount of mass we add to $v$ is more than $2/\phi$ to reflect the mass we need to reroute in addition to the $2/\phi$ initial mass we put on $e$ as a new source. 
+
+The crucial fact from the above discussion is that the mass at a node $v$ only increases from the removal of a cut edge $(u,v)$ such that $f'_t(u,v) < 2/\phi$, and the increment of mass at $v$ is at most $4/\phi$ from one cut edge since $f'_t(u,v)\geq -2/\phi$. Note as we remove $S_t$ between the rounds, the mass on nodes in $S_t$ are removed along with $S_t$ forever, so we also ``destroy'' existing mass along the way. 
+
+\paragraph{Analysis.} 
+First, we show that the given parameters are applicable for the algorithm from \ref{lem:key}.
+\begin{lem}
+	For each round $t$, $(\Delta_{t},f_{t},l_{t})$ is a $G\{A_{t}\}$-valid state.\end{lem}
+\begin{proof}
+	We prove by induction. For round $1$, the tuple $(\Delta{}_{1},f{}_{1},l{}_{1})$
+	is trivially $G\{A_{1}\}$-valid as $A_{1}=A$. For the inductive
+	step, by \ref{lem:key}, we have that the output $(\Delta_{t},f'_{t},l'_{t})$
+	is $G\{A_{t}\}$-valid. As $f_{t+1}$ and $l_{t+1}$ are just a restriction
+	of $f_{t}$ and $l_{t}$, the first condition to being $G\{A_{t+1}\}$-valid
+	holds. Indeed, for an edge $(u,v)$ where $u,v\in A_{t+1}$, if $l_{t+1}(u)>l_{t+1}(v)+1$,
+	then $l'_{t}(u)>l'_{t}(v)+1$ and so $f_{t+1}(u,v)=f'_{t}(u,v)=2/\phi$.
+	
+	The second condition is a little tricky. In step $3$ when we restrict $f'_t$ to the domain $A_{t+1}\times A_{t+1}$, we actually also change the amount of mass on nodes. Since if a node $u\in A_{t+1}$ is adjacent to an edge $e\in(S,A_{t+1})$, when we go from $f'_t$ to $f_{t+1}$, the mass routed along $e$ into (or out of) $u$ is no longer counted when we compute mass on $u$. However, this reduces the mass at $u$ by at most $2/\phi$, and we add $2/\phi$ of mass as initial mass to $\Delta_{t+1}(u)$ for each cut edge, thus the amount of mass is non-decreasing for the nodes remaining in $A_{t+1}$.
+	More formally, we have
+	\begin{align*}
+	f_{t+1}(u)= & \Delta_{t+1}(u)+\sum_{(v,u)\in E(A_{t+1},A_{t+1})}f_{t+1}(v,u)\\
+	\ge & \Delta_{t}(u)+\sum_{(v,u)\in E(S_{t},A_{t+1})}f'_{t}(v,u)+\sum_{(v,u)\in E(A_{t+1},A_{t+1})}f'_{t}(v,u)\\
+	= & \Delta_{t}(u)+\sum_{(v,u)\in E(A_{t},A_{t})}f'_{t}(v,u)
+	= f'_{t}(u)\ge\deg(u).
+	\end{align*}
+	The inequality is due to the difference between $\Delta_{t+1}(u)$ and $\Delta_t(u)$ and $f'_t(v,u)\le 2/\phi$.	The second to last equality is because nodes incident to $u$ in $A_t$ must be either in $S_t$ or $A_{t+1}$. 
+\end{proof}
+
+Let $|\Delta_{total}(\cdot)|$ denote the total amount of mass we create over all rounds. 
+More formally, for each round $t>1$, let us denote the {\em total new amount of mass at the beginning of round $t$} as 
+$|\Delta_{t}^{new}(\cdot)|$.
+The total amount of mass over all rounds includes the {\em initial} mass at the beginning of round $1$ and the {\em new} mass over all rounds $t>1$. That is, 
+$$|\Delta_{total}(\cdot)| = |\Delta_{1}(\cdot)| + \sum_{t>1} |\Delta_{t}^{new}(\cdot)|.$$
+Observe from the operations between round $t-1$ and $t$ that 
+$$ |\Delta_{t}^{new}(\cdot)| = \sum_{(u,v) \in E(S_{t-1},A_t)} 2/\phi - f'_{t-1}(u,v)$$ where $u \in S_{t-1}$.
+
+The next lemma is the key lemma for proving both correctness and running time
+of the algorithm.
+\begin{lem}
+	$\vol(\cup_{t\ge1}S_{t}) \le |\Delta_{total}(\cdot)| \le  4|E(A,R)|/\phi$. \label{lemma:totalmass}
+\end{lem}
+\begin{proof}
+	First, $|\Delta_{1}(\cdot)|=2|E(A,R)|/\phi$ is the amount
+	of initial mass in the first round, as each cut edge in $E(A,R)$ is a source of $2/\phi$ units of mass. Next, for each round $t\ge1$, let $S_{t}$ be the
+	level cut outputted from \ref{lem:key}. We will prove that before
+	proceeding to round $t+1$: $(1)$ the amount of mass that we added is
+	at most $\vol(S_{t})/2$, but $(2)$ the amount mass that we destroy is
+	at least $\vol(S_{t})$. 
+	This implies that $\vol(\cup_{t\ge1}S_{t})$ is upper-bounded by the total amount of destroyed mass, which is clearly at most the total amount of mass $|\Delta_{total}(\cdot)|$ created over all rounds. Moreover, for every unit of mass that we add, we destroy
+	at least two units of mass. This allows us to charge every two units of mass we create to a distinct unit of existing mass, so $|\Delta_{total}(\cdot)| \le 2|\Delta_{1}(\cdot)| = 4|E(A,R)|/\phi$.
+	
+	Now, we prove $(1)$. 	By \ref{lem:key}, the number of edges where $v\in S_{t}$, $u\in A_{t+1}$,
+	and $f'_{t}(v,u)<2/\phi$ is at most $\frac{5\vol(S)\ln 2m}{h}=\phi\vol(S_{t})/8$.
+	For each such edge, the amount of new mass added is $2/\phi-f'_{t}(v,u)\le4/\phi$.
+	So, we have the total amount of new mass at the beginning of round $t+1$ is 
+	$|\Delta_{t+1}^{new}(\cdot)| \le  \frac{\phi\vol(S_{t})}{8}\times\frac{4}{\phi}=\vol(S_{t})/2$.
+	For $(2)$, note $S_t$ is a level cut, so any $v\in S_t$ has $l'_t(v)>1$. As $(\Delta_{t},f'_{t},l'_{t})$ is valid, $f'_{t}(v)\ge\deg(v)$ by the second invariant of valid solutions
+	for each $v\in S_{t}$. Once we remove $S_{t}$, all the mass on any $v\in S_t$ (either in the sinks or as excess mass)
+	is gone forever, so we destroy at least $\vol(S_{t})$ units of mass.
+\end{proof}
+
+The running time analysis from \cite{HenzingerRW17} shows that {\em Unit-Flow} takes $O(|\Delta_{1}(\cdot)|h)$ in the first round. This analysis extends seamlessly to the dynamic version.
+\begin{lem}\label{lemma:totaltime}
+	The total running time of {\em Unit-Flow} in our trimming step over all rounds is $O(|\Delta_{total}(\cdot)|h) = O(|E(A,R)|\log m/\phi^2)$.
+\end{lem}
+%On a very high level, we can charged all operations of {\em Unit-Flow} to the mass we create over all rounds, and each unit of mass will be charged at most $O(h)$ in total. This is a direct consequence since {\em Unit-Flow} relabels any node at most $h$ times. Once a node reaches level $h$ in some round $t$, either we find a feasible flow in that round so the trimming step terminates, or the node is removed with the level cut $S_t$ since $S_t$ must contain all nodes in the highest level $h$. For readers familiar with the analysis of Push-Relabel, it comes as no surprise that our running time is proportional to $h$ as the analysis of Push-Relabel is centered around how many times a node can be relabeled. 
+The formal proof requires understanding the implementation of {\em Unit-Flow} and is deferred to \Cref{app:unit-flow}.
+
+\paragraph{Proof of \ref{thm:trimming}.} \Cref{lemma:totaltime} bounds the time. Let $A'=A-\cup_{t\ge1}S_{t}$. By \Cref{lemma:totalmass}, $\vol(A') \ge \vol(A) - 4|E(A,R)|/\phi$.
+Suppose the algorithm finishes at round $T$, i.e. $A'=A_{T}$.
+We get a feasible flow on $G\{A'\}$  where
+every edge $E(A',V'-A)$ can send mass of $2/\phi$ units to
+sinks in $G\{A'\}$.  But the total amount of mass is at most $4|E(A,R)|/\phi$.
+So $E(A',V'-A)\le(\phi/2)\cdot4|E(A,R)|/\phi=2|E(A,R)|$. By \ref{prop:certify}, we also have $\Phi_{G\{A'\}}\ge\phi/6$.
+%
+%By \ref{prop:certify},
+%we have $\Phi_{G\{A'\}}\ge\phi/6$.
+%
+%When the algorithm finishes at some round $T$, 
+%Given \Cref{lemma:totalmass,lemma:totaltime} we can prove \ref{thm:trimming} as follows.
+%Let $A'=A-\cup_{t\ge1}S_{t}$. $E(A',V-A')\le 2E(A,R)$ and $\Phi_{G\{A'\}}\ge\phi/6$.
+%When the algorithm finishes at some round $T$, 	we get a feasible flow on $G\{A_{T}\}$. That is $A'=A_{T}$ where
+%	we can send mass of $2/\phi$ units from each edge $E(A',V'-A)$ to
+%	sinks in $G\{A_{T}\}$. But the total amount of mass is at most $4|E(A,R)|/\phi$.
+%	So $E(A',V'-A)\le(\phi/2)\cdot4|E(A,R)|/\phi=2|E(A,R)|$. By \ref{prop:certify},
+%	we also have $\Phi_{G\{A'\}}\ge\phi/6$.
+
+
+
+
+%\subsection{Discussion}
+%
+%\paragraph{Why spectral techniques fails.}
+%Here, we discuss the reasons we could not use spectral techniques
+%to obtain our algorithms. First of all, there were expander decomposition
+%algorithms based on spectral techniques that are slower than near-linear
+%time\footnote{For example, the algorithm by \cite{KannanVV00} takes polynomial time and
+	%returns clusters with conductance $\phi$ and there are at most $O(\sqrt{\phi}m\log m)$
+	%inter-cluster edges. The algorithm by \cite{Wulff-Nilsen16a} for constant degree
+	%graph has faster running time of $O(n^{1+O(\epsilon)})$ but each
+	%cluster has conductance at least $n^{-2\epsilon}$ and the number
+	%of inter-cluster edges is $\widetilde{O}(n^{1-\epsilon/2^{O(1/\epsilon)}})$
+	%which is quite large.}. So we will focus on the regime of $\widetilde{O}(m/\mbox{poly(\ensuremath{\phi})})$
+%running time. In this regime, all known spectral-based algorithms
+%\cite{SpielmanT13,SpielmanT04,KelnerLOS14,OrecchiaV11,OrecchiaSV12} do \emph{not} guarantee that each cluster induces an expander.
+%They only guarantee that each cluster $V_{i}$ is contained in \emph{some}
+%expander $W_{i}\supseteq V_{i}$. 
+%
+%We believe that main reason behind this is because there is no spectral
+%technique for implementing our \emph{trimming step}. Note that our
+%cut-matching step can be implemented with spectral-based algorithms\footnote{
+	%For example, using spectral algorithms in Theorem 8.1 of \cite{SpielmanT11},
+	%there are algorithm for \Cref{thm:cut-matching} with running time $\widetilde{O}(m/\mbox{poly}(\phi))$
+	%and the same guarantees in all three cases except that the conductance
+	%bound of a cut $(A,R)$ is only $\widetilde{O}(\sqrt{\phi})$. These parameters
+	%can be improved using improved spectral algorithms \cite{OrecchiaV11,OrecchiaSV12}}. 
+	%We list two technical obstructions that prevent us from using spectral
+%technique. We do not know whether the trimming step is really inherently
+%impossible for spectral algorithms.
+%
+%First, when our flow algorithm in the trimming set returns a cut,
+%it also returns a pre-flow. Moreover, it guarantees that there are
+%only few unsaturated edges going out of the cut \Cref{lem:key}. We only
+%need to ``fix'' these few edges. On the other hand, spectral techniques
+%execute some diffusion process and assign values $p(u)$ to each node
+%$u$. To find a cut, we use a \emph{sweep cut}\footnote{A sweep cut is defined as $S(x)=\{u\mid p(u)\le x\}$ for $x$ that minimizes a conductance.} based on these values. There is no guarantee that once we remove
+%such sweep cut, how much of the diffusion process we need to fix.
+%It can be that, when removing the nodes from the cut, the process
+%would change drastically. 
+%
+%The second is even more technical. In our flow algorithm, nodes is
+%at labeled with a \emph{small integer} at most $h=\widetilde{O}(1/\phi)$.
+%We can bound the total cost because the labels never decrease over
+%all rounds in the trimming step, and the total cost spent on each
+%node before it changes a label is small. So the total cost over all
+%rounds is small. However, for spectral algorithms, each node is assigned
+%a real-value numbers. It is not clear how to bound the total cost
+%because these real numbers might change many times over all rounds.
+%
+%\paragraph{Extension to weighed graphs.}\thatchaphol{TODO}
+%\begin{verbatim}
+	%Explain rouhgly how to use dynamic tree 
+	%why total time is O(mhlogm).
+	%- each node's level never decrease. 
+	%- Time spent at u on each level \deg(u).
+	%State weighted Trimming Step.
+	%
+%\end{verbatim}

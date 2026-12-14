@@ -1,0 +1,69 @@
+\section{Overview}
+In this section we discuss the high-level ideas of our algorithm, and show how these lead to our main result \ref{thm:expander decomp}.
+%
+%
+%
+%
+Our algorithm (\ref{alg:exp-decomp}) use the recursive decomposition framework, where we try to find a sparse cut that is as balanced as possible, and recurse on both sides if the cut is balanced up to some $\mbox{polylog}n$ factor. However, if the sparse cut $(A,\overline{A})$ we find is very unbalanced, the key observation is that as long as we have certain weak expansion guarantee (\ref{defn:nearlyexp}) on the larger side $G[A]$, we can efficiently find another sparse cut $(A',\overline{A'})$ such that we can certify the larger side $G[A']$ is an expander. Our key technical contribution is a fast and simple method to perform some local fixing in $G[A]$ around the cut $(A,\overline{A})$ to obtain such $A'$. As a consequence, we only need to recurse on the smaller side $G[\overline{A'}]$ in this case, and the overall recursion has at most $O(\mbox{polylog}n)$ depth, while all clusters we find are induced expanders. We refer to this method of finding $A'$ as the \emph{trimming} step, and formalize its performance as follows.
+\begin{thm}
+[Trimming]\label{thm:trimming}
+Given graph $G=(V,E)$ and $A\subset V, \overline{A}=V\setminus A$ such that $A$ is a nearly $\phi$ expander in $G$, $|E(A,\overline{A})|\leq \phi\vol(A)/10$, the trimming step finds $A' \subseteq A$ in time $O\left(\frac{|E(A,\overline{A})|\log m}{\phi^2}\right)$ such that $\Phi_{G\{A'\}}\geq \phi/6$. Moreover, $\vol(A')\geq \vol(A)-4|E(A,\overline{A})|/\phi$, and $|E(A',\overline{A'})|\leq 2|E(A,\overline{A})|$.
+\end{thm}
+The notion of a nearly $\phi$ expander, which is formally defined in \ref{defn:nearlyexp}, is the weak expansion guarantee we require for the larger side $G[A]$ of the unbalanced cut. We can usually get this guarantee from an approximate balanced sparse cut subroutine when it returns a very unbalanced cut. For example, the guarantee in the result of Spielman and Teng \cite{SpielmanT13} that the larger side of the unbalanced cut is inside some unknown larger expander immediately implies the larger side is a nearly expander. Other methods for balanced sparse cut (e.g. \cite{OrecchiaV11,OrecchiaSV12}) also provide certificates in the case of a very unbalanced cut that typically can imply the nearly expander guarantee on the larger side fairly straightforwardly. The upper-bound on $|E(A,\overline{A})|$ as a condition in \ref{thm:trimming} holds since the cut $(A,\overline{A})$ has low conductance and $\vol(\overline{A})$ is much smaller than $\vol(A)$ (i.e. unbalanced). 
+
+Our trimming step relies on recent development on local flow algorithms \cite{OrecchiaZ14,HenzingerRW17}, and adapts (in a white-box manner) the particular push-relabel based local flow algorithm from \cite{HenzingerRW17}. In particular, we show that our problems boils down to certifying the non-existence of certain local bottleneck structures in the induced subgraph $G[A']$ where $A'$ is some subgraph of $A$, and we use the flow solution of a carefully designed flow problem as the certificate. In our trimming step, we construct such a flow solution in rounds, and there are possibly many rounds. The main challenge is that both the graph and the flow problem evolve across the rounds, so the running time can be very slow if we apply previous local flow methods (or nearly linear time approximate%\thatchaphol{We should say this is ``approximate'' in what sense. It is a bit confusing for me.} 
+ max flow) as black-box in each round, as the number of rounds can be large. Instead, we adapt our flow subroutine in a way to make it \emph{dynamic}, so that if the graph and flow demands only change a little bit across two rounds, we can quickly update the flow solution from the previous round to get a new flow solution instead of computing from scratch. This allows us to bound the total running time as long as we can bound the total amount of change on the flow problems across all rounds rather than the total number of rounds. This is also the key insight of how our techniques give improved algorithms on dynamic graphs.
+
+Given the trimming step, one can pair it with various balanced sparse cut methods to develop expander decomposition algorithms. To keep our discussion concrete and complete, we focus on a specific method which is a fairly standard adaptation of the {\em cut-matching framework} by Khandekar, Rao and Vazirani \cite{KhandekarRV09}. The choice of this particular method is due to its simplicity and robustness. Moreover, the basic flow subroutine we use in the trimming step can be easily integrated to the cut-matching framework, so we can avoid black-box usage of a hammer such as approximate max flow, which has a horrendous $\mbox{polylog}n$ factor in the running time, and is also not easy to implement or even capture with simpler heuristics. We refer to our method as the \emph{cut-matching} step, with the following guarantee.
+\begin{thm}[Cut-Matching]\label{thm:cut-matching}
+Given a graph $G=(V,E)$ of $m$ edges and a parameter $\phi$, the cut-matching step takes $O((m\log m)/\phi)$ time and must end with one of the three cases:
+\begin{enumerate}
+\item We certify $G$ has conductance $\Phi_G\geq \phi$.
+\item We find a cut $(A,\overline{A})$ in $G$ of conductance $\Phi_G(\overline{A})=O(\phi\log^2 m)$, and $\vol(A),\vol(\overline{A})$ are both $\Omega(m/\log^2 m)$, i.e., we find a relatively balanced low conductance cut.
+\item We find a cut $(A,\overline{A})$ with $\Phi_G(\overline{A})\le c_0\phi\log^2 m$ for some constant $c_0$, and $\vol(\overline{A})\leq m/(10c_0\log^2 m)$, and $A$ is a nearly $\phi$ expander (See \ref{defn:nearlyexp}).
+\end{enumerate}
+\end{thm}
+\begin{algorithm}
+	\caption{Expander Decomposition}
+	\label{alg:exp-decomp}
+	\fbox{
+		\parbox{0.97\columnwidth}{
+			Decomp$(G,\phi)$ \\ 
+			\tab {\bf Call} Cut-Matching($G$,$\phi$)\\
+			\tab {\bf If} we certify $\Phi_G\geq \phi$, {\bf Return} $G$ \\
+			\tab {\bf Else if} we find relatively balanced cut $(A,R)$\\
+			\tab \tab {\bf Return} Decomp$(G\{A\},\phi)$ $\bigcup$ Decomp$(G\{R\},\phi)$\\
+			\tab {\bf Else} (i.e., we find very unbalanced cut $(A,R)$)\\
+			\tab \tab $A'$=Trimming$(G,A,\phi)$\\
+			\tab \tab {\bf Return} $A'$ $\bigcup$ Decomp$(G\{V\setminus A'\},\phi)$.
+	}}
+\end{algorithm}
+%This step is based on the {\em cut-matching framework} by Khandekar, Rao and Vazirani \cite{KhandekarRV09}, which is designed to either certify a graph having high conductance or find a low conductance cut. If the cut is balanced, then we get the second case. However, the main issue from using this framework in a ``black-box'' manner is that we may find a very unbalanced cut and cannot afford to just recurse on both sides.
+ %
+%It turns out that we can adjust the framework so that when we find a very unbalanced cut, we can remove the smaller side, and continue the effort to eventually certify that the larger side is a nearly expander. 
+As our cut-matching step is a fairly straightforward adaptation of the work of Khandekar et al. \cite{KhandekarRV09}, and is similar to how R\"{a}cke, Shah and T\"{a}ubig \cite{RackeST14} adjust the cut-matching framework in the context of oblivious routing, we defer further description and analysis of it to \Cref{section:cut-matching}. We note that the setting we apply our cut-matching step is more regularized than the one in \cite{RackeST14}, so our adaptation and analysis are considerably simpler and more basic comparing to \cite{RackeST14}.
+
+Given the cut-matching step and the trimming step, we can combine the guarantee from case $(3)$ of the cut-matching step (\ref{thm:cut-matching} with the trimming step (\ref{thm:trimming}) to write out explicitly the quality of the cut from the trimming step. We have $\vol(\overline{A})\leq m/(10c_0\log^2 m)$ and $\Phi_G(\overline{A})\leq c_0\phi\log^2 m$ from case$(3)$ of the cut-matching step. So $|E(A,\overline{A})|\leq \phi m/10$. Thus, the trimming step in $O\left((m\log m)/\phi\right)$ time gives a $\phi/6$ expander $G\{A'\}$ where $\vol(A')\geq 3m/2$ (note the total volume is $2m$). \ref{thm:trimming} also indicates that the conductance of $(A',V\setminus A')$ is at most twice the conductance of $(A,V\setminus A)$, so $(A',V\setminus A')$ has conductance $O(\phi\log^2 m)$. Now we can give a quick proof of our main result.
+
+\noindent
+\fbox{
+	\parbox{0.97\columnwidth}{
+{\bf Proof of \ref{thm:expander decomp}.}
+Since our recursive algorithm only stops working on a component when it certifies the induced subgraph has conductance at least $\phi/6$, the leaves of our recursion tree give an expander decomposition $V_1,\ldots,V_k$ of $V$, and $\Phi_{G\{V_i\}}\geq \phi/6$ for all $i\in[1,k]$. Note that whenever we cut a component and recurse, we always add self-loops so the degree of a node remains the same as its degree in the original graph, so we get the stronger expansion guarantee with respect to the volume in the original graph. 
+%
+
+We now bound the running time. After carrying out the cut-matching step on a component, if we get case $(1)$ in \ref{thm:cut-matching}, we are done with the component. In case $(2)$, we get a relatively balanced sparse cut, and we recurse on both sides of the cut. In case $(3)$, we use the trimming step to get a sparse cut such that the larger side of the cut is a $\phi/6$ expander, and we only recurse on the smaller side of the cut. In any case, we get the volume of the largest component drops by a factor of at least $1-\Omega(1/\log^2 m)$ across each level of the recursion, so the recursion goes up to $O(\log^3 m)$ levels. As the components on one level of the recursion are all disjoint, the total running time on all the components of one level of the recursion is $O\left((m\log m)/\phi\right)$, so the total running time is $O\left((m\log^4 m)/\phi\right)$. 
+
+To bound the number of edges between expander clusters, observe that in both case $(2)$ and case $(3)$, we always cut a component along a cut of conductance $O(\phi\log^2 m)$. Thus, we can charge the edges on the cut to the edges in the smaller side of the cut, so each edge is charged $O(\phi\log^2 m)$. 
+%If we cut in case $(3)$ (i.e., trimming step), we charge the cut edges to the edges in $A'$, and each edge is charged $O(\phi)$, and will only be charged once this way.
+%If we cut in case $(3)$, observe that the cut $(A',V-A')$ obtained from the trimming step has conductance $O(\phi\log^2 m)$. So, again, each edge on the smaller side $V-A'$ is charged $O(\phi\log^2 m)$.
+ An edge can be on the smaller side of a cut at most $\log m$ times, so we can charge each edge at most $O(\phi\log^3 m)$ to pay for all the edges we leave between the final clusters. This bound the total number of edges between the expanders to be at most $O(m\phi\log^3 m)$. }}
+%\Cref{alg:exp-decomp} applies the cut-matching step as follows. If we get the first case, we are done as $G$ is already an $\phi$ expander. In the second case, we run our algorithm recursively on both $G\{A\}$ and $G\{R\}$, where as defined earlier $G\{A\}$ is the induced subgraph of $A$ but with self-loops added to vertices so that any vertex in $A$ has the same degree as its degree in $G$. If we get the third case, we have a very unbalanced cut $(A,R)$ so we cannot afford to simply recurse on both sides. However, in this case the large side $A$ will be a {\em nearly $\phi$ expander} (See \ref{defn:nearlyexp}) inside which we can find a large expander. This is accomplished by running the trimming step on $A$:
+%
+ %This step is a key technical contribution of this work, which is discussed in details in \Cref{section:trimming}. It is done by iteratively solving some flow problems for many rounds. In each round, the problem instance is updated. We show that a push-relabel flow algorithm can seamlessly ``reuse'' the flow information from previous rounds so that, although there are many rounds, the total running time is still small. 
+ %
+ %To apply the trimming step, we have $\vol(R)\leq m/(10c_0\log^2 m)$ and $\Phi_G(R)\leq c_0\phi\log^2 m$ from the third case of the cut-matching step. So $|E(A,R)|\leq \phi m/10$. Thus, the above theorem guarantees the trimming step in $O\left((m\log m)/\phi\right)$ time gives a $\phi/6$ expander $G\{A'\}$ where $\vol(A')\geq 3m/2$ (note the total volume is $2m$), and $|E(A',V-A')|\leq O(m\phi)$. In this case, we are done with $A'$, and we only recurse on $G\{V-A'\}$. Note the conductance of cut $(A',V-A')$ is close to the conductance of $(A,V-A)$.  
+%%
+
+In the rest of this extended abstract, we discuss the trimming step in \ref{section:trimming} with some details of the flow subroutine deferred to \ref{app:unit-flow}. We briefly discuss the (theoretical) applications of our result and open problems in \ref{section:discuss}. For completeness, we discuss the cut-matching step in \ref{section:cut-matching}. We will keep our discussion at a high level, and leave most of the technical details to the full version.
+

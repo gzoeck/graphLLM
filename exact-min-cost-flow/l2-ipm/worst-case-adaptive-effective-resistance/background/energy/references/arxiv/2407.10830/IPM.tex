@@ -1,0 +1,655 @@
+\section{L1-IPM on the Dual}
+\label{sec:IPM}
+In this section, we develop a dual $\ell_1$-IPM for the min-cost flow problem and prove \Cref{thm:main}.
+
+\mainTheorem*
+
+Without loss of generality, we may assume that the problem is uncapacitated:
+\begin{align}
+\label{eq:transPrimal}
+\min_{\BB^\top \ff = \bd, \ff \ge 0} \l \cc, \ff \r
+\end{align}
+Specifically, any capacitated min-cost flow problem on a graph of $n$ vertices and $m$ edges can be reduced to the uncapacitated case on $O(m)$ vertices and edges.
+Notice that the reduction loses density and is therefore useless when density is key, as in~\cite{van2020bipartite,van2021minimum}.
+However, the reduction works for decremental graphs, i.e., decremental min-cost flow can be reduced to decremental transshipment.
+We present the reduction in \Cref{sec:reduceToTrans}, and it is summarized as \Cref{lem:reduceToTrans}.
+
+The dual of \eqref{eq:transPrimal} is
+\begin{align}
+\label{eq:transDual}
+\max_{\cc - \BB \yy \ge 0} \l\dd, \yy\r
+\end{align}
+Let $F$ be the cost-threshold for which we want to decide if $\min_{\BB^\top \ff = \bd, \ff \ge 0} \cc^\top \ff \ge F$ and let $\alpha \defeq 1/(1000\log(mC)).$
+We define the potential $\Phi(\yy)$ for any $\yy$ s.t. $\cc - \BB \yy \ge 0$ as follows:
+\begin{align}
+\label{eq:dualPot}
+\Phi(\yy) \defeq 100 m \log\left(F - \l\dd, \yy\r\right) + \sum_{e = (u, v) \in G} \left(\cc(e) - (\BB\yy)(e)\right)^{-\alpha}
+\end{align}
+where we notice that $(\BB\yy)(e) = \yy(u) - \yy(v)$.
+
+Our potential reduction framework solves \eqref{eq:transDual} by finding a feasible dual solution $\yy \in \R^V$ with small potential.
+Next, we show that if the potential is smaller than $-\O(m)$, then $\yy$ is a high-accuracy solution.
+
+\begin{lemma}[Small Potential implies Small Gap]
+\label{lem:smallPot}
+If $\Phi(\yy) \le -1000m\log(mC)$, $\l\dd, \yy\r \ge F - (mC)^{-10}.$
+\end{lemma}
+\begin{proof}
+By definition \eqref{eq:dualPot}, we have
+\begin{align*}
+100 m \log\left(F - \l\dd, \yy\r\right) \le -1000m\log(mC)
+\end{align*}
+This implies that $F - \l\dd, \yy\r \le (mC)^{-10}.$
+\end{proof}
+
+To find $\yy$ with small $\Phi(\yy)$, we start with an initial dual and iteratively update the solution $\yy \gets \yy + \bDelta$ by a $\bDelta$ that gives sufficient decrease in the potential, e.g., $\Phi(\yy + \bDelta) \le \Phi(\yy) - m^{-o(1)}.$
+Because $\Phi(\cdot)$ is continuous, we can approximate the change in $\Phi(\yy + \bDelta)$ around a small neighborhood of $\yy$ using the 1st and 2nd order derivative information.
+\begin{definition}[Slacks, Residual, Gradients and Capacities]
+\label{def:potGradLen}
+Given a feasible potential $\yy \in \R^V$, we define its \emph{edge slacks} as $\ss(\yy) \defeq \cc - \BB \yy \in \R^E_{\ge 0}$ and its \emph{residual} as $r(\yy) \defeq F - \l\dd, \yy\r$.
+
+Given edge slacks $\ss \in \R^{E}_{\ge 0}$, which might be only an estimation of the true slack $\cc - \BB \yy$, approximate residual $r$, we define \emph{edge capacities} $\uu(\ss) \in \R^E_{\ge 0}$ as
+\begin{align*}
+\uu(\ss) \defeq \ss^{-1-\alpha} \in \R^E_{\ge 0}
+\end{align*} and \emph{vertex gradients} $\gg(\ss, r) \in \R^V$ as 
+\begin{align*}
+\gg(\ss, r) \defeq \frac{-100m}{r} \dd + \alpha \BB^\top \ss^{-1-\alpha} \in \R^V
+\end{align*}
+We write $\uu(\yy)$ and $\gg(\yy)$ when they are both defined w.r.t. the exact slacks and the residual.
+We sometimes ignore the parameters from $\ss$, $r$, $\uu$, and $\bg$ when it is clear from the context.
+\end{definition}
+
+At each $\yy$, we want to find a small $\bDelta$ that approximately minimizes the 2nd order Taylor approximation of $\Phi(\yy + \bDelta)$:
+\begin{align*}
+\Phi(\yy + \bDelta) \approx \Phi(\yy) + \l\bg(\yy), \bDelta\r + \norm{\UU(\yy) \BB\bDelta}_2^2 \le \Phi(\yy) + \l\bg(\yy), \bDelta\r + \norm{\UU(\yy) \BB\bDelta}_1^2
+\end{align*}
+Notice that $\gg(\yy) = \g \Phi(\yy)$.
+Minimizing the right-hand side corresponds to a cut optimization problem on $G$, namely, min-ratio cuts.
+\minRatioCut*
+
+We show that $m^{1+o(1)}$ iterations are enough to find a dual solution of small potential.
+Each iteration asks for an approximate min-ratio cut which will eventually be maintained efficiently using dynamic graph algorithms.
+Moreover, we show that both edge gradients $\gg(\yy)$ and capacity $\uu(\yy)$ are stable over the course of the algorithm.
+This is summarized as follows:
+\begin{theorem}[Dual L1 IPM]
+\label{thm:dualL1IPM}
+Consider a decremental uncapacitated min-cost flow instance \eqref{eq:transPrimal} with an associated dual \eqref{eq:transDual}, a cost threshold $F$, and an approximation parameter $\kappa = m^{o(1)}.$
+There is a potential reduction framework for the dual problem that runs in $\O(m \kappa^2)$ iterations in total.
+
+We start with a feasible dual $\yy^{(0)}$ such that $\Phi(\yy^{(0)}) = \O(m)$ and edge slacks $\wt{\ss} \defeq \ss(\yy^{(0)})$ and residual $\wt{r} \defeq r(\yy^{(0)}).$
+At each iteration, the following happens:
+\begin{enumerate}
+\item We receive updates in $U \subseteq E$ to $\wt{\ss}$ so that
+% \sushant{Do we need $U^{(t)}$ in this theorem?}\li{Not in the theorem nor its proof. I used it in the proof of the main them. Will remove this.}
+\begin{align}
+\label{eq:estAcc}
+    \wt{\ss} \approx_{1 + 1 / 10\kappa} \ss(\yy^{(t)})
+\end{align}
+We also update $\wt{\rr}$ so that $\wt{r} \approx_{1 + 1 / 10\kappa} r(\yy^{(t)}).$
+\item Compute a $\kappa$-approximate min-ratio cut $\bDelta \in \R^V$, i.e., an $\kappa$-approximate solution to the problem:
+\begin{align*}
+    \min_{\bDelta \in \R^V}\frac{\l\wt{\gg}, \bDelta\r}{\norm{\wt{\UU}\BB\bDelta}_1}
+\end{align*}
+where $\wt{\gg} = \gg(\wt{\ss}, \wt{r})$ and $\wt{\uu} = \uu(\wt{\ss}).$
+If the ratio is larger than $-\O(1/\kappa)$, we certify that the optimal value to \eqref{eq:transPrimal} and \eqref{eq:transDual} is less than $F.$
+\item Scale $\bDelta$ so that $\l\wt{\bg}, \bDelta\r = -1 / (100\kappa^2)$ and update $\yy^{(t+1)} \gets \yy^{(t)} + \bDelta.$
+\end{enumerate}
+After $\O(m \kappa^2)$ iterations, we have $\l\dd, \yy\r \ge F - (mC)^{-10}.$
+
+Over the course of the algorithm, the slacks $\ss(\yy^{(t)})$ stay quasi-polynomially bounded. That is, $\ss(\yy^{(t)})(e) \in [2^{-O(\log^2(mC))}, (mC)^{O(1)}]$ for any edge $e$ at any iteration $t.$
+\end{theorem}
+
+\begin{remark}
+Note that under an edge deletion, $\yy$ remains feasible and $\Phi(\yy)$ decreases.
+\end{remark}
+
+We are now ready to prove the almost-linear time threshold min-cost flow algorithm using the Dual $\ell_1$-IPM (\Cref{thm:dualL1IPM}) and the adaptive min-ratio cut data structure (\Cref{thm:min_ratio_cut_data_structure_rand} and \Cref{thm:min_ratio_cut_data_structure_det}, which is deterministic).
+The proof of \Cref{thm:dualL1IPM} is deferred to \Cref{sec:analysisIPM}.
+
+\begin{proof}[Proof of \Cref{thm:main}]
+We use \Cref{lem:reduceToTrans} to reduce to a corresponding transshipment problem, which we then handle by \Cref{thm:dualL1IPM}. We may assume that $Q \le m$, because after $m$ updates we can rebuild the whole data structure.
+
+We first present the randomized algorithm.
+Let $\kappa = 2^{O(\log^{3/4} m \log\log m)}$ be the approximation ratio of the min-ratio cut data structure from \Cref{thm:min_ratio_cut_data_structure_rand}.
+Let $\yy^{(0)}$ be the dual solution guaranteed by \Cref{lem:initialDual} where $\cc - \BB \yy^{(0)} \ge C$ and, thus, $\Phi(\yy^{(0)}) = \O(m)$.
+We initialize the edge slacks $\wt{\ss} \defeq \ss(\yy^{(0)})$ and the residual $\wt{r} \defeq r(\yy^{(0)}).$
+In addition, we maintain and initialize the gradients $\wt{\gg} \defeq \gg(\wt{\ss}, \wt{r})$ and the capacities $\wt{\uu} \defeq \uu(\wt{\ss}).$ 
+% the edge gradients $\wt{\gg} \defeq \gg(\yy^{(0)})$, capacities $\wt{\uu} \defeq \uu(\yy^{(0)})$, and residual $r \defeq F - \l\dd, \yy^{(0)}\r$.
+Then, we initialize the min-ratio cut data structure $\cD$ from \Cref{thm:min_ratio_cut_data_structure_rand} with $\eps \defeq 1 / (10 \kappa)$.
+We rebuild everything after every $\eps m$ iterations. 
+
+At each iteration $t$, let $U^{(t)}$ be the set of edges output by $\cD$ at the end of the previous iteration (or the empty set when $t = 0$).
+For each $e = (u, v) \in U^{(t)}$, we update its slack $\wt{\ss}(e) \gets \ss(\yy^{(t)}, e)$ as well as its capacity $\wt{\uu}(e)$ and the gradients $\gg$ on vertex $u$ and $v$. Notice that this update always corresponds to adding some $\delta$ to $\gg(u)$ and subtracting it from $v$ in accordance with the definition of the min-ratio cut data structure. 
+This can be done by querying $\cD$ about the current value of $\yy(u)$ and $\yy(v)$ in $2^{O(\log^{3/4} m \log\log m)}$-amortized time.
+The updates are passed to $\cD$ and handled in the same amount of time.
+
+Then, $\cD$ computes a $\kappa$-approximate min-ratio cut $\bDelta$ of ratio at least $g / u$, and reports $g$ and $u$. 
+If the ratio is larger than $-\O(1/\kappa)$, we certify that the optimal transshipment value is less than $F$ and process the next deletion.  
+Otherwise, we compute the scalar $\eta \defeq -1 / (100 \kappa^2 g)$ so that $\eta \l\wt{\gg}, \BB\bDelta\r = -1 / (100\kappa^2)$ and update $\yy^{(t+1)} \gets \yy^{(t)} + \eta \bDelta$.
+This is handled using $\cD.\textrm{ToggleCut}(\eta)$. Edge deletions can also be implemented using the $\textsc{DeleteEdge}$ and $\textsc{UpdateGradient}$ operations of the min-ratio cycle data structure and do not increase the potential $\phi(\yy)$. 
+
+
+The correctness comes from \Cref{thm:dualL1IPM}, and it suffices to show that \eqref{eq:estAcc} holds in each iteration.
+We first show that $\wt{r} \approx_{1 + 1/(10\kappa)} F - \l\dd, \yy^{(t)}\r$ all the time.
+At the $t$-th iteration, let $\eta^{(t)} \bDelta^{(t)}$ be the cut that updates $\yy^{(t)}$, i.e. $ \eta^{(t)} \bDelta^{(t)}$ is the scaled output of $\cD$ that is used to obtain $\yy^{(t+1)} = \yy^{(t)} + \eta^{(t)} \bDelta^{(t)}.$
+By \Cref{lem:resStable}, we have
+\begin{align*}
+    \frac{|\l\dd, \eta^{(t)} \bDelta^{(t)}\r|}{F - \l\dd, \yy^{(t)}\r} \le \frac{|\l\wt{\gg}, \eta^{(t)} \bDelta^{(t)}\r|}{50\kappa m} = \frac{1}{5000\kappa^3 m}
+\end{align*}
+because $\l\wt{\gg}, \eta^{(t)} \bDelta^{(t)}\r = -1/(100\kappa^2).$
+Therefore, over $\eps m$ iterations, $F - \l\dd, \yy^{(t)}\r$ can change by at most a $(1 + 1 / (5000\kappa^3 m))^{\eps m} \le 1 + \eps$ factor.
+
+Next, we show that $\wt{\ss} \approx_{1 + 1/(10\kappa)} \ss(\yy^{(t)}).$
+At the $t$-th iteration, for any edge $e$,  let $p$ be the previous iteration when we update its slack estimation $\wt{\ss}(e)$.
+That is, we have $\wt{\ss}(e) = \ss(\yy^{(p)}, e).$
+\Cref{thm:min_ratio_cut_data_structure_rand} guarantees that
+\begin{align*}
+\wt{\uu}(e)\left|(\BB \yy^{(t)})(e) - (\BB \yy^{(p)})(e)\right|
+= \ss(\yy^{(p)}, e)^{-1-\alpha}\left|\ss(\yy^{(t)}, e) - \ss(\yy^{(p)}, e)\right|
+\le \eps = \frac{1}{100\kappa}
+\end{align*}
+Because $\ss(\yy^{(p)}, e)^{\alpha} \le 2$, this implies that $\ss(\yy^{(p)}, e)$ approximates $\ss(\yy^{(t)}, e)$ up to a factor of $1 + 2\eps \le 1 + 1/(10\kappa)$ and \eqref{eq:estAcc} follows.
+
+% \li{TODO: stop here. }
+In order to bound the total runtime, we need to bound the total size of updates $\{U^{(t)}\}$ output by the min-ratio cut data structure $\cD.$
+Again, let $\bDelta^{(t)}$ be the cut output by $\cD$ during the $t$-th iteration and $\uu^{(t)}$ be the capacities at the time.
+For an edge $e$ which is previously updated during iteration $p$, it is included in $U^{(t)}$ if the accumulated potential difference exceeds $\eps$, i.e., $\sum_{p \le x < t} \wt{\uu}_e |\eta^{(t)}(\BB \bDelta^{(x)})(e)| > \eps.$
+Therefore, we can bound the total size by
+\begin{align*}
+    \sum_t |U^{(t)}| \le \sum_t \norm{\eta^{(t)}\wt{\UU}^{(t)} \BB \bDelta^{(t)}}_1 \eps^{-1} \le \O(m\kappa^2)
+\end{align*}
+because there are $\O(m \kappa^2)$ iterations and $\|\eta^{(t)} \wt{\UU}^{(t)} \BB \bDelta^{(t)}\|_1 = \O(1/\kappa)$ due to scaling.
+This concludes the $m \cdot 2^{O(\log^{3/4} m \log\log m)}$ total runtime.
+
+% \todo{Theorem that says that the above can be solved using \Cref{thm:min_ratio_cut_data_structure_rand} and \Cref{thm:min_ratio_cut_data_structure_det}}
+
+The deterministic version follows from the analogous argument after replacing the min-ratio cut data structure with the deterministic variant \Cref{thm:min_ratio_cut_data_structure_det}.
+This yields a total runtime of $m \cdot 2^{O(\log^{5/6} m \log\log m)}.$
+\end{proof}
+
+\subsection{Analysis of L1-IPM on the Dual}
+\label{sec:analysisIPM}
+
+To prove \Cref{thm:dualL1IPM}, we analyze how the 1st and the 2nd order derivatives affect the potential value $\Phi(\yy)$ and extensively use the following facts regarding the 2nd order Taylor approximation.
+
+\begin{lemma}[Taylor Expansion for $x^{-\alpha}$]
+\label{lem:taylorAlphaPower}
+If $|\delta| \le 0.1 x, x > 0$, we have
+\begin{align*}
+(x + \delta)^{-\alpha} &\le x^{-\alpha} - \alpha x^{-1 - \alpha} \delta + \alpha x^{-2 - \alpha} \delta^2, \text{and} \\
+\left|(x + \delta)^{-1-\alpha} - x^{-1-\alpha}\right| &\le 2 |\delta|x^{-2-\alpha}
+\end{align*}
+% \sushant{Shouldn't the first approximation have a minus sign in front of $\alpha$}
+% \jan{according to the lemma, we assume $x >0$, so i guess $- \alpha x^{-1 - \alpha} \delta \le \alpha x^{-1 - \alpha} \delta$. however, i dont think we guarantee $x>0$ when we use \Cref{lem:taylorAlphaPower} in the proof of \cref{lem:progress}}
+% \li{I put a minus sign so it's actually the gradient.}
+\end{lemma}
+
+% \yang{In fact, $\log(x+\delta) \le \log(x) + \delta/x$, you don't need the quadratic term. A while back I updated the JACM version to have this new inequality. Change and propagate?}\li{Ah $1+x \le e^x$......}
+\begin{lemma}[Taylor Expansion for $\log x$]
+\label{lem:taylorLog}
+For $x > 0, \delta > -x$, we have
+\begin{align*}
+    \log(x + \delta) \le \log(x) + \delta/x
+\end{align*}
+\end{lemma}
+We then let $\zz \defeq \BB \yy$. We give a reduction to the case where $\cc(e) - \zz(e)$ is polynomially bounded for each edge $e \in E$. 
+
+\begin{lemma}
+\label{lem:slackUB}
+Given any un-capacitated min-cost flow instance \eqref{eq:transPrimal}, one can modify the instance so that any new optimal solution is also optimal in the original instance and any feasible dual solution $\by$ satisfies $0 \le \cc(e) - \zz(e) \le 3mC$ where we recall $\zz = \BB \yy$. 
+\end{lemma}
+\begin{proof}
+We can add a super source $s$ and bidirectional edges toward every other vertex of cost $mC.$
+This won't affect the optimal primal solution as the residue graph induced by any optimal flow of the original instance contains no negative cycle.
+Furthermore,  this ensures that for any feasible dual solution $\yy$ and for any vertex $u$, we have $|\yy(u) - \yy(s)| \le mC.$
+Thus, for any edge $e = (u, v)$, we have $\cc(e) - \zz(e) \le |\cc(e)| + |\yy(u) - \yy(s)| + |\yy(v) - \yy(s)| \le 3mC.$
+\end{proof}
+
+First, we show that a cut of a small ratio makes enough progress.
+
+\begin{lemma}[Progress from Cuts of Small Ratio]
+\label{lem:progress}
+Let $\kappa \ge 1$, $\gg = \gg(\yy)$ and $\uu = \uu(\yy).$
+Given $\bDelta \in \R^V$ s.t. $\l\bg, \bDelta\r / \|\UU \BB \bDelta\|_1 \le -1/\kappa$ and $\l\gg, \bDelta\r = -1 / (100\kappa^2)$, we have
+\begin{align*}
+    \Phi(\yy + \bDelta) \le \Phi(\yy) - \frac{1}{1000\kappa^2}
+\end{align*}
+\end{lemma}
+\begin{proof}
+First, observe that 
+\begin{align*}
+\norm{\UU \BB\bDelta}_1 = \sum_e \ss(e)^{-1-\alpha} |(\BB\bDelta)(e)| \le \frac{1}{100\kappa}
+\end{align*}
+Therefore, for any edge $e$, we have
+\begin{align}
+\label{eq:changePerEdge}
+|(\BB\bDelta)(e)| \le \frac{1}{100\kappa} \ss(e)^{1+\alpha} \le \frac{1}{100\kappa} \ss(e)(3mU)^{\alpha} \le \frac{1}{50\kappa} \ss(e)
+\end{align}
+where we use \Cref{lem:slackUB} to bound $\ss(e) \le 3mU.$ 
+
+Recall the definition of $\Phi(\yy + \bDelta)$ and $\l\bg, \bDelta\r$:
+\begin{align*}
+\Phi(\yy + \bDelta)
+&= 100m \log (F - \l\dd, \yy\r - \l\dd, \bDelta\r) + \sum_{e} (\ss(e) - (\BB\bDelta)(e))^{-\alpha} \\
+\l\gg, \bDelta\r
+&= \frac{-100m}{F - \l\dd, \yy\r} \l\dd, \bDelta\r + \alpha \sum_e \ss(e)^{-1-\alpha} (\BB\bDelta)(e)
+\end{align*}
+We will use \Cref{lem:taylorLog} and \Cref{lem:taylorAlphaPower} to analyze the change in both terms respectively.
+
+
+To bound $\log (F - \l\dd, \yy\r - \l\dd, \bDelta\r)$ using \Cref{lem:taylorLog}, we first need to argue that $|\l\dd, \bDelta\r|$ is small so that $F - \l\dd, \yy\r - \l\dd, \bDelta\r$ stays positive:
+\begin{align*}
+\frac{100m}{F - \l\dd, \yy\r} |\l\dd, \bDelta\r|
+&= \left|\l\gg, \bDelta\r - \alpha \sum_e \ss(e)^{-1-\alpha} (\BB\bDelta)(e)\right| \\
+&\le \frac{1}{100\kappa^2} + \alpha \norm{\UU(\yy) \BB\bDelta}_1 \le \frac{1}{100\kappa^2} + \frac{\alpha}{100 \kappa} \le \frac{1}{100\kappa}
+\end{align*}
+Therefore, we have, by \Cref{lem:taylorLog}, 
+\begin{align*}
+100m \log (F - \l\dd, \yy\r - \l\dd, \bDelta\r)
+&\le 100m\log (F - \l\dd, \yy\r) - \frac{100m}{F - \l\dd, \yy\r} \l\dd, \bDelta\r
+\end{align*}
+% \sushant{Should we change the last constant to $10^4$ to make it obviously correct wrt constants?}
+
+Next, we want to bound $\sum_e (\ss(e) - (\BB\bDelta)(e))^{-\alpha}.$
+By \Cref{lem:taylorAlphaPower} and \eqref{eq:changePerEdge}, we have
+\begin{align*}
+\sum_e (\ss(e) - (\BB\bDelta)(e))^{-\alpha}
+&\le \sum_e \ss(e)^{-\alpha} + \alpha \ss(e)^{-1-\alpha} (\BB\bDelta)(e) + \alpha \ss(e)^{-2-\alpha} (\BB\bDelta)(e)^2 \\
+&\le \sum_e \ss(e)^{-\alpha} + \alpha \ss(e)^{-1-\alpha} (\BB\bDelta)(e) + \alpha \frac{1}{50\kappa} \sum_e \ss(e)^{-1-\alpha} |(\BB\bDelta)(e)| \\
+&= \sum_e \ss(e)^{-\alpha} + \alpha \ss(e)^{-1-\alpha} (\BB\bDelta)(e) + \alpha \frac{1}{50\kappa} \norm{\UU \BB\bDelta}_1 \\
+&\le \sum_e \ss(e)^{-\alpha} + \alpha \ss(e)^{-1-\alpha} (\BB\bDelta)(e) + \frac{\alpha }{5000\kappa^2}
+\end{align*}
+
+Combining both yields
+\begin{align*}
+\Phi(\yy + \bDelta)
+\le \Phi(\yy) + \l\gg, \bDelta\r +  \frac{\alpha }{5000\kappa^2} 
+= \Phi(\yy) - \frac{1}{100\kappa^2} +  \frac{\alpha}{5000 \kappa^2} 
+\le \Phi(\yy) - \frac{1}{1000\kappa^2}
+\end{align*}
+\end{proof}
+
+Next, we show that when the optimal value of \eqref{eq:transDual} is at least the given threshold $F$ and the current solution is far from it, the direction to the optimal solution $\yy^{\star} - \yy$ has a small ratio, which establishes that a small ratio update exists. 
+
+\begin{lemma}[Existence of Cuts with Small Ratio]
+\label{lem:existSmallRatioCut}
+Consider $\yy \in \R^V$ s.t. $\Phi(\yy) \le 1000m \log(mC)$ and $\log(F - \l\dd, \yy\r) \ge -10\log(mC)$. 
+Suppose there is some $\yy^{\star}$ s.t. $\l\dd, \yy^{\star}\r \ge F$ and $\cc - \BB\yy^{\star} \ge 0$, we have
+\begin{align*}
+\frac{\l\bg(\yy), \yy^{\star} - \yy\r}{\norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1} 
+% \le \frac{\l\bg(\yy), \yy^{\star} - \yy\r + 50m}{\norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1} 
+\le -\alpha
+\end{align*}
+\end{lemma}
+\begin{proof}
+We let $\zz = \BB \yy$ and $\zz^{\star} = \BB \yy^{\star}$. Writing down the definition yields:
+\begin{align*}
+\l\bg(\yy), \yy^{\star} - \yy\r
+&= \frac{-100m}{F - \l\dd, \yy\r} \l\dd, \yy^{\star} - \yy\r + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e)) \\
+&\le -100m \frac{F - \l\dd, \yy\r}{F - \l\dd, \yy\r} + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e)) \\
+&= -100m + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e))
+\end{align*}
+where we use the fact $\l\dd, \yy^{\star}\r \ge F.$
+
+Observe that for any edge $e$, we have
+\begin{align*}
+\ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e))
+&= \ss(e)^{-1-\alpha} (\ss(e)- (\cc(e) - \zz^{\star}(e))) \\
+&= \ss(e)^{-\alpha} - \ss(e)^{-1-\alpha}(\cc(e) - \zz^{\star}(e)) \\
+&= \ss(e)^{-\alpha} - \ss(e)^{-1-\alpha}|\cc(e) - \zz(e) + \zz(e) - \zz^{\star}(e)| \\
+&\le \ss(e)^{-\alpha} + \ss(e)^{-1-\alpha}|\cc(e) - \zz(e)| - \ss(e)^{-1-\alpha}|\zz(e) - \zz^{\star}(e)| \\
+&= 2\ss(e)^{-\alpha} - \ss(e)^{-1-\alpha}|\zz(e) - \zz^{\star}(e)|
+\end{align*}
+where we use the fact $-|a+b| \le |a| - |b|.$
+Then, we have
+\begin{align*}
+\l\bg(\yy), \yy^{\star} - \yy\r
+&\le -100m + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e)) \\
+&\le -100m + 2\alpha \sum_e \ss(e)^{-\alpha} - \alpha \norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1 \\
+&= -100m - \alpha \norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1 + 2\alpha(\Phi(\yy)- 100m \log(F - \l\dd, \yy\r)) \\
+&\le -100m - \alpha \norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1 + 2000\alpha m \log(mC) \\
+&\le -100m - \alpha \norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1 + 2m \le -50m - \alpha \norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1
+\end{align*}
+where we use the fact that $\Phi(\yy) \le 1000m \log(mC)$ and $\log(F - \l\dd, \yy\r) \ge -10\log(mC).$
+\end{proof}
+
+If we compute the slack $\ss(\yy)$ and write down both $\bg(\yy)$ and $\uu(\yy)$ explicitly and exactly at every iteration, this would take $\Omega(m)$ time per iteration and, hence, a $\Omega(m^2)$ total runtime over $m^{1+o(1)}$ iterations.
+However, we allow approximation in the min-ratio cut computation at each iteration.
+We instead use crude estimation of the slacks $\wt{\ss} \approx \ss(\yy)$ and the residual $\wt{r} \approx r(\yy)$ to define the gradients and the capacities.
+In this setting, the min-ratio cut is preserved up to a constant factor.
+\begin{lemma}[Slack and residual estimations suffice]
+\label{lem:approxSlack}
+Let $\kappa \ge 1$ and $\yy \in \R^V$ be a feasible dual potential.
+Suppose we are also given estimations of its slack $\wt{\ss} \approx_{1 + 1 / (10 \kappa)} \ss(\yy)$ and its residual $\wt{r} \approx_{1 + 1 / (10 \kappa)} r(\yy).$
+Define $\wt{\gg} = \gg(\wt{\ss}, \wt{r})$ and $\wt{\uu} = \uu(\wt{\ss})$ to be the corresponding gradients and capacities respectively.
+
+Given some $\bDelta \in \R^V$ s.t. $\l\wt{\gg}, \bDelta\r / \|\wt{\UU}\BB\bDelta\|_1 \le -1/\kappa$, we have
+\begin{align*}
+    \frac{\l\gg(\yy), \bDelta\r}{\norm{\UU(\yy) \BB \bDelta}_1} \le \frac{-1}{100\kappa}
+\end{align*}
+\end{lemma}
+\begin{proof}
+Because $\wt{\ss} \approx_{1 + 1 / (10 \kappa)} \ss(\yy)$, we have $\wt{\uu} \approx_{1 + 1 / (5 \kappa)} \uu(\yy)$ and, thus, $\|\wt{\UU}\BB\bDelta\|_1 \approx_2 \|\UU(\yy)\BB\bDelta\|_1.$
+
+For the numerator part, we have, by \Cref{def:potGradLen}, 
+\begin{align*}
+\l\wt{\gg}, \bDelta\r
+= \left\l\frac{-100m}{\wt{r}} \dd + \alpha \BB^\top \wt{\uu}, \bDelta\right\r \text{, and }
+\l\gg, \bDelta\r
+= \left\l\frac{-100m}{r} \dd + \alpha \BB^\top \uu, \bDelta\right\r
+\end{align*}
+Scaling $\wt{\gg}$ by $r / \wt{r}$ yields
+\begin{align*}
+\left| \frac{r}{\wt{r}} \l\wt{\gg}, \bDelta\r - \l\gg, \bDelta\r \right|
+&= \left|\left\l\alpha \BB^\top \left(\frac{r}{\wt{r}} \wt{\uu} - \uu \right) , \bDelta \right\r\right| \\
+&= \alpha \left|\left\l \frac{r}{\wt{r}} 1 - \frac{\uu}{\wt{\uu}} , \wt{\UU} \BB^\top \bDelta \right\r\right| \\
+&\le \alpha \norm{\frac{r}{\wt{r}} 1 - \frac{\uu}{\wt{\uu}}}_{\infty} \norm{\wt{\UU} \BB^\top \bDelta}_1 \\
+&\le \alpha \frac{1}{2\kappa} \cdot \kappa \left|\l\wt{\gg}, \bDelta\r\right| = \frac{\alpha}{2} \left|\l\wt{\gg}, \bDelta\r\right|
+\end{align*}
+where we use the facts that $\wt{r} \approx_{1+1/(10\kappa)} r$, $\wt{\uu} \approx_{1 + 1 / (5 \kappa)} \uu$, and $\l\wt{\gg}, \bDelta\r / \|\wt{\UU}\BB\bDelta\|_1 \le -1/\kappa.$
+Because $|r/\wt{r} - 1| \le 1/(10\kappa)$, we have
+\begin{align*}
+\left|\l\wt{\gg}, \bDelta\r - \l\gg, \bDelta\r \right| \le \left| \frac{r}{\wt{r}} \l\wt{\gg}, \bDelta\r - \l\gg, \bDelta\r \right| + \left|\frac{r}{\wt{r}} - 1\right| \left|\l\wt{\gg}, \bDelta\r\right| \le 0.1 \left|\l\wt{\gg}, \bDelta\r\right|
+\end{align*}
+This yields $|\l\gg, \bDelta\r| \approx_{1.1} |\l\wt{\gg}, \bDelta\r|$ and the claim follows.
+\end{proof}
+
+Next, we show that both the slack $\ss(\yy)$ and the residual $r(\yy)$ changes slowly over time.
+\begin{lemma}[Residual Stability]
+\label{lem:resStable}
+Let $\kappa \ge 1$ and $\yy \in \R^V$ be a feasible dual potential.
+Suppose we are also given estimations of its slack $\wt{\ss} \approx_{1 + 1 / (10 \kappa)} \ss(\yy)$ and its residual $\wt{r} \approx_{1 + 1 / (10 \kappa)} r(\yy).$
+Define $\wt{\gg} = \gg(\wt{\ss}, \wt{r})$ and $\wt{\uu} = \uu(\wt{\ss})$ to be the corresponding gradients and capacities respectively.
+
+Given some $\bDelta \in \R^V$ s.t. $\l\wt{\gg}, \BB \bDelta\r / \|\wt{\UU}\BB\bDelta\|_1 \le -\kappa$, we have 
+\begin{align*}
+    \frac{|\l\dd, \bDelta\r|}{F - \l\dd, \yy\r} \le \frac{|\l\wt{\bg}, \bDelta\r|}{50\kappa m}
+\end{align*}
+\end{lemma}
+\begin{proof}
+From definition of $\gg$, we know
+\begin{align*}
+\frac{|\l\dd, \bDelta\r|}{F - \l\dd, \yy\r}
+&= \frac{1}{100m} \left|\l\bg, \bDelta\r - \alpha \sum_e \ss(e)^{-1-\alpha} (\BB\bDelta)(e)\right| \\
+&\le \frac{|\l\bg, \bDelta\r| + \alpha \norm{\UU \BB \bDelta}_1}{100m} 
+\le \frac{|\l\wt{\bg}, \bDelta\r| + \alpha \norm{\wt{\UU} \BB \bDelta}_1}{50m} 
+\le \frac{1+\alpha/\kappa}{50m} |\l\wt{\bg}, \bDelta\r| \le \frac{|\l\wt{\bg}, \bDelta\r|}{50\kappa m}
+\end{align*}
+\end{proof}
+
+% Next, we show that the capacity $\uu(\yy)$ changes slowly. We next extend the definition of capacities $\uu(\yy)$ to $\uu(\zz)$ for vectors $\zz = \BB \yy$ in an analogous way by letting $\uu(\zz, e) \defeq (\cc(e) - \zz(e))^{-1 - \alpha}$. 
+
+% \begin{lemma}[Capacity Stability]
+% \label{lem:lenStable}
+% If $\norm{\UU(\yy)(\bar{\zz} - \BB\yy)}_{\infty} \le \eps$, we have $\UU(\yy) \approx_{1+5\eps} \UU(\bar{\zz})$
+% \end{lemma}
+% \begin{proof}
+% For any edge $e$, we have
+% \begin{align*}
+% \eps 
+% &\ge \left|\UU(\yy)_e(\bar{\zz}(e) - \zz(e))\right| = \ss(e)^{-1-\alpha}|\bar{\zz}(e) - \zz(e)| \\
+% &= \ss(e)^{-1-\alpha}|(\cc(e) - \bar{\zz}(e)) - (\cc(e) - \zz(e))| \\
+% &\ge (3mU)^{-\alpha} \frac{|(\cc(e) - \bar{\zz}(e)) - (\cc(e) - \zz(e))|}{\ss(e)}
+% \end{align*}
+% This implies that 
+% \begin{align*}
+% \frac{|(\cc(e) - \bar{\zz}(e)) - (\cc(e) - \zz(e))|}{\cc(e) - \zz(e)} \le 2 \eps
+% \end{align*}
+% and $\cc(e) - \bar{\zz}(e) \approx_{1+2\eps} \cc(e) - \zz(e).$
+% The claim follows from $(1+2\eps)^{1+\alpha} \le 1+5\eps.$
+% \end{proof}
+
+% Finally, we show that the gradients $\bg(\yy)$ changes slowly. 
+
+% \begin{lemma}[Gradient Stability]
+% \label{lem:gradStable}
+% Consider $\norm{\UU(\yy)(\bar{\zz} - \BB\yy)}_{\infty} \le \eps$ and $r \approx_{1+\eps} F - \l\dd, \yy\r$.
+% Define $\wt{\bg} \in \R^E$ as
+% \begin{align*}
+%     \wt{\bg}(e) \defeq \frac{-100m}{r} \ff(e) + \alpha (\cc(e) - \bar{\zz}(e))^{-1-\alpha}
+% \end{align*}
+% We have
+% \begin{align*}
+% \norm{\UU(\yy)^{-1}(\bg(\yy) - \frac{r}{F - \l\dd, \yy\r}\wt{\bg})}_{\infty} \le 10 \alpha \eps
+% \end{align*}
+% \end{lemma}
+% \begin{proof}
+% Recall the definition $\bg(\yy)$:
+% \begin{align*}
+%     \bg(\yy, e) = \frac{-100m}{F - \l\dd, \yy\r} \ff(e) + \alpha (\cc(e) - \zz(e))^{-1-\alpha}
+% \end{align*}
+% where $\zz = \BB^T\yy$. We have
+% \begin{align*}
+% \left(\bg(\yy) - \frac{r}{F - \l\dd, \yy\r}\wt{\bg}\right)_e
+% &= \alpha\left( (\cc(e) - \zz(e))^{-1-\alpha} - \frac{r}{F - \l\dd, \yy\r} (\cc(e) - \bar{\zz}(e))^{-1-\alpha}\right)
+% \end{align*}
+% Using the fact $r \approx_{1+\eps} F - \l\dd, \yy\r$, we have
+% \begin{align*}
+% &~(\cc(e) - \zz(e))^{-1-\alpha} - \frac{r}{F - \l\dd, \yy\r} (\cc(e) - \bar{\zz}(e))^{-1-\alpha} \\
+% =&~ \left(1 - \frac{r}{F - \l\dd, \yy\r}\right) (\cc(e) - \zz(e))^{-1-\alpha} \\
+% &~+ \frac{r}{F - \l\dd, \yy\r}\left((\cc(e) - \zz(e))^{-1-\alpha} - (\cc(e) - \bar{\zz}(e))^{-1-\alpha}\right)
+% \end{align*}
+% Therefore, we have
+% \begin{align*}
+% \norm{\UU(\yy)^{-1}(\bg(\yy) - \frac{r}{F - \l\dd, \yy\r}\wt{\bg})}_{\infty}
+% &\le \alpha \left(1 - \frac{r}{F - \l\dd, \yy\r}\right) + \frac{r}{F - \l\dd, \yy\r}\norm{1 - \uu(\bar{\yy}) / \uu(\yy)}_{\infty} \\
+% &\le \alpha \left(\eps + (1 + \eps) 5 \eps\right) \le 10\alpha \eps
+% \end{align*}
+% \end{proof}
+
+The final lemma we need is that under edge deletions, cost increases, and capacity decreases, the potential does not increase.
+\begin{lemma}
+\label{lemma:dec}
+If a graph $G$ undergoes an edge deletion, cost increase, or capacity decrease, then a potential $\yy$ which is feasible for the dual transshipment problem is still feasible, and the potential $\Phi(\yy)$ does not increase.
+\end{lemma}
+\begin{proof}
+We only discuss cost increases and capacity decreases, because an edge deletion can be modeled as setting a capacity to $0$ (or setting a cost to $+\infty$). When a cost is increased, by inspecting \Cref{def:reduction}, in the transshipment instance on graph $H$ the value of $\cc^H(e)$ increases for a single edge $e$. Thus, in the potential function on the dual instance, the term $(\cc^H(e) - \BB\yy(e))^{-\alpha}$ decreases, and no other terms change, as desired.
+
+When the capacity of an edge $e = (u, v)$ decreases by $\delta$, this changes the demand of the transshipment instance in \Cref{def:reduction} in the following way. $\dd^H(v)$ decreases by $\delta$, and $\dd^H(x_e)$ increases by $\delta$. This changes $\l \dd, \yy \r$ by $\delta(\yy_{x_e} - \yy_v)$. We will argue that this quantity is nonnegative, and thus in the potential function $\Phi$, the term $100m \log(F - \l d, y \r)$ does not increase, and no other terms change. Indeed, note that the cost of the edge $(v, x_e)$ in $H$ is $0$ in \Cref{def:reduction}, so because $\cc - \BB\yy \ge 0$, we know that $0 \ge \yy_v - \yy_{x_e}$, so $\yy_{x_e} - \yy_v \ge 0$, as desired.
+\end{proof}
+Now, we are ready to prove the main theorem and conclude the section.
+% \jan{note=proof?}
+\begin{proof}[Proof of \Cref{thm:dualL1IPM}]
+\Cref{lem:progress} and \Cref{lem:approxSlack} implies that $\Phi(\yy^{(t+1)}) \le \Phi(\yy^{(t)}) - \Omega(\kappa^{-2}).$ Each decremental update, the potential does not increase due to \Cref{lemma:dec}.
+Therefore, after $\O(m \kappa^2)$ iterations, $\Phi(\yy^{(t)}) < -\O(m)$ and $\l\dd, \yy^{(t)}\r \ge F - (mC)^{-10}$ by \Cref{lem:smallPot}.
+Whenever the approximate min ratio cut has ratio larger than $-\O(1/\kappa)$ at some iteration, \Cref{lem:existSmallRatioCut} implies that $\l\dd, \yy^{\star}\r < F.$
+
+% Next, we argue about the stability of $\wt{\bg}$ and $\wt{\uu}$.
+% We define $\wt{\uu}^{(t)}$ and $\bDelta^{(t)}$ to be the corresponding capacities and cut at the $t$-th iteration.
+% We only update $\wt{\bg}(e)$ and $\wt{\uu}(e)$ whenever the cumulative change on $e$ is larger than $\Omega(1/\kappa)$, i.e., $\wt{\uu}(e) \sum |\bDelta^{(t)}(e)| = \Omega(1/\kappa)$ since the last update.
+% By \Cref{lem:resStable}, \Cref{lem:gradStable}, and \Cref{lem:lenStable}, this yields enough precision in order to find approximate min ratio cuts.
+% Therefore, the total number of updates can be bounded by $\O(\kappa \sum_t \|\wt{\UU}^{(t)} \bDelta^{(t)}\|_1) = \O(m\kappa^2)$ because $\|\wt{\UU}^{(t)} \bDelta^{(t)}\|_1 \le O(\kappa^{-1})$ for all $t$ and there are $\O(m\kappa^2)$ iterations in total.
+
+Finally, we argue about the range of the slacks $\ss^{(t)} \defeq \ss(\yy^{(t)})$ at any point in time.
+\Cref{lem:slackUB} ensures that $\|\ss^{(t)}\|_{\infty} \le 3mC.$
+Also, an upper bound on $(\ss^{(t)}(e))^{-1}$ for all edges $e$ follows from:
+\begin{align*}
+(\ss^{(t)}(e))^{-1} 
+&\le (\Phi(\yy^{(t)}) - 100m\log(F - \l\dd, \yy^{(t)}\r))^{1/\alpha} \\
+&\le (2000m \log(mC))^{1000 \log(mC)} = 2^{O(\log^2(mC))}
+\end{align*}
+where we use the fact that $\Phi(\yy^{(t)}) \le 1000 m \log(mC)$ and $\l\dd, \yy^{(t)}\r < F - (mC)^{-10}$
+\end{proof}
+
+\subsection{Extracting a Flow}
+\label{sec:flow}
+In this section we discuss how to use the potential reduction IPM to extract a flow in the end. Let $\eps = \frac{1}{2}(mC)^{-10}$, and set $F = F^{\star} + \eps$, a bit higher than the optimal value $F^{\star}$ of our instance. This ensures that our IPM does not run forever. We then run the IPM until the min-ratio cut problem has value less than $\kappa \defeq m^{-o(1)} < \alpha$. We first show that $\l \dd, \yy \r \ge F - 2\eps$ when this happens by adapting the analysis of \Cref{lem:existSmallRatioCut}.
+
+\begin{claim}[Adapted from \Cref{lem:existSmallRatioCut}]
+\label{clm:existSmallRatioCutAlmost}
+Consider $\yy \in \R^V$ s.t. $\Phi(\yy) \le 1000m \log(mC)$ and $\log(F - \l\dd, \yy\r) \ge -10\log(mC)$. 
+Suppose there is some $\yy^{\star}$ s.t. $\l\dd, \yy^{\star}\r \ge F - \epsilon$ and $\cc - \BB\yy^{\star} \ge 0$, we have
+\begin{align*}
+\frac{\l\bg(\yy), \yy^{\star} - \yy\r}{\norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1} 
+% \le \frac{\l\bg(\yy), \yy^{\star} - \yy\r}{25m + \norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1} 
+\le -\alpha
+\end{align*}
+as long as $F - \l \dd, \yy \r \geq 2\epsilon$.
+\end{claim}
+\begin{proof}
+We let $\zz = \BB \yy$ and $\zz^{\star} = \BB \yy^{\star}$. Writing down the definition yields:
+\begin{align*}
+\l\bg(\yy), \yy^{\star} - \yy\r
+&= \frac{-100m}{F - \l\dd, \yy\r} \l\dd, \yy^{\star} - \yy\r + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e)) \\
+&\le -100m \frac{F - \epsilon - \l\dd, \yy\r}{F - \l\dd, \yy\r} + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e)) \\
+&\le -50m + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e))
+\end{align*}
+where we use the fact $\l\dd, \yy^{\star}\r \ge F - \epsilon$ in the first inequality and $F - \l \dd, \yy \r \geq 2 \epsilon$ in the second inequality. The remainder of the proof is identical to the proof of \Cref{lem:existSmallRatioCut}.
+\end{proof}
+
+Recall that $\uu(e) = \ss(e)^{-1-\alpha}$, and the vertex gradient is
+\[ \gg = \frac{-100m}{F - \l \dd, \yy \r} \bd + \alpha \BB^\top (\cc - \BB\yy)^{-1-\alpha}. \]
+
+The min-ratio optimization problem the algorithm solves is $\min_{\DDelta\neq0} \frac{\l \gg, \DDelta \r}{\|\UU\BB\DDelta\|_1}$. If we cannot make progress then this problem has value at least $-\kappa$, for some small $\kappa = m^{-o(1)}$.
+
+The dual of this problem is: $- \min_{\BB^\top\tilde{\xx} = \gg} \|\UU^{-1}\tilde{\xx}\|_\infty$. Let $\xx$ be a $2$-approximate solution (the constant $2$ is not important), which can be computed by running an \emph{undirected maxflow} oracle. This can be computed in nearly-linear time via previous work \cite{Peng16}. Let
+\begin{align}
+  \ff = \frac{F-\l \dd,\yy \r}{100m}\left(\alpha(\cc - \BB\yy)^{-1-\alpha} - \xx \right). \label{eq:f}  
+\end{align} We will show that $\ff$ is a nearly-optimal solution to the transshipment problem $\min_{\BB^\top\ff=\dd,\ff\ge0} \cc^\top\ff$.
+\begin{lemma}[Demands]
+\label{lemma:demand}
+As defined in \eqref{eq:f}, we have $\BB^\top\ff=\dd$.
+\end{lemma}
+\begin{proof}
+Follows from $\BB^\top\xx=\gg$ and the definition of $\ff$.
+\end{proof}
+
+\begin{lemma}[Positivity]
+\label{lemma:positive}
+As defined in \eqref{eq:f}, $\ff \ge 0$.
+\end{lemma}
+\begin{proof}
+It suffices to argue that $|\zz(e)| \le \alpha(\cc(e) - (\BB\yy)(e))^{-1-\alpha}$ for all $e$. Indeed, this follows because $\|\UU^{-1}\xx\|_\infty \le 2\kappa < \alpha$, by our termination condition.
+\end{proof}
+
+\begin{lemma}[Cost]
+\label{lemma:cost}
+As defined in \eqref{eq:f}, $\cc^\top\ff \le F^{\star} + O(\eps)$.
+\end{lemma}
+\begin{proof}
+Because our demand $\yy$ is feasible, recall that $\l \dd, \yy \r \le F^{\star}$. Then
+\[ \cc^\top\ff = (\cc - \BB\yy)^\top \ff + \yy^\top \BB^\top\ff = (\cc - \BB\yy)^\top \ff + \l \dd, \yy \r \le F^{\star} + (\cc - \BB\yy)^\top \ff. \]
+We now bound the first term $(\cc - \BB\yy)^\top \ff.$ To start, we bound $(\cc - \BB\yy)^\top\xx$ as follows.
+\begin{align*}
+    (\cc - \BB\yy)^\top\xx &\le \sum_{e \in E} (\cc(e) - (\BB\yy)(e))|\xx(e)| \le \|\UU^{-1}\xx\|_\infty \sum_{e \in E} (\cc(e) -  (\BB\yy)(e))^{-\alpha} \\
+    &\le 2\kappa \sum_{e \in E} (\cc(e) -  (\BB\yy)(e))^{-\alpha}.
+\end{align*}
+Now, we obtain
+\begin{align*}
+(\cc - \BB\yy)^\top \ff &= \frac{F - \l \dd, \yy \r}{100m}\left(\alpha \sum_{e \in E} (\cc(e) -  (\BB\yy)(e))^{-\alpha} + (\cc - \BB\yy)^\top \xx \right) \\
+&\le \frac{2\eps}{100m}(\alpha+2\kappa)\sum_{e \in E} (\cc(e) -  (\BB\yy)(e))^{-\alpha} \\
+&\le \frac{2\eps}{100m}(\alpha+2\kappa)(\Phi(\yy) - 100m \log(F-\l \dd,\yy \r)) \le O(\eps).
+\end{align*}
+where the first inequality follows from the bound on $(\cc - \BB\yy)^\top \xx$ derived above and the fact that $\l \dd, \yy \r \geq F - 2 \eps$ by \Cref{clm:existSmallRatioCutAlmost}, and the second inequality follows from the definition of $\Phi(\yy)$. The last bound then follows for small enough $\alpha$ and $\kappa$ since $\Phi(\yy)$ is upper bounded by $\tilde{O}(m)$ and the second term is also upper bounded by $\tilde{O}(m)$ because $F - \l \dd, \yy \r \geq \epsilon = 1/m^{O(1)}$.
+\end{proof}
+
+We conclude with the final statement of our static maximum flow algorithm.
+
+\begin{theorem}
+    There is a randomized algorithm for exact minimum cost flow on a graph $G = (V, E, \uu, \cc)$ with polynomially bounded integer edge costs and capacities that runs in time $m \cdot 2^{O(\log^{3/4} m \log \log m)}$ and a deterministic version that runs in time $m \cdot 2^{O(\log^{5/6} m \log \log m)}$.
+\end{theorem}
+\begin{proof}
+    We first reduce the problem to the un-capacitated version via the reduction presented in \Cref{sec:reduceToTrans}, and then run the dual algorithm described in \Cref{sec:IPM} to figure out the value $F^{\star}$ via binary search. Finally, we extract the $2\epsilon = 1/(mC)^{10}$ approximate flow $\ff$ with the procedure described in this section and round it to an exact solution \cite{kang2015flow}.   
+\end{proof}
+
+% \subsection{WIP: Dynamically Maintain a Flow}
+% \label{sec:maintainFlow}
+
+% In this section we discuss how to use the potential reduction IPM to extract a flow in the end.
+% Let $\delta \defeq \frac{1}{2}(mC)^{-10}$, and set the target threshold $F \defeq F^{\star} + \delta$, a bit higher than the optimal value $F^{\star}$ of our instance.
+% This ensures that our IPM does not run forever.
+% We then run the IPM until the min-ratio cut problem has value larger than $-\kappa \defeq m^{-o(1)} > -\alpha$.
+% We first show that $\l \dd, \yy \r \ge F - 2\delta$ when this happens by adapting the analysis of \Cref{lem:existSmallRatioCut}.
+
+% \begin{claim}[Adapted from \Cref{lem:existSmallRatioCut}]
+% \label{clm:existSmallRatioCutAlmost2}
+% Consider $\yy \in \R^V$ s.t. $\Phi(\yy) \le 1000m \log(mC)$ and $\log(F - \l\dd, \yy\r) \ge -10\log(mC)$. 
+% Suppose there is some $\yy^{\star}$ s.t. $\l\dd, \yy^{\star}\r \ge F - \delta$ and $\cc - \BB\yy^{\star} \ge 0$, we have
+% \begin{align*}
+% \frac{\l\bg(\yy), \yy^{\star} - \yy\r}{\norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1} 
+% % \le \frac{\l\bg(\yy), \yy^{\star} - \yy\r}{25m + \norm{\UU(\yy) \BB (\yy^{\star} - \yy)}_1} 
+% \le -\alpha
+% \end{align*}
+% as long as $F - \l \dd, \yy \r \geq 2\delta$.
+% \end{claim}
+% \begin{proof}
+% We let $\zz = \BB \yy$ and $\zz^{\star} = \BB \yy^{\star}$. Writing down the definition yields:
+% \begin{align*}
+% \l\bg(\yy), \yy^{\star} - \yy\r
+% &= \frac{-100m}{F - \l\dd, \yy\r} \l\dd, \yy^{\star} - \yy\r + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e)) \\
+% &\le -100m \frac{F - \delta - \l\dd, \yy\r}{F - \l\dd, \yy\r} + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e)) \\
+% &\le -50m + \alpha \sum_e \ss(e)^{-1-\alpha} (\zz^{\star}(e) - \zz(e))
+% \end{align*}
+% where we use the fact $\l\dd, \yy^{\star}\r \ge F - \delta$ in the first inequality and $F - \l \dd, \yy \r \geq 2 \delta$ in the second inequality. The remainder of the proof is identical to the proof of \Cref{lem:existSmallRatioCut}.
+% \end{proof}
+
+% Recall that $\uu(e) = \ss(e)^{-1-\alpha}$, and the vertex gradient is
+% \[ \gg = \frac{-100m}{F - \l \dd, \yy \r} \bd + \alpha \BB^\top (\cc - \BB\yy)^{-1-\alpha}. \]
+
+% The min-ratio optimization problem the algorithm solves is $\min_{\DDelta\neq0} \frac{\l \gg, \DDelta \r}{\|\UU\BB\DDelta\|_1}$.
+% If we cannot make progress then this problem has value at least $-\kappa$, for some small $\kappa = m^{-o(1)}$.
+
+% The dual of this problem is: $- \min_{\BB^\top\tilde{\xx} = \gg} \|\UU^{-1}\tilde{\xx}\|_\infty$.
+% Let $\xx$ be a $m$-approximate solution, which can be computed by routing the demand on the minimum spanning tree with edge weights $\uu^{-1}.$
+% Let
+% \begin{align}
+%   \ff = \frac{F-\l \dd,\yy \r}{100m}\left(\alpha(\cc - \BB\yy)^{-1-\alpha} - \xx \right). \label{eq:f}  
+% \end{align} We will show that $\ff$ is a nearly-optimal solution to the transshipment problem $\min_{\BB^\top\ff=\dd,\ff\ge0} \cc^\top\ff$.
+% \begin{lemma}[Demands]
+% \label{lemma:demand}
+% As defined in \eqref{eq:f}, we have $\BB^\top\ff=\dd$.
+% \end{lemma}
+% \begin{proof}
+% Follows from $\BB^\top\xx=\gg$ and the definition of $\ff$.
+% \end{proof}
+
+% \begin{lemma}[Positivity]
+% \label{lemma:positive}
+% As defined in \eqref{eq:f}, $\ff \ge 0$.
+% \end{lemma}
+% \begin{proof}
+% \todo{This lemma is broken cuz $\|\UU^{-1}\xx\|_{\infty}$ is only at most $m \kappa >> \alpha.$}
+% It suffices to argue that $|\xx(e)| \le \alpha(\cc(e) - (\BB\yy)(e))^{-1-\alpha}$ for all $e$. Indeed, this follows because $\|\UU^{-1}\xx\|_\infty \le 2\kappa < \alpha$, by our termination condition.
+% \end{proof}
+
+% \begin{lemma}[Cost]
+% \label{lemma:cost}
+% As defined in \eqref{eq:f}, $\cc^\top\ff \le F^{\star} + O(\eps)$.
+% \end{lemma}
+% \begin{proof}
+% Because our demand $\yy$ is feasible, recall that $\l \dd, \yy \r \le F^{\star}$. Then
+% \[ \cc^\top\ff = (\cc - \BB\yy)^\top \ff + \yy^\top \BB^\top\ff = (\cc - \BB\yy)^\top \ff + \l \dd, \yy \r \le F^{\star} + (\cc - \BB\yy)^\top \ff. \]
+% We now bound the first term $(\cc - \BB\yy)^\top \ff.$ To start, we bound $(\cc - \BB\yy)^\top\xx$ as follows.
+% \begin{align*}
+%     (\cc - \BB\yy)^\top\xx &\le \sum_{e \in E} (\cc(e) - (\BB\yy)(e))|\xx(e)| \le \|\UU^{-1}\xx\|_\infty \sum_{e \in E} (\cc(e) -  (\BB\yy)(e))^{-\alpha} \\
+%     &\le 2\kappa \sum_{e \in E} (\cc(e) -  (\BB\yy)(e))^{-\alpha}.
+% \end{align*}
+% Now, we obtain
+% \begin{align*}
+% (\cc - \BB\yy)^\top \ff &= \frac{F - \l \dd, \yy \r}{100m}\left(\alpha \sum_{e \in E} (\cc(e) -  (\BB\yy)(e))^{-\alpha} + (\cc - \BB\yy)^\top \xx \right) \\
+% &\le \frac{2\eps}{100m}(\alpha+2\kappa)\sum_{e \in E} (\cc(e) -  (\BB\yy)(e))^{-\alpha} \\
+% &\le \frac{2\eps}{100m}(\alpha+2\kappa)(\Phi(\yy) - 100m \log(F-\l \dd,\yy \r)) \le O(\eps).
+% \end{align*}
+% where the first inequality follows from the bound on $(\cc - \BB\yy)^\top \xx$ derived above and the fact that $\l \dd, \yy \r \geq F - 2 \eps$ by \Cref{clm:existSmallRatioCutAlmost}, and the second inequality follows from the definition of $\Phi(\yy)$. The last bound then follows for small enough $\alpha$ and $\kappa$ since $\Phi(\yy)$ is upper bounded by $\tilde{O}(m)$ and the second term is also upper bounded by $\tilde{O}(m)$ because $F - \l \dd, \yy \r \geq \epsilon = 1/m^{O(1)}$.
+% \end{proof}
+
+\subsection{Deterministic Decremental SSR and SCCs}
+\label{subsec:scc}
+
+In this section, we show that the IPM developed in the previous section can be used to prove \Cref{thm:scc}.
+
+\thmSCC*
+
+\begin{proof}
+Consider instantiating the potential reduction IPM (see \eqref{eq:dualPot}) on the dual transshipment problem with costs $\cc = \eps \cdot \vecone$ for $\eps = m^{-3}$, demand $\dd \defeq \sum_{e = (u, v)} 1_u - 1_v$, and threshold $F = 2m^2$. In other words, a feasible vector $\yy \in \R^V$ satisfies that $\yy(v) - \yy(u) \le \eps$ for every directed edge $u \to v$. Note that for any vertices $a, b$ in the same strongly connected component, that $|\yy(a) - \yy(b)| \le \eps m$, because there is a directed path between $a \to b$ and $b \to a$ of lengths at most $m$.
+
+Start running the algorithm described in this section (solving min-ratio cuts) to decrease the potential $\Phi(\yy)$. We claim that the algorithm can find a min-ratio cut to decrease the potential if the graph is not strongly connected. Indeed, it suffices to find a feasible vector $\yy$ with $\l \dd, \yy \r \ge F$, by \Cref{lem:existSmallRatioCut}. Let $C$ be a strongly connected component in $G$, and let $\yy_v = -F$ for $v \in C$, and $\yy_v = 0$ for $v \notin C$. $\yy$ is feasible, and because there is at least one edge into $C$, $\l \dd, \yy \r \ge F$.
+
+We now describe when to split off vertices when the graph is not strongly connected. Eventually, the algorithm will encounter a feasible potential vector $\yy$ with $|\yy(a) - \yy(b)| \ge 1$ for some vertices $a, b$. Otherwise, note that $|\l \dd, \yy \r| \le m$ always, while the threshold $F = 2m^2$. In this case, define the set $\hat{E} \defeq \{e = (u, v) : \tilde{s}(e) \le 2\eps m\}$, where $\tilde{s}(e) \approx \cc(e) - (\yy(v) - \yy(u))$ are approximate slacks that the algorithm maintains. Note that for all $e \in \hat{E}$, $|\yy(v) - \yy(u)| \le 3\eps m$, and any edge with $|\yy(v) - \yy(u)| \le \eps m$ is contained in $\hat{E}$. Let $C_a$ be the vertices that are connected to $a$ via edges in $\hat{E}$ (treated as undirected edges), and define $C_b$ similarly. We find one of $C_a, C_b$ in $\min\{\vol(C_a), \vol(C_b)\}$ time. Wlog, say we find $C_a$. Then, we delete $C_a$ from $G$, and instantiate a new decremental SCC data structure on $C_a$.
+
+To argue correctness, it suffices to prove that $C_a$ is not the whole graph, and that any SCC in $G$ is either contained in $C_a$ or disjoint from $C_a$. For the former claim, we argue that $C_a$ does not contain $b$. By the definition of $\hat{E}$ for any $a' \in C_a$, we know that $|\yy(a') - \yy(a)| \le 3\eps m^2 < 1$, so $b \notin C_a$. Because vertices $u, v$ within the same SCC satisfy $|\yy(u) - \yy(v)| \le \eps m$, if $u \in C_a$ then also $v \in C_a$. Thus, $C_a$ does not nontrivially intersect an SCC.
+
+Finally, we discuss minor changes needed to implement this algorithm compared to our IPM for thresholded min-cost flow, and the runtime. The
+main difference is that the demand $\dd$ may change. Consider edge $e = (u, v)$ being deleted. This may increase the $100m \log(F - \l \dd, \yy \r)$ term of the potential. However, the increase is very small: because we split the graph whenever $|\yy(a) - \yy(b)| \ge 1$, we know that $\l \dd, \yy \r \le 2m$ always, and that deleting edge $(u, v)$ can only increase $\l \dd, \yy \r$ by $O(1)$. Also, changing the demand $\dd$ may affect the gradient $\gg \defeq \g \Phi(\yy)$, but only in two vertices, so this is acceptable. The cost of initializing decremental SCC algorithm on $C_a$ recursively at most increases our runtime by $O(\log m)$, since there are $O(\log m)$ recursive layers (recall that $\vol(C_a) \le \vol(C_b)$). Overall, the runtime is the same as our deterministic algorithm, which is $m \cdot e^{O((\log m)^{5/6} \log \log m)}$.
+\end{proof}
+

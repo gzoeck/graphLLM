@@ -1,0 +1,327 @@
+
+\section{Warm-up: Amortized Reduction to Arbitrary Expanders}
+\label{sec:simple_amortized_reduction}
+
+
+Let $\H$ be some graph problem that satisfies the perturbation property \eqref{con:identity}
+and union property \eqref{con:union}.
+In this section we present a reduction that reduces the fully dynamic problem $\H$ on general graphs 
+to the decremental variant of $\H$ (i.e.~only edge deletions) when the input graph is an expander.
+Note that this reduction is not strong enough for our main result, but it gives a key idea.
+Formally we define such a decremental algorithm as follows:
+
+\begin{definition}
+\label{def:simple:decremental_algorithm}
+Let $\H$ be a graph problem.
+We call an algorithm $\mathcal{A}$ a ``decremental algorithm on $\phi$-expanders for $\H(\epsilon)$'', 
+if for any \emph{unweighted} $n$-node graph $G$
+\begin{itemize}
+\item $\mathcal{A}$ maintains $H \in \mathcal{H}(G,\epsilon)$ under edge deletions to $G$. 
+In each update the algorithm is given a set $D \subset E(G)$ of edges that are to be removed from $G$.
+\item The algorithm is allowed to assume that before and after every update the graph $G$ is a $\phi$-expander.
+\end{itemize}
+\end{definition}
+
+We show that any decremental algorithm on $\phi$-expanders for $\H(\epsilon)$ 
+results in a fully dynamic algorithm for general graphs.
+
+\begin{theorem}[Amortized Blackbox Reduction (without Uniform Degree Promise)]\label{thm:simple:fully_dynamic_weighted}
+Assume $\H$ satisfies 
+\eqref{con:identity} and \eqref{con:union}, 
+and there exists a decremental algorithm $\A$ for $\H(\epsilon)$
+on $\phi$-expanders for any $\phi = O(1/\log^4 n)$.
+Then, there exists a fully dynamic algorithm $\B$ 
+for $\H(\epsilon)$ on general \emph{weighted} graphs
+whose ratio between the largest and the smallest edge weight is bounded by $W$.
+
+For the time complexity, let $P(m)\ge m$ be the pre-processing time of $\A$, 
+$S(n)\ge n$ an upper bound on the size of the output graph throughout all updates, 
+and $T(n)$ the amortized update time of $\A$ per deleted edge.
+Then, the pre-processing time of $\B$ is $O(P(m))$,
+with amortized update time $$
+O\left(
+	\phi^{-3} \log^7 n \cdot T(n) 
+	+ \frac{P(m)}{m \phi^{3}} \log^{7} n
+\right).
+$$
+The size of the output graph is bounded by $O(S(n \log^3 n) (1+\epsilon^{-1}) \log W)$.
+\end{theorem}
+
+In rest of this section is for proving \Cref{thm:simple:fully_dynamic_weighted}.
+The key tool for proving this is the dynamic expander decomposition from \Cref{thm:dynamicExpanderDecomposition}.
+Then, we use \Cref{thm:dynamicExpanderDecomposition} to  prove \Cref{thm:simple:fully_dynamic_weighted} in \Cref{sec:amortized:reduction}.
+
+\subsection{Dynamic Expander Decomposition}
+\label{sec:amortized:dynamic_decomposition}
+
+It is known that, given any graph, we can partition the edge set of the graph into parts such that each part induces an expander. 
+The theorem below shows that we can quickly maintain this partitioning of edges in a dynamic graph:
+
+
+\begin{theorem}[Dynamic Expander Decomposition]
+\label{thm:dynamicExpanderDecomposition}
+For any $\phi = O(1/\log^4 m)$ there exists a dynamic algorithm against an adaptive adversary, 
+that preprocesses an unweighted graph $G$ 
+in $O(\phi^{-1} m \log^5 n)$ time. 
+The algorithm can then maintain a decomposition of $G$ 
+into $\phi$-expanders $G_1,...G_t$, 
+supporting both edge deletions and insertions in $O(\phi^{-2} \log^6 n)$ amortized time.
+The graphs $(G_i)_{1 \le i \le t}$ are edge disjoint
+and we have $\sum_{i=1}^t |V(G_i)| = O(n \log^2 n)$.
+
+After each update, the output consists of a list of changes to the decomposition.
+The changes consist of (i) edge deletions to some graphs $G_i$, 
+(ii) removing some graphs $G_i$ from the decomposition, 
+and (iii) new graphs $G_i$ are added to the decomposition.
+\end{theorem}
+
+We first formally show how to obtain the static version of the algorithm in \Cref{thm:dynamicExpanderDecomposition}. 
+This is obtained by simply repeatedly applying the algorithm from \Cref{lem:decomposition} by \cite{SaranurakW19}:
+
+
+
+\begin{lemma}\label{lem:recursiveDecomposition}
+There is a randomised algorithm that, given a graph $G=(V,E)$ with $n$ vertices, $m$ edges and parameter $\phi = o\left(1/(\log m)^3\right)$, the algorithm finishes in $O\left( (1/\phi)\cdot m\log^5 n \right)$ time and constructs a sequence of  graphs $G_1,\ldots, G_t$ such that the following holds: 
+\begin{itemize}
+\item $\sum_{i=1}^t |V_i|$ = $O(n \log m)$;
+\item $\bigcup_{i=1}^t E[G_i] = E[G]$;
+\item $E[G_i] \cap E[G_j] = \emptyset$ for all $i,j$;
+\item each $G_i$ is a $\phi$-expander. 
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+Let $G^{(1)}= \left( V^{(1)}, E^{(1)} \right)$ be the initial input graph $G$ with $m$ edges, and we construct the graph sequence $G^{(2)}, \ldots, G^{(s)}$ inductively as follows: Given any $G^{(\ell)}$ for $\ell\geq 1$, we apply \Cref{lem:decomposition} to decompose $G^{(\ell)}$ into $V_{\ell, 1},\ldots, V_{\ell, k_{\ell}}$, which satisfies
+\[
+\sum_{j=1}^{k_{\ell}} \delta\left({V_{\ell, j}}\right)=  O\left(\phi\cdot |E(G^{(\ell)})|\cdot \log^3 |E(G^{(\ell)})| \right),
+\]
+i.e., the total weight of the edges that do not belong to $G[V_{\ell, 1}],\ldots, G[V_{\ell, k_{\ell}}]$ is $O\left(\phi m \log^3 m \right)$. Let $E^{(\ell+1)}$ be the set of such edges, and $G^{(\ell+1)}$ be the graph induced by the edge set $E^{(\ell+1)}$. To bound the total number of iterations $s$ needed for this process, notice that, as long as $\phi = o\left(1/(\log |E(G^{(\ell)})|)^3\right)$, the total weight of the edges inside each $G^{(\ell)}$ satisfies
+\[
+\sum_{j=1}^{k}\delta_{G^{(\ell)}}(V_{\ell,j}) =O\left(\phi\cdot|E(G^{(\ell)})| \log^3 |E(G^{(\ell)})| \right) = o\left(|E(G^{(\ell)})|\right),
+\]
+i.e., comparing with $|E(G^{(\ell)})|$ the total weight of the edges in $G^{(\ell+1)}$ decreases by at least a constant factor, which implies that after $s=O(\log m)$ iterations the resulting graph will be an empty one.
+
+Now let the set of subgraphs $G[V_{\ell,j_{\ell}}]$ for  $1\leq \ell \leq s, 1\leq j_{\ell}\leq k_{\ell}$ be the final output graphs of the algorithms, and let $t$ be the number of such subgraphs. Since the total number of vertices of the subgraphs in each iteration is $O(n)$ and there are at most $O(\log m)$ iterations, we have that 
+\[
+\sum_{i=1}^t |V_i| = O(n\log m),
+\]
+and the runtime of the algorithm is at most $O\left( (1/\phi)\cdot m\log^5 n \right)$. The remaining statements of the lemma  follow by \Cref{lem:decomposition}. 
+\end{proof}
+
+We want to turn this static algorithm into a dynamic one.
+For that we require the expander pruning technique from \cite{SaranurakW19},
+which can be interpreted as a decremental expander algorithm,
+i.e. it maintains an expander when the graph receives edge deletions.
+
+\begin{theorem}
+[Amortized Expander Pruning, \cite{SaranurakW19}]\label{thm:amortized prune}There
+is a deterministic algorithm, that, given an access to the adjacency
+list of a connected multi-graph $G=(V,E)$ with $m$ edges, a sequence of
+$\sigma=(e_{1},\dots,e_{k})$ of $k\le\phi m/10$ online edge deletions
+and a parameter $\phi>0$, maintains a vertex set $P\subseteq V$
+with the following properties. Let $G_{i}$ be the graph $G$ after
+the edges $e_{1},\dots,e_{i}$ have been deleted from it; let $P_{0}=\emptyset$
+be the set $P$ at the beginning of the algorithm, and for all $0<i\le k$,
+let $P_{i}$ be the set $P$ after the deletion of $e_{1},\dots,e_{i}$.
+Then, the following statements hold for all $1\le i\le k$:
+\begin{itemize}
+\item $P_{i-1}\subseteq P_{i}$,
+\item $\vol(P_{i})\le8i/\phi$,
+\item $|E(P_{i},V \setminus P_{i})|\le4i$, and
+\item If $G$ is a $\phi$-expander, then $G_{i}[V-P_{i}]$ a $\phi/6$-expander.
+\end{itemize}
+The total running time for the algorithm is $O((k\log m)/\phi^{2})$.
+\end{theorem}
+
+By combining \Cref{lem:recursiveDecomposition} and \Cref{thm:amortized prune} we obtain the following
+fully dynamic expander decomposition algorithm.
+That is, a dynamic algorithm that maintains an edge disjoint decomposition $\bigcup_i G_i = G$,
+where each $G_i$ as an expander.
+
+
+\subsubsection*{Proof of \Cref{thm:dynamicExpanderDecomposition}.}
+
+
+We start by describing the algorithm, then we analyze complexity and correctness.
+
+\paragraph{Algorithm}
+
+Assume graph $G$ is decomposed into $G_1, G_2, ...$,
+where each $G_i$ contains at most $2^i$ edges.
+During the preprocessing this is obtained by just setting $G_i := G$ for $i = \log m$
+and setting all other $G_j$ to be empty graphs.
+
+The idea is to maintain for each $G_i$ an expander decomposition $\bigcup_j G_{i,j} = G_i$,
+where each $G_j$ is a $\phi$-expander. 
+Then $\bigcup_{i,j} G_{i,j} = G$ is an expander decomposition of $G$.
+So for now fix some $G_i$ and we describe how to maintain the decomposition of $G_i$.
+
+If some set of edges $I$ is to be inserted into $G_i$, then we consider two cases:
+(i) If $|E(G_i) \cup I| > 2^i$, 
+then we set $G_i$ to be an empty graph 
+and insert $E(G_i) \cup I$ into $G_{i+1}$.
+(ii) If on the other hand $|E(G_i) \cup I| \le 2^i$,
+then we perform the expander decomposition of \Cref{lem:recursiveDecomposition}
+on $G_i$ to obtain a decomposition of $G_i$ into $\phi$-expanders, 
+so $\bigcup_j G_{i,j} = G_i$ where $G_{i,j}$ is a $\phi$-expander for all $j$. 
+We also initialize the expander pruning algorithm of \Cref{thm:amortized prune}
+on $G_{i,j}$ for all $j$.
+
+If some edge is to be deleted from $G_i$,
+then the pruning algorithm of \Cref{thm:amortized prune} is notified.
+We then prune (i.e. delete) some nodes from $G_i$ according to the dynamic pruning algorithm.
+All edges that are removed from $G_i$ because of these node deletions
+are reinserted into $G_1$ and handled like edge insertions (described in the previous paragraph).
+
+Finally, consider edge deletions and insertions to $G$.
+When an edge is inserted into $G$, then we insert the edge into $G_1$.
+If an edge is deleted from $G$, then it is removed from the $G_i$ that contained the edge.
+
+\paragraph{Complexity}
+
+We first analyze edge insertions.
+When inserting some set of edges $I$ into some $G_i$, and $|E(G_i) \cup I| \le 2^i$,
+then the cost is
+$$
+O(
+\underbrace{
+	\phi^{-1} 2^i \log^5 n
+}_{\text{\Cref{lem:recursiveDecomposition}}}
++
+\underbrace{
+	2^i
+}_{\text{\Cref{thm:amortized prune}}}
+).
+$$
+Note that when inserting an edge into $G$ (or $G_1$),
+then it takes $2^{i-1}$ edge insertions until an edge is inserted into $G_i$.
+Thus the amortized cost per edge insertion is $O(\phi^{-2} \log^6 n)$.
+
+When deleting an edge from some $G_i$, the amortized cost is 
+$O(\phi^{-1} \log n)$ by the pruning algorithm \Cref{thm:amortized prune}.
+On average we remove $O(\phi^{-1})$ edges from $G_i$ because of pruned nodes.
+These nodes are inserted into $G_1$ again,
+and by the previous complexity bound for edge insertions,
+an edge deletion thus has amortized cost $O(\phi^{-2} \log^6 n)$.
+
+\paragraph{Correctness}
+
+Each $G_{i,j}$ is a $\phi$-expander by the guarantee of the expander decomposition~(\Cref{lem:recursiveDecomposition})
+and the expander pruning~(\Cref{thm:amortized prune}).
+As all pruned edges are reinserted into $G_1$,
+no edge gets lost and we always have $\bigcup_{i,j} G_{i,j} = G$.
+Further note that for every $i$ we have $\sum_j |V(G_{i,j})| = O(|V(G_i)| \log^2 n)$ by \Cref{lem:recursiveDecomposition}.
+Thus we have $\sum_{i,j} |V(G_{i,j})| = O(|V(G)| \log^3 n)$.
+
+
+\subsection{Reduction via Dynamic Expander Decomposition}
+\label{sec:amortized:reduction}
+
+
+To prove \Cref{thm:simple:fully_dynamic_weighted}, we first prove the version of the theorem in which the input graph is unweighted. 
+Such a result can be proven by a direct application of the dynamic expander decomposition \Cref{thm:dynamicExpanderDecomposition}. 
+Remember that in that setting it suffices to study the case in which the algorithm only receives edge deletions.  
+
+\begin{lemma}\label{lem:simple:fully_dynamic}
+Assume $\H$ satisfies 
+\eqref{con:union},
+and there exists a decremental algorithm 
+$\A$ for $\H(\epsilon)$
+on $\phi$-expanders for any $\phi = O(1/\log^4 n)$. 
+Then, there exists a fully dynamic algorithm $\B$ 
+for $\H(\epsilon)$ on general unweighted graphs.
+
+For the time complexity, let $P(m)\ge m$ be the pre-processing time of $\A$,
+$S(n)\ge n$ an upper bound on the size of the output graph throughout all updates,
+and $T(n)$ the amortized update time of $\A$. 
+Then, the pre-processing time of $\B$ is $O(P(m))$, 
+with amortized update time 
+$$
+O\left(
+	\phi^{-3} \log^7 n \cdot T(n) 
+	+ \frac{P(m)}{m \phi^{3}} \log^{7} n
+\right).
+$$
+The size of the output graph is bounded by $O(S(n \log^3 n))$.
+
+If $\A$ is a query-algorithm, then so is $\B$.
+\end{lemma}
+
+\begin{proof}
+We start by describing the algorithm, 
+then analyze the complexity and prove the correctness.
+
+\paragraph{Algorithm}
+
+We run the dynamic expander decomposition of \Cref{thm:dynamicExpanderDecomposition}.
+The output is a decomposition $G = \bigcup_i G_i$
+where each $G_i$ is a $\phi$-expander.
+Next, we run algorithm $\A$ on $G_i$ to obtain $H_i \in \H(G_i, \epsilon)$ and
+we maintain $H := \bigcup_i H_i$.
+This graph $H$ is the maintained output of our dynamic algorithm.
+
+All these graphs are maintained dynamically,
+so when an edge is deleted from $G$,
+we pass that edge deletion to the dynamic expander decomposition algorithm \Cref{thm:dynamicExpanderDecomposition}.
+The decomposition might change in the following way:
+(i) Some $G_i$ is removed from the decomposition. 
+In that case also remove $H_i$ from $H$.
+(ii) Some new $G_i$ is added to the decomposition. 
+Initialize $\A$ on $G_i$ to construct new $H_i$, and add $H_i$ to the output graph $H$.
+(iii) Some edge is removed from $G_i$. 
+We pass the edge deletion to algorithm $\A$ to update $H_i$. 
+The graph $H$ is updated accordingly to the changes performed to $H_i$.
+
+\paragraph{Complexity}
+
+The preprocessing costs $
+\sum_i P(|E(G'_i)|) \le P(\sum_i |E(G'_i)|) \le P(O(m))$,
+where we used $P(K) \ge K$ to move the sum inside and $\sum_i |E(G'_i)| = O(m)$ 
+as guaranteed by \Cref{thm:dynamicExpanderDecomposition}.
+
+During each update,
+at most $O(\phi^{-2} \log^6 n)$ edges change in the decomposition per update (amortized).
+So updating the instances of $\A$ costs $O((\phi^{-1} \log^6 n) \cdot T(n))$ amortized time per update,
+where we used the fact that each $G_i$  has  at most $n$ nodes.
+The amortized cost of initializing $\A$ on some new $G_i$ is bounded by
+$$
+O\left(\frac{P(|E(G'_i)|)}{|E(G'_i)| \phi^{2} \log^{-6} n}\right)
+\le
+O\left(\frac{P(m)}{m \phi^{2}} \log^{6} n\right),
+$$
+where we used  the fact that a $G_i$ with $k$ edges is created after at least $\phi^{2} \log^{-6} k$ updates,
+and that $P(k) \ge k$.
+The total amortized update time is thus
+$$
+O\left(\phi^{-2} \log^6 n \cdot T(n) + \frac{P(m)}{m \phi^{2}} \log^{6} n\right).
+$$
+The size of the output graph is bounded by
+$$
+\sum_i S(|V(G'_i)|) 
+\le
+S(\sum_i |V(G'_i)|) 
+\le
+O(S(n \log^2 n)),
+$$
+because $\sum_i |V(G'_i)| = \sum_i O(|V(G_i)|) = O(n \log^2 n)$ 
+by \Cref{thm:dynamicExpanderDecomposition}.
+\paragraph{Correctness}
+
+Each $G_i$ is always a $\phi$-expander by \Cref{thm:dynamicExpanderDecomposition}, 
+and therefore we have $H_i \in \H(G_i, \epsilon)$ by guarantee of $\A$.
+The algorithm always maintains $H = \bigcup_i H_i$ where each $H_i \in \H(G_i, \epsilon)$,
+so $H \in \H(G, \epsilon)$ by $\bigcup_i G_i = G$ and property \eqref{con:union}.
+
+\end{proof}
+
+The extension to weighted graphs now follows directly 
+from splitting the edges based on their edge weights 
+into powers of $e^\epsilon$.
+
+\begin{proof}[Proof of \Cref{thm:simple:fully_dynamic_weighted}] 
+Split the edges into groups $[e^{k\cdot \epsilon/2}, e^{(k+1)\epsilon/2})$ 
+to obtain subgraphs $G_0,G_1,...G_t$ with $t = O((1+\epsilon^{-1}) \log W)$.
+Then run \Cref{lem:simple:fully_dynamic} on each subgraph to maintain $H_i \in \H(G_i, \epsilon/2)$
+and the union of these graphs then satisfies $H := \bigcup_{i=0}^t e^{(i+1) \epsilon/2} \cdot H_i \in \H(G, \epsilon)$
+by property \eqref{con:identity} and \eqref{con:union}.
+\end{proof}

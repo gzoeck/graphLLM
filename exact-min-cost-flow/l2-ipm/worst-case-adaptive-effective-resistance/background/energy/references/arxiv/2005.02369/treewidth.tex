@@ -1,0 +1,162 @@
+
+\subsection{Treewidth decomposition}
+\label{subsec:treewidth}
+
+A \emph{treewidth decomposition} $T$ of a graph $G=(V,E)$ is a tree such that
+each node $x$ in $T$ corresponds to a set $B_{x}\subseteq V$ of vertices called
+a \emph{bag}. For each edge $(u,v)\in E$, there must exist a node $x$
+whose bag $B_{x}$ contains both $u$ and $v$. Moreover, for each
+vertex $u\in V$, $\{x\mid u\in B_{x}\}$ must induce a connected
+subtree of $T$. A \emph{width} of $T$ is $\max_{x}|B_{x}|-1$. The
+\emph{treewidth} $\tw(G)$ of $G$ is the minimum width over all treewidth
+decomposition of $G$. 
+
+We obtain the first dynamic algorithm for maintaining a tree width decomposition. The main observation behind our construction is that a treewidth decomposition of a graph can be directly derived from an expander hierarchy, which works as follows. Let $T$ be a expander hierarchy of a graph $G=(V,E)$. We simply let $T$ itself be the treewidith decomposition. It remains to define a bag $B_{x}$ for each node $x\in T$.
+
+%We observe that a treewidth decomposition of a graph can be constructed from an expander hierarchy $T$ of $G$
+%
+% We let $T$ itself be the treewidith decomposition. Next, for each node $x\in T$,
+%let $U$ be a cluster in $G^{i}$ corresponding to $x$. The bag $B_{x}$
+%contains the ``original'' endpoints in $G$ of the edge set $E_{G^{i}}(U,V(G^{i}))$.
+%We state a precise definition in \Cref{subsec:treewidth}. We can prove
+%that, if $G$ has constant maximum degree, then the width of $T$
+%is at most $\tw(G)\cdot n^{o(1)}$. 
+%Hence, we obtain the first dynamic algorithm for maintaining treewidth decomposition.
+
+
+%Recall the definitions of \emph{treewidth} and \emph{treewidth decomposition}
+%from the introduction. 
+
+%A treewidth decomposition can be defined from
+%an expander hierarchy as follows. 
+
+
+To this end, for each node $x\in T$, let $U$ be a cluster from $T$ corresponding
+to a node $x$. Recall that $U\subseteq V(G^{i})$ for some $i$.
+Let $E_{G_{i}}(U,V(G^{i}))$ denote the set of edges in $G^{i}$ incident
+to a vertex from $U$. For each $e^{i}\in E_{G_{i}}(U,V(G^{i}))$,
+there is a corresponding ``original'' edge $e$ of $G$. The bag
+$B_{x}\subseteq V$ consists of the endpoints of all ``original''
+edges correspond to edges from $E_{G_{i}}(U,V(G^{i}))$. See \Cref{fig:bag}
+for an example. 
+
+\iffalse
+\begin{figure}
+\begin{centering}
+\includegraphics[width=0.5\textwidth]{bag.pdf}
+\par\end{centering}
+\caption{\label{fig:bag}A bag $B_{x}$ of a node $x$ in an expander hierarchy.}
+\end{figure}
+\fi
+
+\begin{figure}[h]
+\centering
+\subfigure{\scalebox{0.24}{\includegraphics{sec9-1.jpg}}}
+\hspace{0.5cm}
+\subfigure{\scalebox{0.24}{\includegraphics{sec9-2.jpg}}}
+\caption{An illustration of a bag $B_{x}$ of a node $x$ in an expander hierarchy. \label{fig:bag}}
+\end{figure}
+
+
+\begin{lem}	
+The expander hierarchy $T$ is a treewith decomposition of $G$.
+\end{lem}
+
+\begin{proof}
+Observe that for each edge $(u,v)\in E$ there is a unique cluster graph
+$C$ in $T$ containing a edge $e'\in E(C)$ corresponding to $e$.
+Let $x$ be the node in $T$ corresponding to $C$. It is clear that
+the bag $B_{x}$ containing both $u$ and $v$. 
+
+Next, suppose towards a contradiction that there is a vertex $u$ where
+the set $\{x\mid u\in B_{x}\}$ does not induce a connected subtree
+of $T$. Let $T_{1}$ and $T_{2}$ be two disconnected induced subtrees.
+Let $y$ be a node in a path connecting $T_{1}$ and $T_{2}$ such that $y$ is neither in $T_{1}$ nor in $T_{2}$. Observe that the bag $B_{y}$ is a separator that separates vertices in the bags in $T_{1}$ and $T_{2}$.
+More precisely, let $V_{1}=\bigcup_{x\in T_{1}}B_{x}$ and $V_{2}=\bigcup_{x\in T_{2}}B_{x}$.
+Observe that in the graph $G[V\setminus B_{y}]$, no pair of vertices
+between $V_{1}\setminus B_{y}$ and $V_{2}\setminus B_{y}$ can be
+connected. However, we have that $u\in V_{1}\setminus B_{y}$ and $u\in V_{2}\setminus B_{y}$, which is a contradiction.
+\end{proof}
+
+To bound the width of our treewidth decomposition, we need the notions of well-linkedness and flow-linkedness. 
+\begin{definition}
+A set of $S \subset V(G)$ is \emph{$\gamma$-well-linked} in $G$ iff any
+cut $(A,B)$ in $G$, $|E(A,B)|\ge\gamma\cdot\min\{|A\cap S|,|B\cap S|\}$.
+\end{definition}
+%
+%From\thatchaphol{Add a remark for the lemma below.} the definition of the bag, we have:
+%\begin{lem}
+%Let $T$ be an $(\alpha,\phi)$-expander hierarchy of depth $t$ and slack $s$. For each node $x\in T$, the bag $B_{x}$ is a set
+%of vertices of $G$ that is $O(\alpha^{t}\phi\log m)$-well-linked.
+%\end{lem}
+\begin{definition}
+	A set $S \subset V(G)$ is \emph{$\gamma$-flow-linked} in $G$ if given any multi-commodity
+	flow demand $D$ on $S$ where the total demand on each vertex $v\in S$
+	is at most $1$, the congestion for routing $D$ in $G$ is at
+	most $\eta(G,D)\le1/\gamma$. 
+\end{definition}
+It is easy to see that any $\gamma$-flow-linked set in $G$ is a $\gamma$-well-linked set in $G$.
+%
+The next fact relates well-linkedness and treewidth in a bounded degree graph. 
+
+\begin{fact}[A paraphrase of Corollary 2.1 from \cite{ChekuriC13}]\label{fact:tw linked}
+Let $G=(V,E)$
+be a graph with maximum degree $\Delta$. Let $B\subseteq V$ be a
+set of vertices that is $\gamma$-well-linked in $G$. Then $\tw(G)\ge\frac{\gamma|B|}{3\Delta}-1$ or equivalently $|B|=O(\frac{\Delta}{\gamma}\cdot\tw(G))$. 
+\end{fact}
+
+The following key technical lemma relates the notion of tree flow sparsifiers to the notion of treewidth via flow-linkedness.
+
+\begin{lem}
+	\label{lem:bag is linked}
+	If $T$ is a tree flow sparsifier with quality $q$, then each bag
+	$B_{x}$ is $\Omega(1/q)$-flow-linked.
+\end{lem}
+
+\begin{proof}
+	Let $D$ be any demand $D$ on $B_{x}$ where the total demand on
+	each vertex $v\in B_{x}$ is at most $1$. It suffices to show $D$
+	is routable in $T$, i.e.~$\eta(T,D)\le1$. This is because $T$
+	has quality $q$, so $D$ can be routed in $G$ with congestion
+	$q$, i.e.~$\eta(G,D)\le q$.
+	
+	The crucial observation is that all vertices $v\in B_{x}$ can route
+	one unit of flow in $T$ to $x$ \emph{simultaneously} without congestion.
+	The latter holds since each $v\in B_{x}$ is an endpoint of some boundary
+	edge $e$ of a cluster correspond to the node $x$ or the children
+	of $x$ in $T$. Therefore, the edge $e$ contributes to one unit capacity to
+	every tree-edge in the path from $v$ to $x$ in $T$. 
+	
+	Now, to route $D$ in $T$, each vertex $v\in B_{x}$ just sends flow
+	(equal to its total demand) of at most one unit to $x$, which causes
+	no congestion. Connecting the all flow paths that meet at $x$ completes the proof of the lemma. 
+\end{proof}
+
+As an expander hierarchy is a good quality tree flow sparsifiers, our construction of treewidth decomposition has small width.
+%at most $\tw(G)\cdot n^{o(1)}$.
+This fact is summarized as follows:
+
+\begin{cor}
+	\label{cor:helpfulTreeWidth}
+	Let $G$ be a constant degree graph and let $T$ an $(\alpha,\phi)$-expander
+	hierarchy of $G$ with depth $t$ and slack $s$. Then each bag $B_{x}$
+	has size at most $\tw(G)\cdot O(s\log m)^{t}\cdot O(\max\{\frac{1}{\alpha},\frac{1}{\phi}\}/ \alpha^{t-1})$. 
+\end{cor}
+
+\begin{proof}
+	By \Cref{thm:EH_gives_R_tree}, $T$ has quality $q=O(s\log m)^{t}\cdot O(\max\{\frac{1}{\alpha},\frac{1}{\phi}\}\cdot\frac{1}{\alpha^{t-1}})$,
+	and thus each bag $B_{x}$ is $\Omega(1/q)$-flow-linked by \Cref{lem:bag is linked}, and hence also
+	$\Omega(1/q)$-well-linked. Finally, by \Cref{fact:tw linked}, $|B_{x}|\le O(\tw(G)\cdot q)$
+	as desired.
+\end{proof}
+
+
+
+
+Our dynamic algorithm for treewidth decomposition proceeds as follows. We maintain a $(\alpha, \phi)$-expander hierarchy $T$ with slack $s:=2^{\bar{O}(\log^{1/2} n)}$ and depth $t:= O(\log^{1/6} n)$ of $G$ using Theorem~\ref{thm:deterministic_dynamic_ED}, where $\alpha := 2^{-\bar{O}(\log^{2/3} n)}$, $\phi := 2^{-O(\log^{5/6} n)}$. Using Corollary~\ref{cor:helpfulTreeWidth} and observing that we can explicitly update all the bags within the same running time guaranteed by Theorem~\ref{thm:deterministic_dynamic_ED}, we get the following result which proves Corollary~\ref{cor:treewidth} from the introduction.
+
+
+\begin{cor}
+	There is a deterministic fully dynamic algorithm
+	on a constant degree graph $G$ with $n$ vertices that maintains a treewidth decomposition of $G$ with width $tw(G) \cdot 2^{O(\log^{5/6} n)}$ using $2^{O(\log^{5/6} n)}$ amortized update time.
+\end{cor}

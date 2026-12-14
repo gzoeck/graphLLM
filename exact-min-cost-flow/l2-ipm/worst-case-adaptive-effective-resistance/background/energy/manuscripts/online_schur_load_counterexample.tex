@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\newcommand{\elload}{\ell}
+\newcommand{\Reff}{R_{\mathrm{eff}}}
+\newcommand{\Ceff}{C_{\mathrm{eff}}}
+
+\title{A Counterexample for the Sum of Online Schur-Complement Loads}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\paragraph{Setup.}
+For a weighted graph $H$ and a vertex $v\in V(H)$, define the electrical load
+\[
+    \elload_H(v)
+    :=
+    \sum_{x\in V(H)} c^H_{vx}\,\Reff^H(v,x),
+\]
+where $c^H_{vx}$ is the conductance of the edge $vx$ in $H$, with
+$c^H_{vx}=0$ if no such edge is present.
+For $U\subseteq V(G)$, let $G_U$ denote the Schur complement of $G$ onto $U$.
+
+We disprove the following proposed bound. Given an unweighted bounded-degree
+$n$-vertex graph $G$, an initial set $S_0=S$ of size $k$, and vertices
+$v_1,\ldots,v_k$ revealed one by one, let
+\[
+    S_i=S\cup\{v_1,\ldots,v_i\},
+    \qquad
+    G_i=G_{S_i}.
+\]
+The question is whether one always has
+\[
+    \sum_{i=1}^k \elload_{G_i}(v_i)
+    \le O\bigl(k\,\operatorname{polylog} n\bigr).
+\]
+
+\begin{theorem}
+There are unweighted trees $G$ of maximum degree $3$, initial sets
+$S\subseteq V(G)$ of size $k$, and arrival sequences $v_1,\ldots,v_k$ such that
+\[
+    \sum_{i=1}^k \elload_{G_i}(v_i)=\Omega(k^2).
+\]
+Moreover, the construction has $n=\Theta(k^3)$ vertices. Consequently, the
+sum cannot in general be bounded by $O(k\operatorname{polylog} n)$.
+\end{theorem}
+
+\begin{proof}
+Fix $k\ge2$ and set
+\[
+    M:=k^2.
+\]
+Construct a tree $G$ as follows. Begin with a path, called the \emph{spine},
+\[
+    v_1-v_2-\cdots-v_k.
+\]
+For each $j\in\{1,\ldots,k\}$, attach to $v_j$ an internally
+vertex-disjoint path $P_j$ of length $M$. Denote the other endpoint of $P_j$
+by $s_j$. Thus $G$ is a comb whose $k$ teeth all have length $M$.
+
+The graph is unweighted and has maximum degree $3$. Its number of vertices is
+\[
+    n=k+kM=k^3+k=\Theta(k^3).
+\]
+Take the initial set
+\[
+    S=S_0:=\{s_1,\ldots,s_k\},
+\]
+and reveal the spine vertices in the order
+\[
+    v_1,v_2,\ldots,v_k.
+\]
+Hence
+\[
+    S_i=S\cup\{v_1,\ldots,v_i\}.
+\]
+We prove that, for every $i\in\{1,\ldots,k\}$,
+\[
+    \elload_{G_i}(v_i)
+    \ge \frac34(k-i+1).
+    \tag{1}
+\]
+
+Fix $i$ and write
+\[
+    m:=k-i+1.
+\]
+Let $H_i$ be the right-hand subcomb consisting of the spine vertices
+$v_i,v_{i+1},\ldots,v_k$ together with the teeth
+$P_i,P_{i+1},\ldots,P_k$. Let
+\[
+    B_i:=\{s_i,s_{i+1},\ldots,s_k\}.
+\]
+The subgraph $H_i$ meets the remainder of $G$ only at $v_i$.
+
+For $j\ge i$, let
+\[
+    c_{ij}:=c^{G_i}_{v_is_j}
+\]
+be the conductance of the Schur-complement edge between $v_i$ and $s_j$.
+Wiring together the vertices in $B_i$, the total conductance from $v_i$ to
+that wired set is
+\[
+    \sum_{j=i}^k c_{ij}
+    =
+    \Ceff^{H_i}(v_i,B_i).
+    \tag{2}
+\]
+Indeed, impose voltage $1$ at $v_i$ and voltage $0$ at every vertex of
+$B_i$. In the Schur complement, the total current from $v_i$ into $B_i$ is
+$\sum_{j=i}^k c_{ij}$; Schur complementation preserves this Dirichlet-to-Neumann
+map.
+
+We now lower-bound the conductance in~\eqref{2}. Construct a unit flow from
+$v_i$ to the wired set $B_i$ by sending $1/m$ units of flow to each terminal
+$s_i,\ldots,s_k$.
+
+Every tooth carries $1/m$ units of flow, so the total energy on all $m$ teeth
+is
+\[
+    m\cdot M\left(\frac1m\right)^2
+    =\frac{M}{m}.
+    \tag{3}
+\]
+For $r=i,\ldots,k-1$, the spine edge $v_rv_{r+1}$ carries the flow destined
+for $s_{r+1},\ldots,s_k$, namely
+\[
+    \frac{k-r}{m}.
+\]
+Thus the energy on the spine is
+\[
+    \sum_{r=i}^{k-1}\left(\frac{k-r}{m}\right)^2
+    =
+    \frac1{m^2}\sum_{t=1}^{m-1}t^2
+    <\frac{m}{3}.
+    \tag{4}
+\]
+By Thomson's principle,
+\[
+    \Reff^{H_i}(v_i,B_i)
+    \le
+    \frac{M}{m}+\frac{m}{3}.
+\]
+Since $M=k^2\ge m^2$,
+\[
+    \frac{m}{3}\le\frac{M}{3m},
+\]
+and therefore
+\[
+    \Reff^{H_i}(v_i,B_i)
+    \le
+    \frac{4M}{3m}.
+\]
+Equivalently,
+\[
+    \Ceff^{H_i}(v_i,B_i)
+    \ge
+    \frac{3m}{4M}.
+    \tag{5}
+\]
+
+Because $G$ is a tree, the effective resistance between any two vertices is
+their graph distance. Hence, for every $j\ge i$,
+\[
+    \Reff^G(v_i,s_j)
+    =M+(j-i)
+    \ge M.
+\]
+Both $v_i$ and $s_j$ are retained in $G_i$, so Schur complementation preserves
+their effective resistance:
+\[
+    \Reff^{G_i}(v_i,s_j)
+    =\Reff^G(v_i,s_j)
+    \ge M.
+\]
+Consequently,
+\begin{align*}
+    \elload_{G_i}(v_i)
+    &=
+    \sum_{x\in S_i\setminus\{v_i\}}
+        c^{G_i}_{v_ix}\,\Reff^{G_i}(v_i,x)\\
+    &\ge
+    \sum_{j=i}^k c_{ij}\,\Reff^{G_i}(v_i,s_j)\\
+    &\ge
+    M\sum_{j=i}^k c_{ij}\\
+    &=
+    M\,\Ceff^{H_i}(v_i,B_i)\\
+    &\ge
+    M\cdot\frac{3m}{4M}\\
+    &=
+    \frac34m.
+\end{align*}
+Since $m=k-i+1$, this proves~\eqref{1}.
+
+Summing over all arrivals gives
+\begin{align*}
+    \sum_{i=1}^k \elload_{G_i}(v_i)
+    &\ge
+    \frac34\sum_{i=1}^k(k-i+1)\\
+    &=
+    \frac34\sum_{m=1}^k m\\
+    &=
+    \frac38k(k+1)\\
+    &=
+    \Omega(k^2).
+\end{align*}
+Finally, because $n=k^3+k$, we have $\log n=\Theta(\log k)$. Thus, for every
+fixed constant $C$,
+\[
+    k(\log n)^C
+    =O\bigl(k(\log k)^C\bigr)
+    =o(k^2).
+\]
+It follows that no estimate of the form
+\[
+    \sum_{i=1}^k \elload_{G_i}(v_i)
+    \le O\bigl(k\operatorname{polylog} n\bigr)
+\]
+can hold in general, even for unweighted trees of maximum degree $3$.
+\end{proof}
+
+\begin{remark}
+The mechanism behind the counterexample is that, when $v_i$ arrives, the
+remaining $m=k-i+1$ long teeth can be reached through a comparatively short
+spine. Wiring their endpoints together gives conductance of order $m/M$ from
+$v_i$, while each endpoint remains at effective resistance at least $M$ from
+$v_i$. Their product is therefore of order $m$, and the resulting loads sum to
+order $k^2$.
+\end{remark}
+
+\end{document}

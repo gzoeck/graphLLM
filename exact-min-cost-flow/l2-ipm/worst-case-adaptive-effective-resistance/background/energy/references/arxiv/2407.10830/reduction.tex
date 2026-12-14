@@ -1,0 +1,115 @@
+\section{Reduction to (Decremental) Sparse Transshipment}
+\label{sec:reduceToTrans}
+
+Given a (decremental) min-cost flow instance, we show that it is equivalent to solving a (decremental) transshipment problem.
+In particular, it is equivalent to minimum weighted bipartite matching, which is a special case of transshipment.
+We summarize the technical results as the following lemma:
+\begin{lemma}
+\label{lem:reduceToTrans}
+Suppose there is an algorithm $\cA$ that, given any (decremental) transshipment instance and some threshold $F$, outputs either a feasible flow of cost at most $F + \eps$ or certifies that the minimum cost is at least $F$ after the initialization and each edge deletion in $T(n, m)$ total time.
+Then, there is a thresholded min-cost flow algorithm $\cA'$ (\Cref{def:threshold}) that runs in $T(O(m), O(m))$ total time. Furthermore, if $\cA$ successes with probability $p$, so does $\cA'.$
+\end{lemma}
+
+We first present the reduction to weighted bipartite matching and then show that the reduction carries over to decremental instances.
+
+Let $G$ be the given graph with costs $\cc \in \R^E$ and capacities $\uu \in \R^E_+$ and $\dd \in \R^V$ be the demand vector.
+The associated min-cost flow problem is as follows:
+\begin{align}
+\label{eq:redMinCostFlow}
+\min_{\BB^\top \ff = \dd, 0 \le \ff \le \uu} \l\cc, \ff\r
+\end{align}
+\begin{definition}[Induced Weighted Bipartite Matching]
+\label{def:reduction}
+Given a min-cost flow instance $(G, \cc, \uu, \dd)$, we define its induced weighted bipartite matching instance $(H, \cc^H, \dd^H)$ as follows:
+\begin{itemize}
+\item $H$ is a bipartite graph over two set of vertices $V(G)$ and $E(G).$
+For any directed edge $e = (u, v) \in G$, we use $x_e$ to denote the corresponding vertex in $H$ and add directed edges $(u, x_e)$ and $(v, x_e)$ to $H.$
+\item For any directed edge $e = (u, v) \in G$, we define the cost
+\begin{align*}
+\cc^H(u, x_e) &\defeq \cc(e), \text{ and} \\
+\cc^H(v, x_e) &\defeq 0
+\end{align*}
+\item We define the vertex demand $\dd^H \in \R^{V(H)}$ as follows:
+\begin{align*}
+    \dd^H(u) &\defeq \dd(u) + \sum_{e = (v, u) \in G} \uu(e) = \dd(u) + \deg^{in}_{\uu}(u), \forall u \in V(G) \\
+    \dd^H(x_e) &\defeq -\uu(e), \forall e \in E(G)
+\end{align*}
+\end{itemize}
+\end{definition}
+
+First, we observe that if the min-cost flow instance is decremental, so is its induced weighted bipartite matching instance.
+\begin{lemma}
+\label{lem:decrementalEquivalence}
+When the input graph $G$ is decremental in the sense that we set $\cc(e) \gets \infty$ whenever $e$ is removed, its induced weighted bipartite matching instance is also decremental because we can set $\cc^H(u, x_e) \gets \infty.$
+\end{lemma}
+
+Next, on an induced weighted bipartite matching instance, we show that a feasible dual solution $\yy \in \R^{V(H)}$, i.e., $\cc^H - \BB \yy \ge 0$,  can be explicitly constructed \emph{without} running a real-weighted negative shortest path algorithm.
+\begin{lemma}
+\label{lem:initialDual}
+Given an induced weighted bipartite matching instance $(H, \cc^H, \dd^H)$ with $C > 0$ being the largest absolute edge cost, let $\yy \in \R^{V(H)}$ be a vertex potential on $H$ where $\yy(u) \defeq 2C, u \in V.$
+We have $\cc^H - \BB \yy \ge C$.
+\end{lemma}
+\begin{proof}
+For any edge $e = (u, x_e)$ in $H$, the value of $(\BB\yy)(e)$ is $-2C$ and $\cc^H(e) - (\BB\yy)(e) \ge C$ because $\cc^H(e)$ is at least $-C.$
+\end{proof}
+
+
+We show that any capacitated min-cost flow instance \eqref{eq:redMinCostFlow} is equivalent to its induced weighted bipartite matching instance:
+\begin{align}
+\label{eq:redTrans}
+    \min_{\BB(H)^\top \ff = \dd^H,~\ff \ge 0} \l\cc^H, \ff\r
+\end{align}
+The equivalence is based on the following lemma.
+\begin{lemma}
+\label{lem:equivMinCostFlowTrans}
+Given any feasible flow $\ff \in \R^E(G)$ to the min-cost flow instance \eqref{eq:redMinCostFlow}, there is a feasible flow $\bar{\ff} \in \R^E(H)$ to \eqref{eq:redTrans} of the same cost.
+
+Similarly, any feasible flow $\bar{\ff} \in \R^E(H)$ to \eqref{eq:redTrans} corresponds to a feasible flow $\ff' \in \R^E(G)$ to  \eqref{eq:redMinCostFlow} of the same cost.
+\end{lemma}
+\begin{proof}
+For the first part of the claim, we define $\bar{\ff} \in \R^E(H)$ as follows:
+For any edge $e = (u, v) \in G$ that corresponds to edges $(u, x_e)$ and $(v, x_e)$ in $H$, we define
+\begin{align*}
+    \bar{\ff}(u, x_e) &\defeq \ff(e) \\
+    \bar{\ff}(v, x_e) &\defeq \uu(e) - \ff(e)
+\end{align*}
+One can check directly that $\bar{\ff} \ge 0$ and $\l\cc^H, \bar{\ff}\r = \l\cc, \ff\r.$
+To see $\BB(H)^\top \bar{\ff} = \dd^H$, we first observe that there are $\uu(e)$ net-flow injected into any vertex $x_e.$
+For any $u \in V(H)$ that corresponds to a vertex in $G$, its net-flow is
+\begin{align*}
+\sum_{e = (u, v) \in G} \bar{\ff}(u, x_e) + \sum_{e = (v, u) \in G}\bar{\ff}(u, x_e)
+= \sum_{e = (u, v) \in G} \ff(e) + \sum_{e = (v, u) \in G} \uu(e) - \ff(e) = \dd(u) + \deg^{in}_{\uu}(u)
+\end{align*}
+because the net flow of $u$ in $G$ is $\dd(u).$
+
+For the second part of the claim, we define the flow $\ff' \in \R^{E(G)}$ as follows:
+\begin{align*}
+    \ff'(e) \defeq \bar{\ff}(u, x_e), \forall e = (u, v) \in E(G)
+\end{align*}
+
+We first check $0 \le \ff' \le \uu$.
+Because $\BB(H)^\top \bar{\ff} = \dd^H$ and $\bar{\ff} \ge 0$, we know for any edge $e = (u, v)$ that
+\begin{align*}
+    \bar{\ff}(u, x_e) + \bar{\ff}(v, x_e) = \uu(e)
+\end{align*}
+and both $\bar{\ff}(u, x_e)$ and $\bar{\ff}(v, x_e)$ are non-negative.
+Therefore, $\bar{\ff}(u, x_e)$ lies within $[0, \uu(e)]$ and so does $\ff'(e).$
+
+Next, we check $\l\cc, \ff'\r = \l\cc^H, \bar{\ff}\r.$
+This comes from that $\cc^H(u, x_e) = \cc(e)$ and $\cc^H(v, x_e) = 0$ for any edge $e = (u, v) \in E(G).$
+
+Finally, we check that $\ff'$ routes the demand, i.e., $\BB^\top \ff' = \dd.$
+For any vertex $u$, its residue w.r.t. $\ff'$ is
+\begin{align*}
+\sum_{(u, v) \in G} \ff'(u, v) - \sum_{(v, u) \in G} \ff'(v, u)
+&= \sum_{e = (u, v) \in G} \bar{\ff}(u, x_e) - \sum_{e = (v, u) \in G} \bar{\ff}(v, x_e) \\
+&= \sum_{e = (u, v) \in G} \bar{\ff}(u, x_e) - \sum_{e = (v, u) \in G} \uu(e) - \bar{\ff}(u, x_e) \\
+&= \sum_{e = (u, v) \in G} \bar{\ff}(u, x_e) + \sum_{e = (v, u) \in G} \bar{\ff}(u, x_e) - \deg^{in}_{\uu}(u) \\
+&= \dd^H(u) - \deg^{in}_{\uu}(u) = \dd(u)
+\end{align*}
+where we use the fact $\bar{\ff}(u, x_e) + \bar{\ff}(v, x_e) = \uu(e)$ for any edge $e = (u, v) \in E(G).$
+\end{proof}
+
+\begin{proof}[Proof of \Cref{lem:reduceToTrans}]
+The lemma follows from \Cref{lem:decrementalEquivalence} and \Cref{lem:equivMinCostFlowTrans}.
+\end{proof}

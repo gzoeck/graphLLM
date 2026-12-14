@@ -1,0 +1,211 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,left=.87in,right=.87in,top=.74in,bottom=.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,mathtools}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\hypersetup{pdftitle={Implementing local electrical refreshes on a decremental expander}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tO}{\widetilde O}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\SC}{\operatorname{Sc}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.42em}
+\allowdisplaybreaks
+\title{\vspace{-3em}Implementing local electrical refreshes on a decremental expander}
+\author{}\date{}
+\begin{document}
+\maketitle\vspace{-3.8em}
+\section*{Bounds and model}
+Let $G$ be an unweighted undirected multigraph with initially $m$ edges, updated by deletions. Assume the positive-degree graph stays connected with conductance at least $\phi$. Isolated vertices can be discarded. Let $0<\gamma\le1$ be a lower bound for its normalized Laplacian gap, for example $\gamma=\phi^2/2$. Recourse counts each published edge insertion, removal, or reweighting after initialization. Tildes hide logarithms in $m$ and inverse accuracy. We work in the usual graph-access model with current incident-edge arrays. All input graphs in the note have positive weights wherever an auxiliary weighted walk is used.
+
+For a fixed deletion order, a degree-based sampler has $O(1)$ amortized recourse, $\tO(m)$ total work, and $\tO(n/(\eps^2\gamma))$ edges. Against an adversary observing the sparsifier, fresh random walks estimate sparse-demand voltages and report leverage growth on a sparse tracked set (pages 2 and 7). A refresh with description length $O(k\log m)$ can have $\tO(k)$ expected fresh samples for inverse-polylogarithmic accuracy, uniformly in $\phi$. The work on specified repairs can be charged to their descriptions. A terminal test can locate a witness following a block of changes in time nearly linear in the number of touched vertices, with a factor polynomial in inverse gap and accuracy. The unproved step in combining these statements is paying for repeated witness searches in a block.
+
+\subsection*{A complete algorithm for an oblivious deletion order}
+Write $L=L_G$, $D=\diag(d_v)$, and $b_e=\one_u-\one_v$ for $e=uv$. For a surviving edge let $R_e=b_e^\top L^\dagger b_e$. Since $D^{-1/2}b_e$ is perpendicular to $D^{1/2}\one$,
+\[
+ R_e\le \gamma^{-1}(d_u^{-1}+d_v^{-1}).
+\]
+Maintain a degree anchor $a_v$, set to the current degree initially and when that degree drops to at most half its anchor. Reclassify incident surviving edges on a reset. Put
+\[
+ s(e)=2^{\lfloor\log_2\min(a_u,a_v)\rfloor},\qquad
+ r_s=\frac{4}{\gamma s},\qquad p_s=\min(1,\alpha r_s).
+\]
+Both endpoint degrees exceed $s/2$ up to endpoint resets, and the smaller current degree is below $2s$. Thus $R_e\le r_s$ and $\sum_e r_{s(e)}=O(n/\gamma)$, by charging an edge to a lower-current-degree endpoint.
+
+Draw an independent Bernoulli$(p_s)$ bit on initialization and redraw it whenever the class changes. Give each included edge weight $1/p_s$. For a fixed update sequence the active bits are independent at each fixed time. In the $L^{\dagger/2}$ normalization every random summand has norm $R_e/p_s\le1/\alpha$ if $p_s<1$. Keeping the saturated edges exactly and applying matrix concentration to the remaining centered sum gives a simultaneous $(1\pm\eps)$ approximation for $\alpha=C\eps^{-2}\log m$. Scalar concentration gives $O(\alpha n/\gamma)$ size throughout. A degree reset at $v$ scans at most as many incidences as were deleted at $v$ since its preceding reset. Over any prefix of $t$ deletions this gives at most $2t$ scanned incidences, and $O(t)$ changes, deterministically.
+
+The adaptive obstruction occurs already on two vertices joined by $N$ parallel edges. The adversary deletes every initially sampled edge. For $N\gg\alpha/\gamma$ their number is below $N/2$ with high probability. The output then becomes empty before either anchor resets, while the surviving graph still has conductance one.
+
+\newpage
+\section*{Estimating the electrical potential of a sparse demand}
+This argument also applies to a weighted auxiliary expander. Let $b$ have zero sum, with $l$ nonzero entries. Put $q=D^{-1/2}b$, $N=D^{-1/2}LD^{-1/2}$ and $M=I-N/2$. For $Lz=b$ choose the additive constant satisfying $\sum_v d_v z_v=0$. The normalized voltage is
+\[
+ h=D^{1/2}z=N^\dagger q=\tfrac12\sum_{j\ge0}M^j q,\qquad
+ \|q\|_2^2\le2b^\top L^\dagger b .
+\]
+The tail from $j=J$ has norm at most $(1-\gamma/2)^J\|q\|_2/\gamma$. Take $J\ge1$ making this at most $\eta/2$.
+
+Let $P$ be the row-stochastic lazy walk. A trial chooses $i$ with probability $\pi_i=q_i^2/\|q\|_2^2$, chooses $j$ uniformly from $0,\ldots,J-1$, and walks $j$ steps from $i$ to $v$. Return the one-sparse vector
+\[
+ Y=\frac J2\,\frac{q_i}{\pi_i}\sqrt{\frac{d_i}{d_v}}\;\one_v .
+\]
+The zero demand can be answered directly. Reversibility gives
+$(M^j)_{vi}=\sqrt{d_i/d_v}\,P^j(i,v)$, so the mean is the truncated series. For each $v$,
+\[
+ \E[Y_v^2\mid j]=
+ \frac{J^2}{4}\|q\|_2^2\sum_{i\in\supp(q)}\frac{d_i}{d_v}P^j(i,v)
+ \le \frac{J^2}{4}\|q\|_2^2 .
+\]
+The last sum is $\sum_{i\in\supp(q)}P^j(v,i)\le1$. Independent block means followed by coordinatewise medians therefore give $\|\widehat h-h\|_\infty\le\eta$ with probability $1-\delta$, using
+\[
+ O\!\left(\big(1+J^2\|q\|_2^2/\eta^2\big)\log(n/\delta)\right)
+ \quad\text{walks}.
+\]
+The output is a sparse dictionary, with omitted entries equal to zero. Computing the medians needs to visit only the endpoints seen in the samples. Including a walk of length $J$ per sample gives work $\tO(l+J+J^3\|q\|_2^2/\eta^2)$ for polynomially small $\delta$.
+
+\textbf{Relative resistances.} For $b=b_{uv}$ set $\eta=c\xi\sqrt{d_u^{-1}+d_v^{-1}}$. The error in $z_u-z_v$ is at most $\eta(d_u^{-1/2}+d_v^{-1/2})$. The unit-flow energy at each terminal is at least $1/d_u$ and $1/d_v$, respectively, so $R_{uv}\ge(d_u^{-1}+d_v^{-1})/2$. This gives relative error $\xi$ in $\tO(\gamma^{-3}\xi^{-2})$ work per named pair, independently of the ratio of the endpoint degrees.
+
+\textbf{Adaptive calls.} Condition on the current graph, published history, and selected demand before each call. Its fresh trials have precisely the law above. Summable per-call failure probabilities give the guarantee over adaptively chosen demands and deletions. The graph and demand may even depend on earlier numerical answers. This reasoning pays the walk cost per call. Peng, Sachdeva, Yang, and Zhao give a maintained-walk structure with expected $O(1)$ query time. The proof of their Lemma 3.2 assumes that the next update is independent of the stored randomness.\footnote{\href{https://arxiv.org/html/2610.17712v1\#S3.SS1}{Peng et al., \emph{Fully Dynamic Random-Walk Quantities on Undirected Expanders and $\kappa$-Uniform Directed Graphs}, Section 3.1.}}
+
+\newpage
+\section*{Turning a supplied witness into a small refresh}
+Suppose a potential $z$ satisfies $G[z]=z^\top L_Gz\le C_0$, $\sum_v d_vz_v^2\le C_0/\gamma$, and $|(H-G)[z]|>\zeta$, where $C_0$ is an absolute constant. Here and below $P[z]=z^\top L_Pz$. It suffices to scale $z$ so that $G[z]\le1$, changing $\zeta$ by a constant. Then $|t_e|\le1$ for $t_e=(z_u-z_v)/\sqrt{r_s}$ on class $s$. Write
+\[
+ h_\theta(x)=\min\{\theta,(x^2-\theta)_+\},\qquad
+ Z_s(g)=\sum_{e:\,s(e)=s}(X_e/p_s-1)r_s g_e .
+\]
+The sum of $Z_s(t^2)$ over classes is exactly $(H-G)[z]$. Use dyadic $\theta$ from $1/2$ down to $c\zeta/m$ and dyadic $\beta$ from $1/64$ down to $c\zeta/\log^2(m/\zeta)$, decreasing the constants as necessary. For a test at $(s,\theta,\beta)$ put
+\[
+ b_0=\beta\sqrt{\theta r_s},\qquad k=(\beta^2\theta)^{-1}.
+\]
+Estimate $z$ on vertices of degree at least $s/2$ to additive accuracy $b_0/8$ and round to multiples of $b_0$, allowing zero within $b_0$ of zero. Choose rounding so the error is at most $2b_0$ and a nonzero entry implies $|z_v|\ge b_0/2$. With a sparse-demand representation from page 2, normalized accuracy $b_0\sqrt{s}/16$ suffices. This takes $\tO(l+\poly(1/\gamma)k)$ work when the demand has bounded energy. If the solve uses an auxiliary graph with comparable degrees and gap, the same estimate holds with adjusted constants.
+
+Let $W$ contain the nonzero rounded entries, omitting all vertices with $d_v<s/2$. Then
+\[
+ \sum_{v\in W}d_v\le \frac{4C_0}{\gamma b_0^2}=O(sk),\qquad |W|=O(k).
+\]
+Each entry uses $O(\log(m/\zeta))$ bits since $|z_v|/b_0=O(\sqrt k)$ at eligible vertices. Write $\widehat t_e$ for the difference of the rounded entries divided by $\sqrt{r_s}$. The base test is $g_e=h_\theta(\widehat t_e)$, and the finer tests use differences of this function at consecutive resolutions. All of these are functions of at most two sparse vertex lists. For a fixed class and scale one can use the same rounded list in both consecutive differences, by caching it or reproducing it from a private seed.
+
+For the union of the two lists, still denoted by $W$, the following bounds hold with absolute constants:
+\[
+ \|g\|_\infty=O(\beta\theta),\qquad
+ \sum_{e:\,s(e)=s,\ g_e\ne0} r_s=O(1/\theta),\qquad
+ \sum_{e:\,s(e)=s,\ g_e\ne0}p_s=O(\alpha/\theta).
+ \tag{1}
+\]
+Indeed $h_\theta$ is $2\sqrt{2\theta}$-Lipschitz. If $g_e\ne0$, then $|t_e|\ge c'\sqrt\theta$ since $\beta\le1/64$. Sum $r_st_e^2=(z_u-z_v)^2$ over those edges. At the base scale the constant in $O(\beta\theta)$ absorbs $64$.
+
+\textbf{Existence.} If $|(H-G)[z]|>\zeta$, one test has $|Z_s(g)|>a$ for $a=\zeta/(C\log^3(m/\zeta))$. The $h_\theta$ telescope in $\theta$ to $(t_e^2-\theta_{\min})_+$. The omitted error is at most $2m\theta_{\min}$ because on unsaturated edges $r_s/p_s=1/\alpha$. At each $(s,\theta)$ the functions telescope over $\beta$. The last rounding changes $h_\theta$ by $O(\beta_{\min})t_e^2$ where it changes at all. On summing, the rounding error is $O(\beta_{\min}\log(m/\zeta))(H[z]+G[z])$. Use $H[z]+G[z]\le 2+|(H-G)[z]|$ and absorb this error. There are $O(\log^3(m/\zeta))$ tests.
+
+\newpage
+\section*{Work and recourse of an identified repair}
+Refresh every nonsaturated bit in the class with $g_e\ne0$. Maintain incident-edge arrays by class for $G$ and $H$. On the support of $g$, at least one endpoint belongs to $W$. Under the degree guard $d_H(v)\le C d_v$, scanning old class-$s$ sampled incidences incident to $W$ takes
+\[
+ O\!\left(|W|+p_s\sum_{v\in W}d_H(v)\right)
+ =O(k+\alpha k/\gamma).
+\]
+Here $d_H(v)$ is weighted degree and each sampled edge of this class has weight $1/p_s$. To draw new samples, use geometric skips on the input incidence arrays of $W$ with probability $p_s$, applying the exact coded predicate $g_e\ne0$. For an edge incident to two listed vertices use the proposal from its canonical endpoint and ignore the other. The expected candidate count is $O(p_s s k)=O(\alpha k/\gamma)$. By (1), only $O(\alpha/\theta)$ new sampled edges are expected to pass the predicate. Saturated classes can be skipped entirely.
+
+To evaluate a candidate test, sum its $H$ term exactly and estimate its input term with an independent Bernoulli$(p_s)$ sample of the same arrays. Conditional on the coded lists, its variance is $O(\beta^2\theta/\alpha)$ and its maximum centered summand is $O(\beta\theta/\alpha)$. Take $\alpha=C a^{-2}\log(m/\zeta)$, with sufficiently large $C$, so $a\le\beta_{\min}$. Bernstein's inequality gives additive accuracy $a/8$ simultaneously over polynomially many adaptive tests. A threshold between $a/2$ and $a$ accepts only genuinely violated tests of magnitude at least $a/4$, and accepts any test of magnitude greater than $a$. Trying the candidates in increasing order of $k$ costs $\tO(l+\poly(1/\gamma,1/\zeta)k)$ up to the first accepted test. At the initialization and between loops degree excess can be checked directly from stored weighted degrees. If a degree exceeds the guard, $z=\one_v/\sqrt{d_v}$ is a supplied witness. For this witness $g$ is constant on the class-$s$ star of $v$ and zero elsewhere. Input and sampled star counts suffice for testing, and old sampled edges need be visited only for the selected repair.
+
+\textbf{Why public recourse loses no power of $\phi^{-1}$.} Fix the deletion IDs, scale choices and rounded lists for every repair. The active Bernoulli bits for each test then have their product law on the unconditioned sampling tapes. Only count codes satisfying (1) and the adjacent-resolution difference bound. A true violation on the fixed transcript has probability at most
+\[
+ 2\exp(-c_1\alpha a^2 k).
+\]
+This follows from the same Bernstein calculation for the original active bits. Distinct repaired violations use disjoint bits, because each refresh replaces every random bit in its test. The number of transcripts for $t$ deletions and total $Q=\sum k$ is at most $(m/\zeta)^{C'(t+Q)}$. This is the disjoint-witness counting argument of Lemma 4.2 in the attached paper, with sparse vertex lists as descriptions. A union bound gives $Q=O(t)$ throughout, with high probability for any desired polynomial exponent, and no repair at initialization. Fresh numerical estimates can choose the transcript adaptively because the implications used for the counting argument refer only to the encoded tests and the sampling tapes.
+
+On any such fixed transcript the sum of the probabilities of all fresh draws on true refresh supports is $O(\alpha Q)$. The initially sampled edges on those supports have no larger total expected count, since $p_s$ is nondecreasing on a surviving edge. Reclassifications involve only $O(t)$ edge visits. Apply scalar Chernoff and another union bound over the $(m/\zeta)^{O(t)}$ possible transcripts. Including deletions and reweightings, the total number of edits is $O(\alpha t)$ with high probability. This bound also pays for visiting the old samples when repairing an overflowing star. When $d_H(v)\le C d_v$, assign each edge to a smaller-degree endpoint $v$. Since $p_s\le 8\alpha/(\gamma d_v)$, summing $p_s(1/p_s)$ over these edges bounds the output size by $O(\alpha n/\gamma)$.
+
+\newpage
+\section*{Finding a witness on the vertices touched by a block}
+Let $(G_0,H_0)$ be a state certified to relative error $\rho\le1/2$. Let $T$ include both endpoints of every changed input or sampled edge since that state. Assume $d_H\le C d_G$. Set $F=(G+H)/2$ and $J=(G+F)/2$. They have degrees comparable to $G$ and normalized gap $\Omega(\gamma)$ by the Poincar\'e inequality. For $P=G,F,J$, write $C_P=\SC(L_P,T)$ and $z_P(q)$ for the $P$-harmonic extension of terminal values $q$. We use quadratic forms modulo constants. The interior $I=V\setminus T$ satisfies
+\[
+ (1-\rho/2)G_{II}\preceq F_{II}\preceq(1+\rho/2)G_{II}
+\]
+because all edits have both endpoints in $T$. Matrices with subscripts $II$ denote principal blocks of the corresponding Laplacians.
+
+There are two terminal comparisons, for $0<d<1/8$. If
+\[
+ -d C_G\preceq C_F-C_G\preceq d C_G,\qquad
+ V:=2C_J-C_G-C_F\preceq d^2 C_G,
+ \tag{2}
+\]
+then $H$ has relative error at most $\rho+O(d)$. If a comparison fails, a $G$- or $F$-harmonic extension yields a relative error $\Omega(d^2)$ for $H$.
+
+To prove this, fix $q$ with $C_G[q]=1$. Put $v=z_G(q)-z_F(q)$, $A=G[v]$, $B=F[v]$. The vector $v$ vanishes on $T$. By minimizing over the common interior values one finds
+\[
+ V[q]=\min_y\left(\|y-z_{G,I}\|_{G_{II}}^2+
+                         \|y-z_{F,I}\|_{F_{II}}^2\right)
+ \asymp A\asymp B.
+\]
+The lower bound follows by interior comparability and the squared triangle inequality, and using either extension gives the upper bound. For $z=z_G(q)+w$ with $w_T=0$,
+\[
+ (F-G)[z]=(C_F-C_G)[q]+B+2v^\top L_Fw+(F-G)[w].
+\]
+Use $|v^\top L_Fw|\le\sqrt{BF[w]}$, the interior bound, and $G[z]=1+G[w]$ to obtain the claimed estimate in (2). For extraction, the errors of $F-G$ on $z_G$ and $z_F$ are $(C_F-C_G)[q]+B$ and $(C_F-C_G)[q]-A$, respectively. Thus a large terminal difference of either sign gives a witness by choosing the corresponding extension. If the first comparison passes and the second fails, these two errors differ by $A+B=\Omega(d^2)$ and both potentials have bounded $G$-energy since $G\preceq2F$ and $C_F[q]\le1+d$. In the negative-sign case of the first comparison the same reasoning bounds the energy of $z_F$. The extension $z_G$ always has unit $G$-energy here.
+
+\textbf{Computing the comparisons.} Relative approximations to the three positive terminal matrices, with error $\delta$ a sufficiently small polynomial in $d$ and $\gamma$, suffice using constant gaps in the thresholds. In particular $C_F,C_J\preceq O(1/\gamma)C_G$ by degree comparability and the gap of $G$. The matrix $C_G$ is bounded above by $2D_T$ and below by $\gamma(D_T-d_Td_T^\top/\vol(T))$. The lower bound follows by minimizing the Poincar\'e inequality over extensions. In degree-normalized coordinates on the complement of the constants, polynomial approximation to $x^{-1/2}$ thus implements the relative comparisons with $\poly(1/\gamma,1/d)\log m$ sparse matrix-vector products, using randomized power iteration with an additive gap on each sign. For a returned $q$, replace its true terminal demand $C_Pq$ by $\widehat C_Pq$. The squared $L_P^\dagger$-norm of the error, extended by zero off $T$, is at most $\delta^2 C_P[q]$ by the terminal inverse identity. The perturbed potential still witnesses $\Omega(d^2)$ error for small enough $\delta$, since $\|L_H\|_{L_G}=O(1/\gamma)$. This gives the sparse-demand input on page 3.
+
+\newpage
+\section*{An adaptive terminal oracle and the remaining work bound}
+Here is an implementation of the terminal approximation for one current weighted graph $P$. Write $D$ for its degrees, $\mathbf d=D\one$, and use its gap lower bound $\gamma_P$. Attach a hub $o$ to each vertex $v$ with weight $\lambda d_v$, where $\lambda=c\delta\gamma_P$. Eliminating the hub adds
+\[
+ \lambda\left(D-\mathbf d\mathbf d^\top/\vol(P)\right)\preceq c\delta L_P
+\]
+to $L_P$. In the augmented graph trace onto $T\cup\{o\}$. With $o$ grounded this terminal matrix dominates $\lambda D_T$, since the direct terminal-to-hub edges survive elimination.
+
+For each $u\in T$ make $N=\lceil C\log(m/\delta)/(\lambda\delta^2)\rceil$ independent excursions. Start at $u$ and stop on the first subsequent visit to $T\cup\{o\}$. At each step the walk goes to the hub with probability $\lambda/(1+\lambda)$, so the expected length is $O(1/\lambda)$. Long excursions can be capped at $O(\lambda^{-1}\log(m/\delta))$ with a polynomially small total failure probability. Retain all hits of $o$. For a hit of $v\in T$ distinct from $u$, retain it only when $u$ is the endpoint of smaller degree, breaking ties by ID. Discard self-returns. Give a retained edge weight $(1+\lambda)d_u/N$.
+
+The conductance between distinct terminals in the trace graph is $(1+\lambda)d_u$ times the probability of the corresponding exit from $u$. This follows by harmonic extension, or from the first-return transition kernel. Choosing one orientation therefore produces an unbiased sum of independent positive semidefinite matrices. Relative to the true grounded terminal matrix each summand has norm at most
+\[
+ \frac{(1+\lambda)d_u}{N\lambda}
+ \begin{cases}
+    d_u^{-1}+d_v^{-1},&v\in T,\\
+    d_u^{-1},&v=o,
+ \end{cases}
+ \quad\le\frac{2(1+\lambda)}{N\lambda}.
+\]
+Matrix Chernoff now gives a relative $O(\delta)$ approximation. Grounded comparison is equivalent to full Laplacian comparison by subtracting the hub potential. Eliminating the hub preserves the approximation. The resulting matrix supports sparse matrix-vector products with an implicit rank-one term. The cost is $\tO(|T|\gamma_P^{-2}\delta^{-4})$. Every excursion can use fresh randomness conditional on the current $T$ and graphs. Weighted-neighbor sampling, including for $F,J$, uses cumulative-weight trees or a mixture of the constituent graphs' neighbor samplers.
+
+\textbf{The outstanding amortization.} The oracle gives one block comparison in $\tO(|T|\poly(1/\phi,1/d))$ work. For a single successful check at each dyadic endpoint $i$, taking parent $i-2^{\nu_2(i)}$ gives depth $O(\log m)$ and charges each changed edge to $O(\log m)$ intervals. This would allow $d=\Theta(\eps/\log m)$ with a sufficiently small constant. A failed check returns a genuine witness and can cause a repair of cost $k$. Rechecking the same parent after each repair costs $|T|$ per try, even when $k$ is constant. The disjoint-witness bound controls $\sum k$ but does not control $\sum |T|$ over those retries. Advancing the dyadic clock after a failed check also requires a certified parent for the next application of (2). I do not have a bound covering this case. Thus the fresh estimators work under adaptive deletions, and the direct approach proves the recourse bound with a global search, while near-linear work for the complete direct adaptive implementation remains unresolved here.
+\newpage
+\section*{Reporting leverage growth on a sparse tracked set}
+There is also a direct way to identify which \emph{tracked} edges need a new resistance estimate. Let $S$ be a possibly adaptive set of surviving edges, partitioned into the classes on page 1. Suppose its class incidence counts satisfy, with a known bound $B\ge1$,
+\[
+ s\,d_{S_s}(v)\le B d_v \quad\text{for every }s,v.
+ \tag{3}
+\]
+For instance this holds with $B=O(\alpha/\gamma)$ for the published edges of pages 1 and 4 whenever the weighted degree guard holds. A new entrant gets one fresh constant-relative-error resistance query. Across a decremental expander one can keep constant-factor estimates for \emph{all} edges of $S$, with high probability, for $\tO(B\gamma^{-5})$ work per deletion plus $\tO(\gamma^{-3})$ per entrant and the costs of maintaining the tracked incidence lists. All probes are private.
+
+\textbf{A proposal for the leverage increase.} If $f$ is deleted and its endpoints remain connected, use the \emph{postdeletion} $L$ and $z=L^\dagger b_f$ up to an additive constant. Sherman--Morrison gives for each surviving $e=uv$
+\[
+ \Delta R_e=\frac{(z_u-z_v)^2}{1+b_f^\top L^\dagger b_f}.
+\]
+Deleting a bridge leaves all surviving resistances unchanged. Under the expander promise, a bridge deletion can only separate off isolated vertices from the positive-degree graph.
+
+Take $q=D^{-1/2}b_f$ and $J=\tO(\gamma^{-1})$ large enough for a normalized voltage tail at most $m^{-4}$. Let $\omega$ be the endpoint law of the random walk trial on page 2. For every $v$, reversibility and Jensen's inequality give
+\[
+ |(M^j q)_v|^2
+ =d_v\left|\sum_i P^j(v,i)\frac{q_i}{\sqrt{d_i}}\right|^2
+ \le \sum_i P^j(i,v)q_i^2 .
+\]
+Consequently the squared truncated normalized voltage at $v$ is at most $J^2\|q\|_2^2\omega(v)/4$. Here $\|q\|_2^2\le2$. Mix $\omega$ equally with the stationary law to get $\omega'$. Its stationary part has $\omega'(v)/d_v\ge1/(4m)$, which absorbs the truncation error. For an absolute $C$ this gives
+\[
+ \Delta R_e\le C J^2\big(\omega'(u)/d_u+\omega'(v)/d_v\big).
+ \tag{4}
+\]
+Drawing from $\omega'$ takes at most $O(J)$ walk steps. Formula (4) concerns the true resistance increase, including when that increase is very small.
+
+\textbf{Reporting.} Freeze the current tracked sets for the sampling round. In each class use a Poisson number of trials of mean $C'BJ^2\log m$. Each trial draws $v\sim\omega'$ and with probability $s d_{S_s}(v)/(B d_v)$ chooses a uniform tracked incidence in that class at $v$. Requery each hit edge. Poisson thinning and (4) show that its conditional mean hit count is at least
+\[
+ c\log m\,s\Delta R_e\ \ge\ c'\log m\,\Delta R_e/R_e
+\]
+with $R_e$ its postdeletion value, since $R_e\ge1/\min(d_u,d_v)$ and $\min(d_u,d_v)<2s$. Constants can be made arbitrarily large by increasing $C'$. In a stretch over which the true resistance doubles, the sum of $\Delta R_e/R_e$ is at least $1/2$, by using the final resistance in all denominators. For adaptive deletions, if $\Lambda$ is the cumulative conditional hit intensity, the process $\one_{\{\text{no hit yet}\}}e^\Lambda$ is a nonnegative martingale up to exit from the tracked set. The probability of missing a doubling from any given start is therefore polynomially small. Union bound over edges and starting update indices. Between observations the last estimate is within a constant factor by monotonicity. The stated work follows from $\tO(BJ^2)$ trials and constant-accuracy queries on page 2; Poisson tails give the same order with high probability. This reports growth only for edges in (3). Arbitrarily dense sets of untracked edges can experience a simultaneous increase.
+\end{document}

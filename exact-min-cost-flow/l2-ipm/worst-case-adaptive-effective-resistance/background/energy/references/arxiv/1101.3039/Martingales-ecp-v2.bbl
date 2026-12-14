@@ -1,0 +1,57 @@
+\begin{thebibliography}{Tro10b}
+
+\bibitem[AW02]{AW02:Strong-Converse}
+R.~Ahlswede and A.~Winter.
+\newblock Strong converse for identification via quantum channels.
+\newblock {\em IEEE Trans. Inform. Theory}, 48(3):569--579, Mar. 2002.
+
+\bibitem[Bha97]{Bha97:Matrix-Analysis}
+R.~Bhatia.
+\newblock {\em Matrix Analysis}.
+\newblock Number 169 in Graduate Texts in Mathematics. Springer, Berlin, 1997.
+
+\bibitem[Fre75]{Fre75:Tail-Probabilities}
+D.~A. Freedman.
+\newblock On tail probabilities for martingales.
+\newblock {\em Ann. Probab.}, 3(1):100--118, Feb. 1975.
+
+\bibitem[Lie73]{Lie73:Convex-Trace}
+E.~H. Lieb.
+\newblock Convex trace functions and the {W}igner--{Y}anase--{D}yson
+  conjecture.
+\newblock {\em Adv. Math.}, 11:267--288, 1973.
+
+\bibitem[Lug09]{Lug09:Concentration-Measure}
+G.~Lugosi.
+\newblock Concentration-of-measure inequalities.
+\newblock Available at \url{http://www.econ.upf.edu/~lugosi/anu.pdf}, 2009.
+
+\bibitem[Oli10]{Oli10:Concentration-Adjacency}
+R.~I. Oliveira.
+\newblock Concentration of the adjacency matrix and of the {L}aplacian in
+  random graphs with independent edges.
+\newblock Available at \url{arXiv:0911.0600}, Feb. 2010.
+
+\bibitem[Pet94]{Pet94:Survey-Certain}
+D.~Petz.
+\newblock A survey of certain trace inequalities.
+\newblock In {\em Functional analysis and operator theory}, volume~30 of {\em
+  Banach Center Publications}, pages 287--298, Warsaw, 1994. Polish Acad. Sci.
+
+\bibitem[Tro10a]{Tro10:Joint-Convexity}
+J.~A. Tropp.
+\newblock From the joint convexity of quantum relative entropy to a concavity
+  theorem of {L}ieb.
+\newblock Available at \url{arXiv:1101.1070}, Dec. 2010.
+
+\bibitem[Tro10b]{Tro10:User-Friendly-arxiv}
+J.~A. Tropp.
+\newblock User-friendly tail bounds for sums of random matrices.
+\newblock Available at \url{arXiv:1004.4389}, Apr. 2010.
+
+\bibitem[Tro11]{Tro10:User-Friendly-Martingale-TR}
+J.~A. Tropp.
+\newblock User-friendly tail bounds for matrix martingales.
+\newblock ACM Report 2011-01, California Inst. Tech., Pasadena, CA, Jan. 2011.
+
+\end{thebibliography}

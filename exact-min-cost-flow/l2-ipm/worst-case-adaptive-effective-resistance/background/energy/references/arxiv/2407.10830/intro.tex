@@ -1,0 +1,248 @@
+\section{Introduction}
+\label{sec:intro}
+
+The study of \emph{dynamic graph algorithms} involves designing efficient algorithms for graphs  undergoing edge updates.
+In this paper, we focus on solving the challenging \emph{minimum-cost flow} problem on directed graphs in the \emph{decremental} setting, where the graph undergoes updates that guarantee that the optimal cost is non-decreasing. Henceforth, decremental updates consist of edge deletions, cost increases, and capacity decreases.
+The minimum-cost flow problem generalizes the $s$-$t$ shortest path and the more general single-source shortest-path (SSSP) problem that have received significant attention in the decremental setting \cite{HenzingerKN14, HenzingerKN15, HenzingerKN18, BernsteinGW20, BernsteinPW19, bernstein2022deterministic}, which are all not known to admit almost-linear-time algorithms, even against oblivious adversaries. In this paper, we give almost-linear-time algorithms for several problems in decremental graphs, which are primarily derived by solving the more general problem of \emph{decremental thresholded min-cost flow}.
+\begin{definition}
+\label{def:threshold}
+The thresholded min-cost flow problem is defined on a directed graph $G = (V, E)$ with capacities $\uu$ and costs $\cc$, undergoing decremental updates (edge deletions, edge capacity decreases, and cost increases) along with a threshold $F$ and demands $\dd \in \R^V$. 
+A dynamic algorithm solves the problem if, after each update, the algorithm outputs whether there is a feasible flow $\ff$ routing demand $\dd$ with cost $\cc^\top \ff$ at most $F$, or answers that no such flow exists.
+\end{definition}
+The thresholded min-cost flow problem in \emph{incremental} graphs (undergoing edge insertions) was recently shown to have an almost-linear-time algorithm in \cite{chen2023almost}.
+In this paper, we show that the decremental version can also be solved in almost-linear-time (see \Cref{thm:main} for a formal statement).
+%
+\begin{informaltheorem}
+\label{ithm:main}
+There is a deterministic algorithm that solves the decremental thresholded min-cost flow problem on graphs with $m$ edges initially, undergoing $Q$ updates in total time $(m+Q)m^{o(1)}$, provided that costs, capacities, and demands are integral and polynomially bounded in $m$.
+\end{informaltheorem}
+This result and its extensions give almost-linear-time deterministic algorithms for decremental approximate min-cost flow value, single-source reachability, strongly connected component maintenance, and $s$-$t$ distance. 
+% \jan{and $1+\eps$ min cost flow? might not be clear to all readers that it's implied from the threshold version}
+
+Towards proving this result, let us recall the approach of \cite{chen2023almost}, which builds on the almost-linear-time min-cost flow algorithm of \cite{chen2022maximum}. 
+The algorithm of \cite{chen2022maximum} used an $\ell_1$-based interior point method (IPM) to solve min-cost flow via a sequence of dynamic \emph{min-ratio cycle} problems, with approximation quality $\alpha = m^{o(1)}$. Later, \cite{vdBrand23incr} showed that giving an algorithm with amortized $m^{o(1)}$ update time for approximate dynamic min-ratio cycle against adaptive adversaries (which was not achieved in \cite{chen2022maximum}) suffices for incremental thresholded min-cost flow. Such a data structure for dynamic min-ratio cycle was developed in \cite{chen2023almost}.
+
+There is one key difference between the incremental and decremental settings: a feasible flow $\ff$ continues to be feasible under edge insertions, but not under edge deletions. To handle this, we instead work with a dual version of the min-cost flow problem. More precisely, we first give a standard reduction in \Cref{sec:reduceToTrans} between min-cost flow and transshipment: $\min_{\BB^\top\ff=\dd,\ff \ge 0} \cc^\top\ff$, where $\BB$ is the edge-vertex incidence matrix of the underlying graph $G$. The dual of this problem, computed via strong duality (see \Cref{lem:transDual}), is 
+\begin{align}
+    \max_{\cc-\BB\yy\ge0} \dd^\top\yy.
+    \label{eq:dual}
+\end{align} 
+Note that in this dual formulation, if a solution $\yy$ is feasible, i.e., $\cc-\BB\yy \ge 0$, then it continues to be feasible after an edge deletion or cost increase. It turns out that $\l \dd, \yy\r$ is also monotone increasing in the transshipment instance under capacity decreases (see \Cref{lemma:dec}). Thus, it is natural to work with the dual problem in the decremental setting.
+
+To give an almost-linear-time algorithm for solving \eqref{eq:dual}, we broadly follow the approach set forth by \cite{chen2022maximum}. We first design an $\ell_1$-IPM which solves \eqref{eq:dual} via a sequence of $m^{1+o(1)}$ dynamic \emph{min-ratio cut} problems (see \Cref{sec:IPM}), defined below.
+\begin{definition}[$\alpha$-approximate dynamic min-ratio cut]
+\label{def:minratiocut}
+The dynamic min-ratio cut problem is defined on an undirected graph $G$ with capacities $\uu \in \R^E_{\ge0}$, and vertex gradient $\gg \in \R^V$. At each time step, the gradient of a single vertex or the length of a single edge may be updated, in a fully-dynamic manner.
+We let $\BB$ be the edge-vertex incidence matrix of $G$ after assigning an arbitrary orientation to each edge.
+
+A dynamic algorithm solves the problem, if after the $i$-th update, it identifies a cut $\zz \in \{0, 1\}^V$, such that
+\[ \frac{\l \gg, \zz\r}{\|\UU\BB\zz\|_1} \le \frac{1}{\alpha} \min_{\pphi \neq 0} \frac{\l \gg, \pphi\r}{\|\UU\BB\pphi\|_1}. \]
+\end{definition}
+It is worth pointing out that $\min_{\pphi \neq 0} \frac{\l \gg, \pphi\r}{\|\UU\BB\pphi\|_1}$ is a non-positive quantity by symmetry. 
+We also stress that the min-ratio cut problem does not depend on the orientations chosen for edges when defining the edge-vertex incidence matrix $\BB$.
+Our main technical contribution is an algorithm that solves dynamic min-ratio cut in amortized $m^{o(1)}$ time with $\alpha = m^{o(1)}$ approximation, under fully-dynamic updates against adaptive adversaries.
+
+
+To solve the min-ratio cut problem approximately, we fully-dynamically maintain an $\ell_{\infty}$-oblivious routing for $G$ which is realized by a single tree $T$, often referred to as a \emph{tree cut sparsifier}.
+We then show that on this tree, we can solve the min-ratio cut problem, and these cuts are good approximate solutions to the min-ratio cut problem on $G$.
+We give a formal definition of these tree cut sparsifiers, since they are crucial to our result. 
+
+%To obtain our data structure, we give a rather direct reduction of \sushant{to?} the problem of maintaining an $\ell_{\infty}$-oblivious routing for a dynamic, undirected, capacitated graph\footnote{Technically, we can only obtain an estimate of the congestion of a maximum flow, not the flow itself.}. Such an $\ell_{\infty}$-oblivious routing can be realized by a single tree $T$, also often referred to as \emph{tree cut sparsifier}. We give a formal definition of this object since it is crucial in our paper. 
+%
+\begin{definition}[Tree Cut Sparsifier]
+\label{def:tree_cut_sparsifer_intro}
+Given graph $G = (V,E, \uu)$, a \emph{tree cut sparsifier} $T = (V', E', \uu')$ of quality $q$ is a tree graph with $V \subseteq V'$ such that for every pair of disjoint sets $A, B \subseteq V$, we have that $\mincut_{G}(A, B) \leq \mincut_{T}(A, B) \leq q \cdot \mincut_{G}(A, B)$.
+\end{definition}
+
+Tree cut sparsifiers, in turn, are associated with dynamic expander hierarchies as introduced in \cite{goranci2021expander}. Loosely speaking, an expander hierarchy computes an expander decomposition of an underlying graph, contracts each expander piece to a single vertex, and recursively computes more expander decompositions, contractions, etc. This naturally induces a tree structure, which \cite{goranci2021expander} proves is a tree cut-sparsifier of quality $q = m^{o(1)}$ in unit capacity graphs. We give the first non-trivial algorithm for maintaining dynamic expander hierarchies and thus tree cut sparsifiers in \emph{capacitated} graphs. In fact, our algorithm is optimal up to subpolynomial factors.
+
+\begin{informaltheorem}\label{infthm:treecutSparsifier}
+Given an $m$-edge graph $G=(V, E, \uu)$ with polynomially bounded capacities that undergoes $\tilde{O}(m)$ edge insertions/deletions, then there is a deterministic algorithm that maintains a tree cut sparsifier $T$ of quality $m^{o(1)}$ in total update time $m^{1+o(1)}$.
+\end{informaltheorem}
+
+
+
+\subsection{Comparison to Earlier Minimum-Cost Flow Algorithms}
+
+Our results build on 
+% take as their starting point \jan{"starting point" might be confusing in the context of IPM.} 
+the $\ell_1$-interior point method introduced in the first almost-linear time minimum-cost flow algorithm \cite{chen2022maximum}.
+The primal $\ell_1$-IPM of \cite{chen2022maximum} and later works \cite{vdBrand23incr,brand2023incremental, chen2023almost} requires  solving a dynamic min-ratio cycle problem.
+This problem is solved using data structures that fundamentally center around distance approximation in undirected graphs.
+Our dual $\ell_1$-IPM requires us to solve a dynamic min-ratio cut problem, which instead requires cut approximation in undirected graphs.
+The dual perspective turns out to be very natural in retrospect, and has two striking consequences:
+Firstly, our dual approach enables us to solve decremental graph problems, similar to how incremental graph problems were solved in \cite{vdBrand23incr,brand2023incremental,chen2023almost} using primal algorithms, essentially  because dual solutions stay feasible under edge deletions while primal solutions stay feasible under edge insertions.
+Secondly, the dual approach yields methods based on cut geometry instead of distance geometry, motivating us to develop fully-dynamic tree cut sparsifiers for weighted graphs, a powerful data structure for answering cut queries.
+Notably, our cut data structures are substantially simpler than earlier approaches.
+We expand on this comparison in Section~\ref{subsec:app} below.
+
+In seeking to develop our dynamic cut approximation data structures, we encounter challenges that are morally similar to those of \cite{chen2022maximum, BrandCPKLPSS23, chen2023almost} which developed extensive new machinery for maintaining fully-dynamic low-stretch trees and $\ell_1$-oblivious routings in weighted graphs.
+While fast dynamic algorithms to maintain LSSTs for unit capacity graphs existed previously \cite{forster2019dynamic, chechik2020dynamic, forster2021dynamic}, a central technical contribution in each of \cite{chen2022maximum, BrandCPKLPSS23, chen2023almost} is a dynamic algorithm to maintain LSSTs or
+$\ell_1$-oblivious routings respectively in capacitated graphs.
+This turns out to require a very different set of tools, and the resulting algorithms deviate heavily from algorithms designed for unit capacity graphs,
+and instead build on ideas from \cite{M10,S13,KLOS14,rozhon2022undirected}.
+
+We are faced with a similar challenge in constructing fully-dynamic tree cut sparsifiers.
+A striking prototype data structure for the unit capacity case was built via the expander hierarchy in \cite{goranci2021expander},
+but their methods face major obstacles in extending to the weighted case.
+Our construction is motivated by their result but takes as its starting point a later generation of expander decomposition methods \cite{hua2023maintaining, sulser2024}.
+These methods yield particularly clean expander hierarchies in unweighted decremental graphs, and we show how to extend these methods to weighted graphs using a new reduction from weighted to unweighted graphs in this setting.
+Using \emph{core graph} techniques motivated by \cite{Madry10, chen2022maximum, chen2023almost}, we finally reduce the fully-dynamic tree cut sparsifier problem to the decremental case.
+
+
+% \paragraph{old}
+% the dual approach allows us to build data structures that solve minimum-cost flow using cut-approximation, 
+% This change from distance geometry to cut geometry is natural in retrospect, and has two striking consequences:
+% Previously, only an algorithm to maintain dynamic expander hierarchies and tree cut sparsifiers in \emph{unit capacity} graphs was known \cite{goranci2021expander}. 
+
+% At a high level, our new algorithmic framework for min-cost flow follows the same recipe as previous almost-linear time algorithms \cite{chen2022maximum, BrandCPKLPSS23, chen2023almost}. In these algorithms, the primal IPM yields a dynamic min-ratio cycle problem which is then solved by reducing to the problem of maintaining an $\ell_1$ oblivious routing, or a sample of such a routing given by a probabilistic low stretch spanning tree (LSST). 
+
+% While fast dynamic algorithms to maintain LSSTs for unit capacity graphs existed prior to the work of \cite{chen2022maximum, BrandCPKLPSS23, chen2023almost} (see \cite{forster2019dynamic, chechik2020dynamic, forster2021dynamic}), the main technical contribution in each of \cite{chen2022maximum, BrandCPKLPSS23, chen2023almost} is a dynamic algorithm to maintain $\ell_1$ oblivious routings or LSSTs respectively in capacitated graphs. These dynamic algorithms deviate heavily from algorithms designed for unit capacity graphs and instead build on new ideas from \cite{M10,S13,KLOS14,rozhon2022undirected}. 
+
+% In this paper, we follow the same algorithmic framework: our dual IPM yields the dynamic min-ratio cut problem which can then be reduced to maintaining an $\ell_{\infty}$ oblivious routing in capacitated graphs. While we build on existing work for unit capacity graphs  \cite{goranci2021expander}, once again, we require a fundamentally different approach building on ideas from \cite{hua2023maintaining, sulser2024} to maintain expander hierarchies in graphs undergoing edge deletions only, and ideas from \cite{Madry10} to reduce the dynamic case to graphs undergoing only deletions.
+
+
+
+\subsection{Applications}
+\label{subsec:app}
+
+\paragraph{Application \#1: Faster static min-cost flow.} Somewhat surprisingly, the expander hierarchy data structure has fewer recursive levels than those for min-ratio cycle. 
+This results in a faster runtime for static min-cost flow for both randomized and deterministic algorithms.
+In particular, we give a randomized algorithm that statically solves exact min-cost flow on graphs with polynomially bounded costs and capacities in time $m \cdot e^{O((\log m)^{3/4} \log \log m)}$, and a deterministic version that runs in time $m \cdot e^{O((\log m)^{5/6} \log \log m)}$. This should be compared to randomized $m \cdot e^{O((\log m)^{7/8} \log \log m)}$ time \cite{chen2022maximum}, and deterministic $m \cdot e^{O((\log m)^{17/18} \log \log m)}$ time \cite{BrandCPKLPSS23} respectively.
+
+Our algorithm initially solves the dual \eqref{eq:dual} and is able to use the final IPM dual solution to extract an optimal flow (see \Cref{sec:flow}).
+Our approach is arguably the simplest almost-linear time algorithm for computing minimum-cost flows yet:
+Our data structure only needs one main component, namely a fully-dynamic tree cut sparsifier, obtained from our dynamic expander hierarchy. In the randomized setting, the tools required to implement this expander hierarchy primarily involve a direct reduction from capacitated expander decomposition to the unit capacity setting.
+Finally, on top of this, we build a data structure for detecting the best tree cut, using standard techniques.
+%
+% In contrast, the original almost-linear time algorithm of \cite{chen2022maximum} solves min-cost flow by using an $\ell_1$-interior point method working in flow space and building a data structure for solving the associated update problem, known as min-ratio cycle.
+In contrast, the data structure for solving min-ratio cycle in the first  almost-linear time min-cost flow algorithm of \cite{chen2022maximum} is quite involved.
+It relies on complex fully-dynamic spanners, core graphs, all-pairs shortest path data structures, and a delicate restarting procedure to manage the interaction between a non-fully-adaptive data structure and its `adversary' coming from the interior point method.
+This need for reasoning about the interaction between a data structure and an adversary was removed in \cite{chen2023almost}, which gave a (deterministic) fully-adaptive data structure for solving min-ratio cycle problems, but introduced other complexities by using extensive machinery to maintain fully-dynamic $\ell_1$-oblivious routings using dynamic terminal spanners and low-diameter trees \cite{KMP23}.
+
+\paragraph{Application \#2: Decremental min-cost flow.} By designing an $\ell_1$-IPM for \eqref{eq:dual}, and an efficient data structure for min-ratio cuts (\Cref{def:minratiocut}), we show the following. 
+\begin{restatable}{theorem}{mainTheorem}
+\label{thm:main}
+There is a randomized algorithm that given a decremental graph $G = (V, E, \uu, \cc)$ with integer capacities $\uu$ in $[1, U]$ and integer costs $\cc$ in $[-C, C]$, with $U, C \le m^{O(1)}$, where $m$ is the initial number of edges in $G$, a demand $\dd \in \Z^V$, and parameter $F \in \R$ reports after each edge deletion, capacity decrease, or cost increase, whether there is a feasible flow $\ff$ with cost $\cc^\top \ff$ at most $F$. Over $Q$ updates, the algorithm runs in total time $(m+Q) \cdot e^{O((\log m)^{3/4} \log \log m)}$, and can be made deterministic with time $(m+Q) \cdot e^{O((\log m)^{5/6} \log \log m)}$.
+\end{restatable}
+A corollary of \Cref{thm:main} is an algorithm for approximately maintaining the flow value.
+Because \Cref{thm:main} solves a thresholded problem, it succeeds against adaptive adversaries. Because \Cref{thm:approx} reduces to the thresholded problem, it also succeeds against adaptive adversaries.
+\begin{theorem}
+\label{thm:approx}
+There is a randomized algorithm that given a decremental graph $G = (V, E, \uu, \cc)$ with integer capacities $\uu$ in $[1, U]$ and integer costs $\cc$ in $[1, C]$, with $U, C \le m^{O(1)}$, where $m$ is the initial number of edges in $G$, a demand $\dd \in \Z^V$, maintains a $(1+\eps)$-approximation to the cost of the current min-cost flow. Over $Q$ updates, the algorithm runs in total time $\eps^{-1}(m+Q) \cdot e^{O((\log m)^{3/4} \log \log m)}$, and can be made deterministic in time $\eps^{-1}(m+Q) \cdot e^{O((\log m)^{5/6} \log \log m)}$.
+\end{theorem}
+\begin{proof}
+We run a thresholded decremental min-cost flow algorithm (\Cref{thm:main}) for thresholds $F = (1+\eps)^i$. Note that the cost the min-cost flow is monotonically increasing because the graph is decremental. The cost is lower bounded by $1$, and upper bounded by $mCU$, so it suffices to set $i = 0, 1, \dots, O(\eps^{-1} \log(mCU))$. The result thus follows from \Cref{thm:main}.
+\end{proof}
+This also implies approximation and threshold algorithms for maintaining the value of the decremental maximum flow and the size of a weighted bipartite matching. It is worth noting that the dependence on $\eps$ is optimal under the online matrix-vector ($\mathsf{OMv}$) conjecture \cite{HenzingerKNS15}. Indeed, exact decremental matching in unweighted graphs requires time at least $mn^{1-o(1)}$ under $\mathsf{OMv}$. Our result should be compared to previous algorithms \cite{bernstein2022deterministic,BKS23,JambulapatiJST22}, with runtimes\footnote{We use $\tilde{O}(\cdot)$ to hide $\polylog(m)$ factors.} $\O(m\eps^{-4})$, $\O(m\eps^{-3})$, and $m^{1+o(1)}\eps^{-2}$ respectively.
+
+
+\paragraph{Application \#3: Deterministic decremental single-source reachability and strongly connected components.} A long line of work resulted in near-linear time algorithms for decremental single-source reachability (SSR) and strongly connected components (SCC) \cite{HenzingerKN14,HenzingerKN15,ChechikHILP16,ItalianoKLS17,BernsteinPW19}. All these algorithms are randomized. They technically work against adaptive adversaries because the SCC decomposition or reachability structure does not reveal any randomness. However, they do not work against ``non-oblivious'' adversaries that can see all internal randomness of the algorithm.
+In general, non-oblivious or even deterministic algorithms are often more desirable so that they can be used within an optimization framework (such as IPMs or multiplicative weights).
+To the best of our knowledge, the current fastest deterministic algorithms for SSR and SCC require time $mn^{1/2+o(1)}$, achieved by \cite{bernstein2020deterministic}.\footnote{\cite{bernstein2020deterministic} claims a runtime of $mn^{2/3+o(1)}.$ Using the almost-linear-time deterministic max-flow algorithm from \cite{BrandCPKLPSS23} to speed up a routine to embed directed expanders in \cite{bernstein2020deterministic}, improves the runtime to $mn^{1/2+o(1)}$.} We improve this runtime to $m^{1+o(1)}$.
+
+\begin{restatable}{theorem}{thmSCC}
+\label{thm:scc}
+There is a deterministic algorithm that given a directed graph $G = (V, E)$ undergoing edge deletions, explicitly maintains the strongly connected components of $G$ in total time $m \cdot e^{O((\log m)^{5/6} \log \log m)}$.
+\end{restatable}
+There is a simple reduction from SSR to SCCs.
+\begin{corollary}
+\label{cor:ssr}
+There is a deterministic algorithm that, given a directed graph $G = (V, E)$ undergoing edge deletions and vertex $s \in V$, explicitly maintains the set of vertices reachable from $s$ in $G$ in total time $m \cdot e^{O((\log m)^{5/6} \log \log m)}$.
+\end{corollary}
+\begin{proof}
+For a graph $G = (V, E)$ and vertex $s \in V$, consider the graph $\hat{G}$ which contains the edges in $E$, plus $(t, s)$ for $t \in V$. The SCC containing $s$ in $\hat{G}$ is exactly the set of vertices reachable from $s$. If $G$ is decremental, then so is $\hat{G}$. Thus, the result follows from \Cref{thm:scc}.
+\end{proof}
+It is worth mentioning that the previous deterministic result in \cite{bernstein2020deterministic} allows for querying paths between vertices in the same SCC, in time proportional to the length of the returned path. We do not currently see how to use our methods to achieve this.
+
+\paragraph{Application \#4: Decremental $s$-$t$ distance.} The $s$-$t$ shortest path problem is of particular interest, partly because a classic algorithm of Garg and K\"{o}neman \cite{GargK07} shows that a data structure which solves approximate $s$-$t$ shortest path in decremental directed graphs (against an adaptive adversary, with path reporting) can be used to design a high-accuracy maximum flow algorithm with nearly the same runtime. Their algorithm is based on multiplicative weights, and hence initially only achieves a constant factor approximation. However, it works in directed graphs, so one can take the residual graph and repeat the argument to boost to high accuracy. Versions of this MWU framework have been instantiated in several settings \cite{Madry10,bernstein2022deterministic}. Even though we now know an almost-linear-time maximum flow algorithm, such an approach may provide an alternate algorithm not based on IPMs. Recently Chuzhoy and Khanna achieved a $n^{2+o(1)}$ runtime for bipartite matching via this approach \cite{ChuzhoyK2024,ChuzhoyK2024b}, by leveraging specific properties of the residual graphs encountered in a bipartite matching algorithm. Curiously, \Cref{thm:main,thm:approx} indeed give an almost-linear-time algorithm for reporting the distance of the decremental $s$-$t$ shortest path, though not a witness approximate shortest path itself. However, the algorithm uses an IPM, so even having access to a witness path would not lead to a more ``combinatorial'' maximum flow algorithm based only on MWU.
+
+Before our result, the previous best-known runtimes against oblivious adversaries were $\O(n^2)$ in dense graphs \cite{BernsteinGW20} and $\O(mn^{3/4})$ in general \cite{GutenbergW20a}, and deterministically/adaptively only runtimes of $n^{2+2/3+o(1)}$ and $O(mn)$ are known \cite{bernstein2020deterministic, shiloach1981line}
+Our result is deterministic and hence works against adaptive adversaries. It should be noted that these prior works solve the more general problem of single-source shortest path, i.e., approximate shortest path lengths from a source $s$ to every other vertex. They also support reporting approximate shortest paths. 
+We do not know how to achieve either currently, for reasons similar to the ones discussed above regarding why we cannot report paths for SSR and SCC. However, we are mildly optimistic that it may be achievable with additional insights.
+
+\paragraph{Application \#5: Dynamic flow algorithms.} Our data structure to maintain the expander hierarchy and tree cut sparsifier runs in graphs undergoing edge insertions and deletions with polynomially bounded edge capacities with randomized amortized update time and approximation quality $e^{O(\log^{3/4}\log\log m)}$. We further give a deterministic algorithm that achieves amortized update time and approximation quality $e^{O(\log^{5/6}\log\log m)}$. These bounds match the respective runtimes claimed in \cite{goranci2021expander} but extend their result also to capacitated graphs.
+
+By the same reductions as in \cite{goranci2021expander}, we obtain the first algorithm with subpolynomial update time and approximation ratio for various important flow and cut problems.
+%
+\begin{theorem}
+There is a deterministic algorithm on a capacitated $m$-edge graph undergoing edge insertions and deletions with amortized update time $m^{o(1)}$ that can return an $m^{o(1)}$-approximation to queries for the following properties:
+\begin{itemize}
+    \item $s$-$t$ maximum flow, $s$-$t$ minimum cut for any input pair $(s,t) \in V^2$;
+    \item lowest conductance cut, sparsest cut; and
+    \item multi-commodity flow, multi-cut, multi-way cut, and vertex cut sparsifiers.
+\end{itemize}
+The former two queries are answered in worst-case time $\tilde{O}(1)$, the last type of queries are answered in time $ \tilde{O}(k)$ where $k$ is the number of multi-commodity flow pairs; $k$ is the number of required sets in the multi-cut; $k$ is the number of terminals in the multi-way cut; or $k$ is the number of terminal vertices over which the vertex sparsifier is required.
+\end{theorem}
+
+Previously, similar results were obtained in unit capacity graphs by \cite{goranci2021expander}. \cite{CGHPS20} gave algorithms  for the first problem that achieve nearly-logarithmic quality while achieving sub-linear update time $\tilde{O}(n^{2/3})$ in an $n$-vertex graph against an oblivious adversary and $\tilde{O}(m^{3/4})$ time against an adaptive adversary. In \cite{incrTreeCutSparsifier}, a deterministic algorithm with $m^{o(1)}$-approximation quality and update time was given which works in capacitated graphs undergoing edge insertions only.
+
+\subsection{Related Work}
+
+\paragraph{Dual-based flow algorithms.} The work \cite{HenzingerJPW23} provided a cut toggling alternative to the cycle toggling Laplacian solver of \cite{KelnerOSZ13}. For the problem of decremental approximate bipartite matching, \cite{BKS23} provided an MWU algorithm on dual vectors that run in nearly-linear time. Additionally, \cite{zuzic2021simple} (see also \cite{Li20}) gave a framework for undirected transshipment that was partially based on adjusting dual variables.
+The dual perspective is also crucial for the communication complexity of transshipment \cite{BlikstadBEMN22}.
+
+\paragraph{Previous min-cost flow algorithms.} Following a long line of work \cite{ChristianoKMST11,Madry13,S13,KLOS14,LeeS14,Madry16,Peng16,van2020bipartite,van2021minimum,GaoLP21,bernstein2022deterministic, BrandGJLLPS22}, the work \cite{chen2022maximum} gave an almost-linear time algorithm for solving minimum-cost flow exactly in graphs with polynomially bounded integral costs and capacities. A series of works since then \cite{vdBrand23incr, BrandCPKLPSS23, brand2023incremental, chen2023almost} has made the algorithm deterministic and has given an algorithm for maintaining a minimum-cost flow in incremental graphs \cite{chen2023almost}. Earlier works primarily used electrical flows to make progress, and recent works use approximate minimum-ratio cycles. Our work provides an alternative approach that instead solves minimum-ratio cut problems. Our algorithm has fewer recursive layers and results in a faster runtime for exact minimum-cost flow in both the randomized and deterministic settings.
+
+\paragraph{Decremental graph algorithms.}
+One of the first decremental graph algorithms was given in the 80's, when Even and Shiloach gave an algorithm to maintain decremental BFS trees~\cite{shiloach1981line}.
+Since then, there has been significant work on maintaining fundamental properties of decremental graphs.
+Decremental $s$-$t$ or single source shortest path (SSSP) is particularly important problems that have applications such as efficient implementation of numerical methods on graphs~\cite{GargK07, Madry10, bernstein2022deterministic, chen2023simple}.
+On undirected decremental graphs, it is known how to achieve a $(1+\eps)$-approximation ratio in $m^{1+o(1)}$ total time deterministically~\cite{bernstein2016deterministic, bernstein2017deterministic, HenzingerKN18, CK19, gutenberg2020deterministic,ChuzhoyS21, bernstein2022deterministic, KMP23}.
+For directed graphs, achieving an almost-linear runtime remains open and the state of the art is either $n^{2+2/3+o(1)}$ deterministically, $\O(m^{3/4}n^{5/4})$ assuming adaptive adversaries, or $\O(m^{2/3}n^{4/3})$ assuming oblivious adversaries~\cite{bernstein2013maintaining, HenzingerKN14, HenzingerKN15, BernsteinGW20, bernstein2020deterministic, GutenbergW20a}.
+With a large $m^{o(1)}$ approximation factor, deterministic almost-linear total time is achievable for even fully-dynamic all-pair shortest path (APSP) on undirected graphs~\cite{chechik2018near, ChuzhoyS21, Chu21, bernstein2022deterministic}.
+
+Matchings are another graph property that have attracted significant attention from the dynamic graph algorithms community.
+In decremental graphs, it is possible to maintain $(1+\eps)$-approximate maximum (weighted or cardinality) matching on either bipartite~\cite{bernstein2020deterministic, JambulapatiJST22} or general graphs~\cite{assadi2022decremental, dudeja2023decremental, chen2023entropy}.
+
+Most of the aforementioned results are purely combinatorial and are focused on maintaining discrete structures such as graph decompositions, neighborhood coverings, and search trees.
+On the other hand, our work maintains the solution through the lens of feasibility and optimality of a continuous optimization problem.
+Such idea also appears in some previous works such as incremental matchings~\cite{Gupta14}, decremental matchings~\cite{JambulapatiJST22,chen2023entropy}, partially dynamic LPs~\cite{bhattacharya2023dynamic}, and decremental max eigenvectors~\cite{adil2024decremental}.
+
+% Fully dyn SSSP \cite{van2019dynamic}
+
+% Decr SSR planar \cite{ItalianoKLS17}
+
+% Incr small approx APSP \cite{karczmarz2019reliable}
+
+% Fully dyn small approx APSP \cite{abraham2014fully, abraham2017fully, van2019dynamic, brand2021fast, brand2023deterministic, alokhina2024fully}
+
+% Fully dyn large approx APSP \cite{CZ23, KMP23}
+
+% \li{TODO: Wulff-Nielson, Thorup, Lacki, Adam Karczmarz}
+
+% \li{Should we skip all dynamic matching of approx ratio more than $1+\eps$?}
+
+% Fully dyn $(1+\eps)$ matching \cite{gupta2013fully, bhattacharya2023dynamic}
+
+
+\paragraph{Dynamic flow algorithms.}
+As a direct implication of the Ford-Fulkerson's maxflow algorithm, one can maintain exact max flow on fully dynamic unweighted graphs with $O(m)$ update time (see \cite{gupta2018simple} for a discussion on the matter).
+On planar graphs, an improved update time of $\O(n^{2/3})$ can be achieved~\cite{italiano2010improved, karczmarz2021fully}.
+However, under the strongly exponential time hypothesis (SETH), there is no sublinear update time algorithm for partially dynamic general graphs~\cite{dahlgaard:LIPIcs.ICALP.2016.48}.
+As a result, much attention is devoted to maintaining approximate solutions.
+
+In the fully dynamic case, $m^{o(1)}$-approximation ratio with $m^{o(1)}$ update time can be achieved via expander hierarchy on unit capacity, undirected graphs~\cite{goranci2021expander}. 
+\cite{CGHPS20} shows how to maintain a $\O(1)$-approximation on capacitated graphs.
+Our dynamic tree cut sparsifier improves these results to $m^{o(1)}$-approximation in $m^{o(1)}$-amortized time on capacitated graphs.
+In the incremental case, $(1+\eps)$-approximate solutions can be maintained with $m^{1+o(1)}\eps^{-1}$ total time for undirected $p$-norm flows as well as directed min-cost flows~\cite{brand2023incremental, chen2023almost, vdBrand23incr}.
+For unweighted graphs, a runtime of $m^{3/2+o(1)}\eps^{-1/2}$ total time was previously achieved by~\cite{GH22}.
+The algorithm of \cite{GH22} can also maintain exact max flows on incremental unweighted graphs in a $n^{5/2+o(1)}$ total time, which corresponds to a sublinear update time when the graph is sufficiently dense.
+
+\paragraph{Lower bounds. }
+In this paragraph, we give a more detailed discussion of related lower bounds. Since the current lower bounds do not distinguish between the incremental and decremental settings, we refer the reader to \cite{chen2023almost} for an analogous and slightly more expansive discussion in the incremental setting.  
+
+\begin{itemize}
+    \item \underline{Flows and Matchings:} Under the online matrix-vector (OMv) conjecture \cite{HenzingerKNS15}, there are bipartite graphs where performing $\Theta(n^2)$ deletions and $\Theta(n)$ size queries requires $\Omega(n^{3-\delta})$ total time for any fixed constant $\delta > 0$ to maintain exact matching size \cite{dahlgaard:LIPIcs.ICALP.2016.48}. Therefore, $\Omega(n^{2 - \delta})$ amortized update time is necessary for $\Theta(n)$ updates and one size query under OMv. Thus, our dependence on $\epsilon$ is optimal for algorithms with sub-polynomial update time because a $(1 - \frac{1}{n + 1})$-approximate matching is a maximum cardinality matching.  
+
+    Furthermore, under the strongly exponential time hypothesis (SETH), every decremental algorithm for the weighted and directed exact maximum flow value problem on a sparse graph with $n$ vertices requires $O(n^{1 - \delta})$ amortized update time  \cite{dahlgaard:LIPIcs.ICALP.2016.48}. 
+    
+    \item \underline{SCCs:} We discuss the hardness of deciding if a directed graph contains a cycle in the fully-dynamic and worst-case decremental settings. 
+    In the fully-dynamic setting $\Theta(n^2)$ updates and $\Theta(n)$ cycle detection queries take $\Omega(n^{3-\delta})$ time for an arbitrary constant $\delta > 0$ under OMv \cite{HenzingerKNS15}. 
+    
+    By a straightforward reduction to deciding if the $s$-$t$ shortest path has length $3$ or $5$, there are graphs for which $\Theta(n)$ edge deletions and a single cycle detection query take total time $\Omega(n^{2-\delta})$ under OMv \cite{HenzingerKNS15}. This rules out sub-linear worst-case update time for decremental algorithms.
+    \item \underline{Decremental $s$-$t$ Shortest Path:} Under the OMv conjecture the exact decremental $s$-$t$ shortest distance problem requires amortized update time $m^{0.5 - \delta}$ on an unweighted graph with $n$ vertices and $m = O(n^2)$ edges for any fixed $\delta > 0$ \cite{HenzingerKNS15}. We remark that our dependence on $\epsilon$ is optimal for algorithms with sub-polynomial update time because a $(1 + \frac{1}{n})$-approximate shortest distance on a unweighted graph is an exact shortest distance. Furthermore, algorithms with sub-polynomial worst-case update time are ruled out for obtaining a $3/5 - \delta$ approximation under OMv, again via distinguishing $s$-$t$ distances $3$ and $5$ \cite{HenzingerKNS15}. 
+\end{itemize}
+
+\paragraph{Paper Organization.}
+In \Cref{sec:overview}, we give an overview of our algorithm. Then, we describe our algorithm for maintaining a tree cut sparsifier in \Cref{sec:tree_cut_spars}. In \Cref{sec:min_ratio}, we show that tree cut sparsifers can be used to detect min-ratio cuts, and we describe that approximate edge potential differences can be maintained efficiently via standard techniques in \Cref{sec:detection}. Finally, in \Cref{sec:IPM}, we show that such a min-ratio cut data-structure suffices to solve decremental threshold min-cost flow. 

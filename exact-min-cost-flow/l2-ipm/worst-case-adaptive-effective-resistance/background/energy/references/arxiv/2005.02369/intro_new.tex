@@ -1,0 +1,523 @@
+
+\section{Introduction}
+
+Computation on \emph{trees }is usually significantly easier than on
+\emph{general graphs}. Hence, one of the universal themes in graph
+algorithms is to compute tree representations that faithfully preserve fundamental
+properties of a given graph. Examples include spanning forests (preserving connectivity), shortest
+path trees (preserving distances from a source), Gomory-Hu trees (preserving
+pairwise minimum cuts), low stretch spanning trees and tree embedding
+(preserving average distances between pairs of vertices), and treewidth decomposition (preserving
+``tree-like'' structure). Among all known approaches for representing a graph with a tree,
+the \emph{tree flow sparsifier} introduced by Räcke \cite{Racke02}
+is astonishingly strong. Roughly speaking, it is a tree $T$ that
+approximately preserves the values of \emph{all cuts} of a graph $G$ (see the formal
+definition in \Cref{subsec:applications}). The existence of such
+trees, which is far from obvious, already enables competitive oblivious
+routing schemes with both theoretical \cite{Racke02,Racke08} and
+practical impact \cite{ApplegateC03}. Its polynomial-time construction
+\cite{HarrelsonHR03,BienkowskiKR03} also leads to polynomial-time
+approximation algorithms for many fundamental problems including minimum
+bisection, min-max partitioning, $k$-multicut, etc (see e.g.~\cite{AndreevGGMM09,BansalFKMNNS14,ChekuriKS13,Racke08,RackeS14}).
+More recently, the almost-linear time construction was shown \cite{RackeST14}
+and played a key role in obtaining the celebrated result of approximating
+maximum flows in near-linear time \cite{Sherman13,KelnerLOS14,Peng16}.
+Given that the construction for static graphs are now well understood,
+we raise the challenging question of whether it is possible to maintain tree flow
+sparsifiers in \emph{dynamic graphs} that undergo a sequence of edge
+insertions and deletions without recomputing from scratch after each
+update.%, as this would simultaneous imply many applications in dynamic graph algorithms. %
+\begin{comment}
+This would immediately imply several new results in dynamic graph
+algorithms. Unfortunately, there is an important gap in the understanding
+preventing this goal. From the side of static algorithms, all previous
+static constructions of tree flow sparsifiers seem inherently difficult
+to dynamize because of their top-down algorithmic nature: given just
+a few edge deletions, it is possible that the structure of the whole
+tree changes. From the side of dynamic algorithms, our state-of-the-art
+algorithms can only maintain relatively simpler trees such as spanning
+forests \cite{Frederickson85,HenzingerK99,KapronKM13,NanongkaiS17,NanongkaiSW17},
+minimum spanning forests \cite{HolmLT01,Wulff-Nilsen17,NanongkaiSW17},
+or low stretch trees \cite{ForsterG19,ChechikZ20}. Very recently,
+the first dynamic algorithm for tree flow sparsifiers is shown by
+Goranci, Henzinger, and Saranurak \cite{GoranciHS19inc}. However,
+the algorithm works only when an update sequence contains edge \emph{insertion
+only }or in the weaker \emph{offline setting}. In fact, the algorithm
+calls a static algorithm for tree flow sparsifers in a black-box manner.
+So it again inherently suffers the same drawback and cannot handle
+edge deletions. This work motivates us to design a new construction
+of tree flow sparsifier from scratch. {} because this would immediately
+imply several new results in dynamic graph algorithms. 
+\end{comment}
+
+%***Linking between two paragraph more naturally**
+
+In this paper, we answer this question in affirmative by introducing a new notion for hierarchical graph clustering
+which we call the \emph{expander hierarchy}. We state a precise definition
+later in \Cref{subsec:def}. We show
+that the expander hierarchy is a tree representation of a graph that
+is strong enough to imply tree flow sparsifiers (and much more), 
+and yet robust against updates in the sense that it admits fully dynamic
+algorithms on an $n$-vertex graph maintaining the hierarchy in $n^{o(1)}$
+update time.
+
+The fact that tree flow sparsifiers can be maintained efficiently
+immediately allows us to efficiently compute approximate solutions to a wide range
+of flow/cut-based problems, including max flows, multi-commodity flows,
+minimum cuts, multi cuts, multi-way cuts, and conductance. Specifically, for all these problems, this gives the first sub-linear time fully dynamic algorithms with $n^{o(1)}$ worst-case update and query time.
+The power of the expander hierarchy is not limited to tree flow sparsifiers. 
+It also gives an algorithm for the deterministic dynamic connectivity with $n^{o(1)}$ worst-case update time, that significantly simplifies the recent breakthrough result in \cite{ChuzhoyGLNPS19det,NanongkaiSW17} on this problem.
+Moreover, it gives the first algorithm for maintaining an approximate treewidth decomposition, a central object in the field of fixed-parameter
+tractable algorithms. We discuss these applications in detail in \Cref{subsec:applications}.
+
+%To summarize, we introduce the expander hierarchy as a clean combinatorial object that is robust against adversarial updates, and faithfully preserves the flow/cut structure of the input graph, so that it can be easily applied to construct new algorithms or simplify previous algorithms for many classical graph problems.
+%It is likely that future development on dynamic graph algorithms can build on such a hierarchy.
+
+In short, we introduce the expander hierarchy as a clean combinatorial
+object that is very robust against adversarial updates, yet strong
+enough to imply many new results and simplify previous important development.
+It is likely that future development on dynamic graph algorithms can
+build on such a hierarchy.
+
+\subsection{Our Results: The Dynamic Expander Hierarchy}
+\label{subsec:def}
+
+First, we recall definitions related to \emph{expanders}. Let $G=(V,E)$ be
+an $n$-vertex $m$-edge unweighted graph. For any set $S,T\subseteq V$,
+let $E_{G}(S,T)$ denote a set of edges between $S$ and $T$. The
+\emph{volume} of $S$ is $\vol_{G}(S)=\sum_{u\in S}\deg_{G}(u)$ and
+we write $\vol(G)=\vol_{G}(V)$. The \emph{conductance} of a cut $(S,V\setminus S)$
+is $\Phi_G(S)=\frac{|E_{G}(S,V\setminus S)|}{\min\{\vol_{G}(S),\vol_{G}(V\setminus S)\}}$
+and the conductance of $G$ is denoted by $\Phi_{G}=\min_{\emptyset\neq S\subset V}\Phi_{G}(S)$.
+We say that $G$ is a \emph{$\phi$-expander} iff $\Phi_{G}\ge\phi$. 
+
+
+We need the following generalized notation for induced subgraphs in order to define our new decomposition.
+Recall that $G[S]$ denotes the subgraph of $G$ induced by $S$. For any $w\ge0$,
+let $G[S]^{w}$ be obtained from $G[S]$ by adding $\left\lceil w\right\rceil $
+self-loops to each vertex $v\in S$ for every boundary edge
+$(v,x)$, $x\notin S$. Note that $G[S]^{0}=G[S]$ and vertices in
+$G[S]^{1}$ have the same degree as in the original graph $G$ (each
+self-loop contributes $1$ to the degree of the node that it is incident
+to).
+
+\paragraph{Stronger Expander Decomposition.}
+The core of this paper is to identify a stronger notion of the well-known \emph{expander decomposition} \cite{KannanVV04}
+which states that, given any graph $G=(V,E)$ and any parameter $\phi>0$,
+there is a partition $\uset=(U_{1},\dots,U_{k})$ of $V$ into \emph{clusters}, such that: 
+\begin{enumerate}
+\item $\sum_{i}|E(U_{i},V\setminus U_{i})|=\tilde{O}(\phi m)$.
+\item For all $i$, $G[U_{i}]$ is a $\phi$-expander.
+\end{enumerate}
+%We call the sets in $\uset$ \emph{clusters}.
+Basically, the decomposition says that one can remove $\tilde{O}(\phi)$-fraction
+of edges so that each connected component in the remaining graph is a $\phi$-expander. As
+expanders have many algorithm-friendly properties such as, having low diameter,
+small mixing time, etc., this decomposition has found numerous applications
+across areas, including property testing \cite{GoldreichR98,KumarSS18}, approximation
+algorithms \cite{KleinbergR96,Trevisan05}, fast graph algorithms
+\cite{SpielmanT11-SecondJournal,Sherman13,KelnerLOS14}, distributed
+algorithms \cite{Censor-HillelHK17,ChangPZ19,ChangS19,EdenFFKO19},
+and dynamic algorithms \cite{NanongkaiS17,Wulff-Nilsen17,NanongkaiSW17}.
+
+In this paper, we propose a stronger notion of the expander decomposition. For parameters
+$\alpha,\phi >0$, we define an \emph{$(\alpha,\phi)$-boundary-linked
+expander decomposition} of $G$ as a partition $\uset=(U_{1},\dots,U_{k})$
+of $V$, together with $\phi_{1},\dots,\phi_{k}\ge\phi$, such that:
+\begin{enumerate}
+\item \label{enu:boundary}$\sum_{i}|E(U_{i},V\setminus U_{i})|=\tilde{O}(\phi m)$.
+\item \label{enu:linked}For all $i$, $G[U_{i}]^{\alpha/\phi_{i}}$ is
+a $\phi_{i}$-expander.
+\item \label{enu:sparse cut}For all $i$, $|E(U_{i},V\setminus U_{i})|\le\tilde{O}(\phi_{i}\vol_G(U_{i}))$.
+\end{enumerate}
+Compared to the the previous definition in \cite{KannanVV04}, we strengthen Property \ref{enu:linked}
+and additionally require Property \ref{enu:sparse cut}.
+%\footnote{Later, in \Cref{def:decomp}, we give a more general definition for the decomposition for a subset $U\subseteq V$ in $G$.} 
+Before discussing the power of the new decomposition, we start with 
+intuitive observations how it more faithfully captures the clustering structure of graphs.
+%We now briefly motivate the definition by showing how it more faithfully captures the clustering structure of graphs.
+It is instructive to
+think of $\alpha=1/\polylog(n)$ and $\phi=1/n^{o(1)}\ll\alpha$. 
+
+%\zihan{I think this motivation in this paragraph is not convincing enough. It is not clear why the ``more inside than outside" property is necessary.} 
+Intuitively, in a good graph clustering, vertices in a cluster are better connected to the inside of the cluster than to its outside.
+Observe that the stronger form of Property \ref{enu:linked} implies that, for every vertex $v\in U_{i}$, $\deg_{G[U_{i}]}(v)\ge\alpha\cdot\deg_{G[V\setminus U_{i}]}(v)$. Without this strengthening, there could be a vertex
+$v\in U_{i}$ where $\deg_{G[U_{i}]}(v)\ll\deg_{G[V\setminus U_{i}]}(v)$,
+which is counter-intuitive.% because $v$ connects to outside the cluster much more than within the cluster. %
+\begin{comment}
+More generally, Property \ref{enu:linked} implies that $|E_{G}(S,U_{i}\setminus S)|\ge\alpha|E_{G}(S,V\setminus U_{i})|$
+for all $S\subset U_{i}$ where $\vol_{G[U_{i}]^{\alpha/\phi_{i}}}(S)\le\vol_{G[U_{i}]^{\alpha/\phi_{i}}}(U_{i})/2$.
+\end{comment}
+{} Moreover, Property \ref{enu:sparse cut} additionally implies that
+$\deg_{G[V-U_{i}]}(v)\le\tilde{O}(\phi_{i})\cdot\deg_{G[U_{i}]}(v)$
+for most $v\in U_{i}$. That is, most vertices also have few connection to the outside of the cluster which again matches our intuitive understanding of a good graph
+clustering.
+
+We say that the decomposition $\uset$ has slack $s \ge 1$ if we relax Property \ref{enu:linked} as follows:
+for all $i$, $G[U_{i}]^{\alpha/\phi_{i}}$ is a $(\phi_{i}/s)$-expander. We say that $\uset$ has no slack if $s=1$.
+
+\begin{comment}
+The name \emph{boundary-linked} comes from the fact that each boundary
+edges $E(U_{i},V\setminus U_{i})$ of cluster $U_{i}$ contributes
+the large weight of $\alpha/\phi_{i}$ to the volume in $G[U_{i}]^{\alpha/\phi_{i}}$
+\end{comment}
+{} 
+
+\paragraph{The Expander Hierarchy.}
+%
+Let $\uset$ be an $(\alpha,\phi)$-boundary-linked expander decomposition
+of $G$. Suppose that we contract each cluster $U_{i}\in\uset$ into
+a vertex where we keep parallel edges and removes self-loops. Let
+$G_{\uset}$ denote the contracted graph. Observe that $\vol(G_{\uset})=\sum_{i}|E_{G}(U_{i},V\setminus U_{i})|=\tilde{O}(\phi m)$.
+So $\vol(G_{\uset})\ll\vol(G)$ for small enough $\phi$. Repeating
+the process of decomposition and contraction leads to the following
+definition. A sequence of graphs $(G^{0},\dots,G^{t})$ is an \emph{$(\alpha,\phi)$-expander
+	decomposition sequence} of $G$ if $G^{0}=G$, $G^{t}$ has no edges,
+and for each $i\ge0$, there is an $(\alpha,\phi)$-boundary-linked
+expander decomposition $\uset_{i}$ where $G^{i+1}=G_{\uset_{i}}^{i}$.
+
+Now, observe that the sequence $(G^{0},\dots,G^{t})$ naturally corresponds
+to a tree $T$ where the set of vertices at level $i$ of $T$ corresponds
+to vertices of $G^{i}$ (i.e.~$V_{i}(T)=V(G^{i})$) and if a vertex
+$u_{i}\in V(G^{i})$ is contracted to a super-vertex $u_{i+1}\in V(G^{i+1})$,
+then we add an edge $(u_{i},u_{i+1})\in T$ with weight $\deg_{G^{i}}(u_{i})$.
+%\footnote{Strictly speaking, $T$ is a forest if $G$ is not connected.}
+We call this tree an \emph{$(\alpha,\phi)$-expander hierarchy}, which is
+the central object of this paper. We say that $T$ has slack $s$ if each $\uset_i$ from the $(\alpha,\phi)$-expander decomposition sequence has slack at most $s$.
+
+
+Our main result shows that an expander hierarchy is robust enough to be maintained
+under edges updates in subpolynomial update time.
+
+%Let $\uset$ be an $(\alpha,\phi)$-boundary-linked expander decomposition
+%of $G$. 
+%We contract each cluster $U\in\uset$ in $G$ into
+%a vertex, where we keep parallel edges and removes self-loops, and let
+%$G_{\uset}$ be the contracted graph. Repeating
+%the process of decomposition and contraction leads to the following notion. We say a sequence of graphs $(G^{0},\dots,G^{t})$ is an \emph{$(\alpha,\phi)$-expander
+%decomposition sequence} of $G$ if (i) $G^{0}=G$;
+%(ii) $E(G^{t})=\emptyset$;
+%and (iii) for each $0\le i\le t-1$, the graph $G^{i+1}$ is the contracted graph of $G^i$ with respect to some $(\alpha,\phi)$-boundary-linked
+%expander decomposition $\uset_{i}$, namely $G^{i+1}=G_{\uset_{i}}^{i}$.
+%From the definition of $(\alpha,\phi)$-expander
+%decomposition, for each $0\le i\le t-1$, $\vol(G^{i+1})=\tilde{O}(\phi\cdot\vol(G^{i}))$. Therefore, we are guaranteed that $t=O(\log_{1/\phi}m)$.
+%
+%Observe that the sequence $(G^{0},\dots,G^{t})$ naturally corresponds to a tree $T$ with integral weights on its edges, where the vertices at the $i$-th level of $T$ corresponds
+%to vertices of $G^{i}$, 
+%%(i.e.~$V_{i}(T)=V(G^{i})$) 
+%and if a vertex $u\in V(G^{i})$ belong to the cluster in the decomposition $\uset_i$ that corresponds to the vertex $u'\in V(G^{i+1})$,
+%then there is an edge $(u,u')$ in $T$ with weight $\deg_{G^{i}}(u)$.
+%%\footnote{Strictly speaking, $T$ is a forest if $G$ is not connected.}
+%We call this tree an \emph{$(\alpha,\phi)$-expander hierarchy} of $G$, which is the central object of this paper. We say that $T$ has slack $s$ if each $\uset_i$ from the $(\alpha,\phi)$-expander decomposition sequence has slack at most $s$.
+%
+%Our main result is summarized in the following theorem:
+%shows that we can maintain an expander hierarchy under adaptive dynamic edges updates in subpolynomial update time.
+
+
+\begin{thm}
+\label{thm:main}There is an algorithm that, given an $n$-vertex unweighted graph $G$ undergoing edge insertions and deletions, explicitly maintains, with high probability, a $(1/\polylog(n),2^{-O(\log^{3/4}n)})$-expander hierarchy of $G$ with depth $O(\log^{1/4}n)$ and slack $2^{-O(\log^{1/2}n)}$ in $2^{O(\log^{3/4}n)}$ amortized update time. The algorithm works against an \textbf{adaptive} adversary.
+\end{thm}
+
+The algorithm in Theorem~\ref{thm:main} can be both \emph{derandomized} and \emph{deamortized}
+with essentially the same guarantee up to subpolynomial factors. We note however that the deamortized algorithm does not explicitly maintain the hierarchy, but supports queries of the following form: given a vertex $u$ of $G$, return 
+ a leaf-to-root path of $u$ in the hierarchy
+%a path connecting the vertex $u$ that serves as a leaf in the hierarchy to the root of the hierarchy,
+in $O(\log^{1/4}n)$ time.\footnote{This kind of guarantee is similar to the dynamic matching algorithm
+by \cite{BernsteinFH19} with worst-case update time.} 
+
+\subsection{Applications}
+\label{subsec:applications}
+%Now, we discuss the power of expander hierarchies.
+The dynamic algorithm for maintaining an expander hierarchy in \Cref{thm:main}
+and its derandomized and deamortized counterpart immediately imply a number
+of applications in dynamic graph algorithms. 
+\Cref{tab:application} shows that the high-level algorithm for each application can be described in only one or two sentences.
+%See \Cref{tab:application} for a high-level description of the algorithms for the applications. 
+%(although the analysis of correctness can be non-trivial). 
+
+
+Below, we discuss the contribution of each application. 
+We say a dynamic algorithm is \emph{fully dynamic} if it handles both
+edge insertions and deletions. Otherwise, it is \emph{incremental}
+or \emph{decremental}, meaning that it handles only insertions
+or only deletions of the edges, respectively. 
+
+\begin{table}
+\begin{tabular}{|>{\raggedright}p{0.33\textwidth}|>{\raggedright}p{0.65\textwidth}|}
+\hline 
+\textbf{Applications}  & \textbf{How to obtain from the expander hierarchy $T$ }\tabularnewline
+\hline 
+\hline 
+Tree flow sparsifier & Return $T$ itself.\tabularnewline
+\hline 
+Vertex cut sparsifier w.r.t.~a terminal set $C$  & Return the union of root-to-leaf paths of $T$ over all vertices $u\in C$.
+Denoted it by $T_{C}$.\tabularnewline
+\hline 
+$s$-$t$ max flow, $s$-$t$ min cut, multi-commodity cut/flow with
+a terminal set $C$  & Solve the problem on $T_{\{s,t\}}$ or $T_{C}$, i.e.~the vertex
+cut sparsifier defined in the line above.\tabularnewline
+\hline 
+Conductance and sparsest cut  & Implement the $\mathsf{Top}$ $\mathsf{Tree}$ data structure on $T$.\tabularnewline
+\hline 
+Pairwise connectivity & Given $u$ and $v$, check if the roots of $u$ and of $v$ in $T$
+are the same.\tabularnewline
+\hline 
+Treewidth decomposition on constant degree graphs  & Return $T$ itself. For each level-$i$ node $x\in V_{i}(T)$ that
+corresponds to a vertex $u_{i}\in V(G^{i})$, the bag $B_{x}$ contains
+the original endpoints in $G$ of the edges incident to $u_{i}$ in
+$G^{i}$.\tabularnewline
+\hline 
+\end{tabular}
+
+\caption{Applications of an expander hierarchy $T$ of depth $\protect\dep(T)$, that originates from the expander decomposition sequence $(G^{0},\dots,G^{\protect\dep(T)})$ of $G$. All problems are on unweighted graphs. \label{tab:application}}
+\end{table}
+
+\paragraph{Tree Flow Sparsifiers.}
+%
+Our first application is the \emph{first} non-trivial fully-dynamic
+(or even decremental) algorithm for \emph{tree flow sparsifiers},
+which will be used to obtain many other applications in the paper. Intuitively, a tree
+flow sparsifier is a tree that approximately captures the flow/cut structure in a graph. As the formal definition of tree flow
+sparsifiers is a bit hard to digest, here we define a simpler and an almost equivalent notion of \emph{tree cut sparsifiers. }A\emph{ tree
+cut sparsifier $T$ }of a graph $G=(V,E)$ with quality $q$ is a
+weighted rooted tree such that (i) the leaves of $T$ corresponds to the vertex set $V$ of $G$, and (2) for any pair $A,B$ of disjoint subsets of $V$, $\mincut_{T}(A,B)\le\mincut_{G}(A,B)\le q\cdot\mincut_{T}(A,B)$
+where, for any graph $H$, $\mincut_{H}(A,B)$ denotes the value of a minimum cut separating $A$ from $B$ in $H$. 
+
+%\zihan{last paragraph we have just defined the cut sparsifier, and in this section we switch to discuss flow sparsifiers?}
+Tree flow sparsifiers have been extensively studied in the static
+setting \cite{BartalL99,Racke02,HarrelsonHR03,BienkowskiKR03,RackeS14,RackeST14}
+and have found many applications in approximation algorithms \cite{AndreevGGMM09,BansalFKMNNS14,ChekuriKS13,Racke08,RackeS14}
+and fast algorithms for computing max-flow \cite{Sherman13,KelnerLOS14}. Currently,
+the fastest algorithm for computing a tree flow sparsifier takes $\tilde{O}(m)$ time to produce a sparsifier of quality $O(\log^{4}n)$
+with high probability \cite{RackeST14,Peng16}. 
+However, only little progress has been obtained in the dynamic setting. 
+Very recently, Goranci,
+Henzinger, and Saranurak \cite{GoranciHS19inc} show that, by calling
+the static algorithm of \cite{RackeST14} in a blackbox manner, they
+can obtain an \emph{incremental} algorithm\footnote{They also show the same trade-off for the weaker \emph{offline} fully
+	dynamic setting where the whole sequence of updates and queries is
+	given from the beginning.}  for maintaining tree flow
+sparsifiers with $\log^{O(\ell)}n$ quality in $\tilde{O}(n^{1/\ell})$
+worst-case update time, for any $\ell>1$, but their technique inherently could not handle edge deletions.
+The major reason for this lack of progress in dynamic algorithms is the fact that all existing static constructions for tree flow sparsifiers work in a \emph{top-down} manner, which is difficult to dynamize.
+%===========
+%Unfortunately, all previous algorithms inherently have the same
+%drawback that it might require recomputing from scratch, after a few adversarial edge deletions. The high-level reason is that all previous work construct the tree flow sparsifier in a complicated \emph{top-down} manner, which
+%is difficult to dynamize.
+
+We show that an expander hierarchy is itself a tree flow sparsifier. In particular, this  hierarchy implies the first \emph{static}
+tree flow sparsifier based on a \emph{bottom-up} clustering algorithm and is arguably the conceptually simplest of all
+known constructions. The key feature of this construction is that it can be maintained dynamically, as summarized in the following corollary.
+
+\begin{cor}
+\label{thm:tree-flow-sparsifier}There is a fully dynamic deterministic
+algorithm on an unweighted $n$-vertex graph that explicitly maintains
+a tree flow sparsifier with quality $n^{o(1)}$ in $n^{o(1)}$
+amortized update time.
+\end{cor}
+There has been recent interest in designing dynamic algorithms for maintaining trees that preserve important features or graphs, e.g., distances. One example is the work on dynamic low-stretch spanning trees that achieves sub-polynomial stretch~\cite{ForsterG19,ChechikZ20}, while in the static there are constructions that give nearly logarithmic stretch~\cite{Abraham2012using}. Driven by this, our work can be thought as a first step in understanding dynamic algorithms for maintaining trees that preserve the cut/flow structure of graphs.
+
+\begin{comment}
+Vertex Cut Sparsifiers.
+
+Informally, vertex cut sparsifiers of a graph $G=(V,E)$ w.r.t. terminal
+set $C\subseteq V$ are graphs whose number of vertices is much fewer
+than $|V(G)|$ but preserves all relevant cut information about the
+set $C$.
+
+Given a $q$-quality tree cut sparsifier $T$ of $G$ and the set
+$C\subseteq V$, let $T_{C}$ be the union of root-to-leaf paths in
+$T$ over all vertices $u\in C$. One can prove that, for any two
+disjoint sets $A,B\subset C$, $\mincut_{T_{C}}(A,B)\le\mincut_{G}(A,B)\le q\cdot\mincut_{T_{C}}(A,B).$
+That is, $T_{C}$ is a vertex cut sparsifier with respect to $C$
+with quality $q$. Combining this fact with 
+\begin{cor}
+[Vertex cut sparsifier]There is a fully dynamic deterministic algorithm
+on an unweighted $n$-vertex graph with $n^{o(1)}$ worst-case update
+time such that, given a terminal set $C$, it returns a $n^{o(1)}$-quality
+vertex cut sparsifier w.r.t. $C$ in $O(|C|\log n)$ time.
+\end{cor}
+
+\end{comment}
+
+
+\paragraph{Flow/Cut-based Problems.}
+Using the above theorem, we improve upon the previous results on a wide-range of dynamic cut and flow problems whose previous fully dynamic (and even
+decremental) algorithms either require $\Omega(n)$ update time\footnote{This includes the incremental exact max flow algorithm by \cite{GuptaK18}
+and the dynamic conductance algorithm by \cite{BrandNS19}.} or $\Omega(n)$ query time\footnote{This is by using dynamic graph sparsifiers \cite{AbrahamDKKP16} and
+running static algorithms on top of the sparsifier.}, as summarized in the following corollary.
+\begin{cor}
+\label{cor:cut and flow}There is a fully dynamic deterministic algorithm
+on an unweighted $n$-vertex graph with $n^{o(1)}$ update
+time that can return an $n^{o(1)}$-approximation to queries of the following problems:
+\begin{enumerate}[noitemsep,topsep=0pt]
+\item \label{maxflow} $s$-$t$ maximum flow, $s$-$t$ minimum cut;
+\item \label{cut}lowest conductance cut, sparsest cut; and
+\item\label{multi} multi-commodity flow, multi-cut, multi-way cut, and vertex cut sparsifiers.
+\end{enumerate}
+For problems in \ref{maxflow} and \ref{cut}, the query time is $O(\log^{1/6}n)$, while for problems in \ref{multi}, it is $O(|C|\log^{1/6}n)$ where $C$ is the terminal set of the respective problem.
+For problems in \ref{maxflow} and \ref{multi}, the update time is worst-case, while it is amortized for problems in \ref{cut}.
+\end{cor}
+
+\begin{comment}
+All algorithms above exploit the fact that a expander hierarchy is
+a tree flow sparsifier and that we can maintain expander hierarchy
+quickly. 
+\end{comment}
+Previous sub-linear time algorithms are known only for the incremental
+setting. There are incremental $\log^{O(\ell)}n$-approximation algorithms
+with $O(n^{1/\ell})$ update time for all the problems
+in \Cref{cor:cut and flow} \cite{GoranciHS19inc}.
+
+Although our approximation ratio of $n^{o(1)}$ is moderately high, we believe that our results might serve as an efficient building block to $(1+\epsilon)$-approximation dynamic max flow and minimum cut algorithms,
+analogous to the previous development in the static setting: A fast
+static $n^{o(1)}$-approximate (multi-commodity) max flow algorithm
+was first shown by Madry \cite{Madry10}, and later, the $(1+\epsilon)$-approximate
+algorithms were devised \cite{Sherman13,KelnerLOS14,Peng16,Sherman17}
+by combining Madry's technique with the \emph{gradient-descent-based
+method}. Although the gradient-descent-based method in the dynamic
+setting is currently unexplored, we hope that our result will motivate
+further investigation in this interesting direction.
+
+\paragraph{Connectivity: Bypassing the NSW Framework.}
+Very recently, Chuzhoy et al.~\cite{ChuzhoyGLNPS19det} combine their
+new balanced cut algorithm with the framework of Nanongkai, Saranurak,
+and Wulff-Nilsen (NSW) \cite{NanongkaiSW17}, and obtain a deterministic
+dynamic connectivity algorithm with $n^{o(1)}$ worst-case update
+time, answering a major open problem of the field. 
+
+Here, we show a significantly simplified algorithm which completely bypasses 
+the complicated framework by \cite{NanongkaiSW17}.
+% and  to some extent tailored to (minimum) spanning forests.
+Our algorithm simply follows from the observation
+that a graph $G$ is connected iff the top level of an expander hierarchy
+$T$ of $G$ contains only one vertex. Also, two vertices $u$ and
+$v$ are connected iff the roots of $u$ and $v$ in $T$ are the
+same. Interestingly, our algorithm is the first algorithm for dynamic connectivity problem that does \emph{not} explicitly maintain a spanning forest.
+\begin{cor}
+\label{cor:conn}There is a fully dynamic deterministic algorithm
+on an $n$-vertex graph $G$ that maintains connectivity of $G$ using
+$n^{o(1)}$ worst-case update time and also supports pairwise connectivity
+in $O(\log^{1/6}n)$ time.
+\end{cor}
+
+
+\paragraph{Treewidth.}
+%
+Computing a \emph{treewidth decomposition} with approximately minimum
+width is a core problem in the area of fixed-parameter tractable algorithms
+\cite{RobertsonS95b,Bodlaender96,Reed92,FeigeM06,Amir10,BodlaenderDDFLP16,FominLSPW18}.
+We observe that, on constant degree graphs, an expander hierarchy
+itself gives a treewidth decomposition. Hence, we obtain the first
+non-trivial dynamic algorithm for this problem.\footnote{Dvorak, Kupec, and Tuma \cite{DvorakKT13} show a fully dynamic algorithm
+for maintaining a \emph{treedepth decomposition}, which is closely
+related to a treewidth decomposition. Let $\text{td}(G)$ denote the
+\emph{treedepth} of a graph $G$. It is known that $\tw(G)\le\text{td}(G)\le O(\tw(G)\log n)$
+\cite{BodlaenderGHK95}. However, the update time of the algorithm
+\cite{DvorakKT13} is proportional to a tower of height $\text{td}(G)$,
+which is super-linear when $\text{td}(G)=\omega(\log^{*}n)$. So this
+algorithm might take super-linear time even when $\tw(G)=O(1)$.} Our result is summarized in the following corollary, where $\tw(G)$ is the treewidth of a graph $G$ (i.e.~the
+minimum width over all tree decomposition of $G$). 
+\begin{cor}
+\label{cor:treewidth}There is a fully dynamic deterministic algorithm
+on a constant degree $n$-vertex graph $G$ that explicitly maintains
+a treewidth decomposition of width $\tw(G)\cdot n^{o(1)}$ in $n^{o(1)}$ amortized update time.
+\end{cor}
+
+
+
+\subsection{Comparison of Techniques}
+
+\label{sec:related} 
+
+The expander hierarchy is strictly stronger than the so-called \emph{low-diameter
+	hierarchy} appeared in the algorithms for constructing low-stretch spanning trees in both the static \cite{AlonKPW95} and dynamic setting \cite{ForsterG19,ChechikZ20}.
+The low-diameter hierarchy is similar to the expander hierarchy, except
+that each cluster is only guaranteed to have low diameter. Structurally,
+the expander hierarchy is strictly stronger since every $\phi$-expander
+automatically has low diameter $\tilde{O}(1/\phi)$, but some low-diameter
+graph has very bad expansion. This is why the low-diameter hierarchy
+could not be applied to cut/flow-based problems. Algorithmically,
+previous approaches for maintaining the low-diameter hierarchy \cite{ForsterG19,ChechikZ20}
+inherently have amortized update time guarantee and assume an \emph{oblivious}
+adversary, while our algorithm using the expander hierarchy can be
+made worst-case and deterministic.
+
+Expander decomposition has almost never been used in a hierarchical
+manner. Many algorithms perform the decomposition only once \cite{Trevisan05,ChekuriKS05,ChekuriKS13}
+and some recursively decompose the graph by removing all edges inside
+clusters, instead of contracting each cluster (e.g.~\cite{SpielmanT11-SecondJournal,AndoniCKQWZ16,JambulapatiS18,ChangPZ19,EdenFFKO19}
+for static algorithms and~\cite{bernstein2020fullydynamic,ChuzhoyK2019new}
+for dynamic ones). An exception is the sensitivity connectivity oracle
+by Patrascu and Thorup~\cite{PatrascuT07}, which decomposes a graph
+into a certain hierarchy of expanders. Unfortunately, their hierarchy
+is not robust and inherently can handle only a single batch
+of updates, so it does not work in the standard dynamic setting.
+
+The dynamic connectivity and minimum spanning forest algorithm by
+Nanongkai et al.~\cite{NanongkaiSW17} repeatedly applies the expander
+decomposition and has a bottom-up flavor as in ours, but their underlying
+structure does \emph{not} actually yield a hierarchy. More specifically,
+while each cluster in our expander hierarchy is contracted into a single vertex in the next level,
+their cluster can only be ``compressed'' into a smaller set, which
+might even be cut through in the next level. This leads to a much
+more complicated structure and requires an ad hoc treatment. The similar
+structure appears in the very recent work on dynamic $c$-edge connectivity
+by Jin and Sun~\cite{JinS2020fully}. We bypass such complication
+via the boundary-linked expander decomposition and obtain the simplified
+dynamic connectivity algorithms and other applications. We expect
+that our clean hierarchy will be easy to work with and lead to more
+interesting applications in the future.
+
+Very recently, the concurrent work of Chen et al.~\cite{ChenGHPS20vertexsparsifier}
+shows how to dynamize several known constructions of vertex sparsifiers
+for various problems. One of their applications is a fully dynamic
+algorithm for $s$-$t$ maximum flow and minimum cuts. Their algorithm
+works against an oblivious adversary, has $\Ot(n^{2/3})$ amortized
+update time and, given a query, returns an $O(\log n(\log\log n)^{O(1)})$-approximation
+in $\Ot(n^{2/3})$ time. They also extend the algorithm to work against
+an adaptive adversary while supporting updates and queries in $\tilde{O}(m^{3/4})$
+time. Comparing with Item~\ref{maxflow} from \Cref{cor:cut and
+	flow}, our algorithm has $n^{o(1)}$ worst-case update time and $O(\log^{1/6}n)$
+query time and is deterministic, but our approximation factor is worse.
+
+%
+%
+%\subsection{Related Work}
+%\label{sec:related}
+%
+%A strictly weaker notion of expander hierarchy appears in the context
+%of computing low-stretch spanning trees both in the static \cite{AlonKPW95}
+%and dynamic setting \cite{ForsterG19,ChechikZ20}. %
+%\begin{comment}
+%They similarly construct a bottom-up hierarchy by alternating between
+%computing the \emph{low-diameter decomposition }CITE and contracting
+%each cluster.
+%\end{comment}
+%{} Their \emph{low-diameter hierarchy} is similar to the expander hierarchy, while in the low-diameter hierarchy, each cluster is only guaranteed to have low diameter. 
+%Structurally, the expander hierarchy is strictly stronger since every $\phi$-expander automatically has low  diameter $\tilde{O}(1/\phi)$, but some low-diameter graph can have very low expansion. This is why the low-diameter hierarchy could not be applied to cut/flow-based problems. Algorithmically, previous approaches for maintaining
+%the low-diameter hierarchy \cite{ForsterG19,ChechikZ20} inherently have amortized update time guarantee
+%%because they use the Even-Shiloach tree data structure \cite{EvenS81}, 
+%and assume an \emph{oblivious} adversary, while our algorithm using the 
+%expander hierarchy can be made worst-case and deterministic.
+%
+%The standard expander decomposition has almost never been used
+%in a hierarchical manner. 
+%% (see \Cref{sec:overview}). 
+%Many algorithms perform the decomposition only once \cite{Trevisan05,ChekuriKS05,ChekuriKS13}
+%and some proceed by removing all edges inside clusters instead of contracting each cluster \cite{SpielmanT11-SecondJournal,AndoniCKQWZ16,JambulapatiS18,ChangPZ19,EdenFFKO19}. Very recently, Bernstein et al.~\cite{bernstein2020fullydynamic} use a dynamic algorithm for maintaining such a non-hierarchical decomposition to dynamically maintain an \emph{edge-sparsifier} of a graph (e.g.~a spanner or a cut sparsifier) which only sparsifies edges of a graph.
+%In contrast, the stronger boundary-linked expander decomposition and the expander hierarchy imply a \emph{vertex-sparsifier} which sparsifies both vertices and edges of a graph, which in turn gives flow and cuts applications in \Cref{cor:cut and flow}. 
+%We expect the expander hierarchy will pave the way for dynamically using expanders in a hierarchical way and give more interesting applications in the future.
+%
+%The NSW framework \cite{NanongkaiSW17} for dynamic connectivity and
+%minimum spanning forests actually exploits the standard expander
+%decomposition in the bottom-up and hierarchical way. However, the standard expander decomposition
+%is not robust enough and so they need to fix this by employing a complicated
+%tool based on the top-tree data structure \cite{HolmLT01} which 
+%to some extent is tailored to (minimum) spanning forests. This top-tree-based framework is also adapted in an ad hoc manner in the very recent work on dynamic $c$-edge connectivity \cite{JinS2020fully}.
+%
+%Prior to \cite{NanongkaiSW17}, Patrascu and Thorup \cite{PatrascuT07} show an algorithm for maintaining connectivity information in a weaker model called the \emph{sensitivity} model.
+%Their high-level approach is to hierarchically decompose a graph using the standard expander decomposition as well, but they fix the robustness issue of the standard expander decomposition in a very different way than the ways used in \cite{NanongkaiSW17} and in this paper.\footnote{Roughly speaking, they need that, in a level-$i$ cluster $C$, the level-$i$ edges in $C$ must be \emph{well-linked} in $C$. Boundary edges of each cluster do not play a key role in the definition like our expander hierarchy.} The hierarchy in \cite{PatrascuT07} seems quite specific to the weaker sensitivity model and hard to dynamize.
+%
+%Very recently, Chen et al.~\cite{ChenGHPS20vertexsparsifier} give a framework for dynamizing several known constructions of vertex sparsifiers for various problems, including cuts, distance, and effective resistance. One of their applications is a fully dynamic algorithm for $s$-$t$ maximum flow and minimum cuts. Their algorithm works against an oblivious adversary, has $\Ot(n^{2/3})$ amortized update time and, given a query, returns an $O(\log n (\log\log n)^{O(1)})$-approximation in $\Ot(n^{2/3})$ time. They also extend the algorithm to work against an adaptive adversary while supporting updates and queries in $\tilde{O}(m^{3/4})$ time.
+%Comparing with Item~\ref{maxflow} from \Cref{cor:cut and flow}, our algorithm has $n^{o(1)}$ worst-case update time and $O(\log^{1/6}n)$ query time and is deterministic, but our approximation factor is worse.

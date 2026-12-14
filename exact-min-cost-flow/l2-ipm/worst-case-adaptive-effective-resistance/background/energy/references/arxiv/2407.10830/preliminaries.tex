@@ -1,0 +1,17 @@
+\section{Preliminaries}
+
+
+\paragraph{Linear Algebra. } We denote vectors as lower case bold letters $\aa$, and matrices as upper case bold letters $\AA$. Given a vector $\aa \in \R^X$ and a subset $Y \subseteq X$ we let $\aa[X]$ denote the vector $\aa$ restricted to the coordinates in $X$, and we let $\aa(X) = \sum_{x \in X} \aa(x)$. For a vector $\uu \in \R^n$, we let $\diag(\uu) \in \R^{n \times n}$ denote the diagonal matrix with entries of $\uu$ on the diagonal.
+
+\paragraph{Graphs.} We work with a capacitated input graph $G =(V,E,\uu)$ where $\uu$ is the function that assigns each edge $e \in E$ a capacity $\uu(e) \geq 1$. We define $\vol_G(v)$ for every vertex $v \in V$ as the weighted degree, i.e. $\vol_G(v) = \sum_{e \in E, v \in e} \uu(e)$ and denote by $\deg_G(v)$ the combinatorial degree, i.e. $\deg_G(v) =  \sum_{e \in E : v \in e} 1$. We extend this notion to sets where $X \subseteq V$, $\vol_G(X) = \sum_{v \in X} \vol_G(v)$ and $\deg_G(X) = \sum_{v \in X} \deg_G(v)$. For uncapacitated graphs, note that degrees and volumes coincide.
+
+For directed graphs, we let the in-degree of vertex $v$ be equal to the number of edges $(w, v)$ whose head is $v$, and we let the out-degree of $v$ be the number of edges $(v, w)$ whose tail is $v$. 
+
+We say that a graph $G$ is a $\phi$-expander if for every $S \subseteq V$ with $\vol_G(S) \leq \vol_G(V)/2$, we have $\uu(E(S, V \setminus S)) \geq \phi \cdot \vol_G(S)$.
+
+Given a tree $T$, we denote with $T[u, v]$ the unique tree path from vertex $u$ to vertex $v$. 
+
+Finally, we define the mincut between two sets of vertices in a graph $G$.
+\begin{definition}
+Given a graph $G=(V,E, \uu)$ and two disjoint sets $A, B \subseteq V$, we denote by $\mincut_G(A,B)$ the minimum value $\uu(E_G(A', V \setminus A'))$ achieved by any set $A'$ with $A \subseteq A' \subseteq V \setminus B$.
+\end{definition}

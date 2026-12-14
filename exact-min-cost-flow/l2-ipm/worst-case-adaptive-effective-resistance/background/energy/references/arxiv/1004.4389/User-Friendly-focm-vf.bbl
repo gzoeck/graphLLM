@@ -1,0 +1,333 @@
+\begin{thebibliography}{HMT11}
+
+\bibitem[AC09]{AC09:Fast-Johnson-Lindenstrauss}
+N.~Ailon and B.~Chazelle.
+\newblock The fast {J}ohnson--{L}indenstrauss transform and approximate nearest
+  neighbors.
+\newblock {\em SIAM J. Comput.}, 39(1):302--322, 2009.
+
+\bibitem[AM07]{AM07:Fast-Computation}
+D.~Achlioptas and F.~McSherry.
+\newblock Fast computation of low-rank matrix approximations.
+\newblock {\em J. Assoc. Comput. Mach.}, 54(2):Article 10, 2007.
+\newblock (electronic).
+
+\bibitem[AW02]{AW02:Strong-Converse}
+R.~Ahlswede and A.~Winter.
+\newblock Strong converse for identification via quantum channels.
+\newblock {\em IEEE Trans. Inform. Theory}, 48(3):569--579, Mar. 2002.
+
+\bibitem[Bha97]{Bha97:Matrix-Analysis}
+R.~Bhatia.
+\newblock {\em Matrix Analysis}.
+\newblock Number 169 in Graduate Texts in Mathematics. Springer, Berlin, 1997.
+
+\bibitem[Bha07]{Bha07:Positive-Definite}
+R.~Bhatia.
+\newblock {\em Positive Definite Matrices}.
+\newblock Princeton Univ. Press, Princeton, NJ, 2007.
+
+\bibitem[Bog98]{Bog98:Gaussian-Measures}
+V.~Bogdanov.
+\newblock {\em Gaussian Measures}.
+\newblock American Mathematical Society, Providence, RI, 1998.
+
+\bibitem[Buc01]{Buc01:Operator-Khintchine}
+A.~Buchholz.
+\newblock Operator {K}hintchine inequality in non-commutative probability.
+\newblock {\em Math. Ann.}, 319:1--16, 2001.
+
+\bibitem[Buc05]{Buc05:Optimal-Constants}
+A.~Buchholz.
+\newblock Optimal constants in {K}hintchine-type inequalities for {F}ermions,
+  {R}ademachers and $q$-{G}aussian operators.
+\newblock {\em Bull. Pol. Acad. Sci. Math.}, 53(3):315--321, 2005.
+
+\bibitem[Che52]{Che52:Measure-Asymptotic}
+H.~Chernoff.
+\newblock A measure of the asymptotic efficiency for tests of a hypothesis
+  based on the sum of observations.
+\newblock {\em Ann. Math. Statist.}, 23(4):493--507, 1952.
+
+\bibitem[CM08]{CM08:Expansion-Properties}
+D.~Cristofides and K.~Markstr{\"o}m.
+\newblock Expansion properties of random {C}ayley graphs and vertex transitive
+  graphs via matrix martingales.
+\newblock {\em Random Structures Algs.}, 32(8):88--100, 2008.
+
+\bibitem[CR07]{CR07:Sparsity-Incoherence}
+E.~Cand{\`e}s and J.~K. Romberg.
+\newblock Sparsity and incoherence in compressive sampling.
+\newblock {\em Inverse Problems}, 23(3):969--985, 2007.
+
+\bibitem[dlPG02]{PG02:Decoupling}
+V.~H. de~la Pe{\~n}a and E.~Gin{\'e}.
+\newblock {\em Decoupling: From Dependence to Independence}.
+\newblock Probability and its Applications. Springer, Berlin, 2002.
+
+\bibitem[DS02]{DS02:Local-Operator}
+K.~R. Davidson and S.~J. Szarek.
+\newblock Local operator theory, random matrices, and {B}anach spaces.
+\newblock In W.~B. Johnson and J.~Lindenstrauss, editors, {\em Handbook of
+  Banach Space Geometry}, pages 317--366. Elsevier, Amsterdam, 2002.
+
+\bibitem[DZ98]{DZ98:Large-Deviations}
+A.~Dembo and O.~Zeitouni.
+\newblock {\em Large Deviations: Techniques and Applications}.
+\newblock Springer, 2nd edition, 1998.
+
+\bibitem[Eff09]{Eff09:Matrix-Convexity}
+E.~G. Effros.
+\newblock A matrix convexity approach to some celebrated quantum inequalities.
+\newblock {\em Proc. Natl. Acad. Sci. USA}, 106(4):1006--1008, Jan. 2009.
+
+\bibitem[Eps73]{Eps73:Remarks-Two}
+H.~Epstein.
+\newblock Remarks on two theorems of {E.} {L}ieb.
+\newblock {\em Comm. Math. Phys.}, 31:317--325, 1973.
+
+\bibitem[Fre75]{Fre75:Tail-Probabilities}
+D.~A. Freedman.
+\newblock On tail probabilities for martingales.
+\newblock {\em Ann. Probab.}, 3(1):100--118, Feb. 1975.
+
+\bibitem[Gor85]{Gor85:Some-Inequalities}
+Y.~Gordon.
+\newblock Some inequalities for {G}aussian processes and applications.
+\newblock {\em Israel J. Math.}, 50(4):265--289, 1985.
+
+\bibitem[Gor92]{Gor92:Majorization-Gaussian}
+Y.~Gordon.
+\newblock Majorization of {G}aussian processes and geometric applications.
+\newblock {\em Probab. Theory Related Fields}, 91(2):251--267, 1992.
+
+\bibitem[Gro11]{Gro11:Recovering-Low-Rank}
+D.~Gross.
+\newblock Recovering low-rank matrices from few coefficients in any basis.
+\newblock {\em IEEE Trans. Inform. Theory}, 57(3):1548--1566, Mar. 2011.
+
+\bibitem[Hig08]{Hig08:Functions-Matrices}
+N.~J. Higham.
+\newblock {\em Functions of Matrices: Theory and Computation}.
+\newblock Society for Industrial and Applied Mathematics, Philadelphia, PA,
+  2008.
+
+\bibitem[HJ85]{HJ85:Matrix-Analysis}
+R.~A. Horn and C.~R. Johnson.
+\newblock {\em Matrix Analysis}.
+\newblock Cambridge Univ. Press, Cambridge, 1985.
+
+\bibitem[HJ94]{HJ94:Topics-Matrix}
+R.~A. Horn and C.~R. Johnson.
+\newblock {\em Topics in Matrix Analysis}.
+\newblock Cambridge Univ. Press, Cambridge, 1994.
+
+\bibitem[HMT11]{HMT11:Finding-Structure}
+N.~Halko, P.-G. Martinsson, and J.~A. Tropp.
+\newblock Finding structure with randomness: {S}tochastic algorithms for
+  constructing approximate matrix decompositions.
+\newblock {\em SIAM Rev.}, 53(2):217--288, June 2011.
+
+\bibitem[HP03]{HP03:Jensens-Operator}
+F.~Hansen and G.~K. Pedersen.
+\newblock {J}ensen's operator inequality.
+\newblock {\em Bull. London Math. Soc.}, 35:553--564, 2003.
+
+\bibitem[JX05]{JX05:Best-Constants}
+M.~Junge and Q.~Xu.
+\newblock On the best constants in some non-commutative martingale
+  inequalities.
+\newblock {\em Bull. London Math. Soc.}, 37:243--253, 2005.
+
+\bibitem[JX08]{JX08:Noncommutative-Burkholder-II}
+M.~Junge and Q.~Xu.
+\newblock Noncommutative {B}urkholder/{R}osenthal inequalities {II}:
+  {A}pplications.
+\newblock {\em Israel J. Math.}, 167:227--282, 2008.
+
+\bibitem[Lat05]{Lat05:Some-Estimates}
+R.~Lata{\l}a.
+\newblock Some estimates of norms of random matrices.
+\newblock {\em Proc. Amer. Math. Soc.}, 133(5):1273--1282, 2005.
+
+\bibitem[Lie73]{Lie73:Convex-Trace}
+E.~H. Lieb.
+\newblock Convex trace functions and the {W}igner--{Y}anase--{D}yson
+  conjecture.
+\newblock {\em Adv. Math.}, 11:267--288, 1973.
+
+\bibitem[Lin74]{Lin74:Expectations-Entropy}
+G.~Lindblad.
+\newblock Expectations and entropy inequalities for finite quantum systems.
+\newblock {\em Comm. Math. Phys.}, 39:111--119, 1974.
+
+\bibitem[LP86]{L-P86:Inegalites-Khintchine}
+F.~Lust-Piquard.
+\newblock In{\'e}galit{\'e}s de {K}hintchine dans {$C_p$ $(1 < p < \infty)$}.
+\newblock {\em C. R. Math. Acad. Sci. Paris}, 303(7):289--292, 1986.
+
+\bibitem[LPP91]{LPP91:Noncommutative-Khintchine}
+F.~Lust-Piquard and G.~Pisier.
+\newblock Noncommutative {K}hintchine and {P}aley inequalities.
+\newblock {\em Ark. Mat.}, 29(2):241--260, 1991.
+
+\bibitem[LT91]{LT91:Probability-Banach}
+M.~Ledoux and M.~Talagrand.
+\newblock {\em Probability in Banach Spaces: Isoperimetry and Processes}.
+\newblock Springer, Berlin, 1991.
+
+\bibitem[Lug09]{Lug09:Concentration-Measure}
+G.~Lugosi.
+\newblock Concentration-of-measure inequalities.
+\newblock Available at \url{http://www.econ.upf.edu/~lugosi/anu.pdf}, 2009.
+
+\bibitem[Mas07]{Mas07:Concentration-Inequalities}
+P.~Massart.
+\newblock {\em Concentration Inequalities and Model Selection: Ecole d'Et{\'e}
+  de Probabilit{\'e}s de Saint-Flour XXXIII---2003}.
+\newblock Number 1896 in Lecture Notes in Mathematics (LNM). Springer, 2007.
+
+\bibitem[McD98]{McD98:Concentration}
+C.~McDiarmid.
+\newblock Concentration.
+\newblock In {\em Probabilistic Methods for Algorithmic Discrete Mathematics},
+  number~16 in Algorithms and Combinatorics, pages 195--248. Springer, Berlin,
+  1998.
+
+\bibitem[MR95]{MR95:Randomized-Algorithms}
+R.~Motwani and P.~Raghavan.
+\newblock {\em Randomized Algorithms}.
+\newblock Cambridge Univ. Press, Cambridge, 1995.
+
+\bibitem[Nem07]{Nem07:Sums-Random}
+A.~Nemirovski.
+\newblock Sums of random symmetric matrices and quadratic optimization under
+  orthogonality constraints.
+\newblock {\em Math. Prog. Ser. B}, 109:283--317, 2007.
+
+\bibitem[Oli10a]{Oli10:Concentration-Adjacency}
+R.~I. Oliveira.
+\newblock Concentration of the adjacency matrix and of the {L}aplacian in
+  random graphs with independent edges.
+\newblock Available at \url{arXiv:0911.0600}, Feb. 2010.
+
+\bibitem[Oli10b]{Oli10:Sums-Random}
+R.~I. Oliveira.
+\newblock Sums of random {H}ermitian matrices and an inequality by {R}udelson.
+\newblock {\em Electron. Commun. Probab.}, 15:203--212, 2010.
+
+\bibitem[Par87]{Par87:Symmetric-Eigenvalue}
+B.~N. Parlett.
+\newblock {\em The Symmetric Eigenvalue Problem}.
+\newblock Number~20 in Classics in Applied Mathematics. Society for Industrial
+  and Applied Mathematics, Philadelphia, PA, 1987.
+
+\bibitem[Pau02]{Pau02:Completely-Bounded}
+V.~I. Paulsen.
+\newblock {\em Completely Bounded Maps and Operator Algebras}.
+\newblock Number~78 in Cambridge Studies in Advanced Mathematics. Cambridge
+  Univ. Press, Cambridge, 2002.
+
+\bibitem[Pet94]{Pet94:Survey-Certain}
+D.~Petz.
+\newblock A survey of certain trace inequalities.
+\newblock In {\em Functional analysis and operator theory}, volume~30 of {\em
+  Banach Center Publications}, pages 287--298, Warsaw, 1994. Polish Acad. Sci.
+
+\bibitem[Pis03]{Pis03:Introduction-Operator}
+G.~Pisier.
+\newblock {\em Introduction to Operator Spaces}.
+\newblock Cambridge Univ. Press, Cambridge, 2003.
+
+\bibitem[Rec09]{Rec09:Simpler-Approach}
+B.~Recht.
+\newblock Simpler approach to matrix completion.
+\newblock {\em J. Mach. Learn. Res.}, Oct. 2009.
+\newblock To appear. Available at
+  \url{http://pages.cs.wisc.edu/~brecht/papers/09.Recht.ImprovedMC.pdf}.
+
+\bibitem[Rud99]{Rud99:Random-Vectors}
+M.~Rudelson.
+\newblock Random vectors in the isotropic position.
+\newblock {\em J. Funct. Anal.}, 164:60--72, 1999.
+
+\bibitem[Rus02]{Rus02:Inequalities-Quantum}
+M.~B. Ruskai.
+\newblock Inequalities for quantum entropy: {A} review with conditions for
+  equality.
+\newblock {\em J. Math. Phys.}, 43(9):4358--4375, Sep. 2002.
+
+\bibitem[Rus05]{Rus05:Erratum-Inequalities}
+M.~B. Ruskai.
+\newblock Erratum: {I}nequalities for quantum entropy: {A} review with
+  conditions for equality [\emph{{J}. {M}ath. {P}hys.} 43, 4358 (2002)].
+\newblock {\em J. Math. Phys.}, 46(1):0199101, 2005.
+
+\bibitem[RV07]{RV07:Sampling-Large}
+M.~Rudelson and R.~Vershynin.
+\newblock Sampling from large matrices: {A}n approach through geometric
+  functional analysis.
+\newblock {\em J. Assoc. Comput. Mach.}, 54(4):Article 21, 19 pp., Jul. 2007.
+\newblock (electronic).
+
+\bibitem[Seg00]{Seg00:Expected-Norm}
+Y.~Seginer.
+\newblock The expected norm of random matrices.
+\newblock {\em Combin. Probab. Comput.}, 9:149--166, 2000.
+
+\bibitem[So09]{So09:Moment-Inequalities}
+A.~M.-C. So.
+\newblock Moment inequalities for sums of random matrices and their
+  applications in optimization.
+\newblock {\em Math. Prog. Ser. A}, Dec. 2009.
+\newblock (electronic).
+
+\bibitem[SST06]{SST06:Smoothed-Analysis}
+A.~Sankar, D.~A. Spielman, and S.-H. Teng.
+\newblock Smoothed analysis of the condition numbers and growth factors of
+  matrices.
+\newblock {\em SIAM J. Matrix Anal. Appl.}, 28(2):446--476, 2006.
+
+\bibitem[TJ74]{TJ74:Moduli-Smoothness}
+N.~Tomczak-Jaegermann.
+\newblock The moduli of smoothness and convexity and the {R}ademacher averages
+  of trace classes {$S_p$ $(1 \leq p < \infty)$}.
+\newblock {\em Studia Math.}, 50:163--182, 1974.
+
+\bibitem[Tro08]{Tro08:Conditioning-Random}
+J.~A. Tropp.
+\newblock On the conditioning of random subdictionaries.
+\newblock {\em Appl. Comput. Harmon. Anal.}, 25:1--24, 2008.
+
+\bibitem[Tro10]{Tro10:Improved-Analysis}
+J.~A. Tropp.
+\newblock Improved analysis of the subsampled randomized {H}adamard transform.
+\newblock {\em Adv. Adapt. Data Anal.}, 2010.
+\newblock To appear. Available at \url{arXiv:1011.1595}.
+
+\bibitem[Tro11a]{Tro11:Freedmans-Inequality}
+J.~A. Tropp.
+\newblock {F}reedman's inequality for matrix martingales.
+\newblock {\em Electron. Commun. Probab.}, 16:262--270, 2011.
+
+\bibitem[Tro11b]{Tro11:Joint-Convexity}
+J.~A. Tropp.
+\newblock From the joint convexity of quantum relative entropy to a concavity
+  theorem of {L}ieb.
+\newblock {\em Proc. Amer. Math. Soc.}, 2011.
+\newblock To appear. Available at \url{arXiv:1101.1070}.
+
+\bibitem[Tro11c]{Tro11:User-Friendly-Martingale-TR}
+J.~A. Tropp.
+\newblock User-friendly tail bounds for matrix martingales.
+\newblock ACM Report 2011-01, California Inst. Tech., Pasadena, CA, Jan. 2011.
+
+\bibitem[Ver09]{Ver09:Note-Sums}
+R.~Vershynin.
+\newblock A note on sums of independent random matrices after
+  {A}hlswede--{W}inter.
+\newblock Available at
+  \url{http://www-personal.umich.edu/~romanv/teaching/reading-group/ahlswede-w%
+inter.pdf}, 2009.
+
+\end{thebibliography}

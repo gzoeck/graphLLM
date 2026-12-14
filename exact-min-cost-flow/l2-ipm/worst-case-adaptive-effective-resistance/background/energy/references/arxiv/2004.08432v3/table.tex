@@ -1,0 +1,142 @@
+
+\section{Tables}
+\label{sec:tables}
+
+\begin{table}[H]
+	\begin{centering}
+		\begin{tabular}{|c|c|c|c|c|c|}
+			\hline 
+			\textbf{Reference} & \textbf{Year} & \textbf{Stretch} & \textbf{Size} & \textbf{Time} & \textbf{Adaptive?}\tabularnewline
+			\hline 
+			\hline 
+			\multicolumn{6}{|l|}{\textbf{Incremental}}\tabularnewline
+			\hline 
+			\cite{FeigenbaumKMSZ05} & 2005 & $2k-1$ & $O(kn^{1+1/(k-1)})$ & $\tilde{O}(kn^{1/(k-1)})$  & \tabularnewline
+			\hline 
+			\cite{Baswana08} & 2008 & $2k-1$ & $O(kn^{1+1/k})$ & $O(1)$ & \tabularnewline
+			\hline 
+			\cite{Elkin11} & 2007 & $2k-1$ & $O(kn^{1+1/k})$ & $O(1)$  & \tabularnewline
+			\hline 
+			\hline 
+			\multicolumn{6}{|l|}{\textbf{Fully dynamic (amortized)}}\tabularnewline
+			\hline 
+			\multirow{2}{*}{\cite{AusielloFI06}} & \multirow{2}{*}{2005} & 3 & $O(n^{1+1/2})$ & $O(\Delta)$ & adaptive \tabularnewline
+			\cline{3-6} 
+			&  & 5 & $O(n^{1+1/3})$ & $O(\Delta)$ & adaptive \tabularnewline
+			\hline 
+			\multirow{2}{*}{\cite{BaswanaKS12}} & \multirow{2}{*}{2008} & $2k-1$ & $\tilde{O}(k^{9}n^{1+1/k})$ & $O(7^{k})$ & \tabularnewline
+			\cline{3-6} 
+			&  & $2k-1$ & $\tilde{O}(kn^{1+1/k})$ & $O(k^{2}\log^{2}n)$ & \tabularnewline
+			\hline 
+			\multirow{2}{*}{\cite{ForsterG19}} & \multirow{2}{*}{2019} & $2k-1$ & $\tilde{O}(n^{1+1/k})$ & $O(k\log^{2}n)$ & \tabularnewline
+			\cline{3-6} 
+			&  & $\boldsymbol{2\log n-1}$ & $\boldsymbol{\tilde{O}(n)}$ & $\boldsymbol{\tilde{O}(1)}$ & \tabularnewline
+			\hline 
+			\textbf{This paper} &  & $\boldsymbol{\Otil(1)}$ & $\boldsymbol{\Otil(n \log W)}$ & $\boldsymbol{\Otil(1)}$ & adaptive\tabularnewline
+			\hline 
+			\hline 
+			\multicolumn{6}{|l|}{\textbf{Fully dynamic (worst-case)}}\tabularnewline
+			\hline 
+			\cite{Elkin11} & 2007 & $2k-1$ & $O(n^{1+1/k})$ & $\tilde{O}(mn^{-1/k})$ & \tabularnewline
+			\hline 
+			\multirow{3}{*}{\cite{BodwinK16}} & \multirow{3}{*}{2016} & 3 & $\tilde{O}(n^{1+1/2})$ & $\tilde{O}(n^{3/4})$ & \tabularnewline
+			\cline{3-6} 
+			&  & 5 & $\tilde{O}(n^{1+1/3})$ & $\tilde{O}(n^{5/9})$ & \tabularnewline
+			\cline{3-6} 
+			&  & 5 & $\tilde{O}(n^{1+1/2})$ & $\tilde{O}(n^{1/2})$ & \tabularnewline
+			\hline 
+			\multirow{2}{*}{\cite{BernsteinFH19}} & \multirow{2}{*}{2019} & $2k-1$ & $\tilde{O}(n^{1+1/k})$ & $O(1)^{k}\log^{3}n$ &
+			\tabularnewline
+			\cline{3-6} 
+			&  & $\boldsymbol{2\sqrt{\log n}-1}$ & $\boldsymbol{n2^{O(\sqrt{\log n})}}$ & $\boldsymbol{2^{O(\sqrt{\log n})}}$ & \tabularnewline
+			\hline 
+			\textbf{This paper} &  & $\boldsymbol{n^{o(1)}}$ & $\boldsymbol{\Otil(n \log W)}$ & $\boldsymbol{n^{o(1)}}$ & adaptive\tabularnewline
+			\hline 
+		\end{tabular}
+		\par\end{centering}
+	\caption{A list of dynamic spanner algorithms. Above, $n$ is a number of vertices,
+		$m$ is the number of initial edges, $\Delta$ is the maximum degree, and $k$ is any positive integer.
+		In the ``Year'' column, the year is according to the conference
+		version of the paper. If an algorithm assumes an oblivious adversary,
+		then we leave blank in the column ``Adaptive?''. All previous algorithms
+		that can handle adaptive updates are deterministic algorithms, while
+		our algorithms are randomized Monte Carlo. All incremental algorithms
+		have worst-case update time except \cite{Baswana08}. We highlight
+		\textbf{(in bold)} the results with spanner size at most $n^{1+o(1)}$
+		in $n^{o(1)}$ time.\label{tab:spanner}
+		}
+\end{table}
+
+
+\endinput
+
+\begin{table}[H]
+\begin{centering}
+\begin{tabular}{|c|>{\raggedright}p{0.15\textwidth}|c|l|>{\raggedright}p{0.15\textwidth}|>{\centering}p{0.15\textwidth}|}
+\hline 
+Capacity at & Concurrent / Throughput & Approx. & Time & Reference & Note\tabularnewline
+\hline 
+\hline 
+\multirow{4}{*}{Edge} & \multirow{2}{0.15\textwidth}{Concurrent} & $1+\epsilon$ & $(m+k)n/\epsilon^{2}$  & \cite{Madry10} & \tabularnewline
+\cline{3-6} 
+ &  & $\log^{4}n$ & $m+k$  & based on\cite{RackeST14,Peng16,SleatorT83} & Value only, Undirected only\tabularnewline
+\cline{2-6} 
+ & \multirow{2}{0.15\textwidth}{Throughput} & $1+\epsilon$ & $mn/\epsilon^{2}$  & \cite{Madry10} & \tabularnewline
+\cline{3-6} 
+ &  & $\log^{4}n$ & $m+k$  & based on\cite{RackeST14,Peng16,SleatorT83} & Value only, Undirected only\tabularnewline
+\hline 
+\multirow{4}{*}{Vertex } & \multirow{2}{0.15\textwidth}{Concurrent} & $1+\epsilon$ & $(m+k)n/\epsilon^{2}$  & implicit in \cite{Karakostas08} & \tabularnewline
+\cline{3-6} 
+ &  & $\polylog(n)$ & $(n+k)n$  & \textbf{This paper} & Undirected only\tabularnewline
+\cline{2-6} 
+ & \multirow{2}{0.15\textwidth}{Throughput} & $1+\epsilon$ & $mn/\epsilon^{2}$  & implicit in \cite{Fleischer00} & \tabularnewline
+\cline{3-6} 
+ &  & $\polylog(n)$ & $n^2$  & \textbf{This paper} & Undirected only\tabularnewline
+\hline 
+\end{tabular}
+\par\end{centering}
+\caption{List of the  fastest algorithms for variants of multi-commodity flow problems
+when the number of demand pairs is large. Here, $n$ is the number of vertices,
+$m$ is the number of edges, and $k$ is the number of demand pairs.
+Note that $k\le n^{2}$. We hide $\protect\poly\log(nC)$ factors
+where $C$ is the ratio between largest and smallest capacity. ``Value
+only'' means that the corresponding algorithm only approximates the
+optimal value of the solution and does not return an actual flow.\label{tab:multiflow}}
+\end{table}
+
+
+\begin{table}[h]
+	\footnotesize{
+		
+		\begin{tabular}{|>{\raggedright}p{0.15\textwidth}|>{\raggedright}p{0.2\textwidth}|>{\raggedright}p{0.28\textwidth}|>{\raggedright}p{0.28\textwidth}|}
+			\hline 
+			\multirow{2}{0.15\textwidth}{Problems} & \multirow{2}{0.2\textwidth}{Variants} & \multicolumn{2}{c|}{Update time on an $n$-node $m$-edge graph }\tabularnewline
+			\cline{3-4} 
+			&  & Oblivious adversary & Adaptive adversary\tabularnewline
+			\hline 
+			\hline 
+			Spanning forests & worst-case & $O(\poly\log n)$ \cite{KapronKM13} & $n^{O(\log\log\log n/\log\log n)}$ \cite{NanongkaiSW17} \tabularnewline
+			\hline 
+			Maximal matching & amortized & $O(1)$ \cite{Solomon16} & $O(\sqrt{m})$ \cite{NeimanS13}\tabularnewline
+			\hline 
+			Single source shortest paths & amortized, decremental, $(1+\epsilon)$-approximation & $n^{o(1)}$ \cite{HenzingerKN14_focs} & $\tilde{O}(\min\{n^{3/4},n^{2}/m\})$ \cite{BernsteinC16,BernsteinChechikSparse,Bernstein17,ChuzhoyK19}\tabularnewline
+			\hline 
+			Single source reachability & amortized, decremental & $O(\poly\log n)$ \cite{BernsteinPW19} & $O(n)$ \cite{EvenS}\tabularnewline
+			\hline 
+			Spanners & amortized & $O(\poly\log n)$ \cite{BaswanaKS12} & $O(n)$ (before our work)\tabularnewline
+			\hline 
+			Cut sparsifiers & worst-case & $O(\poly\log n)$ \cite{AbrahamDKKP16} & $\tilde{O}(m)$ (from scratch)\tabularnewline
+			\hline 
+			Spectral sparsifiers & amortized & $O(\poly\log n)$ \cite{AbrahamDKKP16} & $\tilde{O}(m)$ (from scratch)\tabularnewline
+			\hline 
+			$(\Delta+1)$-vertex coloring & amortized, $\Delta$ is the max degree & $O(\log\Delta)$ \cite{BhattacharyaCHN18} & $O(\Delta)$ (trivial)\tabularnewline
+			\hline 
+		\end{tabular}
+		
+	}
+	
+	\caption{\label{tab:adaptive}List of dynamic graph problems whose the fastest
+		algorithms assume oblivious adversaries but the algorithms without
+		the assumption are much slower. Problems are fully dynamic unless
+		specified.}
+\end{table}

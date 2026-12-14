@@ -1,0 +1,845 @@
+\section{Spectral Vertex Sparsification Algorithm}
+\label{sec:vertexSparsify}
+
+In this section, we give a nearly-linear work algorithm for computing
+spectral vertex sparsifiers.
+Recall that our goal is to approximate the matrix
+\[
+\schur{\MM}{F} = \MM_{CC} - \MM_{CF} \MM_{FF}^{-1} \MM_{FC}.
+\]
+
+Our algorithm approximates $\MM_{FF}^{-1}$ in a way analogous to the
+recent parallel solver by Peng and Spielman~\cite{PengS14}.
+It repeatedly writes the Schur complement as the average of the Schur complements
+of two matrices.
+The $FF$ block in one of these is diagonal, which makes its construction easy.
+The other matrix is more strictly diagonally dominant than the previous one, so
+that after a small number of iterations we can approximate it by a diagonal matrix.
+
+\subsection{Spliting of Schur complement}
+This spliting of the Schur complement is based on the following identity
+from~\cite{PengS14}:
+\begin{equation}\label{eqn:identity}
+  (\DD - \AA)^{-1}
+ =
+ \frac{1}{2}
+\left[
+  \DD^{-1}
+ + 
+  \left(\II + \DD^{-1} \AA\right)
+  \left(\DD - \AA \DD^{-1} \AA\right)^{-1}
+  \left(\II + \AA \DD^{-1}\right)
+ \right].
+\end{equation}
+We write $\MM_{FF} = \DD_{FF} - \AA_{FF}$ where $\DD_{FF}$ is diagonal
+  and $\AA_{FF}$ has zero diagonal, and apply \eqref{eqn:identity} 
+  to obtain the following expression for the Schur complement.
+\begin{align} \label{eqn:rearrange}
+\schur{\MM}{F}
+%& = \MM_{CC} - \MM_{CF} \left( \DD_{FF} - \AA_{FF} \right)^{-1} \MM_{FC}\\
+& = \frac{1}{2} \left[ 2\MM_{CC} - \MM_{CF} \DD_{FF}^{-1} \MM_{FC}
+\right. \nonumber \\ & \qquad \left.
+-  \MM_{CF} \left(\II_{FF} + \DD_{FF}^{-1} \AA_{FF} \right)
+  \left(\DD_{FF} - \AA_{FF} \DD_{FF}^{-1} \AA_{FF} \right)^{-1}
+  \left(\II + \AA_{FF} \DD_{FF}^{-1} \right) \MM_{FC} \right].
+\end{align}
+%%Aside from the $\MM_{CC}$ term, note that $-\MM_{CF} \DD_{FF}^{-1} \MM_{FC}$
+%%is the Schur complement of the matrix
+Our key observation is that this is the average of the Schur complement
+of two simpler matrices.
+The first term is the Schur complement of:
+\[
+\left[
+\begin{array}{cc}
+\DD_{FF}& \MM_{FC}\\
+\MM_{CF} & 0
+\end{array}
+\right],
+\]
+while the second term is the Schur complement of the matrix:
+%The last term can be interpreted as the Schur complement of the matrix
+\[
+\left[
+\begin{array}{cc}
+\DD_{FF} - \AA_{FF} \DD_{FF}^{-1} \AA_{FF} &
+\left( \II + \AA_{FF} \DD_{FF}^{-1} \right)\MM_{FC}\\
+\MM_{CF} \left( \II + \DD_{FF}^{-1} \AA_{FF}  \right)
+&  2 \MM_{CC}
+\end{array}
+\right].
+\]
+This leads to a recursion similar to that used in~\cite{PengS14}.
+However, to ensure that the Schur complements of both matrices are SDDM, 
+  we move some of the diagonal from the $CC$ block of the second
+  matrix to the $CC$ block of the first.
+To describe this precisely, we use the notation 
+  $\diag (\xx)$ to indicate the diagonal matrix whose entries
+  are given by the vector $\xx$.
+We also let $\one$ denote the all-ones vector.
+So, $\diag(\xx)\one = \xx$.
+
+
+\begin{lemma}
+\label{lem:splitting}
+Let $\MM$ be a SDDM matrix, and let $(F, C)$ be an arbitrary partition of its columns.
+Let $\MM_{FF} = \DD_{FF} - \AA_{FF}$, where $\DD_{FF}$ is
+a diagonal matrix and $\AA_{FF}$ is a nonnegative matrix with zero diagonal.
+Define the matrices:
+\begin{equation}
+\MM_1 \defeq \left[
+\begin{array}{cc}
+\DD_{FF}& \MM_{FC}\\
+\MM_{CF} & \diag(\MM_{CF} \DD_{FF}^{-1} \MM_{FC} \one_{C})
+\end{array}
+\right],
+\label{eqn:firstHalf}
+\end{equation}
+and
+\begin{equation}
+\MM_2 \defeq
+\left[
+\begin{array}{cc}
+\DD_{FF} - \AA_{FF} \DD_{FF}^{-1} \AA_{FF} &
+\left( \II + \AA_{FF} \DD_{FF}^{-1} \right)\MM_{FC}\\
+\MM_{CF} \left( \II + \DD_{FF}^{-1} \AA_{FF}  \right)
+& 2 \MM_{CC} - \diag(\MM_{CF} \DD_{FF}^{-1} \MM_{FC} \one_{C}))
+\end{array}
+\right].
+\label{eqn:secondHalf}
+\end{equation}
+Then $\schur{\MM_1}{F}$ is a Laplacian matrix, $\MM_2$ is a SDDM matrix,
+  and 
+\begin{equation}\label{part:average}
+\schur{\MM}{F} = \frac{1}{2} \left( \schur{\MM_1}{F} + \schur{\MM_2}{F} \right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Equation \ref{part:average} follows immediately from equation~\ref{eqn:rearrange}.
+
+To prove that $\schur{\MM_1}{F}$ is a Laplacian matrix, we observe that all of its
+  off-diagonal entries are nonpositive, and that its row-sums are zero:
+\[
+  \schur{\MM_1}{F} \one_{C} = 
+\diag(\MM_{CF} \DD_{FF}^{-1} \MM_{FC} \one_{C}) \one_{C}  
+- \MM_{CF} \DD_{FF}^{-1} \MM_{FC} \one_{C} = \bvec{0}_{C}.
+\]
+
+To prove that $\MM_{2}$ is a SDDM matrix, we observe that
+  all of its off-diagonal entries are also nonpositive.
+For the $FF$ block this follows from from the nonnegativity
+  of $\AA_{FF}$ and $\DD_{FF}$.
+For the $FC$ and $CF$ blocks it follows from the nonpositivity of
+  $\MM_{CF}$ and $\MM_{FC}$.
+We now show that 
+\[
+  \MM_{2} \one \geq \MM \one .
+\]
+This implies that $\MM_{2}$ is an SDDM matrix, as it implies that
+  its row-sums are nonnegative and not exactly zero.
+
+We first analyze the row-sums in the rows in $F$.
+\begin{align*}
+(\MM_2 \one)_F 
+& = 
+\left[
+\begin{array}{cc}
+\DD_{FF} - \AA_{FF} \DD_{FF}^{-1} \AA_{FF} &
+\left( \II + \AA_{FF} \DD_{FF}^{-1} \right)\MM_{FC}
+\end{array}
+\right]
+\left[
+\begin{array}{c}
+\one_F\\
+\one_C
+\end{array}
+\right]\\
+& =  \DD_{FF} \one_{F} + \MM_{FC} \one_{C}
+-\AA_{FF} \DD_{FF}^{-1} \left( \AA_{FF} \one_{F} - \MM_{FC} \one_{C} \right) \\
+& \geq \DD_{FF} \one_{F} + \MM_{FC} \one_{C}
+- \AA_{FF} \DD_{FF}^{-1} \DD_{FF} \one_{F}\\
+& = \DD_{FF}  \one_{F} - \AA_{FF}  \one_{F} + \MM_{FC}  \one_{C}
+\\
+& = (\MM \one)_{F}.
+\end{align*}
+
+Before, analyzing the row-sums for rows in $C$,
+  we derive an inequality.
+As $\MM$ is diagonally dominant,
+   every entry of 
+  of $\DD_{FF}^{-1} ( \AA_{FF} \one_F - \MM_{FC} \one_C )$
+  is between $0$ and $1$.
+As $\MM_{FC}$ is non-positive, 
+  this implies that
+\[
+\MM_{FC} \DD_{FF}^{-1} ( \AA_{FF} \one_F - \MM_{FC} \one_C )
+\geq 
+\MM_{FC} \one_{C}.
+\]
+Using this inequality, we obtain
+\begin{align*}
+(\MM_2 \one)_C
+& =  \left[
+\begin{array}{cc}
+\MM_{CF} \left( \II + \DD_{FF}^{-1} \AA_{FF}  \right)
+& 2 \MM_{CC} -  \diag(\MM_{CF} \DD_{FF}^{-1} \MM_{FC} \one_{C})
+\end{array}
+\right]
+\left[
+\begin{array}{c}
+\one_F\\
+\one_C
+\end{array}
+\right]\\
+& = \MM_{CF} \one_F + \MM_{CF} \DD_{FF}^{-1} \AA_{FF}  \one_F
++ 2  \MM_{CC} \one_{C} 
+- \diag(\MM_{CF} \DD_{FF}^{-1} \MM_{FC} \one_{C}) \one_C\\
+& = \MM_{CF} \one_F + \MM_{CF} \DD_{FF}^{-1} \AA_{FF}  \one_F
++ 2  \MM_{CC} \one_{C} - \MM_{CF} \DD_{FF}^{-1} \MM_{FC} \one_{C}\\
+& = \left( \MM_{CC} \one_{C} +  \MM_{CF} \one_F \right) 
++ \MM_{CC} \one_C + \MM_{CF} \DD_{FF}^{-1} \left( \AA_{FF} \one_F - \MM_{FC} \one_C \right)
+\\
+& \geq 
+ \left( \MM_{CC} \one_{C} +  \MM_{CF} \one_F \right) 
++ \MM_{CC} \one_C + \MM_{CF} \one_{C}
+\\
+& = 2 (\MM \one)_{C}.
+\end{align*}
+\end{proof}
+
+We first discuss how to approximate the Schur complement of $\MM_1$.
+
+% the previous statement is not exactly what we need
+\begin{lemma}
+\label{lem:schurDiag}
+There is a procedure $\textsc{ApproxSchurDiag}(\MM, (F, C), \epsilon)$ that takes
+%a graph Laplacian or SDDM matrix $\MM$ with $m$ non-zero entries, partition of variables $(F, C)$
+a graph Laplacian matrix $\MM$ with $m$ non-zero entries, partition of variables $(F, C)$ and
+%such that $\MM_{FF}$ is a diagonal matrix and $\epsilon$,
+returns a matrix matrix $\tilde{\MM}_{SC}$ such that:
+\begin{enumerate}
+\item $\tilde{\MM}_{SC}$ has $O(m \epsilon^{-4})$ non-zero entries, and
+\item $\tilde{\MM}_{SC} \approx_{\epsilon} \MM_1$ where $\MM_1$ is defined in equation~\ref{eqn:firstHalf}.
+\end{enumerate}
+Furthermore, the procedure takes in $O(m \epsilon^{-4})$
+work and $O(\log{n})$ depth.
+\end{lemma}
+
+
+The proof is based on the observation that this graph is a sum of product demand
+graphs, one per vertex in $F$.
+\iffull{
+These demand graphs can be formally defined as:
+\begin{definition}
+\label{def:demand}
+The product demand graph of a vector $\dd$, $G(\dd)$, is a complete weighted graph
+whose weight between vertices $i$ and $j$ is given by
+\[
+\ww_{ij} = \dd_{i} \dd_{j}.
+\]
+\end{definition}
+In Section~\ref{sec:weightedExp}, we give a result on directly
+constructing approximations to these graphs that can be summarized as follows:
+\begin{lemma}
+\label{lem:weightedExpander}
+There is a routine $\textsc{WeightedExpander}(\dd, \epsilon)$ such that
+for any demand vector $\dd$ of length $n$ and a parameter $\epsilon$, $\textsc{WeightedExpander}(\dd, \epsilon)$ returns in $O(n \epsilon^{-4})$
+work and $O(\log{n})$ depth a graph $H$ with $O(n \epsilon^{-4})$ edges such that
+\[
+\LL_{H} \approx_{\epsilon} \LL_{G(\dd)}.
+\]
+\end{lemma}
+}{
+These demand graphs is a complete weighted graph
+whose weight between vertices $i$ and $j$ is given by $\ww_{ij} = \dd_{i} \dd_{j}$.
+In the full version, we give a result on directly constructing linear-sized approximations to these graphs in linear time.
+}
+
+\begin{proof}(of Lemma~\ref{lem:schurDiag})
+Since there are no edges between vertices in $F$,
+the resulting graph consists of one clique among the neighbors
+of each vertex $u \in F$.
+Therefore it suffices to sparsify these separately.
+
+It can be checked that the weight between two neighbors $v_1$ and $v_2$
+in such a clique generated from vertex $u$ is $\frac{\ww_{uv_1} \ww_{u v_2}}{\dd_u}$.
+Therefore we can replace it with a weighted expander given
+in Lemma~\ref{lem:weightedExpander} above.
+\end{proof}
+
+Now, we can invoke Lemma~\ref{lem:schurDiag} on $\MM_1$ to compute its Schur complement,
+which means it remains to iterate on $\MM_2$.
+Of course, $\MM_2$ may be a dense matrix.
+Once again, we approximate it implicitly using weighted expanders.
+\iffull{
+Here we also need weighted bipartite expanders:
+
+\begin{definition}
+\label{def:demand2}
+The bipartite product demand graph of two vectors $\dd^{A}$, $\dd^{B}$,
+$G(\dd^{A}, \dd^{B})$, is a weighted bipartite graph
+whose weight between vertices $i \in A$ and $j \in B$ is given by
+\[
+\ww_{ij} = \dd^{A}_{i} \dd^{B}_{j}.
+\]
+\end{definition}
+
+
+\begin{lemma}
+\label{lem:weightedBipartiteExpander}
+There is a routine $\textsc{WeightedBipartiteExpander}(\dd^{A}, \dd^{B} \epsilon)$ such that
+for any demand vectors $\dd^{A}$ and $\dd^{B}$ of total length $n$ and a parameter $\epsilon$, it returns in $O(n \epsilon^{-4})$
+work and $O(\log{n})$ depth a graph $H$ with $O(n \epsilon^{-4})$ edges such that
+\[
+\LL_{H} \approx_{\epsilon} \LL_{G(\dd^{A}, \dd^{B})}.
+\]
+\end{lemma}
+}{
+}
+
+
+\begin{lemma}
+\label{lem:squareSparsify}
+There exists a procedure $\textsc{SquareSparsify}$ such that,
+$\textsc{SquareSparsify}(\MM, (F, C), \epsilon)$ 
+returns in $O(m \epsilon^{-4})$ work and $O(\log{n})$ depth a matrix
+$\tilde{\MM}_2$ with $O(m \epsilon^{-4} )$ non-zero entries
+such that $\tilde{\MM}_2 \approx_{\epsilon} \MM_2$,
+where $\MM_2$ is defined in equation~\ref{eqn:secondHalf}.
+%%\[
+%%\hat{\LL} \approx \left[
+%%\begin{array}{cc}
+%%\DD_{FF} - \AA_{FF} \DD_{FF}^{-1} \AA_{FF} &
+%%-\left( \II + \AA_{FF} \DD_{FF}^{-1} \right)\AA_{FC}\\
+%%-\AA_{FC}^T \left( \II + \DD_{FF}^{-1} \AA_{FF}  \right)
+%%& 2 \DD_{CC} - \diag(\AA_{FC}^T \DD_{FF}^{-1} \AA_{FC} \one_{C}))
+%%\end{array}
+%%\right],
+%%\]
+\end{lemma}
+
+\begin{proof}%(of Lemma~\ref{lem:squareSparsify})
+The edges in this graph come from $-\MM_{FC}$,
+$\AA_{FF} \DD_{FF}^{-1} \AA_{FF}$ and 
+$\AA_{FF} \DD_{FF}^{-1} \MM_{FC}$.
+The first is a subset, so we can keep them without increasing
+total size by a more than a constant factor.
+The later two consist of length two paths
+involving some $u \in F$.
+Therefore we can once again sum together a set of
+expanders, one per each $u \in F$.
+
+The edges in $\AA_{FF} \DD_{FF}^{-1} \AA_{FF}$
+correspond to one clique with product demands
+given by $\AA_{uv}$ for each $u \in F$, and
+can be approximated using the weighted expander
+in Lemma~\ref{lem:weightedExpander}.
+
+The edges in $\AA_{FF} \DD_{FF}^{-1} \MM_{FC}$
+can be broken down by midpoint into edges of weight
+\[
+\frac{\AA_{uv_F} \AA_{uv_C}}{\dd_{u}}
+\]
+where $v_F \in F$, $v_C \in C$ are neighbors of $u$.
+This is a bipartite demand graph, so we can replace it
+with the weighted bipartite expanders given in
+Lemma~\ref{lem:weightedBipartiteExpander}.
+
+The total size of the expanders that we generate is
+$O(deg(u) \epsilon^{-4})$.
+Therefore the total graph size follows from $\sum_{u \in F} deg(u) \leq m$.
+\end{proof}
+
+In the next subsection, we shows how to handle the case that the $\MM$ is $\alpha$-diagonally dominant matrix with large $\alpha$.
+Therefore, the number of iterations of splitting depends on how diagonally dominant is the matrix.
+Here we once again use the approach introduced in~\cite{PengS14}
+by showing that $\MM_2$ is more diagonally dominant than $\MM$
+by a constant factor.
+This implies $O(\log(1 / \alpha \epsilon))$ iterations suffices for
+obtaining a good approximation to the Schur complement.
+
+\begin{lemma}
+\label{lem:improve}
+If $\DD - \AA$ is $\alpha$-strongly diagonally dominant and $\AA$
+has $0$s on the diagonal, then
+$\DD - \AA \DD^{-1} \AA$ is $ ((1 + \alpha)^2-1)$-strongly diagonally dominant.
+\end{lemma}
+
+\begin{proof}
+Consider the sum of row $i$ in $\AA \DD^{-1} \AA$, it is
+\[
+\sum_{j } \sum_{k} \left| \AA_{ij} \DD_{jj}^{-1} \AA_{jk} \right|
+= \sum_{j} \left|\AA_{ij} \right| \DD_{jj}^{-1} \sum_{k} \left| \AA_{jk} \right|
+\leq \left(1 + \alpha\right)^{-1} \sum_{j} \left|\AA_{ij} \right|
+\]
+where the inequality follows from applying the fact that $\DD$
+is $1 + \alpha$-strongly diagonally dominant to the $j\textsuperscript{th}$
+row.
+The result then follows from $\sum_{j} \left|\AA_{ij} \right| \leq  (1 + \alpha)^{-1} \DD_{ii}$.
+\end{proof}
+
+\iffull{
+This notion is also stable under spectral sparsification.
+
+\begin{lemma}
+\label{lem:sparsifyOk}
+If $\AA = \XX + \YY$ is $\alpha$-strongly diagonally dominant,
+$\XX$ is diagonal, $\YY$ is a graph Laplacian, and $\YY \approx_{\epsilon} \tilde{\YY}$.
+Then $\tilde{\AA} = \XX + \tilde{\YY}$ is $\exp\left(-\epsilon \right) \alpha$-strongly diagonally dominant.
+\end{lemma}
+
+\begin{proof}
+Using $\YY \approx_{\epsilon} \tilde{\YY}$, we have
+$$\tilde{\YY}_{i,i} \leq \exp(\epsilon)  \YY_{i, i}.$$
+%Applying indicator vector $\ee_i$ as test vectors to
+% $\YY \approx_{\epsilon} \tilde{\YY}$ gives:
+% \[
+% \ee_i \tilde{\YY} \ee_i \leq \exp(\epsilon)  \ee_i \YY \ee_i,
+% \]
+% or
+% \[
+% \tilde{\YY}_{i,i} \leq \exp(\epsilon)  \YY_{i, i}.
+% \]
+ 
+ The fact that $\AA$ is $\alpha$-strongly diagonally dominant also gives
+%% $\XX_{i, i} \geq \frac{1}{\alpha} \YY_{i, i}$.
+ $\XX_{i, i} \geq \alpha \YY_{i, i}$.
+ Combining these gives $ \XX_{i,i} \geq \exp(-\epsilon) \alpha  \tilde{\YY}_{i,i}$,
+ which means $\XX + \tilde{\YY}$ is $\exp\left(-\epsilon \right) \alpha$-strongly diagonally dominant.
+\end{proof}
+
+}{}
+
+\subsection{Schur Complement of Highly Strongly Diagonally Dominant Matrices}
+\label{subsec:highlySDD}
+
+It remains to show how to deal with the highly strongly diagonally
+dominant matrix at the last step.
+Directly replacing it with its diagonal, aka. \textsc{SquareSparsify}
+is problematic.
+Consider the case where $F$ contains $u$ and $v$
+with a weight $\epsilon$ edge between them, and
+$u$ and $v$ are connected to $u'$ and $v'$ in $C$
+by weight $1$ edges respectively.
+Keeping only the diagonal results in a Schur complement
+that disconnects $u'$ and $v'$.
+This however can be fixed by taking a step of random
+walk within $F$.
+Given a SDDM matrix $\MM_{FF} = \XX_{FF} + \LL_{FF}$ where $\LL_{FF}$
+is a graph Laplacian and $\XX_{FF}$ is a diagonal matrix.
+We will consider the linear operator
+\begin{equation}
+\ZZ_{FF}^{(last)}
+\defeq
+\frac{1}{2} \XX_{FF}^{-1}
+	+ \frac{1}{2} \XX_{FF}^{-1} \left(  \XX_{FF} - \LL_{FF} \right) \XX_{FF}^{-1}
+		\left( \XX_{FF} - \LL_{FF} \right) \XX_{FF}^{-1}
+\label{eq:zzFinal}.
+\end{equation}
+
+\begin{lemma}
+\label{lem:threeStep}
+If $\MM_{FF} = \XX_{FF} + \LL_{FF} $ be a SDDM matrix that's $\alpha$-strongly
+diagonally dominant for some $\alpha \geq 4$, then the operator
+$\ZZ^{(last)}$ as defined in Equation~\ref{eq:zzFinal} satisfies:
+\[
+\MM_{FF} \preceq \left( \ZZ_{FF}^{(last)} \right)^{-1}
+\preceq \MM_{FF} + \frac{2}{\alpha} \LL_{FF}.
+\]
+\end{lemma}
+
+\begin{proof}
+Composing both sides by $\XX^{-1/2}_{FF}$
+and substituting in $\mathcal{L}_{FF} = \XX_{FF}^{-1/2} \LL_{FF} \XX_{FF}^{-1/2}$ means it
+suffices to show
+\[
+\II + \mathcal{L}_{FF}
+\preceq \left( \frac{1}{2} \II
+	+ \frac{1}{2} \left( \II - \mathcal{L}_{FF} \right)^{2} \right)^{-1}
+	\preceq \II + \mathcal{L}_{FF} +  \frac{2}{\alpha} \mathcal{L}_{FF}.
+\]
+The fact that $\MM_{FF}$ is $\alpha$-strongly diagonally dominant
+gives $0 \preceq \LL_{FF} \preceq \frac{2}{\alpha} \XX_{FF}$, or
+$0 \preceq \mathcal{L}_{FF} \preceq \frac{2}{\alpha} \II$ (Lemma \ref{lem:Xdom}).
+As $\mathcal{L}_{FF}$ and $\II$ commute, the spectral theorem
+means it suffices to show this for any scalar $0 \leq t \leq \frac{2}{\alpha}$.
+Note that
+\[
+\frac{1}{2}
+	+ \frac{1}{2} \left( 1 - t \right)^{2}
+	= 1 - t + \frac{1}{2} t^2
+\]
+Taking the difference between the inverse of this
+and the `true' value of $1 + t$ gives:
+\[
+\left( 1 - t + \frac{1}{2} t^2 \right)^{-1} - \left( 1 + t \right)
+= \frac{1 - \left( 1 + t \right) \left( 1 - t + \frac{1}{2} t^2\right)}{1 - t + \frac{1}{2}t^2 }
+= \frac{\frac{1}{2 } t^2 \left( 1 - t \right) }
+	{1 - t + \frac{1}{2} t^2}
+\]
+Incorporating the assumption that $0 \leq t \leq \frac{2}{\alpha}$
+and $\alpha \geq 4$ gives
+that the denominator is at least
+\[
+1 - \frac{2}{\alpha} \geq \frac{1}{2},
+\]
+and the numerator term can be bounded by
+\[
+0 \leq \frac{t^2}{2} \left( 1 - t\right) \leq \frac{t}{\alpha}.
+\]
+Combining these two bounds then gives the result.
+\end{proof}
+
+To utilize $\ZZ^{(last)}$, note that the Schur complement of the matrix
+\begin{equation}
+\MM^{\left(last\right)} \defeq
+\left[
+\begin{array}{cc}
+\left(\ZZ^{(last)}_{FF}\right)^{-1}& \MM_{FC}\\
+\MM_{CF} & \MM_{CC}
+\end{array}
+\right]
+\label{eqn:lastMM}
+\end{equation}
+equals to the average of the Schur complements of the matrices
+\begin{equation}
+\MM^{\left(last\right)}_{1} \defeq
+\left[
+\begin{array}{cc}
+\XX_{FF}& \MM_{FC}\\
+\MM_{CF} & \diag\left(\MM_{CF} \XX_{FF}^{-1} \MM_{FC} \one_{C}\right)
+\end{array}
+\right]
+\label{eqn:lastFirstHalf}
+\end{equation}
+and
+\begin{equation}
+\MM^{\left(last\right)}_{2} \defeq
+\left[
+\begin{array}{cc}
+\XX_{FF}& \left( \XX_{FF} - \LL_{FF} \right) \XX_{FF}^{-1} \MM_{FC}\\
+\MM_{CF}  \XX_{FF} ^{-1} \left( \XX_{FF} - \LL_{FF} \right) &
+2 \MM_{CC} - \diag\left(\MM_{CF} \XX_{FF}^{-1} \MM_{FC} \right).
+\end{array}
+\right]
+\label{eqn:lastSecondHalf}
+\end{equation}
+
+The first term is SDDM by construction of its $CC$ portion
+We can verify that the second term is also SDDM in a way that's
+similar to Lemma~\ref{lem:splitting}.
+
+
+\begin{lemma}
+\label{lem:splitting2}
+Let $\MM$ be a SDDM matrix, and let $(F, C)$ be an arbitrary partition of its columns.
+Suppose that $\MM_{FF}$ is $\alpha$-strongly diagonally dominant for some $\alpha \geq 4$.
+Define the matrices $\ZZ^{(last)}$, $\MM^{\left(last\right)}$, $\MM^{\left(last\right)}_{1}$ and $\MM^{\left(last\right)}_{2}$
+as in Equations \ref{eq:zzFinal}, \ref{eqn:lastMM},  \ref{eqn:lastFirstHalf} and \ref{eqn:lastSecondHalf}.
+Then, $\schur{\MM^{\left(last\right)}_{1}}{F}$ is a Laplacian matrix, $\MM^{\left(last\right)}_{2}$ is a SDDM matrix,
+  and 
+\begin{equation}\label{eqn:last_average}
+\schur{\MM^{\left(last\right)}}{F} = \frac{1}{2} \left( \schur{\MM^{\left(last\right)}_{1}}{F} + \schur{\MM^{\left(last\right)}_{2}}{F} \right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\yintat{The proof is basically same as before, should we ignore that?}
+Equation \ref{eqn:last_average} follows from substituting Equation~\ref{eq:zzFinal}
+into Equations~\ref{eqn:lastMM}, ~\ref{eqn:lastFirstHalf} and~\ref{eqn:lastSecondHalf}.
+
+To prove that $\schur{\MM^{\left(last\right)}_{1}}{F}$ is a Laplacian matrix, we observe that all of its
+  off-diagonal entries are nonpositive, and that its row-sums are zero:
+\[
+  \schur{\MM^{\left(last\right)}_{1}}{F} \one_{C} = 
+\diag(\MM_{CF} \XX_{FF}^{-1} \MM_{FC} \one_{C}) \one_{C}  
+- \MM_{CF} \XX_{FF}^{-1} \MM_{FC} \one_{C} = \bvec{0}_{C}.
+\]
+
+To prove that $\MM^{\left(last\right)}_{2}$ is a SDDM matrix, we observe that
+  all of its off-diagonal entries are also nonpositive.
+For the $FF$ block this follows from from the nonnegativity
+  of $\XX_{FF}$.
+For the $FC$ and $CF$ blocks it follows from the nonpositivity of
+  $\MM_{CF}$ and $\MM_{FC}$ and the fact that off-diagonal entries
+  of $\LL_{FF}$ are nonpositive,
+  the diagonal of $\LL_{FF}$ being bounded by $2/\alpha \XX_{FF}$,
+  and $\alpha \geq 2$.
+For the $CC$ block, it follows from the fact that
+\[
+2\MM_{CC} - \MM_{CF} \XX_{FF}^{-1} \MM_{FC}
+\succeq 
+2\MM_{CC} - 2\MM_{CF} \MM_{FF}^{-1} \MM_{FC}
+\succeq 
+\bvec{0}.
+\]
+
+We now show that 
+\[
+  \MM^{\left(last\right)}_{2} \one > \bvec{0} .
+\]
+This implies that $\MM^{\left(last\right)}_{2}$ is an SDDM matrix, as it implies that
+  its row-sums are nonnegative and not exactly zero.
+
+We first analyze the row-sums in the rows in $F$:
+\begin{align*}
+(\MM^{\left(last\right)}_{2} \one)_F 
+& = 
+\left[
+\begin{array}{cc}
+\XX_{FF} &
+\left( \XX_{FF} - \LL_{FF} \right) \XX_{FF}^{-1} \MM_{FC}
+\end{array}
+\right]
+\left[
+\begin{array}{c}
+\one_F\\
+\one_C
+\end{array}
+\right]\\
+& =  \XX_{FF} \one_{F} + \left( \XX_{FF} - \LL_{FF} \right) \XX_{FF}^{-1} \MM_{FC} \one_{C}\\
+& >  \XX_{FF} \one_{F} - \left( \XX_{FF} - \LL_{FF} \right) \XX_{FF}^{-1} \XX_{FF} \one_{F}\\
+& =  \bvec{0},
+\end{align*}
+where we used the fact $\MM_{FC} \one_{C} = -\LL_{FF} \one_{F} > -\XX_{FF} \one_{F}$ in the inequality.
+
+For the row-sum in the rows in $C$, we obtain
+\begin{align*}
+(\MM^{\left(last\right)}_{2} \one)_C
+& =  \left[
+\begin{array}{cc}
+\MM_{CF}  \XX_{FF} ^{-1} \left( \XX_{FF} - \LL_{FF} \right) &
+2 \MM_{CC} - \diag\left(\MM_{CF} \XX_{FF}^{-1} \MM_{FC} \right)
+\end{array}
+\right]
+\left[
+\begin{array}{c}
+\one_F\\
+\one_C
+\end{array}
+\right]\\
+& =  \MM_{CF} \one_F
++ 2  \MM_{CC} \one_{C} 
+- \diag(\MM_{CF} \XX_{FF}^{-1} \MM_{FC} \one_{C}) \one_C\\
+& >  \MM_{CC} \one_{C} 
+- \MM_{CF} \XX_{FF}^{-1} \MM_{FC} \one_{C}\\
+& >  \MM_{CC} \one_{C} 
++ \MM_{CF} \XX_{FF}^{-1} \XX_{FF} \one_{F}\\
+& = \MM \one > \bvec{0}.
+\end{align*}
+\end{proof}
+
+\richard{Can we go with $\DD$ instead?}
+\yintat{I believe $\DD - \LL$ should be okay. I haven't check $\AA$ yet, they seems quite different.}
+\begin{figure}[ht]
+
+\begin{algbox}
+$\tilde{\LL}_{schur[C]} = \textsc{LastStep}\left(\MM, \left(F, C\right), \epsilon \right)$
+\begin{enumerate}
+\item Form $\MM^{\left(last\right)}_{1}$ as in Equation~\ref{eqn:lastFirstHalf}.
+\item Form $\MM^{\left(last\right)}_{2}$ as in Equation~\ref{eqn:lastSecondHalf} .
+\item $\MM^{\left( last \right)}_{2S} \leftarrow
+	\textsc{SquareSparsify}\left(\MM^{(last)}_2, \left(F, C\right), \epsilon/2 \right) $.
+\item $\tilde{\MM}_{SC} \leftarrow
+	\frac{1}{2} \textsc{ApproxSchurDiag}\left(\MM^{\left(last\right)}_{1}, \epsilon/2 \right)
+	+ \frac{1}{2} \textsc{ApproxSchurDiag}\left(\MM^{\left(last\right)}_{2S}, \epsilon/2 \right)$.
+\item Return $\tilde{\MM}_{SC}$.
+\end{enumerate}
+\end{algbox}
+
+\caption{Pseudocode for approximating a highly strongly diagonally dominant matrix.
+Small modifications on \textsc{ApproxSchurDiag} and
+\textsc{SquareSparsify} is required to handle this case.}
+
+\label{fig:lastStep}
+
+\end{figure}
+
+\begin{lemma}
+\label{lem:lastStep}
+Let $\MM$ be a SDDM matrix, and let $(F, C)$ be an arbitrary partition of its columns.
+Suppose that $\MM_{FF}$ is $\alpha$-strongly diagonally dominant for some $\alpha \geq 4$.
+There exists a procedure $\textsc{LastStep}$ such that,
+$\textsc{LastStep}(\MM, (F, C), \epsilon)$ 
+returns in $O(m \epsilon^{-8})$ work and $O(\log{n})$ depth a matrix
+$\tilde{\MM}_{SC}$ with $O(m \epsilon^{-8} )$ non-zero entries
+such that $\tilde{\MM}_{SC} \approx_{\epsilon+2/\alpha} \schur{\MM}{F}$.
+\end{lemma}
+
+\begin{proof}
+We remark that Lemma~\ref{lem:schurDiag} is designed to compute Schur complement of the matrix~\ref{eqn:firstHalf} and 
+Lemma~\ref{lem:squareSparsify} is designed to sparsify the matrix the matrix~\ref{eqn:secondHalf}. However, it is easy to modify them to work for computing the Schur complement of the matrix~\ref{eqn:lastFirstHalf} and sparsifying the matrix~\ref{eqn:lastSecondHalf}.
+
+By Lemma~\ref{lem:squareSparsify}, we know that $\textsc{SquareSparsify}$  takes $O(m \epsilon^{-4})$ work and $O(\log{n})$ depth and outputs the matrix $\MM^{\left( last \right)}_{2S}$ with $O(m \epsilon^{-4} )$ non-zero entries. Therefore, Lemma~\ref{lem:schurDiag} shows that $\textsc{ApproxSchurDiag}$ takes $O(m \epsilon^{-8})$ work and $O(\log{n})$ depth and outputs a matrix with $O(m \epsilon^{-8} )$ non-zero entries. This proves the running time and the output size
+
+For the approximation guarantee, Lemmas~\ref{lem:threeStep},~\ref{lem:squareSparsify},
+and~\ref{lem:schurDiag} give:
+\begin{align*}
+\tilde{\MM}_{SC} & \approx_{2/\alpha} \frac{1}{2} \left( \schur{\MM^{\left(last\right)}_{1}}{F} + \schur{\MM^{\left(last\right)}_{2}}{F} \right) \\
+& \approx_{\epsilon/2} \frac{1}{2} \left( \schur{\MM^{\left(last\right)}_{1}}{F} + \schur{\MM^{\left(last\right)}_{2S}}{F} \right) \\
+& \approx_{\epsilon/2} \frac{1}{2} \textsc{ApproxSchurDiag}\left(\MM^{\left(last\right)}_{1}, \epsilon/2 \right)
+	+ \frac{1}{2} \textsc{ApproxSchurDiag}\left(\MM^{\left(last\right)}_{2S}, \epsilon/2 \right) \\
+& = \tilde{\MM}_{SC}.
+\end{align*}
+\end{proof}
+
+\subsection{Summary}
+
+Combining the splitting step and the final step gives our algorithm (Figure \ref{fig:approxSchur}).
+
+\begin{figure}[ht]
+
+\begin{algbox}
+$\tilde{\LL}_{schur[C]} = \textsc{ApproxSchur}\left(\MM, \left(F, C\right), \alpha, \epsilon \right)$
+\begin{enumerate}
+\item Initialize $\tilde{\MM}_{SC} \leftarrow 0$, $\MM^{(0)} \leftarrow \MM$,
+$d = \log_{1+\alpha}\left(13 \epsilon^{-1}\right)$
+\item For $i$ from $1$ to $d$ do
+\begin{enumerate}
+\item Form $\MM^{\left(i - 1\right)}_{1}$ as in Equation~\ref{eqn:firstHalf}.
+\item Form $\MM^{\left(i - 1\right)}_{2}$ as in Equation~\ref{eqn:secondHalf} .\item $\tilde{\MM}_{SC} \leftarrow \tilde{\MM}_{SC}
+	+ \frac{1}{2} \textsc{ApproxSchurDiag}\left(\MM^{\left(i - 1\right)}_{1}, \frac{\epsilon}{3d} \right)$.
+\item $\MM^{\left( i \right)} \leftarrow \frac{1}{2}
+	\textsc{SquareSparsify}\left(\MM^{(i - 1)}, \left(F, C\right), \frac{\epsilon}{3d}\right) $.
+\end{enumerate}
+\item $\tilde{\MM}_{SC} \leftarrow \tilde{\MM}_{SC} + \textsc{LastStep}\left(\MM^{(d)}, \frac{\epsilon}{12}\right)$.
+\item Return $\tilde{\MM}_{SC}$.
+\end{enumerate}
+\end{algbox}
+
+\caption{Pseudocode for Computing Spectral Vertex Sparsifiers}
+
+\label{fig:approxSchur}
+
+\end{figure}
+
+ 
+\begin{theorem}
+\label{thm:aprox_schur}
+Suppose that $\MM$ is $\alpha$-strongly diagonally dominant and $0<\epsilon<1$, then
+$\textsc{ApproxSchur}$ returns
+a matrix $\tilde{\MM}_{SC}$ with 
+$O \left( m \left( \epsilon^{-1} \log_{\alpha}\left(\epsilon^{-1} \right) \right)^{O \left(\log_{\alpha}\left(\epsilon^{-1} \right) \right)} \right)$ non-zeros such that
+\[
+\tilde{\MM}_{SC} \approx_{\epsilon} \schur{\MM}{F}.
+\]
+in $O\left( m \left( \epsilon^{-1} \log_{\alpha}\left(\epsilon^{-1}  \right) \right)^{O \left(\log_{\alpha}\left(\epsilon^{-1}  \right) \right)} \right)$ work
+and $O\left(\log_{\alpha}\left(\epsilon^{-1} \right) \log(n) \right)$ depth.
+\end{theorem}
+
+\begin{proof}
+Let $\tilde{\MM}^{(i)}_{SC}$ denote the $\tilde{\MM}_{SC}$ after
+$i$ steps of the main loop in \textsc{ApproxSchur}
+We will show by induction that at each $i$,
+\[
+\schur{\MM}{F} \approx_{\frac{\epsilon i}{3d}} \tilde{\MM}^{(i)}_{SC} + \schur{\MM^{(i)}}{F}.
+\]
+The base case of $i = 0$ clearly holds.
+For the inductive case, suppose we have the result for some $i$, then
+\[
+\schur{\MM}{F} \approx_{\frac{\epsilon i}{3d}} \tilde{\MM}^{(i)}_{SC}
++ \frac{1}{2} \left( \schur{\MM^{(i)}_1}{F} + \schur{\MM^{(i)}_2}{F} \right).
+\]
+Lemma~\ref{lem:schurDiag} gives
+\begin{equation} \label{eqn:approx_schur_eq1}
+\tilde{\MM}^{(i + 1)}_{SC}
+= \tilde{\MM}^{(i)}_{SC} + \frac{1}{2} \textsc{ApproxSchurDiag}\left(\MM^{\left(i \right)}_{1}, (F,C), \frac{\epsilon}{3d} \right)
+\approx_{\frac{\epsilon}{3d}} \tilde{\MM}^{(i)}_{SC} + \frac{1}{2}  \schur{\MM^{(i)}_1}{F},
+\end{equation}
+while Lemma~\ref{lem:squareSparsify} gives
+\[
+\MM^{(i + 1)} \approx_{\frac{\epsilon}{3d}} \frac{1}{2} \MM^{(i)}_2,
+\]
+which combined with the preservation of Loewner ordering
+from Fact~\ref{fact:schurLoewner} gives
+\begin{equation} \label{eqn:approx_schur_eq2}
+\schur{\MM^{(i + 1)}}{F} \approx_{\frac{\epsilon}{3d}} \frac{1}{2} \schur{\MM^{(i)}_2}{F}.
+\end{equation}
+Combining these two bounds~\eqref{eqn:approx_schur_eq1} and~\eqref{eqn:approx_schur_eq2} then gives:
+\[
+\tilde{\MM}^{(i)}_{SC}
++ \frac{1}{2} \left( \schur{\MM^{(i)}_1}{F} + \schur{\MM^{(i)}_2}{F} \right)
+\approx_{\frac{\epsilon}{3d}} \tilde{\MM}^{(i + 1)}_{SC} + \schur{\MM^{(i + 1)}}{F}.
+\]
+Hence, the inductive hypothesis holds for $i + 1$ as well.
+
+By Lemmas~\ref{lem:improve} and~\ref{lem:sparsifyOk},
+we have that $\MM^{(d)}_{FF}$ is $12\epsilon^{-1}$-strongly diagonally dominant
+at the last step.
+Lemma~\ref{lem:lastStep} then gives
+\[
+\MM^{(d)}_{1} \approx_{\frac{1}{3} \epsilon} \textsc{LastStep}\left(\MM^{(d)}_{1}, \frac{\epsilon}{12}\right).
+\]
+Composing this bound with the guarantees of the iterations
+then gives the bound on overall error.
+%%
+%%Therefore $\MM^{(d)}_{1, FF} \approx_{\frac{1}{6} \epsilon} \MM^{(d)}_{FF}$,
+%%and the block-substitution rule from Fact~\ref{fact:blockSubstitute} gives
+%%\[
+%%\MM^{(d)}_{1} \approx_{\frac{1}{6} \epsilon} \MM^{(d)}.
+%%\]
+The work of these steps, and the size of the output graph
+follow from Lemma~\ref{lem:schurDiag} and~\ref{lem:squareSparsify}.
+\end{proof}
+
+
+\iffull{
+In our invocations to this routine, both $\alpha$ and $\epsilon$ will be set to constants.
+As a result, this procedure is theoretically $O(m)$ time.
+For a spectral vertex sparsification algorithm for handling general graph Laplacians,
+$\alpha$ can be $0$ and we need to invoke spectral sparsifiers to $\LL_{i}$ after each step.
+Any parallel algorithm for spectral sparsification
+(e.g.~\cite{SpielmanT11,SpielmanS08:journal,OrecchiaV11,Koutis14}
+will then lead to nearly linear work and polylog depth.
+\begin{corollary}
+Given a SDDM matrix with condition number $\kappa$,
+a partition of the vertices into $(F, C)$, and error $\epsilon > 0$, we can compute in $O\left(m  \log^{O\left(1\right)} (n \kappa \epsilon^{-1}) \right)$ work
+and $O\left( \log^{O\left(1\right)} (n \kappa \epsilon^{-1}) \right)$ depth a matrix
+$\tilde{\MM}_{SC}$ with $O\left(n\log^{O(1)}n \epsilon^{-2} \right)$ non-zeros such that
+\[
+\tilde{\MM}_{SC} \approx_{\epsilon} \schur{\MM}{F}.
+\]
+\end{corollary}
+
+\begin{proof}
+We can add $\frac{\epsilon \trace{\MM} }{n\kappa}$ to each element on the diagonal to
+obtain $\MM' \approx_{\epsilon} \MM$.
+Therefore it suffices to assume that $\MM_{FF}$ is $\frac{1}{\poly(n) \kappa}$-strongly diagonally dominant.
+
+Therefore Theorem~\ref{thm:aprox_schur} gives that \textsc{ApproxSchur} terminates
+in $d = O(\log{\kappa} + \log{n})$ steps.
+If we invoke a spectral sparsification algorithm at each step, the
+number of non-zeros in each $\MM^{(i)}$ can be bounded by
+$O(n \log^{O(1)}n (\epsilon/d)^{-2}) = O(n \log^{O\left(1\right)} (n \kappa \epsilon^{-1}) )$.
+The overall work bound then follows from combining this with the
+$\poly(\epsilon^{-1} d)$ increase in edge count at each step,
+and the nearly-linear work guarantees of spectral sparsification algorithms.
+\end{proof}
+
+We remark that the setting of $\epsilon_i = 1/\log{\kappa}$ leads to a fairly
+large number of log factors.
+In the rest of this paper we only invoke spectral vertex sparsifiers with
+moderate values of $\epsilon_i$ (unless we're at graphs that are smaller by
+$\poly(n)$ factors).
+Also, we believe recent developments in faster combinatorial spectral sparsification
+algorithms~\cite{Koutis14} make faster algorithms for spectral vertex sparsifiers
+a question beyond the scope of this paper.
+}{}
+%%%%\todo{Mention current best stand-alone sparsifier algorithms?}
+%%%%\richard{These daisy-chain to something terrible, I see at least 8 logs even if we use
+%%%%$O(m\log^2{n})$ work, $O(n\log^2{n} \epsilon^{-2})$ sized sparsifiers due to the way
+%%%%that the $\log\kappa$ factors compound within errors and expanders...}
+%%
+%%\subsection{$\EE^T \LL \EE$}
+%%
+%%Split into 3 pieces, how it's easy to do the first 2
+%%
+%%Embedding scheme for the 3rd one (assuming strict diagonal dominance)
+%%
+%%Pseudocode of construction the third type
+%%
+%%Lemma statement
+%%
+%%Proof of correctness for the third type (embedding based)
+%%
+%%Proof via. summing

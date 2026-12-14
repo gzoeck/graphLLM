@@ -1,0 +1,3241 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{anyt/global//global/global}
+    \entry{assadi2022decremental}{article}{}
+      \name{author}{3}{}{%
+        {{hash=a1bbf1edd9b09b95c395a741276a4511}{%
+           family={Assadi},
+           familyi={A\bibinitperiod},
+           given={Sepehr},
+           giveni={S\bibinitperiod}}}%
+        {{hash=69ac046f150ce12a678951d0097ed150}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=239fda8680e721e00556dba25453191e}{%
+           family={Dudeja},
+           familyi={D\bibinitperiod},
+           given={Aditi},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{7b028f099673139ba6d13c52b148defd}
+      \strng{fullhash}{7b028f099673139ba6d13c52b148defd}
+      \strng{bibnamehash}{7b028f099673139ba6d13c52b148defd}
+      \strng{authorbibnamehash}{7b028f099673139ba6d13c52b148defd}
+      \strng{authornamehash}{7b028f099673139ba6d13c52b148defd}
+      \strng{authorfullhash}{7b028f099673139ba6d13c52b148defd}
+      \field{labelalpha}{ABD22}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2207.00927}
+      \field{title}{Decremental matching in general graphs}
+      \field{year}{2022}
+    \endentry
+    \entry{05alstrup_top_tree}{article}{}
+      \name{author}{4}{}{%
+        {{hash=fa897130aaba3865010d5db920146a69}{%
+           family={Alstrup},
+           familyi={A\bibinitperiod},
+           given={Stephen},
+           giveni={S\bibinitperiod}}}%
+        {{hash=5ef988b66ee622a15f50641b757c54e2}{%
+           family={Holm},
+           familyi={H\bibinitperiod},
+           given={Jacob},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b3c424136e511df6cffd28b588138e40}{%
+           family={Lichtenberg},
+           familyi={L\bibinitperiod},
+           given={Kristian},
+           giveni={K\bibinitperiod},
+           prefix={de},
+           prefixi={d\bibinitperiod}}}%
+        {{hash=da8de8904d487b343a6b7f3a39674fb6}{%
+           family={Thorup},
+           familyi={T\bibinitperiod},
+           given={Mikkel},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{34c05bc0a257c3d3058c25f509885325}
+      \strng{fullhash}{34c05bc0a257c3d3058c25f509885325}
+      \strng{bibnamehash}{34c05bc0a257c3d3058c25f509885325}
+      \strng{authorbibnamehash}{34c05bc0a257c3d3058c25f509885325}
+      \strng{authornamehash}{34c05bc0a257c3d3058c25f509885325}
+      \strng{authorfullhash}{34c05bc0a257c3d3058c25f509885325}
+      \field{labelalpha}{AHLT05}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{{ACM} Trans. Algorithms}
+      \field{number}{2}
+      \field{title}{Maintaining information in fully dynamic trees with top trees}
+      \field{volume}{1}
+      \field{year}{2005}
+      \field{pages}{243\bibrangedash 264}
+      \range{pages}{22}
+      \verb{doi}
+      \verb 10.1145/1103963.1103966
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/1103963.1103966
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/1103963.1103966
+      \endverb
+    \endentry
+    \entry{adil2024decremental}{article}{}
+      \name{author}{2}{}{%
+        {{hash=5babb8fd6cbf2ae4bcae4885f903d40d}{%
+           family={Adil},
+           familyi={A\bibinitperiod},
+           given={Deeksha},
+           giveni={D\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{e58f489b0cd0f4d9414fd840ee1c7432}
+      \strng{fullhash}{e58f489b0cd0f4d9414fd840ee1c7432}
+      \strng{bibnamehash}{e58f489b0cd0f4d9414fd840ee1c7432}
+      \strng{authorbibnamehash}{e58f489b0cd0f4d9414fd840ee1c7432}
+      \strng{authornamehash}{e58f489b0cd0f4d9414fd840ee1c7432}
+      \strng{authorfullhash}{e58f489b0cd0f4d9414fd840ee1c7432}
+      \field{labelalpha}{AS24}
+      \field{sortinit}{A}
+      \field{sortinithash}{2f401846e2029bad6b3ecc16d50031e2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2402.17929}
+      \field{title}{Decremental $(1+\eps)$-Approximate Maximum Eigenvector: Dynamic Power Method}
+      \field{year}{2024}
+    \endentry
+    \entry{BlikstadBEMN22}{inproceedings}{}
+      \name{author}{5}{}{%
+        {{hash=7716fc04b8e36f84ed73856af056ccd0}{%
+           family={Blikstad},
+           familyi={B\bibinitperiod},
+           given={Joakim},
+           giveni={J\bibinitperiod}}}%
+        {{hash=c5064c805ef418c30618e7828f70b130}{%
+           family={Brand},
+           familyi={B\bibinitperiod},
+           given={Jan\bibnamedelimb van\bibnamedelima den},
+           giveni={J\bibinitperiod\bibinitdelim v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=863a6fc4e4639bdd0bb77907ef72d968}{%
+           family={Efron},
+           familyi={E\bibinitperiod},
+           given={Yuval},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=aaa6ce17b141202f8b4c2ae1bf04f93f}{%
+           family={Mukhopadhyay},
+           familyi={M\bibinitperiod},
+           given={Sagnik},
+           giveni={S\bibinitperiod}}}%
+        {{hash=b6dc3ffc0c43260cc22026f240c07f46}{%
+           family={Nanongkai},
+           familyi={N\bibinitperiod},
+           given={Danupon},
+           giveni={D\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{f99fd286e9eb6f8b8b5a1ade43b81784}
+      \strng{fullhash}{f99fd286e9eb6f8b8b5a1ade43b81784}
+      \strng{bibnamehash}{f99fd286e9eb6f8b8b5a1ade43b81784}
+      \strng{authorbibnamehash}{f99fd286e9eb6f8b8b5a1ade43b81784}
+      \strng{authornamehash}{f99fd286e9eb6f8b8b5a1ade43b81784}
+      \strng{authorfullhash}{f99fd286e9eb6f8b8b5a1ade43b81784}
+      \field{labelalpha}{BBEMN22}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{{FOCS}}
+      \field{title}{Nearly Optimal Communication and Query Complexity of Bipartite Matching}
+      \field{year}{2022}
+      \field{pages}{1174\bibrangedash 1185}
+      \range{pages}{12}
+    \endentry
+    \entry{bernstein2016deterministic}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=69ac046f150ce12a678951d0097ed150}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=221f5dac7fd621cfa51cb28e62192432}{%
+           family={Chechik},
+           familyi={C\bibinitperiod},
+           given={Shiri},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{fullhash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{bibnamehash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{authorbibnamehash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{authornamehash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{authorfullhash}{eb632ea9dc556eda705b190c045da7df}
+      \field{extraname}{1}
+      \field{labelalpha}{BC16}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the forty-eighth annual ACM symposium on Theory of Computing}
+      \field{title}{Deterministic decremental single source shortest paths: beyond the o (mn) bound}
+      \field{year}{2016}
+      \field{pages}{389\bibrangedash 397}
+      \range{pages}{9}
+    \endentry
+    \entry{bernstein2017deterministic}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=69ac046f150ce12a678951d0097ed150}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=221f5dac7fd621cfa51cb28e62192432}{%
+           family={Chechik},
+           familyi={C\bibinitperiod},
+           given={Shiri},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{fullhash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{bibnamehash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{authorbibnamehash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{authornamehash}{eb632ea9dc556eda705b190c045da7df}
+      \strng{authorfullhash}{eb632ea9dc556eda705b190c045da7df}
+      \field{extraname}{2}
+      \field{labelalpha}{BC17}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Twenty-Eighth Annual ACM-SIAM Symposium on Discrete Algorithms}
+      \field{title}{Deterministic partially dynamic single source shortest paths for sparse graphs}
+      \field{year}{2017}
+      \field{pages}{453\bibrangedash 469}
+      \range{pages}{17}
+    \endentry
+    \entry{BrandCPKLPSS23}{inproceedings}{}
+      \name{author}{8}{}{%
+        {{hash=c5064c805ef418c30618e7828f70b130}{%
+           family={Brand},
+           familyi={B\bibinitperiod},
+           given={Jan\bibnamedelimb van\bibnamedelima den},
+           giveni={J\bibinitperiod\bibinitdelim v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=685d97480ebafb5a158e7c3dfdcb69a8}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Li},
+           giveni={L\bibinitperiod}}}%
+        {{hash=cfcc1feaf32e2c05fee1b4808b79af5d}{%
+           family={Kyng},
+           familyi={K\bibinitperiod},
+           given={Rasmus},
+           giveni={R\bibinitperiod}}}%
+        {{hash=76c44885824cd2c36754efe62769df21}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang\bibnamedelima P.},
+           giveni={Y\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=58071d26b9ea8e6a87fe158890d7c57a}{%
+           family={Sachdeva},
+           familyi={S\bibinitperiod},
+           given={Sushant},
+           giveni={S\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{fullhash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{bibnamehash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{authorbibnamehash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{authornamehash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{authorfullhash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \field{extraname}{1}
+      \field{labelalpha}{BCKLPPSS23}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{64th {IEEE} Annual Symposium on Foundations of Computer Science, {FOCS} 2023}
+      \field{title}{A Deterministic Almost-Linear Time Algorithm for Minimum-Cost Flow}
+      \field{year}{2023}
+      \field{pages}{503\bibrangedash 514}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1109/FOCS57990.2023.00037
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS57990.2023.00037
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS57990.2023.00037
+      \endverb
+    \endentry
+    \entry{brand2023incremental}{inproceedings}{}
+      \name{author}{8}{}{%
+        {{hash=c5064c805ef418c30618e7828f70b130}{%
+           family={Brand},
+           familyi={B\bibinitperiod},
+           given={Jan\bibnamedelimb van\bibnamedelima den},
+           giveni={J\bibinitperiod\bibinitdelim v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=685d97480ebafb5a158e7c3dfdcb69a8}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Li},
+           giveni={L\bibinitperiod}}}%
+        {{hash=cfcc1feaf32e2c05fee1b4808b79af5d}{%
+           family={Kyng},
+           familyi={K\bibinitperiod},
+           given={Rasmus},
+           giveni={R\bibinitperiod}}}%
+        {{hash=76c44885824cd2c36754efe62769df21}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang\bibnamedelima P},
+           giveni={Y\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=58071d26b9ea8e6a87fe158890d7c57a}{%
+           family={Sachdeva},
+           familyi={S\bibinitperiod},
+           given={Sushant},
+           giveni={S\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{fullhash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{bibnamehash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{authorbibnamehash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{authornamehash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \strng{authorfullhash}{d40e8125e51c0d84fc911ca8e5a17c54}
+      \field{extraname}{2}
+      \field{labelalpha}{BCKLPPSS24}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}
+      \field{title}{Incremental Approximate Maximum Flow on Undirected Graphs in Subpolynomial Update Time}
+      \field{year}{2024}
+      \field{pages}{2980\bibrangedash 2998}
+      \range{pages}{19}
+    \endentry
+    \entry{bernstein2013maintaining}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=69ac046f150ce12a678951d0097ed150}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{69ac046f150ce12a678951d0097ed150}
+      \strng{fullhash}{69ac046f150ce12a678951d0097ed150}
+      \strng{bibnamehash}{69ac046f150ce12a678951d0097ed150}
+      \strng{authorbibnamehash}{69ac046f150ce12a678951d0097ed150}
+      \strng{authornamehash}{69ac046f150ce12a678951d0097ed150}
+      \strng{authorfullhash}{69ac046f150ce12a678951d0097ed150}
+      \field{labelalpha}{Ber13}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the forty-fifth annual ACM symposium on Theory of computing}
+      \field{title}{Maintaining shortest paths under deletions in weighted directed graphs}
+      \field{year}{2013}
+      \field{pages}{725\bibrangedash 734}
+      \range{pages}{10}
+    \endentry
+    \entry{BrandGJLLPS22}{inproceedings}{}
+      \name{author}{7}{}{%
+        {{hash=c5064c805ef418c30618e7828f70b130}{%
+           family={Brand},
+           familyi={B\bibinitperiod},
+           given={Jan\bibnamedelimb van\bibnamedelima den},
+           giveni={J\bibinitperiod\bibinitdelim v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=2c77663ba135caa9dfff35b526185da9}{%
+           family={Gao},
+           familyi={G\bibinitperiod},
+           given={Yu},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=213e9a0c5a66a84f10d992056f5c8b49}{%
+           family={Jambulapati},
+           familyi={J\bibinitperiod},
+           given={Arun},
+           giveni={A\bibinitperiod}}}%
+        {{hash=30150e84c87cbb9a8a6682b2ea5c800c}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Yin\bibnamedelima Tat},
+           giveni={Y\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=76c44885824cd2c36754efe62769df21}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang\bibnamedelima P.},
+           giveni={Y\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{703b4a0d5846f7d4ab7f2b60505820d8}
+      \strng{fullhash}{703b4a0d5846f7d4ab7f2b60505820d8}
+      \strng{bibnamehash}{703b4a0d5846f7d4ab7f2b60505820d8}
+      \strng{authorbibnamehash}{703b4a0d5846f7d4ab7f2b60505820d8}
+      \strng{authornamehash}{703b4a0d5846f7d4ab7f2b60505820d8}
+      \strng{authorfullhash}{703b4a0d5846f7d4ab7f2b60505820d8}
+      \field{labelalpha}{BGJLLPS22}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{{STOC} '22: 54th Annual {ACM} {SIGACT} Symposium on Theory of Computing, 2022}
+      \field{title}{Faster maxflow via improved dynamic spectral vertex sparsifiers}
+      \field{year}{2022}
+      \field{pages}{543\bibrangedash 556}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.1145/3519935.3520068
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/3519935.3520068
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/3519935.3520068
+      \endverb
+    \endentry
+    \entry{bernstein2020deterministic}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=69ac046f150ce12a678951d0097ed150}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=26efc7cfcc96b5140a0b96408d90b5b4}{%
+           family={Gutenberg},
+           familyi={G\bibinitperiod},
+           given={Maximilian\bibnamedelima Probst},
+           giveni={M\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{b877857b9898375593c4e984f3038242}
+      \strng{fullhash}{b877857b9898375593c4e984f3038242}
+      \strng{bibnamehash}{b877857b9898375593c4e984f3038242}
+      \strng{authorbibnamehash}{b877857b9898375593c4e984f3038242}
+      \strng{authornamehash}{b877857b9898375593c4e984f3038242}
+      \strng{authorfullhash}{b877857b9898375593c4e984f3038242}
+      \field{labelalpha}{BGS20}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{Deterministic decremental reachability, scc, and shortest paths via directed expanders and congestion balancing}
+      \field{year}{2020}
+      \field{pages}{1123\bibrangedash 1134}
+      \range{pages}{12}
+    \endentry
+    \entry{bhattacharya2023dynamic}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=0b5572a720eefb4c205f5bbaf537fb6f}{%
+           family={Bhattacharya},
+           familyi={B\bibinitperiod},
+           given={Sayan},
+           giveni={S\bibinitperiod}}}%
+        {{hash=3e024aa650b5b184ff99194f3de9ae9b}{%
+           family={Kiss},
+           familyi={K\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{fullhash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{bibnamehash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{authorbibnamehash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{authornamehash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{authorfullhash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \field{extraname}{1}
+      \field{labelalpha}{BKS23}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Annual Symposium on Foundations of Computer Science}
+      \field{title}{Dynamic $(1+\eps)$-approximate matching size in truly sublinear update time}
+      \field{year}{2023}
+    \endentry
+    \entry{BKS23}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=0b5572a720eefb4c205f5bbaf537fb6f}{%
+           family={Bhattacharya},
+           familyi={B\bibinitperiod},
+           given={Sayan},
+           giveni={S\bibinitperiod}}}%
+        {{hash=3e024aa650b5b184ff99194f3de9ae9b}{%
+           family={Kiss},
+           familyi={K\bibinitperiod},
+           given={Peter},
+           giveni={P\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{fullhash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{bibnamehash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{authorbibnamehash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{authornamehash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \strng{authorfullhash}{a3b3e98b81fa787d9654ab786dcadc74}
+      \field{extraname}{2}
+      \field{labelalpha}{BKS23}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2023 {ACM-SIAM} Symposium on Discrete Algorithms, {SODA} 2023}
+      \field{title}{Dynamic Algorithms for Packing-Covering LPs via Multiplicative Weight Updates}
+      \field{year}{2023}
+      \field{pages}{1\bibrangedash 47}
+      \range{pages}{47}
+      \verb{doi}
+      \verb 10.1137/1.9781611977554.CH1
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/1.9781611977554.ch1
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/1.9781611977554.ch1
+      \endverb
+    \endentry
+    \entry{van2021minimum}{inproceedings}{}
+      \name{author}{7}{}{%
+        {{hash=c5064c805ef418c30618e7828f70b130}{%
+           family={Brand},
+           familyi={B\bibinitperiod},
+           given={Jan\bibnamedelimb van\bibnamedelima den},
+           giveni={J\bibinitperiod\bibinitdelim v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=30150e84c87cbb9a8a6682b2ea5c800c}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Yin\bibnamedelima Tat},
+           giveni={Y\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=76c44885824cd2c36754efe62769df21}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang\bibnamedelima P},
+           giveni={Y\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=04d07d54d268f89c0e192345e9b152ba}{%
+           family={Song},
+           familyi={S\bibinitperiod},
+           given={Zhao},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=ae66067c3dea21e00e9c5b777faa1a4e}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Di},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{a6ab3dca1b2a452af2bc8f196e2192c8}
+      \strng{fullhash}{a6ab3dca1b2a452af2bc8f196e2192c8}
+      \strng{bibnamehash}{a6ab3dca1b2a452af2bc8f196e2192c8}
+      \strng{authorbibnamehash}{a6ab3dca1b2a452af2bc8f196e2192c8}
+      \strng{authornamehash}{a6ab3dca1b2a452af2bc8f196e2192c8}
+      \strng{authorfullhash}{a6ab3dca1b2a452af2bc8f196e2192c8}
+      \field{labelalpha}{BLLSSSW21}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing}
+      \field{title}{Minimum cost flows, mdps, and ℓ1-regression in nearly linear time for dense instances}
+      \field{year}{2021}
+      \field{pages}{859\bibrangedash 869}
+      \range{pages}{11}
+    \endentry
+    \entry{van2020bipartite}{inproceedings}{}
+      \name{author}{8}{}{%
+        {{hash=c5064c805ef418c30618e7828f70b130}{%
+           family={Brand},
+           familyi={B\bibinitperiod},
+           given={Jan\bibnamedelimb van\bibnamedelima den},
+           giveni={J\bibinitperiod\bibinitdelim v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=f3a2b3b007f7cf8071f37d2860d8aa49}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Yin-Tat},
+           giveni={Y\bibinithyphendelim T\bibinitperiod}}}%
+        {{hash=b6dc3ffc0c43260cc22026f240c07f46}{%
+           family={Nanongkai},
+           familyi={N\bibinitperiod},
+           given={Danupon},
+           giveni={D\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=04d07d54d268f89c0e192345e9b152ba}{%
+           family={Song},
+           familyi={S\bibinitperiod},
+           given={Zhao},
+           giveni={Z\bibinitperiod}}}%
+        {{hash=ae66067c3dea21e00e9c5b777faa1a4e}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Di},
+           giveni={D\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{0e9b377f094e93ca13d0231602b45f64}
+      \strng{fullhash}{0e9b377f094e93ca13d0231602b45f64}
+      \strng{bibnamehash}{0e9b377f094e93ca13d0231602b45f64}
+      \strng{authorbibnamehash}{0e9b377f094e93ca13d0231602b45f64}
+      \strng{authornamehash}{0e9b377f094e93ca13d0231602b45f64}
+      \strng{authorfullhash}{0e9b377f094e93ca13d0231602b45f64}
+      \field{labelalpha}{BLNPSSSW20}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{Bipartite matching in nearly-linear time on moderately dense graphs}
+      \field{year}{2020}
+      \field{pages}{919\bibrangedash 930}
+      \range{pages}{12}
+    \endentry
+    \entry{vdBrand23incr}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=c5064c805ef418c30618e7828f70b130}{%
+           family={Brand},
+           familyi={B\bibinitperiod},
+           given={Jan\bibnamedelimb van\bibnamedelima den},
+           giveni={J\bibinitperiod\bibinitdelim v\bibinitperiod\bibinitdelim d\bibinitperiod}}}%
+        {{hash=76c44885824cd2c36754efe62769df21}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang\bibnamedelima P.},
+           giveni={Y\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {New York, NY, USA}%
+      }
+      \list{publisher}{1}{%
+        {Association for Computing Machinery}%
+      }
+      \strng{namehash}{11983a5ed5780e476a86916da712166c}
+      \strng{fullhash}{11983a5ed5780e476a86916da712166c}
+      \strng{bibnamehash}{11983a5ed5780e476a86916da712166c}
+      \strng{authorbibnamehash}{11983a5ed5780e476a86916da712166c}
+      \strng{authornamehash}{11983a5ed5780e476a86916da712166c}
+      \strng{authorfullhash}{11983a5ed5780e476a86916da712166c}
+      \field{labelalpha}{BLS23}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 55th Annual ACM Symposium on Theory of Computing}
+      \field{isbn}{9781450399135}
+      \field{series}{STOC 2023}
+      \field{title}{Dynamic Maxflow via Dynamic Interior Point Methods}
+      \field{year}{2023}
+      \field{pages}{1215\bibrangedash 1228}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.1145/3564246.3585135
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/3564246.3585135
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/3564246.3585135
+      \endverb
+      \keyw{maximum flow,minimum cost flow,dynamic algorithm,bipartite matching,graph algorithm}
+    \endentry
+    \entry{bernstein2022deterministic}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=69ac046f150ce12a678951d0097ed150}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{d41c6d1855cd124417624e88784855de}
+      \strng{fullhash}{d41c6d1855cd124417624e88784855de}
+      \strng{bibnamehash}{d41c6d1855cd124417624e88784855de}
+      \strng{authorbibnamehash}{d41c6d1855cd124417624e88784855de}
+      \strng{authornamehash}{d41c6d1855cd124417624e88784855de}
+      \strng{authorfullhash}{d41c6d1855cd124417624e88784855de}
+      \field{labelalpha}{BPS22}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2021 IEEE 62nd Annual Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{Deterministic decremental sssp and approximate min-cost flow in almost-linear time}
+      \field{year}{2022}
+      \field{pages}{1000\bibrangedash 1008}
+      \range{pages}{9}
+    \endentry
+    \entry{BernsteinPW19}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=69ac046f150ce12a678951d0097ed150}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=33837de99e75061f508db03db7e87504}{%
+           family={Probst},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=4bea5bd689efa798d5fa108eb2319a96}{%
+           family={Wulff{-}Nilsen},
+           familyi={W\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{69411b8a940ed428fc7b86a30e4cfbe1}
+      \strng{fullhash}{69411b8a940ed428fc7b86a30e4cfbe1}
+      \strng{bibnamehash}{69411b8a940ed428fc7b86a30e4cfbe1}
+      \strng{authorbibnamehash}{69411b8a940ed428fc7b86a30e4cfbe1}
+      \strng{authornamehash}{69411b8a940ed428fc7b86a30e4cfbe1}
+      \strng{authorfullhash}{69411b8a940ed428fc7b86a30e4cfbe1}
+      \field{labelalpha}{BPW19}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 51st Annual {ACM} {SIGACT} Symposium on Theory of Computing, {STOC} 2019, Phoenix, AZ, USA, June 23-26, 2019}
+      \field{title}{Decremental strongly-connected components and single-source reachability in near-linear time}
+      \field{year}{2019}
+      \field{pages}{365\bibrangedash 376}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1145/3313276.3316335
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/3313276.3316335
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/3313276.3316335
+      \endverb
+    \endentry
+    \entry{BernsteinGW20}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=69ac046f150ce12a678951d0097ed150}{%
+           family={Bernstein},
+           familyi={B\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=4bea5bd689efa798d5fa108eb2319a96}{%
+           family={Wulff{-}Nilsen},
+           familyi={W\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{e3e8a4895ef3cb41b2f3167c6ef50515}
+      \strng{fullhash}{e3e8a4895ef3cb41b2f3167c6ef50515}
+      \strng{bibnamehash}{e3e8a4895ef3cb41b2f3167c6ef50515}
+      \strng{authorbibnamehash}{e3e8a4895ef3cb41b2f3167c6ef50515}
+      \strng{authornamehash}{e3e8a4895ef3cb41b2f3167c6ef50515}
+      \strng{authorfullhash}{e3e8a4895ef3cb41b2f3167c6ef50515}
+      \field{labelalpha}{BPW20}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{61st {IEEE} Annual Symposium on Foundations of Computer Science, {FOCS} 2020, Durham, NC, USA, November 16-19, 2020}
+      \field{title}{Near-Optimal Decremental {SSSP} in Dense Weighted Digraphs}
+      \field{year}{2020}
+      \field{pages}{1112\bibrangedash 1122}
+      \range{pages}{11}
+      \verb{doi}
+      \verb 10.1109/FOCS46700.2020.00107
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS46700.2020.00107
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS46700.2020.00107
+      \endverb
+    \endentry
+    \entry{CGHPS20}{inproceedings}{}
+      \name{author}{5}{}{%
+        {{hash=685d97480ebafb5a158e7c3dfdcb69a8}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Li},
+           giveni={L\bibinitperiod}}}%
+        {{hash=7ad3ff4cc70bc20e15ee6f991dd11eaa}{%
+           family={Goranci},
+           familyi={G\bibinitperiod},
+           given={Gramoz},
+           giveni={G\bibinitperiod}}}%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{b61a954344e2b0978fd882069b1e2fe4}
+      \strng{fullhash}{b61a954344e2b0978fd882069b1e2fe4}
+      \strng{bibnamehash}{b61a954344e2b0978fd882069b1e2fe4}
+      \strng{authorbibnamehash}{b61a954344e2b0978fd882069b1e2fe4}
+      \strng{authornamehash}{b61a954344e2b0978fd882069b1e2fe4}
+      \strng{authorfullhash}{b61a954344e2b0978fd882069b1e2fe4}
+      \field{labelalpha}{CGHPS20}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{Fast dynamic cuts, distances and effective resistances via vertex sparsifiers}
+      \field{year}{2020}
+      \field{pages}{1135\bibrangedash 1146}
+      \range{pages}{12}
+    \endentry
+    \entry{chuzhoy2020deterministicArxiv}{misc}{}
+      \name{author}{6}{}{%
+        {{hash=ca9a15097647ba3b5fe151394f0efd33}{%
+           family={Chuzhoy},
+           familyi={C\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod}}}%
+        {{hash=2c77663ba135caa9dfff35b526185da9}{%
+           family={Gao},
+           familyi={G\bibinitperiod},
+           given={Yu},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=757ee43203ad9bbb1f0624d13926a6a9}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Jason},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b6dc3ffc0c43260cc22026f240c07f46}{%
+           family={Nanongkai},
+           familyi={N\bibinitperiod},
+           given={Danupon},
+           giveni={D\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{fullhash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{bibnamehash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{authorbibnamehash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{authornamehash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{authorfullhash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \field{extraname}{1}
+      \field{labelalpha}{CGLNPS20}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.DS}
+      \field{eprinttype}{arXiv}
+      \field{title}{A Deterministic Algorithm for Balanced Cut with Applications to Dynamic Connectivity, Flows, and Beyond}
+      \field{year}{2020}
+      \verb{eprint}
+      \verb 1910.08025
+      \endverb
+    \endentry
+    \entry{chuzhoy2020deterministic}{inproceedings}{}
+      \name{author}{6}{}{%
+        {{hash=ca9a15097647ba3b5fe151394f0efd33}{%
+           family={Chuzhoy},
+           familyi={C\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod}}}%
+        {{hash=2c77663ba135caa9dfff35b526185da9}{%
+           family={Gao},
+           familyi={G\bibinitperiod},
+           given={Yu},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=757ee43203ad9bbb1f0624d13926a6a9}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Jason},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b6dc3ffc0c43260cc22026f240c07f46}{%
+           family={Nanongkai},
+           familyi={N\bibinitperiod},
+           given={Danupon},
+           giveni={D\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{fullhash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{bibnamehash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{authorbibnamehash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{authornamehash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \strng{authorfullhash}{d3f2f0b825f2ac56fd5b62764f2c5b28}
+      \field{extraname}{2}
+      \field{labelalpha}{CGLNPS20}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{A deterministic algorithm for balanced cut with applications to dynamic connectivity, flows, and beyond}
+      \field{year}{2020}
+      \field{pages}{1158\bibrangedash 1167}
+      \range{pages}{10}
+    \endentry
+    \entry{chechik2018near}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=221f5dac7fd621cfa51cb28e62192432}{%
+           family={Chechik},
+           familyi={C\bibinitperiod},
+           given={Shiri},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{221f5dac7fd621cfa51cb28e62192432}
+      \strng{fullhash}{221f5dac7fd621cfa51cb28e62192432}
+      \strng{bibnamehash}{221f5dac7fd621cfa51cb28e62192432}
+      \strng{authorbibnamehash}{221f5dac7fd621cfa51cb28e62192432}
+      \strng{authornamehash}{221f5dac7fd621cfa51cb28e62192432}
+      \strng{authorfullhash}{221f5dac7fd621cfa51cb28e62192432}
+      \field{labelalpha}{Che18}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2018 IEEE 59th Annual Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{Near-optimal approximate decremental all pairs shortest paths}
+      \field{year}{2018}
+      \field{pages}{170\bibrangedash 181}
+      \range{pages}{12}
+    \endentry
+    \entry{ChechikHILP16}{inproceedings}{}
+      \name{author}{5}{}{%
+        {{hash=221f5dac7fd621cfa51cb28e62192432}{%
+           family={Chechik},
+           familyi={C\bibinitperiod},
+           given={Shiri},
+           giveni={S\bibinitperiod}}}%
+        {{hash=bcfcaae3eaaa7a69cfadfc03f9abe50b}{%
+           family={Hansen},
+           familyi={H\bibinitperiod},
+           given={Thomas\bibnamedelima Dueholm},
+           giveni={T\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=ffa8a271d26348caabd42c2f475669a4}{%
+           family={Italiano},
+           familyi={I\bibinitperiod},
+           given={Giuseppe\bibnamedelima F.},
+           giveni={G\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
+        {{hash=9fd32054c72ae82c59ca489ce75640b8}{%
+           family={Lacki},
+           familyi={L\bibinitperiod},
+           given={Jakub},
+           giveni={J\bibinitperiod}}}%
+        {{hash=f1241fb5ab742136dae871adf0f70318}{%
+           family={Parotsidis},
+           familyi={P\bibinitperiod},
+           given={Nikos},
+           giveni={N\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {{IEEE} Computer Society}%
+      }
+      \strng{namehash}{0000039b3dae27233d280b6ac03409a7}
+      \strng{fullhash}{0000039b3dae27233d280b6ac03409a7}
+      \strng{bibnamehash}{0000039b3dae27233d280b6ac03409a7}
+      \strng{authorbibnamehash}{0000039b3dae27233d280b6ac03409a7}
+      \strng{authornamehash}{0000039b3dae27233d280b6ac03409a7}
+      \strng{authorfullhash}{0000039b3dae27233d280b6ac03409a7}
+      \field{labelalpha}{CHILP16}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{{IEEE} 57th Annual Symposium on Foundations of Computer Science, {FOCS} 2016, 9-11 October 2016, Hyatt Regency, New Brunswick, New Jersey, {USA}}
+      \field{title}{Decremental Single-Source Reachability and Strongly Connected Components in $\widetilde{O}(m\sqrt{n})$ Total Update Time}
+      \field{year}{2016}
+      \field{pages}{315\bibrangedash 324}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1109/FOCS.2016.42
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS.2016.42
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS.2016.42
+      \endverb
+    \endentry
+    \entry{Chu21}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=ca9a15097647ba3b5fe151394f0efd33}{%
+           family={Chuzhoy},
+           familyi={C\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{ca9a15097647ba3b5fe151394f0efd33}
+      \strng{fullhash}{ca9a15097647ba3b5fe151394f0efd33}
+      \strng{bibnamehash}{ca9a15097647ba3b5fe151394f0efd33}
+      \strng{authorbibnamehash}{ca9a15097647ba3b5fe151394f0efd33}
+      \strng{authornamehash}{ca9a15097647ba3b5fe151394f0efd33}
+      \strng{authorfullhash}{ca9a15097647ba3b5fe151394f0efd33}
+      \field{labelalpha}{Chu21}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{{STOC} '21: 53rd Annual {ACM} {SIGACT} Symposium on Theory of Computing, Virtual Event, Italy, June 21-25, 2021}
+      \field{title}{Decremental all-pairs shortest paths in deterministic near-linear time}
+      \field{year}{2021}
+      \field{pages}{626\bibrangedash 639}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.1145/3406325.3451025
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/3406325.3451025
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/3406325.3451025
+      \endverb
+    \endentry
+    \entry{CK19}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=ca9a15097647ba3b5fe151394f0efd33}{%
+           family={Chuzhoy},
+           familyi={C\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod}}}%
+        {{hash=1892633f2f52be776bcfd32f9967a0f0}{%
+           family={Khanna},
+           familyi={K\bibinitperiod},
+           given={Sanjeev},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{fullhash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{bibnamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authorbibnamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authornamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authorfullhash}{d4f7215ffc98bd12efae186169e5b63a}
+      \field{extraname}{1}
+      \field{labelalpha}{CK19}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing}
+      \field{title}{A new algorithm for decremental single-source shortest paths with applications to vertex-capacitated flow and cut problems}
+      \field{year}{2019}
+      \field{pages}{389\bibrangedash 400}
+      \range{pages}{12}
+    \endentry
+    \entry{ChuzhoyK2024}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=ca9a15097647ba3b5fe151394f0efd33}{%
+           family={Chuzhoy},
+           familyi={C\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod}}}%
+        {{hash=1892633f2f52be776bcfd32f9967a0f0}{%
+           family={Khanna},
+           familyi={K\bibinitperiod},
+           given={Sanjeev},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{fullhash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{bibnamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authorbibnamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authornamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authorfullhash}{d4f7215ffc98bd12efae186169e5b63a}
+      \field{extraname}{2}
+      \field{labelalpha}{CK24}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}
+      \field{title}{A Faster Combinatorial Algorithm for Maximum Bipartite Matching}
+      \field{year}{2024}
+      \field{pages}{2185\bibrangedash 2235}
+      \range{pages}{51}
+    \endentry
+    \entry{ChuzhoyK2024b}{article}{}
+      \name{author}{2}{}{%
+        {{hash=ca9a15097647ba3b5fe151394f0efd33}{%
+           family={Chuzhoy},
+           familyi={C\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod}}}%
+        {{hash=1892633f2f52be776bcfd32f9967a0f0}{%
+           family={Khanna},
+           familyi={K\bibinitperiod},
+           given={Sanjeev},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{fullhash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{bibnamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authorbibnamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authornamehash}{d4f7215ffc98bd12efae186169e5b63a}
+      \strng{authorfullhash}{d4f7215ffc98bd12efae186169e5b63a}
+      \field{extraname}{3}
+      \field{labelalpha}{CK24}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{STOC 2024}
+      \field{note}{Accepted to STOC 2024}
+      \field{title}{Maximum Bipartite Matching in $n^{2+o(1)}$ Time via a Combinatorial Algorithm}
+      \field{year}{2024}
+    \endentry
+    \entry{chen2023simple}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=685d97480ebafb5a158e7c3dfdcb69a8}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Li},
+           giveni={L\bibinitperiod}}}%
+        {{hash=cfcc1feaf32e2c05fee1b4808b79af5d}{%
+           family={Kyng},
+           familyi={K\bibinitperiod},
+           given={Rasmus},
+           giveni={R\bibinitperiod}}}%
+        {{hash=26efc7cfcc96b5140a0b96408d90b5b4}{%
+           family={Gutenberg},
+           familyi={G\bibinitperiod},
+           given={Maximilian\bibnamedelima Probst},
+           giveni={M\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=58071d26b9ea8e6a87fe158890d7c57a}{%
+           family={Sachdeva},
+           familyi={S\bibinitperiod},
+           given={Sushant},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{f951c15905ca6817a134b37cc4f788b9}
+      \strng{fullhash}{f951c15905ca6817a134b37cc4f788b9}
+      \strng{bibnamehash}{f951c15905ca6817a134b37cc4f788b9}
+      \strng{authorbibnamehash}{f951c15905ca6817a134b37cc4f788b9}
+      \strng{authornamehash}{f951c15905ca6817a134b37cc4f788b9}
+      \strng{authorfullhash}{f951c15905ca6817a134b37cc4f788b9}
+      \field{labelalpha}{CKGS23}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Symposium on Simplicity in Algorithms (SOSA)}
+      \field{title}{A Simple Framework for Finding Balanced Sparse Cuts via APSP}
+      \field{year}{2023}
+      \field{pages}{42\bibrangedash 55}
+      \range{pages}{14}
+    \endentry
+    \entry{chen2023almost}{article}{}
+      \name{author}{5}{}{%
+        {{hash=685d97480ebafb5a158e7c3dfdcb69a8}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Li},
+           giveni={L\bibinitperiod}}}%
+        {{hash=cfcc1feaf32e2c05fee1b4808b79af5d}{%
+           family={Kyng},
+           familyi={K\bibinitperiod},
+           given={Rasmus},
+           giveni={R\bibinitperiod}}}%
+        {{hash=76c44885824cd2c36754efe62769df21}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang\bibnamedelima P},
+           giveni={Y\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=0455639d9f96297a4302e19f1917ae2b}{%
+           family={Meierhans},
+           familyi={M\bibinitperiod},
+           given={Simon},
+           giveni={S\bibinitperiod}}}%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{8d3eb593b784d6784f155358a3e2a712}
+      \strng{fullhash}{8d3eb593b784d6784f155358a3e2a712}
+      \strng{bibnamehash}{8d3eb593b784d6784f155358a3e2a712}
+      \strng{authorbibnamehash}{8d3eb593b784d6784f155358a3e2a712}
+      \strng{authornamehash}{8d3eb593b784d6784f155358a3e2a712}
+      \strng{authorfullhash}{8d3eb593b784d6784f155358a3e2a712}
+      \field{labelalpha}{CKLMP23}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2311.18295}
+      \field{title}{Almost-Linear Time Algorithms for Incremental Graphs: Cycle Detection, SCCs,$s$-$t$ Shortest Path, and Minimum-Cost Flow}
+      \field{year}{2023}
+    \endentry
+    \entry{chen2022maximum}{inproceedings}{}
+      \name{author}{6}{}{%
+        {{hash=685d97480ebafb5a158e7c3dfdcb69a8}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Li},
+           giveni={L\bibinitperiod}}}%
+        {{hash=cfcc1feaf32e2c05fee1b4808b79af5d}{%
+           family={Kyng},
+           familyi={K\bibinitperiod},
+           given={Rasmus},
+           giveni={R\bibinitperiod}}}%
+        {{hash=76c44885824cd2c36754efe62769df21}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang\bibnamedelima P},
+           giveni={Y\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=58071d26b9ea8e6a87fe158890d7c57a}{%
+           family={Sachdeva},
+           familyi={S\bibinitperiod},
+           given={Sushant},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{7ba5d6c62718b723198b47cc5095d5de}
+      \strng{fullhash}{7ba5d6c62718b723198b47cc5095d5de}
+      \strng{bibnamehash}{7ba5d6c62718b723198b47cc5095d5de}
+      \strng{authorbibnamehash}{7ba5d6c62718b723198b47cc5095d5de}
+      \strng{authornamehash}{7ba5d6c62718b723198b47cc5095d5de}
+      \strng{authorfullhash}{7ba5d6c62718b723198b47cc5095d5de}
+      \field{labelalpha}{CKLPPS22}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{Maximum flow and minimum-cost flow in almost-linear time}
+      \field{year}{2022}
+      \field{pages}{612\bibrangedash 623}
+      \range{pages}{12}
+    \endentry
+    \entry{ChristianoKMST11}{inproceedings}{}
+      \name{author}{5}{}{%
+        {{hash=e773d038b12595088e49df2db01a5dad}{%
+           family={Christiano},
+           familyi={C\bibinitperiod},
+           given={Paul\bibnamedelima F.},
+           giveni={P\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
+        {{hash=1c5501a16e9495a67f43068a9d034110}{%
+           family={Kelner},
+           familyi={K\bibinitperiod},
+           given={Jonathan\bibnamedelima A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=155359c985c7d112498d27d32ad89bfe}{%
+           family={Madry},
+           familyi={M\bibinitperiod},
+           given={Aleksander},
+           giveni={A\bibinitperiod}}}%
+        {{hash=b1c0dd1247f6bbeb095d045cd1ba62ea}{%
+           family={Spielman},
+           familyi={S\bibinitperiod},
+           given={Daniel\bibnamedelima A.},
+           giveni={D\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=eab5e9b1d76716e05dcaec0cb60b7d57}{%
+           family={Teng},
+           familyi={T\bibinitperiod},
+           given={Shang{-}Hua},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{874c9c560b570d3ef80fb5070652e6d0}
+      \strng{fullhash}{874c9c560b570d3ef80fb5070652e6d0}
+      \strng{bibnamehash}{874c9c560b570d3ef80fb5070652e6d0}
+      \strng{authorbibnamehash}{874c9c560b570d3ef80fb5070652e6d0}
+      \strng{authornamehash}{874c9c560b570d3ef80fb5070652e6d0}
+      \strng{authorfullhash}{874c9c560b570d3ef80fb5070652e6d0}
+      \field{labelalpha}{CKMST11}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 43rd {ACM} Symposium on Theory of Computing, {STOC} 2011, San Jose, CA, USA, 6-8 June 2011}
+      \field{title}{Electrical flows, laplacian systems, and faster approximation of maximum flow in undirected graphs}
+      \field{year}{2011}
+      \field{pages}{273\bibrangedash 282}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1145/1993636.1993674
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/1993636.1993674
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/1993636.1993674
+      \endverb
+    \endentry
+    \entry{ChuzhoyS21}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=ca9a15097647ba3b5fe151394f0efd33}{%
+           family={Chuzhoy},
+           familyi={C\bibinitperiod},
+           given={Julia},
+           giveni={J\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{55f9b29a4bfbed78101df856f3dc753f}
+      \strng{fullhash}{55f9b29a4bfbed78101df856f3dc753f}
+      \strng{bibnamehash}{55f9b29a4bfbed78101df856f3dc753f}
+      \strng{authorbibnamehash}{55f9b29a4bfbed78101df856f3dc753f}
+      \strng{authornamehash}{55f9b29a4bfbed78101df856f3dc753f}
+      \strng{authorfullhash}{55f9b29a4bfbed78101df856f3dc753f}
+      \field{labelalpha}{CS21}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2021 {ACM-SIAM} Symposium on Discrete Algorithms, {SODA} 2021, Virtual Conference, January 10 - 13, 2021}
+      \field{title}{Deterministic Algorithms for Decremental Shortest Paths via Layered Core Decomposition}
+      \field{year}{2021}
+      \field{pages}{2478\bibrangedash 2496}
+      \range{pages}{19}
+      \verb{doi}
+      \verb 10.1137/1.9781611976465.147
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/1.9781611976465.147
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/1.9781611976465.147
+      \endverb
+    \endentry
+    \entry{chen2023entropy}{article}{}
+      \name{author}{3}{}{%
+        {{hash=a2b2a4ec6617a4cb7756ebdcabb29a45}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Jiale},
+           giveni={J\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=aaac64db815cf2a5e4249c24ebec4a23}{%
+           family={Tu},
+           familyi={T\bibinitperiod},
+           given={Ta-Wei},
+           giveni={T\bibinithyphendelim W\bibinitperiod}}}%
+      }
+      \strng{namehash}{4959085d5a28473835d6897029b2acb5}
+      \strng{fullhash}{4959085d5a28473835d6897029b2acb5}
+      \strng{bibnamehash}{4959085d5a28473835d6897029b2acb5}
+      \strng{authorbibnamehash}{4959085d5a28473835d6897029b2acb5}
+      \strng{authornamehash}{4959085d5a28473835d6897029b2acb5}
+      \strng{authorfullhash}{4959085d5a28473835d6897029b2acb5}
+      \field{labelalpha}{CST23}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2312.09077}
+      \field{title}{Entropy Regularization and Faster Decremental Matching in General Graphs}
+      \field{year}{2023}
+    \endentry
+    \entry{chechik2020dynamic}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=221f5dac7fd621cfa51cb28e62192432}{%
+           family={Chechik},
+           familyi={C\bibinitperiod},
+           given={Shiri},
+           giveni={S\bibinitperiod}}}%
+        {{hash=733e3732b7e3ce5cf2b04cf5e9bd9cf1}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Tianyi},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{3cb773f12898c29f7ee2189f60d309d7}
+      \strng{fullhash}{3cb773f12898c29f7ee2189f60d309d7}
+      \strng{bibnamehash}{3cb773f12898c29f7ee2189f60d309d7}
+      \strng{authorbibnamehash}{3cb773f12898c29f7ee2189f60d309d7}
+      \strng{authornamehash}{3cb773f12898c29f7ee2189f60d309d7}
+      \strng{authorfullhash}{3cb773f12898c29f7ee2189f60d309d7}
+      \field{labelalpha}{CZ20}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Fourteenth Annual ACM-SIAM Symposium on Discrete Algorithms}
+      \field{title}{Dynamic low-stretch spanning trees in subpolynomial time}
+      \field{year}{2020}
+      \field{pages}{463\bibrangedash 475}
+      \range{pages}{13}
+    \endentry
+    \entry{dahlgaard:LIPIcs.ICALP.2016.48}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=625fe4d1eebb3d99147c9abe60e6363d}{%
+           family={Dahlgaard},
+           familyi={D\bibinitperiod},
+           given={S{ø}ren},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Dagstuhl, Germany}%
+      }
+      \list{publisher}{1}{%
+        {Schloss Dagstuhl -- Leibniz-Zentrum für Informatik}%
+      }
+      \strng{namehash}{625fe4d1eebb3d99147c9abe60e6363d}
+      \strng{fullhash}{625fe4d1eebb3d99147c9abe60e6363d}
+      \strng{bibnamehash}{625fe4d1eebb3d99147c9abe60e6363d}
+      \strng{authorbibnamehash}{625fe4d1eebb3d99147c9abe60e6363d}
+      \strng{authornamehash}{625fe4d1eebb3d99147c9abe60e6363d}
+      \strng{authorfullhash}{625fe4d1eebb3d99147c9abe60e6363d}
+      \field{labelalpha}{Dah16}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{annotation}{Keywords: Conditional lower bounds, Maximum cardinality matching, Diameter in graphs, Hardness in P, Partially dynamic problems, Maximum flow}
+      \field{booktitle}{43rd International Colloquium on Automata, Languages, and Programming (ICALP 2016)}
+      \field{isbn}{978-3-95977-013-2}
+      \field{issn}{1868-8969}
+      \field{series}{Leibniz International Proceedings in Informatics (LIPIcs)}
+      \field{title}{{On the Hardness of Partially Dynamic Graph Problems and Connections to Diameter}}
+      \field{volume}{55}
+      \field{year}{2016}
+      \field{pages}{48:1\bibrangedash 48:14}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.4230/LIPIcs.ICALP.2016.48
+      \endverb
+      \verb{urlraw}
+      \verb https://drops-dev.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2016.48
+      \endverb
+      \verb{url}
+      \verb https://drops-dev.dagstuhl.de/entities/document/10.4230/LIPIcs.ICALP.2016.48
+      \endverb
+    \endentry
+    \entry{dudeja2023decremental}{article}{}
+      \name{author}{1}{}{%
+        {{hash=239fda8680e721e00556dba25453191e}{%
+           family={Dudeja},
+           familyi={D\bibinitperiod},
+           given={Aditi},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{239fda8680e721e00556dba25453191e}
+      \strng{fullhash}{239fda8680e721e00556dba25453191e}
+      \strng{bibnamehash}{239fda8680e721e00556dba25453191e}
+      \strng{authorbibnamehash}{239fda8680e721e00556dba25453191e}
+      \strng{authornamehash}{239fda8680e721e00556dba25453191e}
+      \strng{authorfullhash}{239fda8680e721e00556dba25453191e}
+      \field{labelalpha}{Dud23}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2312.08996}
+      \field{title}{Decremental Matching in General Weighted Graphs}
+      \field{year}{2023}
+    \endentry
+    \entry{forster2019dynamic}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=42ffa7eef71f8c52e775524b001a176a}{%
+           family={Forster},
+           familyi={F\bibinitperiod},
+           given={Sebastian},
+           giveni={S\bibinitperiod}}}%
+        {{hash=7ad3ff4cc70bc20e15ee6f991dd11eaa}{%
+           family={Goranci},
+           familyi={G\bibinitperiod},
+           given={Gramoz},
+           giveni={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{a8dfe350ff1fd09d6e84eb1fa4f77cce}
+      \strng{fullhash}{a8dfe350ff1fd09d6e84eb1fa4f77cce}
+      \strng{bibnamehash}{a8dfe350ff1fd09d6e84eb1fa4f77cce}
+      \strng{authorbibnamehash}{a8dfe350ff1fd09d6e84eb1fa4f77cce}
+      \strng{authornamehash}{a8dfe350ff1fd09d6e84eb1fa4f77cce}
+      \strng{authorfullhash}{a8dfe350ff1fd09d6e84eb1fa4f77cce}
+      \field{labelalpha}{FG19}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing}
+      \field{title}{Dynamic low-stretch trees via dynamic low-diameter decompositions}
+      \field{year}{2019}
+      \field{pages}{377\bibrangedash 388}
+      \range{pages}{12}
+    \endentry
+    \entry{forster2021dynamic}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=42ffa7eef71f8c52e775524b001a176a}{%
+           family={Forster},
+           familyi={F\bibinitperiod},
+           given={Sebastian},
+           giveni={S\bibinitperiod}}}%
+        {{hash=7ad3ff4cc70bc20e15ee6f991dd11eaa}{%
+           family={Goranci},
+           familyi={G\bibinitperiod},
+           given={Gramoz},
+           giveni={G\bibinitperiod}}}%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{b9380bba2d68af1f2494e393c426015c}
+      \strng{fullhash}{b9380bba2d68af1f2494e393c426015c}
+      \strng{bibnamehash}{b9380bba2d68af1f2494e393c426015c}
+      \strng{authorbibnamehash}{b9380bba2d68af1f2494e393c426015c}
+      \strng{authornamehash}{b9380bba2d68af1f2494e393c426015c}
+      \strng{authorfullhash}{b9380bba2d68af1f2494e393c426015c}
+      \field{labelalpha}{FGH21}
+      \field{sortinit}{F}
+      \field{sortinithash}{2638baaa20439f1b5a8f80c6c08a13b4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)}
+      \field{title}{Dynamic maintenance of low-stretch probabilistic tree embeddings with applications}
+      \field{year}{2021}
+      \field{pages}{1226\bibrangedash 1245}
+      \range{pages}{20}
+    \endentry
+    \entry{GH22}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=7ad3ff4cc70bc20e15ee6f991dd11eaa}{%
+           family={Goranci},
+           familyi={G\bibinitperiod},
+           given={Gramoz},
+           giveni={G\bibinitperiod}}}%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {arXiv}%
+      }
+      \strng{namehash}{5eb5d9ebfe5a45078e1c5ef440b77ff4}
+      \strng{fullhash}{5eb5d9ebfe5a45078e1c5ef440b77ff4}
+      \strng{bibnamehash}{5eb5d9ebfe5a45078e1c5ef440b77ff4}
+      \strng{authorbibnamehash}{5eb5d9ebfe5a45078e1c5ef440b77ff4}
+      \strng{authornamehash}{5eb5d9ebfe5a45078e1c5ef440b77ff4}
+      \strng{authorfullhash}{5eb5d9ebfe5a45078e1c5ef440b77ff4}
+      \field{labelalpha}{GH22}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs}
+      \field{month}{11}
+      \field{number}{arXiv:2211.09606}
+      \field{title}{Incremental {{Approximate Maximum Flow}} in $m^{1/2+o(1)}$ Update Time}
+      \field{urlday}{10}
+      \field{urlmonth}{11}
+      \field{urlyear}{2023}
+      \field{year}{2022}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.48550/arXiv.2211.09606
+      \endverb
+      \verb{eprint}
+      \verb 2211.09606
+      \endverb
+    \endentry
+    \entry{incrTreeCutSparsifier}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=7ad3ff4cc70bc20e15ee6f991dd11eaa}{%
+           family={Goranci},
+           familyi={G\bibinitperiod},
+           given={Gramoz},
+           giveni={G\bibinitperiod}}}%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{d61ae1ff5ebd08a710ff3fba260149be}
+      \strng{fullhash}{d61ae1ff5ebd08a710ff3fba260149be}
+      \strng{bibnamehash}{d61ae1ff5ebd08a710ff3fba260149be}
+      \strng{authorbibnamehash}{d61ae1ff5ebd08a710ff3fba260149be}
+      \strng{authornamehash}{d61ae1ff5ebd08a710ff3fba260149be}
+      \strng{authorfullhash}{d61ae1ff5ebd08a710ff3fba260149be}
+      \field{labelalpha}{GHS19}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Fast dynamic flows, cuts, distances via vertex sparsifers}
+      \field{year}{2019}
+    \endentry
+    \entry{GargK07}{article}{}
+      \name{author}{2}{}{%
+        {{hash=addf06d061ef2eaee8ea772a57852cc2}{%
+           family={Garg},
+           familyi={G\bibinitperiod},
+           given={Naveen},
+           giveni={N\bibinitperiod}}}%
+        {{hash=20c6b14e0e73b673c8329652a4bf0671}{%
+           family={Könemann},
+           familyi={K\bibinitperiod},
+           given={Jochen},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{546f4805332073bfef6483e6c0fa6521}
+      \strng{fullhash}{546f4805332073bfef6483e6c0fa6521}
+      \strng{bibnamehash}{546f4805332073bfef6483e6c0fa6521}
+      \strng{authorbibnamehash}{546f4805332073bfef6483e6c0fa6521}
+      \strng{authornamehash}{546f4805332073bfef6483e6c0fa6521}
+      \strng{authorfullhash}{546f4805332073bfef6483e6c0fa6521}
+      \field{labelalpha}{GK07}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{{SIAM} J. Comput.}
+      \field{number}{2}
+      \field{title}{Faster and Simpler Algorithms for Multicommodity Flow and Other Fractional Packing Problems}
+      \field{volume}{37}
+      \field{year}{2007}
+      \field{pages}{630\bibrangedash 652}
+      \range{pages}{23}
+      \verb{doi}
+      \verb 10.1137/S0097539704446232
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/S0097539704446232
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/S0097539704446232
+      \endverb
+    \endentry
+    \entry{gupta2018simple}{article}{}
+      \name{author}{2}{}{%
+        {{hash=da02cc57bdf3613bce8e9a52f7d686cf}{%
+           family={Gupta},
+           familyi={G\bibinitperiod},
+           given={Manoj},
+           giveni={M\bibinitperiod}}}%
+        {{hash=cef26addb21fb28a11e216d85e166735}{%
+           family={Khan},
+           familyi={K\bibinitperiod},
+           given={Shahbaz},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{da8003e4d47bd1f7b7bae02542a03516}
+      \strng{fullhash}{da8003e4d47bd1f7b7bae02542a03516}
+      \strng{bibnamehash}{da8003e4d47bd1f7b7bae02542a03516}
+      \strng{authorbibnamehash}{da8003e4d47bd1f7b7bae02542a03516}
+      \strng{authornamehash}{da8003e4d47bd1f7b7bae02542a03516}
+      \strng{authorfullhash}{da8003e4d47bd1f7b7bae02542a03516}
+      \field{labelalpha}{GK18}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:1804.01823}
+      \field{title}{Simple dynamic algorithms for maximal independent set and other problems}
+      \field{year}{2018}
+    \endentry
+    \entry{GaoLP21}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=2c77663ba135caa9dfff35b526185da9}{%
+           family={Gao},
+           familyi={G\bibinitperiod},
+           given={Yu},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=76c44885824cd2c36754efe62769df21}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yang\bibnamedelima P.},
+           giveni={Y\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {IEEE}%
+      }
+      \strng{namehash}{c0e0808f05121c69cacb9942c926bac7}
+      \strng{fullhash}{c0e0808f05121c69cacb9942c926bac7}
+      \strng{bibnamehash}{c0e0808f05121c69cacb9942c926bac7}
+      \strng{authorbibnamehash}{c0e0808f05121c69cacb9942c926bac7}
+      \strng{authornamehash}{c0e0808f05121c69cacb9942c926bac7}
+      \strng{authorfullhash}{c0e0808f05121c69cacb9942c926bac7}
+      \field{labelalpha}{GLP21}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{62nd {IEEE} Annual Symposium on Foundations of Computer Science, {FOCS} 2021, Denver, CO, USA, February 7-10, 2022}
+      \field{title}{Fully Dynamic Electrical Flows: Sparse Maxflow Faster Than Goldberg-Rao}
+      \field{year}{2021}
+      \field{pages}{516\bibrangedash 527}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1109/FOCS52979.2021.00058
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS52979.2021.00058
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS52979.2021.00058
+      \endverb
+    \endentry
+    \entry{goranci2021expander}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=7ad3ff4cc70bc20e15ee6f991dd11eaa}{%
+           family={Goranci},
+           familyi={G\bibinitperiod},
+           given={Gramoz},
+           giveni={G\bibinitperiod}}}%
+        {{hash=eb5d680cfa0b1669172d225c85238f7b}{%
+           family={Räcke},
+           familyi={R\bibinitperiod},
+           given={Harald},
+           giveni={H\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+        {{hash=a891f809886c7453559d90dacce75b92}{%
+           family={Tan},
+           familyi={T\bibinitperiod},
+           given={Zihan},
+           giveni={Z\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{1a79c3494b1100d552e23503b5849498}
+      \strng{fullhash}{1a79c3494b1100d552e23503b5849498}
+      \strng{bibnamehash}{1a79c3494b1100d552e23503b5849498}
+      \strng{authorbibnamehash}{1a79c3494b1100d552e23503b5849498}
+      \strng{authornamehash}{1a79c3494b1100d552e23503b5849498}
+      \strng{authorfullhash}{1a79c3494b1100d552e23503b5849498}
+      \field{labelalpha}{GRST21}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)}
+      \field{title}{The expander hierarchy and its applications to dynamic graph algorithms}
+      \field{year}{2021}
+      \field{pages}{2212\bibrangedash 2228}
+      \range{pages}{17}
+    \endentry
+    \entry{Gupta14}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=da02cc57bdf3613bce8e9a52f7d686cf}{%
+           family={Gupta},
+           familyi={G\bibinitperiod},
+           given={Manoj},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Schloss Dagstuhl - Leibniz-Zentrum für Informatik}%
+      }
+      \strng{namehash}{da02cc57bdf3613bce8e9a52f7d686cf}
+      \strng{fullhash}{da02cc57bdf3613bce8e9a52f7d686cf}
+      \strng{bibnamehash}{da02cc57bdf3613bce8e9a52f7d686cf}
+      \strng{authorbibnamehash}{da02cc57bdf3613bce8e9a52f7d686cf}
+      \strng{authornamehash}{da02cc57bdf3613bce8e9a52f7d686cf}
+      \strng{authorfullhash}{da02cc57bdf3613bce8e9a52f7d686cf}
+      \field{labelalpha}{Gup14}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{{FSTTCS}}
+      \field{series}{LIPIcs}
+      \field{title}{Maintaining Approximate Maximum Matching in an Incremental Bipartite Graph in Polylogarithmic Update Time}
+      \field{volume}{29}
+      \field{year}{2014}
+      \field{pages}{227\bibrangedash 239}
+      \range{pages}{13}
+    \endentry
+    \entry{HenzingerJPW23}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+        {{hash=d0f8c346d12f2b4d2b34ec487f638d95}{%
+           family={Jin},
+           familyi={J\bibinitperiod},
+           given={Billy},
+           giveni={B\bibinitperiod}}}%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+        {{hash=02261204ffbb80a5aec1a528b3549924}{%
+           family={Williamson},
+           familyi={W\bibinitperiod},
+           given={David\bibnamedelima P.},
+           giveni={D\bibinitperiod\bibinitdelim P\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Schloss Dagstuhl - Leibniz-Zentrum für Informatik}%
+      }
+      \strng{namehash}{e431755f00dd1927dc9ebeab283c86fb}
+      \strng{fullhash}{e431755f00dd1927dc9ebeab283c86fb}
+      \strng{bibnamehash}{e431755f00dd1927dc9ebeab283c86fb}
+      \strng{authorbibnamehash}{e431755f00dd1927dc9ebeab283c86fb}
+      \strng{authornamehash}{e431755f00dd1927dc9ebeab283c86fb}
+      \strng{authorfullhash}{e431755f00dd1927dc9ebeab283c86fb}
+      \field{labelalpha}{HJPW23}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{14th Innovations in Theoretical Computer Science Conference, {ITCS} 2023, January 10-13, 2023, MIT, Cambridge, Massachusetts, {USA}}
+      \field{series}{LIPIcs}
+      \field{title}{A Combinatorial Cut-Toggling Algorithm for Solving Laplacian Linear Systems}
+      \field{volume}{251}
+      \field{year}{2023}
+      \field{pages}{69:1\bibrangedash 69:22}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.4230/LIPICS.ITCS.2023.69
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.4230/LIPIcs.ITCS.2023.69
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.4230/LIPIcs.ITCS.2023.69
+      \endverb
+    \endentry
+    \entry{HenzingerKN14}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+        {{hash=bb586c3b20b48814fafc40b14982dc32}{%
+           family={Krinninger},
+           familyi={K\bibinitperiod},
+           given={Sebastian},
+           giveni={S\bibinitperiod}}}%
+        {{hash=b6dc3ffc0c43260cc22026f240c07f46}{%
+           family={Nanongkai},
+           familyi={N\bibinitperiod},
+           given={Danupon},
+           giveni={D\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{fullhash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{bibnamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authorbibnamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authornamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authorfullhash}{5602518ceb6b7353dcc6865e4ed26464}
+      \field{extraname}{1}
+      \field{labelalpha}{HKN14}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Symposium on Theory of Computing, {STOC} 2014}
+      \field{title}{Sublinear-time decremental algorithms for single-source reachability and shortest paths on directed graphs}
+      \field{year}{2014}
+      \field{pages}{674\bibrangedash 683}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1145/2591796.2591869
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/2591796.2591869
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/2591796.2591869
+      \endverb
+    \endentry
+    \entry{HenzingerKN15}{inproceedings}{}
+      \name{author}{3}{}{%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+        {{hash=bb586c3b20b48814fafc40b14982dc32}{%
+           family={Krinninger},
+           familyi={K\bibinitperiod},
+           given={Sebastian},
+           giveni={S\bibinitperiod}}}%
+        {{hash=b6dc3ffc0c43260cc22026f240c07f46}{%
+           family={Nanongkai},
+           familyi={N\bibinitperiod},
+           given={Danupon},
+           giveni={D\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{fullhash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{bibnamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authorbibnamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authornamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authorfullhash}{5602518ceb6b7353dcc6865e4ed26464}
+      \field{extraname}{2}
+      \field{labelalpha}{HKN15}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Automata, Languages, and Programming - 42nd International Colloquium, {ICALP} 2015, Kyoto, Japan, July 6-10, 2015, Proceedings, Part {I}}
+      \field{series}{Lecture Notes in Computer Science}
+      \field{title}{Improved Algorithms for Decremental Single-Source Reachability on Directed Graphs}
+      \field{volume}{9134}
+      \field{year}{2015}
+      \field{pages}{725\bibrangedash 736}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1007/978-3-662-47672-7\_59
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1007/978-3-662-47672-7\_59
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1007/978-3-662-47672-7%5C_59
+      \endverb
+    \endentry
+    \entry{HenzingerKN18}{article}{}
+      \name{author}{3}{}{%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+        {{hash=bb586c3b20b48814fafc40b14982dc32}{%
+           family={Krinninger},
+           familyi={K\bibinitperiod},
+           given={Sebastian},
+           giveni={S\bibinitperiod}}}%
+        {{hash=b6dc3ffc0c43260cc22026f240c07f46}{%
+           family={Nanongkai},
+           familyi={N\bibinitperiod},
+           given={Danupon},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{fullhash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{bibnamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authorbibnamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authornamehash}{5602518ceb6b7353dcc6865e4ed26464}
+      \strng{authorfullhash}{5602518ceb6b7353dcc6865e4ed26464}
+      \field{extraname}{3}
+      \field{labelalpha}{HKN18}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{J. {ACM}}
+      \field{number}{6}
+      \field{title}{Decremental Single-Source Shortest Paths on Undirected Graphs in Near-Linear Total Update Time}
+      \field{volume}{65}
+      \field{year}{2018}
+      \field{pages}{36:1\bibrangedash 36:40}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.1145/3218657
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/3218657
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/3218657
+      \endverb
+    \endentry
+    \entry{HenzingerKNS15}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=1ac7ee7edcf3a1101028c3e28232767c}{%
+           family={Henzinger},
+           familyi={H\bibinitperiod},
+           given={Monika},
+           giveni={M\bibinitperiod}}}%
+        {{hash=bb586c3b20b48814fafc40b14982dc32}{%
+           family={Krinninger},
+           familyi={K\bibinitperiod},
+           given={Sebastian},
+           giveni={S\bibinitperiod}}}%
+        {{hash=b6dc3ffc0c43260cc22026f240c07f46}{%
+           family={Nanongkai},
+           familyi={N\bibinitperiod},
+           given={Danupon},
+           giveni={D\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{0b2b238eec03c708c70aa01b5f81e90e}
+      \strng{fullhash}{0b2b238eec03c708c70aa01b5f81e90e}
+      \strng{bibnamehash}{0b2b238eec03c708c70aa01b5f81e90e}
+      \strng{authorbibnamehash}{0b2b238eec03c708c70aa01b5f81e90e}
+      \strng{authornamehash}{0b2b238eec03c708c70aa01b5f81e90e}
+      \strng{authorfullhash}{0b2b238eec03c708c70aa01b5f81e90e}
+      \field{labelalpha}{HKNS15}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{{STOC}}
+      \field{title}{Unifying and Strengthening Hardness for Dynamic Problems via the Online Matrix-Vector Multiplication Conjecture}
+      \field{year}{2015}
+      \field{pages}{21\bibrangedash 30}
+      \range{pages}{10}
+    \endentry
+    \entry{hua2023maintaining}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=cdf0415013edaeb44eb7bdeb79707a8d}{%
+           family={Hua},
+           familyi={H\bibinitperiod},
+           given={Yiding},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=cfcc1feaf32e2c05fee1b4808b79af5d}{%
+           family={Kyng},
+           familyi={K\bibinitperiod},
+           given={Rasmus},
+           giveni={R\bibinitperiod}}}%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=529e24bf95018f03c71d714afd355f7a}{%
+           family={Wu},
+           familyi={W\bibinitperiod},
+           given={Zihang},
+           giveni={Z\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{7456b32975138add81c5aec4e2ee9adf}
+      \strng{fullhash}{7456b32975138add81c5aec4e2ee9adf}
+      \strng{bibnamehash}{7456b32975138add81c5aec4e2ee9adf}
+      \strng{authorbibnamehash}{7456b32975138add81c5aec4e2ee9adf}
+      \strng{authornamehash}{7456b32975138add81c5aec4e2ee9adf}
+      \strng{authorfullhash}{7456b32975138add81c5aec4e2ee9adf}
+      \field{labelalpha}{HKPW23}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}
+      \field{title}{Maintaining expander decompositions via sparse cuts}
+      \field{year}{2023}
+      \field{pages}{48\bibrangedash 69}
+      \range{pages}{22}
+    \endentry
+    \entry{ItalianoKLS17}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=ffa8a271d26348caabd42c2f475669a4}{%
+           family={Italiano},
+           familyi={I\bibinitperiod},
+           given={Giuseppe\bibnamedelima F.},
+           giveni={G\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
+        {{hash=f5fe859eb9057acc724fd6ad86fa9e7c}{%
+           family={Karczmarz},
+           familyi={K\bibinitperiod},
+           given={Adam},
+           giveni={A\bibinitperiod}}}%
+        {{hash=9fd32054c72ae82c59ca489ce75640b8}{%
+           family={Lacki},
+           familyi={L\bibinitperiod},
+           given={Jakub},
+           giveni={J\bibinitperiod}}}%
+        {{hash=38c3a08af5803e22fe401a59f4616c18}{%
+           family={Sankowski},
+           familyi={S\bibinitperiod},
+           given={Piotr},
+           giveni={P\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{33f9df4f5fd03583a344878ad0f9bc8f}
+      \strng{fullhash}{33f9df4f5fd03583a344878ad0f9bc8f}
+      \strng{bibnamehash}{33f9df4f5fd03583a344878ad0f9bc8f}
+      \strng{authorbibnamehash}{33f9df4f5fd03583a344878ad0f9bc8f}
+      \strng{authornamehash}{33f9df4f5fd03583a344878ad0f9bc8f}
+      \strng{authorfullhash}{33f9df4f5fd03583a344878ad0f9bc8f}
+      \field{labelalpha}{IKLS17}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 49th Annual {ACM} {SIGACT} Symposium on Theory of Computing, {STOC} 2017, Montreal, QC, Canada, June 19-23, 2017}
+      \field{title}{Decremental single-source reachability in planar digraphs}
+      \field{year}{2017}
+      \field{pages}{1108\bibrangedash 1121}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.1145/3055399.3055480
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/3055399.3055480
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/3055399.3055480
+      \endverb
+    \endentry
+    \entry{italiano2010improved}{article}{}
+      \name{author}{2}{}{%
+        {{hash=ffa8a271d26348caabd42c2f475669a4}{%
+           family={Italiano},
+           familyi={I\bibinitperiod},
+           given={Giuseppe\bibnamedelima F},
+           giveni={G\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
+        {{hash=38c3a08af5803e22fe401a59f4616c18}{%
+           family={Sankowski},
+           familyi={S\bibinitperiod},
+           given={Piotr},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{13496be1e9e8a36b34817c212112207e}
+      \strng{fullhash}{13496be1e9e8a36b34817c212112207e}
+      \strng{bibnamehash}{13496be1e9e8a36b34817c212112207e}
+      \strng{authorbibnamehash}{13496be1e9e8a36b34817c212112207e}
+      \strng{authornamehash}{13496be1e9e8a36b34817c212112207e}
+      \strng{authorfullhash}{13496be1e9e8a36b34817c212112207e}
+      \field{labelalpha}{IS10}
+      \field{sortinit}{I}
+      \field{sortinithash}{8d291c51ee89b6cd86bf5379f0b151d8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:1011.2843}
+      \field{title}{Improved minimum cuts and maximum flows in undirected planar graphs}
+      \field{year}{2010}
+    \endentry
+    \entry{JambulapatiJST22}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=213e9a0c5a66a84f10d992056f5c8b49}{%
+           family={Jambulapati},
+           familyi={J\bibinitperiod},
+           given={Arun},
+           giveni={A\bibinitperiod}}}%
+        {{hash=f4163913750297a07ad9b4b9f4df0c0b}{%
+           family={Jin},
+           familyi={J\bibinitperiod},
+           given={Yujia},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=d8c44d7e51d0abe202deeac57b7f0c07}{%
+           family={Tian},
+           familyi={T\bibinitperiod},
+           given={Kevin},
+           giveni={K\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Schloss Dagstuhl - Leibniz-Zentrum für Informatik}%
+      }
+      \strng{namehash}{57c7fe85c857ee3a4e80773a2c223ad1}
+      \strng{fullhash}{57c7fe85c857ee3a4e80773a2c223ad1}
+      \strng{bibnamehash}{57c7fe85c857ee3a4e80773a2c223ad1}
+      \strng{authorbibnamehash}{57c7fe85c857ee3a4e80773a2c223ad1}
+      \strng{authornamehash}{57c7fe85c857ee3a4e80773a2c223ad1}
+      \strng{authorfullhash}{57c7fe85c857ee3a4e80773a2c223ad1}
+      \field{labelalpha}{JJST22}
+      \field{sortinit}{J}
+      \field{sortinithash}{b2f54a9081ace9966a7cb9413811edb4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{49th International Colloquium on Automata, Languages, and Programming, {ICALP} 2022, July 4-8, 2022, Paris, France}
+      \field{series}{LIPIcs}
+      \field{title}{Regularized Box-Simplex Games and Dynamic Decremental Bipartite Matching}
+      \field{volume}{229}
+      \field{year}{2022}
+      \field{pages}{77:1\bibrangedash 77:20}
+      \range{pages}{-1}
+      \verb{doi}
+      \verb 10.4230/LIPICS.ICALP.2022.77
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.4230/LIPIcs.ICALP.2022.77
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.4230/LIPIcs.ICALP.2022.77
+      \endverb
+    \endentry
+    \entry{karczmarz2021fully}{article}{}
+      \name{author}{1}{}{%
+        {{hash=f5fe859eb9057acc724fd6ad86fa9e7c}{%
+           family={Karczmarz},
+           familyi={K\bibinitperiod},
+           given={Adam},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{f5fe859eb9057acc724fd6ad86fa9e7c}
+      \strng{fullhash}{f5fe859eb9057acc724fd6ad86fa9e7c}
+      \strng{bibnamehash}{f5fe859eb9057acc724fd6ad86fa9e7c}
+      \strng{authorbibnamehash}{f5fe859eb9057acc724fd6ad86fa9e7c}
+      \strng{authornamehash}{f5fe859eb9057acc724fd6ad86fa9e7c}
+      \strng{authorfullhash}{f5fe859eb9057acc724fd6ad86fa9e7c}
+      \field{labelalpha}{Kar21}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2106.11744}
+      \field{title}{Fully dynamic algorithms for minimum weight cycle and related problems}
+      \field{year}{2021}
+    \endentry
+    \entry{KLOS14}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=1c5501a16e9495a67f43068a9d034110}{%
+           family={Kelner},
+           familyi={K\bibinitperiod},
+           given={Jonathan\bibnamedelima A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=30150e84c87cbb9a8a6682b2ea5c800c}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Yin\bibnamedelima Tat},
+           giveni={Y\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=67939780151e96492e9bdd08da33c12e}{%
+           family={Orecchia},
+           familyi={O\bibinitperiod},
+           given={Lorenzo},
+           giveni={L\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{b61b832f07183a9b192c01bdcf9488fb}
+      \strng{fullhash}{b61b832f07183a9b192c01bdcf9488fb}
+      \strng{bibnamehash}{b61b832f07183a9b192c01bdcf9488fb}
+      \strng{authorbibnamehash}{b61b832f07183a9b192c01bdcf9488fb}
+      \strng{authornamehash}{b61b832f07183a9b192c01bdcf9488fb}
+      \strng{authorfullhash}{b61b832f07183a9b192c01bdcf9488fb}
+      \field{labelalpha}{KLOS14}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Twenty-Fifth Annual {ACM-SIAM} Symposium on Discrete Algorithms (SODA)}
+      \field{title}{An Almost-Linear-Time Algorithm for Approximate Max Flow in Undirected Graphs, and its Multicommodity Generalizations}
+      \field{year}{2014}
+      \field{pages}{217\bibrangedash 226}
+      \range{pages}{10}
+    \endentry
+    \entry{KMP23}{misc}{}
+      \name{author}{3}{}{%
+        {{hash=cfcc1feaf32e2c05fee1b4808b79af5d}{%
+           family={Kyng},
+           familyi={K\bibinitperiod},
+           given={Rasmus},
+           giveni={R\bibinitperiod}}}%
+        {{hash=0455639d9f96297a4302e19f1917ae2b}{%
+           family={Meierhans},
+           familyi={M\bibinitperiod},
+           given={Simon},
+           giveni={S\bibinitperiod}}}%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {arXiv}%
+      }
+      \strng{namehash}{16bcfcd12a1d91f05c47d6bfafca66cc}
+      \strng{fullhash}{16bcfcd12a1d91f05c47d6bfafca66cc}
+      \strng{bibnamehash}{16bcfcd12a1d91f05c47d6bfafca66cc}
+      \strng{authorbibnamehash}{16bcfcd12a1d91f05c47d6bfafca66cc}
+      \strng{authornamehash}{16bcfcd12a1d91f05c47d6bfafca66cc}
+      \strng{authorfullhash}{16bcfcd12a1d91f05c47d6bfafca66cc}
+      \field{labelalpha}{KMP23}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{shorttitle}
+      \field{eprintclass}{cs}
+      \field{month}{11}
+      \field{note}{Available at \url{https://arxiv.org/abs/2311.06402}}
+      \field{number}{arXiv:2311.06402}
+      \field{shorttitle}{A {{Dynamic Shortest Paths Toolbox}}}
+      \field{title}{A {{Dynamic Shortest Paths Toolbox}}: {{Low-Congestion Vertex Sparsifiers}} and Their {{Applications}}}
+      \field{urlday}{15}
+      \field{urlmonth}{11}
+      \field{urlyear}{2023}
+      \field{year}{2023}
+      \field{urldateera}{ce}
+      \verb{doi}
+      \verb 10.48550/arXiv.2311.06402
+      \endverb
+      \verb{eprint}
+      \verb 2311.06402
+      \endverb
+    \endentry
+    \entry{KelnerOSZ13}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=1c5501a16e9495a67f43068a9d034110}{%
+           family={Kelner},
+           familyi={K\bibinitperiod},
+           given={Jonathan\bibnamedelima A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=67939780151e96492e9bdd08da33c12e}{%
+           family={Orecchia},
+           familyi={O\bibinitperiod},
+           given={Lorenzo},
+           giveni={L\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+        {{hash=84856b1cb237b46afa2affde87472139}{%
+           family={Zhu},
+           familyi={Z\bibinitperiod},
+           given={Zeyuan\bibnamedelima Allen},
+           giveni={Z\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{9540ce6c55afc2e0f635d024dcbcc33a}
+      \strng{fullhash}{9540ce6c55afc2e0f635d024dcbcc33a}
+      \strng{bibnamehash}{9540ce6c55afc2e0f635d024dcbcc33a}
+      \strng{authorbibnamehash}{9540ce6c55afc2e0f635d024dcbcc33a}
+      \strng{authornamehash}{9540ce6c55afc2e0f635d024dcbcc33a}
+      \strng{authorfullhash}{9540ce6c55afc2e0f635d024dcbcc33a}
+      \field{labelalpha}{KOSZ13}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Symposium on Theory of Computing Conference, STOC'13, Palo Alto, CA, USA, June 1-4, 2013}
+      \field{title}{A simple, combinatorial algorithm for solving {SDD} systems in nearly-linear time}
+      \field{year}{2013}
+      \field{pages}{911\bibrangedash 920}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1145/2488608.2488724
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/2488608.2488724
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/2488608.2488724
+      \endverb
+    \endentry
+    \entry{kang2015flow}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=d24cc0e601fcf428dfe5cc0708406b4a}{%
+           family={Kang},
+           familyi={K\bibinitperiod},
+           given={Donggu},
+           giveni={D\bibinitperiod}}}%
+        {{hash=69eeba801ce0e57006d7fc3829a24360}{%
+           family={Payor},
+           familyi={P\bibinitperiod},
+           given={James},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{68f52aeaff6b2cb76813fb971d1e47cb}
+      \strng{fullhash}{68f52aeaff6b2cb76813fb971d1e47cb}
+      \strng{bibnamehash}{68f52aeaff6b2cb76813fb971d1e47cb}
+      \strng{authorbibnamehash}{68f52aeaff6b2cb76813fb971d1e47cb}
+      \strng{authornamehash}{68f52aeaff6b2cb76813fb971d1e47cb}
+      \strng{authorfullhash}{68f52aeaff6b2cb76813fb971d1e47cb}
+      \field{labelalpha}{KP15}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.DS}
+      \field{eprinttype}{arXiv}
+      \field{title}{Flow Rounding}
+      \field{year}{2015}
+      \verb{eprint}
+      \verb 1507.08139
+      \endverb
+    \endentry
+    \entry{khandekar2009graph}{article}{}
+      \name{author}{3}{}{%
+        {{hash=a2c37efa7aeac0109f5fc9bd4487cbf4}{%
+           family={Khandekar},
+           familyi={K\bibinitperiod},
+           given={Rohit},
+           giveni={R\bibinitperiod}}}%
+        {{hash=d135881549e27a35c7f1f9399c78f12e}{%
+           family={Rao},
+           familyi={R\bibinitperiod},
+           given={Satish},
+           giveni={S\bibinitperiod}}}%
+        {{hash=64b47afeffedcc077d514b035c0d652e}{%
+           family={Vazirani},
+           familyi={V\bibinitperiod},
+           given={Umesh},
+           giveni={U\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM New York, NY, USA}%
+      }
+      \strng{namehash}{37249c24797e2027cca9862c98f345f5}
+      \strng{fullhash}{37249c24797e2027cca9862c98f345f5}
+      \strng{bibnamehash}{37249c24797e2027cca9862c98f345f5}
+      \strng{authorbibnamehash}{37249c24797e2027cca9862c98f345f5}
+      \strng{authornamehash}{37249c24797e2027cca9862c98f345f5}
+      \strng{authorfullhash}{37249c24797e2027cca9862c98f345f5}
+      \field{labelalpha}{KRV09}
+      \field{sortinit}{K}
+      \field{sortinithash}{c02bf6bff1c488450c352b40f5d853ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of the ACM (JACM)}
+      \field{number}{4}
+      \field{title}{Graph partitioning using single commodity flows}
+      \field{volume}{56}
+      \field{year}{2009}
+      \field{pages}{1\bibrangedash 15}
+      \range{pages}{15}
+    \endentry
+    \entry{Li20}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=757ee43203ad9bbb1f0624d13926a6a9}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Jason},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{757ee43203ad9bbb1f0624d13926a6a9}
+      \strng{fullhash}{757ee43203ad9bbb1f0624d13926a6a9}
+      \strng{bibnamehash}{757ee43203ad9bbb1f0624d13926a6a9}
+      \strng{authorbibnamehash}{757ee43203ad9bbb1f0624d13926a6a9}
+      \strng{authornamehash}{757ee43203ad9bbb1f0624d13926a6a9}
+      \strng{authorfullhash}{757ee43203ad9bbb1f0624d13926a6a9}
+      \field{labelalpha}{Li20}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 52nd Annual {ACM} {SIGACT} Symposium on Theory of Computing, {STOC} 2020, Chicago, IL, USA, June 22-26, 2020}
+      \field{title}{Faster parallel algorithm for approximate shortest path}
+      \field{year}{2020}
+      \field{pages}{308\bibrangedash 321}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.1145/3357713.3384268
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/3357713.3384268
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/3357713.3384268
+      \endverb
+    \endentry
+    \entry{LeeS14}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=30150e84c87cbb9a8a6682b2ea5c800c}{%
+           family={Lee},
+           familyi={L\bibinitperiod},
+           given={Yin\bibnamedelima Tat},
+           giveni={Y\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+        {{hash=a0077989f707a29328322e5fc149fd7b}{%
+           family={Sidford},
+           familyi={S\bibinitperiod},
+           given={Aaron},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {{IEEE} Computer Society}%
+      }
+      \strng{namehash}{01cb2f4258b8626bc64951f74ac772f1}
+      \strng{fullhash}{01cb2f4258b8626bc64951f74ac772f1}
+      \strng{bibnamehash}{01cb2f4258b8626bc64951f74ac772f1}
+      \strng{authorbibnamehash}{01cb2f4258b8626bc64951f74ac772f1}
+      \strng{authornamehash}{01cb2f4258b8626bc64951f74ac772f1}
+      \strng{authorfullhash}{01cb2f4258b8626bc64951f74ac772f1}
+      \field{labelalpha}{LS14}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{55th {IEEE} Annual Symposium on Foundations of Computer Science, {FOCS} 2014, Philadelphia, PA, USA, October 18-21, 2014}
+      \field{title}{Path Finding Methods for Linear Programming: Solving Linear Programs in $\tilde{O}(\sqrt{\mathrm{rank}})$ Iterations and Faster Algorithms for Maximum Flow}
+      \field{year}{2014}
+      \field{pages}{424\bibrangedash 433}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1109/FOCS.2014.52
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS.2014.52
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS.2014.52
+      \endverb
+    \endentry
+    \entry{li2021deterministic}{misc}{}
+      \name{author}{2}{}{%
+        {{hash=757ee43203ad9bbb1f0624d13926a6a9}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Jason},
+           giveni={J\bibinitperiod}}}%
+        {{hash=f754cb2b78119107bde5959f8cf7d56d}{%
+           family={Saranurak},
+           familyi={S\bibinitperiod},
+           given={Thatchaphol},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{0a43fbe3841704bec9a169789ccb1d96}
+      \strng{fullhash}{0a43fbe3841704bec9a169789ccb1d96}
+      \strng{bibnamehash}{0a43fbe3841704bec9a169789ccb1d96}
+      \strng{authorbibnamehash}{0a43fbe3841704bec9a169789ccb1d96}
+      \strng{authornamehash}{0a43fbe3841704bec9a169789ccb1d96}
+      \strng{authorfullhash}{0a43fbe3841704bec9a169789ccb1d96}
+      \field{labelalpha}{LS21}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{cs.DS}
+      \field{eprinttype}{arXiv}
+      \field{title}{Deterministic Weighted Expander Decomposition in Almost-linear Time}
+      \field{year}{2021}
+      \verb{eprint}
+      \verb 2106.01567
+      \endverb
+    \endentry
+    \entry{M10}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=ff625e75be0d18bd9b40a25fb55a0a1e}{%
+           family={Mądry},
+           familyi={M\bibinitperiod},
+           given={Aleksander},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {{IEEE} Computer Society}%
+      }
+      \strng{namehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{fullhash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{bibnamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authorbibnamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authornamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authorfullhash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \field{extraname}{1}
+      \field{labelalpha}{Mąd10}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{51th Annual {IEEE} Symposium on Foundations of Computer Science, {FOCS} 2010, October 23-26, 2010, Las Vegas, Nevada, {USA}}
+      \field{title}{Fast Approximation Algorithms for Cut-Based Problems in Undirected Graphs}
+      \field{year}{2010}
+      \field{pages}{245\bibrangedash 254}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1109/FOCS.2010.30
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS.2010.30
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS.2010.30
+      \endverb
+    \endentry
+    \entry{Madry10}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=ff625e75be0d18bd9b40a25fb55a0a1e}{%
+           family={Mądry},
+           familyi={M\bibinitperiod},
+           given={Aleksander},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{fullhash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{bibnamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authorbibnamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authornamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authorfullhash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \field{extraname}{2}
+      \field{labelalpha}{Mąd10}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 42nd {ACM} Symposium on Theory of Computing, {STOC} 2010, Cambridge, Massachusetts, USA, 5-8 June 2010}
+      \field{title}{Faster approximation schemes for fractional multicommodity flow problems via dynamic graph algorithms}
+      \field{year}{2010}
+      \field{pages}{121\bibrangedash 130}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1145/1806689.1806708
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1145/1806689.1806708
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1145/1806689.1806708
+      \endverb
+    \endentry
+    \entry{Madry13}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=ff625e75be0d18bd9b40a25fb55a0a1e}{%
+           family={Mądry},
+           familyi={M\bibinitperiod},
+           given={Aleksander},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {{IEEE} Computer Society}%
+      }
+      \strng{namehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{fullhash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{bibnamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authorbibnamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authornamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authorfullhash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \field{extraname}{3}
+      \field{labelalpha}{Mąd13}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{54th Annual {IEEE} Symposium on Foundations of Computer Science, {FOCS} 2013, 26-29 October, 2013, Berkeley, CA, {USA}}
+      \field{title}{Navigating Central Path with Electrical Flows: From Flows to Matchings, and Back}
+      \field{year}{2013}
+      \field{pages}{253\bibrangedash 262}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1109/FOCS.2013.35
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS.2013.35
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS.2013.35
+      \endverb
+    \endentry
+    \entry{Madry16}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=ff625e75be0d18bd9b40a25fb55a0a1e}{%
+           family={Mądry},
+           familyi={M\bibinitperiod},
+           given={Aleksander},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {{IEEE} Computer Society}%
+      }
+      \strng{namehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{fullhash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{bibnamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authorbibnamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authornamehash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \strng{authorfullhash}{ff625e75be0d18bd9b40a25fb55a0a1e}
+      \field{extraname}{4}
+      \field{labelalpha}{Mąd16}
+      \field{sortinit}{M}
+      \field{sortinithash}{4625c616857f13d17ce56f7d4f97d451}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{{IEEE} 57th Annual Symposium on Foundations of Computer Science, {FOCS} 2016, 9-11 October 2016, Hyatt Regency, New Brunswick, New Jersey, {USA}}
+      \field{title}{Computing Maximum Flow with Augmenting Electrical Flows}
+      \field{year}{2016}
+      \field{pages}{593\bibrangedash 602}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1109/FOCS.2016.70
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS.2016.70
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS.2016.70
+      \endverb
+    \endentry
+    \entry{Peng16}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=65d2f58a2df0890a494503815ccad81b}{%
+           family={Peng},
+           familyi={P\bibinitperiod},
+           given={Richard},
+           giveni={R\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{65d2f58a2df0890a494503815ccad81b}
+      \strng{fullhash}{65d2f58a2df0890a494503815ccad81b}
+      \strng{bibnamehash}{65d2f58a2df0890a494503815ccad81b}
+      \strng{authorbibnamehash}{65d2f58a2df0890a494503815ccad81b}
+      \strng{authornamehash}{65d2f58a2df0890a494503815ccad81b}
+      \strng{authorfullhash}{65d2f58a2df0890a494503815ccad81b}
+      \field{labelalpha}{Pen16}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Twenty-Seventh Annual {ACM-SIAM} Symposium on Discrete Algorithms, {SODA} 2016, Arlington, VA, USA, January 10-12, 2016}
+      \field{title}{Approximate Undirected Maximum Flows in $O(m \mathrm{polylog}(n))$ Time}
+      \field{year}{2016}
+      \field{pages}{1862\bibrangedash 1867}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1137/1.9781611974331.CH130
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/1.9781611974331.ch130
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/1.9781611974331.ch130
+      \endverb
+    \endentry
+    \entry{sulser2024}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=b6c6dafad35a1fda27b6aec1cc0051f1}{%
+           family={Sulser},
+           familyi={S\bibinitperiod},
+           given={Aurelio},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{6ae64724568839e8251562153b74ab80}
+      \strng{fullhash}{6ae64724568839e8251562153b74ab80}
+      \strng{bibnamehash}{6ae64724568839e8251562153b74ab80}
+      \strng{authorbibnamehash}{6ae64724568839e8251562153b74ab80}
+      \strng{authornamehash}{6ae64724568839e8251562153b74ab80}
+      \strng{authorfullhash}{6ae64724568839e8251562153b74ab80}
+      \field{labelalpha}{PS24}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{A Simple and Near-Optimal Algorithm for Directed Expander Decompositions}
+      \field{year}{2024}
+    \endentry
+    \entry{GutenbergW20a}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=4bea5bd689efa798d5fa108eb2319a96}{%
+           family={Wulff{-}Nilsen},
+           familyi={W\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{fullhash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{bibnamehash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{authorbibnamehash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{authornamehash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{authorfullhash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \field{extraname}{1}
+      \field{labelalpha}{PW20}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{extraalpha}{1}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 2020 {ACM-SIAM} Symposium on Discrete Algorithms, {SODA} 2020, Salt Lake City, UT, USA, January 5-8, 2020}
+      \field{title}{Decremental {SSSP} in Weighted Digraphs: Faster and Against an Adaptive Adversary}
+      \field{year}{2020}
+      \field{pages}{2542\bibrangedash 2561}
+      \range{pages}{20}
+      \verb{doi}
+      \verb 10.1137/1.9781611975994.155
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1137/1.9781611975994.155
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1137/1.9781611975994.155
+      \endverb
+    \endentry
+    \entry{gutenberg2020deterministic}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=69089c8c9cfadf09fb911c60d821522d}{%
+           family={{Probst Gutenberg}},
+           familyi={P\bibinitperiod},
+           given={Maximilian},
+           giveni={M\bibinitperiod}}}%
+        {{hash=4bea5bd689efa798d5fa108eb2319a96}{%
+           family={Wulff-Nilsen},
+           familyi={W\bibinithyphendelim N\bibinitperiod},
+           given={Christian},
+           giveni={C\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {SIAM}%
+      }
+      \strng{namehash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{fullhash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{bibnamehash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{authorbibnamehash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{authornamehash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \strng{authorfullhash}{f3160450e49eea8c49a6152cecd8a2a5}
+      \field{extraname}{2}
+      \field{labelalpha}{PW20}
+      \field{sortinit}{P}
+      \field{sortinithash}{ff3bcf24f47321b42cb156c2cc8a8422}
+      \field{extraalpha}{2}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Fourteenth Annual ACM-SIAM Symposium on Discrete Algorithms}
+      \field{title}{Deterministic algorithms for decremental approximate shortest paths: Faster and simpler}
+      \field{year}{2020}
+      \field{pages}{2522\bibrangedash 2541}
+      \range{pages}{20}
+    \endentry
+    \entry{rozhon2022undirected}{inproceedings}{}
+      \name{author}{5}{}{%
+        {{hash=ab99febf984dc195dd2d0ef5b39fcc7e}{%
+           family={Rozhoň},
+           familyi={R\bibinitperiod},
+           given={Václav},
+           giveni={V\bibinitperiod}}}%
+        {{hash=e4bb98823743573d762bfa340ac33927}{%
+           family={Grunau},
+           familyi={G\bibinitperiod},
+           given={Christoph},
+           giveni={C\bibinitperiod}}}%
+        {{hash=0bfa5ed8dadbe7acb72f53bb46c13d14}{%
+           family={Haeupler},
+           familyi={H\bibinitperiod},
+           given={Bernhard},
+           giveni={B\bibinitperiod}}}%
+        {{hash=864898ab449000b0cf159e50c71e87cc}{%
+           family={Zuzic},
+           familyi={Z\bibinitperiod},
+           given={Goran},
+           giveni={G\bibinitperiod}}}%
+        {{hash=757ee43203ad9bbb1f0624d13926a6a9}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Jason},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{973f67e43cb7d257351ead4320f2cb20}
+      \strng{fullhash}{973f67e43cb7d257351ead4320f2cb20}
+      \strng{bibnamehash}{973f67e43cb7d257351ead4320f2cb20}
+      \strng{authorbibnamehash}{973f67e43cb7d257351ead4320f2cb20}
+      \strng{authornamehash}{973f67e43cb7d257351ead4320f2cb20}
+      \strng{authorfullhash}{973f67e43cb7d257351ead4320f2cb20}
+      \field{labelalpha}{RGHZL22}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing}
+      \field{title}{Undirected (1+ eps)-shortest paths via minor-aggregates: near-optimal deterministic parallel and distributed algorithms}
+      \field{year}{2022}
+      \field{pages}{478\bibrangedash 487}
+      \range{pages}{10}
+    \endentry
+    \entry{shiloach1981line}{article}{}
+      \name{author}{2}{}{%
+        {{hash=190eba8b396e7645ad4abc0319a76fe9}{%
+           family={Shiloach},
+           familyi={S\bibinitperiod},
+           given={Yossi},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=1df6d440bdcf5ce3d3ad82d370770f54}{%
+           family={Even},
+           familyi={E\bibinitperiod},
+           given={Shimon},
+           giveni={S\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM New York, NY, USA}%
+      }
+      \strng{namehash}{af12f5c2ddf58e31e9da5666016d4361}
+      \strng{fullhash}{af12f5c2ddf58e31e9da5666016d4361}
+      \strng{bibnamehash}{af12f5c2ddf58e31e9da5666016d4361}
+      \strng{authorbibnamehash}{af12f5c2ddf58e31e9da5666016d4361}
+      \strng{authornamehash}{af12f5c2ddf58e31e9da5666016d4361}
+      \strng{authorfullhash}{af12f5c2ddf58e31e9da5666016d4361}
+      \field{labelalpha}{SE81}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of the ACM (JACM)}
+      \field{number}{1}
+      \field{title}{An on-line edge-deletion problem}
+      \field{volume}{28}
+      \field{year}{1981}
+      \field{pages}{1\bibrangedash 4}
+      \range{pages}{4}
+    \endentry
+    \entry{S13}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=99128917d967798b2902d7b018cee7df}{%
+           family={Sherman},
+           familyi={S\bibinitperiod},
+           given={Jonah},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {{IEEE} Computer Society}%
+      }
+      \strng{namehash}{99128917d967798b2902d7b018cee7df}
+      \strng{fullhash}{99128917d967798b2902d7b018cee7df}
+      \strng{bibnamehash}{99128917d967798b2902d7b018cee7df}
+      \strng{authorbibnamehash}{99128917d967798b2902d7b018cee7df}
+      \strng{authornamehash}{99128917d967798b2902d7b018cee7df}
+      \strng{authorfullhash}{99128917d967798b2902d7b018cee7df}
+      \field{labelalpha}{She13}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{54th Annual {IEEE} Symposium on Foundations of Computer Science (FOCS)}
+      \field{title}{Nearly Maximum Flows in Nearly Linear Time}
+      \field{year}{2013}
+      \field{pages}{263\bibrangedash 269}
+      \range{pages}{7}
+      \verb{doi}
+      \verb 10.1109/FOCS.2013.36
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1109/FOCS.2013.36
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1109/FOCS.2013.36
+      \endverb
+    \endentry
+    \entry{ST83}{article}{}
+      \name{author}{2}{}{%
+        {{hash=3292cba23d6ef12bbb1990d5303b9e60}{%
+           family={Sleator},
+           familyi={S\bibinitperiod},
+           given={Daniel\bibnamedelima D.},
+           giveni={D\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=09f1ee63063ed5ad11c3baa87f800eb7}{%
+           family={Tarjan},
+           familyi={T\bibinitperiod},
+           given={Robert\bibnamedelima Endre},
+           giveni={R\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+      }
+      \strng{namehash}{513e867575e43dd5ec895f2851dec947}
+      \strng{fullhash}{513e867575e43dd5ec895f2851dec947}
+      \strng{bibnamehash}{513e867575e43dd5ec895f2851dec947}
+      \strng{authorbibnamehash}{513e867575e43dd5ec895f2851dec947}
+      \strng{authornamehash}{513e867575e43dd5ec895f2851dec947}
+      \strng{authorfullhash}{513e867575e43dd5ec895f2851dec947}
+      \field{labelalpha}{ST83}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0022-0000}
+      \field{journaltitle}{J. Comput. System Sci.}
+      \field{number}{3}
+      \field{title}{A data structure for dynamic trees}
+      \field{volume}{26}
+      \field{year}{1983}
+      \field{pages}{362\bibrangedash 391}
+      \range{pages}{30}
+      \verb{doi}
+      \verb 10.1016/0022-0000(83)90006-5
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1016/0022-0000(83)90006-5
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1016/0022-0000(83)90006-5
+      \endverb
+    \endentry
+    \entry{zuzic2021simple}{inproceedings}{}
+      \name{author}{1}{}{%
+        {{hash=864898ab449000b0cf159e50c71e87cc}{%
+           family={Zuzic},
+           familyi={Z\bibinitperiod},
+           given={Goran},
+           giveni={G\bibinitperiod}}}%
+      }
+      \list{organization}{1}{%
+        {Schloss-Dagstuhl-Leibniz Zentrum für Informatik}%
+      }
+      \strng{namehash}{864898ab449000b0cf159e50c71e87cc}
+      \strng{fullhash}{864898ab449000b0cf159e50c71e87cc}
+      \strng{bibnamehash}{864898ab449000b0cf159e50c71e87cc}
+      \strng{authorbibnamehash}{864898ab449000b0cf159e50c71e87cc}
+      \strng{authornamehash}{864898ab449000b0cf159e50c71e87cc}
+      \strng{authorfullhash}{864898ab449000b0cf159e50c71e87cc}
+      \field{labelalpha}{Zuz23}
+      \field{sortinit}{Z}
+      \field{sortinithash}{96892c0b0a36bb8557c40c49813d48b3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{31st Annual European Symposium on Algorithms (ESA 2023)}
+      \field{title}{A Simple Boosting Framework for Transshipment}
+      \field{year}{2023}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

@@ -5,7 +5,7 @@ The six manuscripts describe two interior-point methods for exact directed minim
 | Method | Main algorithmic ingredients | Main paper |
 | --- | --- | --- |
 | [D.1 · Anchored dynamics](anchored-ipm/README.md) | **Novel IPM with static congestion approximators.** Selective implicit updates and parallel Laplacian solves. No advanced dynamic graph data structures. | [PDF](anchored-ipm/parallel-depth.pdf) · [TeX](anchored-ipm/parallel-depth.tex) |
-| [D.2 · Standard IPM](standard-ipm/README.md) | Adaptive data structures for primal currents and dual voltages, supported by Schur complements and graph sampling. | [PDF](standard-ipm/01-min-cost-flow.pdf) · [TeX](standard-ipm/01-min-cost-flow.tex) |
+| [D.2 · ℓ₂ IPM](l2-ipm/README.md) | The standard $\ell_2$ interior-point method with adaptive data structures for primal currents and dual voltages. | [PDF](l2-ipm/01-min-cost-flow.pdf) · [TeX](l2-ipm/01-min-cost-flow.tex) |
 
 ## Common problem
 
@@ -21,7 +21,9 @@ or determine that the instance is infeasible. D.1 writes the balance equations u
 
 **D.1 · Anchored dynamics.** The algorithm also permits integral lower bounds $0\le\ell\le u$. For $u_e\le U$, $|c_e|\le C$ and $N=2+n+m+U+C$, the claimed work is $(n+m)\log^{O(1)}N$ and the depth is $\sqrt{1+m}\log^{O(1)}N$ with high probability. The model charges polylogarithmic cost for arithmetic on numbers of $\log^{O(1)}N$ bits.
 
-**D.2 · Theorem I1.2.** On directed multigraphs with polynomially bounded integral data, the algorithm returns an optimal integral flow or a violated cut, with a deterministically verifiable certificate. In the exact real-arithmetic model, work is $\widetilde O(m)$ and depth is $\widetilde O(\sqrt m)$ in expectation and jointly with probability at least $1-m^{-q}$ for each fixed $q>0$. Separately listed isolated vertices add their input size to the work.
+**D.2 · ℓ₂ IPM, Theorem I1.2.** On directed multigraphs with polynomially bounded integral data, the algorithm returns an optimal integral flow or a violated cut, with a deterministically verifiable certificate. In the exact real-arithmetic model, work is $\widetilde O(m)$ and depth is $\widetilde O(\sqrt m)$ in expectation and jointly with probability at least $1-m^{-q}$ for each fixed $q>0$. Separately listed isolated vertices add their input size to the work.
+
+**Related result from the ℓ₂ IPM work.** The [fully dynamic effective resistance and energy oracle](l2-ipm/worst-case-adaptive-effective-resistance/README.md) supports $(1+\varepsilon)$-approximate pairwise resistance and sparse electrical-energy queries against an adaptive adversary. Each insertion, deletion and query takes $n^{o(1)}$ worst-case time under the stated precision assumptions.
 
 ## Corollary · Exact maximum flow
 

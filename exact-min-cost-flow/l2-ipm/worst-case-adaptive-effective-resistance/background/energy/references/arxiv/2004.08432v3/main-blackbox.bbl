@@ -1,0 +1,528 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{vdBLN{\etalchar{+}}20}
+
+\bibitem[ABS{\etalchar{+}}19]{AhmedB_survey}
+Abu~Reyan Ahmed, Greg Bodwin, Faryad~Darabi Sahneh, Keaton Hamm, Mohammad
+  Javad~Latifi Jebelli, Stephen~G. Kobourov, and Richard Spence.
+\newblock Graph spanners: {A} tutorial review.
+\newblock {\em CoRR}, abs/1909.03152, 2019.
+
+\bibitem[ADD{\etalchar{+}}93]{AlthoferDDJS93}
+Ingo Alth{\"{o}}fer, Gautam Das, David~P. Dobkin, Deborah Joseph, and
+  Jos{\'{e}} Soares.
+\newblock On sparse spanners of weighted graphs.
+\newblock {\em Discrete {\&} Computational Geometry}, 9:81--100, 1993.
+
+\bibitem[ADK{\etalchar{+}}16]{AbrahamDKKP16}
+Ittai Abraham, David Durfee, Ioannis Koutis, Sebastian Krinninger, and Richard
+  Peng.
+\newblock On fully dynamic graph sparsifiers.
+\newblock In {\em FOCS}, pages 335--344, 2016.
+
+\bibitem[AFI06]{AusielloFI06}
+Giorgio Ausiello, Paolo~Giulio Franciosa, and Giuseppe~F. Italiano.
+\newblock Small stretch spanners on dynamic graphs.
+\newblock {\em J. Graph Algorithms Appl.}, 10(2):365--385, 2006.
+\newblock Announced at ESA'05.
+
+\bibitem[AGM12]{AhnGM12}
+Kook~Jin Ahn, Sudipto Guha, and Andrew McGregor.
+\newblock Graph sketches: sparsification, spanners, and subgraphs.
+\newblock In {\em {PODS}}, pages 5--14, 2012.
+
+\bibitem[AGM13]{AhnGM13}
+Kook~Jin Ahn, Sudipto Guha, and Andrew McGregor.
+\newblock Spectral sparsification in dynamic graph streams.
+\newblock In {\em {APPROX-RANDOM}}, pages 1--10, 2013.
+
+\bibitem[AOSS18]{AssadiOSS18sublinear_m}
+Sepehr Assadi, Krzysztof Onak, Baruch Schieber, and Shay Solomon.
+\newblock Fully dynamic maximal independent set with sublinear update time.
+\newblock In {\em Proceedings of the 50th Annual {ACM} {SIGACT} Symposium on
+  Theory of Computing, {STOC} 2018, Los Angeles, CA, USA, June 25-29, 2018},
+  pages 815--826, 2018.
+
+\bibitem[Bas08]{Baswana08}
+Surender Baswana.
+\newblock Streaming algorithm for graph spanners - single pass and constant
+  processing time per edge.
+\newblock {\em Inf. Process. Lett.}, 106(3):110--114, 2008.
+
+\bibitem[BC16]{BernsteinC16}
+Aaron Bernstein and Shiri Chechik.
+\newblock Deterministic decremental single source shortest paths: beyond the
+  $o(mn)$ bound.
+\newblock In {\em {STOC}}, pages 389--397, 2016.
+
+\bibitem[BC17]{BernsteinChechikSparse}
+Aaron Bernstein and Shiri Chechik.
+\newblock Deterministic partially dynamic single source shortest paths for
+  sparse graphs.
+\newblock In {\em SODA}, pages 453--469, 2017.
+
+\bibitem[BC18]{BernsteinC18cycle}
+Aaron Bernstein and Shiri Chechik.
+\newblock Incremental topological sort and cycle detection in expected total
+  time.
+\newblock In {\em Proceedings of the Twenty-Ninth Annual {ACM-SIAM} Symposium
+  on Discrete Algorithms, {SODA} 2018, New Orleans, LA, USA, January 7-10,
+  2018}, pages 21--34, 2018.
+
+\bibitem[BCHN18]{BhattacharyaCHN18}
+Sayan Bhattacharya, Deeparnab Chakrabarty, Monika Henzinger, and Danupon
+  Nanongkai.
+\newblock Dynamic algorithms for graph coloring.
+\newblock In {\em SODA}, pages 1--20, 2018.
+
+\bibitem[BDH{\etalchar{+}}19]{BehnezhadDHSS19}
+Soheil Behnezhad, Mahsa Derakhshan, MohammadTaghi Hajiaghayi, Cliff Stein, and
+  Madhu Sudan.
+\newblock Fully dynamic maximal independent set with polylogarithmic update
+  time.
+\newblock In {\em 60th {IEEE} Annual Symposium on Foundations of Computer
+  Science, {FOCS} 2019, Baltimore, Maryland, USA, November 9-12, 2019}, pages
+  382--405, 2019.
+
+\bibitem[Ber17]{Bernstein17}
+Aaron Bernstein.
+\newblock Deterministic partially dynamic single source shortest paths in
+  weighted graphs.
+\newblock In {\em ICALP}, volume~80, pages 44:1--44:14, 2017.
+
+\bibitem[BFH19]{BernsteinFH19}
+Aaron Bernstein, Sebastian Forster, and Monika Henzinger.
+\newblock A deamortization approach for dynamic spanner and dynamic maximal
+  matching.
+\newblock In {\em SODA}, pages 1899--1918, 2019.
+
+\bibitem[BGS18]{BaswanaGS18}
+Surender Baswana, Manoj Gupta, and Sandeep Sen.
+\newblock Fully dynamic maximal matching in $o(\log n)$ update time (corrected
+  version).
+\newblock {\em {SIAM} J. Comput.}, 47(3):617--650, 2018.
+
+\bibitem[BHI15]{BhattacharyaHI15}
+Sayan Bhattacharya, Monika Henzinger, and Giuseppe~F. Italiano.
+\newblock Deterministic fully dynamic data structures for vertex cover and
+  matching.
+\newblock In {\em SODA}, 2015.
+
+\bibitem[BHN16]{BhattacharyaHN16}
+Sayan Bhattacharya, Monika Henzinger, and Danupon Nanongkai.
+\newblock New deterministic approximation algorithms for fully dynamic
+  matching.
+\newblock In {\em {STOC}}, pages 398--411, 2016.
+
+\bibitem[BHN17]{BhattacharyaHN17}
+Sayan Bhattacharya, Monika Henzinger, and Danupon Nanongkai.
+\newblock Fully dynamic approximate maximum matching and minimum vertex cover
+  in \emph{O}(log\({}^{\mbox{3}}\) \emph{n}) worst case update time.
+\newblock In {\em {SODA}}, pages 470--489, 2017.
+
+\bibitem[BK15]{BenczurK15}
+Andr{\'a}s~A Bencz{\'u}r and David~R Karger.
+\newblock Randomized approximation schemes for cuts and flows in capacitated
+  graphs.
+\newblock {\em SIAM Journal on Computing}, 44(2):290--319, 2015.
+
+\bibitem[BK16]{BodwinK16}
+Greg Bodwin and Sebastian Krinninger.
+\newblock Fully dynamic spanners with worst-case update time.
+\newblock In {\em ESA}, pages 17:1--17:18, 2016.
+
+\bibitem[BK19]{BhattacharyaK19}
+Sayan Bhattacharya and Janardhan Kulkarni.
+\newblock Deterministically maintaining a $(2 +\epsilon)$-approximate minimum
+  vertex cover in $o(1/\epsilon^2)$ amortized update time.
+\newblock In {\em {SODA}}, 2019.
+
+\bibitem[BKS12]{BaswanaKS12}
+Surender Baswana, Sumeet Khurana, and Soumojit Sarkar.
+\newblock Fully dynamic randomized algorithms for graph spanners.
+\newblock {\em {ACM} Trans. Algorithms}, 8(4):35:1--35:51, 2012.
+\newblock Announced at SODA'08.
+
+\bibitem[BP12]{bringmann2012efficient}
+Karl Bringmann and Konstantinos Panagiotou.
+\newblock Efficient sampling methods for discrete distributions.
+\newblock In {\em ICALP}, pages 133--144. Springer, 2012.
+
+\bibitem[BPW19]{BernsteinPW19}
+Aaron Bernstein, Maximilian Probst, and Christian Wulff{-}Nilsen.
+\newblock Decremental strongly-connected components and single-source
+  reachability in near-linear time.
+\newblock In {\em STOC}, pages 365--376, 2019.
+
+\bibitem[BR11]{BernsteinR11}
+Aaron Bernstein and Liam Roditty.
+\newblock Improved dynamic algorithms for maintaining approximate shortest
+  paths under deletions.
+\newblock In {\em {SODA}}, pages 1355--1365, 2011.
+
+\bibitem[BS07]{BaswanaS07}
+Surender Baswana and Sandeep Sen.
+\newblock A simple and linear time randomized algorithm for computing sparse
+  spanners in weighted graphs.
+\newblock {\em Random Struct. Algorithms}, 30(4):532--563, 2007.
+
+\bibitem[BSS14]{BatsonSS14}
+Joshua~D. Batson, Daniel~A. Spielman, and Nikhil Srivastava.
+\newblock Twice-{R}amanujan sparsifiers.
+\newblock {\em {SIAM} Review}, 56(2):315--334, 2014.
+
+\bibitem[CGL{\etalchar{+}}19]{ChuzhoyGLNPS19}
+Julia Chuzhoy, Yu~Gao, Jason Li, Danupon Nanongkai, Richard Peng, and
+  Thatchaphol Saranurak.
+\newblock A deterministic algorithm for balanced cut with applications to
+  dynamic connectivity, flows, and beyond.
+\newblock {\em CoRR}, abs/1910.08025, 2019.
+
+\bibitem[CGP{\etalchar{+}}18]{ChuGPSSW18}
+Timothy Chu, Yu~Gao, Richard Peng, Sushant Sachdeva, Saurabh Sawlani, and
+  Junxing Wang.
+\newblock Graph sparsification, spectral sketches, and faster resistance
+  computation, via short cycle decompositions.
+\newblock In {\em FOCS}, pages 361--372, 2018.
+
+\bibitem[Che18]{chechik}
+Shiri Chechik.
+\newblock Near-optimal approximate decremental all pairs shortest paths.
+\newblock In {\em FOCS}, 2018.
+
+\bibitem[CHK16]{Censor-HillelHK16}
+Keren Censor{-}Hillel, Elad Haramaty, and Zohar~S. Karnin.
+\newblock Optimal dynamic distributed {MIS}.
+\newblock In {\em Proceedings of the 2016 {ACM} Symposium on Principles of
+  Distributed Computing, {PODC} 2016, Chicago, IL, USA, July 25-28, 2016},
+  pages 217--226, 2016.
+
+\bibitem[CK19]{ChuzhoyK19}
+Julia Chuzhoy and Sanjeev Khanna.
+\newblock A new algorithm for decremental single-source shortest paths with
+  applications to vertex-capacitated flow and cut problems.
+\newblock In {\em {STOC}}, pages 389--400, 2019.
+
+\bibitem[CMSV17]{CohenMSV17}
+Michael~B. Cohen, Aleksander Madry, Piotr Sankowski, and Adrian Vladu.
+\newblock Negative-weight shortest paths and unit capacity minimum cost flow in
+  $\tilde{O}(m^{10/7}\log {W})$ time (extended abstract).
+\newblock In {\em {SODA}}, pages 752--771, 2017.
+
+\bibitem[CQ17]{ChekuriQ2017near}
+Chandra Chekuri and Kent Quanrud.
+\newblock Near-linear time approximation schemes for some implicit fractional
+  packing problems.
+\newblock In {\em Proceedings of the Twenty-Eighth Annual ACM-SIAM Symposium on
+  Discrete Algorithms}, pages 801--820. SIAM, 2017.
+
+\bibitem[CQ18]{ChekuriQ2018fast}
+Chandra Chekuri and Kent Quanrud.
+\newblock Fast approximations for metric-tsp via linear programming.
+\newblock {\em arXiv preprint arXiv:1802.01242}, 2018.
+
+\bibitem[CS19]{ChangS19}
+Yi{-}Jun Chang and Thatchaphol Saranurak.
+\newblock Improved distributed expander decomposition and nearly optimal
+  triangle enumeration.
+\newblock In {\em {PODC}}, pages 66--73, 2019.
+
+\bibitem[CS20]{ChuzhoyS20}
+Julia Chuzhoy and Thatchaphol Saranurak.
+\newblock Deterministic algorithms for decremental shortest paths via
+  layeredcore decomposition.
+\newblock 2020.
+\newblock In submission to SODA'21.
+
+\bibitem[CZ19]{ChechikZ19}
+Shiri Chechik and Tianyi Zhang.
+\newblock Fully dynamic maximal independent set in expected poly-log update
+  time.
+\newblock In {\em 60th {IEEE} Annual Symposium on Foundations of Computer
+  Science, {FOCS} 2019, Baltimore, Maryland, USA, November 9-12, 2019}, pages
+  370--381, 2019.
+
+\bibitem[Dev06]{devroye2006nonuniform}
+Luc Devroye.
+\newblock Nonuniform random variate generation.
+\newblock {\em Handbooks in operations research and management science},
+  13:83--121, 2006.
+
+\bibitem[DGGP18]{DurfeeGGP18-older}
+David Durfee, Yu~Gao, Gramoz Goranci, and Richard Peng.
+\newblock Fully dynamic effective resistances.
+\newblock {\em CoRR}, abs/1804.04038, 2018.
+
+\bibitem[DGGP19]{DurfeeGGP18}
+David Durfee, Yu~Gao, Gramoz Goranci, and Richard Peng.
+\newblock Fully dynamic spectral vertex sparsifiers and applications.
+\newblock In {\em {STOC}}, pages 914--925, 2019.
+
+\bibitem[DMZ10]{DerbelMZ10}
+Bilel Derbel, Mohamed Mosbah, and Akka Zemmari.
+\newblock Sublinear fully distributed partition with applications.
+\newblock {\em Theory Comput. Syst.}, 47(2):368--404, 2010.
+
+\bibitem[EGIN97]{EppsteinGIN97}
+David Eppstein, Zvi Galil, Giuseppe~F. Italiano, and Amnon Nissenzweig.
+\newblock Sparsification - a technique for speeding up dynamic graph
+  algorithms.
+\newblock {\em J. {ACM}}, 44(5):669--696, 1997.
+
+\bibitem[Elk11]{Elkin11}
+Michael Elkin.
+\newblock Streaming and fully dynamic centralized algorithms for constructing
+  and maintaining sparse spanners.
+\newblock {\em {ACM} Trans. Algorithms}, 7(2):20:1--20:17, 2011.
+\newblock Announced at ICALP'07.
+
+\bibitem[ES81]{EvenS}
+Shimon Even and Yossi Shiloach.
+\newblock An on-line edge-deletion problem.
+\newblock {\em Journal of the ACM (JACM)}, 28(1):1--4, 1981.
+
+\bibitem[FG19]{ForsterG19}
+Sebastian Forster and Gramoz Goranci.
+\newblock Dynamic low-stretch trees via dynamic low-diameter decompositions.
+\newblock In {\em STOC}, pages 377--388. {ACM}, 2019.
+
+\bibitem[FHHP11]{FungHHP11}
+Wai~Shing Fung, Ramesh Hariharan, Nicholas J.~A. Harvey, and Debmalya
+  Panigrahi.
+\newblock A general framework for graph sparsification.
+\newblock In {\em {STOC}}, pages 71--80, 2011.
+
+\bibitem[FKM{\etalchar{+}}05]{FeigenbaumKMSZ05}
+Joan Feigenbaum, Sampath Kannan, Andrew McGregor, Siddharth Suri, and Jian
+  Zhang.
+\newblock Graph distances in the streaming model: the value of space.
+\newblock In {\em SODA}, pages 745--754, 2005.
+
+\bibitem[Fle00]{Fleischer00}
+Lisa Fleischer.
+\newblock Approximating fractional multicommodity flow independent of the
+  number of commodities.
+\newblock {\em {SIAM} J. Discrete Math.}, 13(4):505--520, 2000.
+\newblock announced at FOCS'99.
+
+\bibitem[GG81]{GabberG81}
+Ofer Gabber and Zvi Galil.
+\newblock Explicit constructions of linear-sized superconcentrators.
+\newblock {\em J. Comput. Syst. Sci.}, 22(3):407--420, 1981.
+\newblock announced at FOCS'79.
+
+\bibitem[GK07]{GargK07}
+Naveen Garg and Jochen K{\"{o}}nemann.
+\newblock Faster and simpler algorithms for multicommodity flow and other
+  fractional packing problems.
+\newblock {\em {SIAM} J. Comput.}, 37(2):630--652, 2007.
+
+\bibitem[GK18]{GhaffariK18}
+Mohsen Ghaffari and Fabian Kuhn.
+\newblock Derandomizing distributed algorithms with small messages: Spanners
+  and dominating set.
+\newblock In {\em DISC}, pages 29:1--29:17, 2018.
+
+\bibitem[GMW20]{GawrychowskiMW20}
+Pawel Gawrychowski, Shay Mozes, and Oren Weimann.
+\newblock Minimum cut in o(m log{\({^2}\)} n) time.
+\newblock In {\em {ICALP}}, volume 168 of {\em LIPIcs}, pages 57:1--57:15.
+  Schloss Dagstuhl - Leibniz-Zentrum f{\"{u}}r Informatik, 2020.
+
+\bibitem[GP17]{GrossmanP17}
+Ofer Grossman and Merav Parter.
+\newblock Improved deterministic distributed construction of spanners.
+\newblock In {\em DISC}, pages 24:1--24:16, 2017.
+
+\bibitem[GWN20a]{gutenberg2020decremental}
+Maximilian~Probst Gutenberg and Christian Wulff-Nilsen.
+\newblock Decremental {SSSP} in weighted digraphs: Faster and against an
+  adaptive adversary.
+\newblock In {\em SODA}, pages 2542--2561, 2020.
+
+\bibitem[GWN20b]{gutenberg2020deterministic}
+Maximilian~Probst Gutenberg and Christian Wulff-Nilsen.
+\newblock Deterministic algorithms for decremental approximate shortest paths:
+  Faster and simpler.
+\newblock In {\em SODA}, pages 2522--2541, 2020.
+
+\bibitem[GWW20]{GutenbergWW20}
+Maximilian~Probst Gutenberg, Virginia~Vassilevska Williams, and Nicole Wein.
+\newblock New algorithms and hardness for incremental single-source shortest
+  paths in directed graphs.
+\newblock In {\em Symposium on Theory of Computing}, 2020.
+
+\bibitem[HKN18]{HenzingerKN14_focs}
+Monika Henzinger, Sebastian Krinninger, and Danupon Nanongkai.
+\newblock Decremental single-source shortest paths on undirected graphs in
+  near-linear total update time.
+\newblock {\em J. {ACM}}, 65(6):36:1--36:40, 2018.
+\newblock announced at FOCS'14.
+
+\bibitem[HKRL07]{HajiaghayiKRL07}
+Mohammad~Taghi Hajiaghayi, Robert~D. Kleinberg, Harald R{\"{a}}cke, and Tom
+  Leighton.
+\newblock Oblivious routing on node-capacitated and directed graphs.
+\newblock {\em {ACM} Trans. Algorithms}, 3(4):51, 2007.
+
+\bibitem[JS18]{JambulapatiS18}
+Arun Jambulapati and Aaron Sidford.
+\newblock Efficient $\tilde{O}(n/\epsilon)$ spectral sketches for the laplacian
+  and its pseudoinverse.
+\newblock In {\em SODA}, pages 2487--2503, 2018.
+
+\bibitem[Kar08]{Karakostas08}
+George Karakostas.
+\newblock Faster approximation schemes for fractional multicommodity flow
+  problems.
+\newblock {\em {ACM} Trans. Algorithms}, 4(1):13:1--13:17, 2008.
+
+\bibitem[KKM13]{KapronKM13}
+Bruce~M. Kapron, Valerie King, and Ben Mountjoy.
+\newblock Dynamic graph connectivity in polylogarithmic worst case time.
+\newblock In {\em SODA}, pages 1131--1142, 2013.
+
+\bibitem[KMP12]{KelnerMP12}
+Jonathan~A. Kelner, Gary~L. Miller, and Richard Peng.
+\newblock Faster approximate multicommodity flow using quadratically coupled
+  flows.
+\newblock In {\em STOC}, pages 1--18, 2012.
+
+\bibitem[Knu97]{knuth1997seminumerical}
+Donald~Ervin Knuth.
+\newblock Seminumerical algorithms.
+\newblock {\em The art of computer programming}, 2, 1997.
+
+\bibitem[KT15]{KawarabayashiT2015deterministic}
+Ken{-}ichi Kawarabayashi and Mikkel Thorup.
+\newblock Deterministic global minimum cut of a simple graph in near-linear
+  time.
+\newblock In {\em {STOC}}, pages 665--674. {ACM}, 2015.
+
+\bibitem[LSZ19]{LSZ}
+Huan Li, He~Sun, and Luca Zanetti.
+\newblock Hermitian {L}aplacians and a {C}heeger inequality for the
+  {M}ax-2-{L}in problem.
+\newblock In {\em ESA}, pages 71:1--71:14, 2019.
+
+\bibitem[Mad10]{Madry10}
+Aleksander Madry.
+\newblock Faster approximation schemes for fractional multicommodity flow
+  problems via dynamic graph algorithms.
+\newblock In {\em STOC}, pages 121--130, 2010.
+
+\bibitem[MN20]{MukhopadhyayN2019weighted}
+Sagnik Mukhopadhyay and Danupon Nanongkai.
+\newblock Weighted min-cut: Sequential, cut-query and streaming algorithms.
+\newblock In {\em STOC}, 2020.
+
+\bibitem[Mon19]{Monemizadeh19}
+Morteza Monemizadeh.
+\newblock Dynamic maximal independent set.
+\newblock {\em CoRR}, abs/1906.09595, 2019.
+
+\bibitem[NS17]{NanongkaiS17}
+Danupon Nanongkai and Thatchaphol Saranurak.
+\newblock Dynamic spanning forest with worst-case update time: adaptive, {L}as
+  vegas, and ${O}(n^{1/2-\epsilon})$-time.
+\newblock In {\em STOC}, pages 1122--1129, 2017.
+
+\bibitem[NSW17]{NanongkaiSW17}
+Danupon Nanongkai, Thatchaphol Saranurak, and Christian Wulff{-}Nilsen.
+\newblock Dynamic minimum spanning forest with subpolynomial worst-case update
+  time.
+\newblock In {\em {FOCS}}, pages 950--961, 2017.
+
+\bibitem[Pen16]{Peng16}
+Richard Peng.
+\newblock Approximate undirected maximum flows in ${O}(m \poly\log(n))$ time.
+\newblock In {\em SODA}, pages 1862--1867, 2016.
+
+\bibitem[RST14]{RackeST14}
+Harald R{\"{a}}cke, Chintan Shah, and Hanjo T{\"{a}}ubig.
+\newblock Computing cut-based hierarchical decompositions in almost linear
+  time.
+\newblock In {\em SODA}, pages 227--238, 2014.
+
+\bibitem[RT87]{RaghavanT87}
+Prabhakar Raghavan and Clark~D. Thompson.
+\newblock Randomized rounding: a technique for provably good algorithms and
+  algorithmic proofs.
+\newblock {\em Combinatorica}, 7(4):365--374, 1987.
+
+\bibitem[RTZ05]{RodittyTZ05}
+Liam Roditty, Mikkel Thorup, and Uri Zwick.
+\newblock Deterministic constructions of approximate distance oracles and
+  spanners.
+\newblock In {\em ICALP}, pages 261--272, 2005.
+
+\bibitem[RZ11]{RodittyZ11}
+Liam Roditty and Uri Zwick.
+\newblock On dynamic shortest paths problems.
+\newblock {\em Algorithmica}, 61(2):389--401, 2011.
+
+\bibitem[She13]{Sherman13}
+Jonah Sherman.
+\newblock Nearly maximum flows in nearly linear time.
+\newblock In {\em {FOCS}}, pages 263--269, 2013.
+
+\bibitem[She17]{Sherman17}
+Jonah Sherman.
+\newblock Area-convexity, $l_{\infty}$ regularization, and undirected
+  multicommodity flow.
+\newblock In {\em STOC}, pages 452--460, 2017.
+
+\bibitem[Sol16]{Solomon16}
+Shay Solomon.
+\newblock Fully dynamic maximal matching in constant update time.
+\newblock In {\em FOCS}, pages 325--334, 2016.
+
+\bibitem[ST83]{SleatorT83}
+Daniel~Dominic Sleator and Robert~Endre Tarjan.
+\newblock A data structure for dynamic trees.
+\newblock {\em J. Comput. Syst. Sci.}, 26(3):362--391, 1983.
+
+\bibitem[ST04]{SpielmanT04}
+Daniel~A. Spielman and Shang{-}Hua Teng.
+\newblock Nearly-linear time algorithms for graph partitioning, graph
+  sparsification, and solving linear systems.
+\newblock In {\em {STOC}}, pages 81--90, 2004.
+
+\bibitem[ST11]{SpielmanT11}
+Daniel~A. Spielman and Shang{-}Hua Teng.
+\newblock Spectral sparsification of graphs.
+\newblock {\em {SIAM} J. Comput.}, 40(4):981--1025, 2011.
+
+\bibitem[SW19]{SaranurakW19}
+Thatchaphol Saranurak and Di~Wang.
+\newblock Expander decomposition and pruning: Faster, stronger, and simpler.
+\newblock In {\em {SODA}}, pages 2616--2635, 2019.
+
+\bibitem[Tre05]{Trevisan05}
+Luca Trevisan.
+\newblock Approximation algorithms for unique games.
+\newblock In {\em FOCS}, pages 197--205, 2005.
+
+\bibitem[vdBLN{\etalchar{+}}20]{BrandLNPSSSW20}
+Jan van~den Brand, Yin-Tat Lee, Danupon Nanongkai, Richard Peng, Thatchaphol
+  Saranurak, Aaron Sidford, Zhao Song, and Di~Wang.
+\newblock Bipartite matching in nearly-linear time on moderately dense graphs.
+\newblock In Submission to FOCS 2020, 2020.
+
+\bibitem[Waj20]{Wajc19}
+David Wajc.
+\newblock Rounding dynamic matchings against an adaptive adversary.
+\newblock {\em Symposium on Theory of Computing}, 2020.
+
+\bibitem[Wul17]{Wulff-Nilsen17}
+Christian Wulff{-}Nilsen.
+\newblock Fully-dynamic minimum spanning forest with improved worst-case update
+  time.
+\newblock In {\em STOC}, pages 1130--1143, 2017.
+
+\bibitem[Zou12]{zouzias2012matrix}
+Anastasios Zouzias.
+\newblock A matrix hyperbolic cosine algorithm and applications.
+\newblock In {\em International Colloquium on Automata, Languages, and
+  Programming}, pages 846--858. Springer, 2012.
+
+\end{thebibliography}

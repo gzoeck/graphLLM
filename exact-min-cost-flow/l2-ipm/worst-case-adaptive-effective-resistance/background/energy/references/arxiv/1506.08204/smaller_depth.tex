@@ -1,0 +1,929 @@
+
+
+\section{Existence of Linear Work and $O(\log n\log^2\log n)$ depth Solvers}\label{sec:depth}
+
+The factorizations constructed in the previous section
+can be evaluated in $O(\log^2{n})$ depth  and $O(n)$ work.
+One $O(\log n)$ factor comes from the
+depth of the recursion and another $O(\log n)$ factor comes from
+  the depth of matrix vector multiplication.
+The reason that matrix-vector multiplication can take logarithmic depth
+  is that computing the sum of $k$ numbers takes $O(\log{k})$ depth.
+Thus, if we can instead multiply by matrices with $k^{O (1)}$ nonzeros in each
+  row and column, for some small $k$,
+  we can reduce the depth of each matrix-vector multiplication to $O (\log k)$.
+
+Although the number of non-zeros in each row of $\ZZ^{(k_{i})}_{F_{i}F_{i}} \MM_{F_{i}C_{i}}$
+is bounded by $(80 (i+1)^{4})^{k_{i}+1}$, the number of non-zeros per column
+can be high.
+This is because although we picked $F_i$ to be of bounded degree, many of those vertices
+can be adjacent to a few vertices in $C_i$.
+For the factorization constructed in Section~\ref{sec:existence},
+$k$ can be as large as $n$.
+In this section, we reduce this degree to $\log^{O(1)}{n}$
+by splitting high degree vertices.
+This leads a factorization that can be evaluated in linear work
+and $O(\log n\log^{2} \log n)$ depth.
+
+
+\subsection{Splitting High Degree Vertices}
+
+While sparsification produces graphs with few edges, it does not guarantee
+  that every vertex has low degree.
+We will approximate an arbitrary graph by one of bounded degree
+  by splitting each high degree vertex into many vertices.
+The edges that were originally attached to that vertex will be partitioned
+  among the vertices into which it is split.
+The vertices into which it is split will then be connected by a complete graph,
+  or an expander if the complete graph would have too high degree.
+The resulting bounded-degree graph has more vertices.
+To approximate the original graph, we take a Schur complement of the bounded-degree graph
+   with respect to the extra vertices.
+We recall that one can solve a system of equations in a Schur complement of a matrix
+  by solving one equation in the original matrix\footnote{%
+To solve a system  $\schur{\MM}{S} \xx = \bb$, where $S$ is the last set of rows of $\MM$,
+  one need merely solve the system $\MM \xxhat = \bbhat$, where $\bbhat$ is the same as $\bb$
+  but has zeros appended for the coordinates in $S$.
+The vector $\xx$ is then obtained by simply ignoring the coordinates of $\xxhat$ in $S$.
+}
+
+We begin our analysis by examining what happens when we split an individual vertex.
+
+\begin{lemma}\label{lem:splitStar}
+Let $G$ be a weighted star graph with vertex set
+  $\setof{v_{1}, \dots , v_{n}, u}$
+  and edges connecting $u$ to each $v_{i}$  with weight $w_{i}$.
+Let $\Ghat$ be a graph with vertex set
+  $\setof{v_{1}, \dots , v_{n}, u_{1}, \dots , u_{k}}$
+  in which the vertices $\setof{u_{1}, \dots , u_{k}}$
+  are connected by a complete graph of edges of weight
+  $W = \delta^{-1} \sum_{i} w_{i}$,
+  and each vertex $v_{i}$ is connected to exactly one vertex $u_{j}$,
+  again by an edge of weight $w_{i}$.
+Let $U = \setof{u_{2}, \dots , u_{k}}$.
+Then, $\schur{\Ghat}{U} \pleq  G$,
+  and in $\schur{\Ghat}{U}$ the edge 
+  between $u_{1}$ and $v_{i}$
+  has weight at least $w_{i} (1-2 \delta)$, for every $i$.
+\end{lemma}
+\begin{proof}
+We will examine the Laplacian matrices of $G$ and $\Ghat$.
+Define $w_{tot} = \sum_{i} w_{i}$, so $W = w_{tot} / \delta$.
+Let $\bb$ be the vector of weights $w_{1}, \dots , w_{n}$,
+  and let $\BB$ be the diagonal matrix of $\bb$, so that 
+  so that 
+\[
+\LL_{G} = \begin{pmatrix}
+\BB  & -\bb \\
+-\bb^{T} & w_{tot}
+\end{pmatrix}.
+\]
+Similarly, let $\CC$ be the adjacency matrix between 
+  $v_{1}, \dots , v_{n}$ and $u_{1}, \dots , u_{k}$,
+  and let $\DD$ be the diagonal matrix whose
+  $j$th entry is the sum of the $w_{i}$ for which
+  $v_{i}$ is connected to $u_{j}$.
+Then,
+\[
+\LL_{\Ghat} = 
+\begin{pmatrix}
+\BB & -\CC \\
+-\CC^{T} & \DD + W (k \II_{k} - \JJ_{k}), 
+\end{pmatrix}
+\]
+where $\JJ_{k}$ is the $k \times k$ all ones matrix and $k \II_{k} -\JJ_{k}$
+  is the Laplacian of the complete graph on $k$ vertices.
+
+To express the Schur complement,
+ let $\DD_{2}$ be the submatrix of $\DD$ obtained by excluding its
+  first row and column,
+ let $\CC_{2}$ be the submatrix of $\CC$ excluding its first column,
+ and let $\cc_{1}$ be the first column of $\CC$.
+Let $\cc_{2} = \CC_{2} \bvec{1}$, so $\bb = \cc_{1} + \cc_{2}$.
+We then have that $  \schur{\LL_{\Ghat}}{U}$ equals
+\begin{align*}
+& \begin{pmatrix}
+\BB & -\cc_{1} \\
+-\cc_{1}^{T} & \DD (1,1) 
+\end{pmatrix}
+-
+\begin{pmatrix}
+-\CC_{2}^{T} \\
+- W  \bvec{1}^{T}
+\end{pmatrix}
+\left( \DD_{2} + W (k \II_{k-1} - \JJ_{k-1}) \right)^{-1}
+\begin{pmatrix}
+-\CC_{2} &
+- W  \bvec{1}
+\end{pmatrix}
+\\
+& =
+\begin{pmatrix}
+\BB & -\cc_{1} \\
+-\cc_{1}^{T} & \DD (1,1) 
+\end{pmatrix}
+-
+\begin{pmatrix}
+\CC_{2}^{T} \\
+W  \bvec{1}^{T}
+\end{pmatrix}
+\left( \DD_{2} + W (k \II_{k-1} - \JJ_{k-1}) \right)^{-1}
+\begin{pmatrix}
+\CC_{2} &
+W  \bvec{1}
+\end{pmatrix}
+\end{align*}
+To understand this expression, 
+  we will show that it approaches $\LL_{G}$ as $\delta $ goes to zero.
+We first note that
+\[
+  (k \II_{k-1} - \JJ_{k-1})^{-1} = \frac{1}{k} (\II_{k-1} + \JJ_{k-1}),
+\]
+and so
+\[
+\CC_{2}^{T}  (k \II_{k-1} - \JJ_{k-1})^{-1}  \bvec{1} = \CC_{2}^{T} \bvec{1} = \cc_{2}^{T}.
+\]
+So, the last row and column of the Schur complement agrees with $\LL_{G}$ as $\delta$ goes to zero.
+On the other hand, the upper-left block becomes
+\[
+\BB -  \CC_{2}^{T} \left( \DD_{2} + W (k \II_{k-1} - \JJ_{k-1}) \right)^{-1} \CC_{2},
+\]
+which goes to $\BB$ as $\delta $ goes to zero.
+
+To bound the discrepancy in terms of $\delta $, we recall that $\JJ = \bvec{1} \bvec{1}^{T}$,
+  and so we can use the Sherman-Morrison-Woodbury formula to 
+  compute
+\[
+\left( \DD_{2} + W (k \II_{k-1} - \JJ_{k-1}) \right)^{-1}
+=
+\left( \DD_{2} + W k \II_{k-1} \right)^{-1}
++
+\frac{\left( \DD_{2} + W k \II_{k-1} \right)^{-1} W \JJ_{k-1} \left( \DD_{2} + W k \II_{k-1} \right)^{-1}}
+{1 - W \bvec{1}^{T} \left( \DD_{2} + W k \II_{k-1} \right)^{-1} \bvec{1}}.
+\]
+
+Note that $\DD_{2} + W k \II_{k-1}$ is a diagonal matrix.
+As all entries of $\DD_{2}$ are less than $\delta W$, 
+  every diagonal entry of this matrix is at least $(W k (1+\delta))^{-1}$.
+So, we have the entry-wise inequality
+\[
+\frac{\left( \DD_{2} + W k \II_{k-1} \right)^{-1} W \JJ_{k-1} \left( \DD_{2} + W k \II_{k-1} \right)^{-1}}
+{1 - W \bvec{1}^{T} \left( \DD_{2} + W k \II_{k-1} \right)^{-1} \bvec{1}}
+\geq 
+\frac{
+W \JJ_{k-1}/  (W k (1+\delta) )^{2}
+}{1/k}
+=
+\frac{1}{W k (1+\delta)^{2}} \JJ_{k-1}.
+\]
+This tells us that, entry-wise,
+\[
+\left( \DD_{2} + W (k \II_{k-1} - \JJ_{k-1}) \right)^{-1}
+\geq 
+(1 - 2 \delta)  \frac{1}{W k}
+\left( \II_{k-1} + \JJ_{k-1}\right)
+=
+(1 - 2 \delta) 
+(W ( k \II_{k-1} - \JJ_{k-1} ))^{-1}.
+\]
+The claimed bound on the entries in row and column corresponding to $u_{1}$ of the Schur complement 
+  now follows
+  from the fact that they are obtained by multiplying this matrix inverse on either side by
+  $\CC_{2}$ and $W \bvec{1}$:
+  as these are non-negative matrices, the entry-wise inequality propogates to the product.
+\end{proof}
+  
+
+The following theorem states the approximation we obtain if we split all the vertices of high degree
+  and connect the clones of each vertex by expanders.
+
+\begin{theorem}
+\label{thm:degreeReduction}
+For any graph $G=(V,E)$ with $n$ vertices, 
+  $\varepsilon > 0$ and $t > 1/\varepsilon^{2}$,
+there is a graph $\widetilde{G}=(V\cup S,\widetilde{E})$
+ of maximum degree $O (t)$
+  such that 
+\begin{equation}\label{eqn:thm:degreeReduction}
+G \approx_{\varepsilon} \schur{\widetilde{G}}{S},
+\end{equation}
+ $\sizeof{S} = O\left(n/(\varepsilon^{2}t)\right)$,
+and $\sizeof{\widetilde{E}} \leq O(n/\varepsilon^{2} + n/(\varepsilon^{4} t))$.
+\end{theorem}
+
+\begin{proof}
+We first sparsify $G$ using Theorem~\ref{thm:BSS},
+obtaining $\Ghat $ with $O(n / \epsilon^{2})$ edges
+such that $\Ghat  \approx_{\varepsilon / 3} G$.
+
+Let $U$ be the set of vertices in $\Ghat$ of degree more than $t$.
+We will split each vertex in $U$ into many vertices.
+For each $u \in U$, let $d_{u}$ be its degree in $\Ghat$.
+We split $u$ into $\ceil{d_{u} / t}$ vertices, one of which we identify
+  with the original vertex $u$, and the rest of which we put in $S$.
+We then partition the edges that were attached to $u$ among these
+  $\ceil{d_{u} / t}$ vertices, so that each is now attached to at most $t$ 
+  of these edges.
+We then place a complete graph between all of the
+  vertices derived from $u$ in which every edge has weight equal to
+  the sum of the weights of edges attached to $u$, times $12/\varepsilon$.
+That is, we apply the construction of Lemma~\ref{lem:splitStar} with
+  $\delta = \varepsilon / 3$.
+Call the resulting graph $G'$.
+
+If $\ceil{d_{u} / t} > t$, we replace that complete graph by
+  a weighted expander of degree $O (1/\varepsilon^{2})$ that is an $\varepsilon/3$
+  approximation of this weighted complete graph, as guaranteed to exist
+  by Lemma \ref{lem:existExpanders}.
+The resulting graph is $\Gtil$.
+
+To show that \eqref{eqn:thm:degreeReduction} holds, 
+  we first show that
+\[
+  \Ghat \approx_{\varepsilon/3} \schur{G'}{S}.
+\]
+Lemma \ref{lem:splitStar} tells us that
+  $\schur{G'}{S} \pleq   \Ghat.$
+It also tells us that the graph looks
+  like $\Ghat$ except that
+  it can have some extra edges and that the edges attached to vertices we split can
+  have a slightly lower weight.
+If an edge is attached to just one of the split vertices, its weight can be lower by a factor
+  of $2 \delta  = \varepsilon / 6$.
+However, some edges could be attached to two of the split vertices, in which case they could
+  have weight that is lower by a factor of $\varepsilon/3$.
+This implies that
+  $(1-\varepsilon/3) \Ghat \pleq  \schur{G'}{S}$.
+To prove \eqref{eqn:thm:degreeReduction}, we now combine this with the factors
+  of $\varepsilon/3$ that we loose by sparsifying at the start
+  and by replacing with expanders at the end.
+
+It is clear that every vertex in $\Gtil$ has degree at most $t + O (1/\epsilon^{2})$.
+To bound the number of edges in $\Gtil$, we observe that the sum of the degrees
+  of vertices that are split is at most $O (n / \varepsilon^{2})$, and so the number
+  of extra vertices in $S$ is at most $O (n / \varepsilon^{2} t)$.
+Our process of adding expanders at the end can create at most $O (1 / \varepsilon^{2})$ new edges
+  for each of these vertices,
+  giving a total of at most $O (n / \varepsilon^{4} t)$ new edges.
+\end{proof}
+
+\begin{remark}\label{rem:thm:degreeReduction}
+We do not presently know how to implement the exact construction from the above theorem in polynomial time,
+  because it relies on the nonconstructive proof of the existance of expanders from \cite{IF4}.
+One can transform this into a polynomial time construction by instead using the explicit constructions
+  of Ramanujan graphs \cite{Margulis88,LPS} as described in Lemma \ref{lem:explicitExpanders}.
+This would, however, add the requirement $t > 1/\epsilon^{6}$ to Theorem~\ref{thm:degreeReduction}.
+While this would make Theorem~\ref{thm:degreeReduction} less appealing, it does not
+ alter the statement of Theorem \ref{thm:lowerDepth}.
+\end{remark}
+
+
+It remains to incorporate this degree reduction routine into
+ the solver construction.
+ Since our goal is to upper-bound the degree by $O(\log^{c}{n})$ for some constant $c$, we
+ can pick $t$ in Theorem~\ref{thm:degreeReduction}
+ so that $\epsilon^2 t \leq \log^{O (1)}n$.
+This leads to a negligible increase in vertex count at each step.
+So we can use a construction similar to Theorem~\ref{thm:UDU}
+to obtain the lower depth solver algorithm.
+
+\begin{theorem}\label{thm:lowerDepth}
+For every $n$-dimensional SDDM matrix $\MM$ there a linear operator
+$\ZZ$ such that
+\[
+\ZZ \approx_{2} \MM^{-1}
+\]
+and matrix-vector multiplications in $\ZZ$ can be done in
+ linear work and $O(\log{n} \log^{2} \log{n})$ depth.
+ Furthermore, this operator can be obtained via a diagonal
+$\DD$, an upper triangular matrix $\UU$ with $O(n)$  non-zero entries 
+  and a set of vertices $\widehat{V}$ such that
+\[
+\MM\approx_{2}\schur{\UU^{T}\DD\UU}{\widehat{V}}.
+\]
+\end{theorem}
+
+\begin{proof}
+We will slightly modify the vertex sparsification chain from
+Definition~\ref{def:vertexSparsifierChain}.
+Once again, we utilize $\alpha_{i} = 4$ for all $i$
+  and $\epsilon_{i} = 1/2 (i+2)^{2}$.
+The main difference is that instead of using spectral sparsifiers
+from Theorem~\ref{thm:BSS} directly, we use Theorem~\ref{thm:degreeReduction}
+to control the degrees.
+Specifically we invoke it with  $\epsilon = \epsilon_i$
+and $t_i = 200 \epsilon_i^{-2}$ on $\schur{\MM^{(i)}}{F_i}$
+to obtain $\MM^{(i + 1)}$ and $S_{i + 1}$ s.t.
+\[
+\schur{\MM^{(i)}}{F_i} \approx_{\varepsilon_{i}}\schur{\MM^{(i + 1)}}{S_{i + 1}}.
+\]
+
+This leads to a slightly modified version of the vertex sparsifier chain.
+We obtain a sequence of matrices $\MM_{1}, \MM_{2} \ldots$and subsets $S_i$
+and $F_i$ s.t.
+\begin{enumerate}
+\item [a.] $\MM^{(1)} \approx_{\epsilon_0} \MM^{(0)}$,
+\item [b.] $\schur{\MM^{(i + 1)}}{S_{i + 1}} \approx_{\epsilon_i} \schur{\MM^{(i)}}{F_i}$,
+\item [c.] Each row and column of $\MM^{(i)}$ has at most $t$ non-zeros.
+\item [d.] Each column and row of $\MM^{(i)}$ indexed by $F_i$ has at most $80 (i+1)^{4}$
+  nonzero entries. (obtained by combining the bound on non-zeros from
+  Theorem~\ref{thm:degreeReduction} with Lemma~\ref{lem:subsetLowDeg}.
+\item [e.] $\MM^{(i)}_{F_i F_i}$ is $4$-strongly diagonally dominant and
+\item [f.] $\MM^{(d)}$ has size $O(1)$.
+\end{enumerate}
+
+This modified chain can be invoked in a way analogous to the vertex
+sparsifier chain.
+At each step we
+\begin{enumerate}
+\item Apply a recursively computed approximation to $(\MM^{(i)}_{F_i F_i})^{-1}$ on $\bb^{(i)}$
+to obtain $\bbbar^{(i + 1)}$.
+\item Pad $\bbbar^{(i + 1)}$ with zeros on $S_i$ to obtain $\bb^{(i + 1)}$
+\item Repeat on level $i + 1$ 
+\item Restrict the solution $\xx^{(i + 1)}$ to obtain $\xxbar^{(i + 1)}$
+\item Apply a recursively computed approximation to $(\MM^{(i)}_{F_i F_i})^{-1}$ to
+$\xxbar^{(i + 1)}$ to obtain $\xx^{(i)}$.
+\end{enumerate}
+\richard{Attempt at a pseudocode, steps 1 and 5 are identical to Schur complementing}
+
+Let $n_{i}$ denote the dimension of $\MM^{(i)}$.
+Since $t$ was set to $200 \epsilon_i^{-2}$, the increase in vertex size given by
+$S^{(i)}$ is at most:
+\[
+n_{i + 1} \leq n_i \left(1 - \frac{1}{80} \right) \left( 1 + \frac{1}{\epsilon^2 t} \right)
+\leq n_i \left(1 - \frac{1}{400} \right)
+\]
+By induction this gives
+\[
+  n_{i} \leq n \left(1 - \frac{1}{400} \right)^{i-1}.
+\]
+So the total work follows in a way analogous to Theorem~\ref{thm:result_BSS},
+and it remains to bound depth.
+
+The constant factor reduction in vertex count gives a bound
+on chain length of $d = O(\log{n})$.
+This in turn implies $t = O(\epsilon_i^{-2})= O(\log^{4}{n})$.
+Therefore the depth of each matrix-vector multiplication by $\MM_{F_i C_i}$
+is bounded by $O(\log\log{n})$.
+Also, choosing $k_{i}$ as in Theorem~\ref{thm:UDU} gives that the number of non-zeros
+in $\ZZ_{F_iF_i}^{(k_i)}$ is bounded by $(\log{n})^{O(\log\log{n})}$,
+giving a depth of $O(\log^{2}\log{n})$ for each matrix-vector multiplication
+involving $\ZZ_{F_iF_i}$.
+The $O(\log{n})$ bound on $d$ then gives a bound on the total depth of $O (\log n \log^2 \log n)$.
+
+This algorithm can also be viewed as a linear operator corresponding to a
+$\UU^T \DD \UU$ factorization of a larger matrix.
+We will construct the operators inductively.
+Suppose we have $\DDhat^{(i + 1}$, $\UU^{(i + 1)}$, and $\widehat{V}^{(i + 1)}$ such that
+\[
+\MM^{(i + 1)} \approx_{2 \sum_{i' = i + 1}^{d} \epsilon_{i'}} \schur{\left( \UU^{(i + 1)} \right)^{T} \DDhat^{(i + 1)} \UU^{(i + 1)} }{\widehat{V}^{(i + 1)}}.
+\]
+An argument similar to that in the proof of Lemma \ref{lem:uduApprox} gives
+\[
+\MM^{(i)}\approx_{\varepsilon_{i}}\left[\begin{array}{cc}
+\II & 0\\
+\UU_{F_{i} C_{i}}^{T} & \II
+\end{array}\right]\left[\begin{array}{cc}
+\left(\ZZ^{(k_{1})}_{F_{1}F_{1}} \right)^{-1}  & 0\\
+0 & \schur{\MM^{(i)}}{F_i}
+\end{array}\right]\left[\begin{array}{cc}
+\II & \UU_{F_{i} C_{i}}\\
+0 & \II
+\end{array}\right].
+\]
+Consider the entry $\schur{\MM^{(i)}}{F_i}$.
+Combining condition b of the chain with the inductive
+hypothesis and Fact~\ref{fact:schurLoewner} gives
+\begin{align*}
+\schur{\MM^{(i)}}{F_i}
+& \approx_{\epsilon_i} \schur{\MM^{(i + 1)}}{S_{i + 1}}\\
+& \approx_{\epsilon_i + \sum_{i' = i + 1}^{d} \epsilon_i} \schur{
+ \schur{\left( \UU^{(i + 1)} \right)^{T} \DDhat^{(i + 1)} \UU^{(i + 1)} }{\widehat{V}^{(i + 1)}}}{S_{i + 1}}.
+\end{align*}
+
+Since the order by which we remove vertices when taking Schur complements
+does not matter, we can set
+\[
+\widehat{V}^{(i)} = \widehat{V}^{(i + 1)} \union S_{i + 1},
+\]
+to obtain
+\[
+\schur{\MM^{(i)}}{F_i}
+\approx_{\epsilon_i + \sum_{i' = i + 1}^{d} \epsilon_i}
+ \schur{\left( \UU^{(i + 1)} \right)^{T} \DDhat^{(i + 1)} \UU^{(i + 1)} }
+ {\widehat{V}^{(i)}}.
+\]
+Block-substituting this and using Fact~\ref{fact:blockSubstitute} then gives:
+\[
+\MM^{(i)}\approx_{2 \sum_{i' = i}^{d} \varepsilon_{i'}}\left[\begin{array}{cc}
+\II & 0\\
+\UU_{F_{i} C_{i}}^{T} & \II
+\end{array}\right]\left[\begin{array}{cc}
+\left(\ZZ^{(k_{1})}_{F_{1}F_{1}} \right)^{-1} & 0\\
+0 & \schur{\left( \UU^{(i + 1)} \right)^{T} \DDhat^{(i + 1)} \UU^{(i + 1)}  }{\widehat{V}^{(i)}}
+\end{array}\right]\left[\begin{array}{cc}
+\II & \UU_{F_{i} C_{i}}\\
+0 & \II
+\end{array}\right].
+\]
+We will show in  Lemma~\ref{lem:schurRearrange} that the Schur
+complement operation can be taken outside multiplications by $\UU^T$
+and $\UU$.
+This allows us to rearrange the right-hand side into:
+\[
+\schur{
+\left[\begin{array}{ccc}
+\II & 0 & 0\\
+\UU_{F_{i} C_{i}}^{T} & \II & 0\\
+0 & 0 & \II_{\widehat{V}^{(i)}}
+\end{array}\right]
+\left[\begin{array}{cc}
+\left(\ZZ^{(k_{1})}_{F_{1}F_{1}} \right)^{-1}  & 0\\
+0 & (\UU^{(i + 1)})^{T} \DDhat^{(i + 1)} \UU^{(i + 1)}
+\end{array}\right]
+\left[\begin{array}{ccc}
+ \II & \UU_{F_{i} C_{i}} & 0\\
+0 & \II & 0\\
+0 & 0 & \II_{\widehat{V}^{(i)}}  \\ 
+\end{array}\right]
+}
+{\widehat{V}^{(i)}}.
+\]
+
+Hence choosing
+\[
+\DDhat^{(i)} = 
+\left[\begin{array}{cc}
+\left(\ZZ^{(k_{1})}_{F_{1}F_{1}} \right)^{-1}  & 0\\
+0 & \DDhat^{(i + 1)}
+\end{array}\right],
+\]
+and
+\[
+\UU^{(i)} = 
+\left[\begin{array}{cc}
+\II & 0\\
+0 & \UU^{(i + 1)}
+\end{array}\right]
+\left[\begin{array}{ccc}
+\II & \UU_{F_{i} C_{i}} & 0\\
+0 & \II & 0\\
+0 & 0 & \II_{\widehat{V}^{(i)}}
+\end{array}\right]
+=
+\begin{bmatrix}
+ \II & \UU_{F_{i} C_{i}} & 0\\
+0 & \II & 0\\
+0 & 0 & \UU^{(i+1)}
+\end{bmatrix},
+\]
+gives $\MM^{(i)} \approx_{2 \sum_{i' = i}^{d} \epsilon_{i'} } \schur{\left( \UU^{(i)} \right)^{T} \DD^{(i)} \UU^{(i)} }{\widehat{V}^{(i)}}$, and the inductive hypothesis holds for $i$ as well.
+
+We then finish the proof as in Lemma \ref{lem:uduApprox}  by replacing $\DDhat^{(0)}$ with
+ a matrix $\DD$ whose diagonals contain $\XX^{(i)}$ instead of $\left(\ZZ^{(k_{1})}_{F_{1}F_{1}} \right)^{-1}$.
+
+\end{proof}
+
+It remains to show the needed Lemma rearanging the order of taking Schur complements.
+
+\begin{lemma}
+\label{lem:schurRearrange}
+Let $\PP$ be an arbitrary matrix, and $\MM = \schur{\MMhat}{\widehat{V}}$.
+Then
+\[
+\PP^T \MM \PP
+= \schur{\left[\begin{array}{cc}
+\PP & 0\\
+0 & \II_{\widehat{V}}
+\end{array}\right]^T
+\MMhat
+\left[\begin{array}{cc}
+\PP & 0\\
+0 & \II_{\widehat{V}}
+\end{array}\right]
+}{\widehat{V}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let the rows and columns of $\MM$ be indexed by $V$.
+It suffices to show that the matrix
+\[
+\left( 
+\left[\begin{array}{cc}
+\PP & 0\\
+0 & \II_{\widehat{V}}
+\end{array}\right]^T
+\MMhat
+\left[\begin{array}{cc}
+\PP & 0\\
+0 & \II_{\widehat{V}}
+\end{array}\right] \right)^{-1}_{VV}
+\]
+is the same as $\left( \PP^T \MM \PP \right)^{-1}$.
+This matrix can be written as:
+\[
+\left[\begin{array}{cc}
+\PP^{-1} & 0\\
+0 & \II_{\widehat{V}}
+\end{array}\right]
+\MMhat^{-1}
+\left[\begin{array}{cc}
+\PP^{-T} & 0\\
+0 & \II_{\widehat{V}}
+\end{array}\right].
+\]
+The top left block corresponding to $V$ gives
+\[
+\PP^{-1} \left(\MMhat^{-1} \right)_{VV} \PP^{-T}.
+\]
+The definition of Schur complements gives
+$\MM^{-1} = \left(\MMhat^{-1} \right)_{VV}$,
+which completes the proof.
+\end{proof}
+
+%%%%%%%%%%factorization based proof below
+%
+%\begin{theorem}
+%\label{thm:linear_size_chol_decomposition_row_sparse_ver}For any
+%$n$-dimensional SDDM matrix $\MM$, there exists a diagonal matrix
+%$\DD$, an upper triangular matrix $\UU$ with $O(n)$ non-zeros such
+%that
+%\[
+%\MM\approx_{2}\schur{\UU^{T}\DD\UU}S.
+%\]
+%Moreover, one can solve $\MM x=b$ in $O(n\log(\varepsilon^{-1}))$
+%work and $O(\log n\log^{2}\log n\log(\varepsilon^{-1}))$ depth.\end{theorem}
+%\begin{proof}
+%The proof is similar to Theorem \ref{thm:UDU}: we will construct this approximation iteratively.
+%Let $\MM^{(1)}=\MM$.
+%At each step, we use Theorem~\ref{thm:degreeReduction} with
+%$t = O(\log n/\varepsilon_{i}^{2})$ to obtain a SDDM matrix such that 
+%\[
+%\MM^{(i)}\approx_{\varepsilon_{i}}\schur{\MM_{\text{sparse}}^{(i)}}{S^{(i)}}
+%\]
+%and each row of $\MM_{\text{sparse}}^{(i)}$ has only $O(1 / \varepsilon_{i}^{2})$
+%non-zeros and $\left|S^{(i)}\right| \leq C \cdot n$ for some constant $C < \frac{1}{100}$.
+%
+%Similar to Theorem \ref{thm:UDU}, we have
+%\[
+%\MM_{\text{sparse}}^{(i)}\approx_{\varepsilon_{i}}\left[\begin{array}{cc}
+%\II & 0\\
+%\left(\UU^{(i)}\right)^{T} & \II
+%\end{array}\right]\left[\begin{array}{cc}
+%\DD^{(i)} & 0\\
+%0 & \MM^{(i + 1)}
+%\end{array}\right]\left[\begin{array}{cc}
+%\II & \UU^{(i)}\\
+%0 & \II
+%\end{array}\right],
+%\]
+%where $\DD^{(i)}$ is diagonal matrix, $\MM^{(i + 1))}$ is a SDDM matrix
+%on fewer than $\frac{79}{80}n_i\left(1+C\right)$ variables and each row
+%of $\UU^{(i)}$ has $\left(1/\varepsilon_i^{2}\right)^{O\left(\log\varepsilon_i^{-1}\right)}$ non zeros.
+%Combining this with the guarantee between $\MM^{(i)}$ and $\MM_{sparse}^{(i)}$ gives
+%\[
+%\MM^{(i)}\approx_{2\varepsilon_{i}}\schur{\left[\begin{array}{cc}
+%\II & 0\\
+%\left(\UU^{(i)}\right)^{T} & \II
+%\end{array}\right]\left[\begin{array}{cc}
+%\DD^{(i)} & 0\\
+%0 & \MM^{(i + 1)}
+%\end{array}\right]\left[\begin{array}{cc}
+%\II & \UU^{(i)}\\
+%0 & \II
+%\end{array}\right]}{S^{(i)}}.
+%\]
+%
+%Note that $\MM^{(i + 1)}$ also needs to be replaced by a Schur complement of a
+%larger matrix, specifically $\schur{\MM_{\text{sparse}}^{(i + 1)}}{S^{(i + 1)}}$.
+%We verify that this complement can be directly incorporated into the factorization:
+%\[
+%\begin{aligned}
+%\MM^{(i)}
+%\approx & \schur{\left[\begin{array}{cc}
+%\II & 0\\
+%\left(\UU^{(i)}\right)^{T} & \II
+%\end{array}\right]\left[\begin{array}{cc}
+%\DD^{(i)} & 0\\
+%0 & \schur{\MM_{\text{sparse}}^{(i + 1)}}{S^{(2)}}
+%\end{array}\right]\left[\begin{array}{cc}
+%\II & \UU^{(i)}\\
+%0 & \II
+%\end{array}\right]}{S^{(i)}}\\
+%= & \schur{\left[\begin{array}{ccc}
+%\II & 0 & 0\\
+%\left(\UU^{(i)}\right)^{T} & \II & 0\\
+%0 & 0 & \II
+%\end{array}\right]\left[\begin{array}{cc}
+%\DD^{(i)} & \begin{array}{cc}
+%0 & 0\end{array}\\
+%\begin{array}{c}
+%0\\
+%0
+%\end{array} & \MM_{\text{sparse}}^{(i + 1)}
+%\end{array}\right]\left[\begin{array}{ccc}
+%\II & \UU^{(i)} & 0\\
+%0 & \II & 0\\
+%0 & 0 & \II
+%\end{array}\right]}{S^{(i)}\cup S^{(i + 1)}},
+%\end{aligned}
+%\]
+%where the vertices in $S^{(i + 1)}$ are placed at the end.
+%This can then be repeated on $\MM^{(i + 1)}$ until we reach constant sized matrices.
+%As the size of the matrix decreases by a constant
+%factor at each step, this process terminates in $O(\log n)$ step.
+%As in Theorem~\ref{thm:UDU}, choosing $\varepsilon_{i}=\frac{1}{4(i+2)^{2}}$
+%then gives  $\schur{\UU^{T}\DD\UU}{S} \approx_2 \MM$. 
+%
+%It remains to bound the depth and work of solving a linear system in $\MM$
+%with this factorization.
+%The definition of Schur complements gives that solving $\MM \xx = \bb$
+%is equivalent to extending $\bb$ by $0$s on $S$ to obtain $\bb'$,
+%solving $\UU^T \DD \UU \xx' = \bb'$, then restrict back to the original entries.
+%\richard{handwavy?}
+%The work bound follows in the same way as Theorem~\ref{thm:UDU},
+%although with a slightly reduced size reduction rate.
+%For depth, as $i \leq O(\log{n})$, each each row of $\UU^{(k)}$ has at most
+%$O\left(\left(\log{n}\right)^{\log\log n}\right)$ non-zeros.
+%Hence, multiplying by or solving a linear system in $\left[\begin{array}{cc}
+%\II & \UU^{(i)}\\
+%0 & \II
+%\end{array}\right]$ takes $O(\log^{2}\log n)$ depth.
+%Combining this with the iteration count of $O(\log{n})$ gives a total depth of $O(\log n\log^{2}\log n)$.
+%
+%We remark that the additional $\log\log{n}$ factor  is somewhat inherent to our
+%approach: the $O(\log{n})$ iteration count means $\epsilon_i$ needs to be set
+%to $O(1 / \log{n})$ without having intermediate error reduction steps.
+%This in turns leads to an average degree of $O(\log^{c}{n})$ in
+%most of the $O(\log{n})$ $\MM^{(i)}$s, and therefore the higher depth.
+%We do believe that it is likely that improvements can lead to factorizations
+%that can be evaluated in $O(n)$ work and $O(\log{n})$ depth.
+%
+%Also, a drawback of viewing the edges between the splitted vertices
+%as `inifintely heavier' than previous ones is the increase in edge weights.
+%The degree reduction routine from
+%Lemma~\ref{lem:eliminiate_high_degree_vertex} invokes
+%the splitting process from Lemma~\ref{lem:split} with error $\epsilon_i / n$.
+%This results in edge weights between the new vertices being set
+%to a factor $n$ larger than the previous weights.
+%Over the $O(\log{n})$ steps, this can lead to weights that are
+%$n^{O(\log{n})}$ times larger than the initial ones.
+%This raises the  question of whether these lower depth factorizations
+%can be obtained using a smaller range of weights.
+%\end{proof}
+
+
+
+
+
+
+% We will eliminate the high degree vertices by splitting
+% them into several vertices connected via an expander.
+% These splitting operations can be formalized as:
+
+% \begin{definition}
+% For any weighted star graph $G$ with $d+1$ vertices $\{v_{1},v_{2},\cdots,v_{d},u_{1}\}$
+% with edges $(u_{1},v_{1}),(u_{1},v_{2}),\cdots,(u_{1},v_{d})$ weighted $w_1 \ldots w_d$ respectively,
+% we define $\splitG Gk{\vartheta}$ be the graph with $d+k$ vertices
+% $\{v_{1},v_{2},\cdots,v_{d},u_{1},u_{2},\cdots,u_{k}\}$ as follows:
+% \begin{enumerate}
+% \item For each $j=1,\cdots,d$,
+
+% \begin{enumerate}
+% \item Set $i(j) \leftarrow \left\lceil j k/ d \right\rceil$. \richard{Why would some j map to multiple $i$}?
+% %%\cdots,\min\left(d,i\left\lceil d/k\right\rceil \right)$
+% \item Create an edge from $u_{i(j)}$ to $v_{j}$ with weights $w_{j}$.
+% \end{enumerate}
+% \item For all pairs $1 \leq i < j \leq k$,
+% Create an edge from $u_{i}$ to $u_{j}$ with weight $\vartheta^{-1} \sum_{j=1}^{d}w_{j}.$
+% \end{enumerate}
+% \end{definition}
+
+% \richard{Moved from $\varepsilon$ to $\vartheta$, need to propagate if this is ok.}
+
+% The weights assigned to the edges between the new vertices are essentially
+% a numerical approximation of `infinite'.
+% Their presence causes these vertices to behave as a single vertex.
+% We can formalize this intuition by showing that taking the Schur
+% complement of the new vertices added leads to a graph that well-approximates
+% the original set of edges around $u$.
+
+% \begin{lemma}
+% \label{lem:split}
+% For any weighted start graph $G=(V,E)$, and any error $\varepsilon$.
+% consider $\splitG Gk{\varepsilon}$.
+% Let $V_{k}$ be the set of vertices in $\splitG Gk{\varepsilon}$ , and $V^{c}=V_{k}\backslash V$,
+% we have:
+% \[
+% G\approx_{\varepsilon}\schur{\splitG Gk{\varepsilon}}{V^{c}}.
+% \]
+% \end{lemma}
+% \begin{proof}
+% Let $\LL$ be the Laplacian matrix of $G$ and $\LL_{k}$ be the Laplacian
+% matrix of $\splitG Gk{\varepsilon}$. Let $V=\{v_{1},v_{2},\cdots,v_{d},u_{1}\}$
+% be the set of vertices in $G$ and $V_{k}=\{v_{1},v_{2},\cdots,v_{d},u_{1},u_{2},\cdots,u_{k}\}$
+% be the set of vertices in $\splitG Gk{\varepsilon}$.
+
+% For any vector $\yy\in\mathbb{R}^{V_{1}}$, we define the extension of $\yy$ in $V_{k}$,
+% the vector $\yybar \in\mathbb{R}^{V_{k}}$ by $\yybar=\yy$
+% on $V$ and $\yybar=\yy(u_{1})$ on $V^{c}$,
+% i.e. $\yybar(u_{i})=\yy(u_{1})$
+% and $\yybar(v_{j})=\yy(v_{j})$ for all $i=1,\cdots,k$ and $j=1,\cdots,d$.
+% The construction of $\splitG{G}{k}{\varepsilon}$ implies
+% $\yy^{T}\LL \yy=\yybar^{T}\LL_{k}\yybar$.
+% Combining this with the fact that the energy given by the Schur complement
+% is the minimum over all of extensions to $V^{c}$ gives:
+% \richard{Do we actually use this fact? I couldn't find a place to point to}
+
+% \begin{eqnarray*}
+% \yy^{T}\schur{\LL_{k}}{V^{c}}\yy & = & \min_{\zz=\yy\text{ on }V}\zz^{T}\splitG Gk{\varepsilon}\zz\\
+%  & \leq & \yybar^{T}\LL_{k} \yybar\\
+%  & = & \yy^{T}\LL \yy.
+% \end{eqnarray*}
+% Hence, $\schur{\LL_{k}}{V^{c}}\preceq\LL$. 
+
+% We now show the upper bound,
+% $\LL\preceq(1+\varepsilon)\schur{\LL_{k}}{V^{c}}$,
+% by proving that that
+% $\yy^T \LL \yy\leq (1+\varepsilon) \yy^T \schur{\LL_{k}}{V^{c}} \yy$
+% for all vectors $\yy\in\mathbb{R}^{V}$.
+% Once again, the definition of Schur complement gives we have
+% a vector $\zz\in\mathbb{R}^{V_{k}}$ such that $\zz=\yy$ on $V$ and 
+% \[
+% \yy^{T}\schur{\LL_{k}}{V^{c}}\yy=\zz^{t}\LL_{k}\zz.
+% \]
+
+% Consider each term in $\yy^T \LL \yy$, which has the form
+% \[
+% w_{j} \left( \yy_{u_1} - \yy_{v_j} \right)^2.
+% \]
+% Recall that $i(j)$ is the index such that vertex $v_j$ is connected to $u_{i(j)}$
+% in the splitted graph.
+% Furthermore, $u_1$ and $u_{i(j)}$ are connected with a very heavy edge.
+% Incorporating this edge, and applying the Cauchy-Schwarz inequality gives:
+% \[
+% \left(1 + \varepsilon \right)
+% \left( w_j \left( \zz_{u_{i(j)}} - \zz_{v_j} \right)^2 
+% + \frac{w_j}{\epsilon} \left( \zz_{u_{i(j)}} - \zz_{u_1} \right)^2 \right)\\
+% \geq w_j \left(  \zz_{u_1} - \zz_{v_j} \right)^2
+% = w_j \left(  \yy_{u_1} - \yy_{v_j} \right)^2.
+% \]
+% Note that this can also be obtained using the Poincare inequality
+% from Lemma~\ref{lemma:poincare}.
+% Summing this over all $j$ and $i(j)$ then gives
+% \[
+% \yy^T \LL \yy
+% \leq \left( 1 + \varepsilon \right)
+% \left( \sum_{j} \frac{w_j}{\epsilon} \left( \zz_{u_{i(j)}} - \zz_{u_1} \right)^2
+% + w_j \left( \zz_{u_{i(j)}} - \zz_{v_j} \right)^2  \right).
+% \]
+% The first term on the RHS is upper bounded by the weight put between
+% all $u_i$ and $u_j$s, while the second term is precisely the edges
+% between $v_j$ and $u_{i(j)}$.
+% Hence we have $\yy^T \LL \yy \leq ( 1 + \varepsilon ) \yy^{T}\schur{\LL_{k}}{V^{c}}\yy$.
+
+%%We define $\zzbar \in\mathbb{R}^{V}$ such that
+%%$\zzbar_{u_{1}}=\frac{1}{k}\sum_{l=1}^{k}\zz_{u_{l}}$
+%%and $\zzbar_{v_{j}}=\zz_{v_{j}}$ for all $j=1,\cdots,d$.
+%%Substituting this in gives:
+%%\begin{eqnarray*}
+%%\zzbar^T \LL \zzbar
+%%& = & \sum_{j=1}^{d}w_{j}\left(\zz_{v_{j}}-\zzbar_{u_{1}}\right)^{2}\\
+%%& = & \sum_{j=1}^{d}w_{j}\left(\zz_{v_{j}}-\frac{1}{k}\sum_{l=1}^{k}\zz_{u_{l}}\right)^{2}.
+%%\end{eqnarray*}
+%%
+%%\begin{eqnarray*}
+%% & \leq &
+%%\left(1+\varepsilon\right)\sum_{j=1}^{d}w_{j}\left(\zz_{v_{j}}-z_{u_{i(j)}}\right)^{2}
+%% +\left(1+\frac{1}{\varepsilon}\right)\sum_{j=1}^{d}w_{j}\left(\frac{1}{k}\sum_{l=1}^{k}z(u_{l})-z(u_{i(j)})\right)^{2}\\
+%% & \leq &
+%% \left(1+\varepsilon\right)\left(\sum_{j=1}^{d}w_{j}\left(\zz_{v_{j}}-\zz_{u_{i_{j}}}\right)^{2}
+%% +\frac{w}{\varepsilon}\left\lceil \frac{d}{k}\right\rceil \sum_{i=1}^{k}\left(\frac{1}{k}\sum_{l=1}^{k}\zz_{u_{l}}-\zz_{u_{i}}\right)^{2}\right)\\
+%% & \leq &
+%% (1+\varepsilon)\left(\sum_{j=1}^{d}w_{j}\left(z_{v_{j}}-z_{u_{i_{j}}}\right)^{2}
+%% +\frac{w}{\varepsilon k}\left\lceil \frac{d}{k}\right\rceil \sum_{i_{1}=1}^{k}\sum_{i_{2}=1}^{k}\left(\zz_{u_{i_{1}}}-\zz_{u_{i_{2}}}\right)^{2}\right)\\
+%% & = & (1+\varepsilon)\zz^{t}\LL_{k}\zz\\
+%% & = & (1+\varepsilon)\yy^{t}\schur{\LL_{k}}{V^{c}}\yy.
+%%\end{eqnarray*}
+%%\begin{eqnarray*}
+%%\zzbar^T \LL \zzbar & = & \sum_{j=1}^{d}w_{j}\left(\zz_{v_{j}}-\frac{1}{k}\sum_{l=1}^{k}\zz_{u_{l}}\right)^{2}\\
+%% & \leq & (1+\varepsilon)\sum_{j=1}^{d}w_{j}\left(\zz_{v_{j}}-z_{u_{i_{j}}})\right)^{2}+\left(1+\frac{1}{\varepsilon}\right)\sum_{j=1}^{d}w_{j}\left(\frac{1}{k}\sum_{l=1}^{k}z(u_{l})-z(u_{i_{j}})\right)^{2}\\
+%% & \leq & (1+\varepsilon)\left(\sum_{j=1}^{d}w_{j}\left(z(v_{j})-z(u_{i_{j}})\right)^{2}+\frac{w}{\varepsilon}\left\lceil \frac{d}{k}\right\rceil \sum_{i=1}^{k}\left(\frac{1}{k}\sum_{l=1}^{k}z(u_{l})-z(u_{i})\right)^{2}\right)\\
+%% & \leq & (1+\varepsilon)\left(\sum_{j=1}^{d}w_{j}\left(z(v_{j})-z(u_{i_{j}})\right)^{2}+\frac{w}{\varepsilon k}\left\lceil \frac{d}{k}\right\rceil \sum_{i_{1}=1}^{k}\sum_{i_{2}=1}^{k}\left(z(u_{i_{1}})-z(u_{i_{2}})\right)^{2}\right)\\
+%% & = & (1+\varepsilon)z^{t}\LL_{k}z\\
+%% & = & (1+\varepsilon)y^{t}\schur{\LL_{k}}{V^{c}}y.
+%%\end{eqnarray*}
+%\end{proof}
+%%
+%%\subsection{Lowering Degrees of All Vertices}
+%%
+
+%% and in turn
+%%large edge weights in the clique connecting the new vertices.
+%%Instead, we never add back edges incident vertices that we split
+%%on back into the graph.
+%%This necessitates a split ordering such that each vertex have few
+%%neighbors to ones after it.
+%%This notion is closely related to local sparsity of graphs and
+%%low arboricity.
+%%We use the following statement, proven in Theorem 3.4. of~\cite{ChuCPP14}.
+%%
+%%\begin{lemma}
+%%\label{lem:sparse_in_all_subset}
+%%There is an absolute constant $c$ such that for any $0<\varepsilon\leq1$ and
+%%any graph $G$ with $n$ vertices, there exists a graph $\widehat{G}$ such that
+%% $\widehat{G}\approx_{\varepsilon}G$, $\left|\widehat{G}\right|=O(n/\varepsilon^{2})$
+%%and for all subsets $S$, the induced subgraph of $\widehat{G}$ on $S$,
+%%has fewer than $c |S| \varepsilon^{-2}$ edges.
+%%\end{lemma}
+%%%%\begin{proof}
+%%%%Let $R_{e}$ be the effective resistance of edge $e$ in the graph
+%%%%$G$ and $w_{e}$ be the weight of the edge $e$. It is known \cite{spielman2011graph}
+%%%%that if we sample $cn\log n/\varepsilon^{2}$ edges independently
+%%%%with probability proportional to $w_{e}R_{e}$ and rescale the weight
+%%%%proportional to $1/w_{e}R_{e}$ for some universal constant $c\geq2$,
+%%%%we obtain a graph that approximate the original graph. Let $\widehat{G}$
+%%%%be the sampled graph of a linear sized sparsifier of $G$. Since $\widehat{G}$
+%%%%is sampled from a linear sized graph, we have $\left|\widehat{G}\right|=O(n/\varepsilon^{2})$. 
+%%%%
+%%%%Note that for any $S$, we have $\sum_{e\in G(S)}w_{e}R_{e}\leq\left|S\right|.$
+%%%%Therefore, $E(|\widehat{G}(S)|)\leq c|S|\log n/\varepsilon^{2}$ and
+%%%%Chernoff bound shows that 
+%%%%\begin{eqnarray*}
+%%%%P(|\widehat{G}(S)|>2c|S|\log n/\varepsilon^{2}) & \leq & \left(\frac{e^{2}}{3^{3}}\right)^{c|S|\log n/\varepsilon^{2}}\\
+%%%% & \leq & n^{-2|S|}.
+%%%%\end{eqnarray*}
+%%%%Hence, with probability at least $1-\sum_{k=2}^{\infty}n^{-k}\geq1-O\left(\frac{1}{n^{2}}\right)$,
+%%%%$|\widehat{G}(S)|\leq2c|S|\log n/\varepsilon^{2}$ for all subset
+%%%%$S$. 
+%%%%\end{proof}
+%%%%
+%%
+%%This leads to an order of splitting vertices on $\widehat{G}$ so that any vertex is incident
+%%to at most $O(\epsilon^{-2})$ unsplit vertices before it.
+%%
+%%\richard{Is using $|G|$ to denote edge count standard?}
+%%
+%%\begin{algbox}
+%%
+%%$G_{i}=\textsc{Decompose}(G)$
+%%\begin{enumerate}
+%%\item Use Lemma \ref{lem:sparse_in_all_subset} to construct a graph $\widehat{G}$
+%%such that\\
+%%$\left|\widehat{G}\right|=O(n/\varepsilon^{2})$ and
+%%$|\widehat{G}(S)|\leq C |S| /\varepsilon^{2}$ for all subset $S$.
+%%\item Let $V_{0}=\{v\in V\text{ such that }d_{\widehat{G}}(v)\leq t\}$,
+%%$S=V_{0}$ and $G_{0}=\widehat{G}(S).$
+%%\item For $i=1,2,\cdots$
+%%
+%%\begin{enumerate}
+%%\item Find $v_{i}$ such that $d_{\widehat{G}(V \setminus S)}\leq 2 C /\varepsilon^{2}$.
+%%\item Construct a star graph $G_{i}$ with center $v_{i}$ with all its
+%%neighborhood in $S$.
+%%\item Add $v_{i}$ to $S$.
+%%\end{enumerate}
+%%\end{enumerate}
+%%\end{algbox}
+%%\begin{lemma}
+%%\label{lem:decompose}Given $0<\varepsilon\leq1$.
+%%Assume that $t\geq2c \varepsilon^{-2}$ where $c$ is the constant from
+%%Lemma~\ref{lem:sparse_all_subset}.
+%%For any graph $G=(V,E)$ with $n$ vertices, the algorithm $\textsc{Decompose}$
+%%outputs a decomposition $\widehat{G}=G_{0}+\sum_{i=1}^{l}G_{i}$ such that:
+%%\begin{enumerate}
+%%\item $G\approx_{\varepsilon}\widehat{G}$ and $|\widehat{G}|\leq cn/\varepsilon^{2}$.
+%%\item For all $1\leq i\leq l$, $G_{i}$ is a star graph with center $v_{i}$
+%%with size $\left|G_{i}\right|\geq1+t/2$,
+%%\item For the rest of the vertices $v \notin \{ v_1 \ldots v_l \}$, $d_{\widehat{G}}(v)\leq t$,
+%%\item For all $v_{i}$, $d_{\widehat{G}}(v_{i})\leq|G_{i}|+O(\varepsilon^{-2})$.
+%%\end{enumerate}
+%%\end{lemma}
+%%\begin{proof}
+%%Using Lemma \ref{lem:sparse_in_all_subset}, we have a graph $\widehat{G}=(V,\widehat{E})$
+%%such that $G\approx_{\varepsilon}\widehat{G}$, $\left|\widehat{G}\right|\leq cn/\varepsilon^{2}$
+%%$|\widehat{G}(S)|\leq c|S|\varepsilon^{-2}$ for all subset
+%%$S$ where $c$ is some universal constant. This is the same constant
+%%$c$ in both the algorithm description and the statement of the lemma.
+%%
+%%First of all, we need to prove the algorithm works. Lemma \ref{lem:sparse_in_all_subset}
+%%shows how to find $\widehat{G}$ in step (1). By the construction
+%%of $\widehat{G}$, we have $|\widehat{G}(S)|\leq c|S| \varepsilon^{-2}$
+%%for all subset $S$. Therefore, we can find such $v_{i}$ in step
+%%(3a). Since $|S|$ is increasing and is bounded by $n$, the algorithm
+%%ends. 
+%%
+%%Now, we prove the assertions. For the size $|\widehat{G}|$, it follows
+%%from step (1). Also, it is easy to prove by induction that $\widehat{G}(S)=G_{0}+\sum_{i=1}^{k}G_{i}$.
+%%Therefore, when the algorithm ends, we have $\widehat{G}(V)=G_{0}+\sum_{i=1}^{l}G_{i}$.
+%%This proves assertion (1). Using the assumption $t\geq2\log n/\varepsilon^{2}$
+%%, we have $|G_{i}|\geq t-c \varepsilon^{-2}\geq\frac{t}{2}$.
+%%This proves assertion (2). By our construction, $d_{\widehat{G}(v)}\leq t$
+%%for all $v\in V_{0}$ and this proves assertion (3). For the assertion
+%%(4), we note that when we construct $G_{i}$, we have $d_{\widehat{G}(S^{c})}\leq c \varepsilon^{-2}$
+%%and this is exactly the assertion (4). 
+%%\end{proof}
+%%
+%%Splitting each $G_i$ in this decomposition allows us to eliminate all high
+%%degree vertices.
+%%

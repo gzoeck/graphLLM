@@ -1,0 +1,40 @@
+\begin{abstract}
+We study the problem of graph clustering where the goal is to partition a graph into clusters, i.e. disjoint subsets of vertices, such that each cluster is well connected internally while sparsely connected to the rest of the graph. In particular, we use a natural bicriteria notion motivated by Kannan, Vempala, and Vetta~\cite{KannanVV00} which we refer to as {\em expander decomposition}. Expander decomposition has become one of the building blocks in the design of fast graph algorithms, most notably in the nearly linear time Laplacian solver by Spielman and Teng~\cite{SpielmanT04}, and it also has wide applications in practice.
+
+We design algorithm for the parametrized version of expander decomposition, where given 
+a graph $G$ of $m$ edges and a parameter $\phi$, our algorithm finds a partition of the vertices into clusters
+such that each cluster induces a subgraph of conductance at least
+$\phi$ (i.e. a $\phi$ expander), and only a $\widetilde{O}(\phi)$ fraction of the edges in $G$ have endpoints across different clusters. Our algorithm runs in $\widetilde{O}(m/\phi)$ time, and is the  
+first	nearly linear time algorithm when $\phi$ is at least $1/\log^{O(1)} m$, which is the case in most practical settings and theoretical applications. %This affirmatively answers the open question noted in {[}Spielman and Teng, STOC'04{]} and also in {[}Koutis and Miller, SPAA'08; Orecchia and Vishnoi, SODA'11; Orecchia, Sachdeva, and Vishnoi, STOC'12{]}. 
+Previous results either take $\Omega(m^{1+o(1)})$ time (e.g. \cite{NanongkaiS16,Wulff-Nilsen16a}), or attain nearly linear time but with a weaker expansion guarantee where each output cluster is guaranteed to be contained inside some unknown $\phi$ expander (e.g. \cite{SpielmanT13,AndersenCL06}). Our result achieve both nearly linear running time and the strong expander guarantee for clusters. Moreover, a main technique we develop for our result can be applied to obtain a much better \emph{expander pruning} algorithm, which is the key tool for maintaining an expander decomposition on dynamic graphs. Finally, we note that our algorithm is developed from first principles based on relatively simple and basic techniques, thus making it very likely to be practical.  
+\end{abstract}
+
+\endinput
+
+\begin{abstract}
+\emph{Expander decomposition} is a particular method for clustering graphs introduced
+by \cite{KannanVV00} which is proved to be useful in various contexts
+including graph sketching, max-flow and electrical flow algorithms,
+approximation algorithms for unique game, and dynamic graph algorithms.
+In this paper, we give an improved algorithm for this problem that,
+given an $m$-edge graph $G=(V,E)$ and a parameter $\phi$, partitions
+$V$ into \emph{expander clusters} $V_{1},\dots,V_{k}$ for some $k$,
+such that the conductance of each clusters is at least $\Omega(\phi)$
+while the total number of edges between clusters is at most $\widetilde{O}(\phi m)$.
+Our algorithm runs in $\widetilde{O}(m/\phi)$ time. This affirmatively answers
+an open question noted in \cite{SpielmanT04} and also in \cite{KoutisM08,OrecchiaV11,OrecchiaSV12}.
+
+As a byproduct, we obtain an \emph{expander pruning }algorithm which,
+roughly, is for ``repairing'' the expansion guarantee of an expander
+undoing edge deletions. This algorithm is the key tool for the recent
+dynamic minimum spanning forest algorithm by \cite{NanongkaiS16,NanongkaiSW17}.
+Our algorithm significantly improves both the time and quality of
+their algorithms. As applications, we obtain improved algorithms for
+various static and dynamic algorithms including short cycle decomposition,
+several graph sparsifiers, dynamic minimum spanning forest, dynamic
+low diameter decomposition.
+
+In contrast to previous algorithms which either use approximate sparsest
+cut or max flow algorithms as a blackbox, our decomposition algorithm
+is developed from the first principle and is quite simple.
+\end{abstract}

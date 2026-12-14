@@ -1,0 +1,1306 @@
+\section{Overview}
+\label{sec:overview}
+
+All our algorithms use a common framework based on expanders,
+which results in a reduction from fully dynamic algorithms on general graphs
+to the special case of decremental algorithms on expander graphs.
+The reduction holds for a general class of graph problems that satisfy some criteria. 
+These criteria are satisfied for spectral-sparsifiers, cut-sparsifiers and spanners.
+In this section, we define the abstract criteria needed for our reduction (See Conditions \ref{con:identity}-\ref{con:nested} below), so that we only need  to prove our algorithm  once 
+and  apply it to all these types of sparsifiers.
+
+The overview is split into three parts. In \Cref{sec:reduction_overview} we show the reduction for amortized update time. In \Cref{sec:adaptive_overview} we show how to take advantage of the reduction by designing efficient algorithms on expanders.   Finally, in \Cref{sec:overview_worstcase} we finish the overview with a sketch of how to extend the reduction to worst-case update-time algorithms. 
+
+
+
+\subsection{Reduction to Expanders: Amortized Update Time}
+\label{sec:reduction_overview}
+
+We now outline our black-box reduction, which can preserve several nice properties of the algorithms. 
+That is, given an algorithm with property $x$ running on expander, 
+we obtain another algorithm with property $x$ with essentially the same running time and approximation guarantee, where
+the property $x$ can be ``deterministic'', 
+``randomized against an adaptive adversary'', 
+or ``worst-case update time''. In this subsection, we focus on amortized update time: see \Cref{sec:overview_worstcase} for an overview of how to extend the reduction to apply to worst-case algorithms.
+
+The reduction holds for any graph problem that satisfies a small number of conditions.
+We formalize a graph problem as a function $\H$ 
+that maps $(G,\epsilon)$ for a graph $G$ and parameter $\epsilon>0$ to a set of graphs.
+We say a dynamic algorithm $\A$ solves $\H(\epsilon)$ 
+if for every input graph $G$, algorithm $\A$ maintains/computes a graph $H \in \H(G,\epsilon)$. For example we could define $\H(G,\epsilon)$ to be the set of all $(1+\epsilon)$-cut sparsifiers.
+So then saying ``data structure $\A$ solves $\H(\epsilon)$'' means that $\A$ maintains for any input graph an $(1+\epsilon)$-cut sparsifier.
+
+
+
+
+
+\paragraph{Pertubation Property}
+
+The first property required by our reduction allows us to slightly perturb the edges, 
+i.e. scale each edge $\{u,v\}$ by some small factor $f_{u,v}$ bounded by $1 \le f_{u,v} \le e^\epsilon$. Define $\zeta \cdot G$ to be the graph $G$ with all edge-weights multiplied by $\zeta$.
+\begin{align}
+\text{Let $G'$ be $G$ with edges scaled by up to $e^{\epsilon}$, then $G' \in \H(G,\epsilon)$ and $e^{\epsilon} \cdot G \in \H(G',\epsilon)$.}\label{con:identity}
+\end{align}
+Property \eqref{con:identity} implies that $G \in \H(G, \epsilon)$ for all $\epsilon > 0$. For example any graph is a (potentially dense) spectral approximation or spanner of itself. 
+
+The property is also useful when we want to discretize the edge weights. 
+A common technique is to round edge weights to the nearest power of $e^{\epsilon}$ 
+in order to discretize the set of possible edge weights
+without changing graph properties such as the spectrum or distances too much.
+Combined with the following \emph{union} property, 
+this also allows us to generalize algorithm for unweighted graphs to support weighted graphs.
+
+\paragraph{Union Property}
+
+Say that $G = \bigcup_{i=1}^k G_i$ for some $k$ and that $s_1,...,s_k \in \R$.
+Then the union property is defined as follows:
+\begin{align}
+\text{If }H_i \in \H(G_i,\epsilon) \text{ and $0\le s_i$, then }
+\bigcup_{i} s_i\cdot H_i \in \H\left( \bigcup_{i} s_i \cdot G_i, \epsilon \right). \label{con:union}
+\end{align}
+Combining this property with the previous \emph{pertubation} property \eqref{con:identity} gives us the   following reduction.
+Given a graph $G$ with real edge weights from $[1,W]$,
+one can decompose $G$ into graphs $G_1,...,G_k$,
+such that each $G_i$ contains edges with weights in $[e^{(i-1)\epsilon}, e^{i\epsilon})$.
+One can then use any algorithm that solves $\H$ on \emph{unweighted} graphs
+to obtain $H_i \in \H(G'_i, \epsilon)$ for all $i=1,...,k$, 
+where $G'_i$ is the graph $G_i$ when ignoring the edge weights.
+Then $\bigcup_i e^{i\epsilon} \cdot H_i \in \H(\bigcup_i e^{i\epsilon}\cdot G_i, \epsilon) \subset \H(G, \epsilon)$ 
+by combining property \eqref{con:union} and \eqref{con:identity}.
+Thus one obtains an algorithm that solves $\H$ on \emph{weighted} graphs.
+
+\paragraph{Reduction for Amortized Update Time (\Cref{sec:amortized:reduction})}
+
+Loosely speaking, our black-box states the following. Say that we have a data structure $\A_X$ on a graph $X$ that at all times maintains a sparisifer in $\H(X,\epsilon)$ with amortized update time $T(\A_X)$, but assumes the following restricted setting: {\bf 1)} Every update to $X$ is an edge \emph{deletion} (no insertion), and {\bf 2)} $X$ is always an expander. We claim that $\A_X$ can be converted into a \emph{fully dynamic} algorithm $\A$ that works on any graph $G$, and has amortized update time $T(\A) = \tilde{O}(T(\A_X))$.
+
+We first outline this black-box under the assumption that we have a dynamic algorithm 
+that maintains a decomposition of $G = \bigcup_i G_i$ 
+into edge disjoint expander graphs $G_1,G_2,...$.
+This dynamic algorithm will have the property 
+that whenever the main graph $G$ is updated by an adversarial edge insertion/deletion, each expander $G_i$ receives only edge deletions,
+though occasionally a new expander $G_j$ is added to the decomposition.
+Thus one can simply initialize $\A_X$ on the expander $G_j$ to obtain some $H_j \in \H(G, \epsilon)$, 
+when $G_j$ is added to the decomposition.
+Then whenever an edge deletion is performed to $G_j$, 
+we simply update the algorithm $\A_X$ to update the graph $H_j$.
+By the union property \eqref{con:union} we then have that 
+$$H := \bigcup_i H_i \in \H\left(\bigcup_i G_i, \epsilon\right) = \H(G, \epsilon).$$
+So we obtain an algorithm $\A$ that is able to maintain a sparsifier $H$ of $G$.
+We are left with proving how to obtain this dynamic algorithm 
+for maintaining the expander decomposition of $G$.
+
+\paragraph{Dynamic Expander Decomposition (\Cref{sec:amortized:dynamic_decomposition})}
+
+The idea is based on the expander decomposition and expander pruning of \cite{SaranurakW19}.
+Their expander decomposition splits $V$ into disjoint node sets $V_1,V_2,...$, 
+such that the induced subgraphs $G[V_i]$ on each $V_i$ are expanders, 
+and there are only $o(m)$ edges between these expanders. 
+In \Cref{sec:amortized:dynamic_decomposition} we show that by recursively applying this decomposition on the subgraph 
+induced by the inter-expander edges, 
+we obtain a partition of the \emph{edges} of $G$ into a union of expanders.
+This means, we can decompose $G$ into subgraphs $G_1,G_2,...$, 
+where each $G_i$ is an expander and $\bigcup_i G_i = G$.
+We show in \Cref{sec:amortized:dynamic_decomposition} that the time complexity 
+of this decomposition algorithm is $\tilde{O}(m)$. 
+
+We now outline how we make this decomposition dynamic in \Cref{sec:amortized:dynamic_decomposition}.
+Assume for now, that we have a decomposition of $G$ into $G = \bigcup_i G^{(i)}$,
+where for all $i$ the graph $G^{(i)}$ has at most $2^i$ edges, 
+but each $G^{(i)}$ is not necessarily an expander.
+Further, each $G^{(i)}$ is decomposed into expanders $G^{(i)} = \bigcup_j G^{(i)}_j$.
+To make this decomposition dynamic, we will first consider edge insertions. Every adversarial edge insertion is fed into the graph $G^{(1)}$. Now, when inserting some edges into some $G^{(i)}$, there are two cases: 
+(i) the number of edges in $G^{(i)}$ remains at most $2^i$. 
+In that case recompute the expander decomposition $G^{(i)} = \bigcup_j G^{(i)}_j$ of $G^{(i)}$.
+Alternatively we have case (ii) where $G^{(i)}$ has more than $2^i$ edges.
+In that case we set $G^{(i)}$ to be an empty graph and insert all the edges that previously belonged to $G^{(i)}$ into $G^{(i+1)}$.
+Note that on average it takes $2^{i-1}$ adversarial insertions until $G^{(i)}$ is updated,
+and we might have to pay $\tilde{O}(2^i)$ to recompute its decomposition,
+so the amortized update time for insertions is simply $\tilde{O}(1)$.
+
+For edge deletions we use the expander pruning technique %
+based on \cite{SaranurakW19} 
+(refining from \cite{NanongkaiSW17,NanongkaiS17,Wulff-Nilsen17}).
+An over-simplified description of this technique is that, 
+for each update to the graph, 
+we can repeatedly prune (i.e. remove) 
+some $\tilde{O}(1)$ edges from the graph, 
+such that the remaining part is an expander.
+So whenever an edge is deleted from $G$,
+we remove the edge from its corresponding $G^{(i)}_j$,
+and remove/prune some $\tilde{O}(1)$ many extra edges from $G^{(i)}_j$,
+so that it stays an expander graph. 
+These pruned edges are immediately re-inserted into $G^{(1)}$
+to guarantee that we still have a valid decomposition $G = \bigcup_i G^{(i)}$.
+In summary, we are able to dynamically maintain 
+a decomposition $G = \bigcup_{i,j} G^{(i)}_j$ of $G$ into expander graphs.
+Further, the decomposition changes only by creating new expanders 
+and removing edges from existing expanders (via pruning),
+so we can run the decremental expander algorithm $\A_X$ on each $G^{(i)}_j$.
+
+\paragraph{Contraction Property and Reduction to Uniform Degree Expanders (\Cref{sec:uniform_degree_reduction})}
+
+Many problems are easier to solve on graphs with (near) uniform degree. Thus, we strengthen our reduction to work even if the decremental algorithm $\A_X$ assumes that graph $X$ has near-uniform degree. On its own, the expander decomposition described above is only able to guarantee that for each expander the minimum degree is close to the average degree; the maximum degree could still be quite large. In order to create a (near) uniform degree expander,
+we split these high degree nodes into many smaller nodes of smaller degree.
+In order to perform this operation, we need the condition that whichever graph problem $\H$ we are trying to solve
+must be able to handle the reverse operation, 
+i.e. when we contract many small degree nodes into a single large degree node.
+\begin{align}
+\begin{array}{l}
+\text{When contracting $W \subset V$ in both $G$ and $H\in\H(G,\epsilon)$,}\\
+\text{let $G'$ and $H'$ be the resulting graphs, then $H' \in \H(G',\epsilon)$.}
+\end{array} \label{con:contraction}
+\end{align}
+
+All in all, our black-box reduction shows that in order to solve a sparsification problem $\H$ in the fully dynamic model on general graphs, we need to {\bf 1)} show that $\H$ satisfies the perturbation, union, and contraction properties above (Properties \ref{con:identity}-\ref{con:contraction})
+AND {\bf 2)} Design an algorithm $\A_X$ for $\H$ in the simpler setting where the dynamic updates are purely decremental (only edge deletions), and where the dynamic graph $G$ is always guaranteed to be a near-uniform degree expander.
+
+We now present the second main contribution of our paper, which is a new adaptive algorithm $\A_X$ on expanders. We conclude the overview with a discussion of the worst-case reduction (Section \ref{sec:overview_worstcase}), for which we will need two additional properties of the problem $\H$. 
+
+\subsection{Adaptive Algorithms on Expanders}
+\label{sec:adaptive_overview}
+
+We showed above that maintaining a sparsifier in general graphs can be reduced to the same problem in a near-uniform-degree expander. Thus, for the rest of this section we assume that $G = (V,E)$ is \emph{at all times} a $\phi$-expander with max degree $\deltamax$ and min-degree $\deltamin$, and that $G$ is only subject to edge deletions. Let $n = |V|, m = |E|$. In this overview, we assume that $\phi$ and $\deltamax/\deltamin$ are $O(\polylog n)$, and we assume $\deltamin \gg 1/\phi$. Define $\inc_G(v)$ to the edges incident to $v$ in $G$.
+
+We now show how to maintain a $O(\log(n))$-approximate cut-sparisifier $H$ in $G$ against an adaptive adversary (see \Cref{thm:amortizedCutSparsifierMainResult} and \Cref{thm:worstCaseCutSparsifierMainResult}); it is not hard to check that $H$ is also a spanner of stretch $\Otil(1/\phi)$, because a cut-sparisifer of a $\phi$-expander is itself a $\tilde{\Omega}(\phi)$-expander, and hence has diameter $\Otil(1/\phi)$. See Section \ref{sec:adaptive} for details. 
+
+\paragraph{Static Expander Construction}
+We first show a very simple \emph{static} construction of $H \subseteq G$. Define $\rho = \tilde{\Theta}\left(\frac{\deltamax}{\deltamin^2 \phi^2}\right) = \tilde{\Theta}\left(\frac{1}{\deltamin}\right)$, with a sufficiently large polylog factor. Now, every edge is independently sampled into $H$ with probability $\rho$, and if sampled, is given weight $1/\rho$. To see that $H$ is a cut spatsifier, consider any cut $X,\bar{X}$, with $|X| \leq n/2$. We clearly have $\mathbb{E}[|E_H(X,\bar{X})|] = \rho |E_G(X,\bar{X})|$, so since every edge in $H$ has weight $1/\rho$, we have the same weight \emph{in expectation}. For a high probability bound, want to show that $\Pr[|E_H(X,\bar{X})| \sim \rho |E_G(X,\bar{X})|] \geq 1 - n^{-2|X|}$; we can then take a union bound over the $O(n^{|X|})$ cuts of size $|X|$.   
+
+Since the graph is an expander, we know that $|E_G(X,\bar{X})| \geq \vol_G(X) \cdot \phi \geq |X| \cdot \deltamin \cdot \phi = \tilde{\Omega}(|X|\deltamin)$. Thus, by our setting of $\rho = \tilde{\Theta}(\deltamin)$, we have $\mathbb{E}[|E_H(X,\bar{X})|] \geq |X|\log^2(n)$. Since each edge is sampled independently, a chernoff bound yields the desired concentration bound for $|E_H(X,\bar{X})|$.
+
+\paragraph{Naive Dynamic Algorithms}
+The most naive dynamic algorithm is: whenever the adversary deletes edge $(u,v)$, resample all edges in $\inc_G(u)$ and $\inc_G(v)$: that is, include each such edge in $H$ with probability $\rho$. Efficiency aside, the main issue with this protocol is that the adversary can cause some target vertex $x$ to become \emph{isolated} in $H$, which clearly renders $H$ not a cut sparisifer. To see this, let $y_1, \ldots, y_k$ be the neighbors of $x$. The adversary then continually deletes arbtirary edges $(y_1,z) \neq (y_1,x)$, which has the effect of resampling edge $(x,y_1)$ each time. With very high probability, the adversary can ensure within $\log(n)$ such deletions $(y_1,z)$ that $(x,y_1)$ is NOT included in $H$; the adversary then does the same for $y_2$, then $y_3$, and so on. 
+
+\paragraph{Slightly Less Naive Algorithm}
+To fix the above issue, we effectively allow vertices $u$ and $v$ to have separate copies of edge $(u,v)$, where $u$'s copy can only be deleted if $u$ itself is resampled. Formally, every vertex $v$ will have a corresponding set of edges $S_v$ and we will always have $H = \bigcup_{v \in V} S_v$, where all edges in $H$ have weight $1/\rho$. We define an operation $\sampleb(v)$ that \emph{independently} samples each edge in $\inc_G(v)$ into $S_v$ with probability $\rho$. The naive implementation of $\sampleb(v)$ takes time $O(\deg_G(v)) = O(\deltamax)$ time, but an existing technique used in \cite{knuth1997seminumerical, devroye2006nonuniform, bringmann2012efficient} allows us to implement $\sampleb(v)$ in time $O(\rho \deltamax \log(n)) = \Otil(1)$. (The basic idea is that the sampling can be done in time proportional to the number of edges successfully chosen, rather than the number examined.)
+
+The dynamic algorithm is as follows.  At initialization, construct each $S_v$ by calling $\sampleb(v)$, and then set $H = \bigcup_{v \in V} S_v$. Whenever the adversary deletes edge $(u,v)$, replace $S_u$ and $S_v$ with new sets $\sampleb(u)$ and $\sampleb(v)$, and modify $H = \bigcup_{v \in V} S_v$ accordingly. By the above discussion, the update time is clearly $\Otil(1)$. We now show that this algorithm effectively guarantees a good \emph{lower bound} on the weight of each cut in $H$, but might still lead to an overly high weight. Consider any cut $(X,\bar{X})$. By the expansion of $G$,
+the \emph{average} vertex $x \in X$ has $\inc_G(x) \cap E_G(X,\bar{X}) \geq \phi \deltamin$. For simplicity, let us assume that \emph{every} vertex $x \in X$ has $\inc_G(x) \cap E_G(X,\bar{X}) = \tilde{\Omega}(\phi\deltamin) = \tilde{\Omega}(\deltamin)$, as we can effectively ignore the small fraction of vertices for which this is false. Now, say that an operation $\sampleb(x)$ succeeds if it results in $|S_x \cap E_G(X,\bar{X})| \sim \rho |\inc_G(x) \cap E_G(X,\bar{X})|$. Because of our setting for $\rho$ and our assumption that $\inc_G(x) \cap E_G(X,\bar{X}) = \tilde{\Omega}(\deltamin)$, a Chernoff bound guarantees that each $\sampleb(x)$ succeeds with probability $1 - n^{-10}$. Now, since the adversary makes at most $m$ updates before the graph is empty, each $\sampleb(x)$ is called at most $n^2$ times, so there is a $1 - n^{-8}$ probability that \emph{every} call $\sampleb(x)$ is successful; we call such vertices always-successful. A simple probability calculation shows that  $\Pr[$at least $|X|/2$ vertices in $X$ are always-successful$]$ $\geq  1 - n^{-2|X|}$, which allows us to union bound over all cuts of size $X$. Thus, at all times, half the vertices in $X$ have $|S_x \cap E_G(X,\bar{X})| \sim \rho |\inc_G(x) \cap E_G(X,\bar{X})|$; assuming for simplicity that this is an ``average" half of vertices, i.e. that these vertices have around half of the edges crossing the cut, we have $|E_H(X,\bar{X})| \geq |\bigcup_{x \in X} S_x \cap E_G(X,\bar{X})| \gtrsim \rho |E_G(X,\bar{X})| /2$. 
+
+The above idea already implies that we can maintain a sparse graph $H$ where each cut is expanding, i.e.~a sparse expander, against an adaptive adversary. As an expander has low diameter, $H$ is a spanner. Therefore, we are done if our goal is a dynamic spanner algorithm.
+
+Unfortunately, this algorithm is not strong enough for maintaining cut sparsifiers, as the algorithm may result in $|E_H(X,\bar{X})| \gg \rho |E_G(X,\bar{X})|$. Let $\deltamax \sim \sqrt{n}$, and consider the following graph $G$. There is a set $X$ of size $\sqrt{n}$ such that $G[X]$ is a clique and $G[\bar{X}]$ is $\sqrt{n}$-degree-expander. There is also a $\sqrt{n}$-to-1 matching from $X$ to $\bar{X}$: so every vertex in $y \in \bar{X}$ has \emph{exactly one} edge $e_y$ crossing the cut. It is easy to check that $G$ is an expander. The adversary then does the following. For each $y \in \bar{X}$, it keeps deleting edges in $E({y},\bar{X})$ until $e_y$ is sampled into $S_y$; with high probability, this occurs within $O(\log(n)/\rho)$ deletions for each vertex $y$. Thus, at the end, $H \supseteq \bigcup_{y \in \bar{X}} S_y$ contains all of $E_G(X,\bar{X})$.
+
+
+\paragraph{Better Algorithm via Proactive Sampling}
+We now show how to modify the above algorithm to ensure that with high probablity, $|E_H(X,\bar{X})| = \Otil(\rho |E_G(X,\bar{X})|)$; we later improve this to $|E_H(X,\bar{X})| = O(\rho \log(n) |E_G(X,\bar{X})|)$. We let time $t$ refer to the $t$th adversarial update. As before, we always have $H = \bigcup_{v \in V} S_v$, and if the adversary deletes edge $(u,v)$ at time $t$, the algorithm immediately calls $\sampleb(u)$ and $\sampleb(v)$. The change is that the algorithm also calls $\sampleb(u)$ and $\sampleb(v)$ at times $t+1, t+2, t+4, t+8,t+16,\ldots$; we call this \emph{proactive sampling}. The proof that $|E_H(X,\bar{X})| \gtrsim \rho |E_G(X,\bar{X})|/2$ remains basically the same as before. We now upper bound  $|E_H(X,\bar{X})|$.
+
+The formal analysis is somewhat technical, but the crux if the following {\bf key claim:} for any $(u,v) \in G$, we have that after $t$ adversarial updates, $\Pr[(u,v) \in H \ \textrm{at time t}] \leq 2\rho\log(t) \leq 2\rho\log(m)$. We then use the key claim as follows: consider any cut $(X,\bar{X})$. If every edge in $E_G(X,\bar{X})$ was \emph{independently} sampled into $H$ with probability at most $2\rho\log(m)$, then a Chernoff bound would show that  $|E_H(X,\bar{X})| \leq 4\rho\log(m) |E_G(X,\bar{X})|$ with probability at least $1 - n^{-2|X|}$, as desired. Unfortunately, even though every individual edge-sampling occurs with probability $\rho$, independent of everything that happened before, it is NOT the case that event $e \in H$ is independent from event $e' \in H$: the adversary is adaptive, so its sampling strategy for $e'$ can depend on whether or not $e$ was successfully sampled into $H$ at an earlier time. Nonetheless, we show in the full proof that these dependencies can be disentangled.
+
+Let us now sketch the proof for the key claim. The edge $(u,v)$ can appear in $H$ because it is in $S_u$ or $S_v$ at the time $t$. Let us bound the probability that $u \in S_u$ at time $t$. Let $\tschedule(u)$ be all times before $t$ for which $\sampleb(u)$ has been scheduled by proactive sampling: so whenever the adversary updates an edge $(u,v)$ at time $t'$, times $t', t'+1,t'+2,t'+4,t'+8,\ldots$ are added to $\tschedule(u)$. Let $\tschedule^{t'}(u) \subset [t',t]$ be the state of $\tschedule(u)$ at time $t'$. Now, we say that a call to $\sampleb(u)$ at time $t'$ is \emph{relevant} if $\tschedule^{t'+1}(u) = \emptyset$. Observe that for $(u,v)$ to be in $S_u$ at time $t$, it must have been added during some relevant call $\sampleb(u)$, because every non-relevant call is followed by another call before time $t$ which invokes again $\sampleb(u)$ and thereby deletes the previously sampled set $S_u$ and replaces it by a new one. We complete the proof by claiming that there are at most $\log(t)$ relevant calls $\sampleb(u)$. This is because if a relevant call occurs at $t'$, then proactive sampling adds some time $t^*$ to $\tschedule(u)$ such that $(t' + t) / 2 \leq t^* \leq t$; thus, there can be no relevant calls in time interval $[t',(t' + t)/2]$. So each relevant call halves the possible time interval for other relevant calls, so there are at most $\log(t)$ relevant calls.
+
+We now briefly point out why this modified algorithm achieves $|E_H(X,\bar{X})| = \Otil(\rho |E_G(X,\bar{X})|)$, rather than the desired  $|E_H(X,\bar{X})| = O(\rho \log(n) |E_G(X,\bar{X})|)$. Consider again the graph $G$ consisting of a vertex set $X$ of size $\sqrt{n}$ such that $G[X]$ is a complete graph, and let $\overline{X}$ be a $\sqrt{n}$-degree expander in $G[\overline{X}]$. Additonally, we have a $\sqrt{n}$-to-one matching, i.e. every vertex in $X$ is matched to $\sqrt{n}$ vertices in $\overline{X}$. The graph is still an expander as argued before. 
+
+Now observe that $\deltamax = 2\sqrt{n}$ and we obtain a first sparsifier $H$ at time $0$ of $G$ where we have weight on the cut, i.e. $|E_H(X,\bar{X})|/\rho$, of size $\sim n$ (which is the number of edges crossing). In particular, the weight on edges in $|E_H(X,\bar{X}) \cap \bigcup_{x \in \overline{X}} S_x|/\rho \sim n$, i.e. the vertices in $\overline{X}$ carry half the weight of the cut in the sparsifier. But over the course of the algorithm, the adversary can delete edges in the cut $(X, \overline{X})$ that are in $G \setminus H$. Observe that the resampling events do not affect edges in $E_H(X,\bar{X}) \cap \bigcup_{x \in \overline{X}} S_x$ since none of the deleted edges is incident to any such edge (recall the $\sqrt{n}$-to-one matching). The adversary can continue until the cut only has weight in $G$ of $|X|\deltamin \phi$ without violating the expander and min-degree guarantees. But then the weight in $H$ on the cut is still $\sim n$ while the weight in $G$ is only $\sim n (\deltamax/\deltamin) \phi$. Thus, we only obtain a $\sim (\deltamax/\deltamin) \phi$-approximation (plus a $\log n$-factor from proactive sampling might appear).
+
+\paragraph{Final Algorithm}
+To resolve the issue above, we would like to ensure that the edges in $E_H(X,\bar{X})$ are resampled when $|E_G(X,\bar{X})|$ changes by a large amount. We achieve this with one last modification to the algorithm: for every $v \in V$, whenever $\deg_G(v)$ decreases by $\zeta = \phi \deltamin$, we run $\sampleb(w)$ for every edge $(v,w) \in G$. It is not hard to check that each vertex will only resampled a total of $O(\deltamax^2 / \zeta) = \Otil(\deltamax)$ additional times as a result of this change which is subsumed by $\tilde{O}(m)$ when summing over the vertices. (A naive implementation of the above modification only leads to small \emph{amortized} update time, but this can easily be worst-case by staggering the work over several updates using round-robin scheduling.) We leave the analysis of the approximation ratio for Section \ref{sec:adaptive}.
+
+By using the convenient lemma which says that any cut sparsifier on an expander is also a spectral spectral (see \Cref{cor: cut on expander is spectral}), we also obtain an adaptive algorithm for spectral sparsifier.
+
+\subsection{Reduction to Expanders: Worst-Case Update Time}
+\label{sec:overview_worstcase}
+
+We now outline how to extend our black-box reduction to work with worst-case update time.
+We again assume there exists some algorithm $\A_X$ that maintains for any graph $G$ a sparsifier $H \in \H(G, \epsilon)$,
+provided that $G$ stays a uniform degree expander throughout all updates,
+all of which are only edge deletions.
+
+The condition that $G$ always remains an expander is too strong, but we can use expander pruning to maintain the property from the perspective of $\A_X$. Consider some deletion in $G$: although $G$ may not be an expander, we can us pruning to find a subset of edges $P \subset E(G)$, such that $G \setminus P$ is an expander. We then input all edges in $P$ as deletions to $\A_X$, so the graph $G \setminus P$ in question is still an expander: $\A_X$ thus returns $H \in \H(G\setminus P, \epsilon)$.
+Then based on property \eqref{con:identity} and \eqref{con:union} it can be shown
+that $H \cup P \in \H(G, \epsilon)$.
+So by taking all the pruned edges together with the sparsifier $H$ of $G \setminus P$
+we obtain a sparsifier of $G$, even when $G$ itself is no longer an expander.
+
+Unfortunately this dynamic sparsifier algorithm has two downsides: 
+(i) The maintained sparsifier is only sparse for a short sequence of updates, 
+as otherwise the set of pruned edges becomes too large 
+and thus the output $H \cup P$ becomes too dense. 
+(ii) The algorithm only works on graphs that are initially an expander.
+
+\paragraph{Extending the algorithm to general graphs}
+
+To extend the previous algorithm to work on general graphs, 
+we run the static expansion decomposition algorithm (\Cref{sec:uniform:decomposition}).
+As outlined before, we can decompose $G$ into subgraphs $G_1,G_2,...$, 
+where each $G_i$ is an expander and $\bigcup_i G_i = G$.
+We can then run the algorithm, outlined in the previous paragraph, on each of these expanders 
+and the union of all the obtained sparsifiers will be a sparsifier of the original input $G$.
+
+Similar as before, one downside of this technique is 
+that the size of the sparsifier will increase with each update, 
+because more and more edges will be pruned. 
+Thus, the resulting dynamic algorithm can only maintain a sparsifier 
+for some limited number of updates.
+
+\paragraph{Extending the number of updates}
+
+A common technique for dynamic algorithms, 
+which only work for some limited number of updates (say $k$ updates),
+is to reset the algorithm after $k$ updates. 
+If the algorithm has preprocessing time $p$ and update time $u$, 
+then one can obtain an algorithm with amortized update time $O(p/k + u)$. 
+However, the worst-case complexity would be quite bad,
+because once the reset is performed, 
+the old sparsifier (from before the reset) must be replaced by the new one.
+Listing all edges of the new sparsifier within a single update would be too slow.
+There is a standard technique for converting such an amortized bound
+to an equivalent worst-case bound.
+The idea is to slowly translate from the old sparsifier to the new one,
+by only listing few edges in each update.
+For this we require another property for $\H$ that guarantees 
+that the sparsifier stays valid, even when removing a few of its edges.
+
+\paragraph{Transition Property}
+Consider some $H_1, H_2 \in \H(G, \epsilon)$,
+and we now want to have a slow transition from $H_1$ to $H_2$,
+by slowly removing edges from $H_1$ from the output (and slowly inserting edges of $H_2$).
+The exact property we require is as follows:
+\begin{align}
+\text{Let $H_1,H_2 \in \H(G, \epsilon)$ and $H \subset H_1$, then $(e^{\delta}-1) H \cup H_2 \in \H(G, \epsilon + \delta)$.} \label{con:increment}
+\end{align}
+Here $H \subset H_1$ represents the remaining to be removed edges 
+(or alternatively $H_1 \setminus H$ are the remaining to be inserted edges).
+Exploiting this property we are able to obtain a $O(p/k+u)$ worst-case update time.
+
+As the output grows with each update, we must perform the reset after $k = O(n)$ updates,
+otherwise the output becomes too dense.
+This is unfortunate as the preprocessing time is $p=\Omega(m)$, 
+because one must read the entire input, 
+which is too slow to obtain a subpolynomial update time.
+This issue can be fixed via a sparsification technique based on \cite{EppsteinGIN97}, 
+presented in \Cref{sec:sparsification}.
+By using this technique, 
+we can make sure that $m = O(n^{1+o(1)})$ 
+and thus the preprocessing time will be fast enough 
+to allow for $O(n^{o(1)})$ update time.
+
+For this sparsification technique we require the following transitivity property.
+
+\paragraph{Transitivity Property}
+
+\begin{align}
+\text{If }H \in \H(G, \epsilon) \text{, then }
+\H\left( H, \delta \right) 
+\subset 
+\H\left( G, \delta+\epsilon \right). \label{con:nested}
+\end{align}
+Intuitively this means that an approximation $H$ of $G$ and an approximation $H'$ of $H$,
+then $H'$ is also a (slightly worse) approximation of $G$.
+
+Properties \ref{con:identity}-\ref{con:nested} above are precisely the properties required of a graph prolem by our black-box reduction for worst-case update time. We show in Lemmas \ref{lma:cutSparsifierIsAGraphProblem},
+\ref{lma:spannerIsAGraphProblem}, and
+\ref{lem:spectralSparsifierIsAGraphProblem} that the sparsifiers discussed in this paper (spectral sparsifier, cut sparsifier, spanner) satisfy all these properties.
+
+\paragraph{Sparsification Technique (\Cref{sec:sparsification})}
+
+We now outline the sparsification technique, 
+whose formal proof is presented in \Cref{sec:sparsification}. 
+Let $G$ be an arbitrary graph. 
+We partition the edges of $G$ into equally sized subgraphs $G_1, G_2,...,G_d$ for some $d > 1$.
+Note that, if we have $\varepsilon$-approximate 
+sparsifiers $H_1,...,H_d$ of $G_1,...,G_d$,
+then $\bigcup_i H_i$ is a $\varepsilon$-approximate sparsifier of $G$ by property \eqref{con:union}.
+In addition, if we have a $\varepsilon$-approximate sparsifier $H$
+of $\bigcup_i H_i$, then $H$ is a $(2\varepsilon)$-approximate sparsifier of $G$
+by property \eqref{con:nested}.
+This allows us to obtain a faster algorithm as follows:
+If $G$ has $m$ edges, then each $G_i$ has only $m/d$ edges,
+so the dynamic algorithm runs faster on these sparse $G_i$.
+Further, since the $H_i$ are sparse (let's say $O(n)$ edges),
+the graph $\bigcup_i H_i$ has only $O(dn)$ edges
+and maintaining $H$ is also faster than maintaining a sparsifier of $G$ directly, if $dn = o(m)$.
+The next idea is to repeat this trick recursively:
+We repeatedly split each $G_i$ into $d = n^{o(1)}$ graphs,
+until the graphs have only $O(n^{1+o(1)})$ edges.
+This means we obtain some tree-like structure rooted at $G$,
+where each tree-node $G'$ represents a subgraph of $G$ and 
+its tree-children are the $d$ subgraphs $G'_1,...,G'_d$ of $G'$.
+For the graphs that form leaves of this tree, 
+we run our dynamic sparsifier algorithm.
+We also obtain a sparsifier $H'$ of any non-leaf tree-node $G'$, 
+by running our dynamic algorithm on $\bigcup_{i=1}^d H'_i$,
+where the $H'_i$ are sparsifiers of the child-tree-nodes $G'_i$ of the tree-node $G'$.
+Thus all instances of our dynamic algorithm always run on sparse input graphs.
+However, there is one downside:
+When some sparsifier $H'_i$ changes, the sparsifier $H'$ must also change.
+Let's say some edge is deleted from $G$, 
+then the edge is deleted from one leaf-node of the tree-structure,
+and this update will propagate from the leaf-node all the way to the root of the tree.
+This can be problematic because when the dynamic algorithm changes some $c > 1$ many edges of the sparsifier for each edge update, 
+then the number of updates grows exponentially with the depth of the tree-like structure.
+In \cite{EppsteinGIN97} Eppstein et al.~circumvented this issue by assuming an extra property which they call \emph{stability property}, 
+which essentially says that this exponential growth does not occur.
+Our modified sparsification technique no longer requires this assumption, 
+instead we balance the parameter $d$ carefully 
+to make sure the blow-up of the propagation is only some sub-polynomial factor.
+
+
+
+
+
+
+
+
+\endinput
+
+
+
+\section{}
+
+
+All our algorithms use a common framework based on expanders. 
+We first outline this approach for dynamic spectral sparsifiers (our first result) in \Cref{sec:overview:sparsifier}. 
+With a slight modification, we also discuss how this framework also gives the data structures with queries (our third result). 
+Then, in \Cref{sec:spanner overview}, we sketch how to combine the \emph{sparse embedding} technique with our framework to dynamically maintain a spanner against an adaptive adversary (our second result).  
+
+\subsection{Dynamic Spectral Sparsifiers}\label{sec:overview:sparsifier}
+
+
+
+
+
+
+Our dynamic spectral sparsifier algorithm
+can be split into three parts:
+(i) Maintaining a sparsifier of a graph that is an expander,
+for a short sequence of updates.
+(ii) Extending the algorithm to general graphs.
+(iii) Maintaining a sparsifier for a long sequence of updates.
+The first two parts exploit known techniques 
+such as expander decomposition and expander pruning \cite{SaranurakW19},
+while the last part uses an extension of the sparsification technique by Eppstein~et~al.~\cite{EppsteinGIN97}. 
+
+
+
+
+
+\paragraph{Decremental algorithm on expanders (\Cref{sec:spectral:decremental_on_expander}).}
+Our starting point is a rather well-known fact (e.g. \cite{SpielmanT11}) that we can obtain a spectral sprasifier of an expander by randomly sampling every edge with probability proportional to the degrees of its end-vertices, and then reweight each sampled edge appropriately (See \Cref{lemma:ST-decomposition} and \Cref{cor:ST-decomposition} for details.) It is not hard to dynamize this observation and obtain an algorithm for maintaining a spectral sparsifier in polylogarithmic update time {\em if the dynamic graph is an expander all the time}.
+
+
+Assuming that the dynamic graph to be an expander all the time 
+is obviously too strong. 
+Fortunately, when restricting ourselves to only edge deletions, 
+we can extend the algorithm to also work on graphs that are only initially an expander during the preprocessing. 
+For that we use the 
+expander pruning technique (\Cref{sec:pruning}) 
+based on \cite{SaranurakW19} 
+(refining from \cite{NanongkaiSW17,NanongkaiS17,Wulff-Nilsen17}).
+An over-simplified description of this technique is that, for each update to the graph, 
+we can repeatedly prune (i.e. remove) 
+some edges from the graph, 
+such that the remaining part is an expander.
+By decomposability of spectral sparsifiers, it can be verified that, by taking all the pruned out edges together with the sampled (reweighted) edges from the remaining part of the expander, we obtain a spectral sparsifier.
+Unfortunately this dynamic sparsifier algorithm 
+(\Cref{lem:decrementalForExpander}) has two downsides: 
+(i) The maintained sparsifier is only sparse for a short sequence of updates, 
+as otherwise the set of pruned edges becomes too large 
+and thus the spectral approximation too dense. 
+(ii) The algorithm only works on graphs that are initially an expander.
+
+\paragraph{Extending the algorithm to general graphs (\Cref{sec:spectral:general}).}
+
+To extend the previous algorithm to work on general graphs, we run the 
+static expansion decomposition algorithm (\Cref{sec:decomposition}).
+This decomposition will split $V$ into disjoint node sets $V_1,V_2,...$, 
+such that the induced subgraphs $G[V_i]$ on each $V_i$ are expanders, 
+and there are only $o(m)$ edges between these expanders. 
+Then by recursively applying the decomposition on the subgraph, induced by the inter-expander edges, 
+we obtain a partition of the \emph{edges} of $G$ into a union of expanders.
+This means, we can decompose $G$ into subgraphs $G_1,G_2,...$, 
+where each $G_i$ is an expander and $\bigcup_i G_i = G$.
+We can then run the previously outlined algorithm on each of these expanders and the union of all the obtained spectral sparsifiers will be a spectral sparsifier of the original input $G$.
+
+
+
+
+
+Similar as before, one downside of this technique is 
+that the size of the sparsifier will increase with each update, 
+because more and more edges will be pruned. 
+Thus, the resulting dynamic algorithm (\Cref{cor:fullyDynamicForGeneral})
+can only maintain a sparsifier for some limited number of updates.
+
+\paragraph{Extending the number of updates (\Cref{sec:spectral:sparse,sec:spectral:dense}).}
+
+A common technique for dynamic algorithms, 
+which only work for some limited number of updates (say $k$ updates),
+is to reset the algorithm after $k$ updates. 
+If the algorithm has preprocessing time $p$ and update time $u$, 
+then one can obtain a algorithm with update time $O(p/k + u)$ on average. 
+This can also be made worst-case via some standard-technique (\Cref{sec:spectral:sparse}, \Cref{thm:fullyDynamicWorstCaseUnweighted}).
+Unfortunately we can only support $k = O(n)$ updates 
+and the preprocessing time is $\Omega(m)$, 
+because one must read the entire input. 
+This is too slow to obtain a subpolynomial update time.
+This issue can be fixed via a sparsification technique based on \cite{EppsteinGIN97}, 
+presented in \Cref{sec:sparsification}.
+By using this technique in \Cref{sec:spectral:dense}, 
+we can make sure that $m = O(n^{1+o(1)})$ 
+and thus the preprocessing time will be fast enough 
+to allow for $O(n^{o(1)})$ update time (\Cref{thm:mainResultDynamicSparsifier}).
+
+
+We now outline the sparsification technique, 
+the formal proof is presented in \Cref{sec:sparsification}. 
+Let $G$ be an arbitrary graph. 
+We partition the edges of $G$ into equally sized subgraphs $G_1, G_2,...,G_d$ for some $d > 1$.
+Note that, if we have $(1+\varepsilon)$-approximate 
+spectral sparsifiers $H_1,...,H_d$ of $G_1,...,G_d$,
+then $\bigcup_i H_i$ is a $(1+\varepsilon)$-approximate sparsifier of $G$.
+In addition, if we have a $(1+\varepsilon)$-approximate sparsifier $H$
+of $\bigcup_i H_i$, then $H$ is a $(1+\varepsilon)^2$-approximate sparsifier of $G$.
+We refer to this property as the \emph{nested property}
+and it allows us to obtain a faster algorithm as follows:
+If $G$ has $m$ edges, then each $G_i$ has only $m/d$ edges,
+so the dynamic algorithm runs faster on these sparse $G_i$.
+Further, since the $H_i$ are sparse (let's say $O(n)$ edges),
+the graph $\bigcup_i H_i$ has only $O(dn)$ edges
+and maintaining $H$ is also faster than maintaining a sparsifier of $G$ directly, if $dn = o(m)$.
+The next idea is to repeat this trick recursively:
+We repeatedly split each $G_i$ into $d = n^{o(1)}$ graphs,
+until the graphs have only $O(n^{1+o(1)})$ edges.
+This means we obtain some tree-like structure rooted at $G$,
+where each tree-node $G'$ represents a subgraph of $G$ and 
+its tree-children are the $d$ subgraphs $G'_1,...,G'_d$ of $G'$.
+For the graphs that form leaves of this tree, 
+we run our dynamic sparsifier algorithm.
+We also obtain a sparsifier $H'$ of any non-leaf tree-node $G'$, 
+by running our dynamic algorithm on $\bigcup_{i=1}^d H'_i$,
+where the $H'_i$ are sparsifiers of the child-tree-nodes $G'_i$ of the tree-node $G'$.
+Thus all instances of our dynamic algorithm always run on sparse input graphs.
+However, there is one downside:
+When some sparsifier $H'_i$ changes, the sparsifier $H'$ must also change.
+Let's say some edge is deleted from $G$, 
+then the edge is deleted from one leaf-node of the tree-structure,
+and this update will propagate from the leaf-node all the way to the root of the tree.
+This can be problematic because when the dynamic algorithm changes some $c > 1$ many edges of the sparsifier for each edge update, then the number of updates grows exponentially with the depth of the tree-like structure.
+In \cite{EppsteinGIN97} Eppstein et al.~circumvented this issue by assuming an extra property which they call \emph{stability property}, which essentially says that this exponential growth does not occur.
+Our modified sparsification technique no longer requires this assumption, instead we balance the parameter $d$ carefully, to make sure the blow-up of the propagation is only some sub-polynomial factor.
+
+This completes the sketch of our spectral sparsifier algorithm. 
+
+\paragraph{Querying a Spanner/Sparsifier (\Cref{sec:slowQuerySparsifier}).} 
+Interestingly, the spectral sparsifier obtained by the above algorithm is simultaneously a $\polylog(n)$-spanner. 
+The reason is that a spectral sparsifier of an expander itself is an expander, 
+and so has low diameter. 
+Thus, for any edge that is not in the sparsifier, 
+its two end-vertices are connected by a $\polylog(n)$-length path in the sparsifier. 
+However, this algorithm does not work against adaptive adversaries.
+The reason for that is, that the algorithm can no longer promise 
+the correct distribution of the sampled graph, 
+where each edge is sampled independently.
+For a fast worst-case bound, 
+the algorithm can only resample a small part of the graph with every update.
+If the adversary performs updates that depend on the structure of the sparsifier, 
+i.e. the result of some samplings,
+then now our resampling depends on results of previous samples.
+In summary, the samplings might no longer independent, 
+which would mean the distribution of the random graph is no longer correct.
+
+When we are allowed a huge query time, 
+then this can be easily solved by sampling the whole sparsifier/spanner 
+from scratch for each query.
+This also allows us to reduce the update time to be polylog, 
+instead of just subpolynomial,
+because we no longer need the sparsification technique 
+inspired by Eppstein et al.~\cite{EppsteinGIN97}, 
+which means there is no $n^{o(1)}$ blow-up from any update propagation 
+as outlined in the previous paragraph.
+This is how we achieve our third algorithm. 
+Without a huge query time, we need a more sophisticated construction on an expander, 
+which we explain next.  
+
+\subsection{Dynampic Spanners}%
+\label{sec:spanner overview}
+\label{Sec:overview:spanner}
+The new ingredient in our dynamic spanner algorithm is a novel construction of spanners via \emph{sparse embeddings}.
+The remaining construction of the algorithm is similar 
+to the dynamic spectral sparsifier of the previous subsection. 
+Our algorithm consists of the following steps:
+(i) Constructing a spanner on an expander.
+(ii) Maintaining a spanner of a graph that is an expander, for a short sequence of updates.
+(iii) Extending the algorithm to general graphs.
+(iv) Maintaining a spanner for a long sequence of updates.
+
+
+
+\paragraph{Obtaining spanners from embeddings (\Cref{sec:spanner:decremental}).}
+The key notion of our algorithm is a graph embedding.
+An \emph{embedding $(W,\P)$ into} a graph $G=(V,E)$ 
+consists of a weighted graph $W=(V,E')$ 
+with the same set of vertices as $G$
+and a collection of paths $\P$ in $G$ 
+where each edge $e'=(u,v)\in W$ with weight $w(e')$ 
+represents $w(e')$ many paths in $\P$ 
+connecting $u$ and $v$. 
+The graph $W$ is $f$-fat if each edge in $E'$ 
+has weight at least $f$ (i.e. corresponds to at least $f$ many paths),
+and $(W,\P)$ is called an \emph{$l$-length} and \emph{$c$-congestion} embedding,
+if (1) every path in $\P$ has length at most $l$, 
+and (2) every edge in $G$ is used by at most $c$ paths in $\P$. 
+To $(l,c)$\emph{-embed } $W$ into $G$ means to find
+$\P$ where $(W,\P)$ is a $l$-length $c$-congestion embedding
+into $G$. 
+
+Suppose we have a $l$-length embedding $(W, \P)$ into $G$,
+then this embedding can be used to obtain a spanner $H$ of $G$, 
+if $W$ is sparse (e.g. $O(n)$ edges) and has high conductance $\phi = \Omega(1)$.
+Our spanner $H$ has the following invariant: 
+``for each edge $e'\in W$, 
+include into $H$ exactly one path in $\P$ associated with $e'$''. 
+Note that, although each edge $e'\in W$ is associated with $w(e')$ many paths, 
+we only include one path in $H$. 
+ $W$ is a $\phi$-expander, the diameter of $W$ is $O(\phi^{-1} \log n)=O(\log n)$, 
+and so the diameter of $H$ is most $O(l\log n)$.
+In particular, the stretch of $H$ is $O(l\log n)$. 
+The size of $H$ is at most $O(nl)$ because $W$ has $O(n)$ edges. 
+Notice that, as long as $W$ is a $\phi$-expander, 
+the length $l$ controls the size and the stretch of the spanner $H$.
+We will see next that the fatness of $W$
+and the congestion of the embedding will help us maintain $H$ efficiently.
+
+\paragraph{Decremental algorithms on expanders using expander pruning (\Cref{sec:spanner:decremental}).}
+
+Given an edge $e\in G$ to be deleted, we can maintain the invariant
+of $H$ as follows. For each path $P\in\P$ where $P\ni e$, we
+remove $P$ from $\P$. We also decrement the weight of $e'$ accordingly
+where $e'\in W$ the edge associated with $P$. If $P$ was included
+in $H$ and still $w(e')>0$, then include another path $P'$ associated
+with $e'$ into $H$. The number of paths removed is at most the congestion
+$c$, and so the number of edge changed in $H$ is at most $c\cdot l$.
+Note that in order for $H$ to be a proper spanner,
+$W$ must remain a $\phi$-expander.
+This is where we need to use the \emph{expander pruning}. 
+
+Let us treat $W$ as a multi-graph for a moment,
+then any decrements of edge weights can be seen as edge removals.
+For every edge deletion to $W$, 
+the expander pruning algorithm removes additional edges from $W$
+such that the non-isolated nodes of $W$ form an expander.
+Let $Y$ be the isolated nodes in $W$ 
+and $X = V \setminus Y$ be the non-isolated nodes, 
+then by the property of expander pruning $W[X]$ is an expander 
+and can still be used to obtain a spanner for the induced subgraph $G[X]$.
+However, the nodes in $Y$ are isolated in our spanner, 
+while they might still be connected in $G$.
+Thus for $H$ to still be a valid spanner, 
+we add all edges from $G$, incident to some node in $Y$,
+to our graph $H$.
+
+This idea is why the fatness of $W$ becomes important.
+If the graph $W$ is fat, then it will take more edge deletions until a node in $W$ becomes isolated,
+and thus we must add fewer edges to $H$.
+In summary, we can maintain a spanner on a graph $G$, 
+if we can find an embedding of a $\phi$-expander $W$ into $G$ 
+with low length and congestion, but high fatness and conductance $\phi$.
+Such a construction will be proven in \Cref{sec:spanner:embedding}, 
+however it only works if the initial graph $G$ is an expander.
+
+\paragraph{Extension to general graphs via expander decomposition (\Cref{sec:spanner:general}).}
+
+Similar to the dynamic spectral sparsifier algorithm, 
+we can extend the outlined spanner algorithm to work on general graphs, 
+by decomposing the edge set of the graph $G$ into a set of expanders $G_1,G_2,...,G_t$
+and running the algorithm on each $G_i$ independently.
+However, in for the dynamic spanner algorithm 
+we need a slightly stronger type of decomposition:
+We require that each $G_i$ is of almost uniform degree, 
+and we show how to achieve this in essentially the same time 
+as required by the original expander decomposition.
+
+This requirement is important because of the previously mentioned issue of isolated nodes in $W$.
+Assume we are given an expander $G$, then as outlined before, 
+whenever some node $u$ in $W$ becomes isolated by the expander pruning procedure, 
+we must add all incident edges of $u$ in $G$ into our spanner.
+For this to be fast in worst-case, 
+we can not wait until the node is isolated in $W$, 
+because otherwise we would have to add many edges at once to $H$.
+So instead, we will add some edges of $G$ to $H$ preemptively 
+in an attempt to spread out the edge additions to $H$ over multiple updates to $G$.
+More accurately, whenever some edge $\{u,v\}$ is deleted from $W$,
+then we will add some edges from $G$, incident to $u$ and $v$, to the spanner $H$.
+Thus, once a node is isolated in $W$, 
+then we have already added all required edges to $H$.
+This can only be made fast in the worst-case, 
+if we do not have to add too many edges per iteration, 
+i.e. if the degrees in $W$ and $G$ are very similar.
+Our construction of the fat embedding embedding $W$ only works for uniform degree $W$, 
+so we must make sure that $G$ is already of almost uniform degree.
+
+
+
+\paragraph{Extension to long update sequences (\Cref{sec:spanner:sparse,sec:spanner:dense}).}
+
+So far the algorithms only work for a short sequence of updates.
+Or more accurately, the maintained spanner becomes denser with every update,
+so running them for a long sequence of updates is not very useful.
+Similar to the spectral sparsifier algorithm,
+we can make sure the size of the spanner does not grow too much,
+by repeatedly resetting the data-structure after $O(n)$ updates.
+Thus the update time would become $\Omega(m/n)$, 
+because the preprocessing requires $\Omega(m)$ time 
+and is performed every $O(n)$ updates.
+Thus for dense input graphs the update time could be as slow as $O(n)$.
+This can be reduced to $n^{o(1)}$ update time,
+via the sparsification technique of \Cref{sec:sparsification},
+which allows us to reduce the dense case with $m = O(n^2)$
+to the sparse setting where $m = n^{1+o(1)}$.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\endinput
+
+We can extend the existing
+
+The extension to
+
+Let $\epsilon>0$. Here, we treat $\epsilon$ as a constant for simplicity.
+Actually, $\epsilon=o(1)$. Suppose the final goal is an algorithm
+on general weighted graphs maintaining a $n^{o(1)}$-spanner using
+$O(n^{\epsilon+o(1)})$ update time. We discuss a sequence of extensions
+of the above algorithm to until we obtain the final goal.
+
+\paragraph{Handling long update sequences on sparse graphs.}
+
+From now, we assume that the graph always has at most $m=O(n^{1+\epsilon})$
+edges. Let $\A$ denote the algorithm from \Cref{subsec: extension}
+for maintaining a spanner of stretch $t$ and size $s$. By using
+a standard rebuilding-in-the-background trick where $\A$ is periodically
+reinitialized every $k=\Theta(n)$ updates, we obtain an algorithm
+$\B$ that handles arbitrary-length update sequence and can maintain
+a spanner $H$ using $u=O(n^{o(1)}+m^{1+o(1)}/k)=O(n^{\epsilon})$
+worst-case update time. The number of edge changes in $H$ is $c=O(n^{o(1)}+s/k)=n^{o(1)}\ll n^{\epsilon}$.
+The stretch of $H$ is $O(t)$ and size $O(s)$. 
+
+\paragraph{Handling long update sequences on dense graphs.}
+
+Next, we generalize the \emph{sparsification technique }by Eppstein
+et al. \cite{EppsteinGIN97} and argue that we can assume that the
+underlying graph $G$ always has at most $O(n^{1+\epsilon})$ edges
+so we have apply the algorithm $\B$. To show how we extend the technique,
+let us first explain briefly how the sparsification technique in \cite{EppsteinGIN97}
+works for the dynamic minimum spanning forest problem. For any graph
+$G$, let $\msf(G)$ denote the (unique) minimum spanning forest of
+$G$. 
+
+Let $G$ be an arbitrary graph. Partition edges of $G$ into $G_{1}$
+and $G_{2}$ approximately equally. Assume for a moment that $\msf(G_{1})$
+and $\msf(G_{2})$ is maintained. Let $G'=\msf(G_{1})\cup\msf(G_{2})$.
+As $|E(G')|=O(n)$, we can plug maintain $\msf(G')$ using an algorithm
+for sparse graphs only. Now, the key observation is that $\msf(G')=\msf(G)$
+(we say minimum spanning forests satisfy the \emph{nested property}).
+To maintain $\msf(G_{1})$ and $\msf(G_{2})$, we decompose $G_{1}$
+and $G_{2}$ further and use the same algorithm recursively. 
+
+This process defines a hierarchical decomposition of edges in $G$
+which corresponds to a balanced binary tree $\T_{G}$ of depth $L=O(\log n)$.
+Given an edge update $e$, we let $G^{(0)},G^{(1)},\dots,G^{(L)}$
+be a sequence of graphs in $\T_{G}$ such that $e$ is updated in
+$G^{(L)}$ which is a leaf in $\T_{G}$ and, for $i=L,\dots,1$, $G^{(i-1)}$
+is a parent of $G^{(i)}$ in $\T_{G}$. We start by updating $\msf(G^{(L)})$.
+The changes in $\msf(G^{(L)})$ propagate to changes in $\msf(G^{(L-1)})$
+which in turn propagate to changes in $\msf(G^{(L-2)})$ and so on.
+As one edge update in $G^{(L)}$ can change two edges in $\msf(G^{(L)})$.
+This seems that the number of changes can grow geometrically, resulting
+in $2^{L}=n^{O(1)}$ updates to $G^{(0)}$ at the root of $\T_{G}$.
+However, it is shown in \cite{EppsteinGIN97} that minimum spanning
+forest has a certain \emph{stable property} which somehow implies
+that there is in fact no propagation. To conclude, the nested property
+and the stable property are the keys which make this technique work
+efficiently.
+
+Now, there are two issues when we apply the sparsification technique
+to dynamic spanners: First, spanners only satisfy a \emph{weak} nested
+property as follows. Suppose $G=G_{1}\cup G_{2}$. Let $H_{1}$ and
+$H_{2}$ be a $t_{1}$-spanner of $G_{1}$ and $G_{2}$ respectively,
+and $H$ is a $t_{2}$-spanner of $H_{1}\cup H_{2}$, then $H$ is
+only a $(t_{1}\cdot t_{2})$-spanner of $G$. Second, we cannot guarantee
+the stable property at all. 
+
+We fix these issues as follows. We adjust the hierarchical decomposition
+$\T_{G}$ so that $\T_{G}$ is a $d$-ary tree where $d=n^{\epsilon/2}$
+and so the depth is $L=O(1/\epsilon)$. That is, given an input $G$,
+we partition edges of $G$ into $G_{1},\dots,G_{d}$ and, for each
+$i$, assume by induction that a $t^{L-1}$-spanner $H_{i}$ of $G_{i}$
+is maintained. Then, we use $\B$ to maintain a $t$-spanner $H$
+of $G'=\bigcup_{i=1}^{d}H_{i}$. Note that, $|E(G')|=n^{1+\epsilon/2+o(1)}\le n^{1+\epsilon}$
+as required by $\B$. Therefore, given the algorithm $\B$, we can
+maintain a spanner of any graph $G$ with stretch $t^{L}=n^{o(1)}$
+using update time $c^{L}u=n^{o(1)}\cdot u=n^{\epsilon+o(1)}$ as desired.
+Note that the factor $c^{L}$ does come from propagation of changes,
+but as $L$ is a constant, $c^{L}=n^{o(1)}$.
+
+\paragraph{Handling weights.}
+
+If the graph $G$ is weighted, then we can just round up each weight
+to the next power of 2. This affect the stretch by at most a factor
+of $2$. Let $G_{i}$ be the graph induced by edges with the same
+weight $2^{i}$. So, using the algorithm for unweighted graphs, we
+can separately maintain a spanner $H_{i}$ of each $G_{i}$. Our final
+spanner is $H=\bigcup_{i}H_{i}$. If $W$ the largest weight (assuming
+the weights are integral), this affect the size and the update time
+only by a $\left\lceil \log W\right\rceil $ factor.
+
+\paragraph{Why it works against an adaptive adversary.}
+
+The only randomized components in our algorithm are the expander decomposition
+and the multi-commodity flow algorithms on expanders. Suppose that
+the two components never fail. Then, the correctness of the algorithm
+is guaranteed. We can show that the two components fail with probability,
+say, at most $1/n^{100}$. As the number of updates that we need to
+handle before reinitializing the data structure is also small at most
+$n$, so the correctness at every step is guaranteed with at least
+$1-1/n^{10}$. 
+
+There is still a small issue. That is, when we decompose a graph into
+expanders, the expander which the multi-commodity flow algorithms
+executes on might contain only $n_{0}=\poly\log n$ vertices. But
+the algorithm needs to succeed with probability $1-1/n^{100}$ (and
+not $1-1/n_{0}^{100}$). This can be easily fixed by paying
+a $O(\log n)$ factor to the quality and the running time of the multi-commodity flow algorithm. 
+
+
+
+
+
+
+
+
+
+
+
+
+\endinput
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+a \emph{pruning set} $P\subseteq E(W)$
+of multi-edges, where $P=\emptyset$ initially and $P$ only grows
+after each update, such that there is a set $P'\subseteq P$ where
+$W-P'$ has only one connected component $W'$ which is not an isolated
+vertex and $W'$ is a $\gamma$-expander where $\gamma=2^{O(\sqrt{\log n})}$.
+See \Cref{thm:wc prune edge} for the formal statement. The algorithm
+can update $P$ in $O(\gamma)$\emph{ worst-case} time. In particular,
+$P$ grows by at most $O(\gamma)$ edges after edge update. Intuitively,
+the expander pruning algorithm identifies the small part of $W$ to
+be removed so that the remaining part $W'$ is still a good expander.
+For simplicity, we will assume here that $P'=P$. We also write $W'=W-P$
+to denote the remaining connected component of $W$ after removing
+$P$, and $I\subseteq V$ to denote the set of isolated vertices in
+$W$. As $P$ is a set of multi-edges, observe that $|I|\le O(|P|/\Delta)$
+as $W$ is $\Delta$-fat. 
+
+Treat $W'$ as a weighted graph again. Now, our spanner $H$ can be
+redefined as follows: 1) for each edge $e'\in W'$, include into $H$
+exactly one path in $\P$ associated with $e'$, and 2) include all
+edges incident to $I$, i.e. $E_{G}(V,I)$, into $H$. We first analyze
+the size of $H$. After $k$ edge deletions in $G$, there have been
+be $ck$ edge deletions in $W$. So we have $|I|\le O(|P|/\Delta)\le O(\gamma ck)$.
+As each vertex in $G$ has degree $\Theta(\Delta)$, we have $|E_{G}(V,I)|=O(\gamma ck)$.
+As $W'$ has $O(n)$ weighted edges, the total size of paths included
+into $H$ is $O(nl)$. We have $|E(H)|=O(nl+\gamma ck)=(n+k)2^{O(\sqrt{\log n})}$.
+Next, we analyze the stretch of edge edge w.r.t. $H$. The stretch
+of every edge incident to $I$ is clearly one. So we can assume that
+$(u,v)$ is an edge where both $u,v\notin I$. As $u,v\in W'$ and
+the diameter of $W'$ is against at most $O(\gamma\log n)$, so the
+stretch of $(u,v)$ is at most $O(l\gamma\log n)=2^{O(\sqrt{\log n})}$.
+To conclude, if the initial graph $G$ is an expander, after $k$
+deletions in $G$, our spanner $H$ has stretch $2^{O(\sqrt{\log n})}$
+and size $(n+k)2^{O(\sqrt{\log n})}$. The update time is dominated
+by the time spent by the expander pruning algorithm which is $O(c\gamma)=2^{O(\sqrt{\log n})}$
+worst-case.
+
+
+
+
+
+
+Suppose we have a fat $l$-length $c$-congestion embedding $(W, \P)$ into $G$.
+Then this embedding can be used to obtain a spanner $H$ of $G$, 
+if $W$ is sparse (e.g. $O(n)$ edges) and has high conductance $\phi$.
+The spanner $H$ has the following invariant: 
+``for each edge $e'\in W$, 
+include into $H$ exactly one path in $\P$ associated with $e'$''. 
+Note that, although each edge $e'\in W$ is associated with $w(e')$ many paths, 
+we only include one path in $H$. 
+As $W$ is a $\phi$-expander, the diameter of $W$ is $O(\phi^{-1} \log n)$, 
+and so the diameter of $H$ is most $O(l\log n)$.
+In particular, the stretch of $H$ is $O(l\log n)$. 
+The size of $H$ is at most $O(nl)$ because $W$ has $O(n)$ edges. 
+Notice that, as long as $W$ is a $\phi$-expander, 
+the length $l$ controls the size and the stretch of the spanner $H$. 
+We will see next that the fatness of $W$
+and the congestion of the embedding will help us maintain $H$ efficiently.
+
+The idea for maintaining $H$ dynamically, is to make sure that $W$ stays a valid embedding into $G$, even when edges of $G$ are deleted.
+Specifically this means, we must remove paths from $\P$ (and thus decrease edge weights of $W$), 
+if they use edges that are deleted from $G$.
+Here the congestion of the embedding is important, 
+because if the congestion of $W$ is small,
+then not too many paths must be removed per edge deletion to $G$.
+The fatness on the other hand is important, in order to make sure
+As outlined before, it is important that $W$ stays a $\phi$-expander, 
+so we use the expander pruning technique to pruned out some set of edges from $W$,
+so that the remaining part stays an expander.
+This can cause two issues: 
+(i) because of the pruned edges, some node might become isolated in $W$
+(ii) We might have to remove many
+because
+
+
+
+Now, suppose $G$ is a $\phi$-expander with $n$ vertices and $m$
+edges and $\phi=\Omega(1/\poly\log n)$. Further every vertex in $G$
+has degree $\Theta(\Delta)$. Let $W$ be a $O(1)$-uniform-degree
+$\Omega(1)$-expander. Note that $W$ can be constructed deterministically
+in linear time (see \Cref{prop:explicit expander}). The core observation
+is the following:
+\begin{fact}
+	An $f$-fat $W$ can be $(l,c)$-embedded into $G$ where $f=\Delta$ and $l,c=O(\phi^{-1}\log n)$.
+\end{fact}
+
+Constructing such an embedding can be seen as a congestion minimization problem, 
+where we also bound the length of the paths.
+It is well-known, that such an embedding can be constructed via multi-commodity flow algorithms 
+by rounding the solution (see e.g. \cite{LeightonR99}). 
+However, the fastest
+algorithm \cite{Madry10} for multicommodity flow still takes $\Omega(mn)$
+time which is too slow. There is also an approach for embedding an
+expander $W'$ into another expander $G$ called the \emph{cut-matching
+	game} \cite{KhandekarRV09}. Although this can be implemented in near
+linear time using approximate max flow algorithms \cite{Peng16},
+this approach only finds an embedding with fatness $1$ which is insufficient for our purposes. 
+
+Fortunately, very fast algorithms for computing congestion minimization 
+on expanders are recently devised in the context of distributed algorithms
+\cite{GhaffariKS17,GhaffariL18}. 
+Although the results are not stated explicitly in the centralized setting,
+they directly give fast centralized algorithms.
+Based on this, we show in
+\Cref{sec:embedding} the following algorithm for computing 
+an embedding with good enough length, and congestion of a fat graph:
+\begin{theorem}
+	\label{thm: embedding overview}Let $\gamma=2^{O(\sqrt{\log n})}$.
+	There is a $O(m\gamma/\phi^{2})$-time randomized algorithm that can
+	$(l,c)$-embed an $f$-fat $W$ into the $\phi$-expander $G$ where $f=\Delta$ and, 
+	with high probability,
+	$l,c=O(\gamma/\phi^{2})=2^{O(\sqrt{\log n})}$.
+\end{theorem}
+
+For simplicity, we assume that \Cref{thm: embedding overview} is deterministic.
+We now show how to construct a spanner $H$ from the embedding $(W,\P)$
+from \Cref{thm: embedding overview}. The spanner $H$ has the following
+invariant: ``for each edge $e'\in W$, include into $H$ exactly
+one path in $\P$ associated with $e'$''. Note that, although each
+edge $e'\in W$ is associated with $w(e')$ many paths, we only include
+one path in $H$. As $W$ is an $\Omega(1)$-expander, the diameter
+of $W$ is $O(\log n)$, and so the diameter of $H$ is most $O(l\log n)$.
+In particular, the stretch of $H$ is $O(l\log n)$. The size of $H$
+is at most $O(nl)$ because $W$ has $O(n)$ edge. To conclude, in
+$m^{1+o(1)}$ time, we can compute the embedding $(W,\P)$ and construct
+a $O(l\log n)$-spanner $H$ of size $O(nl)$. Notice that, as long
+as $W$ is a $\Omega(1)$-expander, the length $l$ controls the size
+and the stretch of the spanner $H$. We will see next that the fatness of $W$
+and the congestion of the embedding will help us maintain $H$ efficiently. 
+
+\subsection{Decremental algorithms on expanders using expander pruning\label{subsec: maintaining}}
+
+Given an edge $e\in G$ to be deleted, we can maintain the invariant
+of $H$ as follows. For each path $P\in\P$ where $P\ni e$, we
+remove $P$ from $\P$. We also decrement the weight of $e'$ accordingly
+where $e'\in W$ the edge associated with $P$. If $P$ was included
+in $H$ and still $w(e')>0$, then include another path $P'$ associated
+with $e'$ into $H$. The number of paths removed is at most the congestion
+$c$, and so the number of edge changed in $H$ is at most $c\cdot l$.
+If $W$ remains a $\Omega(1)$-expander, $H$ will still be a good
+quality spanner as we argued above. However, $W$ could even be disconnected
+after a small number of deletions. This is where we need another tool
+called \emph{expander pruning}. 
+
+Let us treat $W$ as a multi-graph for a moment. Initially, $W$ is
+an $\Omega(1)$-expander where each edge has multiplicity $\Delta$.
+Suppose there is a sequence of edge deletions in $W$. The expander
+pruning algorithm can maintain a \emph{pruning set} $P\subseteq E(W)$
+of multi-edges, where $P=\emptyset$ initially and $P$ only grows
+after each update, such that there is a set $P'\subseteq P$ where
+$W-P'$ has only one connected component $W'$ which is not an isolated
+vertex and $W'$ is a $\gamma$-expander where $\gamma=2^{O(\sqrt{\log n})}$.
+See \Cref{thm:wc prune edge} for the formal statement. The algorithm
+can update $P$ in $O(\gamma)$\emph{ worst-case} time. In particular,
+$P$ grows by at most $O(\gamma)$ edges after edge update. Intuitively,
+the expander pruning algorithm identifies the small part of $W$ to
+be removed so that the remaining part $W'$ is still a good expander.
+For simplicity, we will assume here that $P'=P$. We also write $W'=W-P$
+to denote the remaining connected component of $W$ after removing
+$P$, and $I\subseteq V$ to denote the set of isolated vertices in
+$W$. As $P$ is a set of multi-edges, observe that $|I|\le O(|P|/\Delta)$
+as $W$ is $\Delta$-fat. 
+
+Treat $W'$ as a weighted graph again. Now, our spanner $H$ can be
+redefined as follows: 1) for each edge $e'\in W'$, include into $H$
+exactly one path in $\P$ associated with $e'$, and 2) include all
+edges incident to $I$, i.e. $E_{G}(V,I)$, into $H$. We first analyze
+the size of $H$. After $k$ edge deletions in $G$, there have been
+be $ck$ edge deletions in $W$. So we have $|I|\le O(|P|/\Delta)\le O(\gamma ck)$.
+As each vertex in $G$ has degree $\Theta(\Delta)$, we have $|E_{G}(V,I)|=O(\gamma ck)$.
+As $W'$ has $O(n)$ weighted edges, the total size of paths included
+into $H$ is $O(nl)$. We have $|E(H)|=O(nl+\gamma ck)=(n+k)2^{O(\sqrt{\log n})}$.
+Next, we analyze the stretch of edge edge w.r.t. $H$. The stretch
+of every edge incident to $I$ is clearly one. So we can assume that
+$(u,v)$ is an edge where both $u,v\notin I$. As $u,v\in W'$ and
+the diameter of $W'$ is against at most $O(\gamma\log n)$, so the
+stretch of $(u,v)$ is at most $O(l\gamma\log n)=2^{O(\sqrt{\log n})}$.
+To conclude, if the initial graph $G$ is an expander, after $k$
+deletions in $G$, our spanner $H$ has stretch $2^{O(\sqrt{\log n})}$
+and size $(n+k)2^{O(\sqrt{\log n})}$. The update time is dominated
+by the time spent by the expander pruning algorithm which is $O(c\gamma)=2^{O(\sqrt{\log n})}$
+worst-case.
+
+\subsection{Extension to general graphs via expander decomposition\label{subsec: extension}}
+
+Reductions from general graphs to expanders are known and used previously
+for computing spectral sparsifiers \cite{SpielmanT11} and spectral
+sketches \cite{AndoniCKQWZ16,JambulapatiS18}. The reductions usually
+work as follows. Given a $n$-vertex $m$-edge graph $G=(V,E)$ and
+a parameter $\phi=\Omega(1/\poly\log n)$, we invoke the \emph{expander
+	decomposition }algorithm by \cite{SaranurakW19} and partition vertices
+$V$ into clusters $V_{1},\dots,V_{z}$ in time $\tilde{O}(m)$, such
+that the induced subgraph $G[V_{i}]$ by each cluster is a $\phi$-expander,
+and the number of inter-clustered edges is at most $m/2$. This algorithm
+is randomized but we assume it is deterministic here for simplicity.
+By recursively applying the decomposition on the graphs induced by
+the inter-clustered edges $O(\log n)$ time (as the number of edges
+is halved every time), we obtain the algorithm that partitions edges
+$E$ of $G$ into subgraphs $G_{1},\dots,G_{z'}$ where each $G_{i}$
+is a $\phi$-expander and each vertex $v$ is contained in at most
+$O(\log n)$ graphs $G_{i}$. 
+
+Observe that if a $t$-spanner $H_{i}$ of $G_{i}$ of size $|E(H_{i})|\le\alpha|V(G_{i})|$
+is maintained, then the union $H=\bigcup_{i}H_{i}$ is also a $t$-spanner
+of $G$ of size $|E(H)|\le\alpha\sum_{i}|V(G_{i})|=O(\alpha n\log n)$.
+This already gives a reduction from general graphs to expanders, and
+this is how the technique works previously \cite{SpielmanT11,AndoniCKQWZ16,JambulapatiS18}.
+Unfortunately, we only have an algorithm that works if the initial
+expander $G$ also has almost uniform degree. 
+
+There is an easy way of transforming any $\phi$-expander $G$ into
+an almost uniform degree expander. Let $\delta=\min\deg G$. We construct
+a graph $G'$ called a \emph{$\delta$-reduction of $G$} as follows.
+For each node $u$, we create a $\delta$-uniform-degree expander
+$X_{u}$ of size $\left\lceil \deg(u)/\delta\right\rceil $ in $G'$.
+For each edge $(u,v)$, we add an edge between vertices in $X_{u}$
+and $X_{v}$ so that, at the end, the max degree of $G'$ is $O(\delta)$.
+It can be proven that $G'$ is a $\Omega(\phi)$-expander and $|V(G')|\le2|V(G)|+|E(G)|/\delta$.
+(We formally define $\delta$-reduction and prove its properties in
+\Cref{prop:delta-reduction prop}.) 
+
+At a first attempt, we could just plug in a $\delta$-reduction $G'_{i}$
+of $G_{i}$ into our dynamic spanner algorithm (as $G'_{i}$ has almost-uniform
+degree) and maintain a spanner $H'_{i}$ of $G'_{i}$. Given an edge
+deletion $e$ in $G$ and $e\in G_{i}$, we just delete the corresponding
+edge in $G'_{i}$. Then, for each $H'_{i}$, we build $H_{i}$ by
+contract each ``super vertex'' $X_{u}$ into a vertex $u$, and
+return $H=\bigcup_{i}H_{i}$. Observe that if $H'_{i}$ is a $t$-spanner
+of $G'_{i}$, then $H$ is a $t$-spanner of $G$ as well. However,
+this does not work because $\sum_{i}|V(G'_{i})|$ may blow up a lot,
+so the size of $H$ even right after preprocessing is too large. To
+fix this issue, in \Cref{sec:decomposition:uniform_degree}, we devise
+an algorithm that partitions edges $E$ of $G$ into subgraphs $G_{1},\dots,G_{z'}$
+as before. But additionally, each $G_{i}$ has \emph{average degree
+	close to min degree} up to a $\poly\log n$ factor. With this guarantee,
+we have that $\sum_{i}|V(G'_{i})|=\tilde{O}(n)$. So the size of $H$
+is right after preprocessing is $\tilde{O}(n)2^{O(\sqrt{\log n})}$. 
+
+To conclude, suppose there are only $k=O(n)$ updates. Combining the
+ideas above, there is a dynamic spanner algorithm $\A$, that preprocesses
+a general $n$-vertex $m$-edge graph in $O(m^{1+o(1)})$ time, and
+maintains a spanner of stretch $t=n^{o(1)}$ and size $s=(n+k)n^{o(1)}=n^{1+o(1)}$
+under edge updates using $n^{o(1)}$ update time. Note that, although
+we have only discussed edge deletions, to handle edge insertions,
+we can just by include all inserted edge into $H$ as $k=O(n)$. 
+
+\subsection{Extension to general weighted graphs and long update sequences}
+
+Let $\epsilon>0$. Here, we treat $\epsilon$ as a constant for simplicity.
+Actually, $\epsilon=o(1)$. Suppose the final goal is an algorithm
+on general weighted graphs maintaining a $n^{o(1)}$-spanner using
+$O(n^{\epsilon+o(1)})$ update time. We discuss a sequence of extensions
+of the above algorithm to until we obtain the final goal.
+
+\paragraph{Handling long update sequences on sparse graphs.}
+
+From now, we assume that the graph always has at most $m=O(n^{1+\epsilon})$
+edges. Let $\A$ denote the algorithm from \Cref{subsec: extension}
+for maintaining a spanner of stretch $t$ and size $s$. By using
+a standard rebuilding-in-the-background trick where $\A$ is periodically
+reinitialized every $k=\Theta(n)$ updates, we obtain an algorithm
+$\B$ that handles arbitrary-length update sequence and can maintain
+a spanner $H$ using $u=O(n^{o(1)}+m^{1+o(1)}/k)=O(n^{\epsilon})$
+worst-case update time. The number of edge changes in $H$ is $c=O(n^{o(1)}+s/k)=n^{o(1)}\ll n^{\epsilon}$.
+The stretch of $H$ is $O(t)$ and size $O(s)$. 
+
+\paragraph{Handling long update sequences on dense graphs.}
+
+Next, we generalize the \emph{sparsification technique }by Eppstein
+et al. \cite{EppsteinGIN97} and argue that we can assume that the
+underlying graph $G$ always has at most $O(n^{1+\epsilon})$ edges
+so we have apply the algorithm $\B$. To show how we extend the technique,
+let us first explain briefly how the sparsification technique in \cite{EppsteinGIN97}
+works for the dynamic minimum spanning forest problem. For any graph
+$G$, let $\msf(G)$ denote the (unique) minimum spanning forest of
+$G$. 
+
+Let $G$ be an arbitrary graph. Partition edges of $G$ into $G_{1}$
+and $G_{2}$ approximately equally. Assume for a moment that $\msf(G_{1})$
+and $\msf(G_{2})$ is maintained. Let $G'=\msf(G_{1})\cup\msf(G_{2})$.
+As $|E(G')|=O(n)$, we can plug maintain $\msf(G')$ using an algorithm
+for sparse graphs only. Now, the key observation is that $\msf(G')=\msf(G)$
+(we say minimum spanning forests satisfy the \emph{nested property}).
+To maintain $\msf(G_{1})$ and $\msf(G_{2})$, we decompose $G_{1}$
+and $G_{2}$ further and use the same algorithm recursively. 
+
+This process defines a hierarchical decomposition of edges in $G$
+which corresponds to a balanced binary tree $\T_{G}$ of depth $L=O(\log n)$.
+Given an edge update $e$, we let $G^{(0)},G^{(1)},\dots,G^{(L)}$
+be a sequence of graphs in $\T_{G}$ such that $e$ is updated in
+$G^{(L)}$ which is a leaf in $\T_{G}$ and, for $i=L,\dots,1$, $G^{(i-1)}$
+is a parent of $G^{(i)}$ in $\T_{G}$. We start by updating $\msf(G^{(L)})$.
+The changes in $\msf(G^{(L)})$ propagate to changes in $\msf(G^{(L-1)})$
+which in turn propagate to changes in $\msf(G^{(L-2)})$ and so on.
+As one edge update in $G^{(L)}$ can change two edges in $\msf(G^{(L)})$.
+This seems that the number of changes can grow geometrically, resulting
+in $2^{L}=n^{O(1)}$ updates to $G^{(0)}$ at the root of $\T_{G}$.
+However, it is shown in \cite{EppsteinGIN97} that minimum spanning
+forest has a certain \emph{stable property} which somehow implies
+that there is in fact no propagation. To conclude, the nested property
+and the stable property are the keys which make this technique work
+efficiently.
+
+Now, there are two issues when we apply the sparsification technique
+to dynamic spanners: First, spanners only satisfy a \emph{weak} nested
+property as follows. Suppose $G=G_{1}\cup G_{2}$. Let $H_{1}$ and
+$H_{2}$ be a $t_{1}$-spanner of $G_{1}$ and $G_{2}$ respectively,
+and $H$ is a $t_{2}$-spanner of $H_{1}\cup H_{2}$, then $H$ is
+only a $(t_{1}\cdot t_{2})$-spanner of $G$. Second, we cannot guarantee
+the stable property at all. 
+
+We fix these issues as follows. We adjust the hierarchical decomposition
+$\T_{G}$ so that $\T_{G}$ is a $d$-ary tree where $d=n^{\epsilon/2}$
+and so the depth is $L=O(1/\epsilon)$. That is, given an input $G$,
+we partition edges of $G$ into $G_{1},\dots,G_{d}$ and, for each
+$i$, assume by induction that a $t^{L-1}$-spanner $H_{i}$ of $G_{i}$
+is maintained. Then, we use $\B$ to maintain a $t$-spanner $H$
+of $G'=\bigcup_{i=1}^{d}H_{i}$. Note that, $|E(G')|=n^{1+\epsilon/2+o(1)}\le n^{1+\epsilon}$
+as required by $\B$. Therefore, given the algorithm $\B$, we can
+maintain a spanner of any graph $G$ with stretch $t^{L}=n^{o(1)}$
+using update time $c^{L}u=n^{o(1)}\cdot u=n^{\epsilon+o(1)}$ as desired.
+Note that the factor $c^{L}$ does come from propagation of changes,
+but as $L$ is a constant, $c^{L}=n^{o(1)}$.
+
+\paragraph{Handling weights.}
+
+If the graph $G$ is weighted, then we can just round up each weight
+to the next power of 2. This affect the stretch by at most a factor
+of $2$. Let $G_{i}$ be the graph induced by edges with the same
+weight $2^{i}$. So, using the algorithm for unweighted graphs, we
+can separately maintain a spanner $H_{i}$ of each $G_{i}$. Our final
+spanner is $H=\bigcup_{i}H_{i}$. If $W$ the largest weight (assuming
+the weights are integral), this affect the size and the update time
+only by a $\left\lceil \log W\right\rceil $ factor.
+
+\paragraph{Why it works against an adaptive adversary.}
+
+The only randomized components in our algorithm are the expander decomposition
+and the multi-commodity flow algorithms on expanders. Suppose that
+the two components never fail. Then, the correctness of the algorithm
+is guaranteed. We can show that the two components fail with probability,
+say, at most $1/n^{100}$. As the number of updates that we need to
+handle before reinitializing the data structure is also small at most
+$n$, so the correctness at every step is guaranteed with at least
+$1-1/n^{10}$. 
+
+There is still a small issue. That is, when we decompose a graph into
+expanders, the expander which the multi-commodity flow algorithms
+executes on might contain only $n_{0}=\poly\log n$ vertices. But
+the algorithm needs to succeed with probability $1-1/n^{100}$ (and
+not $1-1/n_{0}^{100}$). This can be easily fixed by paying
+a $O(\log n)$ factor to the quality and the running time of the multi-commodity flow algorithm. 
+
+
+
+\endinput
+
+================================
+================================
+================================
+
+
+\section{Junk}
+
+
+we use the {\em static expansion decomposition} algorithm
+
+ Roughly, we can use this framework to maintain a partition of edges in a given graph into expanders when the graph undergoes edge deletions. To do this, we need two previously developed algorithms from \cite{SaranurakW19} (refining from [CITE-MST papers]): (i) a {\em static expansion decomposition} algorithm that decomposes nodes into expanders with $o(m)$ edges between the expanders, and (ii) a {\em pruning} algorithm that
+repeatedly
+
+
+
+
+It is not hard to extend this observation to maintain a spectral sparsifier in polylogarithmic update time {\em if the dynamic graph is an expander all the time}. 
+
+
+
+
+{\color{red} Remove:} First, note that our approach is very different from the previous approach by Abraham~et~al. [CITE]. Their algorithm (with amortized update time) relies on maintaining {\em dynamic spanners} with a certain property called {\em monotonicity}. If one wants to guarantee (say) $n^{o(1)}$ worst-case update time via the approach of Abraham~et~al., one needs to maintain such spanners in $n^{o(1)}$ worst-case update time. Unfortunately, existing algorithms that can maintain spanners in $n^{o(1)}$ worst-case update time (e.g. [CITE-Sebastian]) do not guarantee the monotonicity property\footnote{We thank Sebastian Forster for pointing out this issue.}, and guaranteeing such property seems difficult. 
+
+{\color{red} Remove:} In contrast to the approach of Abraham~et~al., we introduce a new, simple, framework that might be useful beyond sparsifiers maintenance. (In fact, in [CITE-Ours with Sidford], this framework has already been extended to maintain spanners against adaptive adversaries.)
+It is a combination of (i) the {\em expansion decomposition framework}  introduced for maintaining minimum spanning trees in worst-case update time by Nanongkai, Saranurak, and Wulff-Nilsen [CITE 3 PAPERS], and (ii) an extension of the classic {\em sparsification technique} of Eppstein~et~al. [CITE]. Interestingly, our purpose of using this technique is quite different from the previous ones: This technique was used to make the time complexity depend on $n$ instead of $m$ (e.g. to improve an $O(\sqrt{m})$ bound to $O(\sqrt{n})$).
+
+In contrast, we use it to reduce the update time from $\tilde O(n)$ all the way down to $n^{o(1)}$. 
+
+
+
+
+{\color{red} Remove:} In more details, our starting point is a rather well-known fact (e.g. \cite{SpielmanT11}) that we can obtain a spectral sprasifier of an expander by randomly sampling every edge  with probability proportional to the degrees of its end-vertices. (See \Cref{sec:ExpDecomposition} for details. ) It is not hard to extend this observation to maintain a spectral sparsifier in polylogarithmic update time {\em if the dynamic graph is an expander all the time}. 
+
+Assuming that the dynamic graph to be an expander all the time 
+is obviously too strong. Fortunately, the expander decomposition framework of [CITE] already provide tools to leverage our algorithm to general graphs. Roughly, we can use this framework to maintain a partition of edges in a given graph into expanders when the graph undergoes edge deletions. To do this, we need two previously developed algorithms from \cite{SaranurakW19} (refining from [CITE-MST papers]): (i) a {\em static expansion decomposition} algorithm that decomposes nodes into expanders with $o(m)$ edges between the expanders, and (ii) a {\em pruning} algorithm that
+repeatedly
+
+... repeatedly remove (i.e prune) 
+some edges from the graph, 
+such that the remaining part is an expander.
+
+
+
+======================================
+======================================
+======================================
+
+
+this framework statically decomposes the given graph into expanders 
+and then repeatedly remove (i.e prune) 
+some edges from the expanders so that remaining parts remain an expander.
+
+
+
+ then these expanders are maintained by a so-called {\em pruning technique} from \cite{SaranurakW19,BrandNSS19}.
+
+
+
+Thus, in order to maintain a sparsifier for a general graph, 
+all we have to do is maintain a decomposition into expanders.
+This is done by first decomposing the given graph into expanders 
+and then these expanders are maintained 
+using the pruning technique from \cite{SaranurakW19,BrandNSS19}.
+
+
+For each update to the graph, 
+the pruning technique will repeatedly remove (i.e prune) 
+some edges from the graph, 
+such that the remaining part is an expander.
+
+
+The union of the random sampling of the expander 
+together with the pruned out edges, then form a spectral sparsifier.
+
+
+One downside of this technique is, 
+that the size of the sparsifier will increase with each update, 
+because more and more edges will be pruned. 
+Thus, the resulting dynamic algorithm (\Cref{cor:fullyDynamicForGeneral})
+can only maintain a sparsifier for some limited number of updates.
+
+\section{Overview}
+
+The proof of our dynamic algorithm  
+can be split into two parts:
+Maintaining a sparsifier, while limiting the number of updates,
+and maintaining a sparsifier for any number of updates.
+The first part exploits known techniques 
+such as expander decomposition and expander pruning \cite{SaranurakW19},
+while the second part uses a sparsification technique 
+based on work of Eppstein .
+
+\paragraph{Limited number of updates (\Cref{sec:limited_updates})}
+It is well known, that a spectral sparsifier can be obtained from an expander,
+by randomly sampling its edges \cite{SpielmanT11}.
+Thus, in order to maintain a sparsifier for a general graph, 
+all we have to do is maintain a decomposition into expanders.
+This is done by first decomposing the given graph into expanders 
+and then these expanders are maintained 
+using the pruning technique from \cite{SaranurakW19,BrandNSS19}.
+For each update to the graph, 
+the pruning technique will repeatedly remove (i.e prune) 
+some edges from the graph, 
+such that the remaining part is an expander.
+The union of the random sampling of the expander 
+together with the pruned out edges, then form a spectral sparsifier.
+One downside of this technique is, 
+that the size of the sparsifier will increase with each update, 
+because more and more edges will be pruned. 
+Thus, the resulting dynamic algorithm (\Cref{cor:fullyDynamicForGeneral})
+can only maintain a sparsifier for some limited number of updates.
+
+\paragraph{Extending the number of updates (\Cref{sec:extending_updates})}
+A common technique for dynamic algorithms, 
+which only work for some limited number of updates (let's say $k$ updates),
+is to reset the algorithm after $k$ updates. 
+If the algorithm has preprocessing time $P$ and update time $u$, 
+then one can obtain a algorithm with update time $O(P/k + u)$ on average. 
+This can also be made worst-case via some standard-technique (\Cref{thm:fullyDynamicWorstCaseUnweighted}).
+Unfortunately we can only support $k = O(n)$ updates 
+and the preprocessing time is $\Omega(m)$, 
+because one must read the input. 
+This is too slow to obtain a subpolynomial update time.
+This issue can be fixed via a sparsification technique based on . 
+By using this technique, we can make sure that $m = O(n^{1+o(1)})$ 
+and thus the preprocessing time will be fast enough 
+to allow for $O(n^{o(1)})$ update time (\Cref{thm:mainResultDynamicSparsifier}).
+
+

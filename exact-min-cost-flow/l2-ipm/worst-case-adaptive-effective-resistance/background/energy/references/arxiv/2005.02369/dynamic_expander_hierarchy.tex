@@ -1,0 +1,15 @@
+\section{Fully Dynamic Expander Hierarchy}
+\label{sec:proof_of_fully_dynamic_expander_decomposition}
+
+In this section, we will show an algorithm that maintains an expander hierarchy of an unweighted simple graph that undergoes edge insertions and deletions. To maintain the expander hierarchy, we will construct auxiliary unweighted multi-graphs with self-loops. The dynamic graph $G$ that we will be dealing with has $n$ vertices, and we let $m$ to be an upper bound of the number of edges in $G$ at any time. Since $G$ is an unweighted simple graph at any time, we have $m=O(n^2)$ and $\log m=O(\log n)$. Our main result in this section is the following theorem.
+
+\begin{theorem}
+\label{thm:dynamic_R_tree}
+There is a randomized algorithm that, given any unweighted graph $G$ on $n$ vertices undergoing adaptive edge insertions and deletions, maintains, with high probability, a $2^{-O(\sqrt{\log n})}=n^{-o(1)}$-expander hierarchy of $G$ in worst-case update time $2^{O(\log^{3/4} n)}=n^{o(1)}$.
+\end{theorem}
+
+In Section~\ref{subsec:warmup}, we introduce some new notations and subroutines, and then provide a proof of a weaker bound to familiarize the use of them and to illustrate the main ideas of maintaining the expander hierarchy via maintaining the boundary-linked expander decomposition of the graph on each level.
+
+In Section~\ref{subsec:decremental}, we provide a proof of the \emph{amortized} version of Theorem~\ref{thm:dynamic_R_tree}, namely we can maintain a $2^{-O(\sqrt{\log n})}$-EH of $G$ in amortized time $2^{O(\sqrt{\log n})}$, such that in every phase, a property called the \emph{decremental expander property} is satisfied. This property is crucial for the application of maintaining dynamic low-stretch spanning forest in Section~\ref{sec:application_dynamic}.
+
+Last, we will provide in Section~\ref{subsec:fully_dynamic_expander_decomposition} an alternative proof of the amortized version of Theorem~\ref{thm:dynamic_R_tree}, showing that a $2^{-O(\sqrt{\log n})}$-EH of $G$ can be maintained in \emph{amortized} time $2^{O(\log^{3/4} n)}$, and then we show how to de-amortize it and finally obtain the proof of Theorem~\ref{thm:dynamic_R_tree}.

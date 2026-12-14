@@ -1,0 +1,824 @@
+\section{A Polynomial Time Algorithm for Optimal Solver Chains}
+\label{sec:vertexReduce}
+
+%%We outline our framework for constructing linear work polylog
+%%depth solver chains.
+
+Our algorithms will begin by eliminating a set of vertices $F$
+  that is $\alpha$-strongly diagonally dominant, a concept that we now define.
+
+\begin{definition}
+\label{def:strongDD}
+A symmetric matrix $\MM$ is $\alpha$-strongly diagonally dominant
+  if for all $i$ 
+\[
+\MM_{ii} \geq (1+\alpha) \sum_{j \neq i} \left| \MM_{ij} \right|.
+\]
+We say that a subset $F$ of the rows of a matrix $\MM$
+  is $\alpha$-strongly diagonally dominant if $\MM_{FF}$
+  is an $\alpha$-strongly diagonally dominant matrix.
+\end{definition}
+
+We remark that $0$-strongly diagonal dominance coincides with the
+  standard notion of weak diagonal dominance.
+In particular, Laplacian matrices are $0$-strongly diagonally dominant.
+
+It is easy to find an $\alpha$-strongly diagonally dominant subset
+  containing at least an $1/8 (1+\alpha)$ fraction of the rows of an SDD
+  matrix: one need merely pick a random subset and then discard the rows
+  that do not satisfy the condition.
+
+\iffull{
+Pseudocode for computing such a subset is given in Figure~\ref{fig:randF}.
+
+\begin{figure}[h]
+\begin{algbox} $F=\textsc{SDDSubset}(\MM , \alpha)$, where $\MM$
+is an $n$-dimensional SDD matrix.
+\begin{enumerate}
+\item Let $F'$ be a uniform random subset of $\setof{1, \dots , n}$ of size
+$\frac{n}{4(1+\alpha)}$.
+\label{ln:randSubset}
+\item Set \[
+F=\left\{ i\in F'\text{ such that }\sum_{j \in F', j \neq i}\left|\MM_{ij}\right|\leq\frac{1}{1 + \alpha} \left|\MM_{ii}\right|\right\} .
+\]
+\item If $|F| < \frac{n}{8(1 + \alpha)}$, goto Step~\ref{ln:randSubset}.
+\item Return $F$
+\end{enumerate}
+\end{algbox}
+
+\caption{Routine for Generating an $\alpha$-strongly diagonally dominant
+subset $F$}
+
+\label{fig:randF}
+\end{figure}
+}{}
+
+\begin{lemma}
+\label{lem:subsetSimple}
+For every $n$-dimensional SDD matrix $\MM$ and every $\alpha \geq 0$, 
+  \textsc{SDDSubset} computes an $\alpha$-strongly diagonally dominant subset $F$
+  of size at least $n/(8 (1+\alpha))$ in  $O(m)$ expected work and $O(\log{n})$ expected depth,
+  where $m$ is the number of nonzero entries in $\MM$.
+\end{lemma}
+
+\begin{proof}
+As $F$ is a subset of $F'$,
+\[
+  \sum_{j \in F, j \neq i}\left|\MM_{ij}\right| \leq   \sum_{j \in F', j \neq i}\left|\MM_{ij}\right|.
+\]
+So, when the algorithm does return a set $F$, it is guaranteed to be $\alpha$-strongly diagonally dominant.  
+
+We now show that the probability that the algorithm finishes in each iteration is at least $1/2$.
+Let $A_{i}$ be the event that $i \in F'$ and that $i \not \in F$.
+This only happens if $i \in F'$ and
+\begin{equation}\label{eqn:subsetSimple}
+  \sum_{j \in F', j \not = i} \abs{\MM_{ij}}
+>
+  \frac{1}{1+\alpha } \abs{\MM_{ii}}.
+\end{equation}
+The set $F$ is exactly the set of $i \in F'$ for which $A_{i}$ does not hold.
+
+Given that $i \in F'$, the probability that each other $j \not = i$ is in $F'$ is
+\[
+  \frac{1}{n-1}  \left(\frac{n}{4 (1+\alpha)}-1 \right) .
+\]
+So,
+\[
+  \expec{}{\sum_{j \in F', j \not = i } \abs{\MM_{ij}} \Big| i \in F'}
+\leq 
+\frac{1}{n-1}
+  \left(\frac{n}{4 (1+\alpha)}-1 \right)  \sum_{j \not = i} \abs{\MM_{ij}}
+<
+  \frac{1}{4 (1+\alpha)}  \sum_{j \not = i} \abs{\MM_{ij}}
+\leq 
+  \frac{1}{4 (1+\alpha)}  \abs{\MM_{ii}},
+\]
+as $\MM$ is strongly diagonally dominant.
+So, Markov's inequality tells us that
+\[
+  \prob{}{
+\sum_{j \in F', j \not = i } \abs{\MM_{ij}} 
+>
+  \frac{1}{1+\alpha}  \abs{\MM_{ii}}
+\Big| i \in F'
+  }
+< 1/4,
+\]
+and thus
+\[
+  \prob{}{A_{i}} = \prob{}{i \in F'} \prob{}{i \not \in F | i \in F'}
+<
+  \frac{1}{4 (1+\alpha)} \frac{1}{4}
+=
+  \frac{1}{16 (1+\alpha)}.
+\]
+Again applying Markov's inequality allows us to conclude
+\[
+  \prob{}{\sizeof{\setof{i : A_{i}}} \geq \frac{n}{8 (1+\alpha)}} < 1/2.
+\]
+
+So, with probability at least $1/2$, $\sizeof{F} \geq n / 8 (1+\alpha)$,
+  and the algorithm will pass the test in line 3.
+Thus, the expected number of iterations made by the algorithm is at most $2$.
+The claimed bounds on the expected work and depth of the algorithm follow.
+\end{proof}
+
+%%
+%%We will invoke this process on the sub-matrix corresponding to $FF$.
+%%In order to reduce to Schur complements, we need to find $F$ such
+%%that $M_{FF}$ is strongly diagonally dominant.
+
+
+
+
+
+Strongly diagonally dominant subsets are useful because linear systems
+involving them can be solved rapidly.
+Given such a set $F$, we will construct 
+  an operator $\ZZ_{FF}^{(k)}$ that approximates
+  $\MM_{FF}^{-1}$
+  and that can be applied quickly.
+To motivate our construction, 
+  observe that if $\MM_{FF} = \XX_{FF} + \LL_{FF}$ where $\XX_{FF}$ is a nonnegative diagonal matrix and
+  $\LL_{FF}$ is a Laplacian, then
+\[
+  \MM_{FF}^{-1} = \XX_{FF}^{-1}
+  - \XX_{FF}^{-1} \LL_{FF} \XX_{FF}^{-1} + 
+  \sum_{i \geq 2} (-1)^{i} \XX_{FF}^{-1} (\LL_{FF} \XX_{FF}^{-1})^{i}.
+\]
+We will approximate this series by its first few terms:
+\begin{equation}
+\ZZ_{FF}^{(k)} \defeq  \sum_{i = 0}^{k} \XX_{FF}^{-1} \left(-\LL_{FF} \XX_{FF}^{-1} \right)^{i}.
+\label{eqn:defZ}
+\end{equation}
+
+\iffull{
+In the following lemmas, we show that using $\ZZ_{FF}$
+  in place of $\MM_{FF}^{-1}$ in \eqref{eqn:blockInverse} 
+   provides a good approximation
+  of $\MM^{-1}$.
+We begin by pointing out that 
+  $\XX_{FF}$ is much greater than $\LL_{FF}$.
+In particular, this implies that 
+  all diagonal entries of $\XX_{FF}$ are positive, so that
+  $\XX_{FF}^{-1}$ actually exists.
+
+\begin{lemma}\label{lem:Xdom}
+Let $\MM$ be a SDDM matrix that is $\alpha$-strongly diagonally dominant.
+Write $\MM = \XX + \LL$ where $\XX$ is a nonnegative diagonal matrix and
+  $\LL$ is a Laplacian.
+Then,
+\[
+  \XX \pgeq \frac{\alpha}{2} \LL.
+\]
+\end{lemma}
+\begin{proof}
+Write $\LL = \YY - \AA$ where $\YY$ is diagonal and $\AA$ has zero diagonal.
+As $\LL$ is diagonally dominant, so is $\YY + \AA$.
+This implies that $\YY \pgeq -\AA$, and so
+  $2 \YY \pgeq \LL$.
+
+As $\MM$ is $\alpha$-strongly diagonally dominant and the diagonal of $\MM$
+  is $\XX + \YY$,
+\[
+  ((\XX + \YY) \bvec{1})_{i} \geq (\alpha +1) (\AA \bvec{1})_{i}.
+\]
+As $\LL$ is a Laplacian, $\LL \bvec{1} = \bvec{0}$, which implies $\YY \bvec{1} = \AA \bvec{1}$ and
+\[
+  (\XX \bvec{1})_{i} \geq \alpha (\AA \bvec{1})_{i} = \alpha (\YY \bvec{{1}})_{i}.
+\]
+As both $\XX$ and $\YY$ are diagonal,
+  this implies that 
+\[
+\XX \pgeq \alpha \YY \pgeq \frac{\alpha}{2} \LL .
+\]
+\end{proof}
+
+
+
+We now bound the quality of approximation of the power series \eqref{eqn:defZ}.
+
+\begin{lemma}\label{lem:lightBlock2}
+Let $\MM$ be a SDDM matrix and let $F$ be a set of columns
+  so that when we write $\MM_{FF} = \XX_{FF} + \LL_{FF}$
+  with $\XX_{FF}$ nonnegative diagonal and $\LL_{FF}$ a Laplacian,
+  we have
+  $\LL_{FF} \pleq \beta \XX_{FF}$.
+Then, for odd $k$ and for $\ZZ_{FF}^{(k)}$ as defined in \eqref{eqn:defZ} we have:
+\begin{equation}\label{eqn:lightBlock2}
+\XX_{FF} + \LL_{FF} 
+\preceq (\ZZ_{FF}^{(k)})^{-1} \preceq
+\XX_{FF} + \left( 1 + \delta  \right) \LL_{FF},
+\end{equation}
+where
+\[
+  \delta = \beta^{k} \frac{1+\beta}{1-\beta^{k+1}}.
+\]
+\end{lemma}
+\begin{proof}
+The left-hand inequlity is equivalent to the statement that
+ all the eigenvalues of
+ $\ZZ^{(k)}_{FF} (\XX_{FF} + \LL_{FF})$ are at most $1$
+   (see \cite[Lemma 2.2]{SupportGraph} or
+  \cite[Proposition 3.3]{SpielmanTengLinsolve}).
+To see that this is the case, expand
+\begin{align*}
+\ZZ_{FF}^{(k)} (\XX_{FF} + \LL_{FF})
+& = 
+\left(\sum_{i=0}^{k} \XX_{FF}^{-1} (-\LL_{FF} \XX_{FF}^{-1})^{i} \right)
+(\XX_{FF} + \LL_{FF})
+\\
+& = 
+\sum_{i=0}^{k} (-\XX_{FF}^{-1} \LL_{FF})^{i}
+-
+\sum_{i=1}^{k+1} (\XX_{FF}^{-1} \LL_{FF})^{i}
+\\
+& =
+\II_{FF} 
+- (\XX_{FF}^{-1} \LL_{FF})^{k+1} .
+\end{align*}
+As all the eigenvalues of an even power of a matrix are nonnegative,
+ all of the eigenvalues of this last matrix are at most $1$.
+
+Similarly, the other inequality is equivalent to the assertion
+ that all of the eigenvalues of 
+ $\ZZ^{(k)}_{FF} (\XX_{FF} + (1+\delta ) \LL_{FF})$
+ are at least one.
+Expanding this product yields
+\begin{multline*}
+\left(\sum_{i=0}^{k} \XX_{FF}^{-1} (-\LL_{FF} \XX_{FF}^{-1})^{i} \right)
+(\XX_{FF} + (1+\delta ) \LL_{FF})
+\\
+= 
+\II_{FF} 
+- (\XX_{FF}^{-1} \LL_{FF})^{k+1} 
++
+\delta 
+\sum_{i=0}^{k} (-1)^{i} (\XX_{FF}^{-1} \LL_{FF})^{i+1} 
+\end{multline*}
+The eigenvalues of this matrix are precisely the numbers
+\begin{equation}\label{eqn:inLightBlock2}
+1 - \lambda^{k+1} + \delta  \sum_{i=0}^{k} (-1)^{i} \lambda^{i+1},
+\end{equation}
+where $\lambda$ ranges over the eigenvalues of 
+ $\XX_{FF}^{-1} \LL_{FF}$.
+The assumption $\LL_{FF} \pleq \beta \XX_{FF}$ implies
+ that the eigenvalues of  $\XX_{FF}^{-1} \LL_{FF}$
+  are at most $\beta$, so
+  $0 \leq \lambda \leq \beta$.
+We have chosen the value of $\delta$ precisely to guarantee that,
+ under this condition on $\lambda$, the value of \eqref{eqn:inLightBlock2}
+ is at least $1$.
+\end{proof}
+
+
+%%
+%%Note that in particular we have
+%%\[
+%%\ZZ_1 = \II - \XX^{-1} \YY \XX^{-1},
+%%\]
+%%and this operator satisfies
+%%\[
+%%\AA \preceq \ZZ_1 \preceq \AA + \frac{1}{\alpha} \YY.
+%%\]
+We remark that this power series is identical to
+the Jacobi iteration for solving linear systems.
+
+The following lemma allows us to extend the approximation of $\MM_{FF}$
+  by the inverse of $\ZZ_{FF}^{(k)}$ to the entire matrix $\MM$.
+\begin{lemma}\label{lem:lightBlock3}
+Under the conditions of Lemma \ref{lem:lightBlock2} and assuming that
+  $0 \leq \beta  \leq 1/2$,
+\[
+\MM \pleq 
+\begin{pmatrix}
+\left(\ZZ_{FF}^{(k)} \right)^{-1} & \MM_{FC}\\
+\MM_{CF} & \MM_{CC}
+\end{pmatrix}
+\pleq 
+(1 + 2 \beta^{k}) \MM .
+\]
+\end{lemma}
+\begin{proof}
+The left-hand inequality follows immediately from
+  Fact \ref{fact:blockSubstitute} and
+  the left-hand side of \eqref{eqn:lightBlock2}.
+To prove the right-hand inequality we apply
+  Fact \ref{fact:blockSubstitute}
+  and the right-hand side of \eqref{eqn:lightBlock2}
+  to conclude
+\[
+\begin{pmatrix}
+\left(\ZZ_{FF}^{(k)} \right)^{-1} & \MM_{FC}\\
+\MM_{CF} & \MM_{CC}
+\end{pmatrix}
+\pleq 
+\begin{pmatrix}
+\MM_{FF} + \delta \LL_{FF}  & \MM_{FC}\\
+\MM_{CF} & \MM_{CC}
+\end{pmatrix}
+=
+\MM + 
+\delta \begin{pmatrix}
+ \LL_{FF}  & 0\\
+0 & 0
+\end{pmatrix}.
+\]
+
+%As $\beta \MM_{FF} \pgeq \LL_{FF}$,
+%\[
+%\begin{pmatrix}
+% \LL_{FF}  & 0\\
+%0 & 0
+%\end{pmatrix}
+%\pleq \beta \MM,
+%\]
+Consider the (unique) decomposition of $\MM$ into
+$\LL + \XX$ where $\LL$ is a graph Laplacian.
+When viewed as graphs, $\LL_{FF}$ is a subgraph $\LL$,
+which means:
+\[
+\begin{pmatrix}
+ \LL_{FF}  & 0\\
+0 & 0
+\end{pmatrix}
+\preceq \LL \preceq \MM,
+\]
+by which we may conclude that
+\[
+\MM + 
+\delta \begin{pmatrix}
+ \LL_{FF}  & 0\\
+0 & 0
+\end{pmatrix}
+\pleq 
+\MM + \delta \MM .
+\]
+To finish the proof, recall that $\delta = \beta^{k} (1+\beta) / (1- \beta^{k+1})$
+ and observe that for $k \geq 1$ and $\beta \leq 1/2$, $ \delta \leq 2 \beta^{k}$.
+\end{proof}
+
+}{}
+
+
+%In order to reduce to Schur complements,
+%it is crucial for us to have error only depending on the $\YY$ term:
+%we will pick it to be the Laplacian of a subgraph, while setting $\XX$
+%to be the diagonal elements in the corresponding minor.
+
+We now show that we can obtain a good approximation of $\MM^{-1}$
+  by replacing $\MM_{FF}^{-1}$ by $\ZZ_{FF}^{(k)}$ in the three places
+  in which it explicitly appears in \eqref{eqn:blockInverse},
+  but not in the Schur complement.
+
+\begin{lemma}\label{lem:subZFF}
+Let $\MM$ be a SDDM matrix and let $F$ be an $\alpha$-diagonally dominant
+  set of columns for some $\alpha \geq  4$.
+Then, for $k$ odd and $\ZZ^{(k)}$ as defined in \eqref{eqn:defZ},
+\[
+\left[
+\begin{array}{cc}
+\II & -\ZZ^{(k)}_{FF} \MM_{FC}\\
+0 & \II
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\ZZ^{(k)}_{FF} & 0 \\
+0 & \schur{\MM}{F}^{-1}
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\II & 0\\
+-\MM_{CF} \ZZ^{(k)}_{FF} & \II
+\end{array}
+\right]
+\approx_{\gamma} \MM^{-1},
+\]
+for $\gamma = 2 (2/\alpha)^{k}$.
+\end{lemma}
+
+\begin{proof}
+Define
+\[
+  \MMhat = 
+\left[
+\begin{array}{cc}
+(\ZZ^{(k)}_{FF})^{-1} &\MM_{FC}\\
+\MM_{CF}  & \MM_{CC}
+\end{array}
+\right].
+\]
+
+Lemma~\ref{lem:Xdom} tells us that $\MM$ satisfies the conditions of Lemma~\ref{lem:lightBlock2}
+  with $\beta = 2/\alpha$.
+So, Lemma~\ref{lem:lightBlock3} implies 
+\[
+\MM \pleq \MMhat
+\pleq \left(1+ \gamma\right) \MM.
+\]
+By facts~\ref{fact:blockInverse} and \ref{fact:orderInverse}, this implies
+\[
+\MM^{-1}
+\pgeq 
+\left[
+\begin{array}{cc}
+\II & -\ZZ^{(k)}_{FF} \MM_{FC}\\
+0 & \II
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\ZZ^{(k)}_{FF} & 0 \\
+0 & \schur{\MMhat}{F}^{-1}
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\II & 0\\
+-\MM_{CF} \ZZ^{(k)}_{FF} & \II
+\end{array}
+\right]
+\pgeq 
+(1+\gamma)^{-1} \MM^{-1}.
+\]
+From Facts \ref{fact:schurLoewner} and \ref{fact:orderInverse}, we know that
+\[
+\schur{\MM}{F}^{-1}
+\pgeq 
+\schur{\MMhat}{F}^{-1}
+\pgeq 
+(1+\gamma)^{-1} \schur{{\MM}}{F}^{-1}.
+\]
+When we use Fact \ref{fact:orderCAC}  to substitute this inequality into the one above,
+  we obtain
+\[
+(1+\gamma )\MM^{-1}
+\pgeq 
+\left[
+\begin{array}{cc}
+\II & -\ZZ^{(k)}_{FF} \MM_{FC}\\
+0 & \II
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\ZZ^{(k)}_{FF} & 0 \\
+0 & \schur{\MM}{F}^{-1}
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\II & 0\\
+-\MM_{CF} \ZZ^{(k)}_{FF} & \II
+\end{array}
+\right]
+\pgeq 
+(1+\gamma)^{-1} \MM^{-1},
+\]
+which implies the lemma.
+\end{proof}
+
+We now use Lemma~\ref{lem:subZFF} to analyze a solver obtained by iteratively sparsifying Schur complements
+  of strongly diagonally dominant subsets.
+We refer to the sequence of subsets and matrices obtained as a
+  \textit{vertex sparsifer chain},
+  as an approximation of a Schur complement is a spectral vertex sparsifier.
+In the following definition, $\MM^{(1)}$ is intended to be a sparse approximation of
+  $\MM^{(0)}$.
+The sparsity of the matrices will show up in the analysis of the runtime, but not in the
+  definition of the chain.
+
+%\begin{definition}[Vertex Sparsifier chain]
+%A vertex elimination chain is a sequence of matrices $\AA_0 \ldots \AA_{d}$,
+%vertex partitions $(F_0, C_0) \ldots (F_{d - 1}, C_{d - 1})$,
+%and parameters $k_0 \ldots k_{d - 1}, \epsilon_0 \ldots \epsilon_{d - 1}$ such that:
+%\begin{enumerate}
+%\item $\AA_{d}$ has size $O(1)$, and
+%\item $\AA_{i, F_{i} F_{i}}$ is $k_i$-strongly diagonally dominant.
+%\item $\AA_{i + 1} \approx_{\epsilon_i} \schur{\AA_{i}}{F_i}$.
+%\end{enumerate}
+%\end{definition}
+
+\begin{definition}[Vertex Sparsifier chain]
+\label{def:vertexSparsifierChain}
+For any SDDM matrix $\MM^{(0)}$, a vertex sparsifier chain of $\MM^{(0)}$ 
+  with parameters $\alpha_i \geq 4$ and $ 1/2\geq\epsilon_i>0$
+  is a sequence of matrices and subsets $(\MM^{(1)}, \ldots, \MM^{(d)};F_1, \ldots, F_{d-1})$
+ such that:
+\begin{enumerate}
+\item $\MM^{(1)} \approx_{\epsilon_0} \MM^{(0)}$,
+\item $\MM^{(i + 1)} \approx_{\epsilon_i} \schur{\MM^{(i)}}{F_i}$,
+\item $\MM^{(i)}_{F_i F_i}$ is $\alpha_i$-strongly diagonally dominant and
+\item $\MM^{(d)}$ has size $O(1)$.
+\end{enumerate}
+\end{definition}
+
+We present pseudocode that uses a vertex sparsifier chain to approximately solve
+  a system of equations in $\MM^{(0)}$ in Figure~\ref{fig:applyChain}.
+We analyze the running time and accuracy of this algorithm
+  in Lemma~\ref{lem:apply_chain}.
+
+\begin{figure}[h]
+\begin{algbox} $\xx^{(1)} = \textsc{ApplyChain}(\MM^{(1)}, \ldots, \MM^{(d)}, F_1, \ldots, F_{d-1}, \alpha_{1} \ldots \alpha_{d - 1}, \epsilon_0 \ldots \epsilon_{d-1}, \bb^{(1)})$
+
+\begin{enumerate}
+	\item For i = $1, \ldots, d-1$
+		\begin{enumerate}
+			\item let $k_{i}$ be the smallest odd integer greater than or equal to $\log_{\alpha_{i}/2} (2/\epsilon_i)$.
+			\item $\xx^{(i)}_{F_i} \leftarrow \ZZ_{F_{i} F_{i}}^{(k_i)} \bb^{(i)}_{F_i}$, 
+   where $\ZZ_{F_{i} F_{i}}^{(k_i)}$ is obtained from $\MM_{F_{i} F_{i}}^{(i)}$ as in \eqref{eqn:defZ}.
+			\item $\bb^{(i+1)} \leftarrow \bb^{(i)}_{C_i} - \MM^{(i)}_{C_i F_i} \xx^{(i)}_{F_i}$.
+		\end{enumerate}
+	\item $\xx^{(d)} \leftarrow \left( \MM^{(d)} \right)^{-1} \bb^{(d)}$.
+	\item For i = $d-1, \ldots, 1$
+		\begin{enumerate}
+			\item $\xx^{(i)}_{C_i} \leftarrow \xx^{(i+1)}$.
+			\item $\xx^{(i)}_{F_i} \leftarrow \xx^{(i)}_{F_i} -  \ZZ_{F_{i} F_{i}}^{(k_i)} \MM^{(i)}_{F_i C_i} \xx^{(i+1)}$.
+		\end{enumerate}
+	\end{enumerate}
+\end{algbox}
+
+\caption{Solver Algorithm using Vertex Sparsifier Chain}
+
+\label{fig:applyChain}
+\end{figure}
+
+\begin{lemma}
+\label{lem:apply_chain}
+Given a vertex sparsifier chain where $\MM^{(i)}$ has $m_i$ non-zero entries,
+the algorithm $\textsc{ApplyChain}(\MM^{(1)}, \ldots, \MM^{(d)}, F_1, \ldots, F_{d-1}, \alpha_{1} \ldots \alpha_{d - 1}, \epsilon_0 \ldots \epsilon_{d-1}, \bb )$ corresponds to a linear operator
+$\WW$ acting on $\bb$ such that
+\begin{enumerate}
+\item \[
+\WW^{-1} \approx_{\sum_{i = 0}^{d-1} 2\epsilon_i} \MM^{(0)},
+\] and
+\item for any vector $\bb$, $\textsc{ApplyChain}(\MM^{(1)}, \ldots, \MM^{(d)}, F_1, \ldots, F_{d-1}, \alpha_{1} \ldots \alpha_{d - 1}, \epsilon_0 \ldots \epsilon_{d-1}, \bb )$ runs in
+$O\left(\sum_{i = 1}^{d-1} \left( \log_{\alpha_i} \left( \epsilon_i^{-1}  \right) \log{n} \right) \right)$ depth
+and $O\left(\sum_{i = 1}^{d-1} \left( \log_{\alpha_i}\left( \epsilon_i^{-1} \right) \right) m_i \right)$ work.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We begin by observing that the output vector $\xx^{(1)}$ is a linear transformation
+  of the input vector $\bb^{(1)}$.
+Let $\WW^{(1)}$ be the matrix that realizes this transformation.
+Similarly, for $2 \leq i \leq d$, define $\WW^{(i)}$  to be the matrix so that
+\[
+  \xx^{(i)} = \WW^{(i)} \bb^{(i)}.
+\]
+An examination of the algorithm reveals that
+\begin{equation}\label{eqn:apply_chain1}
+  \WW^{(d)} = \left(\MM^{(d)} \right)^{-1},
+\end{equation}
+and
+\begin{equation}\label{eqn:apply_chaini}
+  \WW^{(i)}
+ =
+  \left[
+\begin{array}{cc}
+\II & -\ZZ^{(k_{i})}_{F_{i}F_{i}} \MM_{F_{i}C_{i}}\\
+0 & \II
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\ZZ^{(k_{i})}_{F_{i}F_{i}} & 0 \\
+0 & \WW^{(i+1)}
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\II & 0\\
+-\MM_{C_{i}F_{i}} \ZZ^{(k_{i})}_{F_{i}F_{i}}  & \II
+\end{array}
+\right].
+\end{equation}
+
+We will now prove by backwards induction on $i$ that
+\[
+\left(\WW^{(i)} \right)^{-1} \approx_{\sum_{j = i}^{d-1} 2\epsilon_j} \MM^{(i)}.
+\]
+The base case of $i = d$ follows from \eqref{eqn:apply_chain1}.
+When we substitute our choice of $k_{i}$
+  from line $1a$ of \textsc{ApplyChain}
+  into Lemma~\ref{lem:subZFF}, we find that
+\[
+  \left[
+\begin{array}{cc}
+\II & -\ZZ^{(k_{i})}_{F_{i}F_{i}} \MM^{(i)}_{F_{i}C_{i}}\\
+0 & \II
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\ZZ^{(k_{i})}_{F_{i}F_{i}} & 0 \\
+0 & \schur{\MM^{(i)}}{F_{i}}^{-1}
+\end{array}
+\right]
+  \left[
+\begin{array}{cc}
+\II & 0\\
+- \MM^{(i)}_{C_{i}F_{i}} \ZZ^{(k_{i})}_{F_{i}F_{i}} & \II
+\end{array}
+\right]
+\approx_{\epsilon_{i}}
+\left(\MM^{(i)} \right)^{-1}.
+\]
+As $\MM^{(i+1)} \approx_{\epsilon_{i}} \schur{\MM^{(i)}}{F_{i}}$,
+\[
+  \left[
+\begin{array}{cc}
+\II & -\ZZ^{(k_{i})}_{F_{i}F_{i}} \MM^{(i)}_{F_{i}C_{i}}\\
+0 & \II
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\ZZ^{(k_{i})}_{F_{i}F_{i}} & 0 \\
+0 & \left(\MM^{(i+1)} \right)^{-1}
+\end{array}
+\right]
+  \left[
+\begin{array}{cc}
+\II & 0\\
+- \MM^{(i)}_{C_{i}F_{i}} \ZZ^{(k_{i})}_{F_{i}F_{i}} & \II
+\end{array}
+\right]
+\approx_{2 \epsilon_{i}}
+\left(\MM^{(i)} \right)^{-1}.
+\]
+By combining this identity with \eqref{eqn:apply_chaini}
+  and our inductive hypothesis, we obtain
+\[
+  \WW^{(i)}
+\approx_{\sum_{j = i}^{d-1} 2 \epsilon_{j}}
+\left(\MM^{(i)} \right)^{-1}.
+\]
+
+Finally, as $\MM^{(0)} \approx_{\epsilon_{0}} \MM^{(1)}$,
+\[
+  \WW^{(1)}
+\approx_{\sum_{j = 0}^{d-1} 2 \epsilon_{j}}
+\left(\MM^{(0)} \right)^{-1}.
+\]
+
+
+To bound the work and depth of the algorithm, we observe that we do not need to construct
+  the matrices $\ZZ^{(k_{i})}_{F_{i}F_{i}}$ explicitly.
+Rather, we multiply vectors by the matrices by performing
+$k_{i} = O(\log_{\alpha_i} ( \epsilon_i^{-1}  ) )$ matrix-vector products
+  by the submatrices of $\MM^{(i)}$ that appear in the expression \eqref{eqn:defZ}.
+As each matrix-vector product can be performed in depth $O (\log n)$,
+  the depth of the whole algorithm is bounded by
+  $O ((\log n) \sum_{i} k_{i})$.
+As each matrix $\MM^{(i)}$ has $m_{i}$ non-zero entries,
+  and the work of the $i$th iteration is dominated by the cost of multiplying
+  by submatrices of $\MM^{(i)}$ $O (k_{i})$ times, the total work of the algorithm
+  is $O (\sum_{i=1}^{d-1} m_{i} k_{i} )$.
+\end{proof}
+
+\iffull{
+\begin{definition}[Work and Depth of a Vertex Sparsifier chain]
+An $\epsilon$-vertex sparsifier chain of an SDDM matrix $\MM^{(0)}$
+  of depth $D$ and work $W$ is a vertex sparsifer chain of $\MM^{(0)}$
+  with parameters $\alpha_i \geq 4$ and $ 1/2\geq\epsilon>0$
+that satisfies
+\begin{enumerate}
+\item $2 \sum_{i=0}^{d-1} \epsilon_{i} \leq \epsilon$,
+\item $\sum_{i = 1}^{d-1} m_{i} \log_{\alpha_i} \epsilon_i^{-1}   \leq W$,
+  where $m_{i}$ is the number of nonzeros in $\MM^{(i)}$, and
+
+\item $\sum_{i = 1}^{d-1} (\log n) \log_{\alpha_i}  \epsilon_i^{-1} \leq D$,
+  where $n$ is the dimension of $\MM^{(0)}$.
+\end{enumerate}
+\end{definition}
+
+
+\begin{theorem}
+\label{thm:result_BSS}
+Every SDDM matrix $\MM$ of dimension $n$
+  has a $1$-vertex sparsifier chain
+  of depth $O(\log^{2}n\log\log n)$
+  and work $O (n)$.
+Given such vertex sparsifier chain, for any vector $b$,
+we can compute an $\epsilon$ approximate solution to $\MM^{-1}b$
+in $O(m\log(1/\epsilon))$ work and $O(\log^{2}n\log\log n\log(1/\epsilon))$
+depth.
+\end{theorem}
+}
+{
+\begin{theorem}
+\label{thm:result_BSS}
+Every SDDM matrix $\MM$ of dimension $n$
+  has a $1$-vertex sparsifier chain.
+Given such vertex sparsifier chain, for any vector $b$,
+we can compute an $\epsilon$ approximate solution to $\MM^{-1}b$
+in $O(m\log(1/\epsilon))$ work and $O(\log^{2}n\log\log n\log(1/\epsilon))$
+depth.
+\end{theorem}
+}
+\begin{proof}
+We will show the existence of such a vertex sparsifier chain with
+  $\alpha_i = 4$ for all $i$ and $\epsilon_i = \frac{1}{2(i+2)^2}$.
+Lemma~\ref{lem:subsetSimple} tells us that every SDDM matrix
+  has a $4$-strongly diagonally dominant subset consisting of at least
+  a $1/ 8 (1+4) = 1/40$ fraction of its columns.
+By taking such a subset, we ensure that the number of vertices of $\MM^{(i)}$,
+  which we define to be $n_{i}$, satisfies
+\[
+n_i \leq \left( \frac{39}{40} \right)^{i-1} n.
+\]
+In particular, this means that $d$, the number of matrices in the chain,
+  will be logarithmic in $n$.
+
+If we use Theorem~\ref{thm:BSS} to find a matrix $\MM^{(1)}$
+  that is an $\epsilon_{0}$ approximation of $\MM^{(0)} = \MM$,
+  and to find a matrix $\MM^{(i+1)}$ that is an $\epsilon_{i}$
+  approximation of $\schur{\MM^{(i)}}{F_{i}}$, then
+  each matrix $\MM^{(i)}$ will have a number of nonzero entries satisfying
+\[
+m_i \leq 
+O (n_{i} / \epsilon_{i-1}^{2})
+\leq 
+O\left( \left( \frac{39}{40} \right)^{i-1} (i+1)^4 n \right).
+\]
+
+Lemma~\ref{lem:apply_chain} tell us that the vertex sparsifier chain
+  induces a linear operator that is an $\epsilon$-approximation of the inverse of $\MM$,
+  where
+\[
+  \epsilon \leq 2 \sum_{i=0}^{d-1} \epsilon_{i}
+  \leq 2 \sum_{i=0}^{d-1} \frac{1}{2(i+2)^2}
+  \leq \sum_{i \geq 2} \frac{1}{i^{2}}
+  \leq 1.
+\]
+
+To compute the work and depth of the chain, 
+  recall that we set $k_{i}$ to be the 
+  smallest odd integer that is at least 
+  $\log_{\alpha_{i}/2} \epsilon_i^{-1}$,
+  so $k_{i} \leq O (\log i)$.
+Thus, the work of the chain is at most
+\[
+  \sum_{i = 1}^{d} k_{i} m_{i}  
+\leq 
+  O \left(\sum_{i=1}^{d} \log (i) \left( \frac{39}{40} \right)^{i-1} (i+1)^4 n \right)
+\leq 
+  O \left(\sum_{i=1}^{d} \left( \frac{39}{40} \right)^{i-1} i^5 n \right)
+\leq 
+  O (n).
+\]
+Similarly, the depth of the chain is at most
+\[
+  \sum_{i = 1}^{d} (\log n) k_{i}
+\leq 
+  O\left(  \sum_{i = 1}^{d} (\log n) \log d \right)
+\leq 
+  O (\log^{2} n \  \log \log n)  .
+\]
+\end{proof}
+
+\dan{This proof should tie in better with the definition.}
+
+%
+%\begin{lemma}
+%For any SDDM matrix $\MM$, there exist a Vertex Sparsifier Chain
+%whose total depth is $O(\log^2{n})$ and total work is $O(m)$.
+%\end{lemma}
+%%
+%%To construct these chains in nearly-linear work, we need a more
+%%efficient routine for finding spectral vertex sparsifiers.
+%%
+
+% The rest of this paper extends this algorithmic framework.
+% In Section~\ref{sec:udu}, we show that these linear time algorithms can
+% be improved to give linear sized Cholesky factorizations.
+
+% We then investigate efficiently implementable versions of this algorithms.
+% In Section~\ref{sec:efficientSubset}, we give a relaxation of light subsets
+% that allows their efficient construction.
+% This leads to our definition of vertex elimination chains,
+% sequences of approximate Schur complements.
+
+% In Section~\ref{sec:spectralVertexSparsify}, we give a nearly-linear work,
+% polylog depth algorithm that directly finds a sparse approximation
+% to the Schur complement, bypassing the exact dense matrix.
+% Such matrices can be viewed as spectral vertex sparsifiers, and
+% are of independent interest.
+% \todo{Refer to papers on vertex sparsifiers
+% ~\cite{LeightonM10,Moitra13}, and how this is equivalent}
+% This routine in turn relies on the construction of weighted expanders,
+% which allows us to eliminate high degree vertices without creating dense cliques.
+% We give a basic construction of these expanders in Section~\ref{sec:weightedExp}.
+
+% This routine for computing vertex sparsifiers allows us to directly
+% relate the performance of solvers to spectral sparsifiers in Section~\ref{sec:algo}.
+% We show that any spectral sparsification algorithm leads to a solver
+% whose performances correspond to that of running the sparisifer
+% on its own output.
+% We also utilize the fact that solvers can be used to sparsify graphs
+% via computing effective resistances / leverage scores to give a recursive
+% algorithm with $n^{o(1)}$ depth and nearly-linear work.
+

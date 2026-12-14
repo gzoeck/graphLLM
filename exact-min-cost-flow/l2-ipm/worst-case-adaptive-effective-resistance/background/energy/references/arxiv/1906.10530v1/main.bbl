@@ -1,0 +1,458 @@
+\begin{thebibliography}{10}
+
+\bibitem{AbrahamCK17}
+Ittai Abraham, Shiri Chechik, and Sebastian Krinninger.
+\newblock Fully dynamic all-pairs shortest paths with worst-case update-time
+  revisited.
+\newblock In {\em Symposium on Discrete Algorithms (SODA)}, pages 440--452,
+  2017.
+
+\bibitem{AbrahamDKKP16}
+Ittai Abraham, David Durfee, Ioannis Koutis, Sebastian Krinninger, and Richard
+  Peng.
+\newblock On fully dynamic graph sparsifiers.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  335--344, 2016.
+
+\bibitem{ALLRK79}
+R.~Aleliunas, R.~J. Lipton, L.~Lovasz, C.~Rackoff, and R.~M. Karp.
+\newblock Random walks, universal traversal sequences, and the complexity of
+  maze problems.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  218--223, 1979.
+
+\bibitem{AndoniGK14}
+Alexandr Andoni, Anupam Gupta, and Robert Krauthgamer.
+\newblock Towards $(1+ \epsilon)$-approximate flow sparsifiers.
+\newblock In {\em Symposium on Discrete algorithms (SODA)}, pages 279--293,
+  2014.
+
+\bibitem{AndoniKP18:arxiv}
+Alexandr Andoni, Robert Krauthgamer, and Yosef Pogrow.
+\newblock On solving linear systems in sublinear time.
+\newblock In {\em Innovations in Theoretical Computer Science Conference
+  (ITCS)}, pages 3:1--3:19, 2019.
+
+\bibitem{BarnesF96}
+Greg Barnes and Uriel Feige.
+\newblock Short random walks on graphs.
+\newblock {\em {SIAM} Journal on Discrete Mathemathics}, 9(1):19--28, 1996.
+
+\bibitem{Baswana15}
+Surender Baswana, Manoj Gupta, and Sandeep Sen.
+\newblock Fully dynamic maximal matching in {$O(\log{n})$} update time.
+\newblock {\em SIAM Journal on Computing}, 44(1):88--113, 2015.
+\newblock Announced at FOCS'11.
+
+\bibitem{BaswanaKS12}
+Surender Baswana, Sumeet Khurana, and Soumojit Sarkar.
+\newblock Fully dynamic randomized algorithms for graph spanners.
+\newblock {\em ACM Transactions on Algorithms (TALG)}, 8(4):35, 2012.
+
+\bibitem{BatsonSST13}
+Joshua Batson, Daniel~A. Spielman, Nikhil Srivastava, and Shang-Hua Teng.
+\newblock Spectral sparsification of graphs: theory and algorithms.
+\newblock {\em Communications of the ACM}, 56(8):87--94, August 2013.
+
+\bibitem{BenczurK96}
+Andras~A. Benczur and David~R. Karger.
+\newblock Approximating s-t minimum cuts in $\tilde{O}(n^2)$ time.
+\newblock In {\em Symposium on Theory of computing (STOC)}, pages 47--55, 1996.
+
+\bibitem{BernsteinC16}
+Aaron Bernstein and Shiri Chechik.
+\newblock Deterministic decremental single source shortest paths: beyond the
+  {O(mn)} bound.
+\newblock In {\em Symposium on Theory of Computing (STOC)}, pages 389--397,
+  2016.
+
+\bibitem{BhattacharyaHN16}
+Sayan Bhattacharya, Monika Henzinger, and Danupon Nanongkai.
+\newblock New deterministic approximation algorithms for fully dynamic
+  matching.
+\newblock In {\em Symposium on Theory of Computing (STOC)}, pages 398--411,
+  2016.
+
+\bibitem{CharikarLLM10}
+Moses Charikar, Tom Leighton, Shi Li, and Ankur Moitra.
+\newblock Vertex sparsifiers and abstract rounding algorithms.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  265--274, 2010.
+
+\bibitem{ChengCLPT15}
+Dehua Cheng, Yu~Cheng, Yan Liu, Richard Peng, and Shang{-}Hua Teng.
+\newblock Efficient sampling for {G}aussian graphical models via spectral
+  sparsification.
+\newblock {\em Conference on Learning Theory (COLT)}, pages 364--390, 2015.
+
+\bibitem{DemetrescuI04}
+Camil Demetrescu and Giuseppe~F. Italiano.
+\newblock A new approach to dynamic all pairs shortest paths.
+\newblock {\em J. {ACM}}, 51(6):968--992, 2004.
+
+\bibitem{DorflerB13}
+Florian D{\"{o}}rfler and Francesco Bullo.
+\newblock Kron reduction of graphs with applications to electrical networks.
+\newblock {\em {IEEE} Trans. on Circuits and Systems}, 60-I(1):150--163, 2013.
+
+\bibitem{DoyleS84}
+Peter~G. Doyle and J.~Laurie Snell.
+\newblock {\em Random Walks and Electric Networks}, volume~22 of {\em Carus
+  Mathematical Monographs}.
+\newblock Mathematical Association of America, 1984.
+
+\bibitem{DurfeeKPRS17}
+David Durfee, Rasmus Kyng, John Peebles, Anup~B Rao, and Sushant Sachdeva.
+\newblock Sampling random spanning trees faster than matrix multiplication.
+\newblock In {\em Symposium on Theory of Computing (STOC)}, pages 730--742,
+  2017.
+
+\bibitem{DurfeePPR17}
+David Durfee, John Peebles, Richard Peng, and Anup~B. Rao.
+\newblock Determinant-preserving sparsification of {SDDM} matrices with
+  applications to counting and sampling spanning trees.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  926--937, 2017.
+
+\bibitem{Eppstein91}
+David Eppstein.
+\newblock Offline algorithms for dynamic minimum spanning tree problems.
+\newblock In {\em Workshop on Algorithms and Data Structures (WADS)}, pages
+  392--399, 1991.
+
+\bibitem{EppsteinGIN97}
+David Eppstein, Zvi Galil, Giuseppe~F Italiano, and Amnon Nissenzweig.
+\newblock Sparsification: a technique for speeding up dynamic graph algorithms.
+\newblock {\em Journal of the ACM}, 44(5):669--696, 1997.
+\newblock Announced at FOCS'92.
+
+\bibitem{FakcharoenpholRT04}
+Jittat Fakcharoenphol, Satish Rao, and Kunal Talwar.
+\newblock A tight bound on approximating arbitrary metrics by tree metrics.
+\newblock {\em J. Comput. Syst. Sci.}, 69(3):485--497, 2004.
+
+\bibitem{Frederickson85}
+Greg~N Frederickson.
+\newblock Data structures for on-line updating of minimum spanning trees, with
+  applications.
+\newblock {\em SIAM Journal on Computing}, 14(4):781--798, 1985.
+\newblock Announced at STOC'84.
+
+\bibitem{GoranciHP17}
+Gramoz Goranci, Monika Henzinger, and Pan Peng.
+\newblock The power of vertex sparsifiers in dynamic graph algorithms.
+\newblock In {\em European Symposium on Algorithms (ESA)}, pages 45:1--45:14,
+  2017.
+
+\bibitem{GoranciHP18:arxiv}
+Gramoz Goranci, Monika Henzinger, and Pan Peng.
+\newblock Dynamic effective resistances and approximate schur complement on
+  separable graphs.
+\newblock In {\em European Symposium on Algorithms (ESA)}, pages 40:1--40:15,
+  2018.
+
+\bibitem{GoranciHT16}
+Gramoz Goranci, Monika Henzinger, and Mikkel Thorup.
+\newblock Incremental exact min-cut in poly-logarithmic amortized update time.
+\newblock In {\em European Symposium on Algorithms (ESA)}, pages 46:1--46:17,
+  2016.
+
+\bibitem{GoranciK18:arxiv}
+Gramoz Goranci and Sebastian Krinninger.
+\newblock Dynamic low-stretch trees via dynamic low-diameter decompositions.
+\newblock {\em CoRR}, abs/1804.04928, 2018.
+\newblock Available at: http://arxiv.org/abs/1804.04928.
+
+\bibitem{GuptaP13}
+Manoj Gupta and Richard Peng.
+\newblock Fully dynamic $(1 + \epsilon)$-approximate matchings.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  548--557, 2013.
+
+\bibitem{HenzingerKN14}
+Monika Henzinger, Sebastian Krinninger, and Danupon Nanongkai.
+\newblock Decremental single-source shortest paths on undirected graphs in
+  near-linear total update time.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  146--155, 2014.
+
+\bibitem{HenzingerKN16}
+Monika Henzinger, Sebastian Krinninger, and Danupon Nanongkai.
+\newblock Dynamic approximate all-pairs shortest paths: Breaking the {O(mn)}
+  barrier and derandomization.
+\newblock {\em SIAM Journal on Computing}, 45(3):947--1006, 2016.
+\newblock Announced at FOCS'13.
+
+\bibitem{Henzinger97}
+Monika~Rauch Henzinger.
+\newblock A static $2$-approximation algorithm for vertex connectivity and
+  incremental approximation algorithms for edge and vertex connectivity.
+\newblock {\em Journal of Algorithms}, 24(1):194--220, 1997.
+
+\bibitem{HolmDT01}
+Jacob Holm, Kristian De~Lichtenberg, and Mikkel Thorup.
+\newblock Poly-logarithmic deterministic fully-dynamic algorithms for
+  connectivity, minimum spanning tree, 2-edge, and biconnectivity.
+\newblock {\em Journal of the ACM}, 48(4):723--760, 2001.
+\newblock Announced at STOC'98.
+
+\bibitem{HolmRW15}
+Jacob Holm, Eva Rotenberg, and Christian Wulff{-}Nilsen.
+\newblock Faster fully-dynamic minimum spanning forest.
+\newblock In {\em European Symposium on Algorithms (ESA)}, pages 742--753,
+  2015.
+
+\bibitem{JindalKPS17}
+Gorav Jindal, Pavel Kolev, Richard Peng, and Saurabh Sawlani.
+\newblock Density independent algorithms for sparsifying k-step random walks.
+\newblock In {\em International Workshop on Approximation Algorithms for
+  Combinatorial Optimization Problems (APPROX)}, pages 14:1--14:17, 2017.
+
+\bibitem{KapronKM13}
+Bruce~M Kapron, Valerie King, and Ben Mountjoy.
+\newblock Dynamic graph connectivity in polylogarithmic worst case time.
+\newblock In {\em Symposium on Discrete Algorithms (SODA)}, pages 1131--1142,
+  2013.
+
+\bibitem{KelnerLOS14}
+Jonathan~A. Kelner, Yin~Tat Lee, Lorenzo Orecchia, and Aaron Sidford.
+\newblock An almost-linear-time algorithm for approximate max flow in
+  undirected graphs, and its multicommodity generalizations.
+\newblock In {\em Symposium on Discrete Algorithms (SODA)}, pages 217--226,
+  2014.
+
+\bibitem{KoutisLP15}
+Ioannis Koutis, Alex Levin, and Richard Peng.
+\newblock Faster spectral sparsification and numerical algorithms for {SDD}
+  matrices.
+\newblock {\em ACM Transactions on Algorithms}, 12(2):17:1--17:16, 2016.
+
+\bibitem{KoutisMP11}
+Ioannis Koutis, Gary~L. Miller, and Richard Peng.
+\newblock A nearly-m log n time solver for {SDD} linear systems.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  590--598, 2011.
+
+\bibitem{KrauthgamerR13}
+Robert Krauthgamer and Inbal Rika.
+\newblock Mimicking networks and succinct representations of terminal cuts.
+\newblock In {\em Symposium on Discrete algorithms (SODA)}, pages 1789--1799,
+  2013.
+
+\bibitem{KyngLPSS16}
+Rasmus Kyng, Yin~Tat Lee, Richard Peng, Sushant Sachdeva, and Daniel~A
+  Spielman.
+\newblock Sparsified cholesky and multigrid solvers for connection laplacians.
+\newblock In {\em Symposium on Theory of Computing (STOC)}, pages 842--850,
+  2016.
+
+\bibitem{KyngS16}
+Rasmus Kyng and Sushant Sachdeva.
+\newblock Approximate gaussian elimination for laplacians-fast, sparse, and
+  simple.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  573--582, 2016.
+
+\bibitem{LackiS11}
+Jakub Lacki and Piotr Sankowski.
+\newblock Min-cuts and shortest cycles in planar graphs in o (n loglogn) time.
+\newblock In {\em European Symposium on Algorithms (ESA)}, pages 155--166,
+  2011.
+
+\bibitem{LiZ18}
+Huan Li and Zhongzhi Zhang.
+\newblock Kirchhoff index as a measure of edge centrality in weighted networks:
+  Nearly linear time algorithms.
+\newblock In {\em Symposium on Discrete Algorithms (SODA)}, pages 2377--2396,
+  2018.
+
+\bibitem{Liben-NowellK07}
+David Liben{-}Nowell and Jon~M. Kleinberg.
+\newblock The link prediction problem for social networks.
+\newblock In {\em International Conference on Information and Knowledge
+  Management (CIKM)}, pages 556--559, 2003.
+
+\bibitem{Loukas18}
+Andreas Loukas.
+\newblock Graph reduction by local variation.
+\newblock {\em CoRR}, abs/1808.10650, 2018.
+
+\bibitem{LoukasV18}
+Andreas Loukas and Pierre Vandergheynst.
+\newblock Spectrally approximating large graphs with smaller graphs.
+\newblock In {\em {ICML}}, volume~80 of {\em {JMLR} Workshop and Conference
+  Proceedings}, pages 3243--3252. JMLR.org, 2018.
+
+\bibitem{Madry10}
+Aleksander Madry.
+\newblock Fast approximation algorithms for cut-based problems in undirected
+  graphs.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  245--254, 2010.
+
+\bibitem{MadryST15}
+Aleksander Madry, Damian Straszak, and Jakub Tarnawski.
+\newblock Fast generation of random spanning trees and the effective resistance
+  metric.
+\newblock In {\em Symposium on Discrete Algorithms (SODA)}, pages 2019--2036,
+  2015.
+
+\bibitem{MakarychevM10}
+Konstantin Makarychev and Yury Makarychev.
+\newblock Metric extension operators, vertex sparsifiers and lipschitz
+  extendability.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  255--264, 2010.
+
+\bibitem{MillerP13}
+Gary~L. Miller and Richard Peng.
+\newblock Approximate maximum flow on separable undirected graphs.
+\newblock In {\em Symposium on Discrete Algorithms (SODA)}, pages 1151--1170,
+  2013.
+
+\bibitem{Moitra09}
+Ankur Moitra.
+\newblock Approximation algorithms for multicommodity-type problems with
+  guarantees independent of the graph size.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  3--12, 2009.
+
+\bibitem{NanongkaiS17}
+Danupon Nanongkai and Thatchaphol Saranurak.
+\newblock Dynamic spanning forest with worst-case update time: adaptive, las
+  vegas, and {$O(n^{1/2 - \epsilon})$}-time.
+\newblock In {\em Symposium on Theory of Computing (STOC)}, pages 1122--1129,
+  2017.
+
+\bibitem{NanongkaiSW17}
+Danupon Nanongkai, Thatchaphol Saranurak, and Christian Wulff{-}Nilsen.
+\newblock Dynamic minimum spanning forest with subpolynomial worst-case update
+  time.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  950--961, 2017.
+
+\bibitem{NeimanS16}
+Ofer Neiman and Shay Solomon.
+\newblock Simple deterministic algorithms for fully dynamic maximal matching.
+\newblock {\em {ACM} Trans. Algorithms}, 12(1):7:1--7:15, 2016.
+\newblock Announced at STOC'13.
+
+\bibitem{OnakR10}
+Krzysztof Onak and Ronitt Rubinfeld.
+\newblock Maintaining a large matching and a small vertex cover.
+\newblock In {\em Symposium on Theory of computing (STOC)}, pages 457--464,
+  2010.
+
+\bibitem{PelegS89}
+David Peleg and Alejandro~A Sch{\"a}ffer.
+\newblock Graph spanners.
+\newblock {\em Journal of graph theory}, 13(1):99--116, 1989.
+
+\bibitem{PSS17:arxiv}
+Richard Peng, Bryce Sandlund, and Daniel~Dominic Sleator.
+\newblock Offline dynamic higher connectivity.
+\newblock {\em CoRR}, abs/1708.03812, 2017.
+\newblock Available at: http://arxiv.org/abs/1708.03812.
+
+\bibitem{PengS14}
+Richard Peng and Daniel~A. Spielman.
+\newblock An efficient parallel solver for {SDD} linear systems.
+\newblock In {\em Symposium on Theory of Computing (STOC)}, pages 333--342,
+  2014.
+
+\bibitem{Racke08}
+Harald R{\"{a}}cke.
+\newblock Optimal hierarchical decompositions for congestion minimization in
+  networks.
+\newblock In {\em Symposium on Theory of computing (STOC)}, pages 255--264,
+  2008.
+
+\bibitem{Sankowski04}
+Piotr Sankowski.
+\newblock Dynamic transitive closure via dynamic matrix inverse (extended
+  abstract).
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  509--517, 2004.
+
+\bibitem{Schild18}
+Aaron Schild.
+\newblock An almost-linear time algorithm for uniform random spanning tree
+  generation.
+\newblock In {\em Symposium on Theory of Computing (STOC)}, pages 214--227,
+  2018.
+
+\bibitem{SchildRS18}
+Aaron Schild, Satish Rao, and Nikhil Srivastava.
+\newblock Localization of electrical flows.
+\newblock In {\em Symposium on Discrete Algorithms (SODA)}, pages 1577--1584,
+  2018.
+
+\bibitem{Sherman13}
+Jonah Sherman.
+\newblock Nearly maximum flows in nearly linear time.
+\newblock In {\em Symposium on Foundations of Computer Science (FOCS)}, pages
+  263--269, 2013.
+
+\bibitem{Solomon16}
+Shay Solomon.
+\newblock Fully dynamic maximal matching in constant update time.
+\newblock In {\em Foundations of Computer Science (FOCS)}, pages 325--334,
+  2016.
+
+\bibitem{SpielmanT11}
+D.~Spielman and S.~Teng.
+\newblock Spectral sparsification of graphs.
+\newblock {\em SIAM Journal on Computing}, 40(4):981--1025, 2011.
+
+\bibitem{SpielmanTengSolver:journal}
+D.~Spielman and S.~Teng.
+\newblock Nearly linear time algorithms for preconditioning and solving
+  symmetric, diagonally dominant linear systems.
+\newblock {\em SIAM Journal on Matrix Analysis and Applications},
+  35(3):835--885, 2014.
+
+\bibitem{SpielmanS08:journal}
+Daniel Spielman and Nikhil Srivastava.
+\newblock Graph sparsification by effective resistances.
+\newblock {\em SIAM Journal on Computing}, 40(6):1913--1926, 2011.
+
+\bibitem{Spielman10}
+Daniel~A. Spielman.
+\newblock {Algorithms, Graph Theory, and Linear Equations in Laplacian
+  Matrices}.
+\newblock In {\em Proceedings of the International Congress of Mathematicians},
+  2010.
+
+\bibitem{Teng10:survey}
+Shang-Hua Teng.
+\newblock {The Laplacian Paradigm: Emerging Algorithms for Massive Graphs}.
+\newblock In {\em {Theory and Applications of Models of Computation}}, pages
+  2--14, 2010.
+
+\bibitem{Thorup07}
+Mikkel Thorup.
+\newblock Fully-dynamic min-cut.
+\newblock {\em Combinatorica}, 27(1):91--127, 2007.
+\newblock Announced at STOC'01.
+
+\bibitem{Tropp12}
+Joel~A. Tropp.
+\newblock User-friendly tail bounds for sums of random matrices.
+\newblock {\em Foundations of Computational Mathemathics}, 12(4):389--434,
+  August 2012.
+
+\bibitem{WagnerGKM18}
+Tal Wagner, Sudipto Guha, Shiva~Prasad Kasiviswanathan, and Nina Mishra.
+\newblock Semi-supervised learning on data streams via temporal label
+  propagation.
+\newblock In {\em International Conference on Machine Learning (ICML)}, pages
+  5082--5091, 2018.
+
+\bibitem{Wulffnilsen17}
+Christian Wulff{-}Nilsen.
+\newblock Fully-dynamic minimum spanning forest with improved worst-case update
+  time.
+\newblock In {\em Symposium on Theory of Computing (STOC)}, pages 1130--1143,
+  2017.
+
+\end{thebibliography}

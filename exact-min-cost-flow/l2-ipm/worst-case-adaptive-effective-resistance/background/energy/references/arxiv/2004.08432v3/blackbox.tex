@@ -1,0 +1,403 @@
+
+\section{Worst-Case Reduction to Almost Uniform Degree Expanders}
+\label{sec:worst_case_blackbox}
+
+In this section, we finally show how to obtain the black box reduction for dynamic algorithms with worst-case time.
+This reduction will allow us to deamortize our main results in \Cref{thm:main spanner,thm:main cut} formally proved in \Cref{part:algorithm}. Moreover, it is crucial for  \Cref{cor:main spectral} which shows the first non-trivial dynamic algorithm for maintaining spectral sparsifiers with worst-case update time.
+
+To show this reduction, we combine are three important tools that we have developed from previous sections (\Cref{sec:uniform_degree_reduction,sec:pruning,sec:sparsification}): 
+(1) the dynamic uniform degree expander decomposition of \Cref{thm:dynamicExpanderDecompositionUniformDegree},
+(2) the improved expander pruning algorithm with worst-case update time from \Cref{thm:wc prune edge}, and 
+(3) the extension of the sparsification technique from \Cref{thm:eppstein}.
+
+
+The reduction for worst-case update time is a bit more complicated
+than the reductions proven in \Cref{sec:simple_amortized_reduction} and \Cref{sec:uniform_degree_reduction},
+because we can neither guarantee uniform degrees nor that the graph stays an expander.
+We can only guarantee that the degree is initially near uniform, 
+and that the graphs contains an expander that is not much smaller. This is formalized as follows:
+\begin{definition}
+\label{def:worst-case:decremental_algorithm}
+Let $\H$ be a graph problem.
+We call an algorithm $\mathcal{A}$ a 
+``decremental algorithm on pruned $\phi$-sub-expanders for $\H(\epsilon)$'', 
+if the following holds  for any \emph{unweighted} $n$-node graph $G$:
+\begin{itemize}
+\item $\mathcal{A}$ maintains $H \in \mathcal{H}(G,\epsilon)$ 
+under edge deletions to $G$.
+\item During the preprocessing/initialization,
+the algorithm is allowed to assume 
+that the initial graph $G$ is a $\phi$-expander and
+for minimum degree $\Delta$ we have $\max\deg_G(v) \le O(1/\phi)\Delta$.
+\item The algorithm is allowed to assume 
+that the $i$th update (i.e $i$th edge deletion) 
+also receives as input a set $P_i \subset E$ 
+with $|P_i| \le 2^{O(\sqrt{\log n})}$. 
+Let $P = \bigcup P_i$, 
+then there exists a $2^{O(\sqrt{\log n})}$-expander $W \subset G$ 
+with $G \setminus P \subset W$.
+Further $\deg_W(v) \ge \Delta/2$ for all $v \in V(G \setminus P)$, 
+where $\Delta$ is the minimum degree of $G$ during initialization.
+(Note that $\deg_W(v)$ may be smaller for nodes that were completely removed by the pruning.)
+\end{itemize}
+\end{definition}
+
+
+The main result is summarized as follows:
+
+\begin{theorem}[Worst-Case Blackbox Reduction]
+\label{thm:reduction_worst_case}
+Assume $\H$ satisfies \property. We
+fix some $N \ge 1$ and $d\geq 2 $ such that 
+$L :=  \lceil \log(N)/ \log d \rceil$, and assume that there exists a decremental algorithm $\A$ for $\H(\epsilon)$
+on pruned $\phi$-sub-expanders for any 
+$\phi = O(1/\log^4 n)$. Then, there exists 
+  a fully dynamic algorithm $\B$ 
+for $\H(\epsilon\cdot L)$ on general \emph{weighted} on (up to) $N$ node graphs\footnote{%
+This means that throughout all updates, the number of nodes is not allowed to be larger than $N$.}
+whose ratio of largest to smallest weight is $W$.
+
+For the time complexity, let $P(m)$ be the pre-processing time of $\A$ on an input \emph{unweighted} graph $G$ with $n$ nodes and $m$ edges, 
+$S(n)$   the size of the output graph after the preprocessing, and 
+  $T(n)$ and $R(n)$ be the worst-case update time and recourse of $\A$
+and let $w \ge W$ be the ratio between the  largest and the  smallest edge weight of the maintained output graph.
+Then,  algorithm $\B$ maintains an output graph of size $\tilde O(S(n) L \log(wW))$
+with weight ratio $W(w/\epsilon)^L$.
+The update time is
+$$\
+\left(R(n)^{O(L)} + (R(n)/\epsilon)^{O(L)}\right)
+\cdot \left(T(n)+\frac{P(dS(n)\log (wW))}{S(n)}\right),$$
+and the preprocessing time is $\tilde{O}(N d P\left(dS(n)(1+\epsilon^{-2}) \log(wW)\right))$.
+However, if $\H(G, \epsilon)$ is a set of subgraphs of $G$,
+then the preprocessing decreases to
+$\tilde{O}(P(m)(1+\epsilon^{-2}) \log(wW))$.
+
+\end{theorem}
+
+In order to prove \Cref{thm:reduction_worst_case}
+we start by extending the decremental algorithm on sub-expanders
+to a fully dynamic algorithm on general unweighted graphs.
+The resulting algorithm has the property 
+that the output graph grows more and more dense with each update,
+so the algorithm is only useful for short sequences of updates.
+
+All lemmas throughout this subsection always assume 
+that $\H$ satisfies \property{}, 
+and there exists a decremental algorithm $\A$ for $\H(\epsilon)$
+on pruned $\phi$-sub-expanders for any $\phi = O(1/\log^4 n)$. 
+For this algorithm $\A$ the preprcoessing time can be bounded by $P(m)\ge m$,
+the size of the output graph after the pre-processing is bounded by $S(n)\ge n \log n$, 
+and $T(n),R(n) \ge 2^{O(\sqrt{\log n})}$ are bounds for the worst-case update time and recourse of $\A$. 
+
+\begin{lemma}\label{lem:fully_dynamic_growing_output}
+Then, there exists a fully dynamic algorithm $\B$ 
+for $\H(\epsilon)$ on general unweighted graphs.
+
+The pre-processing time of $\B$ is $O(P(m))$, 
+with worst-case update time $O(T(n))$ and recourse $O(R(n))$.
+After $t$ updates the size of the output graph is bounded by $\tilde{O}(S(n) + t\cdot R(n))$.
+\end{lemma}
+
+\begin{proof}
+
+We first describe the algorithm,
+then we prove the complexity and correctness.
+
+\paragraph{Algorithm}
+
+During the preprocessing we run \Cref{thm:uniformDegreeExpanderDecomposition}
+to obtain the decomposition $\bigcup_i G_i = G$.
+We further obtain for each $G_i$ a graph $G'_i$ of near uniform degree
+and node sets $X_{v,i} \subset V(G'_i)$.
+Next, we initialize the pruning algorithm of \Cref{thm:wc prune edge} 
+the assumed algorithm $\A$ on each $G'_i$.
+This way we obtain graphs $H'_i$ for each $G'_i$.
+When contracting the sets $X_{v,i}$ in $H_i$ we obtain a graph $H_i$.
+At last, we define $H := \bigcup_i H_i$.
+
+When performing an edge insertion to $G$,
+we add the edge directly to $H$.
+If that edge is later deleted again, 
+we simply remove it from $H$ again.
+
+When deleting an edge $\{u,v\}$ that was already part of $G$ during the initializaton,
+then that edge is contained in some $G_i$.
+Then there also exists $u',v' \in V(G'_i)$ with $\{u', v'\} \in E(G'_i)$.
+Delete this edge from $G'_i$ and inform the pruning algorithm.
+The pruning algorithm will prune out another set of edges from $G'_i$.
+In addition to that, for every edge $\{u,v\}$ that is pruned by the pruning algorithm,
+we also prune the two additional edges incident to $u$ and and two additional edges incident to $v$.
+
+Next, we inform the algorithm $\A$ of the edge deletion and the pruned edges.
+Now algorithm $\A$ changes the graph $H'_i$ in some way
+and we perform the corresponding changes to the graph $H_i$
+and $H$,
+so $H_i$ it is still a valid contraction of $H'_i$ and $H = \bigcup_i H_i$.
+
+\paragraph{Correctness}
+
+By \Cref{thm:uniformDegreeExpanderDecomposition} we have that each $G'_i$ 
+is a $\phi$-expander of almost uniform degree during the preprocessing.
+So $\A$ returns $H'_i \in \H(G'_i,\epsilon)$.
+As $G_i$ is obtained from $G'_i$ via contracting the $X_{v,i}$ for each $v \in V(G_i)$,
+we have that $H_i \in \H(G_i, \epsilon)$ by property \eqref{con:contraction}.
+Next, we have $H = \bigcup_i H_i \in \H(G, \epsilon)$ by property \eqref{con:union} and $\bigcup_i G_i = G$.
+This property is still true when performing edge insertions by \Cref{lem:insertion}.
+When performing edge deletions, 
+the expander pruning makes sure that each $G_i$ is still contained in a $2^{O(\sqrt{\log n})}$-expander.
+More accurately, let $P_i$ be the so far pruned edges by \Cref{thm:wc prune edge}, 
+and let $P'_i$ be the edges we pruned so far in addition to that from nodes incident to $P_i$.
+As we prune an extra edge from $u$ and $v$ for every $\{u,v\} \in P_i$,
+we have that $G_i \setminus (P_i \cup P'_i) \subset G_i \setminus P_i$.
+As $G_i \setminus P_i$ is contained in some expander $W_i$ 
+with $G_i \setminus P_i \subset W \subset G_i$ by \Cref{thm:wc prune edge},
+$G_i \setminus (P_i \cup P'_i)$ must be contained in the same expander $W$ as well.
+Further, we have $\deg_{W_i}(v) \ge \deg_{G_i\setminus P_i}(v) \ge \Delta_i / 2$ 
+for all $v \in V(G_i \setminus (P_i \cup P'_i))$,
+where $\Delta_i$ is the minimum degree of $G_i$ during the preprocessing,
+because we always prune one additional edge, 
+so the degree in $G_i \setminus (P_i \cup P'_i)$ decreases twice as fast 
+as in $G_i \setminus P_i$.
+
+\paragraph{Complexity}
+
+Computing the expander decomposition takes
+$O(\phi^{-1} m \log^6 m)$ time.
+Initializing algorithm $\A$ on each $G'_i$ takes
+$$
+\sum_i P(|E(G'_i)|)
+\le
+P\left(\sum_i |E(G'_i)|\right)
+\le
+O(P(m))
+$$
+time.
+Edge insertions take only $O(1)$ time
+and edge deletions require
+$$
+O(T(n)) + 2^{O(\sqrt{\log n})} = O(T(n))
+$$
+time, because each $G'_i$ has at most $O(|V(G_i)|)) = O(n)$ nodes
+by \Cref{thm:uniformDegreeExpanderDecomposition}.
+The size of the graph after the initialization is bounded by
+$$
+\sum_i S(|V(G'_i)|)
+\le
+S\left(\sum_i |V(G'_i)|\right)
+\le
+O(S(n \log^2 n))
+=
+\tilde{O}(S(n)),
+$$
+where we used $S(k) \ge k$ and $\sum_i |V(G'_i)| = O(n \log^2 n)$ 
+by \Cref{thm:uniformDegreeExpanderDecomposition}.
+Further, after $t$ updates at most $O(R(n))$ edges are added to the graph,
+so after $t$ updates the size is bounded by
+$\tilde{O}(S( n) + t\cdot R(n))$.
+\end{proof}
+
+
+The previous result from \Cref{lem:fully_dynamic_growing_output}
+showed how to obtain a fully dynamic algorithm whose output graph becomes denser with each update.
+We now show that by performing periodic resets,
+the size of the output graph can be bounded.
+However, the resulting update time becomes much  slower on dense input graphs,
+because one has to pay $\Omega(m)$ whenever the graph resets.
+
+
+\begin{lemma}\label{lem:fully_dynamic_bounded_output}
+There exists a fully dynamic algorithm $\B$ 
+for $\H(p)$ on general graphs.
+
+The preprocessing time of $\B$ is $O(P(m)/\epsilon)$, 
+with worst-case update time 
+$$
+\tilde O\left(\left(T(n)+\frac{R(n)P(m)}{S(n)}\right)(1+1/\epsilon)\right)
+$$ 
+and recourse $\tilde{O}(R(n)(1+1/\epsilon))$.
+The output graph is bounded by $\tilde{O}(S(n)(1+1/\epsilon))$.
+
+\end{lemma}
+
+\begin{proof} 
+The high level idea of our algorithm is to run $C := 4+(e^{\epsilon/2}-1)^{-1} \approx 4+2/\epsilon$ copies 
+of the algorithm from \Cref{lem:fully_dynamic_growing_output} in parallel.
+Assuming that $H_i \in \H(G_i,\epsilon/2)$ is maintained for $G_i = G$
+by the $i$th copy of \Cref{lem:fully_dynamic_growing_output},
+our algorithm scales every edge of $H_i$ by a factor of $\Delta =(3+(e^{\epsilon/2}-1)^{-1})^{-1}$ 
+and sets $H := \bigcup_{i=1}^{C}\Delta\cdot H_i$. %
+
+When the output $H_i$ of one of the copies grows too large,
+we will slowly (i.e., a few edges per update) remove its edges from $H$.
+After all edges of $H_i$ are removed from $H$, 
+then the $i$th copy of \Cref{lem:fully_dynamic_growing_output}
+will be re-initialized by performing the preprocessing 
+on the current input graph $G$, and we slowly add the edges of the new $H_i$ to $H$ again.
+By carefully synchronizing the copies, 
+the algorithm ensures that only one $H_i$ is removed from $H$ at a time,
+so $H$ stays in $\H(G,\epsilon)$ by \Cref{lem:interpolation}.
+
+The repeated resets ensure that the output never grows too large, 
+and in the mean time the slow addition/removal of edges from $H_i$ to $H$ ensures 
+that the worst-case update time stays low.
+We remark that this strategy above is to avoid 
+adding all the edges of some $H_i$ to $H$ at once,
+as this would lead to $\Omega(S(n))$ update time 
+due to the large output size when listing all the edges.
+
+
+To describe our approach in detail, 
+we call $k$ consecutive steps~(edge updates) a \emph{cycle}, 
+and we discuss the implementation of the algorithm within one such cycle.
+As mentioned before, let $G_i=G$ be the $i$th copy of $G$, 
+and $H_i \in \H(G_i,\epsilon/2)$. 
+These $C$ many $H_i$ are updated as in the following manner, 
+depending on the specific time step within each cycle: 
+
+\begin{enumerate}
+\item For the first $(1-\Delta)\cdot k$ steps, 
+$G$ and $G_i$ are updated in the usual way. 
+That is, every edge insertion and deletion is updated in both $H_i$ and $H$. 
+ 
+\item For the next $k\Delta/4$ edge updates,
+$G$ and $G_i$ receive the same updates. 
+The algorithm performs the corresponding edge removals from $H_i$ and $H$, 
+but anything added to $H_i$ is \emph{not} added to $H$.
+In addition, the algorithm removes $\tilde O\left(S(n)/(k\epsilon)+R(n)/\epsilon\right)$
+edges of $H_i$ from $H$. Since the total number of edges in $H_i$ is 
+$\tilde O\left(S(n)+k\cdot R(n)\right)$
+by \Cref{lem:fully_dynamic_growing_output}, 
+at the end of $(1-\Delta)\cdot k+k\Delta/4$ steps 
+$H_i$ will be completely removed from $H$. 
+\label{phase:removal}
+
+\item We know that at the end of $(1-\Delta)\cdot k+k\Delta/4$ steps 
+all edges of $H_i$ are removed from $H$. 
+At this point, the algorithm applies \Cref{lem:fully_dynamic_growing_output} 
+to recompute a new $H_i$ of $G_i$ in $O(P(m))$ time, 
+but the overall re-computation spreads out over the next $k\Delta/4$ steps. 
+That is, in each of the $k\Delta/4$ steps the algorithm spends $O(P(m)(1+1/\epsilon)/k)$ time for recomputing $H_i$. 
+We remark that $G_i$ will not be updated during this process, 
+and instead the algorithm queues the performed changes to $G$.
+
+\item At the end of $k(1-\Delta)+ k\Delta/4 + k\Delta/4 = k-k\Delta/2$ steps, 
+the reconstruction of $H_i$ described above is finished. 
+However, this $H_i$ is in $\H(G_i,\epsilon/2)$ where $G_i$ is what graph $G$ looked like $k\Delta/4$ steps ago.
+To catch up to the current input graph $G$, 
+the algorithm starts to always perform two queued updates whenever $G$ is updated. 
+At the same time all new updates to $G$ are also added to the queue.
+This means after $k\Delta/4$ rounds, 
+the graph $G_i$ will be identical to $G$ again 
+and $H_i$ will again satisfy $H_i \in \H(G,\varepsilon/2)$.
+
+\item At the end of $k-k\Delta/4$ steps, 
+$H_i$ is now a valid element of $\H(G,\epsilon/2)$.
+For the next $k\Delta/4$ steps all updates to $G$ are also performed on $G_i$, 
+and the algorithm adds an edge to $H$ whenever it adds the edge to $H_i$. 
+Similarly, for every edge in $H$, the algorithm removes it from $H_i$ and $H$ when the deletion of this edge is requested.
+In addition, for each step the algorithm adds 
+$\tilde O\left(S(n)(1+1/\epsilon) k+R(n)(1+1/\epsilon)\right)$
+edges of $H_i$ to $H$. 
+Therefore, at the end of $k\Delta/4$ additional steps, 
+all edges of $H_i$ are added to $H$.
+\label{phase:addition}
+
+\item Combining the items above, 
+we know that at the end of a cycle all of $H_i$ is added to $H$. 
+The algorithm goes back to item~1 and starts a new cycle. 
+\end{enumerate}
+We remark that the algorithm runs 
+$C$ copies of \Cref{lem:fully_dynamic_growing_output}.
+To make sure that $H \in \H(G,\epsilon)$,
+the algorithm requires each copy to be slightly phase shifted, 
+so that only one of the copies is somewhere in phase \ref{phase:removal} to \ref{phase:addition}.
+This can be obtained during the initial preprocessing 
+by having copy $i$ jump to phase \ref{phase:removal} preemptively 
+after $ik\Delta$ steps.
+
+It remains to analyze the time complexity of the algorithm.
+Consider the cost of one cycle for the $i$th copy.
+We know that the update time and recourse for every $H_i$ is $O(T(n))$ and $R(n)$ respectively
+when the $i$th copy is in phase~1. 
+By observing that we run $O(1+1/\epsilon)$ many copies in parallel for phase 1, 
+these term increase by an $O(1+1/\epsilon)$ factor.
+At any point in time, 
+there is also a single copy somewhere in phase~2 to phase~5, 
+for which the worst case update time is 
+$\tilde O\left(
+(S(n)/k + R(n) +P(m)/k)(1+1/\epsilon) +T(n)
+\right)$
+and the recourse is $\tilde O((R(n)+S(n)/k)(1+1/\epsilon))$.
+The size of the output graph is bonded by $\tilde O((S(n)+ k R(n))(1+1/\epsilon))$
+as the size of each $H_i$ is bounded by $O(S(n) + k R(n))$.
+The statement of \Cref{lem:fully_dynamic_bounded_output} is then obtained by using
+$k = S(n)/R(n)$ and $R(n) \le T(n)$.
+\end{proof}
+
+Via the classic decomposition of the input graph based on its edge weights,
+we can extend the previous result to weighted input graphs.
+
+\begin{lemma}\label{lem:fully_dynamic_weighted}
+There exists a fully dynamic algorithm $\B$ 
+for $\H(p)$ on general \emph{weighted} graphs
+whose ratio between the largest and the smallest weight is $W$.
+
+The pre-processing time of $\B$ is $O(P(m) (1+\epsilon^{-2}) \log W)$, 
+with worst-case update time $\tilde O((T(n)+R(n)P(m)/S(n))(1+1/\epsilon))$ 
+and recourse $\tilde O(R(n)(1+1/\epsilon))$.
+The output graph is bounded by $\tilde O(S(n)(1+\epsilon^{-2}) \log W)$.
+
+\end{lemma}
+
+\begin{proof}
+Split the edges into groups $[e^{k\cdot \epsilon/2}, e^{(k+1)\epsilon/2})$ 
+to obtain subgraphs $G_0,G_1,...G_t$ with $t = O((1+\epsilon^{-1}) \log W)$.
+Then we run \Cref{lem:fully_dynamic_bounded_output} on each graph to obtain results $H_i \in \H(G_i, \epsilon/2)$.
+The union of the $H_i$ results in $H := \bigcup_i H_i \in \H(G, \epsilon)$.
+The pre-processing time and output size increase by an $O((1+\epsilon^{-1}) \log W)$ factor, 
+as we have that many different $G_i$.
+The update time and recourse does not change because with each update we modify only a single $G_i$.
+\end{proof}
+
+As \Cref{lem:fully_dynamic_weighted} is only fast on sparse input graphs,
+we now apply the sparsification technique of \Cref{sec:sparsification}
+to speed-up the result to dense input graphs.
+
+\begin{proof}[Proof of \Cref{thm:reduction_worst_case}]
+By \Cref{lem:fully_dynamic_weighted} there exists an Algorithm $\C$ for $\H(\epsilon)$ on general \emph{weighted} graphs
+whose ratio between the  largest and the  smallest weight is $(wW^L)$.
+The preprocessing time of $\C$ is $O(P(m)(1+\epsilon^{-2}) L \log(wW) )$, 
+with worst-case update time $\tilde O((T(n)+R(n)P(m)/S(n))(1+\epsilon^{-1}))$ 
+and recourse $\tilde O(R(n)(1+\epsilon^{-1}))$.
+The output graph is bounded by $\tilde O(S(n)(1+\epsilon^{-2}) L \log(wW))$.
+
+We now apply \Cref{thm:eppstein} to this algorithm $\C$ to obtain $\B$.
+The preprocessing time of $\B$ is either bounded by
+\begin{align*}
+O(L N d P\left(dS(n)(1+\epsilon^{-2}) L \log(wW)\right))
+\le
+\tilde{O}(N d P\left(dS(n)(1+\epsilon^{-2}) \log(wW)\right))
+,
+\end{align*}
+as $L = \tilde{O}(1)$ and $P(m)$ can be assumed to be polynomial time.
+Alternative, if the sparsifier is a subgraph, then we can bound the preprocessing time by
+\begin{align*}
+&~
+O((m + 
+\underbrace{\tilde{O}\left(P(m)(1+\epsilon^{-2}) L \log(wW) \right)}_{\text{Preprocessing of $\C$}}
+)L) \\
+\le&~
+\tilde{O}(P(m)(1+\epsilon^{-2}) \log(wW)).
+\end{align*}
+The update time is
+\begin{align*}
+&~\tilde O(L \cdot \left.\underbrace{\tilde O(R(n)(1+1/\epsilon))}_{\text{Recourse of $\C$}}\right.^{L} 
+\cdot \underbrace{\tilde O\left(\left(T(n)+\frac{R(n)P(dS(n))(1+\epsilon^{-2})L\log (wW)}{S(n)}\right)(1+1/\epsilon)\right)}_{\text{Update time of $\C$}}) \\
+\le&~
+(R(n)^{O(L)} + (R(n)/\epsilon)^{O(L)})
+\cdot \left(T(n)+\frac{P(dS(n))\log (wW))}{S(n)}\right)
+\end{align*}
+where we use that $R(n) \ge \tilde{O}(1)$ and $L \ge 1$.
+
+\end{proof}
+

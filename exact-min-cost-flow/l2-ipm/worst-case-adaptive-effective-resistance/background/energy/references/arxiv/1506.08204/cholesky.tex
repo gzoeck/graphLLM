@@ -1,0 +1,215 @@
+\section{Block Cholesky Factorization}\label{sec:cholesky}
+
+Our algorithm uses block-Cholesky factorization to eliminate
+  a block of vertices all at once.
+We now review how block-Cholesky factorization works.
+
+To begin, we remind the reader that Cholesky factorization is the natural
+  way of performing Gaussian elimination
+  on a symmetric matrix:
+  by performing eliminations on rows and columns simultaneously, one preserves the   
+  symmetry of the matrix.
+The result of Cholesky factorization is a representation of a matrix $\MM$
+  in the form $\UU^{T} \UU$,
+  where $\UU$ is an upper-triangular matrix.
+We remark that this is usually written as $\LL \LL^{T}$ where $\LL$ is lower-triangular.
+We have chosen to write it in terms of upper-triangular matrices so as to avoid confusion with the
+  use of the letter $\LL$ for Laplacian matrices.
+
+To produce matrices $\UU$ with 1s on their diagonals, and 
+  to avoid the computation of square roots, one often instead forms a factorization
+  of the form $\UU^{T} \DD \UU$, where $\DD$ is a diagonal matrix.
+Block-Cholesky factorization forms a factorization of this form, but with $\DD$ 
+  being a block-diagonal matrix.
+
+To begin, we must choose a set of rows to be eliminated.
+We will eliminate the same set of columns.
+For consistency with the notation used in the description of multigrid algorithms,
+  we will let $F$ (for finer) be the set of rows to be eliminated.
+We then let $C$ (for coarse) be the remaining set of rows.
+In contrast with multigrid methods, we will have $\sizeof{F} < \sizeof{C}$.
+By re-arranging rows and colums, we can write $\MM$
+  in block form:
+\[
+\MM
+=
+\left[
+\begin{array}{cc}
+\MM_{FF} &\MM_{FC}\\
+\MM_{CF}  & \MM_{CC}
+\end{array}
+\right].
+\]
+Elimination of the rows and columns in $F$ corresponds to writing
+\begin{equation} \label{eqn:blockformula}
+\MM
+= 
+\begin{bmatrix}
+\II  & 0\\
+\MM_{CF} \MM_{FF}^{-1}   & \II
+\end{bmatrix}
+\begin{bmatrix}
+\MM_{FF} & 0\\
+0  & \MM_{CC} - \MM_{CF} \MM_{FF}^{-1} \MM_{FC}
+\end{bmatrix}
+\begin{bmatrix}
+\II  &  \MM_{FF}^{-1} \MM_{FC } \\
+0   & \II
+\end{bmatrix}.
+\end{equation}
+Note that the left and right matrices are lower and upper triangular.
+The matrix in the lower-right block of the middle matrix is the Schur
+  complement of $F$ in $\MM$.
+We will refer to it often by the notation
+\[
+\schur{\MM}{F} \defeq \MM_{CC} - \MM_{CF} \MM_{FF}^{-1} \MM_{FC}.
+\]
+We remark that one can solve a linear system in $\schur{\MM}{F}$
+  by solving a system in $\MM$: one just needs to put zeros coordinates corresponding
+  to $F$ in the right-hand-side vector.
+
+%%
+%%\yintat{It is better to define as Sc(A,F) which is more standard and more convenience for some sections}
+%%\dan{Looks better to me: why not just change the macro?}
+%%\richard{Done}
+
+Recall that
+\begin{equation}\label{eqn:blockLinverse}
+\begin{bmatrix}
+\II  & 0\\
+\MM_{CF} \MM_{FF}^{-1}   & \II
+\end{bmatrix}^{-1}
+=
+\begin{bmatrix}
+\II  & 0\\
+-\MM_{CF} \MM_{FF}^{-1}   & \II
+\end{bmatrix}.
+\end{equation}
+So, if we can quickly multiply by this last matrix,
+  and if we can quickly solve linear systems in $\MM_{FF}$
+  and in the Schur complement, then we can quickly solve systems in $\MM$.
+Algebraically, we exploit the following identity:
+\begin{fact}\label{fact:blockInverse}
+\begin{equation}\label{eqn:blockInverse}
+\MM^{-1}
+=
+\left[
+\begin{array}{cc}
+\II & -\MM_{FF}^{-1} \MM_{FC}\\
+0 & \II
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\MM_{FF}^{-1} & 0 \\
+0 & \schur{\MM}{F}^{-1}
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\II & 0\\
+-\MM_{CF} \MM_{FF}^{-1} & \II
+\end{array}
+\right].
+\end{equation}
+\end{fact}
+
+%\richard{For diagonal $\MM_{FF}$, we do not need the second fact,
+%that's more to handle errors when we approximate $\MM_{FF}^{-1}$
+%with $\ZZ_{FF}^{-1}$}
+
+
+Our algorithms depend upon the following 
+important property of Schur complements of SDDM matrices.
+
+\begin{fact}
+If $\MM$ is a SDDM matrix and $F$ is a subset of its columns,
+the Schur complement
+  $\schur{\MM}{F}$ is also a SDDM matrix.
+\end{fact}
+
+We now mention two other facts that we will use about the
+  $\pleq $ order and Schur complements.
+
+
+\begin{fact}\label{fact:blockSubstitute}
+If $\MM_{FF} \pleq \Mtil_{FF}$, then
+\[
+\begin{pmatrix}
+\MM_{FF} &\MM_{FC}\\
+\MM_{CF}  & \MM_{CC}
+\end{pmatrix}
+\pleq 
+\begin{pmatrix}
+\Mtil_{FF} &\MM_{FC}\\
+\MM_{CF}  & \MM_{CC}
+\end{pmatrix}.
+\]
+\end{fact}
+
+\begin{fact}[Lemma B.1. from~\cite{MillerP13}]
+\label{fact:schurLoewner}
+If $\MM$ and $\Mtil$ are positive semidefinite
+matrices satisfying $\MM \preceq \Mtil$,
+then
+\[
+\schur{\MM}{F} \preceq \schur{\Mtil}{F}.
+\]
+\end{fact}
+
+
+The first idea that motivates our algorithms is that we can sparsify $\MM$
+  and $\schur{\MM}{F}$.
+If $\MM$ is sparse, then we can quickly multiply vectors by $\MM_{FC}$.
+However, to be able to quickly apply the factorization of $\MM^{-1}$ given
+  in Fact~\ref{fact:blockInverse}, we also need to be able to quickly
+  apply $\MM_{FF}^{-1}$.
+If we can do that, then we can 
+  quickly solve systems in $\MM$ by recursively solving 
+  systems in $\schur{\MM}{F}$.
+
+The easiest way to find an $F$ for which we could quickly apply
+  $\MM_{FF}^{-1}$ would be to choose $F$ to be a large independent set,
+  in which case $\MM_{FF}$ would be diagonal.
+Such a set $F$ must exist as we can assume $\MM$ is sparse.
+However, the independent set we are guaranteed to find by the sparsity of $\MM$ is not big enough:
+  if we repeatedly find large independent sets and then sparsify the resulting Schur complements,
+  the error that accumulates could become too big.
+The second idea behind our algorithms is that we can find a large set $F$ for which
+  $\MM_{FF}$ is well-approximated by a diagonal matrix.
+This will allow us to apply $\MM_{FF}^{-1}$ quickly.
+In the next section, we show that a very good choice of $F$ always exists, and that
+  the use of such sets $F$ yields nearly-optimal algorithms for solving linear systems in $\MM$.
+
+% While we do not yet know how to quickly find such sets $F$, 
+%  in Section~\ref{sec:efficientSubset} we show how to find and exploit sets that are almost as good.
+In order to make the entire algorithm efficient, we are still left with the problem of quickly
+  computing a sparsifier of the Schur complement.
+In Section~\ref{sec:vertexSparsify}, we show how to quickly compute and use \textit{Spectral Vertex Sparsifiers},
+  which are sparsifiers of the Schur complement.
+In particular, we do this by expressing the Schur complement as the sum of the Schur complements of two simpler matrices:
+  one with a diagonal $FF$ block, and the other with a better conditioned $FF$ block.
+We handle the matrix with the diagonal block directly, and the matrix with the better conditioned block recursively.
+
+
+% So our first instinct would be to choose
+%   $F$ to be a large independent set.    
+% In this case, $\MM_{FF}$ and $\MM_{FF}^{-1}$ are both diagonal matrices,
+% and easy to evaluate.
+% Unfortunately, the error accumulation of repeatedly sparsifying Schur
+% complements of independent sets becomes too large.
+% This means we will need to work with non-diagonal $\MM_{FF}$,
+% and linear operators that approximate their inverses, $\ZZ_{FF} \approx \MM_{FF}^{-1}$.
+
+% Our algorithms develop two ideas based on these
+% \begin{itemize}
+% \item [1.] We find sets of vertices $F$ so that $\MM_{FF}^{-1}$ is well-approximated by a sparse matrix
+%   or so that multiplication by this operator can be quicky approximated.
+
+% \item [2.] We can sparsify $\MM$ so that $\MM_{CF}$ is sparse,
+% and we can sparsify $\schur{\MM}{F}$ so that all the matrices manipulated by our algorithms are sparse.
+% \end{itemize}
+
+
+
+

@@ -1,0 +1,93 @@
+\label{define_properties} %
+
+In this part, we show how to reduce a large class of  dynamic sparsifier problems to the same problem on expanders with several additional nice properties.
+
+As a warm-up, in \Cref{sec:simple_amortized_reduction}, we show the simplest reduction to expanders that works for an algorithm with amortized update time. This reduction is not strong enough for our main result.
+In \Cref{sec:uniform_degree_reduction}, we strengthen the previous reduction so that we can assume that the expander has almost uniform degree at all time. 
+This amortized reduction is strong enough and will be needed to prove \Cref{thm:main spanner,thm:main cut,thm:main spectral adaptive} in \Cref{part:algorithm}.
+
+Then, our next goal is to extend the reduction further to work with algorithms with worst-case update time.
+We need several tools for doing this. \Cref{sec:pruning} discusses the expander pruning algorithm with \emph{worst-case} update time, which generalizes and improves the one in \cite{NanongkaiSW17}.
+\Cref{sec:sparsification} discusses the extention of the sparsification technique by Eppstein et al. \cite{EppsteinGIN97} which allows the algorithm to assume that the input expander is already quite sparse and the algorithm's task is just to sparsify it even further. This is crucial for the worst-case time reduction.
+Lastly, in \Cref{sec:worst_case_blackbox}, we complete the reduction for algorithms with worst-case update time. This blackbox allows us to obtain the deamortized versions of \Cref{thm:main spanner,thm:main cut,thm:main spectral adaptive} and also easily obtain \Cref{cor:main spectral} in \Cref{part:algorithm}.
+
+ 
+The reduction holds for any graph problem that satisfies a small number of conditions.
+For ease of discussion, let us recall the properties defined earlier: 
+for any graph $G$ and accuracy parameter $\epsilon$, 
+we view a graph problem as a function $\H$ that maps $(G,\epsilon)$ to a set of graphs. 
+We say a dynamic algorithm $\A$ solves $\H(\epsilon)$,  
+if for every input graph $G$  algorithm $\A$ maintains/computes a graph $H \in \H(G,\epsilon)$. 
+For example, we could define $\H(G,\epsilon)$ to be the set of all $\epsilon$-approximate spectral sparsifiers of $G$. 
+Then, we say $\A$ solves $\H(\epsilon)$ if, for any input graph $G$, $\A$ returns an $\epsilon$-approximate spectral sparsifier of $G$. 
+For parameters $0\leq \epsilon,\delta$, we will study problems satisfying the  following properties:
+
+\newcounter{backupequation}%
+\setcounter{backupequation}{\value{equation}}
+\setcounter{equation}{0}
+\begin{align}
+&\text{Let $G'$ be $G$ with edges scaled by up to $e^{\epsilon}$, then $G' \in \H(G,\epsilon)$ and $e^{\epsilon} \cdot G \in \H(G',\epsilon)$.}\\
+&\text{If }H_i \in \H(G_i,\epsilon) \text{ and $0\le s_i$, then }
+\bigcup_{i} s_i\cdot H_i \in \H\left( \bigcup_{i} s_i \cdot G_i, \epsilon \right).\\
+&\begin{array}{l}
+\text{When contracting $W \subset V$ in both $G$ and $H\in\H(G,\epsilon)$,}\\
+\text{let $G'$ and $H'$ be the resulting graphs, then $H' \in \H(G',\epsilon)$.}
+\end{array} \\ 
+&\text{Let $H_1,H_2 \in \H(G, \epsilon)$ and $H \subset H_1$, then $(e^{\delta}-1) H \cup H_2 \in \H(G, \epsilon + \delta)$.}\\
+&\text{If }H \in \H(G, \epsilon) \text{, then }
+\H\left( H, \delta \right) 
+\subset 
+\H\left( G, \delta+\epsilon \right).
+\end{align}
+\setcounter{equation}{\value{backupequation}}
+
+The warm-up amortized reduction from \Cref{sec:simple_amortized_reduction} only needs Property \eqref{con:identity} and \eqref{con:union}. To be able to assume almost uniform degree, the reduction in \Cref{sec:uniform_degree_reduction} additionally need Property \eqref{con:contraction}.
+Then, our reduction in \Cref{sec:worst_case_blackbox} for worst-case algorithms needs all five properties.
+
+
+\endinput
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ In this part we present all the necessary tools for the reduction, i.e., the reduction from the problem of constructing fully dynamic graph sparsifiers on general graphs to constructing decremental graph sparsifiers on expander graphs of almost-uniform degrees.
+
+ 
+Our developed techniques are crucially based on expander decomposition which, for  any graph $G$, returns a decomposition $\bigcup_i G_i$ such that every $G_i$  is an expander graph. While such
+a graph decomposition is known in the static setting as indicated in  \Cref{lem:decomposition}, 
+\Cref{sec:dynamic_expander} presents dynamic algorithms for expander decomposition.
+
+ After this, 
+\Cref{sec:blackbox} presents a generic approach that reduces the problem of constructing dynamic sparsifiers on general graphs to the one of constructing decremental sparsifiers on expander graphs with almost-uniform-degrees.
+In particular,  \Cref{sec:blackbox} uses the more involved  ``almost-uniform-degree expander decomposition''~(i.e., \Cref{thm:dynamicExpanderDecompositionUniformDegree}).
+In comparison to the simply decomposition stated as  \Cref{thm:dynamicExpanderDecomposition}, which only maintains a decomposition $\bigcup_i G_i = G$,
+\Cref{thm:dynamicExpanderDecompositionUniformDegree} 
+additionally  splits for each $G_i$ all high degree nodes into many low degree nodes
+to obtain some expander $G'_i$ of (near) uniform degree.
+Hence, the dynamic algorithm of \Cref{thm:dynamicExpanderDecompositionUniformDegree} 
+also maintains for each $G_i$ a graph $G'_i$
+and sets $X_{v,i}$ that represent the nodes of $G'_i$ that $v \in V(G_i)$ was split into.
+(So contracting each $X_{v,i}$ in $G'_i$ results in graph $G_i$.)
+
+
+ 
+ 
+
+ For simplicity, to grasp the main techniques involved in our analysis,  one could ignore the almost-uniform-degree constraint, and read the relatively easier dynamic expander decomposition~(\Cref{thm:dynamicExpanderDecomposition}) as well as the amortized case analysis of our dynamic algorithm for almost-uniform-degree expanders~(\Cref{sec:blackbox:amortized}) by assuming $G'_i = G_i$, $X_{v,i} = \{v\}$. With this, one could understand the \emph{amortized update time} reduction from the problem of constructing fully dynamic graph sparsifiers for general graphs to constructing decremental graph sparsifiers on expander graphs, without the almost-uniform-degree constraints.
+ 
+ 
+ 
+ 
+  
+  
+  

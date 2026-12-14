@@ -1,0 +1,198 @@
+\section{Introduction}
+
+
+There have been incredible advances in the design of algorithms for 
+  solving systems of linear equations in Laplacian and symmetric, diagonally dominant (SDD) matrices.
+Cohen \textit{et. al.} \cite{CohenKMPPRX} have recently designed algorithms that find $\epsilon$-approximate solutions to such
+  systems of equations in time $O (m \log^{1/2} n \log \epsilon^{-1})$,
+  where $n$ is the dimension of the matrix and $m$ is its number of nonzero entries.
+Peng and Spielman \cite{PengS14}
+  recently discovered the first parallel algorithms that require only poly-logarithmic time and nearly-linear work.
+In this paper, we prove that for every such matrix
+  there is an operator that approximately solves equations in this matrix
+  and that can be evaluated in linear work and depth $O(\log n (\log \log n)^{2})$.
+These operators are analogous to the LU decompositions produced by Gaussian elimination:
+  they take longer to compute than to apply.
+
+We present two fast parallel algorithms for finding solvers that are almost as fast.
+One runs in nearly linear time and polylogarithmic depth (Theorem \ref{thm:black_box}).
+The algorithm presented in Theorem \ref{thm:non_combin_result}
+ has preprocessing depth $n^{o (1)}$, but is more efficient in terms of work 
+and produces a solver whose work and depth are
+ within a logarithmic factor of the best one we can show exists.
+%\footnote{All these bounds can be improved by combining parallel and sequential
+%   solver algorithms.
+%   We will only consider stand-alone solvers for simplicity.}
+   
+A matrix $\AA$ is diagonally dominant if each of its diagonal entries is
+  at least the sum of the absolute values of the off-diagonal entries in
+  its row. 
+The most famous symmetric, diagonally dominant matrices
+  are the Laplacian matrices of graphs: those with non-positive off-diagonal
+  such that every diagonal is exactly equal to the sum of the absolute values
+  of the off-diagonal entries in its row.
+Laplacian and SDD matrices arise in many applications, including the solution
+  of optimization problems such as maximum flow \cite{ChristianoEtAl,KelnerMillerPeng,LeeRS13,Madry13},
+  minimium cost flow \cite{daitch2008faster,lsMaxflow},
+  semi-supervised learning \cite{Zhu03},
+  and the solution of elliptic PDEs \cite{BomanHV04}.
+
+Building on the work of  Vaidya \cite{Vaidya},
+  Spielman and Teng \cite{SpielmanTengLinsolve} discovered that through
+  the use of two constructions in graph theory---sparsifiers and low stretch spanning trees---one
+  could design algorithms for solving such linear equations that run
+  in nearly-linear time.
+Kelner \textit{et. al.} \cite{KOSZ} construct an elementary algorithm
+  for solving SDD systems in nearly linear time that only makes use of
+  low stretch spanning trees.
+Conversely, Peng and Spielman \cite{PengS14} design an algorithm that
+  only uses sparsifiers.
+The present paper builds on their approach.
+
+The parallel algorithm of Peng and Spielman \cite{PengS14}
+  approximates the inverse of a matrix by the sum and product
+  of a small number of sparse matrices.
+The main bottleneck in their algorithm is that all of the matrices it produces
+  have the same dimension, and that the number of these matrices
+  depends on the condition number of the system to be solved.
+This leads to each matrix having an average number of nonzero entries
+  per column that is proportional to the square of the logarithmic of
+  the condition number, leading to work $O ((m + n \log^{3}\kappa) \log \epsilon^{-1})$.
+
+%%  the number of matrices
+%%  in the product, and thus the depth of the algorithm, depends on the
+%%  logarithm of the condition number of the input matrix.
+%%This leads to each matrix having an average number of nonzero entries
+%%  per column that is proportional to the square of the logarithmic of
+%%  the condition number, leading to work $O ((m + n \log^{3}\kappa) \log \epsilon^{-1})$.
+%%Koutis \cite{Koutis14} has shown how to produce these matrices in 
+%% $O(m\log^{2}{n}\log^{2}\kappa\log\log{n})$ work and polylog depth.
+
+Our result improves on the construction of Peng and
+  Spielman~\cite{PengS14} in a number of ways.
+%%First, the depth and work of our new algorithms are independent
+%%  of the condition number of the matrix.
+%%Second, the matrices in the product that approximates the inverse are
+%%  of geometrically decreasing sizes.
+%%This leads to much faster algorithms
+%%%%In the present paper, we improve on the construction of Peng and
+%%%%  Spielman in a number of ways.
+First, the depth and work of our new algorithms are independent
+  of the condition number of the matrix.
+Second, the matrices in the product that approximates the inverse are
+  of geometrically decreasing sizes.
+This leads to much faster algorithms.
+That said, 
+  our efficient algorithms for constructing solvers and spectral vertex sparsifiers
+  critically relies on their work.
+
+We introduce sparsified Cholesky factorization
+  in 
+  in Section \ref{sec:vertexReduce}, where we prove
+  that the inverse of every SDD matrix $\AA $ 
+  can be approximated by an operator that can be evaluated
+  in linear work and depth $O (\log^{2} n \log \log n)$.
+By using this operator as a preconditioner, or by applying iterative refinement,
+  this leads to a solver that produces $\epsilon$-approximate solutions to systems
+  in $\AA$ in work $O (m \log \epsilon^{-1})$ and depth $O (\log^{2} n \log \log n \log \epsilon^{-1})$,
+  where $m$ is the number of nonzeros in $\AA$.
+We begin by eliminating a block consisting of a constant fraction of the vertices.
+The elimination of these vertices adds edges to the subgraph induced on the remaining vertices.
+We use the work of \cite{BSS} to sparsify the modified subgraph
+  (Figure \ref{fig:applyChain}, Lemma \ref{lem:apply_chain} and Theorem \ref{thm:result_BSS}).
+The choice of which vertices we eliminate is important.
+We use subset of vertices whose degrees in their induced subgraph are substantially
+  smaller than in the original graph (see Definition \ref{def:strongDD} and Lemma \ref{lem:subsetSimple}).
+
+
+In Section \ref{sec:existence} we show how to convert this solver into
+  a sparse approximate inverse.
+That is, we show that $\AA$ can be approximated by a product of the form $\UU^T \DD \UU$ where $\UU$
+  an upper-triangular matrix with $O (n)$ nonzero entries and $\DD$ is 
+  diagonal.
+While we can construct this $\UU$ and $\DD$ in polynomial time,
+  we do not yet have a nearly linear time or low depth efficient parallel algorithm that does so.
+
+\iffull{We obtain our best existence result in Section \ref{sec:depth}
+  by reducing the depth of the parallel solvers by a logarthmic
+  factor.}{In the full version, we obtain our best existence result by reducing the depth of the parallel solvers by a logarithmic
+  factor. }The reduction comes from observing that the construction of Section \ref{sec:existence}
+  would have the desired depth if every vertex in $\AA$ and in the smaller
+  graphs produced had bounded degree.
+While we can use sparsification to approximate an arbitrary graph by a sparse one,
+  the sparse one need not have bounded degree.
+We overcome this problem by proving that the Laplacian of every graph
+  can be approximated by a Schur complement
+  of the Laplacian of a larger graph of bounded degree \iffull{(Theorem \ref{thm:degreeReduction})}{}.
+
+%The call structure of our algorithm has much in common with incomplete
+%elimination based solvers~\cite{krishnan2013efficient}.
+%Our convergence analysis is initially motivated by the F-smoothing in algebraic multigrid literature ~\cite[Sec A.5]{trottenberg2000multigrid}. 
+%also similar to those of
+%multigrid algorithms~\cite{notay2012aggregation}.
+%However, we are able to keep all graphs sparse in a provable
+%manner through the use of spectral sparsifiers.
+
+
+We then
+  turn to the problem of computing our solvers efficiently in parallel.
+The first obstacle is that we must quickly compute an approximation
+  of a Schur complement of a set of vertices without actually constructing
+  the Schur complement, as it could be too large.
+This is the problem we call \textit{Spectral Vertex Sparsification}.
+It is analogous to the problem of vertex sparsfication for cut and combinatorial flow problems
+  \cite{LeightonM10,Moitra13}:
+  given a subset of the vertices we must compute a graph on those vertices
+  that allows us to compute
+  approximations of electrical flows in the original graph between vertices in that subset.
+In contrast with cut and combinatorial flow problems,
+  there is a graph that allows for this computation exactly on the subset of vertices,
+  and it is the Schur complement in the graph Laplacian.
+In Section~\ref{sec:vertexSparsify}, we build on the techniques of \cite{PengS14} to give an efficient algorithm for
+  spectrally approximating Schur complements.
+
+The other obstacle is that we need to compute sparsifications of graphs efficiently
+  in parallel.
+We examine two ways of doing this in Section~\ref{sec:algo}.
+The first, examined in Section \ref{ssec:blackBox}, is to use a black-box parallel algorithm for graph sparsification,
+  such as that of Koutis \cite{Koutis14}.
+This gives us our algorithm of best total depth.
+The second, examined in Section \ref{ssec:recursive}, employs a recursive
+  scheme in which we solve smaller linear systems to compute
+  probabilities with which we sample the edges, as in \cite{SpielmanS08:journal}.
+Following \cite{cohen2014uniform}, these smaller linear systems
+  are obtained by crudely sub-sampling the original graph.
+The resulting algorithm runs in depth $n^{o (1)}$, but produces
+  a faster solver.
+We expect that further advances in graph sparsification
+such as~\cite{Allen-ZhuLL15} will result in even better algorithms.
+
+%%
+%%
+%%\begin{figure}[h]
+%%\begin{centering}
+%%\begin{tabular}{|c|c|c|c|c|}
+%%\hline 
+%%\multirow{1}{*}{Theorem} & Sparsifier size &  & \multicolumn{1}{c|}{Preprocess} & \multicolumn{1}{c|}{Solve}\tabularnewline
+%%\hline 
+%%\multirow{2}{*}{\ref{thm:result_BSS}} & \multirow{2}{*}{$O(n)$} & Work & \multirow{2}{*}{$O(\poly(m))$} & $O(m)$\tabularnewline
+%%\cline{3-3} \cline{5-5} 
+%% &  & Depth &  & $O(\log^{2}n\log\log n)$\tabularnewline
+%%\hline 
+%%\multirow{2}{*}{\ref{thm:spanner_result}} & \multirow{2}{*}{$O(n\log n)$} & Work & $O(\cdots)$ & $O(m+n\log n)$\tabularnewline
+%%\cline{3-5} 
+%% &  & Depth & $O(\cdots)$ & $O(\log^{2}n\log\log n)$\tabularnewline
+%%\hline 
+%%\multirow{2}{*}{\ref{thm:non_combin_result}} & \multirow{2}{*}{$O(n\log^{1+o(1)}n)$} & Work & $O(m\log n+n\log^{2+o(1)}n)$ & $O(m+n\log^{1+o(1)}n)$\tabularnewline
+%%\cline{3-5} 
+%% &  & Depth & $O(n^{o(1)})$ & $O(\log^{2}n\log\log n)$\tabularnewline
+%%\hline 
+%%\end{tabular}
+%%\par\end{centering}
+%%
+%%
+%%\protect\caption{Our main results. 
+%%There is a $\log \epsilon^{-1}$ term for the depth and work of solve.
+%%\label{fig:main_result}}
+%%\end{figure}
+%%

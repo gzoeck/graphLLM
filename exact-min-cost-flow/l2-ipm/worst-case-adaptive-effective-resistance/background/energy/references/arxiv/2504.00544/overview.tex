@@ -1,0 +1,205 @@
+\section{Overview}
+\label{sec:overview}
+
+In this overview, we present the techniques to achieve \Cref{thm:main_thm}. To illustrate our ideas, we focus on obtaining an online algorithm that achieves low worst-case recourse. We then outline how to implement these ideas efficiently to obtain an algorithm that also achieves polylogarithmic worst-case update time.
+
+\paragraph{Review: Expander Pruning with Low Amortized Recourse.} Before we present our techniques, we first review how to maintain an expander with low amortized recourse. Here, we focus on a recent proof given most explicitly in \cite{saranurak2021expander} that relies on the max-flow min-cut theorem and that has also been heavily exploited algorithmically. 
+
+We start by describing expander pruning for the special case that was previously mentioned in the introduction: Given a $\phi$-expander $G$ and a set of edges $B \subseteq E$, there is a set $A$ of small volume $O(|B|/\phi)$ such that after \emph{pruning} $A$ from $G$, we recover that the graph $(G\setminus B)[V \setminus A]$ is a $\Omega(\phi)$-expander. 
+
+For this proof, let us define the following flow problem.
+
+\begin{definition}[\cite{saranurak2021expander} flow instance]
+    \label{def:overview_flow_instance}
+    Given a $\phi$-expander graph $G = (V, E)$ and a set $B \subset E$ of edge deletions. Consider the flow network on $G \setminus B$ where for each edge $e \in B$, $8/\phi$ source flow is added to both endpoints of $e$, every vertex $v \in V$ is a sink of capacity $\deg(v)$, and all capacities are of value $8/\phi$. 
+\end{definition}
+
+Let $\ff$ be a maximum flow for the instance above, i.e. a flow that routes the maximum amount of flow from sources to sinks. Consider the most-balanced cut $(A, V \setminus A)$ such that every edge in the cut routes $8/\phi$ units of flow from $A$ to $V \setminus A$. By \emph{most-balanced}, we mean the cut that maximizes $\min\{\vol(A), \vol(V \setminus A)\}$. Let us proof that $A$ satisfies the properties claimed above:
+
+\begin{itemize}
+    \item \underline{$\vol_G(A) = O(|B|/\phi)$:} From the max-flow min-cut theorem, we have that $\ff$ is such that all sinks in $A$ absorb the maximum amount possible, i.e. each vertex $a \in A$ absorbs $\deg_G(a)$ units of flow. Thus, the flow $\ff$ routes at least $\vol_G(A) = \sum_{a \in A} \deg_G(a)$ flow units from sources to sinks. But since each edge $e \in B$ contributes at most $16/\phi$ units to the sources ($8/\phi$ per endpoint), this yields an upper bound on the volume of $A$ of $16|B|/\phi$. 
+
+    \item \underline{$(G \setminus B)[V \setminus A]$ is $\Omega(\phi)$-expander:} Consider any cut  $(S, \bar{S} = V \setminus (S \cup A))$ in the graph $G[V \setminus A]$. Initially, $E_G(S, V \setminus S)$ contains at least $\phi \cdot \vol_G(S)$ edges.\footnote{Note that this claim is slightly incorrect as the volumes in $G$ and $(G\setminus B)[V \setminus A]$ are not proportional and thus the smaller side of a cut does not necessarily align. However, it is not hard to show for moderately large batches $B$, that the number of edges is at least $\frac{\phi}{2}\vol_G(S)$ which suffices for our argument.} Clearly, if half of these edges are still in $(G \setminus B)[V \setminus A]$, then the cut $(S, \bar{S})$ is \emph{not} $\frac{\phi}{2}$-sparse. Otherwise, we have that at least $\frac{\phi}{2} \cdot \vol_G(S) \cdot 8/\phi = 4 \cdot \vol_G(S)$ units of source flow are added to vertices in $S$. By the max-flow min-cut theorem, we further have that since $S$ does not intersect $A$, all of this source flow is routed to sinks by $\ff$. But the total sink capacity of all vertices in $S$ is exactly $\vol_G(S)$ and thus at least $3 \cdot \vol_G(S)$ units of flow are routed out of $S$ by $\ff$. Since no flow is sent into $A$ (by definition of $A$), we thus have that at least $3 \cdot \vol_G(S)$ units of flow are routed through the cut $(S, \bar{S})$ in $(G \setminus B)[V \setminus A]$. And since each edge has capacity at most $8/\phi$, this yields that the number of edges in the cut $(S, \bar{S})$ has to be at least $\frac{3 \cdot \vol_G(S)}{8/\phi} = \Omega(\phi) \cdot \vol_{(G\setminus B)[V \setminus A]}(S)$, as desired.
+\end{itemize}
+
+Next, note that the above proof framework extends almost seamlessly to give a low \emph{amortized} recourse algorithm: presented with a sequence of edge deletions $e_1, e_2, \ldots, e_k$ it can maintain $A$ to be monotonically increasing such that after processing the $t$-th deletion, $(G \setminus \{e_1, e_2, \ldots, e_t\})[V \setminus A]$ is a $c \cdot \phi$-expander, for some $c = \Omega(1)$, and $\vol_G(A)$ is at most $O(t/\phi)$. To obtain a proof of this result, it suffices to observe that the flow problem in \cite{saranurak2021expander} evolves such that when an edge is deleted, the maximum amount of flow that was routed via the edge in a previous flow solution is now added as source flow to both endpoints. Together with the fact that edge deletions can only decrease the capacity of cuts, this yields that each source-sink min-cut $A$ is a superset of all previous source-sink min-cuts. This implies the result.
+
+However, in the above framework, the addition of flow caused by a single edge can result in $A$ growing rapidly: a set of large volume that could route barely through a cut might no longer be able to do so after removing just one more edge from the cut causing it to be entirely added to $A$. And while expander pruning has been heavily studied, no previous algorithm has been given that achieves any non-trivial \emph{worst-case} recourse bound.
+
+\paragraph{Flow Certificates for Refined Expander Pruning.} Next, we describe how to use the above algorithm combined with a simple flow certificate to refine previous pruning techniques. To illustrate the power of this new technique, we show that it already yields an \emph{offline} low worst-case recourse algorithm for expander pruning. In this simpler setting, the algorithm can access the full sequence of deletions from the start. Regardless of the simplification, this already constitutes a significant stepping stone toward obtaining a low worst-case recourse algorithm in the dynamic setting. 
+
+Given a $\phi$-expander $G$, we let $e_1, e_2, \ldots, e_k$ be the deletions to $G$ where $e_t$ is the edge deleted from $G$ at time $t$. We denote by $B \subset E$ the set of all these edges, i.e. $B = \{e_1, e_2, \ldots, e_k\}$. Then, our algorithm first instantiates a \cite{saranurak2021expander} flow instance as described in    \Cref{def:overview_flow_instance} for $G$ where set $B$ is deleted. We recall that this flow instance yields a set $A$ of volume $O(|B|/\phi) = O(k/\phi)$ such that $G[V \setminus A] \setminus B$ is a $\frac{\phi}{4}$-expander. 
+
+Given this set $A$, our algorithm initializes a flow $\ff$. This flow $\ff$ is taken to be an arbitrary flow that routes $\deg_G(a)$ units of flow from every vertex $a \in A$ to sinks $b \in V \setminus A$ of capacity $\deg_{G}(b)$ in a network with unit edge capacity $1/\phi$. Such a flow always exists as long as the volume of $A$ is moderately bounded, i.e. $\vol_G(A) \leq \frac{1}{4} |E|$, which is immediate from the definition of expanders and the max-flow min-cut theorem. For the rest of this section, we assume w.l.o.g. that $\ff$ is acyclic, integral, and non-negative in each coordinate. 
+
+We are now ready to describe our offline algorithm: we output the set $\bar{A}$ of pruned vertices and initialize it to be the empty set. Then, at time $t$, when the edge $e_t$ is deleted from $G$, we update the flow certificate $\ff$ as follows: while $\ff(e_t) > 0$, we backtrack the flow $\ff$ from the head of $e_t$ until we find a vertex $s$ that has no incoming flow. Then, we remove one flow unit from this path and update $\bar{A} \gets \bar{A} \cup \{s\}$ if $s \in A$. We repeat this procedure until there is no flow $\ff(e_t)$ anymore and then delete the edge $e$. 
+
+We next show that the above algorithm maintains set $\bar{A}$ with low \emph{worst-case} recourse and such that when pruning it the graph remains expander. 
+
+\begin{claim}
+At any time step $t$, the graph $G[V \setminus \bar{A}] \setminus \{e_1, e_2, \ldots, e_t\}$ remains a $\frac{\phi}{12}$-expander and $\bar{A}$ grows by at most $1/\phi$ vertices.
+\end{claim}
+\begin{proof}
+To prove the first part of the claim, consider any cut $S \subseteq V \setminus \bar{A}$ with $\vol_{G}(S) \leq \vol_{G}(V \setminus S)$. We now exploit the following dichotomy: 
+\begin{itemize}
+    \item \underline{if $\vol_G(S \cap (V \setminus A)) \geq \frac{1}{3} \vol_G(S)$:} then we have that $|E_G(S, V \setminus A)| \geq \frac{\phi}{4} \vol_G(S \cap (V \setminus A)) \geq \frac{\phi}{12} \vol_G(S)$ where the first inequality follows from the fact that $G[V \setminus A] \setminus \{e_1, e_2, \ldots, e_t\} \supseteq G[V \setminus A] \setminus \{e_1, e_2, \ldots, e_k\}$ is a $\frac{\phi}{4}$-expander and a sub-graph of $G$. 
+    \item \underline{otherwise (i.e. $\vol_G(S \cap (V \setminus A)) < \frac{1}{3} \vol_G(S)$):} then at most half the $\frac{2}{3} \vol_G(S)$ flow originating from $S \cap A$ can be absorbed by sinks in $S \cap (V \setminus A)$ since they have total capacity $\frac{1}{3} \vol_G(S)$, and therefore at least $\frac{1}{3} \vol_G(S)$ flow gets routed out of $S$ on edges of capacity $1/\phi$. Therefore, $|E_G(S, V \setminus S)| \geq \frac{\phi}{3} \vol_G(S)$. Note that we crucially rely here on the property that we only decrease flow paths that start in vertices with no in-coming flow as it ensures that no vertex is removed (by adding it to $\bar{A}$) that is required by the flow certificate $\ff$.
+\end{itemize}
+
+Finally, since the edge capacity of the flow is bounded by $1/\phi$, the set $\bar{A}$ grows by at most $1/\phi$ vertices per edge deletion since we backtrack at most $1/\phi$ flow paths. 
+\end{proof}
+
+\paragraph{Expanders are Robust, Even if the Amortized Pruning Suggests Otherwise.} Let us next give a simple online algorithm that gives a natural de-amortization of the algorithm from \cite{saranurak2021expander} for amortized pruning. However, here we make the (strongly) simplifying assumption that the set $A$ as maintained in \cite{saranurak2021expander}, whenever it is augmented by some vertices $\Delta A$ during time $t$, is afterwards not changed by the algorithm during the time steps $t+1, t+2, \ldots, t + \phi \cdot \vol_G(\Delta A)$. That is after every change to $A$, it enters a \emph{resting period}.
+
+To obtain our online algorithm with $O(1/\phi)$ worst-case recourse, we need to leverage a simple but powerful insight: even if the algorithm \cite{saranurak2021expander} adds many vertices to the pruning set $A$ while processing some $t$-th edge deletion $e_t$, just before the update, the graph $G[V \setminus A] \setminus \{e_1, \ldots, e_{t-1}\}$ was still an $\Omega(\phi)$-expander and since expanders are robust, this single edge deletion $e_t$ should only require us to prune out very little.
+
+More concretely, this suggests the following online algorithm: again we output the set $\bar{A}$ of pruned vertices and initialize it to be the empty set. We initialize the algorithm from \cite{saranurak2021expander} to maintain set $A$ with the well-known guarantees. Then, at time $t$, when the edge $e_t$ is deleted from $G$, the algorithm informs the data structure from \cite{saranurak2021expander} which, in turn, updates the set $A$. Let $\Delta A$ denote the vertices added to $A$ during the current time step $t$. 
+
+Since we have that $G[A \setminus \Delta A] \setminus \{e_1, e_2, \ldots, e_{t-1}\}$ is a $c \cdot \phi$-expander for some $c = \Omega(1)$, we know that there is a flow certificate $\ff$ in this graph that routes $\deg_G(a)$ units of flow from every vertex $a \in \Delta A$ to sinks $b \in V \setminus A$ with edge capacities set to $c/\phi$ for some large hidden constant. Once this flow certificate is computed, at time $t$, we update the flow certificate $\ff$ as before: while $\ff(e_t) > 0$, we backtrack the flow $\ff$ from the head of $e_t$ until we find a vertex $s$ that has no incoming flow. Then, we remove one flow unit from this path and update $\bar{A} \gets \bar{A} \cup \{s\}$ if $s \in A$. We repeat this procedure until there is no flow $\ff(e_t)$ anymore and then delete the edge $e$. Further, at any stage $t, t+1, t+2, \ldots, t+\phi \cdot \vol_G(\Delta A)$, we pick for $1/\phi$ rounds, an edge from $E_G(\bar{A}, V \setminus A)$ that still carries flow in $\ff$ (if one exists) and then backtrack one unit of flow on this edge and remove the flow. 
+
+It is not hard to verify that since at each time, we reduce the amount of source of $\ff$ by at least $1/\phi$ (unless there is no source left), and since initially there is only $\vol_G(A)$ units of source flow, we have that at after time $t + \phi \cdot \vol_G(\Delta A)$, the flow $\ff$ is the empty flow. Thus, by our update rule, we have at this point that $\bar{A} = A$. 
+
+Correctness, i.e. that $G[V \setminus \bar{A}] \setminus \{e_1, e_2, \ldots, e_t\}$ remains a $\Omega(\phi)$-expander follows by extending our proof from the last section which uses the flow certificate $\ff$ and the guarantees on $G[V \setminus A] \setminus \{e_1, e_2, \ldots, e_t\}$. 
+
+\paragraph{Relaxing the Resting Property via Batching and Flow Certificate Composition.} While achieving a resting property as assumed above seems unrealistic, it turns out that a straightforward relaxation of this property is already sufficient for our purposes: we request that the amortized algorithm grows the set $A$ such that at any time $t$ it increases by at most $d \cdot 2^i/\phi$ in volume for some $d = \tilde{O}(1)$ and $i$ being the largest integer such that $t$ is divisible by $2^i$. Thus, we allow for a change to $A$ of order $\tilde{O}(2^i / \phi)$ after every $2^i$ time steps. For a current time $t$, let $t' \leq t$ be the largest index such that that $t'$ is divisible by $2^i$, then we define $\Delta A_i$ to be the empty set if $t'$ is also divisible by $2^{i+1}$ and otherwise we define it to consist of the vertices added to $A$ at time step $t'$. Thus, $\Delta A_i$ was added to $A$ before $\Delta A_{i+1}$ for every $i$ and is of size at most $d \cdot 2^i / \phi$.
+
+Next, we give an algorithm that only adds $\tilde{O}(1/\phi)$ vertices to $\bar{A}$ per update to $G$ and ensures that after time $t+2^{i-1}$ where $t$ divisible by $2^i$, we have $\Delta A_i \subseteq \bar{A}$. For our algorithm, we maintain $\lambda = \lceil \log_2(k) \rceil$ flow certificates $\ff_{\lambda}, \ff_{\lambda-1}, \ldots, \ff_0$ where each flow certificate $\ff_i$ is re-computed at any time $t$ divisible by $2^i$ to route from each source $a \in \Delta A_i$ exactly $(\lambda - i+1) \cdot \deg_G(a)$ units of source flow to sinks in $V \setminus A$ where each sink vertex $v$ has sink capacity $\deg_G(v)$ in the current graph $G[V \setminus (\bar{A} \cup \Delta A_{\lambda} \cup \Delta A_{\lambda-1} \cup \ldots \cup \Delta A_{i-1})]$ with sufficiently large edge capacities in $O(1/\phi)$.
+
+A straightforward strategy would now be to delete $1/\phi$ flow paths from each of these flow certificates as proposed in the previous section. However, this process cannot ensure correctness. The problem is that $\ff_{\lambda}$ is no longer a flow certificate when $A$ is changed again because a lower level flow certificate $\ff_i$ might order a vertex $v$ to be added to $\bar{A}$ but through this vertex, we still route flow in the certificate $\ff_{\lambda}$. 
+
+Instead, we maintain the flow certificate $\ff = \ff_{\lambda} + 2 \ff_{\lambda - 1} + 3 \ff_{\lambda - 2} +  \ldots + (\lambda+1) \ff_0$. It is not hard to observe that this flow sends $\deg_G(a)$ units of flow from every vertex $a \in \Delta A_i$ for any $i$. That is because for every such vertex $a$, the certificates $\ff_{\lambda}, \ff_{\lambda - 1}, \ldots, \ff_{i+1}$, each route at most $\deg_G(a)$ units of flow into $a \in \Delta A_i$ as it appears as a sink in these flow problems, but since $\Delta A_i$ is in $A$ at any stage that $\ff_i, \ff_{i-1}, \ldots, \ff_0$ are computed and thus it does not appear as a sink in these problems. Thus, the amount of flow sent to $a$ by all certificates is at most $(\lambda - i) \deg_G(a)$ units. But since $\ff_i$ sends away $(\lambda - i + 1)\deg_G(a)$ units of flow from $a$, we have that the net flow leaving $a$ is at least $\deg_G(a)$ in $\ff$. Further, each edge carries at most $c' = O(\lambda/\phi)$ flow in $\ff$. For simplicity, we assume for the rest of the section that $\ff$ is acyclic (while this is not true w.l.o.g., a similar property that suffices for our algorithm does hold).
+
+We update the flow certificate $\ff$ similar to how we updated the certificate in the previous section. However, slightly more care is required and we end up with the following update rule: at each time $t$, we first update $\ff$ by removing all flow from the edge $e_t$ that is deleted at the current time from $G$. Again, we do so by backtracking the flow carefully to a vertex that has no in-flow. And thereafter, for $4d c' \cdot \lambda$ rounds (where $d$ bounds the recourse on $A$ and $c'$ is the maximum amount of flow on any edge in $\ff$), we find the smallest index $i$, such that $\Delta A_i \not\subseteq \bar{A}$, then find an edge $e \in E_G(\Delta A_i, V \setminus \bar{A})$ that still carries flow and backtrack the flow on this edge (note that all flow in $\ff$ leaves $\Delta A_i$ via these edges because of the max-flow min-cut theorem). Vertices $a \in A$ with less than $\deg_G(a)$ out-flow in $\ff$ are then added to $\bar{A}$ in the final step of the algorithm to process update $e_t$.
+
+To establish correctness, observe that we reduce the amount of flow $\ff$ that leaves $\Delta A_i$ in each such round by at least $1$ unit, and the total amount of flow on $\Delta A_i$ is at most $c' \cdot \vol_G(A_i) \leq c' \cdot d\cdot 2^i$. It is thus not hard to show that for every index $i$, the flow $\ff$ does not have $\Delta A_i$ in its support after $2^{i-1}$ time steps
+since the computation of $\ff_i$ have passed and therefore re-setting $\Delta A_i$ is safe. 
+
+We can thus conclude that $\ff$ is indeed a flow certificate together with the graph $G[V \setminus \bar{A}] \setminus \{e_1, \ldots, e_t\}$. Since the maximum amount of flow on each edge in $\ff$ is larger by a factor $\lambda+1$ compared to the flow in the last section and each sink vertex might receive up to $\lambda+1$ times its degree units of flow, we can now only argue that it proves that $G[V \setminus \bar{A}]$ is a $\Omega(\phi/\log^2 m)$-expander since $\lambda = O(\log m)$. The recourse can be bounded by $\tilde{O}(1/\phi)$. See \Cref{fig:cut_detection} for an illustration of nesting flow certifcates and the detection of sparse cuts using \cite{saranurak2021expander}-flow instances. 
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width = 10cm]{figures/flow.pdf}
+    \caption{On the left: After deleting the red edges and adding $8/\phi$ source to their endpoints, it is still possible to route the flow to sinks $v \in V$ of capacity $\deg_G(v)$. If this is the case the graph is guaranteed to be a $\phi/10$-expander. Otherwise, a sparse cut $A$ is detected by the algorithm and thereafter the remaining graph $G[V \setminus A]$ is guaranteed to be a $\phi/10$-expander. On the right: Vertex sets $A_1, A_2$ and $A_3$ are yet to be pruned from the graph. Each of these maintains a flow certificate, such that adding them up ensures that the remaining graph is a $\tilde{\Omega}(\phi)$-expander.}
+    \label{fig:cut_detection}
+\end{figure}
+
+\paragraph{An Amortized Online Algorithm with Resting Periods via Increasing Sink Capacities.} Finally, we still need an amortized algorithm that satisfies our relaxed resting period property: we request that the amortized algorithm grows the set $A$ such that at any time $t$ it increases by at most $\tilde{O}(2^i/\phi)$ in volume for $i$ being the largest integer such that $t$ is divisible by $2^i$. 
+
+A natural approach is to use batching techniques: at any time step $t$ we compute $i$, the largest integer such that $t$ is divisible by $2^i$, and then compute a maximum flow $\ff_i$ for the \cite{saranurak2021expander}-flow instance as described in \Cref{def:overview_flow_instance} for the remaining graph $G_i \defeq G[V \setminus (\bar{A} \cup \Delta A_{\lambda} \cup \Delta A_{\lambda-1} \cup \ldots \cup \Delta A_{i+1})]$ and deletion batch $B_i$ containing all the edge deletions that occurred since $\Delta A_{i+1}$ was last updated, i.e. the last $2^i$ edge deletions. As shown directly after the statement of \Cref{def:overview_flow_instance}, such a flow instance yields a set $\Delta A_i$ that has volume at most $\tilde{O}(2^{i}/\phi)$, as well as the guaranteeing that $G_{i + 1}$ is a $\frac{\phi}{4}$-expander \emph{assuming} that $G_i$ is a $\phi$ expander. Furthermore, the set $\Delta A_i$ naturally only gets updated periodically every $2^i$ deletions. 
+
+Unfortunately, the constant loss in expansion per level is not acceptable. Given that $G_\lambda$ has expansion $\phi$, the graph $G_i$ is only guaranteed to be a $\frac{\phi}{4^{\lambda -i}}$-expander, and thus the graph $G_0$ might only have expansion $\frac{\phi}{4^\lambda}$. In particular, for our previous choice $\lambda = O(\log m)$, this only yields the trivial bound $\frac{\phi}{\poly(m)}$ on the expansion of $G_0$. A possible remedy is to drastically decrease the number of levels $\lambda$ to $O(\sqrt{\log m})$. Even though this allows non-trivially bounding the expansion of $G_0$, it introduces an undesirable sub-polynomial loss of $2^{O(\sqrt{\log m})}$ in expansion and growth of the pruned set. 
+
+To recover the desired $\Omega(\phi)$ bound using $\lambda = O(\log m)$ levels, we re-visit the idea of maintaining a single \cite{saranurak2021expander}-flow instance as described in \Cref{def:overview_flow_instance}. When describing the amortized recourse pruning algorithm, we argued that attempting to route a single extra particle of flow on the residual graph might saturate a large cut in the maximum flow instance, and therefore dis-proportionally blow up the size of the set $\Delta A_i$. We next describe a simple technique that remedies this issue. We point out that here, we merely extend a technique which previously appeared in \cite{chen2025parallel}, where it was exploited to parallelize \cite{saranurak2021expander}. 
+
+Recall that given a set of deletions $B \subseteq E$ to a graph $G = (V, E)$ that was initially a $\phi$-expander, a \cite{saranurak2021expander}-flow instance places $\frac{8}{\phi}$ source capacity at vertex $v$ per edge $(u,v)$ in $B$ with endpoint $v$. It sets the sink capacity of every vertex $v \in V$ to $\deg_G(v)$, as well as setting all the edge capacities to $8/\phi$. Then we let $\ff$ denote a maximum flow for this instance, and we again let $(A, V \setminus A)$ be the most balanced cut for which every edge is saturated with flow from $A$ to $V \setminus A$. Then $\vol_G(A) \leq 16 |B|/\phi$ because all the sinks in $A$ are saturated, and $G[V \setminus A]$ remains a $\frac{\phi}{4}$-expander. Now, assume that we are given an update $\Delta B \subseteq E$ consisting of additional edge deletions and want to compute an updated flow $\ff' = \ff + \Delta \ff$, and set $A'$ for the deletion set $B' = B \cup \Delta B$ such that the volume of $\Delta A$ is bounded by $O(|\Delta B|/\phi)$ where $\Delta A = A' \setminus A$.
+
+A simple way to update the flow $\ff$ is to add $\frac{8}{\phi}$ units of source at vertex $v$ for every edge $(u, v)$ in $\Delta B$ with endpoint $v$ and computing a maximum flow $\Delta \ff$ on the residual graph $\dir{G}_{\ff}[V \setminus A]$ after removing the edges in $\Delta B$. Adding $\frac{8}{\phi}$ source to every endpoint ensures that at most $\frac{16}{\phi}$ additional source is routed away per edge adjacent to any $v$ in $\Delta B$, and that the flow $\ff$ is repaired since very deleted edge carried at most $\frac{8}{\phi}$ flow. Therefore, $\ff' = \ff + \Delta \ff$ is a suitable flow. 
+
+To control the size of $\Delta A$, we make the following crucial observation: Adding only $\frac{1}{2} \deg_G(v)$ sink capacity to every vertex initially only worsens the volume bound on $A$ by a factor $2$. Then, we can afford to add an \emph{additional} $\frac{1}{2} \deg_G(v)$ sink capacity to the residual problem after receiving the update $\Delta B$. But this additional sink capacity has to be saturated by every vertex in $\Delta A$, and we therefore obtain that the volume of $\Delta A$ is bounded by $O(|\Delta B|/\phi)$. 
+
+Given this insight, it is easy to extend the scheme to batches $B_\lambda, \ldots, B_0$ arriving one-by-one: We initially set the sink capacity to $\frac{1}{\lambda + 1} \deg_G(v)$, and then increase it by $\frac{1}{\lambda + 1} \deg_G(v)$ when processing each individual batch. This only worsens our volume bound by a $\lambda + 1 = O(\log m)$ factor, while ensuring that the expansion is still bounded by $\Omega(\phi)$. 
+
+\paragraph{Fast Flow Backtracking.} Finally, to turn the ideas presented so far into a fast algorithm, we need to compute and backtrack the flows very efficiently. Setting aside the issue of computing flow certificates, let us first discuss how to backtrack flows efficiently.
+
+To this end, we propose the following simple algorithm: initialize a rooted, directed forest $T$ to be the empty forest. Whenever we remove flow from an edge $(u, v)$, we search for the first edge on the path from $u$ to its root in $T$ that carries $0$ flow if it exists. We remove this edge from $T$. Then, we search for the new root $r$ of $u$ in $T$, and remove $1$ flow from the corresponding path. Finally, we check if there is an edge $e$ adjacent to $r$ carrying non-zero flow into $r$. If such an edge $e = (w, r)$ exists, we add it to $T$. 
+
+Although the above algorithm sometimes backtracks to a vertex that is not a true source, such a vertex $a$ can be erroneously backtracked to at most $\deg_G(a)$ times. If we initially send out an extra $\deg_G(a)$ flow for every vertex $a \in \Delta A_i$, and then only add $a$ to $\bar{A}$ once at least $\deg_G(a)$ units of source were removed from $a$, we maintain that the remaining flow is still an adequate flow certificate. Furthermore, backtracking on such a tree is easy to implement using link-cut trees \cite{ST83}, and this backtracking procedure nicely composes across levels. 
+
+\paragraph{Fast Flow Computations.} Let us next discuss how to make the overall algorithm efficient. We start by discussing how to implement the flow computations efficiently. For now, we focus on obtaining fast amortized update times.  
+
+Since running max-flow algorithms requires us to read in the entire graph $G$, and we often need to compute flow much faster, we turn to the idea already present already in  \cite{orecchia2014flow} to obtain fast \emph{local} flow algorithms. In particular, all the amortized pruning and flow certificates are computed on (almost-)expander graphs and thus can be computed using only very few iterations of Dinitz blocking flow algorithm. Since Dinitz algorithm can be implemented \emph{locally}, we can then argue that the runtime of each flow computation only scales in the support size of the flow.
+
+However, we point out that this leads to various complications in the arguments. The above flow algorithms are only approximate and this requires great care when composing multiple levels in our schemes. However, we overcome these technical difficulties.
+
+Finally, we also need to de-amortize flow computations. Here, we turn to classic de-amortization techniques: we compute the flows for pruning and flow certificates in the background and then only use them once the computation has finished. But at this point $G$ might have evolved and some of the edges that the flow uses no longer be present in $G$. While this is ok for the pruning algorithm, it is not for our flow certificates. But to remedy that flow certificates are no longer up-to-date, we can again use backtracking to repair certificates by removing flow that is on edges no longer in $G$. Since this again might take some time to finish, we might then have to iterate the scheme up to $O(\log m)$ times before completing. As the reader might already suspect, here we sweep many technical details, that require careful implementation, under the rug. 
+
+\paragraph{Expander Pruning with Worst-Case Update Time and Recourse.} The above paragraph completes our description of the algorithm. We summarize briefly: over algorithm internally runs an amortized algorithm that prunes with a new resting property that allows us to only think about $O(\log m)$ batches of pruned sets at any time. We use flow certificates to de-amortize this algorithm as they allow us to explicitly check which vertices can still be pruned later and which require urgent attention. Finally, to de-amortize the runtime of both of these algorithms, we develop new techniques to backtrack flow on flow certificates and design a careful hierarchy to compose flow certificates and to de-amortize flow computations via background computations.
+
+Together, this new framework yields \Cref{thm:double_low_recourse}, our main result. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+

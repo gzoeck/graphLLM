@@ -1,0 +1,949 @@
+
+
+\def\tO{\tilde{O}}
+%\def\out{\operatorname{out}}
+%\def\vol{\operatorname{vol}}
+%\def\U{{\cal U}}
+
+
+
+% height of the hierarchy; 
+\def\height{{\hbar}}
+
+% parameters for the pruning process
+\def\paralpha{\alpha}
+\def\parphi{\phi'}
+
+% corresponding parameters for level $s$
+\def\paralphaS{\alpha_s}
+\def\parphiS{\phi'_s}
+\def\paralphaSp{\alpha_{s+1}}
+\def\parphiSp{\phi'_{s+1}}
+\def\cA{\rho}
+
+
+\def\barP{P}
+\def\P{\tilde{P}}
+\def\poly{\operatorname{poly}}
+
+\def\hatn{\bar{n}}
+\def\hatm{\bar{m}}
+
+\section{Fully Dynamic Expander Hierarchy}
+\label{sec:dynamic_expander_decomposition}
+
+In this section we deal with an undirected unweighted (multi-)graph $G$ that
+undergoes a sequence of fully adaptive vertex and edge updates with the
+restriction that only isolated vertices may be deleted.
+
+We assume that at any time $G$ contains at most $\hatn$ vertices and at most
+$\hatm=\poly(\hatn)$ edges. Further, we fix the following parameters throughout
+this section: $\phi=2^{-\Theta(\log^{3/4}\hatn)}$, $\psi=2^{\Theta(\log^{1/2}\hatn)}$,
+$\alpha=1/\poly(\log\hatn)$ and we let $h=\log_{\psi}(\hatm)=\Theta(\log ^{1/2}\hatn)$
+and $\rho=38^h\psi/\alpha$. The main result of this section is the following theorem.
+
+
+
+%We
+%emphasize that these parameters are fixed throughout this section. (However, we
+%will use parameter $\alpha'$ and $\phi'$ as parameters that can depend on the
+%cluster $U$ we are referring to.)
+% 
+% 
+% 
+% 
+% 
+% 
+%updates consisting of vertex and edge insertions and deletions.
+% 
+% 
+% 
+%vertex insertion
+%and deletions 
+
+\begin{theorem}
+\label{thm:dynamic_R_tree}
+There is a randomized algorithm, for maintaining %that explicitly maintains
+an $(\alpha,\phi)$-expander hierarchy of $G$ with slack $2^{\log^{1/2}(\hatn)}$
+in amortized
+update time $2^{O(\log^{3/4}(\hatn))}$. 
+\end{theorem}
+
+
+%\begin{theorem}
+%\label{thm:dynamic_R_tree}
+%There is a randomized algorithm, that, given a fully dynamic unweighted graph
+%$G$ on at most $\hatn$ vertices (undergoing adaptive edge insertions and deletions),
+%explicitly maintains, with high probability, a
+%$(2^{-O({\log^{1/2}n})},2^{-O(\log^{3/4}n)})$-expander hierarchy of $G$ in
+%amortized update time $2^{O(\log^{3/4} n)}$.
+%\end{theorem}
+
+\noindent
+The above theorem is based on the following theorem that shows that one can
+efficiently maintain an expander-decomposition.
+
+
+\begin{theorem}
+\label{thm:dyn-expander-new}
+There is a randomized algorithm that maintains an $(\alpha, \phi)$-expander decomposition
+$\cal U$ of $G$  with slack $38^h$ together with its contracted graph $G_\U$ with the following properties:
+\begin{itemize}[label=--,itemsep=0ex]
+\item update time: $\tilde{O}(\psi\cdot 38^{2h}/\phi^2)$
+\item amortized recourse (number of updates to $G_\U$):
+$\tO(\rho)=\tO(38^{h}\cdot\psi/\alpha)$\enspace.
+\end{itemize}
+\end{theorem}
+
+\noindent
+With the help of Theorem~\ref{thm:dyn-expander-new} we obtain
+Theorem~\ref{thm:dynamic_R_tree} almost immediately.
+\begin{proof}[Proof of Theorem~\ref{thm:dynamic_R_tree}]
+We maintain an $(\alpha,\phi)$-expander decompositions sequence
+$(G^0,\dots,G^t)$ with slack $38^h$. For this we use algorithms
+$\tilde A_1, \dots, \tilde A_{t_{\max}}$, where $t_{\max}=2^{O(\log^{1/4}\hatn)}$ is an
+upper bound on the depth of the sequence for our choice of $\phi$. The
+algorithm $\tilde A_i$ 
+observes the updates for graph $G^{i-1}$, maintains an
+$(\alpha,\phi)$-expander decomposition $\U^{i-1}$ with slack $38^h$ on this
+graph and generates updates for the contracted graph $G^i:=G_{\U^{i-1}}$. The
+graph $G^0$ corresponds to the input graph $G$.
+The depth $t$ of the maintained expander-hierarchy is determined by
+the first graph $G^t$ in this sequence that does not contain any edges.
+
+Because of the bounded recourse the number of updates that have to be performed
+for a graph $G^i$ in this sequence is at most $\tO(\rho)^i k$, where $k$ is the
+length of the update sequence for $G=G^0$. This results in a total update time of
+$\tO(k\sum_i\rho^i \psi 38^{2h}/\phi^2)=k2^{\tO(\log^{3/4}\hatn)}$.
+\end{proof}
+
+
+
+%\begin{theorem}
+%There is a randomized algorithm that maintains an
+%$(\alpha/38^{h},\phi/38^{h})$-expander decomposition $\U$ and the
+%corresponding xxx
+% 
+% 
+%with amortized update time
+%$\tO(\psi\cdot 38^{2L}/\phi^2)$ and amortized rec o
+% 
+%\end{theorem}
+% 
+%\def\re{RE}
+%\begin{lemma}[Fully Dynamic Expander Decomposition]
+%\label{lem:fully_dynamic_expander_decomposition}
+%There is a randomized algorithm that, given any unweighted graph $G$ that
+%initially contains $m$ edges, undergoing a sequence of at most
+%$O(\phi\vol(G)/(38^{L}\cdot\psi/\alpha))$ adaptive insertions and deletions of
+%edges and isolated vertices, such that $|V(G)|\le n$ and $|E(G)|\le \poly(n)$
+%always holds,
+%%\thatchaphol{why do you need this? $n^{O(1)}$ ok?},
+%maintains an $(\alpha/38^{L},\phi/38^{L})$-expander decomposition in amortized
+%update time $\tilde{O}(\psi\cdot 38^{2L}/(\alpha\phi^2))$ and pre-processing
+%time
+%$\tilde{O}(m/\phi)$. %Moreover, after $k$ updates, the number of new boundary
+%                     %edges is $O(k\psi)$.
+%Moreover, if we denote by $G'_t$ the contraction graph of $G$ after the
+%$t^{th}$ update with respect to the decomposition maintained by the algorithm,
+%then for each $k\ge 1$,
+%$\sum_{t=1}^k\re(G'_t,G'_{t+1})\le O(k\cdot 38^{L}\cdot\psi/\alpha)$,
+%% \thatchaphol{From this statement, the ``recourse'' algorithm can update
+%% $G'_i$ to $G'_{i+1}$ in a much worse way that edit distance. You need to
+%% bound the ``recourse'', not the edit distance.} \thatchaphol{can handle any
+%% length of update sequence?}
+%where $\re(G_1,G_2)$ is the number of updates that to transform graph $G_1$
+%into $G_2$.
+%\end{lemma}
+
+
+
+\subsection{Fully Dynamic Expander Decomposition}
+In this section we prove Theorem~\ref{thm:dyn-expander-new}.
+The theorem follows from the following main lemma.
+
+
+\begin{restatable}[Main Lemma]{lemma}{main}
+%\begin{lemma}
+\label{lem:main}\label{lem:fully_dynamic_expander_decomposition}
+Suppose a graph $G$ initially contains $m$ edges and undergoes a
+sequence of at most $O(\phi m/\rho$) adaptive updates
+such that $V(G)\le \hatn$ and $E(G)\le\hatm$ always hold. Then there
+exists an algorithm that maintains an $(\alpha, \phi)$-expander decomposition
+$\cal U$ with slack $38^h$ and its contracted graph $G_\U$ with the following properties:
+\begin{enumerate}[itemsep=0ex]
+\item update time: $\tilde{O}(\psi\cdot 38^{2h}/\phi^2)$
+\item preprocessing time: $\tilde{O}(m/\phi)$
+\item initial volume of $G_\U$ (after preprocessing): $\tO(\phi m)$
+\item amortized recourse (number of updates to $G_\U$): $O(\rho)=O(38^{h}\cdot\psi/\alpha)$.
+\end{enumerate}
+%\end{lemma}
+\end{restatable}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dyn-expander-new}]
+We simply restart the algorithm from the above lemma whenever an update appears
+that would exceed the update limit. This means
+we have to perform this after $Z=\Theta(\phi m/\rho)+1$ updates.
+
+We have to analyze how this increases
+the update time and the recourse. First observe that before a restart the number of edges can be at
+most $m+Z$. Thus, the restart requires preprocessing time $\tO((m+Z)/\phi)$.
+Amortizing this against the $Z$ updates  increases the amortized update time
+by $\tO(\frac{m+Z}{\phi Z})=\tO(m/(\phi Z)+1/\phi)=\tO(\rho/\phi^2)=\tO(\psi\cdot
+38^{2h}/\phi^2)$, where the last step follows because $\alpha=O(38^h)$.
+
+The amortized recourse increases as follows. Observe that 
+before the restart the total number
+of edges in $G_\U$ is at most $\tO(\phi m+Z\rho)$, because we only experienced
+$Z$ updates and the amortized recourse is $O(\rho)$. We delete all these edges.
+Then we perform a preprocessing step. Since we have at most $m+Z$ edges in $G$, Property~3 from the above lemma
+guarantees that this step inserts at most $\tO(\phi(m+Z))$ edges.
+Overall this increases the amortized recourse by
+$\tO((\phi m+Z\rho+\phi m +\phi Z)/Z)=\tO(\phi m/Z+\rho)=\tO(\rho)$.
+
+This means the restarts only increase the recourse to $\tO(\rho)$.
+\end{proof}
+
+In the remainder of this section we define the details for the ED-process,
+i.e., the algorithm from Lemma~\ref{lem:main}. 
+\subsection*{\mlp}
+
+In order to define the details of the ED-process we first
+define a different process called \mlp. A variant of this process
+will serve as a sub-routine in the ED-process.
+
+The input for the \mlp process is a cluster $U$ that is
+$(\paralpha,\parphi)$-linked for parameters $\paralpha,\parphi$ that are known to the
+process. Then the process receives up to $N\le\parphi\vol_G(U)/\cA$ many updates
+for $G$ that are relevant for $U$, i.e., updates of edges for which at least
+one endpoint is in $U$. We will refer to $N$ as the \emph{update limit}.
+The process maintains a collection of pruned sets
+$\barP^1,\ldots,\barP^\height$ such that $U\setminus \bigcup_s\barP^s$
+is $(\paralpha/38^{\hbar},\parphi/38^{\hbar})$-linked in $G$. Here
+$\height=\lceil\log_\psi(N)\rceil\le h$.
+
+
+%\begin{itemize}
+%\item Input: $(\alpha,\phi)$-linked cluster $U$ of $G$; sequence of updates of $G$ that are
+%relevant for $U$
+%\item Output: Pruned sets $\bar{P}^h_t,\dots,\bar{P}^1_t$ such that for every time step
+%$t$, $U\setminus\cup_\ell \bar{P}^s_t$ is $(\alpha,\phi)$-expanding. 
+%\end{itemize}
+
+
+
+
+The pruned sets are generated by a hierarchy of algorithms $A_{\hbar},\dots,A_1$. The
+algorithm $A_s$ maintains a set $\P^s$ and from time to time it changes
+$\barP^s$ to the current value of $\P^s$. In this respect $\barP^s$ is a
+\enquote{snapshot} of $\P^s$ from an earlier time step. In the following
+$\P^s_t$ and $\barP^s_t$ denote the sets $\P^s$ and $\barP^s$ right after the
+$t$-th update.
+
+
+
+%where $A_\ell$ is responsible for generating/maintaining the pruned set $\barP^s$.
+%$\barP^s_t$ is the pruned set on level $s$ right after the $t$-th update.
+
+
+The precise relationship between $\P^s$ and $\barP^s$ is as follows. For
+constructing/maintaining its sets the level $s$ algorithm $A_s$ partitions the
+update sequence into \emph{batches} of length
+\begin{equation*}
+\ell_s:= \left\{\begin{array}{ll}N&\text{if $s=\hbar$}\\ \psi^s&\text{otherwise.}\end{array}\right.
+\end{equation*}
+each of which
+is partitioned into sub-batches of length $\ell_{s-1}$ ($\ell_0=1$). The $i$-th batch on
+level $s$ contains updates number $(i-1)\ell_s+1,\dots,i\ell_s$. The $j$-th
+sub-batch of the $i$-th batch contains updates
+$(i-1)\ell_s+(j-1)\ell_{s-1}+1,\dots,(i-1)\ell_{s}+j\ell_{s-1}$. As in general
+$N\neq\psi^{\hbar}$ we allow the last batch for an
+algorithm to be incomplete and contain less than $\ell_s$ updates.
+
+
+The algorithm $A_s$ takes a \enquote{snapshot} of $\P^s$ at the start of every
+sub-batch. This means we define $\barP^s_t:=\P^s_{\lfloor
+  t/\ell_{s-1}\rfloor\ell_{s-1}}$ if $t$ does not start a new batch; otherwise
+$\barP^s_t:=\emptyset$ as $\P^s_t$ is reset at the start of a batch.
+
+
+%as the set $\P^s$ at the
+%start of the current sub-batch. \hrnote{this is not completely correct; what if
+%we are at a start of a batch; the value of the current formula is from the end
+%of the last sub-batch but now we reset $\P^s$ to $\emptyset$}
+
+
+
+
+How is a set $\P^s_t$ constructed? The construction of the set $\P^s_t$ on level $s$
+depends on the sets $\barP^{s'}_t$, $s'>s$. Let $Q^s_t:=\bigcup_{s'>s}\barP^{s'}_t$
+and observe that this set does not change during a batch for algorithm $A_s$.
+%because algorithms $A_{s'}$, $s'>s$ do not generate snapshots during a batch
+%for algorithm $A_s$. 
+At the beginning of a batch $A_s$ initializes $\P^s:=\emptyset$ (since
+  this is also the start of a sub-batch it means also $\barP^s=\emptyset$ at
+  this point). Then it
+simulates a run of the algorithm for fully dynamic expander pruning
+(Theorem~\ref{thm:dynamic_expander_pruning}) on subset $U\setminus Q_t^s$
+for the $\ell_s$ updates of the batch. For this run it uses parameters
+$\paralphaS:=\paralpha/38^{\height-s}$ and $\parphiS:=\parphi/38^{\height-s}$
+and $w:=\paralpha/\parphi$.
+
+In order for the simulation to be valid we have to make sure that the
+preconditions of Theorem~\ref{thm:dynamic_expander_pruning} are met.
+In particular we require that $U\setminus Q_t^s$ is
+$(\paralphaS,\parphiS)$-linked and that
+the number of updates in a batch is at most the update limit of the expander
+pruning algorithm in Theorem~\ref{thm:dynamic_expander_pruning}.
+
+\begin{claim}[Correctness]
+\label{cla:correctness}% we want this also for s=0
+For $s\in \{0,\dots,\hbar\}$ the following properties hold.
+\begin{enumerate}
+\item $U\setminus Q_t^s$ is $(\paralphaS,\parphiS)$-linked; \label{correctA}
+\item $\ell_{s}\le\parphiS\vol_G(U\setminus Q^s_t)/120\le\parphiS\vol(G[U\setminus Q^s_t]^w)/120$;   \label{correctB}
+%\item $\vol_G(U\setminus Q^s_t)\ge \vol_G(U)/2^{\hbar-s}$; \label{correctC}
+\end{enumerate}
+\end{claim}
+\begin{proof}
+We prove the lemma via induction. For the base case $s=\hbar$ the
+set $Q_t^{\hbar}$ is empty. Then the above properties directly follow from the
+precondition of the input cluster $U$ and the fact that
+$N\le\parphi\vol_G(U)/\cA$.
+
+Now, suppose that the statement holds for $s+1$. We prove it for $s$.
+From the fact that the statement holds for $s+1$ we are guaranteed that the
+simulation of the dynamic expander pruning that is performed by algorithm
+$A_{s+1}$ is valid.
+
+
+
+Part~1 follows because $U\setminus Q_t^s$ is the
+unpruned part that results from the execution of 
+Theorem~\ref{thm:dynamic_expander_pruning} by $A_{s+1}$. This theorem guarantees
+that $G[U\setminus Q_t^s]^w$ is a $(\phi_{s+1}/38)$-expander with $w=\paralpha_{s+1}/\parphi_{s+1}$. But this also means
+that $G[U\setminus Q_t^s]^w$ is a $\phi_{s}$-expander with $w=\paralphaS/\parphiS$.
+
+Theorem~\ref{thm:dynamic_expander_pruning} also gives the following property
+for $\barP_t^{s+1}$:
+%\begin{equation*}
+%\item
+\begin{equation*}
+\vol_G(\barP_t^{s+1})\le\tfrac{32}{\parphiSp}\ell_{s+1}\le\tfrac{32}{\parphiSp}\parphiSp\vol_G(U\setminus
+Q^{s+1}_t)/120
+\le \tfrac{1}{2}\vol_G(U\setminus Q_t^{s+1})\enspace,
+\end{equation*}
+where Step~1 is due to Theorem~\ref{thm:dynamic_expander_pruning} and Step~2 is
+due to induction hypothesis.
+Hence,
+\begin{equation*}
+\begin{split}
+\vol_G(U\setminus Q_t^s)
+&=\vol_G(U\setminus Q_t^{s+1})-\vol_G(\barP_t^{s+1})
+\ge \tfrac{1}{2}\vol_G(U\setminus Q_t^{s+1})\enspace.
+%&\ge \tfrac{1}{2}\vol_G(U)/2^{\hbar-s-1}
+%\ge \vol_G(U)/2^{\hbar-s}\enspace.
+\end{split}
+\end{equation*}
+We can use this relationship to obtain a bound on $\ell_s$, which gives the
+second part of the claim. We differentiate two cases. If $s=\hbar-1$ we get
+\begin{equation*}
+\begin{split}
+\ell_s
+&\le N\le \parphi\vol_G(U)/\cA =  38\parphi_s\vol_G(U\setminus
+Q_t^{s+1})/\cA
+\le 76\phi_s'\vol_G(U\setminus
+Q_t^{s})/\cA\\
+&\le \parphiS\vol_G(U\setminus
+Q_t^{s})/120\enspace,\\
+\end{split}
+\end{equation*}
+where the equality uses the fact that $U\setminus Q_t^{s+1}=U$ for $s+1=\hbar$.
+If $s<\hbar-1$ we have
+\begin{equation*}
+\begin{split}
+\ell_s
+&=\ell_{s+1}/\psi
+\le\parphi_{s+1}\vol_G(U\setminus
+Q_t^{s+1})/(120\psi)
+\le38\parphi_{s}2\vol_G(U\setminus
+Q_t^{s})/(120\psi)\\
+&\le\parphiS\vol_G(U\setminus Q_t^s)/120\enspace,
+\end{split}
+\end{equation*}
+for sufficiently large $n$ as $\psi=\omega(1)$. This gives Part~2 of the claim. 
+\end{proof}
+
+\noindent
+Claim~\ref{cla:correctness}
+guarantees that a pruned set $\barP^s_t$ is generated by a
+valid run of the expander pruning algorithm from
+Theorem~\ref{thm:dynamic_expander_pruning} on cluster $U\setminus Q_t^s$
+with parameters $\parphiS, \paralphaS$.
+Therefore it fulfills the following properties guaranteed by this
+theorem.
+
+\begin{claim}\label{cla:help}
+A set $\barP_t^s$ fulfills the following properties.
+\begin{enumerate}[itemsep=0pt]
+\item $\vol_G(\barP^s_t)\le 32\ell_s/\parphiS=O(\psi^s/\parphiS)$\hfill(from Property~2a in Theorem~\ref{thm:dynamic_expander_pruning})\label{hpro:A}
+\item $|E_G(\barP^s_t,U\setminus Q_t^s\setminus\barP_s^t)|\le 16\ell_s=O(\psi^s)$\hfill({from Property~2b in Theorem~\ref{thm:dynamic_expander_pruning}})\label{hpro:B}
+\item $|E_G(\barP^s_t,V\setminus (U\setminus Q_t^s))|\le 16\ell_s/\paralphaS=O(\psi^s/\paralphaS)$\hfill({from
+  Property~3 in Theorem~\ref{thm:dynamic_expander_pruning}})\label{hpro:C}
+\item $\out_G(\barP^s_t)\le 32\ell_s/\paralphaS=O(\psi^s/\paralphaS)$ \label{hpro:D}
+\end{enumerate}
+\end{claim}
+\begin{proof}
+The first three properties are directed consequences of
+Theorem~\ref{thm:dynamic_expander_pruning}. The last one follows from
+Property~2 and Property~3 because
+$\out_G(\barP_s^t)
+=|E_G(\barP_s^t,V\setminus (U\setminus Q_t^s))|
++|E_G(\barP_s^t,U\setminus Q_t^s\setminus\barP_s^t)|$.
+\end{proof}
+
+
+\def\cut{\operatorname{cut}}
+
+\begin{claim}
+\label{cla:cluster-properties}
+At any time, the cluster $U\setminus\bigcup_s\barP^s_t=U\setminus Q_t^0$ maintained by the multilevel
+pruning process fulfills the following properties:
+\begin{enumerate}[itemsep=0pt]
+\item $U\setminus Q_t^0$ is $(\paralpha/38^h,\parphi/38^h)$-linked in $G$ \label{cluster-proA}
+\item $\vol(U\setminus Q_t^0)\ge\tfrac{1}{2}\vol_G(U)$.\label{cluster-proB}
+\item $\cut_U(Q_t^0)\le 48N$.\label{cluster-proC}
+\end{enumerate}
+\end{claim}
+\begin{proof}
+Part~1 directly follows by applying the above Claim~\ref{cla:correctness} for
+$s=0$ and using $\hbar\le h$.
+For the remaining parts first observe that
+$\sum_{s=1}^\hbar\ell_s=\sum_{s=1}^{\hbar-1}\psi^s+N\le 3N$. For Part~2 we estimate
+$\vol_G(Q_t^0)$ by
+\begin{equation*}
+\vol_G(Q_t^0)\le{\textstyle \sum_s}\vol_G(\barP^s_t)\le {\textstyle
+  \sum_s}32\ell_s/\parphi_s\le32\cdot 38^h/\parphi\cdot 3N
+\le \vol_G(U)/10\enspace,
+\end{equation*}
+where the second step uses Property~1 from Claim~\ref{cla:help}, and the last
+step uses $N\le\phi'\vol_G(U)/\cA$. This implies $\vol_G(U\setminus Q_t^0)\ge \vol_G(U)/2$.
+Part~3 follows because
+\begin{equation*}
+\begin{split}
+\cut_U(Q_t^0)
+&=|E_G(Q_t^0,U\setminus Q_t^0)|
+=|E_G({\textstyle\bigcup_s}\barP_t^s,U\setminus Q_t^0)|
+=\textstyle{\sum_s}|E_G(\barP_t^s,U\setminus Q_t^0)|\\
+&\le\textstyle{\sum_s}|E_G(\barP_t^s,U\setminus Q_t^{s+1})|
+\le\textstyle{\sum_s}16\ell_s
+\le 48N\enspace,
+\end{split}
+\end{equation*}
+where the second inequality is due to Claim~\ref{cla:help} (Part~\ref{hpro:B}).
+\end{proof}
+
+
+
+\begin{comment}
+\color{cyan}
+\begin{corollary}
+\label{cor:mlp_update_time}
+For each $1\le s\le \hbar$, the amortized update time for algorithm $A_s$ is
+$\tilde{O}((\parphiS)^2)=\tilde{O}((38^{\hbar-s}/\parphi)^2)$. This follows
+because the running time is dominated by executing the expander pruning
+algorithm from Theorem~\ref{thm:dynamic_expander_pruning}. This has an
+amortized running time of $\tilde{O}((\parphiS)^2)$.
+\end{corollary} 
+%\begin{proof}
+%Fix an index $2\le s\le \tL$. From Claim~\ref{obs:cluster_linkedness}, we know
+%that, in each stage of $M_s$, the initial working cluster is
+%$(\alpha'/38^{\tilde L-s}, \phi'/38^{\tilde L-s})$-linked in $G$. From
+%Theorem~\ref{thm:dynamic_expander_pruning}, the amortized update time by $M_s$
+%is $\tilde O((38^{\tilde L-s}/\phi')^2)=\tilde O((38^{L-s}/\phi')^2)$. Consider
+%now machine $M_1$, from Claim~\ref{obs:cluster_linkedness}, in each stage of
+%$M_1$, the initial working cluster is
+%$(\alpha'/38^{\tilde L-1}, \phi'/38^{\tilde L-1})$-linked in $G$. Recall that
+%upon each update, the machine $M_1$ makes an individual run of the algorithm in
+%Theorem~\ref{thm:dynamic_expander_pruning} handling all updates in this stage
+%so far (there are at most $\psi$ of them). From
+%Theorem~\ref{thm:dynamic_expander_pruning}, the amortized update time by $M_1$
+%is
+%$\tilde O(\psi\cdot(38^{\tilde L}/\phi')^2)=\tilde
+%O(\psi\cdot(38^{L}/\phi')^2)$.
+%\end{proof}
+
+
+
+%We use the following observations on analyzing the update time of \cp.
+%The following observations follow from the definition of sets $\{\tilde P^s\}_{1\le s\le \tL}$, the definition of an $(\alpha,\phi')$-decomposition, Theorem~\ref{thm:decomp} and Theorem~\ref{thm:dynamic_expander_pruning}, and the property of \mlp that a stage on machine $M_s$ has length $O(\psi^{s})$.
+\begin{corollary}
+\label{obs:downward_inter}
+For each $1\le s\le \hbar$, at any time,
+$|E_G(\barP^s_t, V\setminus \barP^s_t)|\le O(\psi^s/\alpha)$.
+\end{corollary}
+\begin{proof}
+$A_s$ starts its pruning operation on a subset $H:=U\setminus Q_t^s$. According
+to Property~2 of Theorem~\ref{thm:dynamic_expander_pruning}
+$|E_G(\P_t^s,H\setminus P_t^s)|\le 16\ell_s$ always holds, because at most $\ell_s$ pruning
+steps are performed. From  Property~3 of Theorem~\ref{thm:dynamic_expander_pruning}
+$|E_G(\P_t^s, V\setminus H)|\le 16\ell_s/\alpha$. This gives that
+$|E_G(\P^s_t, V\setminus \P^s_t)|\le O(\psi^s/\alpha)$ always holds, and, hence
+it also holds for the \enquote{snapshots} $\barP^s_t$.
+\end{proof}
+
+
+
+%\bigskip
+%From Claim~\ref{obs:cluster_linkedness}, the working graph at the beginning of
+%each stage on machine $M_s$ is $(\alpha/38^{\hbar-s}, \phi'/38^{\hbar-s})$-linked
+%in $G$. From the discussion in the proof of Claim~\ref{obs:cluster_linkedness},
+%the number of updates handled in a stage of $M_{s+1}$ is proper for the
+%algorithm of the run of the algorithm in
+%Theorem~\ref{thm:dynamic_expander_pruning} within the stage. Therefore, from
+%the second property of Theorem~\ref{thm:dynamic_expander_pruning}, the number
+%of edge between $\tilde P^s$ and
+%$U\setminus(\bigcup_{s\le j\le \hbar}\tilde P^j))$ is at most $O(\psi^s)$. From
+%the third property of Theorem~\ref{thm:dynamic_expander_pruning}, the number of
+%edges between $\tilde P^s$ and
+%$(V\setminus U)\cup (\bigcup_{s\le j\le \hbar}\tilde P^j)$ is at most
+%$O(\psi^s/\alpha)$. Altogether, we have
+%$|E(\tilde P^s, V\setminus \tilde P^s)|\le O(\psi^s/\alpha)$.
+%\end{proof}
+
+
+
+\begin{observation}
+\label{obs:intra}
+For each $1\le s\le \hbar$, at any time, the number of inter-cluster edges
+between clusters of the CD-process on $U$ in $\barP^s$ is at most
+$\tilde O(\psi^s\cdot 38^{L})$.
+\end{observation}
+\begin{proof}
+From the definition of \mlp and Theorem~\ref{thm:dynamic_expander_pruning}, the
+volume of $\barP^s$ is always at most $O(\psi^{s}/(\phi'/38^{\hbar}))$. From
+the definition of an $(\alpha,\phi')$-expander decomposition, the number of
+inter-cluster edges between the cluster in $\barP^s$ is at most
+$\tilde O( \phi'\cdot\psi^{s}/(\phi'/38^{\hbar}))=\tilde O(\psi^s\cdot 38^{L})$.
+\end{proof}
+\end{comment}
+
+\subsection*{\ep and \cp}
+The \ep process (ED-process) for maintaining the expander decomposition is a process that
+uses a variant of the \mlp process as a sub-routine. We refer to
+this variant as a \cp process (CD-process). The ED-process
+gets as input a cluster $U$ in a graph $G$, parameters $\paralpha, \parphi$ and
+a sequence of updates relevant for $U$. 
+It first computes an $(\paralpha,\parphi)$-linked expander decomposition $\U$ of
+$U$ using Theorem~\ref{thm:decomp}. For each $U_i\in\U$ with expansion
+parameter $\phi_i$ it then starts a CD-process on $U_i$ with parameters
+$\paralpha$ and $\phi_i$.
+
+A CD-process is a \mlp process with a slight tweak. Whenever, the
+\mlp process (with parameters $\paralpha,\parphi$) as described in
+the previous section changes a set $\barP^s$, the CD-process starts an
+ED-process on this set (with parameters $\paralpha,\parphi$). 
+% 
+%the CD-process has an update limit $N=O(1)$ and simply maintains 
+%an expander-decomposition by doing a complete recomputation using the algorithm
+%from Theorem~\ref{thm:decomp} upon each update.
+
+There is one further complication in the definition of an ED-process, which
+concerns the update limits of the CD-processes. An ED-process handles
+CD-processes for several clusters. It may happen that one of the CD-processes
+on some cluster $U_i$ reaches its update limit $N$---we say the CD-process
+\emph{expires}. In this case if another update for the cluster appears
+the ED-process does the following: it uses
+Theorem~\ref{thm:decomp} on the cluster $U_i$ with parameters $\paralpha, \parphi$
+and starts a new CD-process on each generated sub-cluster $U_{ij}$ (with parameters
+$\paralpha, \phi_j$). We call this step a \emph{restart} of cluster $U_i$. 
+
+There is one subtle issue about the above definition. The CD-process is
+recursive. The non-recursive case happens when $\vol_G(U)< \rho/\phi'$. Then
+the CD-process has an update limit $N=\lfloor\phi'\vol_G(U)/\rho\rfloor=0$.
+This means any update triggers a restart of the CD-process, which results in
+computing an expander decomposition for $U$ from scratch.
+
+
+
+\begin{observation}
+The parameter $\parphi$ passed to a CD-process or an ED-process on any level of
+the recursion is at least $\phi$, where $\phi$ is the parameter for the root ED-process.
+\end{observation}
+
+
+The following claim means that an ED-process automatically fulfills
+Property~\ref{ed:expanding} and Property~\ref{ed:localboundary} of an
+$(\alpha,\phi)$-boundary-linked expander decomposition with slack $38^h$.
+
+
+
+
+
+\begin{claim}
+\label{cla:edproperties}
+An ED-process with parameters $\alpha,\phi$ maintains a cluster-partition $\U$ s.t.\
+\begin{itemize}[label=--,itemsep=0pt]
+\item A cluster $U_i\in \U$ is $(\alpha/38^{h},\phi_i/38^{h})$-linked, with $\phi_i\ge\phi$
+\item A cluster $U_i\in \U$ fulfills $\out_G(U_i)\le\tO(\phi_i\vol_G(U_i))$.
+\end{itemize}
+\end{claim}
+\begin{proof}
+The clusters that are maintained by the ED-process are the sets
+$U\setminus Q_t^0$ that are maintained by the various CD-processes on various
+levels of the recursion ($U$ being the set on which the process was started).
+
+A CD-process is always started with parameters
+$(\alpha,\varphi)$ for a set $U$ that results from the expander-decomposition
+algorithm of Theorem~\ref{thm:decomp} (run with parameters $\alpha$ and
+$\phi'\ge\phi$). This set is $(\alpha,\varphi)$-linked for $\varphi\ge\phi'$
+according to this theorem. Then the first part is a direct consequence of
+Claim~\ref{cla:cluster-properties} (Part~\ref{cluster-proA}).
+
+For the second part again observe that a CD-process is started with parameters
+$(\alpha,\varphi)$ for a set $U$ that results from the expander-decomposition
+algorithm of Theorem~\ref{thm:decomp}. This gives that
+$\out_G(U)\le\tO(\varphi\vol_G(U))$ at the start of the CD-process.
+
+The update limit guarantees that at most $O(\varphi\vol_G(U))$ updates are performed.
+This means while the CD-process is active it fulfills
+$\out_G(U)\le\tO(\varphi\vol_G(U))$.
+Claim~\ref{cla:cluster-properties} (Part~\ref{cluster-proC}) guarantees that
+the additional edges that are added by the pruning process are
+$O(N)=\tO(\varphi\vol_G(U))$, as well. This means
+$\out_G(U\setminus Q^0_t)=\tO(\vol_G(U))$. Finally,
+Claim~\ref{cla:cluster-properties} (Part~\ref{cluster-proB})
+gives that $\vol_G(U\setminus Q^0_t)\ge\vol_G(U)/2$.
+\end{proof}
+
+
+\paragraph{Amortized Update Time of the CD-process.}
+In the following we analyze the amortized update time of a CD-process. The cost
+for a CD-process on some cluster $U$ with parameters $\paralpha,\parphi$
+consists of the following parts:
+\begin{enumerate}[A.] 
+\item \label{costA} The cost for each algorithm $A_s$, which consists of
+      \begin{enumerate}[1.]
+          \item the cost for simulating the expander pruning algorithm from
+                Theorem~\ref{thm:dynamic_expander_pruning};
+          \item the cost for starting an ED-process on each generated set $\barP_t^s$.
+      \end{enumerate}
+\item \label{costD}The cost for maintaining pointers from vertices in $G$ to the
+corresponding cluster vertex in $G_\U$.
+\item \label{costB}The cost for performing a restart on the cluster $U$ when the CD-process expires.
+\item \label{costC}The recursive cost incurred by CD-processes on lower levels of the
+      recursion.
+\end{enumerate}
+
+
+\noindent
+\textit{Part~\ref{costA}~}
+The amortized cost for $A_s$ to simulate a step of the expander pruning algorithm is
+$\tilde{O}((\parphiS)^2)=O((38^{\hbar-s}/\parphi)^2)$ due to Theorem~\ref{thm:dynamic_expander_pruning}.
+Summing over all $s$ gives that the amortized simulation cost (i.e.\ cost A.1) over all
+algorithms $A_s$ is only $O(38^{2\hbar}/\parphi^2)$.
+% 
+% 
+%\medskip
+%\noindent
+
+The cost for starting an ED-process on each generated set $\barP_t^s$ is
+dominated by the running time for an expander-decomposition algorithm from Theorem~\ref{thm:decomp}.
+This has running time $\tO(\out_G(\barP_t^s)/\parphi^2+\vol_G(\barP_t^s)/\parphi)$.
+From Part~\ref{hpro:B} and Part~\ref{hpro:C} of Claim~\ref{cla:help} we get
+$\out_G(\barP_t^s)=O(\psi^s/\paralphaS)$ and $\vol_G(\barP_t^s)=O(\psi^s/\parphiS)$.
+This gives a total running time of
+
+\begin{equation*}
+\tO\Big(\psi^s(\tfrac{1}{\paralphaS\parphi^2}+\tfrac{1}{\parphiS\parphi})\Big)
+=\tO\Big(\psi^s38^{\hbar-s}(\tfrac{1}{\paralpha\parphi^2}+\tfrac{1}{\parphi^2})\Big)
+=\tO\Big(\psi^s38^{\hbar-s}/(\alpha\parphi^2)\Big)\enspace.
+\end{equation*}
+
+
+We
+have to perform this operation at the end of every sub-batch, i.e., we can amortize the cost
+against the $\ell_{s-1}=\psi^{s-1}$ updates in the sub-batch. Therefore, the
+amortized cost of algorithm $A_s$ to start an ED-process is
+$\tO(\psi38^{\hbar-s}/(\alpha\parphi^2))$. Summing this over all $s$ gives
+an amortized cost for Part~A.2 of $\tO(\psi38^\hbar/(\alpha\parphi^2))$.
+
+Combining this with the simulation cost gives that the amortized cost for
+Part~A is
+$\tO(\psi38^{\hbar}/\parphi^2\cdot(38^{\hbar}+1/\alpha))
+=\tO(\psi38^{2\hbar}/\parphi^2).
+$
+
+
+\medskip
+\noindent
+\textit{Part~\ref{costD}~} Whenever we initialize a CD-process we also
+initialize a pointer for every vertex in $U$ to point to the cluster node in
+$G_\U$ corresponding to the set $U$. Later this pointer is changed for the
+nodes that are pruned as these then belong to different clusters. However, the
+running time is $O(|U|)$ whenever we intialize a CD-process on some cluster
+$U$. As a CD-process is always started on some cluster that results from the
+static expander-pruning algorithm of Theorem~\ref{thm:decomp} we can amortize
+the cost for maintaining poionters against the cost of the expander-pruning
+algorithm
+
+
+
+\medskip
+\noindent
+\textit{Part~\ref{costB}~}
+The cost for a restart is dominated by running the expander-decomposition
+algorithm from Theorem~\ref{thm:decomp} for the cluster $U$. This is 
+$\tO(\out_G(U)/\parphi^2+\vol_G(U)/\parphi)$ due to Theorem~\ref{thm:decomp}.
+Observe that a restart is only performed after $\lfloor\phi'\vol_{G'}(U)/\cA\rfloor+1$
+updates (the first $\lfloor\phi'\vol_{G'}(U)/\cA\rfloor$ to reach the update
+limit and one further update to trigger a restart).  Here,
+$G'$ refers to the graph at the time that the CD-process on $U$ was started. 
+We use the following claim.
+\begin{claim}
+\label{cla:superhelpful}
+Let $G$ and $G'$ denote the current graph and the graph at the
+time that the CD-process was started, respectively. Then 
+\begin{itemize}[label=--,itemsep=0pt]
+\item$\vol_G(U) = O(\vol_{G'}(U))$
+\item$\out_G(U) = \tO(\phi'\vol_{G'}(U))$
+\end{itemize}
+\end{claim}
+\begin{proof}
+We have
+%\begin{equation*}
+%\begin{split}
+$\vol_G(U)
+\le \vol_{G'}(U)+2\parphi\vol_{G'}(U)/\rho=O(\vol_{G'}(U))$, %\enspace,
+%\end{split}
+%\end{equation*}
+because an update can increase the volume by at most 2. Further, we have
+%\begin{equation*}
+%\begin{split}
+$\out_G(U)
+\le \out_{G'}(U)+2\parphi\vol_{G'}(U)/\rho
+=\tO(\phi'\vol_{G'}(U))$, %\enspace,
+%\end{split}
+%\end{equation*}
+because Property~\ref{ed:localboundary} of an expander
+decomposition gives $\out_G'(U)\le\tO(\parphi\vol_{G'}(U))$.
+\end{proof}
+
+\noindent
+Using these inequalities we get that the cost for the restart is at most
+%\begin{equation*}
+$\tO(\out_G(U)/\parphi^2+\vol_G(U)/\parphi)
+=\tO(\vol_{G'}(U)/\phi')$. %\enspace.
+%\end{equation*}
+We can amortize this cost against $N+1$ 
+updates. This gives an amortized
+cost of $\tO(\rho/\parphi^2)$ for the restarts.
+
+\medskip
+\noindent
+\textit{Part~\ref{costC}~}
+The following claim shows that incorporating the cost for the recursion only
+increases the cost by a logarithmic factor.
+\begin{claim}
+An update that is relevant for a CD-process {\cal C} on cluster $U$ can be relevant
+for at most $O(\log(\vol_G(U)))$ sub CD-processes of {\cal C}.
+\end{claim}
+\begin{proof}
+At any time the set of subsets on which a CD-process is running forms a laminar
+family. In addition suppose we have a CD-process running on subset $U$. A sub
+CD-process will  be startet on some subset of a set $\barP_t^s$ maintained by
+the CD-process (recall that the CD-process starts an ED-process on $\barP_t^s$,
+which in turn partitions the set and then starts a CD-process on each part of
+the partition).
+
+According to Claim~\ref{cla:help} we have
+$\vol_G(\barP_t^s)\le 32\ell_s/\parphiS\le 32\vol_G(U\setminus
+Q_t^s)/120\le\vol_G(U)/2$, where the second Step uses Part~\ref{correctB} of
+Claim~\ref{cla:correctness}. This implies that the height of the recursion is
+only $\log(\vol_G(U))$.
+
+An edge upate is relevant for a CD-process on set $U$ if at least one end-point of the edge is
+contained in $U$. This can happen for at most $2\log(\vol_G(U))$ CD-processes.
+\end{proof}
+
+
+\medskip
+\noindent
+We get the following lemma.
+
+\begin{lemma}
+\label{lem:cdcost}
+The amortized time for performing an update operation with the CD-process is
+$\tO(\psi38^{2h}/\phi^2)$.
+\end{lemma}
+\begin{proof}
+The lemma simply follows by combining the costs from all parts and using
+$\phi'\ge\phi$ and $\hbar\le h$.
+%It only remains
+%to also bound the update cost of a CD-process on a cluster of volume at most
+%$\rho/\phi$, i.e., if we are in the non-recursive case. Then the cost for
+%performing the expander decomposition according to
+%Theorem~\ref{thm:decomp} is only $\tO(\rho/\phi^2)=\tO(\psi38^{2h}/\phi^2)$. 
+\end{proof}
+
+
+
+
+\begin{lemma}
+\label{lem:edtime}
+An ED-process with parameters $\alpha,\phi$ started
+on a graph $G$ with $m$ edges has an
+amortized update time of $\tO(\psi38^{2h}/\phi^2)$ and a pre-processing
+time of $\tO(m/\phi)$.
+\end{lemma}
+\begin{proof}
+The ED-process triggers an update for at most 2 CD-processes on the top level.
+Each of these incurs amortized cost $\tO(\psi38^{2\hbar}/\parphi^2)$ with
+$\phi'\ge\phi$ according to Lemma~\ref{lem:cdcost}. The preprocessing consists
+of executing the algorithm of Theorem~\ref{thm:decomp}, which has a running time of
+$\tO(m/\phi)$.
+\end{proof}
+
+
+\paragraph{Amortized Recourse of the ED-process.}
+In the following we derive a bound on the recourse generated by the root ED-process
+running on the graph $G$.
+We have to analyze how many edge insertions or deletions are generated for the
+contracted graph $G_\U$, where $\cal U$ is the decomposition maintained by
+the ED-process. Since we care about the amortized recourse we can focus on edge
+insertions and amortize the deletions against the insertions at a loss of a
+factor of $2$.
+
+The partition maintained by the ED-process changes whenever a CD-process in
+the recursion hierarchy changes one of its sets $\barP_t^s$. Fix a CD-process
+${\cal C}$
+on some subset $U$ and assume there is an update relevant for $U$. 
+
+Let $\bar{s}$ denote the unique level for which the current time-step ends the
+current sub-batch of algorithm $A_{\bar{s}}$ without also ending the current
+batch. All sets $\barP_t^{s}$ with $s<\bar{s}$ will be reset to $\emptyset$
+because the batch ends and all sets $\barP_t^{s}$ with $s>\bar{s}$ will not
+change. We first issue edge-deletions for all edges that are at the border of
+some partition of the ED-process inside $\bigcup_{s\le\bar{s}}\barP^s_t$ (i.e.,
+they contain exactly one vertex of a sub-partition) and also issue vertex
+deletions for the corresponding vertices of $G_\U$ (we do not have to count
+these deletions because of the amortization described above).
+
+
+Then we run the expander decomposition algorithm on the new set $P_t^{\bar{s}}$. For
+each edge in $G$ that afterwards is at the border of a subset in the partition of $P_t^{\bar{s}}$
+we issue an edge-insertion. This gives that the total number of insertions is
+$\sum_i\out_G(U_i)$, where $U_1,\dots,U_k$ are the subsets of the partition.
+According to Theorem~\ref{thm:decomp} this is at most
+\begin{equation*}
+\begin{split}
+\tO\big(\out_G(\barP^s_t)+\phi'\vol_G(P^s_t)\big)
+\le \tO\big(\psi^s/\paralphaS+\phi'\cdot\psi^s/\parphiS\big)
+\le \tO(38^{\hbar-s}\psi^s/\alpha)\enspace.
+\end{split}
+\end{equation*}
+This means that the algorithm $A_s$ of CD-process ${\cal C}$ generates on average
+$\tO(38^{\hbar-s}\psi/\alpha)$ updates for $G_\U$ per relevant update for
+${\cal C}$. This holds because the above updates for $G_\U$ are only incurred
+after $\ell_{s-1}=\psi^{s-1}$
+relevant updates for ${\cal C}$. Summing this over all $s$ gives that the
+amortized recourse for $\cal C$ due to algorithms $A_s$ is only
+$\tO(38^{\hbar}\psi/\alpha)=\tO(\rho)$.
+
+It remains to derive a bound on the recourse that is generated by $\cal C$ when
+a restart is triggered. We delete all edges in $G_\U$ that are incident to a current
+sub-cluster and we also delete the vertices corresponding to these
+sub-clusters. Then we repartition $U$ and start a CD-process on each cluster.
+We have to insert all edges that are at the border of a sub-set of the
+partition, i.e., $\sum_i\out_G(U_i)$ many edges, where $U_1,\dots,U_k$ denote
+the subsets in the partition. We have
+\begin{equation*}
+{\textstyle\sum_i}\out_G(U_i) \le \tO(\out_G(U)+\phi'\vol_G(U))
+\le 
+\tO(\phi'\vol_G(U))\enspace,
+\end{equation*}
+where the first inequality is due to Theorem~\ref{thm:decomp} and the second
+due to Claim~\ref{cla:superhelpful}. Since, we can amortize these costs
+over $N+1=\lfloor\phi'\vol_{G'}(U)/\cA\rfloor+1$ many relevant updates we obtain
+that the amortized recourse due to restarts is only $\tO(\rho)$.
+
+Since a single update is relevant for at most at most $O(\log(\vol(G)))$
+CD-processes we obtain the following lemma.
+
+\begin{lemma}
+\label{lem:bounded-recourse}
+The amortized recourse of the ED-process is $\tO(38^{\hbar}\psi/\alpha)=\tO(\rho)$.
+\end{lemma}
+%\begin{proof}
+%It only remains to also derive a bound on the recourse of a CD-process in the
+%non-recursive case. In this case the volume of the cluster is $O(\rho/\phi)$
+%and consequently performing the expander decomposition algorithm from
+%Theorem~\ref{thm:decomp} results in a decomposition for which the contracted
+%graph has only $\tO(\phi\cdot\rho/\phi)=\tO(\rho)$ edges. Hence, in the
+%non-recursive case we have to insert $\tO(\rho)$ edges for ever update of $G$,
+%i.e., the recourse is $\tO(\rho)$.
+%\end{proof}
+
+\paragraph{Total boundary for the partition of the ED-process.}
+So far we have only shown that the ED-process maintains a partition that
+fulfills Property~\ref{ed:expanding} and Property~\ref{ed:localboundary} for a boundary-linked partition.
+It remains to show that the total number of edges between subsets in the
+partition fulfills Property~\ref{ed:globalboundary}.
+
+
+
+
+\begin{claim}\label{cla:totalboundary}
+An ED-process with parameters $\alpha,\phi$ on a graph $G$ with $m$ edges
+that receives $Z=O(\phi m/\rho)$ updates
+maintains a cluster-partition $\U$ such that
+\begin{equation*}
+{\textstyle\sum_{U_i\in\U}}\out_G(U_i)\le \tO(\phi m)\enspace.
+\end{equation*}
+\end{claim}
+
+%\begin{lemma}
+%Let $U_1,\dots,U_k$ denote the subsets in the partition maintained by the
+%root ED-process started with parameters $\alpha,\phi$ on graph $G$ with $m$
+%edges. Then
+%\begin{equation*}
+% 
+%\end{equation*}
+%\end{lemma}
+\begin{proof}
+First the ED-process performs a boundary-linked expander decomposition and then
+starts a CD-process on each cluster. At this point the number of edges between
+sub-clusters (which equals the number of edges in $G_\U$) is at most $\tO(\phi m)$ according to 
+Theorem~\ref{thm:decomp}. Because of the bounded recourse from Lemma~\ref{lem:bounded-recourse}
+the total number of edges between vertices in $G_\U$ can be at most
+%\begin{equation*}
+$\tO(\phi m)+Z\cdot \tO(\rho)=\tO(\phi m)$, %\enspace,
+%\end{equation*}
+after $Z$ updates.
+\end{proof}
+
+
+\noindent
+We are now ready to prove the main lemma.
+\main*
+\begin{proof}
+The first property follows from Lemma~\ref{lem:edtime}. The second and third
+property follow from the fact that in the pre-processing we perform the
+expander decomposition algorithm from Theorem~\ref{thm:decomp}, which has a
+running time of $\tO(m/\phi)$ and generates an expander decomposition that
+fulfills $\sum_i\out(U_i)\le \tO(\phi m)$. The bound on the amortized recourse
+follows from Lemma~\ref{lem:bounded-recourse}.
+
+Claim~\ref{cla:edproperties} shows that the maintained partition fulfills
+Property~\ref{ed:expanding} and Property~\ref{ed:localboundary} of an
+$(\alpha,\phi)$-linked expander decomposition with slack $38^h$.
+Finally, Claim~\ref{cla:totalboundary} shows that it also fulfills
+Property~\ref{ed:globalboundary}.
+\end{proof}
+
+
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "main_RaeckeTree.tex"
+%%% End:

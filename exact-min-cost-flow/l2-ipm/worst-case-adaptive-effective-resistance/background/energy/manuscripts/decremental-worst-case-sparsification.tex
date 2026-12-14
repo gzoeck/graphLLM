@@ -1,0 +1,219 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.87in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,enumitem}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Decremental spectral sparsification with worst-case work and recourse}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\suppv}{\operatorname{supp}_V}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.34em}
+\setlist{leftmargin=*,nosep}
+\title{\vspace{-2.4em}Decremental spectral sparsification with\\ worst-case work and recourse}
+\author{}\date{}
+\begin{document}
+\maketitle\vspace{-3.3em}
+
+\begin{theorem}\label{th:main}
+Let an undirected, unweighted, loopless multigraph start with $m\ge2$ edges on $n$ vertices. The adversary may choose each deletion from the entire history of the explicit published graphs. Let $0<\eps\le1/2$, with $\eps^{-1}$ at most polynomial in $m$. There is a randomized data structure such that, with probability at least $1-m^{-c}$ for any fixed $c>0$, simultaneously at all times
+\[
+ (1-\eps)L_{G_t}\preceq L_{H_t}\preceq(1+\eps)L_{G_t},\qquad
+ H_t\subseteq G_t,\qquad |E(H_t)|=\Oh(n\eps^{-2}).
+\]
+The support inclusion is on original edge IDs and $H_t$ may reweight them. Every single deletion takes $\Oh(\eps^{-3})$ work and causes at most $\Oh(\eps^{-2})$ insertions, removals and reweightings. Initialization costs $\Oh(m+\eps^{-1})$ on active vertices. The suppressed factors are absolute powers of $\log(2m)$, with constants selectable for $c$. The algorithm needs only the input edges and their deletions.
+\end{theorem}
+
+In particular, for the promised decremental $\phi$-expander the powers of $1/\phi$ in both bounds are zero. The proof uses static expander decomposition and decremental edge pruning on snapshots. Sections~\ref{sec:clip}--\ref{sec:direct} give a decomposition-free algorithm for the amortized recourse bound. Efficiently finding its refresh probabilities under a worst-case work budget remains unresolved here.
+
+Write $F[x]=x^\top L_F x$ and $h=2+\lceil\log_2(2m)\rceil$. Set
+\[
+ \zeta=\eps/(1000h),\quad
+ K=2^{\lceil\log_2(64h/\eps)\rceil},\quad L_0=2K .
+\]
+A published weight will be an average of $K$ weights. All $K$ summands share the same data structures and random samples. The copies specify which stored graph contributes a given edge. Staggering copies to smooth an explicit rebuild also appears in \href{https://arxiv.org/pdf/2004.08432#page=39}{Bernstein et al., Lemma 8.4}. Here a separate schedule at each time scale pays for the edges released by pruning.
+
+\section{Two primitives}
+
+\textbf{Additive refresh.} On any decremental unweighted graph $F$ there is a sampler $J\subseteq F$ with
+\begin{equation}\label{eq:add}
+ |J[x]-F[x]|\le a\min_{z\in\R}\sum_v d_F(v)(x_v-z)^2\quad\text{for all }x .
+\end{equation}
+It has $\Oh(a^{-2})$ worst-case work and edits, $\Oh(a^{-2}|\suppv F(0)|)$ edges, and $\Oh(|E(F(0))|)$ initialization. Each replacement uses fresh coins. Section~\ref{sec:add} gives the proof, including the maximum-degree reduction. The guarantee permits adaptive updates and uses the common global failure parameter.
+
+\textbf{Expander primitives.} Use Meierhans, Probst Gutenberg and Yeh, Lemmas 3.2 and 3.3, and the initialization bound used in their Lemma 5.15. A static decomposition at parameter $\theta_0=1/(C h^4)$ partitions vertices into expanders and leaves at most one quarter of the edges crossing, with $\Oh(s)$ work on an $s$-edge input. Repeat on crossing edges only. Each snapshot becomes an edge-disjoint union of pieces $P$, each initially a $\theta$-expander with $\theta^{-1}=\Oh(1)$, and $\sum_P |\suppv P|\le nh$. The latter follows from vertex disjointness within a round and geometric decrease across rounds. Section~\ref{sec:parallel} gives an implementation for parallel edge IDs using only simple-graph primitives.
+
+\newpage
+\textbf{Confidence for small snapshots.} One can use the global logarithm in the static routine. Equivalently, require a candidate decomposition to pass the crossing-edge bound and test each piece for normalized gap. In $\Oh(s)$ work a test distinguishes gap at least $\theta_0^2/2$ from gap below $\theta_0^2/4$, with failure $m^{-c'}$. Apply a power of the lazy normalized adjacency to Gaussian vectors projected off the degree constant, testing their squared norms. With $O(\theta_0^{-2}\log m)$ steps the decays in the two cases differ by a polynomial factor in $m$, whereas a Gaussian has polynomially bounded norm and inverse-polynomial overlap with a fixed extremal eigenvector with the required probability (increase constants). Disconnected pieces fail unless they have a single active component. Cheeger's inequalities imply good initial candidates pass and accepted pieces have conductance at least $\theta=\theta_0^2/8$. Repeat a constant-success static algorithm up to $O_c(\log m)$ times and cap its work. All these bounds are still $\Oh(s)$.
+
+For an initial $s$-edge $\theta$-expander $P$, write $\Gamma=\log^{O(1)}(2m)$ for a common upper bound in the pruning lemma. Up to $\lfloor\theta s/\Gamma\rfloor$ actual edge deletions, the pruner maintains a witness $W\subseteq P\cap G_t$, a $\psi$-expander on its positive-degree vertices, where $\psi=\theta/\Gamma$. It reports at most $\Gamma/\theta^2$ additional edges to exclude per deletion, in $\Oh(1)$ worst-case work. The excluded set grows. Preprocessing is $\Oh(s)$. The algorithm below also removes edges from the graph being sampled for other reasons. Those removals are \emph{private to the sampler}. Only genuine input deletions are sent to the pruner. See \href{https://arxiv.org/pdf/2610.00491#page=13}{Meierhans--Probst Gutenberg--Yeh, Section 3} and \href{https://arxiv.org/abs/2504.00544}{Meierhans--Probst Gutenberg--Saranurak}.
+
+\section{One snapshot can release edges at a bounded rate}\label{sec:snap}
+
+A snapshot begins with a set $S$ of distinct original live edge IDs. It supports two operations. A \emph{death} records a genuine deletion from $G$. A \emph{withdrawal} says an edge has been assigned elsewhere and removes it from the sampled set. The snapshot may itself nominate IDs for reassignment. Each surviving edge is eligible until death, withdrawal or local nomination. Let $R$ be the set of eligible edges and $J$ its maintained output. The following properties hold after synchronization with the current input.
+\begin{align}
+ -\zeta L_{G_t}\preceq L_J-L_R&\preceq\zeta L_{G_t},\qquad J\subseteq R,\label{eq:owner}\\
+ |E(J)|&=\Oh(n\eps^{-2}).\nonumber
+\end{align}
+A death nominates at most $b=\Oh(1)$ IDs. A withdrawal nominates zero. The work and sample edits per death or per withdrawal are $\Oh(\eps^{-2})$, including all nominations arising from that death. The constant $b$ depends only on logarithms of $m$.
+
+To implement this snapshot, statically form the pieces $P$ above. Store pieces with $s<2\Gamma/\theta$ exactly. They have $\Oh(1)$ edges apiece. For each remaining piece, initialize the pruner and the additive sampler with $a=\zeta\psi^2/2$ on its eligible subgraph $R_P$. Keep a fixed array of the $s$ original IDs. On processing a death that belongs to this piece's initial array, forward it to the pruner and nominate the newly excluded IDs. Also advance a cursor by $r=\lceil 2\Gamma/\theta\rceil$ positions, nominating the scanned IDs that are still eligible. Remove these edges from $R_P$ immediately. A withdrawal and a local removal are idempotent. Once the cursor finishes or the eligible set becomes empty, the pruner can retire. Indeed $r\lfloor\theta s/\Gamma\rfloor\ge s$ for these large pieces. Already excluded or dead edges in a cursor scan are harmless. A genuine deletion of an already pruned ID can instead be counted as a slot for the cursor and ignored by the pruner if its interface omits such IDs.
+
+\newpage
+While the sampler is in use, $R_P\subseteq W_P$. By \eqref{eq:add} and Cheeger,
+\[
+ |J_P[x]-R_P[x]|
+ \le a\min_z\sum_v d_{R_P}(v)(x_v-z)^2
+ \le (2a/\psi^2)W_P[x].
+\]
+The witnesses of one snapshot are edge-disjoint subgraphs of the current input. Thus $\sum_P W_P[x]\le G_t[x]$, even if some witness edges are now assigned elsewhere. This proves \eqref{eq:owner}. Exact small pieces cost $\Oh(n)$ edges across all rounds. One death affects at most one initial piece, and each withdrawn ID causes at most one operative deletion in a sampler. This proves all the bounds. Initialization is $\Oh(|S|)$ using dictionaries on incident vertices. Empty snapshots take $O(1)$ overhead.
+
+\section{Stamps and background builds}\label{sec:time}
+
+Every live edge has one current integer stamp. Initially it is zero. A permanent snapshot of $G_0$ owns stamp zero. At real step $t$, eligible live edges nominated for reassignment have their stamp changed to $t$ and generate one birth record each. A time interval $I=(b_I-L,b_I]$ owns the live edges with current stamp in $I$. Denote their graph by $G_I(t)$. Stamps never go backwards. An edge may appear in many historical records, but at any instant it has one owner in any partition of stamp times.
+
+For each $L=L_0,2L_0,4L_0,\ldots$ with $L\le m$, and each positive multiple $b_I$ of $L$ up to $m$, start a build at the end of step $b_I$ on
+\[
+ S_I=G_I(b_I).
+\]
+This is obtained from the birth records in $I$ by testing liveness and stamp in the dictionary frozen at $b_I$. Check the particular birth record against the frozen current stamp or deduplicate the resulting IDs. A persistent balanced dictionary saves the snapshot root in constant time and spends logarithmic work per change. Preserving the log is sufficient for the rest of the build.
+
+Each instance spends the next $L$ steps on static initialization. It then replays completed time steps from its log, at up to two past steps per real step, until current. Allow a third death-slot for the present step when it catches up. It is synchronized by $b_I+3L$, before it can be published. During replay, deaths go to their initial piece, and stamp changes after $b_I$ withdraw the corresponding ID from the snapshot. A locally nominated edge is removed immediately from this instance. When processing a nomination, change the \emph{current} global stamp only if the edge is still alive and that stamp still lies in $I$ (equals zero for the permanent snapshot). Thus a stale build cannot move an edge out of a newer interval.
+
+For a precise order within a real step, register its death, run the scheduled past replays, then have current instances process the present death. Collect all nominations from these operations. Validate them against current stamps, deduplicate, issue each resulting live birth once and apply the resulting withdrawals to all synchronized instances. Log the death and births for lagging instances. Every nominating interval closed before this step, so none can nominate a birth just made at this step. Withdrawals generate no further nominations. A build ending this step takes its snapshot after these operations. An instance processing past records evaluates its own pruning and withdrawals on its local history. New global births caused by its replay are recorded at the actual current step.
+
+At synchronization the eligible set of the instance for $I$ is exactly $G_I(t)$. To verify this, a live ID with current stamp in $I$ was present in $S_I$ at closure and has had no later stamp change. If this instance had nominated it while it remained eligible globally, its stamp would have moved past $b_I$. Conversely an ID that died or moved to a newer stamp is removed by log replay or current processing. Premature local removals during replay only concern these same dead or moved IDs, or cause an immediate new birth. The permanent snapshot obeys the analogous invariant for stamp zero. Consequently \eqref{eq:owner} applies with $R=G_I(t)$ for \emph{every} synchronized representation that the publication procedure can select.
+
+\newpage
+\section{Scheduling and number of new records}\label{sec:rate}
+
+The $K$ copies all use the permanent representation for stamp zero. Positive stamps start exact. At size $L_0$, an interval replaces its exact representation. At larger sizes a parent replaces the union of its two child representations. The transitions of $I$ take place in steps
+\[
+ b_I+4L+1,\ldots,b_I+5L .
+\]
+Split these $L$ steps into $K$ consecutive slots of $L/K$ steps and give one to each copy. A child finishes all transitions by $b_I+5L/2$ or earlier, so both children are ready in every copy when a parent starts. Beyond the end of the input stream no work is needed. An interval is retired once its parent finishes in all copies. At each length $L$, a live instance closed no more than $11L$ steps ago since its parent closes by $b_I+L$ and finishes by $b_I+11L$. Hence at most $12$ instances per length need initialization, replay, maintenance or publication at a time. This also applies to the largest available length, since the stream ends by step $m$. There are at most $h$ lengths.
+
+These facts give an a priori bound $B=100(b+1)(h+1)$ on the number of births in a real step. Each live instance processes at most three deaths in that step and each death generates at most $b$ nominations. Include the single permanent instance. The number of withdrawals being replayed does not enter this calculation. This proves the rate bound without a recurrence in the number of levels.
+
+There are consequently at most $BL$ birth records for an interval of length $L$. Its preprocessing costs $\Oh(BL+1)$ and fits in the $L$ assigned steps at a polylogarithmic rate. A replayed step has at most $B$ withdrawals and one death. Keeping every live instance current or on schedule thus costs $\Oh(\eps^{-2})$ per real step, including their internal sample edits. Old storage may be kept in append-only arenas through the run, avoiding bulk reclamation on the retirement step. Its total size is bounded by the total initialization and update work.
+
+\section{Publication with explicit worst-case recourse}\label{sec:publish}
+
+In its slot a copy changes representation one birth record at a time, reading the log of $I$ in chronological order, up to $BK+1$ records per real step. The records fit since there are at most $BL$ of them. For each live edge whose current birth lies in $I$, use the parent representation if the cursor has passed its current record, and the old representation otherwise. During a base transition the old representation is exact. Future stamp changes instantly take the edge out of $I$ in every copy. When the slot ends the new representation is fully installed. Only one copy per length can be mid-transition at any time. This deterministic partial replacement works even if the adversary targets exactly the edges whose records have already been scanned.
+
+For a full interval, its error lies between $\pm\zeta L_{G_t}$ by \eqref{eq:owner}. In a single partially switched interval, write $U$ for the parent output, $V$ for the sum of the children (or the exact old graph), and $M$ for the partial output. Positivity gives
+\[
+ 0\preceq L_M\preceq L_U+L_V\preceq 2L_{G_I(t)}+3\zeta L_{G_t}.
+\]
+It follows that $-(1+3\zeta)L_{G_t}\preceq L_M-L_{G_I(t)}\preceq(1+3\zeta)L_{G_t}$. A copy covers the stamps by disjoint full intervals, partial intervals and exact recent records. Counting the permanent snapshot, it has at most $12h+1$ full sampled intervals. Across \emph{all} copies together there are at most $h$ partial intervals. Therefore the average graph $H_t$ obeys
+\[
+ \big|H_t[x]-G_t[x]\big|
+ \le \left((12h+1)\zeta+\frac{h(1+3\zeta)}{K}\right)G_t[x]
+ \le\eps G_t[x]\qquad (x\in\R^V).
+\]
+
+\newpage
+\textbf{Realizing the edits.}
+Store one nonzero aggregate weight per original ID and its list handles. Keep a set of IDs for which that weight can change in this step. Include the real deletion, all stamp changes, sampled IDs edited in any current representation, and IDs in the records passed by a public cursor. For each such ID recompute its weight by looking up its current stamp, following the dyadic cover and cursor for each copy, and averaging the returned weights. An unsubscribed, absent or dead edge contributes zero where appropriate. The logical change at the beginning or end of a slot affects only records processed by its cursor. A previously private representation first contributes through that same cursor. These observations exhaust all causes for an aggregate weight change.
+
+The number of IDs considered is $\Oh(\eps^{-2}+BK h)=\Oh(\eps^{-2})$. Per ID the lookups take $O(Kh\log^{O(1)}(2m))$ work. Updating and reporting the final weight once per changed ID gives $\Oh(\eps^{-3})$ work and $\Oh(\eps^{-2})$ explicit edits on each input deletion. The union of the $O(h)$ currently needed sampled representations has $\Oh(n\eps^{-2})$ edges. Exact recent stamps used in a positive-stamp interval lie within the last $6L_0$ steps until their base transition finishes, so at most $6BL_0=\Oh(\eps^{-1})$ of them contribute. Every positive output weight belongs to a still-live original ID.
+
+\textbf{Probability and costs.}
+All snapshots, their pieces, their virtual edge draws and the true deletion stream have a polynomial horizon (with fixed $\eps^{-1}\le m^{O(1)}$). Fresh coins for a static call are independent conditional on its frozen input. Local additive estimates allow their inputs and refresh centers to depend on the public past and apply to the full filtration of the interleaved computation. An unpublished static initial sample is made on its frozen input before that sampler receives its local history. Conditional per-call failure estimates at a sufficiently large exponent and a union bound give probability $1-m^{-c}$ for the entire run. The deterministic schedules above apply on that event. Cap sample-list scans, random skips and static build work at their high-probability bounds and declare failure on exceeding a cap to get a fixed worst-case time budget. Only the permanent snapshot and one copy of its output need materialization at time zero. This proves Theorem~\ref{th:main}, subject to the additive primitive proved next.
+
+\section{Proof of the additive refresh primitive}\label{sec:add}
+
+First allow insertions and deletions at fixed maximum degree $\Delta$. Let the target be $\|L_J-L_F\|\le a_0\Delta$. Fix a polynomial horizon $M$ for labels, steps and virtual draws and let $q=\lceil\log_2(2M)\rceil$, $d=a_0/(100q^2)$, $k=2^{\lceil\log_2(C_c d^{-2}q^2)\rceil}$, $p=\min(1,k/\Delta)$. Keep $p=1$ exact. Otherwise each sampled edge has weight $1/p$. Initially use independent bits and zero counters $c_v$. A refresh of $u$ removes its old sampled star and draws Bernoulli $p$ independently on its current star. It sets $c_u=0$ and, if its degree is positive, deposits $d_F(u)/\Delta$ at one independently sampled uniform neighbor (with multiplicity). Each elementary edit triggers three refreshes in order.
+\begin{enumerate}
+\item Refresh one endpoint, drawing on its post-edit star.
+\item Refresh a vertex maximizing $c_v$.
+\item Refresh a vertex maximizing $|d_J(v)-d_F(v)|$.
+\end{enumerate}
+Write $E=A_J-A_F$ and $g=E\one/\Delta$. The last key is explicitly maintained. Star removal contracts $E$ to $(I-e_ue_u^\top)E(I-e_ue_u^\top)$. An independently redrawn edge $uv$ adds a centered symmetric matrix of norm at most $1/p$ with conditional second moment bounded by $(e_ue_u^\top+e_ve_v^\top)/p$. The contraction deletes the $u$ entry in the diagonal variance bound.
+
+\newpage
+For completeness, the counters are $O(q)$ at all times. At snapshots immediately before maximum-counter service, let $B_i$ be the sum of the $i$ largest counters for $N$ labels. At most three units arrive between services. For $i<N$,
+$B'_i/i\le B_{i+1}/(i+1)+3/i$ and $B'_N\le(1-1/N)B_N+3$. Induction gives $B_N/N\le3$ and $B_i/i\le3+3\sum_{j=i}^{N-1}1/j$. For a fixed vertex let $Y_j\in[0,1]$ be its deposit at step $j$ and $\mu_j$ its conditional mean once the center and graph are fixed. For every starting index the exponential of $\sum((1-e^{-1})\mu_j-Y_j)$ is a nonnegative supermartingale, by $e^{-y}\le1-(1-e^{-1})y$. A maximal inequality and a union bound give $\sum\mu_j=O(q+\sum Y_j)$ on all intervals simultaneously. Since a vertex's last reset, $\sum Y_j=O(q)$ and $\sum\mu_j$ is the sum of the incident multiplicities exposed by other centers divided by $\Delta$. Thus all diagonal accumulated variance entries are $O(q\Delta/p)$, including the last own redraw and partial stars.
+
+The contractive matrix Freedman bound, \href{https://arxiv.org/pdf/2607.23098#page=7}{Goranci et al., Theorem 3.5}, applied to both signs now gives $\norm{E}\le d\Delta$ at all snapshots with failure at most $m^{-c'}$ by choosing $C_c$ large. Its exponential tail has exponent $\Omega(d^2 p\Delta/q)$ against a polynomial prefactor. The fresh sampled degree at a center gives $|g(u)|\le d$ immediately after refreshing $u$, also initially at every vertex, by scalar Bernstein.
+
+We justify a \emph{single} maximum degree repair per edit. On the preceding good event, for a time interval $(a,b]$ with center set $U$, only columns in $U$ change in a row indexed by $v\notin U$. Hence $\sum_{v\notin U}|g_b(v)-g_a(v)|^2\le \Delta^{-2}\|(E_b-E_a)\one_U\|^2\le4d^2(b-a)$. Inside any window of length $w$, choose intervals separately for each vertex, disjoint for that vertex and free of its own refresh. Decompose each into at most $2q$ dyadic intervals. At a given dyadic interval all participating vertices were unrefreshed, and each occurs at most once. Cauchy--Schwarz and summation over the $q+1$ scales give a total squared drift over the chosen intervals of at most $16d^2q^2w$.
+
+Let $D_j$ be the snapshot before the third operation of edit $j$, $D_0$ initialization, and fix an ending edit $j$. With $\lambda=16dq$, let $q_\ell$ be the length of the suffix ending at $j$ of maxima $\|g_{D_i}\|_\infty>d+\ell\lambda$. At $s=j-q_{\ell-1}$ the maximum is at most $d+(\ell-1)\lambda$, also if $s=0$. For each of the final $q_\ell$ services use the interval from the later of $D_s$ and the selected vertex's last reset to its pre-service snapshot. Each such interval has drift exceeding $\lambda$ and they are disjoint for each vertex. Since consecutive snapshots are three operations apart,
+$q_\ell\lambda^2\le48d^2q^2 q_{\ell-1}$. Thus $q_\ell\le q_{\ell-1}/2$, and $\|g\|_\infty\le d+16(q+1)qd+2d$ after every edit, allowing the last refresh. Together with the adjacency bound this proves the target for $L_J-L_F$. Old sample lists have $O(k)$ entries at all relevant snapshots (at most two intermediate drifts of $2d$ suffice). The fresh successes number $O(k+q)$ by conditional Bernstein. Geometric skips over indexed incidence arrays and heap updates cost $\Oh(k)$ worst-case, with the caps described above.
+
+\textbf{Arbitrary degrees.} Give each incidence a dyadic tag in $[d_F(v),4d_F(v)]$, initially rounding up. In a decremental degree epoch starting at power of two $D$, retag two pending surviving incidences to $D$ after each incident deletion. By degree $D/2$ all survivors have tag $D$. For a nonpower starting degree wait for the first lower power. Linked pending lists implement this in constant work per incidence. Give an edge class $s$ equal to its smaller tag. Only $O(1)$ edges change class per deletion. In each class split each vertex's incidences into packed blocks of capacity $s$ and use the bounded-degree routine on those block vertices, with $a_0=a/9$. A swap with the last incidence on removal reconnects $O(1)$ edges. Delete the obsolete incarnations first.
+
+\newpage
+After identifying block vertices, the sum of active capacities at $v$ satisfies
+\[
+ \sum_{s:d_s(v)>0}s\lceil d_s(v)/s\rceil\le d_F(v)+\sum_{s\le4d_F(v)}s\le9d_F(v).
+\]
+Applying the additive estimate to $x-z\one$ proves \eqref{eq:add}. There are $O(|\suppv F(0)|\log(2m))$ blocks. Indeed the rounding overhead satisfies this bound and $\sum_{v,s}d_s(v)/s=2\sum_{uv\in F}1/s(uv)\le 2|\suppv F(0)|$ by charging each term to an endpoint of smaller degree. Each block has $\Oh(a^{-2})$ samples. Initialization scans incidences once up to logarithmic factors. The star contraction and neighbor counter are from Probst Gutenberg, Yeh and Z\"ocklein, \emph{Adaptive Sparsifier Revisited}, Section 4.
+
+\section{A direct batch stability lemma}\label{sec:clip}
+
+The following auxiliary result does not use a cut or decomposition. It identifies what can be attained from an arbitrary earlier spectral certificate before addressing the time needed to choose new refresh probabilities.
+
+Let $G$ be obtained from $G_-$ by at most $L\ge1$ deletions. Work in a single sampling class of rate $0<p<1$. Write $F_-\subseteq G_-$ and $F\subseteq G$ for its old and new edge sets. Assume the old sample $H_-$ of $F_-$ satisfies $|(H_--F_-)[x]|\le\rho G_-[x]$ for all $x$, $0\le\rho\le1$. Start with $H^0\subseteq H_-$ consisting of retained live class samples at weight $1/p$. Assume the sum of absolute edge coefficients of $(H^0-F)-(H_--F_-)$ is at most $d/p$ with $d=O(L)$. This holds, for example, after $O(L)$ deletions and class changes when new edges start unsampled.
+
+\begin{lemma}
+For $0<\xi\le1/2$ there exist probabilities $r_e$ of refreshing the individual bits such that their mean graph $\mu$ satisfies $|(\mu-F)[x]|\le(\rho+O(\xi))G[x]$. The expected number of edited IDs is $O((L+d)/\xi)$, independent of conductance. If $R_G(e)/p\le c'\xi^2/\log m$ for all live class edges with sufficiently small $c'$, one independent redraw with these probabilities realizes both conclusions with high probability (add $O(\log m)$ to the edit count).
+\end{lemma}
+\begin{proof}
+Dualize against PSD matrices $X_+,X_-$ supported on $\operatorname{im}L_G$ with $\langle X_++X_-,L_G\rangle\le1$, and use the signed test $X_+-X_-$. This suffices since every current edge form annihilates $\ker L_G$. Set $a_e^\pm=b_e^\top X_\pm b_e$, $h_*=\xi p/(L+d)$ and $f(a)=h_*(1-e^{-a/h_*})$. The unit-diagonal Gaussian kernel on $X_\pm^{1/2}e_v$ with entries $\exp(-a_e^\pm/h_*)$ gives a feature map scaled by $\sqrt{h_*/2}$ whose squared endpoint distances are $f(a_e^\pm)$. Thus the old spectral certificate applies to these edge values, coordinate by coordinate.
+
+Choose $1-r_e$ as the divided difference of $f$ at $a_e^+,a_e^-$, with the derivative at equality. It lies in $[0,1]$. The residual mean signed test is exactly the raw discrepancy against $f(a_e^+)-f(a_e^-)$. For either sign the old true clipped energy differs from the new by at most $Lh_*$, and the sum of new clipped energies is at most one. The bound on changed coefficients therefore gives absolute discrepancy at most $\rho(1+2Lh_*)+2dh_*/p$. Furthermore $r_e\le[f(a_e^+)+f(a_e^-)]/h_*$ by the formula for $f'$. Using $H^0\subseteq H_-$ with the same weights and the old certificate gives $\sum_e(p+\mathbf1_{e\in H^0})r_e=O(p/h_*)$.
+
+The latter linear constraint defines a compact convex set of refresh vectors. The signed trace test is bilinear in the refresh vector and the two PSD dual variables. Minimax on the active quotient produces one vector good for all duals, giving the stated mean bound. With independent edge choices, the normalized matrix Bernstein variance is at most $\max_e(R_G(e)/p)\,\|L_G^{\dagger/2}L_\mu L_G^{\dagger/2}\|$, which is $O(\xi^2/\log m)$ under the leverage assumption. The maximum summand has the same order. Scalar Chernoff bounds the edit count. This argument prices the refresh without supplying a sublinear-time solver for its minimax problem.
+\end{proof}
+\newpage
+\section{Direct amortized recourse on a promised expander}\label{sec:direct}
+
+Assume the positive-degree graph stays a $\phi$-expander, put $\gamma=\phi^2/2$, and use the incidence tags of Section~\ref{sec:add}. The following construction uses only these tags and the input graph. It chooses a separate refresh probability for each live edge through a semidefinite feasibility problem. The time for that problem is outside this recourse bound.
+
+\begin{theorem}\label{th:direct}
+With the adversary of Theorem~\ref{th:main}, there is a decomposition-free algorithm with a $(1\pm\eps)$ spectral guarantee, $\Oh(n\eps^{-2}\phi^{-2})$ support, and at most $\Oh(t/\eps)$ published edits in every prefix of $t\ge1$ deletions, with probability $1-m^{-c}$.
+\end{theorem}
+\begin{proof}
+For class $s$ set $p_s=\min(1,8\alpha/(\gamma s))$, where $\xi=\eps/(C h^2)$ and $\alpha=C_c\xi^{-2}\log(2m)$. Choose the absolute constant $C$ sufficiently large. Both endpoints of an edge in class $s$ have degree at least $s/4$. The normalized spectral gap on positive-degree vertices gives
+\[
+ R_G(uv)\le\gamma^{-1}(1/d_G(u)+1/d_G(v))\le8/(\gamma s).
+\]
+Thus every nonsaturated class has $R_G(e)/p_s\le1/\alpha$. Saturated classes are exact. Initially draw the other bits independently. Matrix Bernstein gives signed error at most $\xi L_{G_0}$ per class.
+
+At update index $i$, take the stored state at $b=i-2^{\nu_2(i)}$, where $\nu_2(i)$ is the exponent of two in $i$. Write $L=i-b$. In each class restrict the parent sample to IDs still live in that class and start newly arrived IDs at zero. At most $O(L)$ raw IDs have been deleted or reclassified. Thus the change in raw discrepancy has coefficient $\ell_1$ norm $O(L)/p_s$ in each class. Solve the convex feasibility problem for the probabilities of the preceding lemma, with the linear edit budget and the two stated Loewner inequalities. Draw the new bits. Conditional on the complete past, the lemma increases the additive error parameter in that class by at most $C_1\xi$ and changes $O_c(L/\xi+\log m)$ bits with high probability. Feasibility can also use an extra $\xi$ of slack for numerical approximation.
+
+Each parent operation clears a set bit in the binary expansion, so depth is at most $h$. Summing the inherited error over at most $h$ classes gives $h(1+C_1h)\xi\le\eps$. A polynomial union bound is valid even though the input between a parent and its child is adaptive. On the same event the edit distance from $H_b$ to $H_i$ is at most $A(i-b)$ for $A=\Oh(1/\eps)$, including edits due to class changes.
+
+The parent chain of $i-1$ reaches $b$. Its time differences telescope to $i-1-b$, so the distance between the two consecutively published graphs $H_{i-1}$ and $H_i$ is at most $2A\,2^{\nu_2(i)}$. Summing over $1\le i\le t$ gives $O(At\log(2t))$ since each exponent contributes at most $t$ to the sum. Finally assign each published edge to a smaller-degree endpoint $v$. Its rate satisfies $p_s\le8\alpha/(\gamma d_G(v))$. The total published weight incident to $v$ is at most $(1+\eps)d_G(v)$. Summing $p_s(1/p_s)$ over the assigned IDs gives the stated support bound.
+\end{proof}
+
+\newpage
+\section{Implementing the snapshot on parallel edges}\label{sec:parallel}
+
+Here is a reduction if the decomposition and pruning routines accept only simple graphs. In each decomposition round, subdivide each remaining original ID $e=uv$ by a distinct vertex $z_e$, replacing it by the path $u,z_e,v$. Run the static decomposition on this simple graph. Assign $e$ to a piece if both half-edges lie inside one cluster. All other IDs go to the next round. Each rejected ID has a crossing half-edge. A bound of one quarter on the crossing fraction in the $2s$-edge input leaves at most $s/2$ original IDs for the next round.
+
+Within an accepted cluster delete midpoint vertices with only one internal half-edge, along with isolated vertices. What remains is a subdivision of precisely its assigned edge set $P$. Removing leaves preserves the conductance lower bound on the nonisolated core. For any cut of the core, restore each removed leaf on its neighbor's side and assign wholly removed components to either side. The boundary remains the same and the two volumes can only increase. The maintained witness therefore starts as a simple subdivided $\theta$-expander with $2|P|$ half-edges. Across a round the sets of original vertices incident to these pieces are disjoint. Auxiliary midpoint vertices never enter the sample or its size bound.
+
+One implementation detail of the confidence test on page 2 is to certify each induced cluster before removing its leaves. This certifies the core by the same extension argument. The static sweep uses $O(s)$ incidence records per round up to logarithmic factors.
+
+Run the simple-graph pruner on the subdivided core. For a true input death remove both half-edges. Whenever the pruner excludes any half-edge, nominate its original ID if it is still eligible. This changes the per-death nomination bound by at most a factor of two. The pruner has at least $2\lfloor\theta |P|/\Gamma\rfloor$ half-edge deletion slots, so the original cursor schedule still finishes in time. Withdrawals leave the witness alone. Let $W'$ be the surviving half-edge witness after a completed death. Every eligible ID has both half-edges in $W'$, and both half-edges of every dead ID have disappeared.
+
+For any original potential $x$, set $y_v=x_v$ on original vertices and $y_{z_e}=(x_u+x_v)/2$ on midpoint vertices. Then
+\[
+ \begin{aligned}
+ \min_z\sum_v d_{R_P}(v)(x_v-z)^2
+ &\le\min_z\sum_w d_{W'}(w)(y_w-z)^2\\
+ &\le(2/\psi^2) W'[y]
+ \le (1/\psi^2)(P\cap G_t)[x].
+ \end{aligned}
+\]
+The last inequality charges each surviving half-edge one quarter of its original edge energy. Summing over disjoint original pieces proves the snapshot error bound with the same choice of $a$. This implements Theorem~\ref{th:main} for distinct parallel IDs with the stated $n$-vertex sparsity bound.
+\end{document}

@@ -1,0 +1,236 @@
+
+\section{Introduction}
+Graph clustering algorithms are extensively studied and have wide practical
+applications such as unsupervised learning, community detection, and image segmentation
+(see e.g. \cite{FORTUNATO201075,schaeffer2007graph,ShiM00}). A natural bicriteria notion for graph clustering 
+introduced by Kannan Vempala and Vetta \cite{KannanVV00}, which we refer to as \emph{expander
+decomposition}, is to decompose a graph into \emph{clusters} such that each cluster is richly intraconnected and sparsely connected to the rest of the graph. More formally, given a graph $G=(V,E)$ we aim to find a partitioning of $V$ into $V_{1},\dots,V_{k}$ for some $k$, such that the total number of
+edges across different clusters is small while the \emph{conductance} of
+each cluster as an induced subgraph is large. This bicriteria measure is advantageous 
+over other popular measures such as min diameter decomposition,
+$k$-center, and $k$-median since there are simple examples
+where these measures fail to capture the natural clustering. Moreover, expander decomposition has seen great applications in algorithm design
+ including graph sketching/sparsification \cite{AndoniCKQWZ16,JambulapatiS18,ChuGPSSW18},
+undirected/directed Laplacian solvers \cite{SpielmanT04,CohenKPPRSV17}, 
+max flow algorithms \cite{KelnerLOS14}, approximation algorithms
+for unique game \cite{Trevisan05}, and dynamic minimum spanning forest
+algorithms \cite{NanongkaiS16,Wulff-Nilsen16a,NanongkaiSW17}. An
+efficient algorithm to compute expander decomposition is crucial
+for all these applications (See \ref{sub:app} for a more detailed discussion
+about applications). With the abundance of massive graphs, it is crucial to design algorithms with running time 
+at most nearly linear in the size of the graph, and thus nearly linear time expander decomposition methods are of great 
+interest both in theory and in practice.
+
+To continue the discussion, we need to introduce some notations. For an undirected graph $G=(V,E)$, we denote $\deg(v)$ as the number of edges incident to $v\in V$, and $\vol(C)=\sum_{v\in C}\deg(v)$ as the {\em volume} of $C\subseteq V$. We use subscripts to indicate what graph we are working with, while we omit the subscripts when the graph is clear from context. A {\em cut} is treated as a subset $S\subset V$, or a partition $(S, \overline{S})$ where $\overline{S} = V\setminus S$. For any subsets $S,T\subset V$, we denote $E(S,T)=\{\{u,v\}\in E\mid u\in S,v\in T\}$ as the set of edges between $S$ and $T$. The {\em cut-size} of a cut $S$ is $\delta(S)=|E(S,\overline{S})|$. The {\em conductance} of a cut $S$ in $G$ is $\Phi_G(S)= \frac{\delta(S)}{\min(\vol_G(S),\vol_G(V\setminus S))}$. Unless otherwise noted, when speaking of the
+conductance of a cut $S$, we assume $S$ to be the side of smaller volume. The conductance of a graph $G$ is $\Phi_{G}=\min_{S\subset V}\Phi_G(S)$. 
+If $G$ is a singleton, we define $\Phi_{G}=1$. Let $G[S]$ be the subgraph induced by $S\subset V$, and we denote $G\{S\}$ as the induced subgraph $G[S]$ but with self-loops\footnote{Each self-loop contributes $1$ to the degree of a node.} added to vertices so that any vertex in $S$ has the
+same degree as its degree in $G$. Observe that for any $S\subset V$,
+$\Phi_{G[S]}\ge\Phi_{G\{S\}}$. We say a graph $G$ is a $\phi$ \emph{expander} if $\Phi_{G}\ge\phi$, and we call a partition $V_{1},\dots,V_{k}$ of $V$ 
+a $\phi$ expander decomposition if $\min_{i}\Phi_{G[V_{i}]}\ge\phi$.
+
+We first note that for any graph, there always \emph{exists} an expander decomposition
+with the following guarantee:
+\begin{observation}
+[Ideal expander decomposition]\label{fact:ideal}Given any graph $G=(V,E)$ with $m$ edges and a parameter $\phi\in(0,1)$, there
+exists a partition $V_{1},\dots,V_{k}$ of $V$ for some $k$ such
+that $\min_{i}\Phi_{G[V_{i}]}\ge\phi$ and $\sum_{i}\delta(V_{i})=O(\phi m\log n)$.
+\end{observation}
+The trade off in \Cref{fact:ideal} is tight. As observed in \cite{AlevALG18}, in a hypercube after deleting a small constant fraction of edges, some remaining components will have conductance $O(1/\log n)$. There is an simple and algorithmic argument for \ref{fact:ideal} as follows. Given a graph $G$, we find the cut $S$ with the smallest conductance (or interchangeably referred to as the sparsest cut in our discussion) . If $\Phi_G(S)<\phi$, we cut along $S$, and recursively decompose $G[S]$ and $G[\overline{S}]$. Otherwise, we know $\Phi_{G}\ge\phi$ so we can output $V$ as an expander cluster, and it is clear all the output clusters are $\phi$ expanders. The number of edges across different clusters follow from a simple charging argument, where each time we cut the graph, we charge the number of edges we cut to the edges remaining in the smaller side of the cut. Since the cuts have conductance at most $\phi$, and any edge can be on the smaller side of a cut at most $O(\log m)$ times, we know the total number of edges across clusters is at most $O(\phi m\log m)$.
+
+Since finding the sparsest cut is NP-hard, a natural way to turn the above argument into an efficient algorithm is to use approximate sparsest cuts instead. This gives polynomial time algorithms at the cost of leaving more edges across the clusters. If we fix the conductance requirement $\phi$ of the expander decomposition, i.e. $\min_{i}\Phi_{G[V_{i}]}\ge\phi$, the quality of an expander decomposition algorithm is characterized by two measures: $\sum_{i}\delta(V_{i})$, which we refer to as the {\em error}, and the running time. We want a fast algorithm with error almost as small as in \ref{fact:ideal}. 
+
+\subsection{Previous Work}
+There are various efficient algorithms that can compute an approximate sparsest cut. These methods mostly fall into two categories. One type of the methods are spectral based, that is, they use the eigenvalue and eigenvectors of the graph Laplacian matrix or the random walk diffusion process. These methods can have quadratic error in the cut quality, which means that if the sparsest cut has conductance $\gamma$, the cut found by these methods can have conductance as large as $\Omega(\sqrt{\gamma})$. The quadratic loss is inherent to spectral methods as observed by Cheeger \cite{Cheeger69}. Another type of methods are based on single-commodity or multi-commodity flow techniques, and these flow-based methods can find cut with conductance that is at most a $\log^{O(1)} m$ factor worse than the optimal conductance (\cite{OrecchiaSVV08,AroraRV09,KhandekarRV09,Sherman09}). 
+
+One can directly apply the approximate sparsest cut methods in the recursive decomposition approach, and get polynomial time expander decomposition algorithms of various error bounds (\cite{KannanVV00}). However, as the approximate sparsest cut found can be very unbalanced, i.e. one side of the cut has much smaller volume than the other side, the recursion
+depth can be $\Omega(n)$, and thus this approach inherently takes $\Omega(n^{2})$ time which is too slow for many applications.
+
+The issue here is that black-box usage of approximate sparsest cut methods may return a very unbalanced cut even when a balanced sparse cut exists. Indeed, efficiently certifying there is no balanced sparse cut when the algorithm finds an unbalanced sparse cut is the main challenge in this line of work. Previous results achieving below quadratic running time all utilize nearly linear time subroutines to find approximately most balanced sparse cuts. In the case where the subroutines find a very unbalanced sparse cut, they also provide certificates that no sparse cut of much better balance exists. These certificates can usually be interpreted as the larger side of the unbalanced cut having certain well-connected properties, but none of them is strong enough to certify the larger side induces an expander. We discuss two representative prior results in more detail in the following. Henceforth, we use $\widetilde{O}(\cdot)$ to hide a
+$\mbox{polylog}(n)$ factor.
+
+First, Spielman and Teng \cite{SpielmanT04} show that %in $\widetilde{O}(m/\mbox{poly}(\phi))$ time, 
+one can find a low conductance cut $(S,\overline{S})$ with the following
+guarantee: either $(S,\overline{S})$ is balanced (i.e. $\min\{\vol(S),\vol(\overline{S})\}=\Omega(m)$),
+or the larger side $G[\overline{S}]$ is contained in \emph{some } unknown expander
+subgraph. Their algorithm just settles with the weaker guarantee on $G[\overline{S}]$, and thus \emph{avoids} recursing on the larger side of the unbalanced cut. This makes the recursion depth to be $O(\log n)$, and their algorithm takes $\widetilde{O}(m/\mbox{poly}(\phi))$ time and has error $\sum_{i}\delta(V_{i})=\widetilde{O}(\sqrt{\phi}m)$. As 
+$G[\overline{S}]$ may not induce an expander, their
+decomposition only guarantees the \emph{existence} of some unknown set $W_{i}\supseteq V_{i}$ where $\Phi_{G[W_{i}]}\ge\phi$ for each cluster
+$V_i$ in their output. They show that the weaker expansion guarantee is sufficient for the application of spectral graph sparsification \cite{SpielmanT11}, and their remarkable result has since become the building block in several breakthroughs of fast graph algorithms (e.g. \cite{KelnerLOS14,CohenKPPRSV17}). 
+However, there are other applications that crucially need the stronger guarantee of
+$\Phi_{G[V_{i}]}\ge\phi$ for each cluster, e.g. dynamic minimum spanning forest algorithms
+\cite{NanongkaiS16,Wulff-Nilsen16a,NanongkaiSW17} and short-cycle
+decomposition \cite{ChuGPSSW18}. 
+
+The second result is by the independent work of Nanongkai and Saranurak
+\cite{NanongkaiS16} and Wulff-Nilsen \cite{Wulff-Nilsen16a}. By
+using an approximate balanced sparse cut algorithm \cite{KhandekarRV09,Peng14}
+in a black-box manner, they get a low conductance cut $(S,\overline{S})$
+such that, if the cut is not balanced, then any subset $T$ of the larger side $\overline{S}$ must have high conductance in $\overline{S}$ if $\vol(T)\ge k$ for some $k$.\footnote{More formally, we mean $|E(T,\overline{S}-T)|\ge\phi \vol_{G[\overline{S}]}(T)$ for all $T\subset S$ where $k\leq \vol_{G[\overline{S}]}(T)\leq \vol(G[\overline{S}])/2$.} Note that if $k=1$, then $G[\overline{S}]$
+would have been an expander. They show how to iteratively reduce $k$
+to $1$ by recursing on the larger side $m^{o(1)}$
+many times until they obtain an expander subgraph. This approach gives real expander decomposition (i.e. $\forall i:\Phi_{G[V_{i}]}\ge\phi$), takes total running time $O(m^{1+O(\log\log n/\sqrt{\log n}}))$, and the final decomposition has error $\sum_{i}\delta(V_{i})=O(\phi m^{1+O(\log\log n/\sqrt{\log n}})$.
+
+%\paragraph{Flow vs. Spectral.}
+%
+%For each of the approaches above, the key task is to find a low conductance
+%cut. There are two groups of algorithms for this task: spectral-based 
+%or flow-based. The main difference is that, if there is a cut $(S,\overline{S})$
+%with conductance $\phi$, then spectral-based
+%algorithms may find a cut with quadratic error in conductance, i.e. $\Omega(\sqrt{\phi})$, while flow-based
+%algorithms can find cut with polylog error, i.e. conductance $\widetilde{O}(\phi)$, which is
+%better for small $\phi$. As the expander decomposition
+%algorithms by Spielman and Teng \cite{SpielmanT04} and follow-up
+%works \cite{AndersenCL06,AndersenP09,OrecchiaV11,OrecchiaSV12} use
+%spectral-based cut algorithms, their decompositions only guarantee
+%$\sum_{i}\delta(V_{i})=\widetilde{O}(\sqrt{\phi}m)$. By exploiting
+%flow algorithms \cite{KhandekarRV09,Sherman13,KelnerLOS14,Peng14},
+%the quadratic loss in $\phi$ is removed from the decomposition of
+%\cite{NanongkaiS16} where $\sum_{i}\delta(V_{i})=\widetilde{O}(\phi m^{1+o(1)})$\footnote{To stress the nice feature of flow-based algorithms, We note that
+%although Wulff-nilsen \cite{Wulff-Nilsen16a} uses exactly the same
+%recursion approach as in \cite{NanongkaiS16}, the running time and
+%quality of his decomposition are worse than those of \cite{NanongkaiS16},
+%as spectral-based low conductance cut algorithms is used.}. Their running time is $O(m^{1+o(1)})$ by exploiting a heavy hammer
+%like an approximate max flow which currently takes $\Omega(m\log^{41}n)$
+%time \cite{Peng14}.
+%
+%In our decomposition, we utilize recent development on local flow
+%algorithms \cite{OrecchiaZ14,HenzingerRW17} in a white-box manner.
+%So we can avoid both the quadratic loss in $\phi$ from spectral-based
+%algorithms, and the large polylog factor from using approximate
+%max flow.
+\subsection{Our contribution.}
+In this paper, we simultaneously improve upon both
+previous works. That is, similar to \cite{SpielmanT04}, we do not
+recurse on the larger side of the unbalanced cut, while at
+the same time every output cluster induces an expander like in \cite{NanongkaiS16,Wulff-Nilsen16a}. Apart from expander decomposition, our main technique also lead to better expander pruning for dynamic graphs. We discuss them separately.
+
+\paragraph{Expander Decomposition} 
+
+Our result is the first nearly linear time expander decomposition algorithm in the regime of $\phi$ being at least $1/\log^{O(1)} m$, which is the case for most applications of expander decomposition \cite{AndoniCKQWZ16,JambulapatiS18,ChuGPSSW18,SpielmanT04,CohenKPPRSV17,Trevisan05,NanongkaiSW17}.
+%This is achieved by showing a $\widetilde{O}(m/\phi)$-time algorithm which
+%finds a low conductance cut $(S,\overline{S})$ such that, if $(S,\overline{S})$
+%is not balanced, then the larger side $G[\overline{S}]$ is an expander.
+%A $\widetilde{O}(m/\mbox{poly}(\phi))$-time expander decomposition was noted as an open problem by Spielman and Teng \cite{SpielmanT04}\footnote{See this version of the paper: https://arxiv.org/abs/cs/0310051v9}, by Koutis and Miller \cite{KoutisM08}, and by Orecchia Sachdeva and Vishnoi \cite{OrecchiaV11,OrecchiaSV12}. We give an
+%affirmative answer as follows:
+\begin{thm}
+[Expander Decomposition]\label{thm:expander decomp}Given a graph $G=(V,E)$ of $m$ edges and a parameter $\phi$, there is a randomized algorithm that with high probability finds a partitioning of $V$ into $V_{1},\dots,V_{k}$ such that $\forall i:\Phi_{G[V_{i}]}\ge\phi$
+and $\sum_{i}\delta(V_{i})=O(\phi m\log^{3}m)$. In fact, the algorithm
+has a stronger guarantee that $\forall i:\Phi_{G\{V_{i}\}}\ge\phi$. The running
+time of the algorithm is $O(m\log^{4}m/\phi)$.
+\end{thm}
+
+Note our result also has the right dependence (up to $\mbox{polylog}n$ factor) on $\phi$ in the error bound according to \ref{fact:ideal}. The construction by Spielman and Teng \cite{SpielmanT04}, even after using the state-of-the-art spectral-based algorithms for finding sparse cuts \cite{AndersenCL06,AndersenP09,OrecchiaV11,GharanT12,OrecchiaSV12}, can only guarantee $\sum_{i}\delta(V_{i})=\widetilde{O}(\sqrt{\phi}m)$ due to the intrinsic Cheeger barrier of spectral methods. Beyond the theoretical improvements, we note that comparing to prior work, our result only relies on techniques that are fairly basic and simple, and thus is very likely to have practical significance.
+
+Our result extends to weighted graphs in a fairly straightforward way as in \ref{thm:main-weighted}, see \ref{section:weighted} for details. For simplicity, we focus on the unweighted case in our presentation.
+
+\paragraph{Expander Pruning}
+%\thatchaphol{Motivate more. Say explicitly that this is the key for breaking the 20-year-old bound of dynamic MST from $O(\sqrt{n})$ to $n^{o(1)}$ worst-case. Say that this is NOT extended to weighted graphs. Say briefly why previous result are slow and bad quality (they don't reuse flow).}
+
+Although the utility of expander decomposition has been well-known for static problems, its applications in dynamic problems has only been explored fairly recently. Nanongkai, Saranurak, and Wulff-Nilsen \cite{NanongkaiSW17} significantly improved the 20-year-old $O(\sqrt{n})$ worst-case update time \cite{Frederickson85,EppsteinGIN97} of dynamic minimum spanning forest to only $n^{o(1)}$ time by using the expander decomposition.
+%
+However, as expander decomposition is a static object, they need a key tool in addition, which is referred to as \emph{expander pruning}.
+Expander pruning is an algorithm for maintaining an expander under edge deletions, and we give the following result.
+%Using our local-flow based technique, we obtain an significantly improved expander pruning algorithm as follow:
+%A key tool called \emph{expander pruning} enables several dynamic algorithms \cite{NanongkaiS16,Wulff-Nilsen16a,NanongkaiSW17} to exploit
+%expander decompositions, as it maintains
+%each expander cluster under edge deletions as follows:
+\begin{thm}[Expander Pruning]
+\label{thm:pruning}Let $G=(V,E)$ be a $\phi$ expander with $m$ edges. There is a deterministic
+algorithm with access to adjacency lists of $G$ such that, given
+an online sequence of $k\le\phi m/10$ edge deletions in $G$, can
+maintain a \emph{pruned set} $P\subseteq V$ such that the following
+property holds. Let $G_i$ and $P_{i}$ be the graph $G$ and the set $P$ after the $i$-th deletion.
+We have, for all $i$, 
+\begin{enumerate}
+\item $P_{0}=\emptyset$ and $P_{i}\subseteq P_{i+1}$,
+\item $\vol(P_{i})\le8i/\phi$ and $|E(P_{i},V-P_{i})|\le4i$, and
+\item $G_i\{V-P_{i}\}$ is a $\phi/6$ expander. 
+\end{enumerate}
+The total time for updating $P_{0},\dots,P_{k}$ is $O(k\log m/\phi^{2})$. 
+\end{thm}
+This significantly improves in
+many ways the best known result
+by Nanongkai, Saranurak, and Wulff-Nilsen \cite{NanongkaiSW17}.%, which in turns improve the previous algorithms in \cite{NanongkaiS16,Wulff-Nilsen16a}. 
+In Theorem 5.2 of \cite{NanongkaiSW17}; 1) all the deletions
+must be given in one batch and the algorithm only outputs the set $P$
+for the graph after all edges in the batch are deleted, 2) their slower running
+time is $\tilde{O(}\frac{\Delta k^{1+\delta}}{\phi^{6+\delta}})$
+where $\Delta$ is the max degree of $G$ and $\delta\in(0,1)$, and
+3) they only guarantee that $\Phi_{G[V-P]}=\Omega(\phi^{2/\delta})$
+which is much lower than $\phi/6$. 
+
+Their result is obtained by calling a local-flow subroutine \cite{OrecchiaZ14,HenzingerRW17} in a black-box way for many rounds without reusing flow information from previous rounds.
+On the other hand, by using the \emph{trimming} technique in \ref{section:trimming} for constructing the expander decomposition in \Cref{thm:expander decomp} which can ``reuse'' the local flow across many rounds, \ref{thm:pruning} is obtained almost immediately.
+%See its applications in \ref{sub:app}.
+
+\ref{thm:pruning} is one of very few dynamic algorithms whose amortized
+update time of $O(\log m/\phi^{2})$ is guaranteed over a short sequence
+of updates (i.e. $k\le\phi m/10$). Previous results in
+the literature only guarantees that given a sequence of $L$ updates to a graph with $m$ initial edges, the total update time is $O((m+L)T)$ for some $T$. This only gives $O(T)$ amortized update time when $L$ is $\Omega(m)$ (see e.g. \cite{EvenS81,HenzingerK99,HolmLT01}). 
+
+Again the result extends to weighted graphs in a fairly straightforward way. For long sequence of updates, we can show the first expander pruning on weighted graphs with small amortized update time (\ref{thm:pruning-weighted}). We expect this would enable future dynamic algorithms to exploit the expander decomposition on weighted graphs. See \ref{section:weighted} for details.
+
+
+	
+
+\begin{comment}
+\begin{table}
+\begin{tabular}{|>{\centering}p{0.2\textwidth}|c|c|c|c|}
+\hline 
+Reference & Running time & Type of expansion & Expansion when $\sum_{i\le k}\delta(V_{i})\le\epsilon m$ & Induced Expander\tabularnewline
+\hline 
+\hline 
+\cite{KannanVV00} & $\Omega(n^{2})$ & $\Phi_{G}(G[V_{i}])$ & $O(\epsilon/\log^{2}n)$ & Yes\tabularnewline
+\hline 
+\cite{KannanVV00} using best sparsest cut \cite{AroraRV09,Sherman09}  & $\Omega(n^{2})$ & $\Phi_{G}(G[V_{i}])$ & $O(\epsilon/\log^{1.5}n)$ & Yes\tabularnewline
+\hline 
+\cite{SpielmanT04}  & $O(m\log^{O(1)}n/\epsilon^{2})$ & $\exists W_{i}\supseteq V_{i}$:$\Phi_{G}(G[W_{i}])$ & $O(\epsilon^{2}/\log^{6}n)$ & No\tabularnewline
+\hline 
+\cite{SpielmanT04} using balanced sparsest cut of \cite{AndersenCL06,AndersenP09,OrecchiaV11,OrecchiaSV12} & $O(m\log^{O(1)}n)$ &  & $O(\epsilon^{2}/\log^{3}n)$ & No\tabularnewline
+\hline 
+\cite{SpielmanT04} using balanced sparsest cut of \cite{Sherman09} & $O(m\log^{O(1)}n)$ &  & $O(\epsilon^{2}/\log^{2.5001}n)$ & No\tabularnewline
+\hline 
+\cite{NanongkaiS16} & $O(m^{1+O(\log\log n/\sqrt{\log n})})$ & $\delta(S)/|S|$ & $O(\epsilon/n^{O(\log\log n/\sqrt{\log n})})$ & Yes\tabularnewline
+\hline 
+This paper & $O(m\log^{4}n/\epsilon)$ & $\delta(S)/\vol(S)$ & $O(\epsilon/\log^{3}n)$ & Yes\tabularnewline
+\hline 
+ &  &  &  & \tabularnewline
+\hline 
+\end{tabular}
+
+\caption{Comparison}
+\end{table}
+
+
+Our algorithm is motivated by the ingenious algorithm by R\"{a}acke
+et al. \cite{RackeST14} for constructing an oblivious routing scheme.
+In their algorithm, they construct a hierarchical decomposition of
+vertices of a graph $G=(V,E)$ such that the two bottom-most levels
+of their hierarchy induces a partition $\{V_{1},\dots,V_{k}\}$ of
+$V$ where $\sum_{i}\delta(V_{i})=\widetilde{O}(\phi m)$ and 
+
+\begin{equation}
+\forall i\forall S\subset V_{i},\vol_{G}(S)\le\vol_{G}(V_{i})/2\,:\,|E(S,\overline{S})|\ge\phi\vol_{G}(S).\label{eq:near expander comment}
+\end{equation}
+Their algorithm runs in $O(m\log^{45}n)$ time. The large polylogarithmic
+factor is because they need an approximate max flow \cite{Peng14}
+as a subroutine. Let us call $V_{i}$ a \emph{$\phi$ expander} if
+$V_{i}$ satisfies \ref{eq:expander} and a \emph{nearly $\phi$ expander}
+if $V_{i}$ satisfies \ref{eq:near expander comment}. Note that the
+partition obtained from R\"{a}acke et al. \cite{RackeST14} would
+already have given us a near-linear time expander decomposition algorithm
+if, for each $i$, $V_{i}$ is an $\phi$ expander instead of a nearly
+$\phi$ expander. 
+
+In a very high level, our first key contribution is to show how to
+fix this quickly, and the second key is how to remove the heavy machinery
+like an approximate max flow subroutine used in \cite{RackeST14}.
+
+
+\subsection{Implication of our techniques}
+
+In this section, we list some results which follows almost immediately
+from our techniques and analysis. However, they are not implied in
+a black-box manner.
+\end{comment}
+

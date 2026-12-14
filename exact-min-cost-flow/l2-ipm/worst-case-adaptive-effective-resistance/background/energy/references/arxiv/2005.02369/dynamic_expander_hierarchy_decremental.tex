@@ -1,0 +1,77 @@
+\subsection{$n^{o(1)}$ Amortized Time Decremental Expander}
+\label{subsec:decremental}
+
+In this section we construct an algorithm that maintains a $\phi$-EH in amortized time $2^{O(\sqrt{\log n})}$. We fix $\phi=2^{-\Theta(\sqrt{\log m})}=n^{-o(1)}$. We will use the notations in the proof of Lemma~\ref{lem:warm_up_dynamic_expander_decomposition}.
+
+Similar to the last section, we still first divide the updates of $G$ into phases, but now we let each phase consist of $\phi m/12$ consecutive updates. At the beginning of each phase, we recompute a $\phi$-EH of $G$ using Lemma~\ref{lem:static_EH_construction}.
+Let $t$ be the depth of the $\phi$-EH.
+In each phase, we maintain a \phiep{ }for every graph $G^{i}$.
+Specifically, for each $0\le i\le t$, we denote by $\uset^i$ the partition of $V(G^i)$ that we maintain. For each $0\le i\le t$, denote $\uset^i=\{U^i_1,\ldots,U^i_{\ell_i}\}$, where $\ell_i=|\uset^i|$. 
+For each cluster in $\uset^i$ for some $i$, we additionally maintain a counter that always contains an integer or a default symbol $\perp$.
+For each $0\le i\le t$ and each $1\le j\le \ell_i
+$, we initialize the cluster $U^i_j$ into $\uset^i$.
+
+
+
+We consider the following cases upon an update of $G$.
+
+\textbf{Case 1.} 
+If the update is a vertex insertion, then for each $G^i$, we add this vertex into $G^i$, create a new cluster that only contains this new vertex, and initialize this cluster into $\uset^i$.
+
+\iffalse
+If the update is an edge insertion/deletion of $(v,v')$ such that the $v$ and $v'$ belong to different clusters in $\uset^0,\ldots,\uset^i$, but belong to the same cluster of $\uset^{i+1}$, then we do the following.
+\fi
+
+\textbf{Case 2.} 
+If the update is an edge insertion/deletion of an edge within a cluster of $\uset^0$, then we feed an update to the EP-process of $G\{U\}$, which is the insertion/deletion of the corresponding edge, and obtain a subset $Q\subseteq U$ of vertices that are newly pruned out after this update. 
+We replace the cluster $U$ by the cluster $U\setminus Q$ while setting the counter of the cluster $U\setminus Q$ to be the counter of $U$ before the update minus $1$, and then continue the EP-process on it.
+Now, for the set $Q$, we no longer perform a \phied\text{ }on it. Instead, for each vertex in $Q$, we create a new cluster that contains only this new vertex, and initialize this cluster into $\uset^0$. 
+
+\textbf{Case 3.}
+If the update is an edge insertion/deletion that connect vertices from two distinct clusters of $\uset^0$: $v$ from $U$ and $v$ from $U'$, we feed an update to the EP-process of $G\{U\}$, which is the deletion of an self-loop on vertex $v$, and we feed an update to the EP-process of $G\{U'\}$, which is the deletion of an self-loop on vertex $v'$. Let $Q$ ($Q'$, resp.) be the set newly pruned out from $U$ ($U'$, resp.) after this update.
+We replace the cluster $U$ by the cluster $U\setminus Q$ while setting the counter of the cluster $U\setminus Q$ to be the counter of $U$ before the update minus $1$, and then continue the EP-process on it.
+Now for each vertex in $Q\cup Q'$, similar to the previous case, we create a new cluster that only contains this new vertex, and initialize this cluster into $\uset^0$. 
+
+Now let $\uset^0_s\subseteq \uset^0$ be the collection of newly-added singleton clusters (each contains a single vertex from $Q\cup Q'$). We will explain how to maintain the partitions $\uset^1\ldots,\uset^t$. Once the partitions $\uset^1\ldots,\uset^t$ are properly maintained, for each $0\le i\le t$, the graph $G^i$ is simply maintained as the contracted graph of $G^{i-1}$ with respect to the partition $\uset^i$, namely $G^i=G^{i-1}_{\uset^i}$. 
+
+We begin with updating $G^1$ and $\uset^1$ based on $\uset^0_s$.
+Note that, by our way of maintaining $\uset^0$, all singleton clusters in $\uset^0$ are added into the graph $G^1$, and all the edges incident to them in $G^0$ are copied into $G^1$ as well. Note that, the node $u$ in $G^1$ representing the cluster $U$ of $G^0$ in Case 2, or the nodes $u',u''$ in $G^1$ representing the clusters $U'$ and $U''$ of $G^0$ respectively in Case 3, may have incident edges to the singleton clusters in $\uset^0$.
+From the viewpoint of $G^1$, this may cause self-loops to be added to or deleted from the cluster of $\uset^1$ that contains the node $u$ or the nodes $u'$ and $u''$. We feed updates accordingly to the EP-process of the corresponding cluster(s) in $\uset^1$, which is the insertion/deletion of $O(1)$ self-loops on $u$ (in Case 2) or on $u'$ and $u''$ (in Case 3). Let $Q^1$ be the set of vertices that is newly pruned out. We initialize each node of $Q^1$ into $\uset^1$, and let $\uset^1_s$ be the union of $\uset^0_s$ and all singleton clusters of vertices of $Q^1$. Then we proceed to update $G^2$ and $\uset^2$ based on $U^1_s$ in the same way, and so on, up to $G^t$ and $\uset^t$.
+
+For each $1\le i\le t$, we also set a \emph{volume threshold} on the graph $G^i$ that is defined as follows. It is clear that, at the beginning of each phase, after we recompute the whole EH, the volume of each $G_i$ is at most $(C\phi\log^5m)^im$ for some constant $C$. We set the volume threshold of graph $G^i$ to be $\vt_i=2(C\phi\log^5m)^im$. %\gramoz{The pruning algorithm can support only up to $\phi |E(G^{i})|$ updates at level $i$ and we have not discussed the possible rebuilds that might occur before the volume threshold is reached}
+Whenever the volume of some $G^i$ reaches $\vt_i$, we recompute the sub-EH from the $i$th level up to the top level. That is, we compute a $\phi$-EH of $G^i$ using Lemma~\ref{lem:static_EH_construction}, and replace the sub-tree until the level of $G^i$ of the original EH by the new one.
+
+Whenever for some $G^i$, the counter of some cluster in $\uset^i$ becomes $-1$ after an update, we let $\tilde{U}$ be the union of such clusters, and recompute a \phied\text{ }on $G\{\tilde{U}\}$. Let $W_1,\ldots,W_{r'}$ be the clusters we get. We delete from $\uset^i$ the clusters whose counter is $-1$ and terminate their EP-process. For each $1\le j\le r'$, we initialize the cluster $W_j$ into $\uset^i$. We update the partitions $\uset^{i+1},\ldots,\uset^{t}$ accordingly.
+
+The \emph{decremental expander property} is that, in each phase, for each $0\le i\le t$, between two recomputation of the sub-EH from the level of $G^i$ above, the partition $\uset^i$ only becomes \emph{finer}, in the sense that, whenever two vertices are in distinct clusters of $\uset^i$, they will no longer belong to the same cluster of $\uset^i$ before the next sub-EH-initialization. From the algorithm, it is clear that the decremental expander property is satisfied.
+
+\iffalse
+Similar to the previous section, whenever in some graph $G^i$, the counter of some cluster becomes $-1$ after an update, we let $\tilde{U}$ be the union of such clusters, and recompute a \phied\text{ }on $G^{i}\{\tilde{U}\}$. Let $W_1,\ldots,W_t$ be the clusters we get. We delete from $\cal{U}$ the clusters whose counter is $-1$ and terminate their EP-process. For each $1\le j\le t$, we initialize the cluster $W_j$ into $\cal{U}$, and update $\uset^{i+1},\ldots,\uset^{t}$ according to it.
+\fi
+
+It is clear that the above algorithm maintains a valid $\phi$-EH throughout. It remains to analyze the update time. Similar to the proof of Lemma~\ref{lem:warm_up_dynamic_expander_decomposition}, the amortized update time for recomputing the \phied\text{ }can be bounded by $\tilde{O}(1/\phi^2)$. It suffices to bound the amortized update time for recomputing the sub-EH.
+
+For each $0\le i\le t$, we denote by $\hat{U}^i$ to be the set of vertices that form singleton clusters in $\uset^i_s$.
+\begin{proposition}
+\label{pro:volume}
+For each $k$, and for each $1\le i\le t$, after the $k$th update, $\vol_{G_i}(\hat{U}^i)\le 16^{i+1}\cdot k/\phi$.
+\end{proposition}
+\begin{proof}
+We prove by induction on $i$. The base case is where $i=0$. The set of vertices of $\hat{U}^0$ after the $k$th update is the union of all pruned sets among the first $k$ updates. From Lemma~\ref{lem:dynamic_expander_pruning}, the volume of this set is at most $8k/\phi$. Assume the proposition is true for $\hat{U}^0,\hat{U}^1,\ldots,\hat{U}^{i-1}$, now consider the set $\hat{U}^i$. From the algorithm, the set $\hat{U}^i$ can be divided into two subsets: (i) the set $\hat{U}^{i-1}$; and (ii) the newly-pruned set $\tilde{U}^i$ caused by adding the singleton clusters of vertices from set $\hat{U}^{i-1}$. From the induction hypothesis $\vol_{G^{i-1}}(\hat{U}^{i-1})\le 16^{i}\cdot k/\phi$. Therefore, the accumulative number of self-loop insertions and deletions incident to nodes of $G^i$ is at most $2\cdot 16^{i}\cdot k/\phi$. From Lemma~\ref{lem:dynamic_expander_pruning}, $\vol_{G_i}(\hat{U}^{i})\le 16^{i+1}\cdot k/\phi$.
+\end{proof}
+Therefore, for the graph $G^i$ to have volume above $\vt_i$ so that recomputing the sub-EH from this level above is necessary, we need $k$ updates where $16^{i+1}\cdot k/\phi=(C\phi\log^5m)^im$, which means that the total time that we spent on this level in a phase is 
+$\tilde{O}(\phi^{i+1}\log^{O(i)}m\cdot m\cdot (\phi m/k))=\tilde{O}(\phi^{i+1}\log^{O(i)}m\cdot 16^{i}\phi m/(\phi^{i+1}m))=\tilde{O}(16^i\log^{O(i)}m\cdot\phi m)=\phi^{O(1)}m$. By the union bound over all levels from $0$ to $t$, the total update time in recomputing the sub-EH is $\phi^{-O(1)}m$, and therefore the amortized udpate time is $\phi^{-O(1)}=2^{O(\sqrt{\log m})}$.
+
+For the total update time for pruning, from Proposition~\ref{pro:volume}, the total volume of all $\hat{U}^0,\ldots,\hat{U}^t$ is $O(16^t\cdot\phi m/\phi)=\phi^{-O(1)}m$. Therefore, the total update time is $\phi^{-O(1)}m\cdot 1/\phi^2=\phi^{-O(1)}=2^{O(\sqrt{\log m})}$.
+
+Combine the last two paragraphs together, we conclude that the amortized running time is $2^{O(\sqrt{\log m})}$.
+
+
+
+
+
+
+
+
+
+

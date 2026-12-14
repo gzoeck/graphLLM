@@ -1,0 +1,476 @@
+
+\section{Proofs of \Cref{thm:multiflow} and \Cref{cor:cong min}}
+
+\label{sec:multiflow_proof}
+
+Below, we define some notations and then discuss the previous works on these problems.
+
+\paragraph{Flow.}
+
+We first define some basic notions. Although our algorithms are for
+undirected vertex-capacitated graphs, we will define the problems
+also on directed graphs and also edge capacitated graphs. Let $G=(V,E)$
+be a directed graph,  and $s,t\in V$. An $s$-$t$ flow
+$f\in\mathbb{R}_{\ge0}^{E}$ is such that, for any $v\in V\setminus\{s,t\}$,
+the amount of flow into $v$ equals the amount of flow out of $v$,
+i.e., $\sum_{(u,v)\in E}f(u,v)=\sum_{(v,u)\in E}f(v,u)$. Let $f(v)=\sum_{(u,v)\in E}f(u,v)$
+be the \emph{amount of flow at $v$}. The \emph{value} $|f|$ of $f$
+is $\sum_{(s,v)\in E}f(s,v)-\sum_{(v,s)\in E}f(v,s)$. Let $c\in(\mathbb{R}_{>0}\cup\{\infty\})^{E}$
+denote edge capacities. A flow $f$ is \emph{edge-capacity-feasible}
+if $f(e)\le c(e)$ for all $e\in E$. We can define capacities of
+vertices as well. Let $c\in(\mathbb{R}_{>0}\cup\{\infty\})^{V}$ be
+vertex capacities. We say that $f$ is \emph{vertex-capacity-feasible} if $f(v)\le c(v)$
+for all $v\in V$. If $G$ is undirected, one way to define an $s$-$t$
+flow is by treating $G$ as a directed graph where there are two directed
+edge $(u,v)$ and $(v,u)$ for each undirected edge $\{u,v\}$. We
+will assume that a flow only goes through an edge in one direction,
+i.e., for each edge $\{u,v\}\in E$, either $f(u,v)=0$ or $f(v,u)=0$. 
+
+For $1\le i\le k$, let $f_{i}$ be an $s_{i}$-$t_{i}$ flow. We
+call $\F=\{f_{1},\dots,f_{k}\}$ a \emph{multi-commodity flow} or
+\emph{$k$-commodity flow}. We call the $k$ pairs of vertices $(s_{1},t_{1}),\dots,(s_{k},t_{k})$
+the \emph{demand pairs} of $\F$ and $\{s_{1},t_{1},\dots,s_{k},t_{k}\}$
+a set of \emph{terminal vertices }of $\F$. We say that $\F$ is \emph{edge-capacity-feasible
+}if $\sum_{i}f_{i}(e)\le c(e)$ for each $e\in E$, and is \emph{vertex-capacity-feasible}
+if $\sum_{i}f_{i}(v)\le c(v)$ for all $v\in V$. 
+
+\paragraph{Flow problems.}
+
+In the \emph{maximum concurrent flow }problem with vertex capacities,
+we are given a graph $G$ with capacities on vertices, and for $1\le j\le k$,
+a demand pair $(s_{j},t_{j})$ and a \emph{target demand} $d_{i}$.
+We need to find $\F=\{f_{1},\dots,f_{k}\}$ w.r.t. the demand pairs
+$(s_{1},t_{1}),\dots,(s_{k},t_{k})$ such that $\F$ is vertex-capacity-feasible
+and the value $|f_{j}|=\lambda d_{j}$ for each $j$. The goal is
+to maximize $\lambda$. The congestion minimization problem is closely
+related to this problem. In the \emph{congestion minimization} problem
+with vertex capacities, we are given a graph $G$ with capacities
+on vertices, and for $1\le j\le k$, a demand pair $(s_{j},t_{j})$.
+We need to find a collection of \emph{paths }$\P=\{P_{1},\dots,P_{k}\}$
+where $P_{i}$ is an $s_{i}$-$t_{i}$ path. The goal is to minimize
+$\max_{v}\frac{|\{i\mid v\in P_{i}\}|}{c(v)}$, i.e. the maximum congestion
+over all vertices $v$.
+
+In the\emph{ maximum throughput flow }problem with vertex capacities,
+we are given a graph $G$ with capacities on vertices, and a demand
+pair $(s_{j},t_{j})$ for $1\le j\le k$. We need to find, for all
+$j\in\{1,\dots,k\}$, an $s_{j}$-$t_{j}$ flow $f_{j}$ such that
+$\F=\{f_{1},\dots,f_{k}\}$ is vertex-capacity-feasible. The goal
+is to maximize the total value $\sum_{j}|f_{j}|$ of $\F$.
+
+For convenience, we will assume that each terminal vertex has capacity
+$\infty$. (In fact, this is a standard definition of the (single-commodity)
+max flow problem.) If we want to also enforce capacity bounds at terminal
+vertices, we can just add dummy terminal vertices $\{s'_{1},t'_{1},\dots,s'_{k},t'_{k}\}$,
+add edges between $(s'_{i},s_{i})$ and $(t_{i},t'_{i})$ for each
+$i$. The capacity at dummy terminal vertices are $\infty$, but we
+can now enforce capacity bounds at terminal vertices.
+
+The problems with edge capacities are defined analogously. 
+
+\paragraph{Previous works.}
+
+To see the context of the results, we need to discuss the result in
+edge-capacitated graphs as well. 
+Below, $n$ is the number of vertices, $m$ is the number of edges,
+and $k$ is the number of demand pairs. We hide $\poly\log(nC)$ factors
+where $C$ is the ratio between largest and smallest capacity.
+
+In directed edge-capacitated graphs, Garg and K\"{o}nemann \cite{GargK07}
+present $(1+\epsilon)$-approximation algorithms based on the multiplicative
+weight update framework for maximum throughput and concurrent flow,
+and many other problems. Then, Fleischer \cite{Fleischer00} gives
+an improved maximum throughput flow algorithms with running time $\tilde{O}(m^{2}/\epsilon^{2})$.
+She also improved maximum concurrent flow algorithms of \cite{GargK07},
+but this is further improved by Karakostas \cite{Karakostas08} to
+running time $\tilde{O}(m^{2}+kn)/\epsilon^{2})$ and only $\tilde{O}(m^{2}/\epsilon^{2})$
+if only the value of optimal solution is needed. All these algorithm
+are deterministic. Madry \cite{Madry10} observes that this framework
+can be sped up nicely using dynamic algorithms. In \cite{Madry10},
+he exploits a variant of dynamic all-pairs shortest paths algorithms,
+and shows that a factor $m$ in previous running time can be replaced
+by $n$. More precisely, he shows an $\tilde{O}(mn/\epsilon^{2})$-time
+maximum throughput flow algorithm, and an $\tilde{O}((m+k)n/\epsilon^{2})$-time
+maximum concurrent algorithm. His algorithms are randomized. When
+$k$ is small, there are faster algorithms on undirected graphs: an
+$\tilde{O}(mk/\epsilon)$-time max-concurrent flow algorithm by Sherman
+\cite{Sherman17}, and an $\tilde{O}(m^{4/3}\poly(k/\epsilon))$-time
+max-throughput flow algorithm by Kelner, Miller, and Peng \cite{KelnerMP12}.
+Also in undirected graphs, by paying a large $O(\log^{4}n)$-approximation
+factor, we can reduce both problems to the same problems on trees
+by using the \emph{R\"{a}cke tree} which is from the context of oblivious
+routing scheme. This reduction can be done in $\tilde{O}(m)$ \cite{RackeST14,Peng16}.
+If the graph is a tree, it is not hard to see that both problems can
+be solved in $\tilde{O}(m+k)$ time using, for example, the link-cut
+tree \cite{SleatorT83}. Therefore, we obtain $O(\log^{4}n)$-approximation
+algorithms in $\tilde{O}(m+k)$ time which is optimal up to poly-logarithmic factors.
+
+Now, we turn to vertex-capacitated graphs. It turns out that the algorithms
+by \cite{GargK07,Fleischer00,Karakostas08} can be sped up easily.
+From the framework, the number of \emph{saturated augmentations} which
+is $\tilde{O}(m/\epsilon^{2})$ in edge-capacitated graphs can be
+reduced to $\tilde{O}(n/\epsilon^{2})$ in vertex-capacitated graphs.
+Because of this, we can obtain a maximum throughput flow algorithm
+with running time $\tilde{O}(mn/\epsilon^{2})$ from Fleischer's \cite{Fleischer00}
+and a maximum concurrent flow algorithm with running time $\tilde{O}((m+k)n/\epsilon^{2})$.
+These are deterministic, work in directed graphs, and, at the same
+time, match the running time of algorithms by Madry \cite{Madry10}.
+The recent algorithm \cite{ChuzhoyK19} for computing $(1+\epsilon)$-approximate
+(single-commodity) max flow in vertex capacitated graph in $O(n^{2+o(1)}/\epsilon^{O(1)})$
+expected time also exploits this.
+
+In our algorithms, we reduce another $m$ factor to $\tilde O(n)$
+by working on dynamic spanners of size $\tilde O(n)$ instead. Hence,
+the time bound we obtain is $\tilde O(n^2/\epsilon^{2})$ and $\tilde O(n(n+k)/\epsilon^{2})$
+for max-throughput and max-concurrent flow respectively. 
+
+It is not clear how to obtain an  $o(n^{2})$-bound, even when the graph
+is sparse, $k=1$, and we allow large approximation factor, say, $n^{o(1)}$.
+For example, algorithms by Sherman \cite{Sherman17} and Kelner, Miller,
+and Peng \cite{KelnerMP12} are quite specific to edge-capacitated
+graphs. Also, there is provably no good quality oblivious routing
+in vertex capacitated graphs \cite{HajiaghayiKRL07} like the R\"{a}cke
+tree in edge-capacitated case.
+
+
+
+\paragraph{Overview of the Approach.}
+To avoid reproving the properties about algorithms based on multiplicative
+weight update framework, we try to use the algorithms of Fleischer
+\cite{Fleischer00} as a black-box as much as possible. However, her
+algorithms are stated for directed edge-capacitated graphs. So, our
+algorithms have three main steps as follows. 
+\begin{enumerate}
+\item We first show how to reduce the problem in undirected vertex-capacitated
+graphs $G$ to directed edge-capacitated graphs $G''$. The reduction
+is a very standard one.
+\item Fleischer's algorithms mainly involve computing approximate shortest
+paths in $G''$ where $G''$ undergoes edge weight updates. We show
+how assign the weight to \emph{edges} of $G$ so that an approximate
+shortest path in $G$ corresponds to an approximate shortest path in 
+$G''$. Moreover, whenever when $G''$ is updated, the weight $G$
+can be updated accordingly.
+\item We will maintain a data structure from \Cref{thm:SpannerMainResult}  on $G$ that allows us to query a spanner $H$ of $G$ using our dynamic algorithm.
+To find an approximate shortest path in $G$, we just first query for a spanner $H$ and then run Dijkstra's
+in $H$, which is sparse.
+\end{enumerate}
+
+\subsection{Fleischer's algorithms}
+
+We need some notations for describing Fleischer's algorithms. Let
+$G=(V,E)$ be a directed graph with edge capacities $c\in(\mathbb{R}_{>0}\cup\{\infty\})^{E}$.
+For any $s,t\in V$, let $\P_{j}$ be a set of all $s$-$t$ paths.
+For any flow $f$ and path $P$, let $f(P)$ denote the amount of
+flow in $f$ through path $P$. By writing $f(P)\gets f(P)+c$, this
+means $f(e)\gets f(e)+c$ $\forall e\in P$. The algorithms maintain
+lengths $\ell\in\mathbb{R}_{\ge0}^{E}$ on edges. For any path $P$,
+let $\ell(P)=\sum_{e\in P}\ell(e)$ be the length of $P$. A $\ell$-shortest
+$s$-$t$ path is a path $P^{*}=(s,\dots,t)$ which minimize $\ell(P)$
+over all $\P_{s,t}$. An $\alpha$-approximate $\ell$-shortest path
+$\tilde{P}$ is such that $\ell(\tilde{P})\le\alpha\cdot\ell(P^{*})$.
+
+\subsubsection{Maximum throughput flow}
+
+See \Cref{alg:throughput} for Fleischer's multi-commodity max-throughput
+flow algorithm. We note that it is important to set $\ell(e)=0$ when
+$c(e)=\infty$. This is not stated in  \cite{Fleischer00} because
+they did not consider infinite capacity.
+
+\begin{algorithm}
+\textbf{Input: }A directed graph $G=(V,E)$ with edge capacities $c\in(\mathbb{R}_{>0}\cup\{\infty\})^{E}$,
+the demand pair $(s_{1},t_{1}),\dots,(s_{k},t_{k})$ and an accuracy
+parameter $0<\epsilon<1$.
+
+\textbf{Output: }A multi-commodity flow $\F$ for $(s_{1},t_{1}),\dots,(s_{k},t_{k})$
+where $\F$ is edge-capacity-feasible.
+
+Let $\S=\{s_{1},\dots,s_{k}\}$ be the set of sources. 
+\begin{enumerate}
+\item Set $\delta=\frac{(1+\epsilon)}{((1+\epsilon)n)^{1/\epsilon}}$.
+\item Set $\ell(e)=\delta$ if $c(e)$ is finite; otherwise $\ell(e)=0$.
+Set $f\equiv0$.
+\item \textbf{for} $r=1$ to $\left\lfloor \log_{1+\epsilon}\frac{1+\epsilon}{\delta}\right\rfloor $
+\textbf{do}
+\begin{enumerate}
+\item \textbf{for each $s\in\S$ do}
+\begin{enumerate}
+\item $T\gets$$\alpha$-approximate $s$-source $\ell$-shortest paths
+tree. Let $t$ be such that the distance from $s$ to $t$ in $T$
+is minimized among all demand pair where $s$ is a source.
+\item $P\gets$the path from $s$ to $t$ in $T$.
+\item \textbf{while $\ell(P)<\min\{1,\delta(1+\epsilon)^{r}\}$}
+\begin{enumerate}
+\item $c\gets\min_{e\in P}c(e)$
+\item $f_{j}(P)\gets f_{j}(P)+c$ where $(s_{j},t_{j})=(s,t)$
+\item $\ell(e)\gets\ell(e)(1+\frac{\epsilon c}{c(e)})$ $\forall e\in P$
+\item $T\gets$$\alpha$-approximate $s$-source $\ell$-shortest paths
+tree. Let $t$ be such that $(s,t)$ is a demand pair and the length
+from $s$ to $t$ in $T$ is minimized.
+\item $P\gets$the path from $s$ to $t$ in $T$.
+\end{enumerate}
+\end{enumerate}
+\end{enumerate}
+\item \textbf{return} $\F=\{f_{j}/\log_{1+\epsilon}\frac{1+\epsilon}{\delta}\}_{j=1}^{k}$.
+\end{enumerate}
+\caption{Fleischer's algorithm \cite{Fleischer00} for computing multi-commodoity
+max-throughput flow in directed edge-capacitated graphs.\label{alg:throughput}}
+\end{algorithm}
+
+Now, we state some properties of \Cref{alg:throughput}. Observe the
+following:
+\begin{lemma}
+For every edge $e$ where $\ell(e)\neq0$, $\ell(e)$ only increases,
+and $\delta\le\ell(e)\le(1+\epsilon)$. \label{lem:throughput weight}
+\end{lemma}
+
+\begin{lemma}
+[Lemma 2.2 of \cite{Fleischer00}]The returned $\F$ is edge-capacity-feasible.
+\label{lem:throughput feasible}
+\end{lemma}
+
+In \cite{Fleischer00}, $\alpha=(1+\epsilon)$. We observe the analysis
+of Theorem 2.4 in \cite{Fleischer00} shows that the following holds
+for general $\alpha$:
+\begin{lemma}
+The returned $\F$ is an $(\alpha(1+O(\epsilon))$-approximate solution.
+\label{lem:throughput optimal}
+\end{lemma}
+
+\begin{lemma}
+Suppose $G$ has at most $\tau$ edges with finite capacity. Before
+returning $\F$, then are at most $\tilde{O}((\tau+\min\{k,n\})\epsilon^{-2})$
+approximate single-source shortest path computations. \label{lem:throughput time}
+\end{lemma}
+
+\begin{proof}
+[Proof sketch]A straight-forward extension of Lemma 2.1 of \cite{Fleischer00}
+shows that the total number of times that we iterate in the while
+loop is at most $\tilde{O}(\tau/\epsilon^{2})$, each iteration we
+compute one single-source shortest path. In \cite{Fleischer00}, it
+is also shown that the number of time we compute single-source shortest
+paths outside the while loop is at most $\tilde{O}(|\S|/\epsilon^{2})=O(\min\{k,n\})\epsilon^{-2})$.
+\end{proof}
+
+\subsubsection{Maximum concurrent flow}
+
+See \Cref{alg:concurent} for Fleischer's maximum concurrent flow algorithm. 
+
+\begin{algorithm}
+\textbf{Input: }A directed graph $G=(V,E)$ with edge capacities $c\in(\mathbb{R}_{>0}\cup\{\infty\})^{E}$,
+demand pairs $(s_{1},t_{1}),\dots,(s_{k},t_{k})$, target demands
+$d_{1},\dots,d_{k}$ and an accuracy parameter $0<\epsilon<1$.
+
+\textbf{Output: }A multi-commodity flow $\F=\{f_{1},\dots,f_{k}\}$
+where $f_{i}$ is an $s_{i}$-$t_{i}$ flow and $\F$ is edge-capacity-feasible.
+
+\textbf{Assumption: }The optimal value of the solution $\beta$  satisfies that $\beta\geq1$.
+\begin{enumerate}
+\item Set $\delta=(2m)^{-1/\epsilon}$
+\item Set $\ell(e)=\delta/c(e)$ $\forall c\in E$. Set $f\equiv0$.
+\item \textbf{while} $\sum_{e\in E}c(e)\ell(e)<1$ \textbf{do}
+\begin{enumerate}
+\item \textbf{for} $j=1$ to $k$ \textbf{do}
+\begin{enumerate}
+\item $d_{j}'\gets d_{j}$
+\item \textbf{while} $\sum_{e\in E}c(e)\ell(e)<1$ and \textbf{$d'_{j}>0$
+do}
+\begin{enumerate}
+\item $P\gets\alpha$-approximate $\ell$-shortest $s_{j}$-$t_{j}$ path 
+\item $c\gets\min\{\min_{e\in P}c(e),d'_{j}\}$
+\item $d'_{j}\gets d'_{j}-c$
+\item $f_{j}(P)\gets f_{j}(P)+c$
+\item $\ell(e)\gets\ell(e)(1+\frac{\epsilon c}{c(e)})$ $\forall e\in P$
+\end{enumerate}
+\end{enumerate}
+\end{enumerate}
+\item \textbf{return} $\F=\{f_{j}/\log_{1+\epsilon}\frac{1}{\delta}\}_{j=1}^{k}$.
+\end{enumerate}
+\caption{Fleischer's algorithm \cite{Fleischer00} for computing a  maximum concurrent
+flow in directed edge-capacitated graphs.\label{alg:concurent}}
+\end{algorithm}
+
+Next, we state some properties of \Cref{alg:throughput}. Observe the
+following:
+\begin{lemma}
+For every edge $e$ where $\ell(e)\neq0$, $\ell(e)$ only increases,
+and $\frac{\delta}{c(e)}\le\ell(e)\le\frac{1+\epsilon}{c(e)}$.\label{lem:concurrent weight}
+\end{lemma}
+
+Let $\beta$ be the value of optimal solution (i.e. the maximum $\lambda$).
+\Cref{alg:concurent} assumes that $\beta\ge1$. This can be done easily
+if we know the approximation of $\beta$. For example, a $\Delta$-approximation
+$\tilde{\beta}$ of $\beta$ where $\beta/\Delta\le\tilde{\beta}\le\beta$
+is given. Then, the problem where the target demands are $d_{1}/\Delta,\dots,d_{k}/\Delta$
+must have the optimal value at least 1. 
+\begin{lemma}
+[Lemma 3.2 of \cite{Fleischer00}]The returned $\F$ is edge-capacity-feasible.\label{lem:concurrent feasible}
+\end{lemma}
+
+The analysis about approximation ratio in \cite{Fleischer00} is referred
+to the analysis by Garg and K\"{o}nemann \cite{GargK07}. In \cite{GargK07},
+$\alpha=1$. We observe for general $\alpha$, the analysis in Sections
+5.1 and 5.2 \cite{GargK07} can be extended straightforwardly as follows:
+\begin{lemma}
+Suppose $\beta\ge1$. $\F$ is an $(\alpha(1+O(\epsilon))$-approximate
+solution.\label{lem:concurrent optimal}
+\end{lemma}
+
+\begin{lemma}
+[Lemma 5.2 of \cite{GargK07}]Suppose that $1\le\beta\le2$. Suppose
+that $G$ has at most $\tau$ edges with finite capacity. Then there
+are at most $\tilde{O}((\tau+k)/\epsilon^{2})$ approximate shortest
+path computations in \Cref{alg:throughput}. 
+\end{lemma}
+
+In particular, if we have computed $\tilde{O}((\tau+k)/\epsilon^{2})$
+many shortest paths and \Cref{alg:throughput} does not stop, then
+$\beta\ge2$. In this case, we can scale the target demands up by
+a factor of $2$ so that $\beta$ is reduced by a factor of $2$.
+Since we  need to repeat this only $\log\Delta$ times,  we  can $\Delta$-approximate
+$\beta$.   That is, we have the following:
+\begin{lemma}
+Given a $\Delta$-approximation $\tilde{\beta}$ of $\beta$, we can
+compute an $(\alpha(1+O(\epsilon))$-approximate solution using at
+most $\tilde{O}((\tau+k)\epsilon^{-2}\log\Delta)$ approximate shortest
+path computations.\label{lem:concurrent time}
+\end{lemma}
+
+
+\subsection{Simulating Fleischer's algorithms}
+
+Let $G=(V,E)$ be an  undirected $n$-vertex $m$-edge graph with
+vertex capacities $c\in(\mathbb{R}_{>0}\cup\{\infty\})^{V}$. Let
+$(s_{1},t_{1}),\dots,(s_{k},t_{k})$ be the demand pairs. Recall that
+we assume $c(v)=\infty$ for all $v\in\{s_{1},t_{1},\dots,s_{k},t_{k}\}$.
+Next, we create a directed graph $G''=(V'',E'')$ with edge capacities
+$c''$ as follows. For each node $v\in V$, we create $v^{in},v^{out}\in V''$
+and a directed edge $(v^{in},v^{out})$ with capacity $c''(v^{in},v^{out})=c(v)$.
+For each undirected edge $(u,v)\in E$, we create $(v^{out},u^{in}),(u^{out},v^{in})\in E''$
+with capacity $\infty$. This is a standard reduction from flow problems
+with vertex capacities to flow problems with edge capacities on directed
+graphs. Given a multi-commodity flow $\F=\{f_{1},\dots,f_{k}\}$ with
+demand pairs $(s_{1},t_{1}),\dots,(s_{k},t_{k})$, there is a corresponding
+$\F''=\{f''_{1},\dots,f_{k}''\}$ with demand pairs $(s_{1}^{out},t_{1}^{in}),\dots,(s_{k}^{out},t_{k}^{in})$
+such that, for each $j$, $|f_{j}|=|f''_{j}|$ and $f_{j}$ capacity-feasible
+iff $f_{j}''$ is capacity-feasible.
+
+Now, we can run \Cref{alg:throughput} and \Cref{alg:concurent} on
+$G''$. Both algorithms maintain lengths $\ell''\in\mathbb{R}_{\ge0}^{E''}$
+of edges. Observe that $\ell''(e'')=0$ unless $e''=(v^{in},v^{out})$
+and $v\notin\{s_{1},t_{1},\dots,s_{k},t_{k}\}$. To be able to compute
+approximate shortest paths in $G''$ quickly, we assign the weights
+$w'\in\mathbb{R}_{\ge0}^{V}$ to vertices in $G$ as follows. For
+each $v$, $w'(v)=\ell''(v^{in},v^{out})$. Observe that, for every
+demand pair $(s_{j},t_{j})$, there is a correspondence between $s_{j}$-$t_{j}$
+paths $P$ in $G$ and $s_{j}^{out}$-$t_{j}^{in}$ paths $P''$ in
+$G''$ where $w'(P)=\ell''(P'')$. Note that this is true because
+$w'(v)=0$ for $v\in\{s_{1},t_{1},\dots,s_{k},t_{k}\}$. However,
+the weights of $G$ are now in vertices. To assign the weight $w\in\mathbb{R}_{\ge0}^{E}$
+on edges, we set $w(u,v)=(w'(u)+w'(v))/2$. As $w'(v)=0$ for $v\in\{s_{1},t_{1},\dots,s_{k},t_{k}\}$,
+we have that $w(P)=w'(P)$ for any $s_{j}$-$t_{j}$ path $P$ in
+$G$.
+
+Now, we are ready to show how to exploit dynamic spanner algorithms
+for fast flow computations.
+\begin{theorem}
+Suppose there is a decremental spanner against an adaptive adversary
+that can maintain $t$-spanner of size $s$ using $u$ amortized update
+time and $q$ query time. Then, in undirected vertex-capacitated graphs with $n$ vertices
+and $m$ edges, we have 
+\begin{enumerate}
+\item  a $(t\cdot(1+\epsilon))$-approximate algorithm for maximum throughput
+flow with $k$ commodities in $\tilde{O}( (mu+n(s+q))\epsilon^{-2} )$ time,
+and
+\item  a $(t\cdot(1+\epsilon))$-approximate algorithm for maximum concurrent
+flow with $k$ commodities in $\tilde{O}( (mu+(n+k)(s+q))\epsilon^{-2}\log C)$
+time where $C$ is the ratio of largest finite capacity to smallest
+finite capacity.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(1):} By \Cref{lem:throughput weight}, as the lengths only
+increase, we can use decremental spanner algorithms on $G$ for maintaining
+a $t$-spanner $H$. We will update the weight $w(e)$ of each edge
+only when it has been increased by more than a factor of $2$. Again,
+by \Cref{lem:throughput weight}, we only need to update each edge
+at most $\log\frac{1+\epsilon}{\delta}=O(\epsilon^{-2}\log m)$ times.
+Therefore the total update time to maintain $H$ is $O(mu\epsilon^{-2}\log m)$.
+Next, by \Cref{lem:throughput time}, we need to compute single-source
+shortest path $\tilde{O}(n/\epsilon^{-2})$ times. Each time, we first query for $H$ in $q$ time, and then compute
+the shortest path on $H$ to get a $t$-approximate single source shortest path
+in $\tilde{O}(s)$ time. Therefore the total running time is $\tilde{O}((mu+n(s+q))/\epsilon^{2})$.
+By \Cref{lem:throughput feasible} and \Cref{lem:throughput optimal},
+we obtain a $(t\cdot(1+\epsilon))$-approximation  from \Cref{alg:throughput}.
+
+\textbf{(2):} We will first show how to get an  $O(kn)$-approximation
+$\tilde{\beta}$ of the optimal value $\beta$ in time $O((m+k)\log C)$.
+Let $\zeta_{j}$ denote the maximum $s_{j}$-$t_{j}$ flow value in
+$G$. Let $\zeta=\min_{j}\zeta_{j}/d_{j}$. As argued in \cite{GargK07,Fleischer00},
+$\zeta$ is a $k$ approximation of $\beta$. So now it suffices to
+$O(n)$-approximate $\zeta_{j}$ for each $j$. As any $s_{j}$-$t_{j}$
+flow in vertex-capacitated graphs can be decomposed into $n$ paths,
+we have that $\hat{\zeta}_{j}=\max_{P\in\P_{s_{j},t_{j}}}\min_{u\in P}c(u)$,
+i.e. the amount of flow that we can send along maximum min-capacity
+path, is an $n$-approximation of $\zeta_{j}$. In \cite{Fleischer00},
+it is shown how to compute all $\hat{\zeta}_{j}$ in $O(\min\{k,n\}m\log m)$
+total time which is too slow  for us. Here, we will show how to $2$-approximate
+all $\hat{\zeta}_{j}$ in $O((m+k)\log C)$ time. 
+
+Let $c_{\max}=\max_{v}\{c(v)\mid c(v)\neq\infty\}$, $c_{\min}=\min_{v}c(v)$,
+and $C=c_{\max}/c_{\min}$. Let $V_{i}=\{v\mid2^{i}c_{\min}\le c(v)<2^{i+1}c_{\min}\}$.
+Let $V_{\infty}=\{v\mid c(v)=\infty\}$. Let $G_{i}=G[\bigcup_{j\ge i}V_{j}]$.
+If $(s_{j},t_{j})$ is connected in $G_{i}$ but not in $G_{i+1}$,
+then we know $2^{i}c_{\min}\le\hat{\zeta}_{j}<2^{i+1}c_{\min}$. For
+each $i$, we compute connected component of $G_{i}$ in $O(m)$ time.
+Then we can check quickly, for all $j$, if $s_{j}$ and $t_{j}$
+are connected in $G_{i}$ in $O(k)$. Summing over all $i$, the total
+time is $O((m+k)\log C)$. Therefore, we obtain $O(kn)$-approximation
+$\tilde{\beta}$ of $\beta$.
+
+Now, the proof is very similar to (1). By \Cref{lem:concurrent weight},
+as the lengths only increase, we use a decremental spanner algorithms
+on $G$ for maintaining a $t$-spanner $H$, and we will update the
+weight $w(e)$ of each edge only when it has been increased by more
+than a factor of $2$. By \Cref{lem:concurrent weight}, we only need
+to update each edge at most $\log\frac{1+\epsilon}{\delta}=O(\epsilon^{-2}\log m)$
+times. Therefore the total update time to maintain $H$ is $O(mu\epsilon^{-2}\log m)$.
+Next, by \Cref{lem:concurrent time}, we need to compute single-source
+shortest paths  $\tilde{O}((n+k)\epsilon^{-2}\log(nk))$ times. 
+Each time, we first query for $H$ in $q$ time, and then compute
+the shortest path on $H$ to get a $t$-approximate single source
+shortest path in $\tilde{O}(s)$ time. Therefore the total running
+time is $\tilde{O}((mu+(n+k)(s+q))/\epsilon^{2})$. By \Cref{lem:concurrent feasible}
+and \Cref{lem:concurrent optimal}, we obtain a $(t\cdot(1+\epsilon))$-approximate
+from \Cref{alg:concurent}. 
+\end{proof}
+
+To prove \Cref{thm:multiflow}, we set $\epsilon=\Omega(1)$. Then we use the dynamic data structure for spanners from  \Cref{thm:SpannerMainResult}  with parameters $t=\polylog(n),s=\tilde O(n),u=\tilde O(1),q=\tilde O(n)$. This
+concludes \Cref{thm:multiflow}.
+
+\subsection{Proof of \Cref{cor:cong min}}
+\begin{proof}
+Given an instance of the congestion minimization problem with $k$
+demand pairs $\{(s_{j},t_{j})\}_{j=1}^{k}$. Let $\mathsf{OPT}$ be
+the minimum congestion over all solutions. We solve the same instance
+of maximum concurrent flow when $d_{j}=1$ for all $j$. Let $\lambda$
+be the value of our maximum concurrent flow solution $\F=\{f{}_{1},\dots,f{}_{k}\}$ from
+\Cref{thm:multiflow}. Let $\F'=\{f'_{1},\dots,f'_{k}\}$ be such that
+$f'_{i}=f_{i}/\lambda$. Note that $f'_{i}$ is a $s_{i}$-$t_{i}$
+flow of value $1$. Let the \emph{congestion} of $\F'$ denote $\max_{v}\frac{\sum_{i}f_{i}'(v)}{c(v)}$.
+Note that $\max_{v}\frac{\sum_{i}f_{i}'(v)}{c(v)}\le \polylog(n)\mathsf{OPT}$.
+
+The standard rounding technique by Raghavan and Thompson \cite{RaghavanT87}
+works as follows. For each $i$, recall that \Cref{thm:multiflow}
+gives flow-path decomposition of $f_{i}$ as well, and hence of $f'_{i}$.
+Let $P_{i}^{1},\dots,P_{i}^{z_{i}}$ be the paths in the given flow-path
+decomposition of $f'_{i}$. Let $f_{i}'(P)$ be the amount of flow
+$f'_{i}$ on $P$. Note that $\sum_{j}f'_{i}(P_{i}^{j})=1$ and $f'_{i}(P_{i}^{j})\ge0$.
+We choose $P_{i}^{j}$ with probability $f'_{i}(P_{i}^{j})$ into
+the solution for congestion minimization. Let $\P$ be the collection
+of such paths. By Chernoff's bound, we have the congestion of $\P$
+is at most \[
+O\left(\frac{\log n}{\log\log n}\right)\cdot\max_{v}\frac{\sum_{i}f_{i}'(v)}{c(v)}=\polylog(n)\mathsf{OPT}.\qedhere
+\]
+\end{proof}
+

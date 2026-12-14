@@ -1,0 +1,612 @@
+
+\section{Amortized Reduction to Almost Uniform Degree Expanders}
+\label{sec:uniform_degree_reduction}
+
+In this section, we strengthen the reduction from \Cref{sec:simple_amortized_reduction} so that we can assume that the expander has almost unifrom degree. 
+This is already strong enough to give our main results with amortized update time. Specifically, it will be used to prove \Cref{thm:main spanner,thm:main cut,thm:main spectral adaptive} in \Cref{part:algorithm}.
+
+
+Let $\H$ be some graph problem that satisfies the perturbation property \eqref{con:identity},
+union property \eqref{con:union}, and contraction property \eqref{con:contraction}.
+Formally we define such a decremental algorithm as follows:
+
+\begin{definition}
+\label{def:amortized:decremental_algorithm}
+Let $\H$ be a graph problem.
+We call an algorithm $\mathcal{A}$ a ``decremental algorithm on almost-uniform-degree $\phi$-expanders for $\H(\epsilon)$'', 
+if for any \emph{unweighted} $n$-node graph $G$
+\begin{itemize}
+\item $\mathcal{A}$ maintains $H \in \mathcal{H}(G,\epsilon)$ under edge deletions to $G$. 
+In each update the algorithm is given a set $D \subset E(G)$ of edges that are to be removed from $G$.
+\item The algorithm is allowed to assume that before and after every update the graph $G$ 
+every node has degree between $\Omega(\phi \Delta)$ and $O(\phi^{-1}\Delta)$, 
+where $\Delta$ is the minimum degree of $G$ during the initialization.
+\item The algorithm is allowed to assume that before and after every update the graph $G$ is a $\phi$-expander.
+\end{itemize}
+When algorithm $\A$ does not directly maintain $H$, 
+but it instead has a \textsc{Query}-operation which returns the graph $H$,
+then we call $\A$ a \emph{query}-algorithm.
+\end{definition}
+
+
+The main result of this section is as follows:
+\begin{theorem}[Amortized Blackbox Reduction with Uniform Degree Promise]
+\label{thm:amortized:fully_dynamic_weighted}
+Assume $\H$ satisfies 
+\eqref{con:identity}, \eqref{con:union} and \eqref{con:contraction}, 
+and there exists a decremental algorithm $\A$ for $\H(\epsilon)$
+on almost-uniform-degree $\phi$-expanders for any $\phi = O(1/\log^4 n)$. 
+Then, there exists a fully dynamic algorithm $\B$ 
+for $\H(\epsilon)$ on general \emph{weighted} graphs
+whose ratio between the largest and the smallest edge weight is bounded by $W$.
+
+For the time complexity, let $P(m)\ge m$ be the pre-processing time of $\A$, 
+$S(n)\ge n$ an upper bound on the size of the output graph throughout all updates, 
+and $T(n)$ the amortized update time of $\A$ per deleted edge.
+Then, the pre-processing time of $\B$ is $O(P(m))$,
+with amortized update time $$
+O\left(
+	\phi^{-3} \log^7 n \cdot T(n) 
+	+ \frac{P(m)}{m \phi^{3}} \log^{7} n
+\right).
+$$
+The size of the output graph is bounded by $O(S(n \log^3 n) (1+\epsilon^{-1}) \log W)$.
+
+If $\A$ is a query-algorithm with query complexity $Q(n)$, 
+then so is $\B$ with query time $O( Q(n \log^3 n) \log W)$.
+\end{theorem}
+
+The outline for how to prove \Cref{thm:amortized:fully_dynamic_weighted} is similar to how we prove \Cref{thm:simple:fully_dynamic_weighted} in \Cref{sec:simple_amortized_reduction}. 
+That is, we need a dynamic expander decomposition similar to \Cref{thm:dynamicExpanderDecomposition}, but now with an additional guarantee that each expander should have almost uniform degree. 
+With this additional constraint, we cannot immediately apply  the known tools as in the proof of  \Cref{thm:dynamicExpanderDecomposition} anymore. 
+We proceed as follows. First, in \Cref{sec:uniform:decomposition} we show a static algorithm for partitioning edges of a graph into expanders with the uniform degree constraint. Second, in \Cref{sec:pruning_uniform} we extend the expander pruning algorithm \cite{SaranurakW19} to incorporate the uniform degree constraint as well. 
+Then, we combine both tools and obtain the dynamic expander decomposition with uniform degree constraint in \Cref{sec:uniform:dynamic_decomposition}.
+Given this, it is straightforward to prove \Cref{thm:amortized:fully_dynamic_weighted} in the same way that we did before for \Cref{thm:simple:fully_dynamic_weighted}. 
+
+
+
+\subsection{Static Expander Decomposition with Uniform Degree Constraint}
+\label{sec:uniform:decomposition}
+
+In this section, we prove the following:
+
+
+\begin{theorem}[Static Uniform Degree Expander Decomposition]
+\label{thm:uniformDegreeExpanderDecomposition}
+For any $\phi = O(1/\log^4 m)$ we can construct for any graph $G$, 
+in $O(\phi^{-1} m \log^6 m)$ time a decomposition $\bigcup_i G_i = G$,
+where each $G_i$ is a $\phi$-expander and $\sum_i |V(G_i)| \le O(n \log^2 m)$.
+We further obtain a second set of $\phi$-expanders $G'_1,...,G'_t$, 
+and sets $X_{v,i} \subset V(G_i)$ for $v \in V(G_i)$
+with the following properties: 
+\begin{itemize}
+\item For all $i$, we obtain $G_i$ from $G'_i$ when contracting each $X_{v,i}$ for $v \in V(G_i)$.
+\item For all $i$ and $u \in V(G'_i)$ we have $\deg_{G'_i}(u) = \Theta(\deg_{X_v}(u))$.
+\item $|V(G'_i)| = O(|V(G_i)|)$, $\vol(X_{v,i}) = \Theta(\deg_{G_i}(v))$ and $\sum_i |V(G_i)| = O(n \log^2 m)$.
+\item $\max\deg(G_i) = O(\phi^{-1} \min\deg(G_i))$
+\end{itemize}
+
+\end{theorem}
+
+
+
+To prove \Cref{thm:uniformDegreeExpanderDecomposition}, we proceed as follows.
+First, let us   prove 
+a more involved variant of \Cref{lem:recursiveDecomposition}. Specifically,   \Cref{alg:minDegreeExpanderDecomposition} 
+and \Cref{lem:degreeConstrainedExpanderDecomposition} show that an input graph $G$ can be decomposed into expanders $G_1,\ldots, G_t$, each of which has its average degree close to the minimum degree.
+Based on this, we can split these high degree nodes into many smaller degree ones,
+such   that the minimum and maximum degrees are close to each other. 
+This will finally lead to   \Cref{thm:uniformDegreeExpanderDecomposition}.
+
+
+\begin{algorithm}[th]
+\caption{\label{alg:minDegreeExpanderDecomposition}
+Let $G=(V,E)$ be an $n$-node graph and $\phi = o(1/\log^3 n)$ be some parameter.
+Further define $\Delta$ to be the maximum degree of $G$, $k = 0$ and $G^0 := G$.}
+We perform the following procedure:
+
+\begin{enumerate}
+\item Terminate if $G^k$ is an empty graph.
+Otherwise set $s \leftarrow 0$ and let $G^{k+1}$ be an empty graph on the node set $V$.
+
+\item Repeatedly pick a node $v$ with $\deg_{G^k}(v) < \Delta/2^k$
+and remove it with its adjacent edges from the graph $G^k$.
+The removed edges are added to $G^{k+1}$.
+\label{step:degree}
+
+\item The graph $G^k$ now has  only nodes of degree at least $\Delta/2^k$ left.
+(Or $G^k$ is an empty graph, in which case we set $k \leftarrow k+1$ and go back to step 1.)
+
+\item We apply the expander decomposition of \Cref{lem:decomposition} to $G^k_s := G^k$ and
+obtain a partition of $V$ into $V_{1},...,V_{t}$ for some $t \ge 1$.
+Let $G^k_{s,i} := G^k_s[V_{i}]$ for $i=1,...,t$, set $s \leftarrow s + 1$,
+and remove the edges of $G^k_s[V_{1}],...,G^k_s[V_{t}]$ from $G^k$.
+\label{step:decomposition}
+
+\item Go back to step \ref{step:degree} \emph{without} increasing $k$.
+\end{enumerate}
+
+\end{algorithm}
+
+
+\begin{lemma}\label{lem:degreeConstrainedExpanderDecomposition}
+Let $(G^k_{s,i})_{0 \le k,s,i}$ be the subgraphs constructed in step
+\ref{step:decomposition} of \Cref{alg:minDegreeExpanderDecomposition}.
+Then $\dot\bigcup_{k,s,i} E[G^k_{s,i}] = E[G]$,
+so $(G^k_{s,i})_{0 \le k,s,i}$ is a decomposition of $G$. Moreover,   \Cref{alg:minDegreeExpanderDecomposition} terminates after
+$O(m \phi^{-1} \log^6 m)$ time and the largest value for $s$ is $O(\log m)$.
+In addition, each  $G^k_{s,i}$ has the following properties:
+\begin{itemize}
+\item $G^k_{s,i}$ is a $\phi$-expander.
+\item $|E[G^k_{s,i}]| \le 2 \Delta / 2^{k-1} |V[G^k_{s,i}]|$
+\item $\min \deg G^k_{s,i} \ge \phi \Delta /2^k $
+\item $\sum_{k,s,i} |V(G^k_{s,i})| \le O(n \log^2 m)$.
+\end{itemize}
+
+\end{lemma}
+
+\begin{proof}
+
+Every edge we remove from $G^k$ in step \ref{step:degree} is added to $G^{k+1}$, and every edge we remove from $G^k$ in step \ref{step:decomposition} is part of some $G^k_{s,i}$.
+For $k > \log \Delta$ no more edges are removed from $G^k$ in step \ref{step:degree},
+hence every edge must be included in some $G^k_{s,i}$, so $\dot\bigcup_{k,s,i} E[G^k_{s,i}] = E[G]$.
+
+We first analyse the runtime of the algorithm. 
+We will prove that the time until incrementing $k$ 
+is bounded by $O(m \phi^{-1} \log^5 m)$.
+The variable $k$ will be incremented up to 
+$O(\log \Delta) = O(\log m)$ times,
+until no more nodes can be removed in step \ref{step:degree}.
+Thus the total time is $O(m \phi^{-1} \log^6 m)$.
+
+Removing the nodes in step \ref{step:degree} 
+and moving the edges to $G^{k+1}$
+takes at most $O(m)$ time.
+The decomposition of \Cref{lem:decomposition} 
+requires $O(m \phi^{-1} \log^4 m)$ time.
+Note that only $O(  \phi m \log^3 m )$ edges 
+are not deleted from $G^k$,
+so for $\phi = o(1/\log^3 m)$,
+we jump at most $O(\log m)$ times back to step \ref{step:degree},
+until all edges in $G^k$ are removed.
+This has two implications:
+(i) we spend a total of $O(m \phi^{-1} \log^5 m)$ time 
+between two increments of $k$.
+(ii) Step \ref{step:decomposition} is executed 
+at most $O(\log m)$ times, 
+so the largest value for $s$ is bounded by $O(\log m)$.
+ 
+ 
+It remains to prove the three statements of the lemma. 
+Our first statement follows directly from  \Cref{lem:decomposition}. 
+To prove the second statement,  
+we consider the graph $G^k$ before we delete any of its edges in step \ref{step:degree}.
+All edges of this graph were added in step \ref{step:degree},
+when the value of the variable $k$ was $k-1$.
+Because of this, every edge in $G^k$ can be assigned to a node,
+such that every node has at most $\Delta/2^{k-1}$ assigned edges:
+When some node $v$ is removed from $G^{k-1}$ and its adjacent edges
+are added to $G^k$ in step \ref{step:degree},
+then we assign these edges to node $v$.
+Thus every node has at most $\Delta / 2^{k-1}$ assigned edges
+and thus each $G^k_{s,i}$ can have at most $\Delta / 2^{k-1} |V(G^k_{s,i})|$ many edges.
+
+For the third statement, 
+let $V^k_{s,i} := V[G^k_{s,i}]$ and $u \in V^k_{s,i}$ for any $s,i$,
+then $\delta_{G^k_s\{V^k_{s,i}\}}(\{v\})
+= \deg_{G^k_{s,i}}(v)$,
+because $G^k_{s,i}$ is obtained by decomposing $G^k_s$ via \Cref{lem:decomposition}.
+Further,
+$\vol_{G^k_s\{V^k_{s,i}\}}(\{v\})
+= \deg_{G^k_s}(v)$.
+Since $G^k_{s,i}$ is a $\phi$ expander we have
+$\phi \le \delta_{G^k_s\{V^k_{s,i}\}}(\{v\}) / \vol_{G^k_s\{V^k_{s,i}\}}(\{v\})$,
+and thus $\deg_{G^k_{s,i}}(v) \ge \phi \deg_{G^k_s}(v) \ge \phi \Delta / 2^k $.
+
+Finally, for the last statement observe that 
+for fixed $k,s$ the graphs $G^k_{s,1},G^k_{s,2},...$ are vertex disjoint,
+so $\sum_i |V(G^k_{s,i})| \le n$.
+As both $k$ and $s$ are bounded by $O(\log m)$,
+we have $\sum_{k,s,i} |V(G^k_{s,i})| = O(n \log^2 m)$.
+\end{proof}
+
+\begin{corollary}\label{cor:averageDegreeExpanderDecomposition}
+For any $\phi = O(1/\log^4 m)$ we can construct for any graph $G$
+in $O(\phi^{-1} m \log^6 m)$ time a decomposition $\bigcup_i G_i = G$,
+where each $G_i$ is a $\phi$-expander,
+$\min\deg(G_i) \ge \phi |E(G_i)| / (4|V(G_i)|)$,
+and $\sum_i |V(G_i)| = O(n \log^2 m)$.
+\end{corollary}
+
+\begin{proof}
+Direct implication of \Cref{lem:degreeConstrainedExpanderDecomposition}
+when re-indexing the sequence $(G^k_{s,i})_{k,s,i,\ge 0}$ to $(G_j)_{j \ge 0}$.
+\end{proof}
+
+
+\subsubsection*{Proof of \Cref{thm:uniformDegreeExpanderDecomposition}.}
+
+We start by describing the algorithm and then analyze complexity and correctness.
+\paragraph{Algorithm}
+Let $G$ be the input graph.
+We run the expander decomposition of 
+\Cref{cor:averageDegreeExpanderDecomposition}
+to obtain the decomposition $\bigcup_i G_i = G$.
+
+Next we want to create a graph $G'_i$ for each $G_i$,
+so fix some $i$.
+Then we run \Cref{prop:delta-reduction prop} for $\Delta = \phi^{-1} \min\deg(G_i)$
+to obtain $G'_i$ and the node sets $X_{v,i}$.
+
+\paragraph{Complexity}
+
+Constructing the $G_i$ takes $O(\phi^{-1}m \log^6 m)$ time
+by \Cref{cor:averageDegreeExpanderDecomposition}.
+Constructing one $G'_i$ takes $O(|E(G_i)|)$ time by \Cref{prop:delta-reduction prop},
+so constructing all $G'_i$ takes $O(m)$ total time.
+
+\paragraph{Correctness}
+
+By \Cref{cor:averageDegreeExpanderDecomposition}
+each $G_i$ is a $\phi$-expander, $\bigcup_i G_i = G$,
+and $\sum_i V(G_i) \le O(|V(G)| \log^2 m)$.
+By \Cref{prop:delta-reduction prop}
+the $G'_i$ are $\Theta(\phi)$-expanders.
+We can make sure that all $G'_i$ are $\phi$-expanders,
+by simply choosing decreasing $\phi$ by a constant factor 
+when running the algorithm of \Cref{cor:averageDegreeExpanderDecomposition}
+and \Cref{prop:delta-reduction prop}.
+
+We have $V(G'_i) \le 2|V(G_i)| + |E(G_i)|/(\phi^{-1}\min\deg(G_i)) \le O(|V(G_i)|)$
+by \Cref{prop:delta-reduction prop} and \Cref{cor:averageDegreeExpanderDecomposition},
+and further 
+$E(G'_i) = \frac{1}{2}\sum_{v \in V(G_i)} \vol_{G'_i}(X_{v,i}) = O(\sum_{v \in V(G_i)} \deg_{G_i}(v)) = O(|E(G_i)|)$
+and each node in $G'_i$ has degree $O(\Delta) = O(\phi^{-1} \min\deg(G_i))$,
+so $\max\deg(G'_i) \le O(\phi^{-1} \min\deg(G'_i))$.
+
+The same claims are true for $G'_i = G_i$ where $G_i$ has less than $9$ nodes,
+as the number of nodes and edges is bounded by $O(1)$.
+
+
+\subsection{Expander Pruning with Uniform Degree Constraint}
+\label{sec:pruning_uniform}
+
+
+Here, we show how to extend \Cref{thm:amortized prune},
+so it also guarantees that the minimum degree of the expander 
+does not decrease too much.
+The idea is to first prune out low degree nodes
+and then perform the expander pruning to maintain an expander.
+By expansion property we are able to show that the second pruning does not decrease the degree too much.
+
+\begin{lemma}[Uniform Degree Expander Pruning]
+\label{lem:uniformDegreeNodePruning}
+Let $G = (V,E)$ be a $\phi$-expander with $m$ edges and minimum degree $\Delta$.
+There is a deterministic algorithm with access to adjacency lists of $G$,
+such that given an online sequence of edge deletions in $G$,
+can maintain a \emph{pruned set} $P \subset V$
+such that the following property holds.
+Let $G_i,P_i$ be the graph and set $P$ after $i$ edge deletions
+and $\Delta$ be the minimum degree of $G_0$, i.e. the initial graph before any deletions.
+We have for all $i$
+\begin{enumerate}
+\item $P_0 = \emptyset$, $P_{i} \subset P_{i+1}$
+\item $\vol(P_i) \le 30 i/\phi$
+\item $G_i[V \setminus P_i]$ is a $\phi/6$ expander or an empty graph.
+\item $\min\deg G_i[V \setminus P_i] \ge \phi\Delta/18 $.
+\end{enumerate}
+The total time for updating $P_0,...,P_k$ is $O(k \phi^{-2} \log m)$.
+\end{lemma}
+
+\begin{proof}
+The algorithm works as follows.
+Let $G_i$ be the graph $G$ after the $i$th edge deletion.
+After each such edge deletion,
+we also repeatedly remove all nodes with degree less than $\Delta/3$
+until all nodes have degree at least $\Delta/3$.
+Let $G'_i$ be the resulting graph.
+We then inform the pruning algorithm \Cref{thm:amortized prune} 
+of all the deleted edges
+and obtain a set of pruned nodes $P_i$.
+Instead of $P_i$, the actual output of our algorithm will be $Q_i$, 
+which is the union of $P_i$ and all nodes that we removed because of too small degrees.
+
+For any node $v$ consider the cut when cutting $v$,
+then by expansion guarantee
+$$
+\frac{\deg_{G'_i[V \setminus P_i]}(v)}
+{\min\{\vol_{G'_i\{V \setminus P_i\}}(v), \vol_{G'_i\{V \setminus P_i\}}(V \setminus v)\}} 
+\ge 
+\phi/6.
+$$
+Here $G'_i\{V \setminus P_i\}$ is the graph $G'_i[V \setminus P_i]$, 
+except that we add self-loops to each node 
+such that $\deg_{G'_i}(v) = \deg_{G'_i\{V \setminus P_i\}}(v)$.
+Thus we have
+$\deg_{G'_i[V \setminus P_i]}(v) \ge \Delta \phi / 18$.
+
+Note that a node is only removed after at least $\frac{2}{3}\Delta$ edge deletions occured.
+And the removal of a node is equivalent to $\Delta/3$ edge deletions.
+Thus we can bound 
+$$
+\vol(Q_i) 
+\le 
+10i/\phi + 10i/\phi \sum_{k \ge 0} \left(\frac{\Delta/3}{\frac{2}{3}\Delta}\right)^k
+=
+10i/\phi + 10i/\phi \sum_{k \ge 0} \left(\frac{1}{2}\right)^k
+=
+10i/\phi + 20i/\phi
+=
+30i/\phi
+$$
+
+Finally, consider the complexity of the algorithm.
+Per real edge deletion to $G$, 
+we have on average $2$ further edge deletions because of pruning low degree nodes.
+Hence the complexity of the pruning algorithm increases only by a constant factor, 
+which is hidden in the $O(\cdot)$ notation.
+\end{proof}
+
+\subsection{Dynamic Expander Decomposition with Uniform Degree Constraint}
+\label{sec:uniform:dynamic_decomposition}
+
+By combining the expander decomposition in \Cref{thm:uniformDegreeExpanderDecomposition} and the expander pruning algorithm in \Cref{lem:uniformDegreeNodePruning} with the uniform degree constraint, we prove the variant of the dynamic expander decomposition~(\Cref{thm:dynamicExpanderDecomposition}),
+where we obtain expanders of near uniform degree.
+
+
+\begin{theorem}[Dynamic Uniform Degree Expander Decomposition]
+\label{thm:dynamicExpanderDecompositionUniformDegree}
+For any $\phi = o(1/\log^3 m)$ there exists a dynamic algorithm against an adaptive adversary, 
+that preprocesses an unweighted graph $G$ 
+in $O(\phi^{-1} m \log^5 n)$ time. 
+The algorithm maintains graphs 
+$G_1,...,G_t$, 
+$G'_1,...,G'_t$, 
+and sets $X_{v,i} \subset V(G)$ for all $i\in[t],v \in V(G)$ with the following properties:
+\begin{itemize}
+\item $\bigcup_i G_i = G$ is a decomposition of $G$.
+\item $G_i$ is obtained from graph $G'_i$, when contracting each $X_{v,i}$ for $v \in V(G_i)$. 
+\item Each $G_i$ and $G'_i$ is a $\phi$-expander.
+\item We have $\min\deg(G'_i) \le \max\deg(G'_i) \le O(\phi^{-2}) \min\deg(G'_i)$, 
+and throughout all updates the minimum degree of each $G_i$ can decrease by at most a factor of $O(\phi)$.
+\item $|V(G'_i)| \le O(V(G'_i))$ and $\sum_i |V(G_i)| = O(n \log^3 m)$.
+\item $\sum_i |E(G'_i)| = O(m)$.
+\end{itemize}
+The algorithm supports both edge deletions and insertions in $O(\phi^{-3} \log^7 n)$ amortized time.
+
+After each update, the output consists of a list of changes to the decomposition.
+The changes consist of (i) edge deletions to some $G_i$ and $G'_i$, 
+(ii) removing some graphs $G_i$ and $G'_i$ from the decomposition, 
+and (iii) new $G_i$, $G'_i$ are added to the decomposition.
+\end{theorem}
+
+
+\begin{proof}
+The algorithm is similar to \Cref{thm:dynamicExpanderDecomposition}.
+The main difference is that we run the uniform degree expander decomposition of \Cref{thm:uniformDegreeExpanderDecomposition}
+instead of \Cref{lem:recursiveDecomposition}.
+
+\paragraph{Algorithm}
+
+Assume graph $G$ is decomposed into $G_1, G_2, ...$,
+where each $G_i$ contains at most $2^i$ edges.
+During the preprocessing this is obtained by just setting $G_i := G$ for $i = \log m$
+and setting all other $G_j$ to be empty graphs.
+
+The idea is to maintain for each $G_i$ 
+the uniform degree expander decomposition $\bigcup_j G_{i,j} = G_i$
+and the graphs $G'_{i,j}$.
+So for now fix some $G_i$ and we describe how to maintain the decomposition of $G_i$.
+
+If some set of edges $I$ is to be inserted into $G_i$, then we consider two cases:
+(i) If $|E(G_i) \cup I| > 2^i$, 
+then we set $G_i$ and $G'_i$ to be empty graphs
+and we set $X_{v,i} = \emptyset$ for all $v \in V$. 
+Then we insert $E(G_i) \cup I$ into $G_{i+1}$.
+(ii) If on the other hand $|E(G_i) \cup I| \le 2^i$,
+then we perform the expander decomposition of \Cref{thm:uniformDegreeExpanderDecomposition}
+on $G_i \cup I$ to obtain a decomposition $G_i = \bigcup_j G_{i,j}$, $\phi$-expanders $G'_{i,j}$
+and the node sets $X_{v,i,j}$ for $v \in V(G_{i,j})$.
+We also initialize the expander pruning algorithm of \Cref{lem:uniformDegreeNodePruning}
+on $G'_{i,j}$ for all $j$.
+
+If some edge $\{u,v\}$ is to be deleted from $G_i$,
+then that edge also exists in some $G_{i,j}$
+and there is an edge $\{u', v'\}$ in $G'_{i,j}$ with $u' \in X_{u,i}$ and $v' \in X_{v,i}$.
+We remove these edges from $G_i$, $G_{i,j}$ and $G'_{i,j}$
+and the pruning algorithm of \Cref{lem:uniformDegreeNodePruning} 
+is notified of the edge deletion performed to $G'_{i,j}$.
+We then prune (i.e. delete) some nodes from $G'_{i,j}$ according to the dynamic pruning algorithm.
+All edges that are removed from $G'_{i,j}$ because of these node deletions 
+might correspond to some edges from the contracted graph $G_{i,j}$.
+Remove these edges from $G_{i,j}$ as well and 
+reinsert them into $G_1$ where they are handled like edge insertions (described in the previous paragraph).
+
+If the number of edges if some $G_{i,j}$ decreased by $\phi K$, 
+where $K$ is the number of edges in $G_{i,j}$ when it was created,
+then we remove $G_{i,j}$ from the decomposition of $G_i$.
+And reinsert the edges of $G_{i,j}$ into $G_1$.
+
+Finally, consider edge deletions and insertions to $G$.
+When an edge is inserted into $G$, then we insert the edge into $G_1$.
+If an edge is deleted from $G$, then it is removed from the $G_i$ that contained the edge.
+
+\paragraph{Complexity}
+
+The complexity can be analyzed as in \Cref{thm:dynamicExpanderDecomposition}.
+The first difference is an extra $\log m$ factor,
+because \Cref{thm:uniformDegreeExpanderDecomposition} is slower than \Cref{lem:recursiveDecomposition} by a $\log m$ factor.
+The second difference is that we remove and reinsert any $G_{i,j}$ once $\phi K$ edges were removed,
+where $K$ is the number of edges in $G_{i,j}$ when it was created.
+As per edge deletion to $G$, at most $O(\phi^{-1})$ edges are removed from $G_{i,j}$ via pruning,
+we know it takes at least $\Omega(K \phi^2)$ updates until we remove and reinsert $G_{i,j}$.
+As the complexity of inserting an edge is $O(\phi^{-1} \log^7 n)$,
+and we must insert $O(K)$ edges, we obtain a total update complexity of at most $O(\phi^{-3} \log^7 n)$.
+
+\paragraph{Correctness}
+
+Each $G'_{i,j}$ is a $\phi$-expander by guarantee of the expander decomposition \Cref{thm:uniformDegreeExpanderDecomposition}
+and the expander pruning \Cref{lem:uniformDegreeNodePruning}.
+(Technically they are $\phi/6$-expanders, but we can just choose a smaller $\phi$.)
+As $G_{i,j}$ is obtained from contracting $G'_{i,j}$, the graph $G_{i,j}$ is also a $\phi$-expander.
+
+As all pruned edges are reinserted into $G_1$,
+no edge gets lost and we always have $\bigcup_{i,j} G_{i,j} = G$.
+
+By \Cref{thm:uniformDegreeExpanderDecomposition} and \Cref{lem:uniformDegreeNodePruning} 
+we always have $\max\deg G'_{i,j} \le O(\phi^{-2} \min\deg G'_{i,j})$
+and the minimum degree can drop by at most a factor of $O(\phi)$ throughout all updates.
+
+After initializing \Cref{thm:uniformDegreeExpanderDecomposition} on some $G_i$,
+we have $|V(G'_{i,j})| = O(|V(G_i)|)$ and $E(G'_{i,j}) = O(E(G_{i,j}))$
+for all $j$ by \Cref{thm:uniformDegreeExpanderDecomposition}.
+Also since at most $\phi |E(G_{i,j})|$ edges are removed from $G_{i,j}$,
+we have $E(G'_{i,j}) = O(E(G_{i,j}))$ for all $i,j$ throughout all updates.
+
+Further note that the minimum degree of $G_{i,j}$ 
+is initially at least $\phi |E(G_{i,j})| / (4|V(G_{i,j})|)$ 
+by \Cref{cor:averageDegreeExpanderDecomposition}.
+Then during the updates, at most $\phi |E(G_{i,j})|$ edges are removed from $G_{i,j}$,
+so we know the number of nodes in $G_{i,j}$ can only decrease by a constant factor.
+Thus we have $|V(G'_{i,j})| = O(|V(G_i)|)$ for all $i,j$ throughout all updates.
+
+\end{proof}
+
+
+
+\subsection{Reduction via Dynamic Expander Decomposition with Uniform Degree Constraint}
+
+
+To prove \Cref{thm:amortized:fully_dynamic_weighted}, we show the case in which the input graph is unweighted. 
+Such a result can be proven by a direct application of the dynamic expander decomposition from \Cref{sec:uniform:dynamic_decomposition}. 
+Remember that in  that setting  it suffices to study the case in which  the algorithm only receives  edge deletions.  
+
+
+\begin{lemma}\label{lem:amortized:fully_dynamic}
+Assume $\H$ satisfies 
+\eqref{con:union}
+and \eqref{con:contraction},
+and there exists a decremental algorithm 
+$\A$ for $\H(\epsilon)$
+on almost-uniform-degree $\phi$-expanders for any $\phi = O(1/\log^4 n)$. 
+Then, there exists a fully dynamic algorithm $\B$ 
+for $\H(\epsilon)$ on general unweighted graphs.
+
+For the time complexity, let $P(m)\ge m$ be the pre-processing time of $\A$,
+$S(n)\ge n$ an upper bound on the size of the output graph throughout all updates,
+and $T(n)$ the amortized update time of $\A$. 
+Then, the pre-processing time of $\B$ is $O(P(m))$, 
+with amortized update time 
+$$
+O\left(
+	\phi^{-3} \log^7 n \cdot T(n) 
+	+ \frac{P(m)}{m \phi^{3}} \log^{7} n
+\right).
+$$
+The size of the output graph is bounded by $O(S(n \log^3 n))$.
+
+If $\A$ is a query-algorithm, then so is $\B$.
+\end{lemma}
+
+\begin{proof}
+We start by describing the algorithm, 
+then analyze the complexity and prove the correctness.
+
+\paragraph{Algorithm}
+
+We run the dynamic expander decomposition of \Cref{thm:dynamicExpanderDecompositionUniformDegree}.
+The output is a decomposition $G = \bigcup_i G_i$
+and graphs $G'_i$ where each $G'_i$ is a $\phi$-expander.
+We further obtain decompositions $\bigcup_{v \in V(G_i)} X_{v,i} = V(G'_i)$ for all $i$.
+For any $i$, the sets $X_{v,i}$ have the property that contracting each $X_{v,i}$ in $G'_i$ results in graph $G_i$
+(i.e. $X_{v,i}$ represents node $v$ in $G_i$). 
+Next, we run algorithm $\A$ on $G'_i$ to obtain $H'_i \in \H(G'_i, \epsilon)$.
+Contracting the $X_v$ in $H'_i$ for $v \in V(G_i)$ results in some graph $H_i$.
+We maintain $H := \bigcup_i H_i$.
+
+All these graphs are maintained dynamically,
+so when an edge is deleted from $G$,
+we pass that edge deletion to the dynamic expander decomposition algorithm \Cref{thm:dynamicExpanderDecompositionUniformDegree}.
+The decomposition might change in the following way:
+(i) Some $G_i$ is removed from the decomposition. 
+In that case also remove $H_i$ from $H$.
+(ii) Some new $G_i$ is added to the decomposition. 
+Initialize $\A$ on $G'_i$ to construct new $H'_i$ and $H_i$ and add $H_i$ to the output graph $H$.
+(iii) Some edge is removed from $G'_i$. 
+We pass the edge deletion to algorithm $\A$ to update $H'_i$. 
+The graph $H_i$ and $H$ is updated accordingly to the changes performed to $H_i$.
+
+\paragraph{Complexity}
+
+The preprocessing costs $
+\sum_i P(|E(G'_i)|) \le P(\sum_i |E(G'_i)|) \le P(O(m))$,
+where we used $P(K) \ge K$ to move the sum inside and $\sum_i |E(G'_i)| = O(m)$ as guaranteed by \Cref{thm:dynamicExpanderDecompositionUniformDegree}.
+
+During each update,
+at most $O(\phi^{-3} \log^7 n)$ edges change in the decomposition per update (amortized).
+So updating the instances of $\A$ costs $O((\phi^{-3} \log^7 n) \cdot T(n))$ amortized time per update,
+where we used the fact that each $G'_i$  has  at most $O(n)$ nodes.
+The amortized cost of initializing $\A$ on some new $G_i$ is bounded by
+$$
+O\left(\frac{P(|E(G'_i)|)}{|E(G'_i)| \phi^{3} \log^{-7} n}\right)
+\le
+O\left(\frac{P(m)}{m \phi^{3}} \log^{7} n\right),
+$$
+where we used  the fact that a $G'_i$ with $k$ edges is created after at least $\phi^{3} \log^{-7} k$ updates,
+and that $P(k) \ge k$.
+The total amortized update time is thus
+$$
+O\left(\phi^{-3} \log^7 n \cdot T(n) + \frac{P(m)}{m \phi^{3}} \log^{7} n\right).
+$$
+The size of the output graph is bounded by
+$$
+\sum_i S(|V(G'_i)|) 
+\le
+S(\sum_i |V(G'_i)|) 
+\le
+O(S(n \log^3 n)),
+$$
+because $\sum_i |V(G'_i)| = \sum_i O(|V(G_i)|) = O(n \log^3 n)$ 
+by \Cref{thm:dynamicExpanderDecompositionUniformDegree}.
+\paragraph{Correctness}
+
+Each $G'_i$ is always a $\phi$-expander by \Cref{thm:dynamicExpanderDecompositionUniformDegree}, 
+and therefore we have $H'_i \in \H(G'_i, \epsilon)$ by guarantee of $\A$, 
+and also $H_i \in \H(G_i, \epsilon)$ by property \eqref{con:contraction}.
+The algorithm always maintains $H = \bigcup_i H_i$ where each $H_i \in \H(G_i, \epsilon)$,
+so $H \in \H(G, \epsilon)$ by property \eqref{con:union}.
+
+\paragraph{Query-Case}
+
+When $\A$ is a query-algorithm, then the graphs $H'_i$ and $H_i$ are not maintained explicitly.
+Instead, whenever a query is performed for algorithm $\B$,
+we perform the query operation of $\A$ for each $G'_i$ to obtain a $H'_i \in \H(G'_i, \epsilon)$.
+Then the sets $X_{v,i}$ are contracted in $H'_i$ to obtain $H_i \in \H(G_i, \epsilon)$.
+At last, we return $H := \bigcup_i H_i \subset \H(G, \epsilon)$.
+
+The pre-processing and update time complexity is the same as before.
+The query complexity is bounded by
+$$
+O\left(\sum_i Q(|V(G'_i)|)\right)
+\le
+O\left(\sum_i Q(|V(G_i)|)\right)
+\le
+O\left( Q(\sum_i |V(G_i)|)\right)
+\le
+O( Q(n \log^3 n)).
+$$
+
+\end{proof}
+
+The extension to weighted graphs now follows directly 
+from splitting the edges based on their edge weights 
+into powers of $e^\epsilon$.
+
+\begin{proof}[Proof of \Cref{thm:amortized:fully_dynamic_weighted}] 
+Split the edges into groups $[e^{k\cdot \epsilon/2}, e^{(k+1)\epsilon/2})$ 
+to obtain subgraphs $G_0,G_1,...G_t$ with $t = O((1+\epsilon^{-1}) \log W)$.
+Then run \Cref{lem:amortized:fully_dynamic} on each subgraph to maintain $H_i \in \H(G_i, \epsilon/2)$
+and the union of these graphs then satisfies $H := \bigcup_{i=0}^t e^{(i+1) \epsilon/2} \cdot H_i \in \H(G, \epsilon)$
+by property \eqref{con:identity} and \eqref{con:union}.
+\end{proof}
+

@@ -1,0 +1,65 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Gam}{\Gamma}
+\title{Choosing terminals so that each vertex meets few stopped walks}
+\author{}\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\paragraph{The claim.}
+Start one walk at each endpoint of each edge of a connected weighted graph with $m$ edges. For $1\le k\le m$, one can choose $O((m/k)\log(2n))$ terminals so that every remaining vertex is visited by at most $2k$ walks in expectation. Consequently, promoting any one vertex requires truncating only $\widetilde O(k)$ sampled walks. The terminal selection has a simple rule: sample new terminals uniformly from the vertices that are still overloaded.
+
+\paragraph{What is counted.}
+Let $g_x$ be the number of edge incidences at $x$ (counting parallel edges), and let $\tau_A$ be the first time a random walk visits $A$, including time zero. Transition probabilities are proportional to conductance. For a terminal set $T$ put
+\[
+ \Gam_T(v)=\sum_x g_x\,\Prb_x(\tau_v<\tau_T).
+\]
+This is the expected number of incidence walks that visit $v$ strictly before stopping. Each walk counts once at $v$, even if it visits $v$ many times. The strict inequality gives $\Gam_T(v)=0$ on $T$. Enlarging $T$ decreases every $\Gam_T(v)$.
+
+\begin{theorem}
+Let $G$ be connected on $n$ vertices, with $m\ge1$ edges. Given prescribed terminals $P$, there is a superset $T$ with
+\[
+ |T\setminus P|\le 1+\lceil 4m/k\rceil\lceil\log_2(2n)\rceil,
+ \qquad \max_v\Gam_T(v)\le2k.
+\]
+The construction can be randomized with expected at most two trials per round, given access to exact congestion values.
+\end{theorem}
+\begin{proof}
+Start with $P$ and add one vertex if necessary so all walks hit a terminal almost surely. Let $B=\{v:\Gam_T(v)>2k\}$. If $B$ is empty, stop. Otherwise draw $s=\lceil 4m/k\rceil$ vertices independently and uniformly from $B$, with replacement, and let $D$ be their set. We claim
+\begin{equation}
+ \E_D\frac{1}{|B|}\sum_{v\in B}\Gam_{T\cup D}(v)
+ \le \frac{2m}{s+1}\le k/2. \label{race}
+\end{equation}
+To see why, first fix one walk trajectory stopped at the old $T$. Draw one further independent uniform test vertex $V$ from $B$. For this walk to count at $V$ after the augmentation, it must hit $V$ strictly before every one of the $s$ proposed terminals, and before the old $T$. Among the $s+1$ exchangeable samples, at most one is the unique earliest hit. Ties and walks hitting none contribute zero. The test sample wins with probability at most $1/(s+1)$. Averaging over trajectories and summing over the $\sum_xg_x=2m$ starts proves \eqref{race}.
+
+Each vertex still above $2k$ contributes more than $2k$ to the sum on the left before dividing by $|B|$. Hence the expected number of survivors is at most $|B|/4$. By Markov's inequality, with probability at least $1/2$ the draw leaves at most $|B|/2$ survivors. Test the draw and retry from the old $T$ until this happens. An accepted round adds at most $s$ terminals, no previously good vertex becomes bad, and at most two trials are needed in expectation. After at most $\lceil\log_2(2n)\rceil$ accepted halvings the bad set is empty.
+\end{proof}
+
+\paragraph{Computing the bad set.}
+The argument gives an actual finite procedure without a sampling oracle for congestion. On the free vertices $F=V\setminus T$, form the inverse $K=(L_{FF})^{-1}$ of the grounded weighted Laplacian. For $v\in F$ the vector $K_{\cdot v}/K_{vv}$ equals $1$ at $v$, zero on $T$ after extension, and is harmonic elsewhere by the inverse equation. These are also the boundary values and first-step equations for $\Prb_x(\tau_v<\tau_T)$. By symmetry,
+\[
+               \Gam_T(v)=\frac{(K g_F)_v}{K_{vv}}.
+\]
+Thus exact linear algebra can test a proposed augmentation. The theorem bounds the terminal count and the ensuing walk recourse. Fast construction of these terminals is a separate runtime question.
+
+\begin{corollary}[Recourse for stored Schur walks]
+Independently of the terminal construction, sample $\rho\ge1$ independent walks per incidence of the initial graph. With probability at least $1-\delta$, simultaneously for every nonterminal $v$, at most
+\[
+ O\!\left(\rho k+\log(n/\delta)\right)
+\]
+sampled half-walks visit $v$ before $T$. This same event bounds the number of changed generating walks per promoted vertex throughout any subsequent sequence that only adds terminals.
+\end{corollary}
+\begin{proof}
+Condition on a successful $T$. For fixed $v$, the count $X_v$ is a sum of independent indicators with mean at most $2\rho k$. Hence $\E e^{X_v}\le \exp(2(e-1)\rho k)$. Markov's inequality and a union bound give the displayed estimate. In the usual Schur walk construction each edge occurrence joins the reversed walk from one endpoint to the walk from the other, with the generating edge in between. A promotion changes its record only if at least one half reaches the new terminal before its old stop. Stop that half at its first such visit. Every later half-walk is a prefix of the original one. Thus the same simultaneous count applies even if the next vertex is chosen after inspecting the stored paths. A changed coarse record takes at most one deletion and one insertion, including a change of its weight. With $\rho=\operatorname{polylog} n$ this is $\widetilde O(k)$ raw edge edits per promotion, or $\widetilde O(kb)$ for $b$ promotions.
+\end{proof}
+
+\paragraph{Scope in a hierarchy.}
+This count also applies within a frozen snapshot when the endpoints of every edited edge are promoted before the edit. A surviving stopped prefix takes no transition out of an edited endpoint. Retiring a generating edge then removes at most its $\rho$ records, and new physical edges can be kept explicitly between terminals. Rebuilds start a new count. The bound prices changes to the generating walks. A separate spectral sampling stage that changes scores of surviving records, or an algorithm that explicitly scans long trajectories, needs its own bound. The simultaneous count above also does not imply spectral accuracy for adaptively selected terminal sets.
+
+For disconnected graphs, the counting proof applies unchanged with $\tau_T=\infty$ on components without terminals. If every walk must actually stop, include one seed per nontrivial component, or handle components with at most $k$ edges directly. The remaining components then require at most $m/k$ seeds in total.
+\end{document}

@@ -1,0 +1,196 @@
+
+\input{properties.tex}
+
+
+\section{Implications of Problem Properties}
+
+Here we prove some facts by applying certain combinations of the properties above. 
+Our first observation shows that edge insertions are easy to handle. 
+Specifically, assume that we have a sparsifier $H$ of some graph $G$ 
+and some edge $e$ is inserted into $G$, 
+then $H\cup \{e\}$ is a valid sparsifier of $G\cup \{e\}$. 
+ 
+
+\begin{lemma}[Insertion Lemma]\label{lem:insertion}
+If $\H$ satisfies \eqref{con:identity} and \eqref{con:union},
+then for any $H \in \H(G,\epsilon)$ and $G'$ we have $H \cup G' \in \H(G \cup G', \epsilon)$.
+In particular, it holds for any edge $e$ that  $H \cup e \in \H(H \cup e, \epsilon)$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{con:identity} we have $G' \in \H(G', \epsilon)$, 
+so by \eqref{con:union} $H \cup G' \in \H(G \cup G', \epsilon)$.
+The second claim follows by interpreting edge $e$ as a graph on two nodes.
+\end{proof}
+
+The next observation states that,
+given a union of $k \approx 1/\epsilon$ many $\epsilon$-accurate sparsifiers $H_1,...,H_k$ of some graph $G$,
+one can replace $H_1$   with any subgraph, 
+and then the union of all $H_i$ is still a valid sparsifier of $G$. 
+This observation allows us to interpolate between different sparsifiers of $G$, 
+by slowly removing or inserting edges of of some sparsifier. 
+ 
+
+\begin{lemma}[Interpolation Lemma]\label{lem:interpolation}
+Assume $\H$ satisfies \eqref{con:identity}, \eqref{con:union}, \eqref{con:increment}, and \eqref{con:nested}.
+For $3+(e^{\epsilon/2}-1)^{-1}$ many $H_i \in \H(G,\epsilon)$ 
+and some $H \subset H' \in \H(G,\epsilon)$, we have that
+$$
+\frac{1}{3+(e^{\epsilon/2}-1)^{-1}} \cdot \left(H \cup \bigcup_{i=1}^c H_i \right) \in \H(G, \epsilon).
+$$
+\end{lemma}
+
+\begin{proof}
+Define $c = 3+(e^{\epsilon/2}-1)^{-1}$, $\Delta = 1/c$,
+and let $\delta$ be the parameter  such that $e^{\delta}-1 = \Delta$.
+Then we have
+$$
+\Delta \cdot \bigcup_{i=1}^c H_i \in \H(c \cdot \Delta \cdot G, \epsilon) = \H(G, \epsilon/2)
+$$
+by property \eqref{con:union}.
+This then also implies
+$$
+\Delta \cdot \left(H \cup \bigcup_{i=1}^c H_i\right) \in \H(G, \epsilon/2+\delta)
+$$
+by property \eqref{con:increment} and the definition of $\delta$. 
+As $\Delta < e^{\epsilon/2}-1$ we also know that $\delta \le \epsilon / 2$,
+so $\H(G, \epsilon/2+\delta) \subset \H(G, \epsilon)$ by \eqref{con:nested}.
+In summary, we obtain
+$$
+\frac{1}{3+(e^{\epsilon/2}-1)^{-1}} \cdot \left(H \cup \bigcup_{i=1}^c H_i \right) \in \H(G, \epsilon).
+$$
+\end{proof}
+
+
+
+\section{Omitted Proofs about Expanders}
+\label{sec:omit}
+
+\subsection{Proof of \Cref{prop:explicit expander}}
+\begin{proof}
+The expander construction by Margulis, Gabber and Galil is as follows.
+For any number $k$, the graph $H'_{k^{2}}$ has the vertex set $\mathbb{Z}_{k}\times\mathbb{Z}_{k}$
+where $\mathbb{Z}_{k}=\mathbb{Z}/k\mathbb{Z}$. For each vertex $(x,y)\in\mathbb{Z}_{k}\times\mathbb{Z}_{k}$,
+its eight adjacent vertices are $(x\pm2y,y),(x\pm(2y+1),y),(x,y\pm2x),(x,y\pm(2x+1))$.
+In \cite{GabberG81}, it is shown that $\Phi_{H'_{k^{2}}}=\Omega(1)$. 
+
+Let $k$ be such that $(k-1)^{2}<n\le k^{2}$. Note that $n\ge10$,
+so $k\ge4$, and so $(k-1)^{2}\ge k^{2}/2$. So we can contract disjoint
+pairs of vertices in $H'_{k^{2}}$ and obtain a graph $H''_{n}$ with
+$n$ vertices where each vertex has degree between $8$ and $16$. Note
+that $\Phi_{H''_{n}}= \Omega\left(\Phi_{H'_{k^{2}}}\right)$. 
+Let $t=\left\lfloor d/8\right\rfloor $
+then $H_{n,d}$ is just a union of $t$ many copies of $H''_{n}$. So each
+node in $H_{n,d}$ has degree at least $8t\ge d-8$ and at most $16t\le2d$.
+Note that $\Phi_{H_{n,d}}=\Omega\left(\Phi_{H''_{n}}\right)$. It is clear that the
+construction takes $O(nd)$ total time.
+\end{proof}
+ 
+\subsection{Proof of \Cref{prop:delta-reduction prop}}
+
+\begin{proof}
+All properties except the last one are clear. It remains to prove
+the last property about the conductance of a graph. We first show
+that $\Phi_{G'}=O(\Phi_{G})$. Let $(S,V \setminus S)$ be a minimum conductance
+cut in $G$ with $\Phi_{G}(S)=\Phi_{G}$. Let $S'=\bigcup_{u\in S}X_{u}$.
+We have that $\delta_{G}(S)=\delta_{G'}(S')$. Also, $\vol_{G}(S)=\Theta(\vol_{G'}(S'))$
+and $\vol_{G}(V \setminus S)=\Theta(\vol_{G'}(V' \setminus S'))$. So 
+\[
+\Phi_{G'}\le\Phi_{G'}(S')=\Theta(\Phi_{G}(S))=\Theta(\Phi_{G}).
+\]
+Next, consider any cut $(S',V' \setminus S')$ in $G'$. We will show that either
+$\Phi_{G'}(S')=\Omega(\Phi_{G})$ or there is a cut $(T,V \setminus T)$
+in $G$ such that $\Phi_{G'}(S')=\Omega(\Phi_{G}(T))$. This will
+prove that $\Phi_{G'}=\Omega(\Phi_{G})$ which will conclude the proof. 
+Below
+we treat $X_{u}$ as an expander itself and sometimes as a set of
+nodes in $G'$. Assume without loss of generality  that $\vol_{G'}(S')\le\vol_{G'}(V' \setminus S')$.
+Let $A=\{u\mid0<\vol_{G'}(S'\cap X_{u})\le2\vol_{G'}(X_{u}-S')\}$
+be the set of nodes $u$ in $G$ where $S'$ intersects with $X_{u}$
+but the overlap is at most $2/3$ with respect to the volume in $G'$. 
+
+Below, we let $a\lesssim b$ to denote $a=O(b)$. There are two cases.
+Let $\epsilon$ be a small constant to be chosen later. 
+
+In the first case, suppose $\sum_{u\in A}\vol_{X_{u}}(S'\cap X_{u})\ge\epsilon\Phi_{G}\vol_{G'}(S')$.
+Observe that $\delta_{X_{u}}(S'\cap X_{u})=\Omega(\vol_{X_{u}}(S'\cap X_{u}))$
+because 
+\[
+\vol_{X_{u}}(S'\cap X_{u})\le\vol_{G'}(S'\cap X_{u})\underset{u\in A}{\le}2\vol_{G'}(X_{u} \setminus S')=O(\vol_{X_{u}}(X_{u} \setminus S'))
+\]
+ and $\Phi_{X_{u}}=\Omega(1)$ by \Cref{prop:explicit expander}. Therefore,
+$\Phi_{G'}(S')=\Omega(\epsilon\Phi_{G})$ as 
+
+\[
+\delta_{G'}(S')\ge\sum_{u\in A}\delta_{X_{u}}(S'\cap X_{u})\ge\sum_{u\in A}\Omega(\vol_{X_{u}}(S'\cap X_{u}))=\Omega(\epsilon\Phi_{G}\vol_{G'}(S')).
+\]
+
+For the second case, suppose $\sum_{u\in A}\vol_{X_{u}}(S'\cap X_{u})\le\epsilon\Phi_{G}\vol_{G'}(S')$.
+Let $T=\{u\mid\vol_{G'}(S'\cap X_{u})>2\vol_{G'}(X_{u}-S')\}$, $T'=\bigcup_{u\in T}X_{u}$,
+$\overline{T'}=V' \setminus T'$ and $\overline{S'}=V' \setminus S'$. We will show that
+(1) $\delta_{G'}(T')=O(\delta_{G'}(S')+\epsilon\Phi_{G}\vol_{G'}(S'))$,
+(2) $\vol_{G'}(S')=O(\vol_{G'}(T'))$, and (3) $\vol_{G'}(\overline{S'})=O(\vol_{G'}(\overline{T'}))$.
+This is enough because 
+\begin{align*}
+\Phi_{G'}(T') & =\frac{\delta_{G'}(T')}{\min\{\vol_{G'}(T'),\vol_{G'}(V'\setminus T')}\\
+ & \lesssim\frac{\delta_{G'}(S')+\epsilon\Phi_{G}\vol_{G'}(S')}{\min\{\vol_{G'}(S'),\vol_{G'}(V'\setminus S')\}}\\
+ & =\frac{\delta_{G'}(S')+\epsilon\Phi_{G}\vol_{G'}(S')}{\vol_{G'}(S')}\\
+ & =\Phi_{G'}(S)+\epsilon\Phi_{G}.
+\end{align*}
+As $\Phi_{G}(T)=\Theta(\Phi_{G'}(T'))$, there is some constant $C$
+such that  $\Phi_{G}(T)\le C(\Phi_{G'}(S')+\epsilon\Phi_{G}(T))$. By choosing
+$\epsilon=1/2C$, we have that $\Phi_{G}(T)\le2C\cdot\Phi_{G'}(S')$
+and so $\Phi_{G'}(S')=\Omega(\Phi_{G})$. In both cases, we have that
+$\Phi_{G'}(S')=\Omega(\Phi_{G})$. Now, it remains to prove the three
+claims above. 
+\begin{claim}
+We have the following: 
+\end{claim}
+
+\begin{itemize}
+\item $\delta_{G'}(T')=O(\delta_{G'}(S')+\epsilon\Phi_{G}\vol_{G'}(S'))$,
+\item $\vol_{G'}(S')=O(\vol_{G'}(T'))$, and 
+\item $\vol_{G'}(\overline{S'})=O(\vol_{G'}(\overline{T'}))$.
+\end{itemize}
+\begin{proof}
+It is convenient to bound $\vol_{G'}(T'\setminus S')$ and $\vol_{G'}(S' \setminus T')$
+first. We have 
+\begin{align*}
+\vol_{G'}(T'\setminus S') & =\sum_{u\in T}\vol_{G'}(X_{u} \setminus S')\\
+ & \lesssim\sum_{u\in T}\vol_{X_{u}}(X_{u} \setminus S')\\
+ & \lesssim\sum_{u\in T}\delta_{X_{u}}(X_{u} \setminus S')\\
+ & \le\delta_{G'}(\overline{S'})=\delta_{G'}(S').
+\end{align*}
+We also have 
+\begin{align*}
+\vol_{G'}(T' \setminus S') & =\sum_{u\in T}\vol_{G'}(X_{u} \setminus S')\\
+ & <\sum_{u\in T}\vol_{G'}(X_{u}\cap S')/2\\
+ & =\vol_{G'}(T'\cap S')/2.
+\end{align*}
+Next, 
+\begin{align*}
+\vol_{G'}(S'\setminus T') & =\sum_{u\in A}\vol_{G'}(S'\cap X_{u})\\
+ & \lesssim\sum_{u\in A}\vol_{X_{u}}(S'\cap X_{u})\\
+ & \le\epsilon\Phi_{G}\vol_{G'}(S').
+\end{align*}
+\end{proof}
+So we have 
+\begin{align*}
+\delta_{G'}(T') & \le\delta_{G'}(S')+\vol_{G'}(T'\setminus S')+\vol_{G'}(S'\setminus T')\\
+ & =O\left(\delta_{G'}(S')+\epsilon\Phi_{G}\vol_{G'}(S')\right).
+\end{align*}
+Next, we have, 
+\begin{align*}
+\vol_{G'}(S') & \le\vol_{G'}(T')+\vol_{G'}(S'\setminus T')\\
+ & \le\vol_{G'}(T')+O(\epsilon\Phi_{G}\vol_{G'}(S'))\\
+ & \le\vol_{G'}(T')+\vol_{G'}(S')/2,
+\end{align*}
+and so $\vol_{G'}(S')=O(\vol_{G'}(T'))$. Lastly, we have
+\begin{align*}
+\vol_{G'}(\overline{S'}) & \le\vol_{G'}(\overline{T'})+\vol_{G'}(T' \setminus S')\\
+ & <\vol_{G'}(\overline{T'})+\vol_{G'}(T'\cap S')/2\\
+ & \le\vol_{G'}(\overline{T'})+\vol_{G'}(S')/2\\
+ & \le\vol_{G'}(\overline{T'})+\vol_{G'}(\overline{S'})/2,
+\end{align*}
+and so $\vol_{G'}(\overline{S'})=O(\vol_{G'}(\overline{T'}))$.
+\end{proof}

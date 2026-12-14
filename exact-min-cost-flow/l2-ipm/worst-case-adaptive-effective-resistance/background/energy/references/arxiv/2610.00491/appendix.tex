@@ -1,0 +1,76 @@
+\section{Proofs of the centroid properties}
+\label{app:centroid}
+
+In this section, we prove two claims about centroids, which are used in \Cref{subsubsec:recourse} for the recourse analysis of our $2$-edge connectivity sparsifier.
+
+\robustToMeasureChange*
+
+\begin{proof}
+    Consider first the case where the measure is decreased in a coordinate $u$, i.e., $\mu'(u) = \mu(u) - 1$. Clearly, only vertices from $C_{F', u}$ can be in $Q$ since all other components have no change to the incident measure. Further, if $\mu'(C_{F', u}) \leq 4\gamma/\phi + 3 = \tilde{O}(1)$, then the claim is vacuously true since every vertex in $C_{F', u}$ is incident to at least one edge in $F'$ and $\mu'$ dominates $\deg_{F'}$. Let us therefore assume that $\mu'(C_{F', u}) > 4\gamma/\phi + 3$. 
+
+    Next, we argue that for any vertex $q$ with $\mu'(T_{F', \mu', q}) \leq 2\gamma/\phi$, we have $T_{F', \mu', q} = T_{F', \mu, q}$. This follows because by assumption $\mu(T_{F', \mu', q}) \leq \mu'(T_{F', \mu', q}) + 1 \leq 2\gamma/\phi + 1$ and since $\mu(C_{F', u}) \geq \mu'(C_{F', u}) - 1 > 4\gamma/\phi + 2$. Thus, $\mu(T_{F', \mu', q}) \leq \mu(C_{F', q})/2$. But this implies that the first edge on the $x$-to-centroid path in $F'$ coincides, and thus $T_{F', \mu', q} = T_{F', \mu, q}$. 
+
+    It follows that for all $q \in Q$, $T_{F', \mu', q} = T_{F', \mu, q}$, and so we must have $\mu'(T_{F', \mu', q}) \neq \mu(T_{F', \mu', q})$. We subsequently exploit that the trees $T_{F', \mu', q}$ for $q \neq c_{F', \mu'}(q)$ form a laminar family. This yields that all vertices $q \in Q$ are on the $u$-to-$c_{F', \mu'}(u)$ path $u = q_1, q_2, \ldots, q_k = c_{F', \mu'}(u)$ since otherwise $u \not\in T_{F', \mu', q}$ and thus the incident measure is not changed. But note that we have $q_1, \ldots, q_i$ in $T_{F', \mu', q_i}$ and since each vertex $q_i$ for $i > 0$ has degree at least $1$ in $F'$, and $\mu'(q_i) = \mu(q_i) \geq \deg_{F'}(q_i) \geq 1$, we have that for $i > 2\gamma/\phi + 1$, $\mu'(T_{F', \mu', q_i}) > 2\gamma/\phi$ and thus $q_i \not\in Q$. It follows that at most $2\gamma/\phi+1$ vertices can be in $Q$ and since $2\gamma/\phi = \tilde{O}(1)$. See \Cref{fig:volum_dec} for an illustration of this concept. 
+
+    The reasoning for the case where the measure increases in a single vertex is almost identical.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    scale=1,
+    every node/.style={circle, draw, inner sep=1.5pt},
+    tree edge/.style={thick},
+    subtree node/.style={circle, draw, inner sep=0pt},
+]
+
+% Left subtree
+\node (x) at (0,-0.3) {};
+\node (x1) at (-1,-1) {};
+\node (x2) at (1,-1) {};
+\node (y1) at (-2,-2) {};
+\node (z5) at (-.5,-3) {};
+\node (y2) at (-1,-2) {};
+\node[subtree node] (z1) at (-2.3,-3) {};
+\node[subtree node] (z2) at (-1.7,-3) {};
+
+
+\node[subtree node] (z3) at (-2.3+3,-2) {};
+\node[subtree node] (z4) at (-1.7+3,-2) {};
+
+\draw[ultra thick, red] (x)--(x1);
+\draw[tree edge] (x)--(x2);
+\draw[tree edge] (x1)--(y1);
+\draw[ultra thick, red] (x1)--(y2);
+\draw[ultra thick, red] (z5)--(y2);
+
+\draw[tree edge] (z1)--(z2);
+\draw[tree edge] (y1)--(z2);
+\draw[tree edge] (y1)--(z1);
+
+\draw[tree edge] (z3)--(z4);
+\draw[tree edge] (x2)--(z4);
+\draw[tree edge] (x2)--(z3);
+
+% Labels
+\node[draw=none] at (0, 0.1) {$c(u)$};
+\node[draw=none] at (-.5,-3.3) {$u$};
+
+\end{tikzpicture}
+\caption{In the proof of \Cref{clm:robustToMeasureChange}, we argue that only trees $T_q$ are affected for $q$ on the $u$-to-$c(u)$ path. But since these trees are contained in each other, and since they contain all vertices (and their subtrees) that are closer to $u$ by construction, after distance $2\gamma/\phi$ from $u$, the trees become too heavy for their roots to belong to $Q$.}
+\label{fig:volum_dec}
+\end{figure}
+
+\robustToForestChange*
+
+\begin{proof}
+    Let us first consider a deletion of an edge $f = uv$ from $F'$. Clearly, $u$ and $v$ are in the same connected component of $F'$, which is then partitioned into two components in $F''$, one containing $u$ and one containing $v$. Any vertex in a connected component $C \neq C_{F', u}$ is not incident to any change and cannot be in $Q$. For the rest of the proof, let us bound the number of vertices from $C_{F'', u}$ that are in $Q$ by $\tilde{O}(1)$. By symmetry, the same bound then extends to $C_{F'', v}$ and establishes the overall claim.
+
+    Next, consider any vertex $q \in C_{F'', u}$ that is not on the $u$-to-$c_{F'', \mu}(u)$ path. It is not hard to see that then $T_{F'', \mu, q} = T_{F', \mu, q}$ and $u \not\in T_{F'', \mu, q}$, so the vertex $q$ cannot be in $Q$. Let us next consider the vertices $q_i$ on the $u$-to-$c_{F'', \mu}(u)$ path $u = q_1, q_2, \ldots, q_k = c_{F'', \mu}(u)$. Since the trees $T_{F'', \mu, q}$ for $q \neq c_{F'', \mu}(q)$ form a laminar family, we again have that for any $i$, $q_1, q_2, \ldots, q_i$ are contained in $T_{F'', \mu, q_i}$. But for $i \geq 2\gamma/\phi$,
+    \[
+        \mu(T_{F'', \mu, q_i}) \geq \mu(\{q_1, q_2, \ldots, q_i\}) \geq \deg_{F'}(\{q_1, q_2, \ldots, q_i\}) \geq i \geq 2\gamma/\phi
+    \]
+    and thus $q_i \not\in Q$. Thus, only the first $2\gamma/\phi$ vertices on the path can be contained in $Q$. Thus, at most $2\gamma/\phi = \tilde{O}(1)$ vertices from $C_{F'', u}$ can be in $Q$, as desired.
+
+    The same reasoning almost seamlessly extends to arguing about inserting an edge into $F'$.
+\end{proof}

@@ -1,0 +1,212 @@
+ 
+\section{Spectral Sparsifiers Against an Oblivious Adversary}
+\label{secss}
+In this section, we prove \Cref{cor:main spectral}. That is, we give the first dynamic algorithm with \emph{worst-case} update time for maintaining a spectral sparsifier. 
+The precise statement is summarized as follows:
+
+\begin{restatable}{theorem}{thmSpectralWorstCase}
+\label{thm:worst_case:spectral}
+Fix some $n \ge 1$.
+There exists a fully dynamic algorithm 
+that maintains $e^\delta$-spectral sparsifiers of \emph{weighted} (up to) $n$ node graphs
+whose ratio of largest to smallest weight is $W$
+against an \emph{oblivious} adversary.
+
+The algorithm maintains a sparsifier of size $2^{O(\sqrt{\log n})} \cdot O(n \delta^{-2} \log W)$.
+The worst-case update time is
+$$2^{O(\log^{0.75} n)}+\delta^{-O(\log^{0.25}n)} \cdot O(\log W).$$
+(So for any constant $\delta$ or $\delta=1/\polylog n$, 
+the update time is bounded by $2^{O(\log^{0.75} n))} \cdot O(\log W).$)
+The preprocessing time is $\tilde{O}(m\delta^{-2} \log(W))$.
+\end{restatable}
+
+
+To prove this result, in \Cref{sec:spectral:sampling}
+we explain how to obtain spectral sparsifiers via randomly sampling edges. Then, 
+in \Cref{sec:spectral:worst-case} we use these results to
+create a decremental algorithm on pruned $\phi$-expanders. Applying the expander reduction then results in \Cref{thm:worst_case:spectral}.
+
+
+We first note that spectral sparsifiers indeed satisfy all the required properties listed in \Cref{define_properties}
+in order to apply the expander reduction (see \Cref{sec:properties} for the proof).
+\begin{restatable}{lemma}{spectralSparsifierIsAGraphProblem}\label{lem:spectralSparsifierIsAGraphProblem}
+Let $\H(\epsilon, G)$ be the set of all valid $e^\epsilon$-approximate spectral sparsifiers of $G$.
+Then $\H$ satisfies \property{} from \Cref{define_properties}.
+\end{restatable}
+
+\subsection{Simple Random Sampling}
+\label{sec:spectral:sampling}
+
+Now we study how random sampling results in  spectral sparsifiers. 
+Our algorithm are based on the following result: 
+
+\begin{lemma}[\cite{SpielmanT11}, Theorem~6.1]\label{lemma:ST-decomposition}
+Let $\varepsilon\in(0,1/2)$, and $G=(V,E)$ be an unweighted graph 
+whose smallest non-zero normalised Laplacian eigenvalue is at least $\lambda$. 
+By sampling every edge $\{u,v\}$ with probability 
+\[
+p_{u,v} \ge \min\left\{1, \left(\frac{12\log n }{\varepsilon\lambda}\right)^2\frac{1}{\min\{\deg(u), \deg(v)\}} \right\}
+\]
+and setting the weights of a sampled edge as $1/p_{u,v}$, 
+then with probability at least $1-1/n^3$ the resulting graph $\widetilde{G}$ 
+is a $(1+\varepsilon)$-spectral sparsifier of $G$.
+\end{lemma}
+
+By combining the lemma above and the Cheeger inequality ($\lambda \ge \Phi_G^2/2$), we have the following corollary:
+\begin{corollary}\label{cor:ST-decomposition}
+Let $\varepsilon\in(0,1/2)$, and $G=(V,E)$ be an unweighted graph with conductance $\Phi_G$. 
+By sampling every edge $\{u,v\}$ with probability 
+\begin{equation}\label{eq:defpuv}
+p_{u,v} \ge \min\left\{1, \left(\frac{24\log n }{\varepsilon\Phi_G^2}\right)^2\cdot\frac{1}{\min\{\deg(u), \deg(v)\}} \right\}
+\end{equation}
+and setting the weights of a sampled edge  as $1/p_{u,v}$, 
+then with probability at least $1-1/n^3$ 
+the resulting graph $\widetilde{G}$ is a $(1+\varepsilon)$-spectral sparsifier of $G$.
+\end{corollary}
+
+Intuitively, \Cref{cor:ST-decomposition} says that we obtain a spectral sparsifier 
+by simply sampling every edge proportional to the degrees of the endpoints.
+\Cref{def:worst-case:decremental_algorithm} guarantees us that the graph is of near uniform degree
+and that the degrees of our graphs stay roughly the same throughout all updates.
+Thus we obtain an algorithm by simply sampling the graph once during initialization.
+
+Unfortunately, the graph does not stay an expander throughout all updates 
+(see \Cref{def:worst-case:decremental_algorithm}).
+Instead we are only given a graph $G$ and set $P \subset E(G)$ 
+for which there exists some $2^{-O(\sqrt{\log n})}$-expander $W$
+with the property $G \setminus P \subset W \subset G$.
+We first show that it is sufficient to obtain a spectral sparsifier,
+by only sampling the edges in $G \setminus P$.
+
+\begin{lemma}\label{cor:sparsifyExpanderSubgraph}
+Let $G=(V,E)$ be an unweighted graph and let $P\subset E$ with the property 
+that there is a $\phi$-expander $W$ with $G \setminus P \subset W \subset G$
+and the guarantee that $\deg_W(v) \ge \Delta/2$ for all $v \in V(G \setminus P)$ 
+and some parameter $\Delta \ge 1$.
+Assume that we sample every edge $\{u,v\}\in E\setminus P$ with probability
+\begin{align}
+p_{u,v} = \min\left\{1, \left(\frac{24\log n }{\varepsilon\Phi_G^2}\right)^2\cdot\frac{2}{\Delta} \right\} 
+\label{eq:sampling_probability}
+\end{align}
+and let $\widetilde{H}$ be the resulting graph. 
+Then, with high probability the graph 
+$G'= \widetilde{H}\cup P$ is a $(1+\varepsilon)$-spectral sparsifier of $G$.
+\end{lemma}
+
+\begin{proof}
+Consider the case where we sample every edge $\{u,v\} \in E(W) \setminus P$ 
+with probability as in \eqref{eq:sampling_probability}
+and let $H$ be the resulting graph.
+Then $H \cup (E(W) \cap P)$ is a spectral sparsifier of $W$ by \Cref{cor:ST-decomposition},
+because every edge in $E(W)$ is either sampled with probability
+\begin{align*}
+p_{u,v} &= \min\left\{1, \left(\frac{24\log n }{\varepsilon\Phi_G^2}\right)^2\cdot\frac{2}{\Delta} \right\} 
+\ge \min\left\{1, \left(\frac{24\log n }{\varepsilon\Phi_G^2}\right)^2\cdot\frac{1}{\min\{\deg_W(u), \deg_W(v)\}} \right\} 
+\end{align*}
+if $\{u,w\} \notin P$ or with probability $1$ if $\{u,v\} \in P$.
+
+Next, note that $E(W) \setminus P = E(G) \setminus P$, because of $G \setminus P \subset W$,
+so the graph $H$ is exactly the graph $\widetilde{H}$.
+This implies that $G' := H \cup P = H \cup (E(W) \cap P) \cup (P \setminus E(W))$
+is a sparsifier of $W \cup (P \setminus E(W)) = G$.
+\end{proof}
+
+\subsection{Worst-Case}
+\label{sec:spectral:worst-case}
+
+\Cref{cor:sparsifyExpanderSubgraph} directly implies the following decremental algorithm.
+During each update the set $P$ grows a bit (and thus $G \setminus P$ shrinks)
+which means for maintaining $\widetilde{H} \cup P$
+we simply need to remove edges from $\widetilde{H}$ and insert them into $P$.
+
+\begin{lemma}\label{lem:worst_case:spectral_decremental}
+For every $\phi$ there exists a decremental algorithm on $\phi$-sub-expanders 
+(see \Cref{def:worst-case:decremental_algorithm}) 
+that maintains a $e^\epsilon$-approximate spectral sparsifier
+against \emph{oblivious} adversaries.
+
+The pre-processing time is bounded by $O(m)$,
+and the output size of the sparsifier returned after the pre-processing is bounded by $O(n 2^{O(\sqrt{\log n})}/\epsilon^{2} )$.
+An edge deletion takes $2^{O(\sqrt{\log n})}$ worst-case time,
+and the recourse is bounded by $2^{O(\sqrt{\log n})}$ as well.
+The ratio between the  largest and the  smallest edge weight in the maintained sparsifier 
+is bounded by $O(n)$.
+\end{lemma}
+
+\begin{proof}
+During initialization we compute the minimum degree $\Delta$ of $G$
+and sample every edge in $G$ by probability as in \eqref{eq:sampling_probability}
+for $\phi = 2^{-O(\sqrt{\log n})}$.
+Let $H$ be the resulting graph, when scaling every edge by the inverse of the sampling probability.
+Let $P$ be the empty set initially, then the output of the algorithm is $H \cup P$.
+With every update, we remove the deleted and pruned edges from $H$,
+and insert the pruned edges into $P$.
+
+\paragraph{Correctness}
+
+The graph $H \cup P$ is a spectral sparsifier by \Cref{cor:sparsifyExpanderSubgraph},
+because we are promised that there is a $2^{-O(\sqrt{\log n})}$-expander $W$ with
+$G \setminus P \subset W \subset G$
+and $\deg_W(v) \ge \Delta/2$ for $v \in V(G \setminus P)$.
+
+\paragraph{Complexity}
+
+The pre-processing time is $O(m)$ as we simply iterate over all edges.
+The size of $H \cup P$ after the pre-processing is   bounded by
+$O(n 2^{O(\sqrt{\log n}) / \epsilon^2})$ with high probability,
+because the graph $G$ is of near uniform degree up to a factor of $O(1/\phi)$.
+The update time and recourse is $2^{O(\sqrt{\log n})}$, 
+because we remove at most that many edges from $H$ and insert them into $P$.
+\end{proof}
+
+By applying the expander reduction of \Cref{thm:reduction_worst_case} 
+we now obtain the following fully dynamic spectral sparsifier algorithm
+with worst-case update time.
+
+\thmSpectralWorstCase*
+
+\begin{proof}
+The algorithm follows from \Cref{lem:worst_case:spectral_decremental} 
+and the reduction of \Cref{thm:reduction_worst_case}.
+We pick $N=n$ and $d = \lceil 2^{\log^{0.75}n} \rceil$ such that $\log d \ge \log^{0.75} N$, so then 
+$$
+L := \lceil \log(N)/ \log d \rceil \le  \lceil \log^{0.25} N\rceil = O(\log^{0.25} N).
+$$
+This results in worst-case update time
+\begin{align*}
+&~
+(R(n)/\epsilon)^{O(L)}
+\cdot 
+\left(  T(n)+\frac{P(dS(n)\log (wW))}{S(n)}  \right)\\
+=&~
+ 2^{O(\sqrt{\log n}) \cdot O(\log^{0.25} n)} \epsilon^{-O(\log^{0.25} n)} 
+\left(2^{O(\sqrt{\log n})} + 2^{O(\log^{0.75 n})}\log(wW)\right) \\
+=&~
+2^{O(\log^{0.75} n)} \epsilon^{-O(\log^{0.25} n)} O(\log(W)),
+\end{align*}
+where we used $T(n) = 2^{O(\sqrt{\log n})}$, $T(m) = O(m)$ and $w = O(n)$.
+In order to get $e^\delta$-sparsifier, we pick $\epsilon = \delta/L = O(\delta/\log^{0.25} n)$, 
+so then the update time becomes
+$$
+2^{O(\log^{0.75} n)} \delta^{O(\log^{0.25} n)} O(\log(W))
+$$
+So for $\delta \ge 2^{-O(\log^{0.5} n)}$, the algorithm runs in $2^{O(\log^{0.75} n)} \cdot O(\log W)$ worst-case update time.
+
+The preprocessing time is bounded by
+$$
+\tilde{O}((P(m)+m)\epsilon^{-2} L^2 \log(wW))
+=
+\tilde{O}(m \epsilon^{-2} \log W)
+=
+\tilde{O}(m \delta^{-2} \log W),
+$$
+because our spectral sparsifiers are subgraphs.
+The size of the sparsifier is bounded by
+$$
+\tilde O(S(n) L \log(wW))
+=
+\tilde{O}(n 2^{O(\sqrt{\log n})} \epsilon^{-2} \log W)
+=
+2^{O(\sqrt{\log n})} \cdot O(n \delta^{-2} \log W).
+$$
+\end{proof}

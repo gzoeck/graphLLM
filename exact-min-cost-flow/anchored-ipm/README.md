@@ -31,6 +31,6 @@ The method maintains a strictly interior flow in an augmented graph. In the anch
 
 Each flow phase uses a single static hierarchy of cuts as its congestion approximator. Contracting inactive tree links reduces the preconditioner to a diagonal block and a grounded Laplacian. Each active system takes near-linear work in its own size and polylogarithmic depth. A balanced tree tracks when inactive coordinates need updates.
 
-Sections 3–9 describe the steps and linear solves. Sections 10–11 use the reduction from *Anchored dynamics for exact minimum-cost flow*. Appendix B restates the flow-phase analysis and proves integral recovery. The [family C overview](../README.md) compares this method with the [standard IPM](../standard-ipm/README.md).
+Sections 3–9 describe the steps and linear solves. Sections 10–11 use the reduction from *Anchored dynamics for exact minimum-cost flow*. Appendix B restates the flow-phase analysis and proves integral recovery. The [family C overview](../README.md) compares this method with the [ℓ₂ IPM](../l2-ipm/README.md).
 
 [Repository overview](../../README.md)

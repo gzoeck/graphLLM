@@ -1,0 +1,159 @@
+%% LyX 2.1.5 created this file.  For more info, see http://www.lyx.org/.
+%% Do not edit unless you really know what you are doing.
+
+
+%\documentclass[twoside,leqno,twocolumn]{article}
+%\usepackage{ltexpprt}
+
+\documentclass[11pt,english]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[DIV=15]{typearea} % large value = less margin (roughly speaking), recommended values: 10pt: 8, 11pt: 10, 12pt: 12
+
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{mathtools,amsfonts,enumerate,enumitem}
+\usepackage{thmtools, thm-restate}
+\makeatletter
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% LyX specific LaTeX commands.
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\providecommand{\algorithmname}{Algorithm}
+\floatname{algorithm}{\protect\algorithmname}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% User specified LaTeX commands.
+\usepackage{xcolor}
+\usepackage{amsthm, thmtools}
+\usepackage{nameref}
+% Nicer hyperref obtained from Babis
+\definecolor{ForestGreen}{rgb}{0.1333,0.5451,0.1333}
+\definecolor{DarkRed}{rgb}{0.8,0,0}
+\definecolor{Red}{rgb}{1,0,0}
+\usepackage[linktocpage=true,
+pagebackref=true,colorlinks,
+linkcolor=DarkRed,citecolor=ForestGreen,
+bookmarks,bookmarksopen,bookmarksnumbered]
+{hyperref}
+
+\usepackage{cleveref}
+
+\declaretheorem[numberwithin=section,refname={Theorem,Theorems},Refname={Theorem,Theorems},name={Theorem}]{thm}
+\declaretheorem[numberwithin=section,refname={Theorem,Theorems},Refname={Theorem,Theorems},name={Theorem}]{theorem}
+\declaretheorem[numberlike=thm,refname={Lemma,Lemmas},Refname={Lemma,Lemmas},name={Lemma}]{lem}
+\declaretheorem[numberlike=thm,refname={Lemma,Lemmas},Refname={Lemma,Lemmas},name={Lemma}]{lemma}
+\declaretheorem[numberlike=thm,refname={Corollary,Corollaries},Refname={Corollary,Corollaries},name={Corollary}]{cor}
+\declaretheorem[numberlike=thm,refname={Fact,Facts},Refname={Fact,Facts},name={Fact}]{fact}
+\declaretheorem[numberlike=thm,name={Conjecture},refname={Conjecture,Conjectures},Refname={Conjecture,Conjectures}]{conjecture}
+\declaretheorem[numberlike=thm,refname={Proposition,Propositions},Refname={Proposition,Propositions},name={Proposition}]{prop}
+\declaretheorem[numberlike=thm,refname={Observation,Observations},Refname={Observation,Observations}]{observation}
+\declaretheorem[numberlike=thm,refname={Assumption,Assumptions},Refname={Assumption,Assumptions}]{assumption}
+\declaretheorem[numberlike=thm,refname={Example,Examples},Refname={Example,Examples}]{example}
+\declaretheorem[numberlike=thm,refname={Definition,Definitions},Refname={Definition,Definitions},name={Definition}]{defn}
+\declaretheorem[numberlike=thm,refname={Definition,Definitions},Refname={Definition,Definitions},name={Definition}]{definition}
+\declaretheorem[style=remark,numberwithin=section,refname={Remark,Remarks},Refname={Remark,Remarks},name={Remark}]{rem}
+%\declaretheorem[style=remark,numberlike=thm,refname={Remark,Remarks},Refname={Remark,Remarks},name={Remark}]{rem}
+\declaretheorem[style=remark,numberlike=thm,refname={Claim,Claims},Refname={Claim,Claims}]{claim}
+\declaretheorem[numberwithin=section,refname={Property,Properties},Refname={Property,Properties},name={Property}]{property}
+
+\AtBeginDocument{%
+\let\ref\Cref
+}
+
+\makeatother
+
+\usepackage[titletoc,title]{appendix}
+
+
+%\def\ShowComment{True} % Switch comments on or off
+
+\ifdefined\ShowComment
+
+\def\selfnote#1{{\bf Self Note:} #1}
+\def\thatchaphol#1{\marginpar{$\leftarrow$\fbox{T}}\footnote{$\Rightarrow$~{\sf #1 --Thatchaphol}}}
+
+\else
+
+\def\selfnote#1{}
+\def\thatchaphol#1{}
+
+\fi
+
+\begin{document}
+\global\long\def\A{\mathcal{A}}
+\global\long\def\G{\mathcal{G}}
+
+\newcommand{\first}{\operatorname{first}}
+\newcommand{\last}{\operatorname{last}}
+\newcommand{\current}{\operatorname{current}}
+\newcommand{\vol}{{\hbox{\bf vol}}}
+\newcommand{\ex}{{\hbox{ex}}}
+\newcommand{\ab}{{\hbox{ab}}}
+\global\long\def\uf{\text{\emph{Unit-Flow}}}
+
+\newcommand{\unitflow}{{\em Unit-Flow}\space}
+
+
+\def\norm#1{\left\| #1 \right\|}
+\newcommand{\E}{\mathbb{E}}
+
+\newcommand{\tab}{.\hskip.1in}
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\title{Expander Decomposition and Pruning: \\Faster, Stronger, and Simpler.}
+
+\newcommand{\email}[1]{#1}
+
+\author{%
+\normalsize
+Thatchaphol Saranurak \thanks{Toyota Technological Institute at Chicago, 
+\protect\email{saranurak@ttic.edu}. Work partly done while was in KTH Royal Institute of Technology}
+\and 
+\normalsize
+Di Wang \thanks{Georgia Institute of Technology, \protect\email{wangd@eecs.berkeley.edu}.}
+}
+
+\maketitle
+
+\pagenumbering{gobble}
+\input{abstract}
+
+\newpage
+\pagenumbering{arabic}
+
+%\thatchaphol{Things to fixed in the next version: (1) the success probability of $1-p$ should be in the statements of many theorems, because we use the algorithms recursively in small graphs. (2) Thm 2.2 now looks deterministic, (3) statement of expander pruning (what happen when $G_0$ is not expander)}
+
+\input{intro.tex}
+\input{overview.tex}
+\input{trimming_new.tex}
+\input{discussion.tex}
+%\input{result.tex}
+%\input{flow.tex}
+%\input{trimming.tex}
+
+\section*{Acknowledgement}	
+	We thank Satish Rao, Richard Peng, Julia Chuzhoy and anonymous reviewers for helpful suggestion. 
+	Wang is supported by NSF award CCF 1718533.
+	This project has received funding from the European Research Council (ERC) under the
+	European Union’s Horizon 2020 research and innovation programme under grant agreement
+	No 715672. Saranurak was also partially supported by the Swedish Research
+	Council (Reg. No. 2015-04659). 
+	
+\bibliographystyle{alpha}
+\bibliography{references}
+\begin{appendix}
+	%\input{trimming_slow.tex}
+	\input{appendix-flow.tex}
+	\input{overview-cm}
+	\input{cut-matching.tex}
+	%\input{appendix-cm.tex}
+	%\input{appendix-trimming.tex}
+\end{appendix}
+
+
+\end{document}

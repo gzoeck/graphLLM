@@ -1,0 +1,213 @@
+
+
+%In this section we discuss backgrounds and definitions
+%that our results build upon.
+In our dynamic setting, an undirected, weighted multi-graph undergoes both insertions and deletions of edges. We let $G = (V, E, \ww)$ always refer to the \emph{current} version of the graph.  
+%A fully dynamic graph is one that's undergoing both
+%edge insertions and deletions.
+We will use $n$ and $m$  to denote bounds on the number
+of vertices and edges at any point, respectively.
+
+For an unweighted, undirected multi-graph $G$, let $\AA_G$ denote its adjacency matrix and let $\DD_G$ its degree diagonal matrix~(counting edge multiplicities for both matrices). The graph \emph{Laplacian} $\LL_{G}$ of $G$ is then defined as $\LL_G = \DD_G-\AA_G$. Let $\LL_G^{\dag}$ denote the Moore-Penrose pseudo-inverse of $\LL_{G}$. Subscripts  will be often omitted when the underlying graph is clear from the context. We define the indicator vector $\boldone_{u} \in \mathbb{R}^{n}$ of a vertex $u$ such that $\boldone_u(v) = 1$ if $v = u$, and $\boldone_u(v) = 0$ otherwise. Let $\dd(u) = \sum_{v:(u,v) \in E}\ww_{u,v}$ be the weighted degree of a vertex $u$. %Define $\boldone_{U} := \sum_{u\in U}\boldone_u$ and let $\boldzero$ be the vector whose entries are all zero. 
+
+A \emph{walk} in $G$ is a sequence of vertices such that
+consecutive vertices are connected by edges. A \emph{random walk} in $G$ is a walk that starts at a starting vertex $w_0$, and at step $i \geq 1$, the vertex $w_i$ is chosen randomly among the neighbors of $w_{i-1}$. If graph $G$ is unweighted, then each of its neighbors becomes $w_i$ with equal probability. If $G$ is weighted, the probability $\prob{w}{w_i=u \mid w_0,\ldots,w_{i-1}}$ is proportional to the edge weight $\ww_{w_{i-1}u}$. 
+
+% -- Gramoz: to be transferred to the corresponding section
+%We let $w_{u,v}$ denote the random walk that starts at $u$ and ends when it hits $v$. Similarly, $w_{u,S}$ is a random walk that starts at $u$ and ends when it hits any vertex in $S$. We let $\ell(w)$ denote the number of steps a random walk needs $w$ needs to hit its destination. Note that $\ell(w)$ is a random variable depends on $w$. 
+
+%For a vertices $u, v \in V$, and a subset $S \subseteq V$, let $W_{u,v}$ be the the set of all simple paths from $u$ to $v$, and let $W_{u,S}$ be the set of all simple paths from $u$ to $S$.
+
+
+
+%The effective resistance between two vertices $u$ and $v$
+%can be defined in a variety of ways.
+%In particular, it equals to the commute time between $u$
+%and $v$ divided by $m$, where the commute time is the expected
+%time for a random walk starting at $u$ to visit $v$, and then
+%come back to $u$.
+%We refer the reader to the monograph by Doyle and Snell~\cite{DoyleS84}
+%for a more in-depth treatment of this topic.
+%For our algorithm however, it is useful to define effective
+%resistance using linear algebraic structures.
+
+
+\paragraph*{Effective Resistance. }
+
+For our algorithm, it will be useful to define effective resistance using linear algebraic structures. Specifically, given any two vertices $u$ and $v$ in $G$, if $\cchi(u,v) := \boldone_u - \boldone_v$, then the \emph{effective resistance} between $u$ and $v$ is given by
+\[
+\er^{G}\left(u, v \right)
+:=
+\cchi_{u, v}^\top
+\LL_{G}^{\dag}
+\cchi_{u, v}.
+\]
+
+% -- Gramoz -- move this to the corresponding question
+%Suppose we want to route $\bb$ on $G$ for some $\bb$ in the image of $\LL_G$. A vector $\ff\in \mathbb{R}^m$ assigns a flow $\ff_{ab}$ to each edge $ab$. For convenience, define $\ff_{ba}=-\ff_{ab}$. Then $\ff$ is a routing of $\bb$ if
+%\begin{align*}
+%\sum_{b\sim a}\ff_{ab}=\bb_a.
+%\end{align*} We define the energy of the routing $\ff$ to be $\sum_{e\in G}\ff_e^2/\ww_e$. Then effective resistance $\er^G(u,v)$ is the minimum energy needed by any routing $\ff$ of $\cchi_{u,v}$\cite{thomsonTait}.
+
+Linear systems in graph Laplacian matrices can be solved in
+nearly-linear time~\cite{KoutisMP11}.
+One prominent application of these solvers is the approximation of
+effective resistances.
+
+\begin{lemma} \label{lemm:efficientEffectiveResistance}
+Fix $\epsilon \in (0,1)$  and let $G=(V,E)$ be any graph with two arbitrary distinguished vertices $u$ and $v$. There is an algorithm that computes a value $\phi$ such that
+\[
+	\normalfont (1-\epsilon)\er^G(u,v) \leq \phi \leq (1+\epsilon)\er^G(u,v),
+\]
+in $\tilde{O}(m + n/\epsilon^{2})$ time with high probability.
+\end{lemma}
+
+%
+%\subparagraph*{Schur Complement}
+
+
+%\[
+%\LL_{G}\left(u, v \right)
+%=
+%\begin{cases}
+%\textsc{Degree}\left(u \right) & \text{if $u = v$},\\
+%\text{multiplicity of the edge $uv$} & \text{otherwise}.
+%\end{cases}
+%\]
+%Here degree counts a multi-edge multiple times.
+%Note that the multiplicyt may also be $0$ in the case
+%where there are no edges between $u$ and $v$.
+
+%We also need to define the indicator vector
+%\[
+%\cchi_{u, v}\left( w \right)
+%=
+%\begin{cases}
+%1 & \text{if $w = u$},\\
+%-1 & \text{if $w = v$},\\
+%0 & \text{otherwise}.
+%\end{cases}
+%\]
+%From which the effective resistance between two vertices $u$
+%and $v$ in the graph $G$ is:
+
+%Here the $\dag$ symbol denotes the pseudo-inverse, as
+%$\LL_{G}$ null spaces spanned by indicator vectors on its
+%connected components.
+
+\paragraph*{Schur complement.}
+
+Given a graph $G=(V,E)$, we can think of the \emph{Schur complement} as the partially eliminated state of $G$. This relies on some partitioning of $V$ into two disjoint subset of vertices $T$, called \emph{terminals} and $F := V \setminus T$, called \emph{non-terminals}, which in turn partition the Laplacian $\LL$ into $4$ blocks:
+\begin{equation}
+\label{eq: laplacianPartition}
+\LL
+:=
+\left[
+\begin{array}{cc}
+\LL_{\left[F, F\right]}
+&
+\LL_{\left[F, T\right]}\\
+\LL_{\left[T, F\right]}
+&
+\LL_{\left[T, T\right]}
+\end{array}
+\right].
+\end{equation}
+
+The \emph{Schur complement} onto $T$, denoted by
+$\SC(G, T)$, is the matrix obtained after eliminating
+the variables in $F$.
+Its closed form is given by
+\[
+\SC\left(G, T \right)
+=
+\LL_{\left[T, T\right]}
+-
+\LL_{\left[T, F\right]}
+\LL_{\left[F, F\right]}^{-1}
+\LL_{\left[F, T\right]}.
+\]
+
+It is well known that $\SC(G,T)$ is a Laplacian matrix of a graph on vertices in $T$. To simplify our exposition, we let $\SC(G,T)$ denote both the Laplacian and its corresponding graph. An important property of Schur complement which we exploit in this work is to view the Schur complement as a collection of random walks. This particular feature will be discussed in more detail in Section~\ref{sec:Overview}. The key role of Schur complements in our algorithms stems from the fact that they can be viewed as vertex sparsifiers that preserve pairwise effective resistances~(see e.g.,~\cite{GoranciHP17}).
+\begin{fact}[Vertex Resistance Sparsifier]
+\label{fact:SchurER}
+For any graph $G=(V,E)$, any subset of vertices $T$,
+and any pair of vertices $u, v \in T$,
+\[ \normalfont
+\er^{G}\left(u, v \right)
+=
+\er^{\textsc{SC}\left(G, T \right)}
+\left(u, v\right).
+\]
+\end{fact}
+
+\paragraph*{Spectral Approximation} 
+
+\begin{definition}[Spectral Sparsifier] \label{def: specSpar} Given a graph $G=(V,E)$ and $\epsilon \in (0,1)$, we say that a graph $H=(V,E')$ is a $(1 \pm \epsilon)$-\emph{spectral sparsifier} of $G$ (abbr. $H \approx_{\epsilon} G$) if $E' \subseteq E$, and for all $\vect{x} \in \mathbb{R}^{n}$ 
+	\[ (1-\varepsilon)\vect{x}^\top\LL_{G}\vect{x} \leq \vect{x}^\top{\LL_{H}}\vect{x} \leq (1+\varepsilon)\vect{x}^\top\LL_{G}\vect{x}. \]
+\end{definition}
+
+
+In the dynamic setting, Abraham et al.~\cite{AbrahamDKKP16} recently
+showed that $(1\pm\epsilon)$-spectral sparsifiers of a dynamic graph $G$
+can be maintained efficiently. This algorithm will be invoked in several places throughout this paper.
+
+\begin{lemma}[\cite{AbrahamDKKP16},~Theorem 4.1]
+\label{lem:DynamicSpectralSparsifier}
+Given a graph $G$ with polynomially bounded edge weights, with high probability, we can dynamically maintain a $(1 \pm \epsilon)$-spectral sparsifier of size $\Otil(n \epsilon^{-2})$ of $G$ in $O(\log^{9} n \epsilon^{-2})$ expected amortized time per edge insertion or deletion. The running time guarantees hold against an oblivious adversary.
+%Against an oblivious adversary, with high probability, we can maintain
+%a $(1 \pm \epsilon)$-sparsifier of a weighted graph $G$
+%under a sequence of $m$ (weighted) edges insertions and deletions
+%in $O(\log^{9} n \epsilon^{-2})$ expected amortized time per update.
+\end{lemma}
+
+The above result is useful because matrix approximations also
+preserve approximations of their quadratic forms. As a consequence of this fact, we get the following lemma.
+
+\begin{lemma} \label{lem:ApproxER} If $H$ is a $(1 \pm \epsilon)$-spectral sparsifier of $G$, then for any pair of vertices $u$ and $v$
+	\[ \normalfont
+	(1-\varepsilon)\er^G(u,v) \leq \er^H(u,v) \leq (1+\varepsilon) \er^G(u,v).
+	\]
+	%where $R_G(u,v)$ and $R_H(u,v)$ denote the effective $u-v$ resistance in $G$ and $H$, respectively. 
+\end{lemma} 
+
+\subsection{Projection matrix and its properties}
+We next define a matrix that naturally appears when performing Gaussian elimination on the non-terminal vertices. Concretely, given a graph $G=(V,E)$ and terminals $T \subseteq V$, the \emph{matrix-projection} of the non-terminals $F= V \setminus T$ onto $T$ is given by
+\[
+\proj{G}{T}
+:=
+\left[
+\begin{array}{cc}
+-\LL_{\left[T, F\right]}\LL_{\left[F,F\right]}^{-1}
+&
+\II_{T}
+\end{array}
+\right].
+\]
+We now review some useful properties about the matrix projection $\proj{G}{T}$. Consider the Laplacian system $\LL \xx = \bb$, where $\LL$ is partitioned into block-matrices as in Equation~(\ref{eq: laplacianPartition}). This in turn partitions the solution vector into non-terminals and terminals, i.e., $\xx = \begin{bmatrix} \xx_F \; \xx_T \end{bmatrix}^{\top}$.
+
+
+\begin{restatable}{lemma}{SolveByScAndProj}
+\label{fac:solve_by_sc_and_proj}
+Let $\xx_T$ be a solution vector such that $\SC(G,T)\xx_T=\proj{G}{T}\bb$. Then there exists an extension $\xx$ of $\xx_T$ such that $\LL\xx=\bb$.
+\end{restatable}
+
+The following lemma draws a connection between the projection matrix and certain random walk probabilities which will allow us to take a combinatorial view on several problems we deal with.
+
+\begin{restatable}{lemma}{StopVertexDistribution}
+\label{fac:StopVertexDistribution} Consider a graph $G=(V,E)$. For any subset of vertices $T \subseteq V$, a vertex $v \in T$, and a vertex $u \in F = V \setminus T$, let $\prob{u}{t_v < t_{T \setminus v}}$ be the probability that the random walk that starts at $u$ hits $v$ before hitting any other vertex from $T \setminus v$. Then we have that
+\[ 
+\left[ \proj{G}{T}\boldone_u \right] (v)  = \prob{u}{t_v < t_{T \setminus v}}.
+\] 
+
+In fact, $\{ \proj{G}{T}\boldone_u \}_{v \in T}$ is a probability distribution for any fixed vertex $v \in F$.
+\end{restatable}
+
+Given a demand vector $\bb \in \mathbb{R}^{n}$, we say that $\proj{G}{T} \cdot \bb$ is the projection of $\bb$ onto $T$. In general, the projection of $\bb$ is shorter than the original vector $\bb$. However, for the sake of exposition, often we consider $\proj{G}{T}\cdot \bb$ to be an $n$-dimensional vector by assuming that all coordinates in $F$ are $0$.
+\begin{restatable}{lemma}{minenergytoS}
+\label{lem:min_energy_to_S}
+Consider a graph $G=(V,E)$. Let $T \subseteq V$ be a subset of vertices, and let $u \in F = V \setminus T$. Consider the demand vector $\boldone_u - \proj{G}{T} \boldone_u$ that requests to send one unit of flow from $u$ to $T$ according to the probability distribution $\{\proj{G}{T}\boldone_u \}_{v \in T}$. Then the minimum energy needed to route this demand is given by
+\[
+	\vecnorm{\boldone_u - \proj{G}{T} \boldone_u}_{\LL^{\dagger}}^2 = (\boldone_u - \proj{G}{T} \boldone_u)^{\top} \LL^{\dagger} (\boldone_u - \proj{G}{T} \boldone_u). \qedhere
+\]
+\end{restatable}

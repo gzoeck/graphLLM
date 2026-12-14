@@ -1,0 +1,344 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{{\L}NSWN12}
+
+\bibitem[ABH{\etalchar{+}}04]{ABHVW04}
+Umut~A. Acar, Guy~E. Blelloch, Robert Harper, Jorge~L. Vittes, and Shan
+  Leung~Maverick Woo.
+\newblock Dynamizing static algorithms, with applications to dynamic trees and
+  history independence.
+\newblock In {\em Proceedings of the 15th Annual ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 531--540, 2004.
+
+\bibitem[ABT04]{journals/jal/ArgeBT04}
+Lars Arge, Gerth~St{\o}lting Brodal, and Laura Toma.
+\newblock On external- memory {MST}, {SSSP} and multi-way planar graph
+  separation.
+\newblock {\em J. Alg.}, 53(2):186--206, 2004.
+
+\bibitem[ADGM06]{journals/jea/AleksandrovDGM06}
+Lyudmil Aleksandrov, Hristo~Nicolov Djidjev, Hua Guo, and Anil Maheshwari.
+\newblock Partitioning planar graphs with costs and weights.
+\newblock {\em ACM J.\ Exp.\ Alg.}, 11, 2006.
+
+\bibitem[AHdLT05]{AHLT05}
+Stephen Alstrup, Jacob Holm, Kristian de~Lichtenberg, and Mikkel Thorup.
+\newblock Maintaining information in fully dynamic trees with top trees.
+\newblock {\em TALG}, 1(2):243--264, 2005.
+
+\bibitem[And86]{journals/jct/Andreae86}
+Thomas Andreae.
+\newblock On a pursuit game played on graphs for which a minor is excluded.
+\newblock {\em J.\ Comb.\ Th.\ B}, 41(1):37--47, 1986.
+
+\bibitem[AP89]{Arn}
+Stefan Arnborg and Andrzej Proskurowski.
+\newblock Linear time algorithms for {NP}-hard problems restricted to partial
+  $k$-trees.
+\newblock {\em Discrete Appl.\ Math.}, 23(1):11--24, 1989.
+
+\bibitem[AST90]{AlonST90}
+Noga Alon, Paul~D. Seymour, and Robin Thomas.
+\newblock A separator theorem for nonplanar graphs.
+\newblock {\em JAMS}, 3(4):801--808, 1990.
+
+\bibitem[AvWZ13]{AWZ13}
+Lars Arge, Freek van Walderveen, and Norbert Zeh.
+\newblock Multiway simple cycle separators and {I}/{O}-efficient algorithms for
+  planar graphs.
+\newblock In {\em Proceedings of the 24th Annual ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 901--918, 2013.
+
+\bibitem[BLR10]{journals/jacm/BiswalLR10}
+Punyashloka Biswal, James~R. Lee, and Satish Rao.
+\newblock Eigenvalue bounds, spectral partitioning, and metrical deformations
+  via flows.
+\newblock {\em JACM}, 57(3), 2010.
+
+\bibitem[Cab12]{journals/algorithmica/Cabello12}
+Sergio Cabello.
+\newblock Many distances in planar graphs.
+\newblock {\em Algorithmica}, 62(1--2):361--381, 2012.
+
+\bibitem[Chu90]{ChungSurvey}
+Fan R.~K. Chung.
+\newblock Separator theorems and their applications.
+\newblock In {\em Paths, Flows, and VLSI-Layout, Algorithms and Combinatorics},
+  pages 17--34. Springer-Verlag, 1990.
+
+\bibitem[CR10]{CabelloR10}
+Sergio Cabello and G\"{u}nter Rote.
+\newblock Obnoxious centers in graphs.
+\newblock {\em SIAM J.\ Discrete Math.}, 24(4):1713--1730, 2010.
+
+\bibitem[Dji82]{Djidjev1982}
+Hristo~Nicolov Djidjev.
+\newblock On the problem of partitioning planar graphs.
+\newblock {\em SIAM J.\ Algeb.\ Disc. Meth.}, 3:229--240, 1982.
+
+\bibitem[Dji85]{DjidjevSerdica1985LinearTime}
+Hristo~Nicolov Djidjev.
+\newblock A linear algorithm for partitioning graphs of fixed genus.
+\newblock {\em Serdica. Bulgariacae mathematicae publicationes},
+  11(4):369--387, 1985.
+
+\bibitem[DV97]{DjidjevVenkatesan97}
+Hristo~Nicolov Djidjev and Shankar~M. Venkatesan.
+\newblock Reduced constants for simple cycle graph separation.
+\newblock {\em Acta Informatica}, 34:231--243, 1997.
+
+\bibitem[EFN12]{conf/soda/EricksonFN12}
+Jeff Erickson, Kyle Fox, and Amir Nayyeri.
+\newblock Global minimum cuts in surface embedded graphs.
+\newblock In {\em Proceedings of the 23rd Annual ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 1309--1318, 2012.
+
+\bibitem[EIT{\etalchar{+}}92]{journals/jal/EppsteinITTWY92}
+David Eppstein, Giuseppe~F. Italiano, Roberto Tamassia, Robert~Endre Tarjan,
+  Jeffery Westbrook, and Moti Yung.
+\newblock Maintenance of a minimum spanning forest in a dynamic plane graph.
+\newblock {\em J. Alg.}, 13(1):33--54, 1992.
+
+\bibitem[Epp03]{conf/soda/Eppstein03}
+David Eppstein.
+\newblock Dynamic generators of topologically embedded graphs.
+\newblock In {\em Proceedings of the 14th Annual ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 599--608, 2003.
+
+\bibitem[FEMPS13]{FMPS13}
+Eli Fox-Epstein, Shay Mozes, Phitchaya~Mangpo Phothilimthana, and Christian
+  Sommer.
+\newblock Short and simple cycle separators in planar graphs.
+\newblock In {\em Proceedings of the 14th Meeting on Algorithm Engineering and
+  Experiments (ALENEX)}, pages 26--40, 2013.
+
+\bibitem[FR06]{journals/jcss/FakcharoenpholR06}
+Jittat Fakcharoenphol and Satish Rao.
+\newblock Planar graphs, negative weight edges, shortest paths, and near linear
+  time.
+\newblock {\em J.\ Comput.\ Syst. Sci.}, 72(5):868--889, 2006.
+
+\bibitem[Fre87]{journals/siamcomp/Frederickson87}
+Greg~N. Frederickson.
+\newblock Fast algorithms for shortest paths in planar graphs, with
+  applications.
+\newblock {\em SIAM J.\ Comput.}, 16(6):1004--1022, 1987.
+
+\bibitem[Fre97]{Frederickson97}
+Greg~N. Frederickson.
+\newblock A data structure for dynamically maintaining rooted trees.
+\newblock {\em J. Alg.}, 24:37--65, 1997.
+
+\bibitem[GHT84]{journals/jal/GilbertHT84}
+John~R. Gilbert, Joan~P. Hutchinson, and Robert~Endre Tarjan.
+\newblock A separator theorem for graphs of bounded genus.
+\newblock {\em J. Alg.}, 5(3):391--407, 1984.
+
+\bibitem[GM90]{conf/sigal/GazitM90}
+Hillel Gazit and Gary~L. Miller.
+\newblock Planar separators and the {Euclidean} norm.
+\newblock In {\em SIGAL}, pages 338--347, 1990.
+
+\bibitem[Goo95]{journals/jcss/Goodrich95}
+Michael~T. Goodrich.
+\newblock Planar separators and parallel polygon triangulation.
+\newblock {\em J.\ Comput.\ Syst. Sci.}, 51(3):374--389, 1995.
+
+\bibitem[Hal76]{halin}
+Rudolf Halin.
+\newblock {$S$}-functions for graphs.
+\newblock {\em J.\ Geom.}, 8(1-2):171--186, 1976.
+
+\bibitem[HK99]{HK99}
+Monika~Rauch Henzinger and Valeria King.
+\newblock Randomized fully dynamic graph algorithms with polylogarithmic time
+  per operation.
+\newblock {\em JACM}, 46(4):502--516, 1999.
+
+\bibitem[HKRS97]{journals/jcss/HenzingerKRS97}
+Monika~Rauch Henzinger, Philip~Nathan Klein, Satish Rao, and Sairam
+  Subramanian.
+\newblock Faster shortest-path algorithms for planar graphs.
+\newblock {\em J.\ Comput.\ Syst. Sci.}, 55(1):3--23, 1997.
+
+\bibitem[HSW{\etalchar{+}}09]{journals/jea/HolzerSWPZ09}
+Martin Holzer, Frank Schulz, Dorothea Wagner, Grigorios Prasinos, and
+  Christos~D. Zaroliagis.
+\newblock Engineering planar separator algorithms.
+\newblock {\em ACM J.\ Exp.\ Alg.}, 14, 2009.
+
+\bibitem[INSWN11]{conf/stoc/ItalianoNSW11}
+Giuseppe~F. Italiano, Yahav Nussbaum, Piotr Sankowski, and Christian
+  Wulff-Nilsen.
+\newblock Improved algorithms for min cut and max flow in undirected planar
+  graphs.
+\newblock In {\em Proceedings of the 43rd Annual ACM Symposium on Theory of
+  Computing (STOC)}, pages 313--322, 2011.
+
+\bibitem[JV82]{JV82}
+Donald~B. Johnson and Shankar~M. Venkatesan.
+\newblock Using divide and conquer to find flows in directed planar networks in
+  ${O}(n^{3/2} \log n)$ time.
+\newblock In {\em 20th Allerton Conference on Communication, Control, and
+  Computing}, pages 898--905, 1982.
+
+\bibitem[Kel06]{journals/siamcomp/Kelner06}
+Jonathan~A. Kelner.
+\newblock Spectral partitioning, eigenvalue bounds, and circle packings for
+  graphs of bounded genus.
+\newblock {\em SIAM J.\ Comput.}, 35(4):882--902, 2006.
+
+\bibitem[KKS11]{KKS}
+{Ken-ichi} Kawarabayashi, Philip~Nathan Klein, and Christian Sommer.
+\newblock Linear-space approximate distance oracles for planar, bounded-genus,
+  and minor-free graphs.
+\newblock In {\em Proceedings of the 38th International Colloquium on Automata,
+  Languages and Programming (ICALP)}, pages 135--146, 2011.
+
+\bibitem[KMS13]{KMS13}
+Philip~Nathan Klein, Shay Mozes, and Christian Sommer.
+\newblock Structured recursive separator decompositions for planar graphs in
+  linear time.
+\newblock In {\em Proceedings of the 45th Annual ACM Symposium on Theory of
+  Computing (STOC)}, 2013.
+\newblock To appear.
+
+\bibitem[KR10]{conf/focs/KawarabayashiR10}
+{Ken-ichi} Kawarabayashi and Bruce~A. Reed.
+\newblock A separator theorem in minor-closed classes.
+\newblock In {\em Proceedings of the 51st Annual Symposium on Foundations of
+  Computer Science (FOCS)}, pages 153--162, 2010.
+
+\bibitem[KS98]{journals/algorithmica/KleinS98}
+Philip~Nathan Klein and Sairam Subramanian.
+\newblock A fully dynamic approximation scheme for shortest paths in planar
+  graphs.
+\newblock {\em Algorithmica}, 22(3):235--249, 1998.
+
+\bibitem[{\L}NSWN12]{LNSWN12}
+Jacub {\L}{\k{a}}cki, Yahav Nussbaum, Piotr Sankowski, and Christian
+  Wulff-Nilsen.
+\newblock Single source - all sinks max flows in planar digraphs.
+\newblock In {\em Proceedings of the 53rd Annual Symposium on Foundations of
+  Computer Science (FOCS)}, pages 599--608, 2012.
+
+\bibitem[{\L}S11]{conf/esa/LackiS11}
+Jakub {\L}{\k{a}}cki and Piotr Sankowski.
+\newblock Min-cuts and shortest cycles in planar graphs in {$O(n \log\log n)$}
+  time.
+\newblock In {\em Proceedings of the 19th European Symposium on Algorithms
+  (ESA)}, pages 155--166, 2011.
+
+\bibitem[LT79]{journals/siamjam/LiptonT79}
+Richard~J. Lipton and Robert~Endre Tarjan.
+\newblock A separator theorem for planar graphs.
+\newblock {\em SIAM J.\ Appl.\ Math.}, 36(2):177--189, 1979.
+
+\bibitem[LT80]{journals/siamcomp/LiptonT80}
+Richard~J. Lipton and Robert~Endre Tarjan.
+\newblock Applications of a planar separator theorem.
+\newblock {\em SIAM J.\ Comput.}, 9(3):615--627, 1980.
+
+\bibitem[Mil86]{journals/jcss/Miller86}
+Gary~L. Miller.
+\newblock Finding small simple cycle separators for 2-connected planar graphs.
+\newblock {\em J.\ Comput.\ Syst. Sci.}, 32(3):265--279, 1986.
+
+\bibitem[MS12]{MS12}
+Shay Mozes and Christian Sommer.
+\newblock Exact distance oracles for planar graphs.
+\newblock In {\em Proceedings of the 23rd Annual ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 209--222, 2012.
+
+\bibitem[MWN10]{esa/MozesW10}
+Shay Mozes and Christian Wulff-Nilsen.
+\newblock Shortest paths in planar graphs with real lengths in
+  {$O(n\log^2n/\log\log n)$} time.
+\newblock In {\em Proceedings of the 18th European Symposium on Algorithms
+  (ESA)}, pages 206--217, 2010.
+
+\bibitem[MZ08]{journals/siamcomp/MaheshwariZ08}
+Anil Maheshwari and Norbert Zeh.
+\newblock {I/O}-efficient planar separators.
+\newblock {\em SIAM J.\ Comput.}, 38(3):767--801, 2008.
+
+\bibitem[PRS94]{conf/soda/PlotkinRS94}
+Serge~A. Plotkin, Satish Rao, and Warren~D. Smith.
+\newblock Shallow excluded minors and improved graph decompositions.
+\newblock In {\em Proceedings of the 5th Annual ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 462--470, 1994.
+
+\bibitem[RH00]{RosenbergHeath}
+Arnold~L. Rosenberg and Lenwood~S. Heath.
+\newblock {\em Graph Separators, with Applications}.
+\newblock Frontiers in Computer Science. Springer, 2000.
+
+\bibitem[RS86]{RS2}
+Neil Robertson and Paul~D. Seymour.
+\newblock Graph minors. {II}. {Algorithmic} aspects of tree-width.
+\newblock {\em J. Alg.}, 7:309--322, 1986.
+
+\bibitem[RW09]{journals/talg/ReedW09}
+Bruce~A. Reed and David~R. Wood.
+\newblock A linear-time algorithm to find a separator in a graph excluding a
+  minor.
+\newblock {\em TALG}, 5(4), 2009.
+
+\bibitem[Shm97]{Shmoys}
+David~B. Shmoys.
+\newblock Cut problems and their application to divide-and-conquer.
+\newblock In {\em Approximation algorithms for {NP}-hard problems}. PWS
+  Publishing Co., 1997.
+
+\bibitem[ST83]{ST83}
+Daniel~Dominic Sleator and Robert~Endre Tarjan.
+\newblock A data structure for dynamic trees.
+\newblock {\em J.\ Comput.\ Syst. Sci.}, 26(3):362--391, 1983.
+
+\bibitem[ST85]{journals/jacm/SleatorT85}
+Daniel~Dominic Sleator and Robert~Endre Tarjan.
+\newblock Self-adjusting binary search trees.
+\newblock {\em JACM}, 32(3):652--686, 1985.
+
+\bibitem[ST96]{conf/compgeom/SpielmanT96}
+Daniel~A. Spielman and Shang-Hua Teng.
+\newblock Disk packings and planar separators.
+\newblock In {\em Proceedings of the 12th Annual Symposium on Computational
+  Geometry (SOCG)}, pages 349--358, 1996.
+
+\bibitem[Sub95]{SubramanianThesis}
+Sairam Subramanian.
+\newblock {\em Parallel and Dynamic Shortest-Path Algorithms for Sparse
+  Graphs}.
+\newblock PhD thesis, Brown University, 1995.
+\newblock Available as Brown University Computer Science Technical Report
+  CS-95-04.
+
+\bibitem[TW05]{TW05}
+Robert~Endre Tarjan and Renato~Fonseca Werneck.
+\newblock Self-adjusting top trees.
+\newblock In {\em Proceedings of the 16th Annual ACM-SIAM Symposium on Discrete
+  Algorithms (SODA)}, pages 813--822, 2005.
+
+\bibitem[Ung51]{Ungar51}
+Peter Ungar.
+\newblock A theorem on planar graphs.
+\newblock {\em J.\ Lond.\ Math.\ Soc.}, 1-26(4):256--262, 1951.
+
+\bibitem[vS47]{vonStaudt}
+Karl Georg~Christian von Staudt.
+\newblock {\em Geometrie der Lage}.
+\newblock Bauer und Raspe, N\"urnberg, 1847.
+
+\bibitem[Whi32]{Whitney}
+Hassler Whitney.
+\newblock Non-separable and planar graphs.
+\newblock {\em AMS Trans.}, 34(2):339--362, 1932.
+
+\bibitem[WN11]{CWNMinorFree}
+Christian Wulff-Nilsen.
+\newblock Separator theorems for minor-free and shallow minor-free graphs with
+  applications.
+\newblock In {\em Proceedings of the 52nd Annual Symposium on Foundations of
+  Computer Science (FOCS)}, pages 37--46, 2011.
+
+\end{thebibliography}

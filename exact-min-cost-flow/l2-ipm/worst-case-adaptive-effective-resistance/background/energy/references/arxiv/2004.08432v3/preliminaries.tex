@@ -1,0 +1,153 @@
+ 
+
+\section{Preliminaries}
+\label{sec:preliminiaries}
+
+
+ 
+\paragraph{Graphs and Edge sets.} Given a graph $G$, we will often identify $G$ with the edge set. 
+For example we write $(u,v) \in G$ to express that the edge $(u,v)$ exists in $G$.
+Sometimes we will also use set operations, for example let $G, H$ be two graphs and $W$ be a set of edges.
+Then $G \cup H$ refers to the graph $(V(G) \cup V(H), E(G) \cup E(H))$,
+and $G \cup W$ refers to the graph induced by $E(G) \cup W$.
+For simplicity we also write $G \cup e$ for a single edge $e$ instead of $G \cup \{e\}$.
+
+We have $G - W = (V(G), E(G) \setminus W)$,
+and $G \setminus W$ is the graph induced by $E(G) \setminus W$, 
+i.e. the graph $G - W$ but without the isolated vertices.
+Likewise, $G\setminus H$ is the graph induced by $E(G) \setminus E(H)$. 
+We write $H \subset G$ for a subgraph $H$ of $G$.
+We denote by $\textsc{Inc}_G(v)$ the set of incident edges to vertex $v \in V$ in $G$.
+For a scalar $s \in \R_{>0}$ we define $s \cdot G$ as the graph $G$ where all edge weights were scaled by $s$.
+
+\paragraph{Spanners.}
+
+Given a graph $G$, we call a subgraph $S \subset G$ an $s$-stretch spanner, 
+if for every two nodes $u,v \in V$ we have 
+$\text{dist}_S(u,v) \le s \cdot \text{dist}_G(u,v)$, 
+so the distance between every pair in $S$ is increased 
+by a factor of at most $s$ compared to $G$.
+The inequality in the other direction 
+$\text{dist}_G(u,v) \le \text{dist}_S(u,v)$ holds automatically, 
+since $S$ is a subgraph of $G$ and we do not allow negative edge weights.
+
+\paragraph{Spectral sparsifier.}
+
+Given a graph $G = (V,E)$ with edge weights $w \in \R^{|E|}$,
+the Laplacian matrix $L_G$ of $G$ is an $n\times n$ matrix, where $(L_G)_{u,u}$ is the degree of node $u$, $(L_G)_{u,v} = -w(u,v)$ if $u$ and $v$ are connected by an edge, and $(L_G)_{u,v}=0$ otherwise. Then,  an $e^\epsilon$-spectral
+sparsifier $H \subset G$ 
+is a re-weighted subgraph that satisfies for all vectors $\vec{x} \in \R^n$ that
+$\vec{x}^\top L_G \vec{x} \le \vec{x}^\top L_H \vec{x} \le e^\epsilon \vec{x}^\top L_G \vec{x}$.\footnote{%
+Typically one analyzes $(1+\epsilon)$-spectral sparsifiers. 
+For small $\epsilon \ge 0$ we have $1+\epsilon \approx e^{\epsilon}$ 
+so we will use the latter term instead. 
+This has the benefit that $e^{\epsilon}\cdot e^{\epsilon} = e^{2\epsilon}$, 
+i.e. the $e^\epsilon$-approximation of an $e^\epsilon$-approximation is a $e^{2\epsilon}$-approximation. 
+In comparison, $(1+\epsilon)^2 = 1+2\epsilon+\epsilon^2$ 
+so it is harder to analyze what happens 
+if we have repeated approximations of approximations.}
+
+\paragraph{Weights, volume, and degree.}
+We write $w_G(u,v)$ for the weight of edge $(u,v)$ in graph $G$ 
+and $\vol_G(U) = \sum_{u\in U,v\in V, (u,v) \in E} w_G(u,v)$ is the volume of $U$ in $G$. 
+The degree of node $v$ in $G$ is denoted by $\deg_G(v)$. 
+
+
+
+\paragraph{Subgraphs.}
+Let 
+$G[S]$ be the subgraph of $G$, when restricting the node set to $S \subset V$.
+We denote   $G[A,B]$ by the graph on nodes $A \cup B$ and only including  the edges of $G$ 
+that have one endpoint in $A$ and one endpoint in $B$.
+We use 
+$G\{S\}$ to denote the subgraph of $G$, 
+when restricting the node set to $S \subset V$, 
+but additionally we add self loops to every node, such that $\deg_{G\{S\}}(v) = \deg_G(v)$.
+
+\paragraph{Cuts and conductance.}
+
+  We write $\delta(S)$ for the number of edges crossing $S$ to $V \setminus S$,
+so $\delta(S)$ is the total weight of the cut $(S, V \setminus S)$ that we also sometime denote by $(S, \overline{S})$. %
+We define the conductance of a set $S$ by
+\[
+\phi_G(S) = \frac{\delta(S)}{ \min \{ \vol_G(S), \vol_G(V\setminus S) \}}.
+\]
+We write $\Phi_G$ for the conductance of $G$, where $\Phi_G = \min_{\emptyset \neq S \subset V} \phi_G(S)$.
+We call a graph $G$ with conductance $\phi$ a $\phi$-expander.
+
+Further, for any two (not necessarily disjoint) sets $X, Y \subseteq V$, we denote by $E_G(X,Y)$ the set of edges in $E$ with one endpoint in $X$ and another endpoint in $Y$, and by $E(X)$ the set of edges incident to a vertex in $X$, i.e. $E(X) = \bigcup_{v \in X} \textsc{Inc}_G(v)$.
+
+\paragraph{Recourse.}
+
+Given a dynamic algorithm that maintains some sparsifier $H$ of an input graph $G$,
+the recourse is the number of edges that the algorithm changes in $H$ per changed edge in $G$.
+
+
+\subsection*{Preliminaries about Expanders}
+
+Our framework is heavily based on expanders and decomposition of graphs,
+so we first list  some helpful lemmas.
+The first one is a decomposition of any graph $G$ into expanders, 
+with few edges   between the expanders.
+
+\begin{theorem}[{\cite{SaranurakW19}}]\label{lem:decomposition}
+There is a randomized algorithm that
+with high probability
+given a graph $G = (V,E)$
+with $m$ edges
+and a parameter $\phi$,
+partitions $V$ into $V_1,...,V_k$
+in time $O(m \log^4 m/\phi)$ 
+such that $\min_{1\leq i\leq k} \Phi_{G[V_i]} \ge \phi$
+and $\sum_{i=1}^k \delta(V_i) = O( \phi m \log^3 m)$.
+In fact, the algorithm has a stronger guarantee that $\min_i \Phi_{G\{V_i\}} \ge \phi$.
+\end{theorem}
+
+The following lemma shows that it is easy to construct an expander with high conductance and almost uniform degree, and the proof of the lemma can be found in \Cref{sec:omit}.
+
+\begin{lemma}
+[Fast explicit construction of expanders]
+Given numbers $n\ge10$ and $d\ge9$, there
+is an algorithm with running time $O(nd)$ that constructs a graph
+$H_{n,d}$ with $n$ vertices such that each vertex has degree between
+$d-8$ and $2d$, and conductance $\Phi_{H_{n,d}}=\Omega(1)$.
+\label{prop:explicit expander}
+\end{lemma}
+
+As outlined in \Cref{sec:adaptive_overview},
+we require our expanders to be of almost uniform degree in order to efficiently maintain our sparsifiers.
+The following algorithm allows us to transform a graph to be of almost uniform degree.
+The exact properties of this algorithm are stated in \Cref{prop:delta-reduction prop}.
+
+\begin{definition}
+[$\Delta$-reduction]\label{def:delta-reduction}Let $G=(V,E)$ be
+a graph, and let $\Delta\ge9$ be a parameter. The $\Delta$-reduction
+graph $G'$ of $G$ is obtained from $G$ by the following operations: 
+\begin{itemize}
+\item For each node $u\in V$ with $\deg(u)\ge10\Delta$, we replace $u$
+by the expander $X_{u}=H_{\left\lceil \deg(u)/\Delta\right\rceil ,\Delta}$
+defined in \Cref{prop:explicit expander} with $\left\lceil \deg(u)/\Delta\right\rceil $
+nodes and $\Theta(\Delta)$ degree. We call $X_{u}$ a \emph{super-node}
+in $G'$.
+\item Let $E_{u}$ be set of edges in $G$ incident to $u$. Let $E_{u}^{(1)},\dots,E_{u}^{(\left\lceil \deg(u)/\Delta\right\rceil )}$
+be a partition of $E_{u}$ into groups of size at most $\Delta$. 
+\item For each $(u,v)\in E_{u}^{(i)}\cap E_{v}^{(j)}$, we  add an
+edge between the $i$-th of node $X_{u}$ and the $j$-th node of
+$X_{v}$.
+\end{itemize}
+\end{definition}
+
+\begin{lemma} 
+\label{prop:delta-reduction prop}For any graph $G=(V,E)$, the $\Delta$-reduction
+graph $G'=(V',E')$ of $G$ has the following properties:
+\begin{enumerate}
+\item $G'$ can be obtained from $G$ in $O(|E|)$ time;
+\item Each node $u$ in $G'$ is such that $\deg_{G'}(u)=\Theta(\deg_{X_{u}}(u))=\Theta(\Delta)$;
+\item Each super-node $X_{u}$ in $G'$ has volume $\vol(X_{u})=\Theta(\deg_{G}(u))$;
+\item $|V|\le|V'|\le 2|V|+|E|/\Delta$, and
+\item $\Phi_{G'}=\Theta(\Phi_{G})$.
+\end{enumerate}
+\end{lemma}
+
+The proof of the lemma above can be found in \Cref{sec:omit}.
+

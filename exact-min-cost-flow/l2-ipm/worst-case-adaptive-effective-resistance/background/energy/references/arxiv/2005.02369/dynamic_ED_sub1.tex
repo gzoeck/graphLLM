@@ -1,0 +1,116 @@
+\subsection{\mlp and \cp}
+\label{apd:dynamic_expander_decomposition}
+
+In this section, we define a subroutine called \mlp, and then use it to construct another subroutine called \cp, which is further used to construct the algorithm of Lemma~\ref{lem:fully_dynamic_expander_decomposition}.
+
+Below, whenever we work on some cluster $U$ that is $(\alpha',\phi')$-linked and we know both parameters $\alpha',\phi'$, we always set $w=\alpha'/\phi'$ when we call \Cref{thm:dynamic_expander_pruning}
+as a subroutine. 
+
+
+
+\subsubsection*{The Process \mlp}
+Let $U$ be a cluster that is $(\alpha',\phi')$-linked in the graph $G$ in the beginning of the process for some parameters $0<\alpha',\phi'<1/2$ are known to us.\thatchaphol{$M_1$ can process sequence of updates instead of one batch}
+
+The input to \mlp is the cluster $U$ and the parameters $\alpha',\phi'$. Upon up to $N=\lfloor\frac{\phi'\vol_{G}(U)}{1200}\rfloor$ updates on $G$ that are relevant to $U$ (i.e., the insertions and deletions of an edge whose at least one endpoint is in $U$), the process \mlp maintains a subset $P\subseteq U$ of vertices, such that the cluster $U\setminus P$ is $(\alpha'/38^L,\phi'/38^{L})$-linked in $G$.
+
+The process \mlp will use the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} as a subroutine. We first introduce the some notations.
+We denote by $D$ the sequence of updates on $G$ that are relevant to $U$. 
+For a pair of integers $1\le i<j\le N$, we denote $D(i,j)$ as the subsequence of $D$ from the $i$th update to the $j$th update (including both). We call such a subsequence a \emph{batch}.  
+For a cluster $W$ of vertices that is $(\alpha',\phi')$-linked in $G$ upon the $(i-1)$th update, we denote by $\mathcal{B}(W,i,j,\alpha',\phi')$ to be the run of the algorithm in Theorem~\ref{thm:dynamic_expander_pruning}, starting with the cluster $W$ in $G$ with boundary-linkedness parameters $\alpha'$ and $\phi'$, handling the updates in $D(i,j)$. Note that, an update on $G$ may be irrelevant of $W$ (i.e., both endpoints of the updated edge are not in $W$). In this case we simply ignore this update in the run of $\mathcal{B}(W,i,j,\alpha',\phi')$.
+
+We now describe the process \mlp. The process utilizes $\tilde L=\lfloor\log_{\psi}N\rfloor$ machines that work in parallel.
+Since $N\le |E(G)|\le n^2$, $\tilde L\le L=O(\sqrt{\log n})$.
+We name the machines $M_1, \ldots, M_{\tilde L}$, respectively. Intuitively, the machines handle batches of updates of different sizes, and can also send messages to each other. For each $1\le s\le \tilde L$, we denote $R_s=\psi^s$, and let machine $M_s$ handle batches of size around $R_{s}$. The machine $M_1$ is the main machine, and it will maintain a pruned set $P^1$ upon each update, which is also the pruned set maintained by the \mlp{ }process.
+
+We start by describing the work on machine $M_{\tilde L}$. It simply runs the algorithm of Theorem~\ref{thm:dynamic_expander_pruning} from the beginning to the end, with parameters $\alpha'$ and $\phi'$. Put in another way, machine $M_L$ runs $\mathcal{B}(U,1,N,\alpha',\phi')$. 
+For each $1\le i\le N$, let $P^{\tL}_i$ be the set that it maintains after the $i$th update. 
+The only machine that $M_{\tL}$ talks to is $M_{\tilde L-1}$. Specifically, for each $t\ge 1$, after the first $tR_{\tilde L-1}$ updates, $M_{\tL}$ sends the pruned set $P^L_{tR_{\tilde L-1}}$ to $M_{\tilde L-1}$. This completes the description of the work on machine $M_{\tL}$. %From Lemma~\ref{thm:dynamic_expander_pruning}, for each $i$, $\vol(P^L_i)=O(i/\phi)$, $|\Gamma_U(P_i)|=O(i)$, and the cluster $\overline{P^L_i}=U\setminus P^L_i$ is $(\alpha/38,\phi/38)$-linked in $G$.
+
+We now describe the work on $M_s$ for each $2\le s\le \tilde L-1$. For each $1\le i\le N$, machine $M_s$ maintains a pruned set $P^{s}_{i}$, and for each $t\ge 1$, it sends the pruned set $P^{s}_{tR_{s-1}}$ to machine $M_{s-1}$.
+For each $1\le t\le N/R_{s}$, the $t^{th}$ stage of $M_s$ deals with the batch $D((t-1)R_{s}+1, tR_{s})$ of updates, but with different parameters.
+Specifically, in the first stage, $M_{s}$ runs $\mathcal{B}(U,1,R_{s},\alpha'/38^{\tilde L-s},\phi'/38^{\tilde L-s})$. For each $t>1$, at the beginning of the $t^{th}$ stage, $M_s$ receives the set $P^{s+1}_{(t-1)R_{s}}$ from machine $M_{s+1}$, and then it runs $\mathcal{B}(\overline{P^{s+1}_{(t-1)R_{s}}},(t-1)R_{s}+1,tR_{s},\alpha'/38^{\tilde L-s},\phi'/38^{\tilde L-s})$ throughout the stage, where $\overline{P^{s+1}_{(t-1)R_{s}}}=V\setminus P^{s+1}_{(t-1)R_{s}}$ and set the pruned set to be the union of (i) the pruned set maintained by $\mathcal{B}(\overline{P^{s+1}_{(t-1)R_{s}}},(t-1)R_{s}+1,tR_{s},\alpha'/38^{\tilde L-s},\phi'/38^{\tilde L-s})$; and (ii) the set $P^{s+1}_{(t-1)R_{s}}$.
+
+\iffalse
+See Figure~\ref{fig:life_of_machine} for an illustration.
+\begin{figure}[h]
+\centering
+\subfigure[The work scheduling on of machine $M_s$.]
+{\scalebox{.3}{\includegraphics{life_of_machine_s}}}
+\hspace{0cm}
+\subfigure[The nesting workzones of the machines.]
+{\scalebox{.3}{\includegraphics{nesting_workzone}}}
+\caption{An illustration of schedule on machines and their nested workzones.} \label{fig:life_of_machine}
+\end{figure}
+\fi
+
+We now describe the work on machine $M_1$. The machine $M_1$ receives a message from $M_2$ after every $R_1=\psi$ updates, but do not send any messages to other machines.  The work on $M_1$ is also divided into stages, where in the $t^{th}$ stage, $M_1$ deals with the batch $D((t-1)R_{1}+1, tR_{1})$ of updates. 
+In the first stage, for each $1\le t'\le R_1$, upon the $t'$th update, $M_{1}$ runs the entire $\mathcal{B}(U,1,t',\alpha'/38^{\tilde L-1},\phi'/38^{\tilde L-1})$ process before the next update comes. Put in other words, in the first stage, upon each update, the machine $M_1$ makes an individual run of the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} handling all updates (from the first update to the current update).
+For each $t>1$, at the beginning of the $t^{th}$ stage, $M_1$ receives the set $P^2_{(t-1)R_1}$ from $M_2$, and then, for each $1\le t'\le R_1$, upon the $((t-1)R_1+t')$th update, $M_{1}$ runs the entire $\mathcal{B}(\overline{P^2_{(t-1)R_1}}, (t-1)R_1+1,(t-1)R_1+t',\alpha'/38^{\tilde L-1},\phi'/38^{\tilde L-1})$ process before the next update comes. This completes the description of the work on machine $M_1$. 
+
+To summarize, the machines coordinate to work in a hierarchical way, in the sense that, the working graph of machine $M_s$ depends on the pruned sets of machines $M_{s+1}, \ldots, M_{\tilde L}$. When a machine with a larger index produces a pruned set, every machine with a smaller index works on the remaining graph where the pruned set is taken out from $U$.
+%See Figure~\ref{fig:life_of_machine} for an illustration.
+
+We prove the following claim on the boundary-linkedness of the pruned set.
+\begin{claim}
+\label{obs:cluster_linkedness}
+For each $0\le s\le \tilde L-1$ and for each $t\ge 1$, for each cluster $P^{s+1}_{tR_s}$ that is produced by machine $M_{s+1}$, the cluster $\overline{P^{s+1}_{tR_s}}=U\setminus P^{s+1}_{tR_s}$ is $(\alpha'/38^{\tilde L-s}, \phi'/38^{\tilde L-s})$-linked in $G$.
+\end{claim}
+\begin{proof}
+We prove by reverse induction on $s$. In the base case $s=\tilde L-1$, $M_{\tL}$ runs $\mathcal{B}(U,1,N,\alpha',\phi')$. 
+Since $U$ is initially $(\alpha',\phi')$-linked in the graph $G$ when this \mlp{ }process is started, and $N\le \phi'\vol(U)/120$,
+from Theorem~\ref{thm:dynamic_expander_pruning}, for each $t\ge 1$, the cluster $\overline{P^{\tilde L}_{tR_{\tilde L-1}}}$ is $(\alpha'/38, \phi'/38)$-linked in $G$. Assume that the observation is true for machines $M_{\tilde L-1},\ldots,M_{s+2}$. Consider now the machine $M_{s+1}$. In each stage, it simply runs the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} on cluster $\overline{P}$ in $G$ that  is $(\alpha'/38^{\tilde L-s-1}, \phi'/38^{\tilde L-s-1})$-linked in $G$, where $P$ is a set that $M_{s+1}$ received from $M_{s+2}$. 
+We prove the following observations.
+\begin{observation}
+\label{obs:vol_decrease}
+$\vol_G(\overline P)\ge \vol_G(U)/2^{\tL-s-1}$.
+\end{observation}
+\begin{proof}
+From Theorem~\ref{thm:dynamic_expander_pruning},
+$\vol_G(P^{\tL})\le \vol_{G[U]^w}(P^{\tL})\le \frac{32N}{\phi'}\le \frac{32}{\phi}\cdot \lfloor\frac{\phi'\vol_{G}(U)}{1200}\rfloor\le \frac{\vol_{G}(U)}{2}$.
+Therefore, $\vol_{G}(\overline{P^{\tL}})\ge \frac{\vol_{G}(U)}{2}$. Similarly, for each $1\le s\le \tL$, $\vol_{G}(\overline{P^{s}})\ge \frac{\vol_{G}(U)}{2^{\tL-s-1}}$.
+\end{proof}
+From the above observation, we have
+\[\psi^{s+1}\le \frac{N}{\psi^{\tL-s-1}} \le \frac{\phi'\vol_G(U)}{1200\cdot\psi^{\tL-s-1}}\le \frac{\frac{\phi'}{38^{\tL-s-1}}\cdot\vol_G(U)}{1200\cdot(\frac{\psi^{\tL-s-1}}{38^{\tL-s-1}})}
+\le \frac{\frac{\phi'}{38^{\tL-s-1}}\cdot\vol_G(\overline P)}{1200\cdot(\frac{\psi^{\tL-s-1}}{38^{\tL-s-1}})}
+\le \frac{\frac{\phi'}{38^{\tL-s-1}}\cdot\vol_G(\overline P)}{1200}.\]
+Note that $\vol_G(\overline P)=  \vol(G[\overline P]^{1})\le \vol(G[\overline P]^{\alpha'/\phi'})$, the number of updates handled in a stage of $M_{s+1}$ is proper for the run of the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} within the stage.
+From Theorem~\ref{thm:dynamic_expander_pruning}, the pruned set $P'$ maintained by $M_{s+1}$ will always satisfies that $\overline{P'}$ is $((1/38)\cdot\alpha'/38^{\tilde L-s-1}, (1/38)\cdot\phi'/38^{\tilde L-s-1})$=$(\alpha'/38^{\tilde L-s}, \phi'/38^{\tilde L-s})$-linked in $G$. 
+%This completes the proof of this observation.
+\end{proof}
+%The following corollary follows easily from Theorem~\ref{thm:dynamic_expander_pruning} and Observation~\ref{obs:cluster_linkedness}.\thatchaphol{Please prove this. In particular, why $\psi$ appears in only one of the bound?}
+\begin{corollary}
+\label{cor:mlp_prune}
+At any time, the cluster $U\setminus P^1$ maintained by the \mlp{ }process is $(\alpha'/38^L,\phi'/38^L)$-linked in $G$.
+\end{corollary} 
+\begin{proof}
+From Claim \ref{obs:cluster_linkedness}, at any time, the cluster $U\setminus P^1$ is $(\alpha'/38^{\tL},\phi'/38^{\tL})$-linked in $G$.
+Since $\tL\le L$, the cluster $U\setminus P^1$ is also $(\alpha'/38^{L},\phi'/38^{L})$-linked in $G$.
+\end{proof}
+\begin{corollary}
+\label{cor:mlp_update_time}
+For each $2\le s\le \tilde L$, the amortized update time for machine $M_s$ is $\tilde{O}((38^{L-s}/\phi')^2)$.
+The amortized update time for machine $M_1$ is $\tilde{O}(\psi\cdot(38^{L}/\phi')^2)$.
+\end{corollary} 
+\begin{proof}
+Fix an index $2\le s\le \tL$.
+From Claim~\ref{obs:cluster_linkedness}, we know that, in each stage of $M_s$, the initial working cluster is $(\alpha'/38^{\tilde L-s}, \phi'/38^{\tilde L-s})$-linked in $G$.
+From Theorem~\ref{thm:dynamic_expander_pruning}, the amortized update time by $M_s$ is $\tilde O((38^{\tilde L-s}/\phi')^2)=\tilde O((38^{L-s}/\phi')^2)$.
+Consider now machine $M_1$, from Claim~\ref{obs:cluster_linkedness}, in each stage of $M_1$, the initial working cluster is $(\alpha'/38^{\tilde L-1}, \phi'/38^{\tilde L-1})$-linked in $G$. Recall that upon each update, the machine $M_1$ makes an individual run of the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} handling all updates in this stage so far (there are at most $\psi$ of them).
+From Theorem~\ref{thm:dynamic_expander_pruning}, the amortized update time by $M_1$ is $\tilde O(\psi\cdot(38^{\tilde L}/\phi')^2)=\tilde O(\psi\cdot(38^{L}/\phi')^2)$.
+\end{proof}
+
+
+
+
+\iffalse
+From this proposition, it is not hard to see that, after the first $t$ updates, the volume of the pruned set maintained by machine $M_i$ is 
+$O(\sum_{j=0}^{i}t\cdot 38^{L-j}/\phi)=O(t\cdot 38^{L-i}/\phi)$. Therefore, after the first $t$ updates, the volume of the pruned set maintained by $M_1$ is $O(t\cdot 38^{L}/\phi)$.
+
+From this proposition and Lemma~\ref{thm:dynamic_expander_pruning}, after each update, the number of new boundary edges created by $M_1$ is $O(\psi)$. For the machine $M_s$ where $2\le s\le L$, after each phase of $R_s$ updates, it creates $O(R_s)$ new boudaries. Therefore, the amortized number of new boundary edges created by $M_s$ is $O(1)$. We can therefore conclude that, after the first $t$ updates the total number of new boundary edges created by all machines is $O(t\psi)$.
+
+
+
+The following observation follows easily from Theorem~\ref{thm:dynamic_expander_pruning}.
+\begin{observation}
+	$\vol_{G}(P)= O(i\cdot6^{L}/\phi)$.
+\end{observation}\fi

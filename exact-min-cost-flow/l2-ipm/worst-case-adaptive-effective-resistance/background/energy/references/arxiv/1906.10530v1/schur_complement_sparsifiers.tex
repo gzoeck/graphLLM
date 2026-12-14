@@ -1,0 +1,238 @@
+\SolveByScAndProj*
+\begin{proof}[Proof of Lemma~\ref{fac:solve_by_sc_and_proj}]We assume without loss of generality that the underlying graph $G$ is connected. Consider the following extended linear system
+\[
+\begin{bmatrix}
+\LL_{[F,F]} & \LL_{[F,T]} \\
+\mathbf{0} & \SC(G,T)
+\end{bmatrix} 
+\begin{bmatrix}
+\xx_F \\
+\xx_T
+\end{bmatrix} =
+\begin{bmatrix}
+\II_F & \mathbf{0} \\
+\multicolumn{2}{c}{\proj{G}{T}}
+\end{bmatrix} 
+\begin{bmatrix}
+\bb_F \\
+\bb_T
+\end{bmatrix}
+\]
+
+Using the definitions of Schur complement and projection matrix, we can rewrite the above equation as follows:
+
+\[
+\begin{bmatrix}
+\LL_{[F,F]} & \LL_{[F,T]} \\
+\mathbf{0} & \LL_{[T,T]} - \LL_{[T,F]} \LL^{-1}_{[F,F]} \LL_{[F,T]}
+\end{bmatrix} 
+\begin{bmatrix}
+\xx_F \\
+\xx_T
+\end{bmatrix} =
+\begin{bmatrix}
+\II_F & \mathbf{0} \\
+-\LL_{[T,F]}\LL^{-1}_{[F,F]} & I_T 
+\end{bmatrix} 
+\begin{bmatrix}
+\bb_F \\
+\bb_T
+\end{bmatrix}
+\]
+Multiplying both sides from the left with  
+\[
+\begin{bmatrix}
+\II_F & \mathbf{0} \\
+\LL_{[T,F]}\LL^{-1}_{[F,F]} & I_T 
+\end{bmatrix},
+\]
+we get that 
+\[
+\begin{bmatrix}
+\LL_{[F,F]} & \LL_{[F,T]} \\
+\LL_{[T,F]} & \LL_{[T,T]}
+\end{bmatrix} 
+\begin{bmatrix}
+\xx_F \\
+\xx_T
+\end{bmatrix} =
+\begin{bmatrix}
+\bb_F \\
+\bb_T
+\end{bmatrix} \text{ or }
+\LL \xx = \bb,
+\]
+what we wanted to show.
+
+%Then $\xx_T$ is a solution to $\SC(G,T)\xx_T=\proj{G}{T}\bb$. Suppose $\xx_T'$ is another solution to $\SC(G,T)\xx_T=\proj{G}{T}\bb$. Let $C_1,\ldots,C_k$ be the connected components of $G$. Then $\xx_T'-\xx_T=\sum_{i=1}^kc_i\boldone_{C_i\cap T}$ for some $c_1,\ldots,c_k$ since each component in $SC(G,T)$ is $C\cap T$ for some component $C$ in $G$. Then $\xx'=\xx+\sum_{i=1}^kc_i\boldone_{C_i}$ is another solution to $\LL_G\xx=\bb$ that extends $\xx_T'$. 
+\end{proof}
+\StopVertexDistribution*
+\begin{proof}[Proof of Lemma~\ref{fac:StopVertexDistribution}]
+First, note that if there is no path from vertices in $T$ to $F = V \setminus T$, then the lemma holds trivially. Thus assume $T$ and $F$ are connected by paths. Next, let \[\LL_{[F,F]}=\DD_F-\AA_F,
+\] where $\DD_F$ is the diagonal of $\LL_{[F,F]}$ and $\AA_F$ is the negation of the off-diagonal entries, and then expand $\LL_{[F,F]}^{-1}$ using the Jacobi series:
+\begin{align*}
+\LL_{[F,F]}^{-1} & =(\DD_F-\AA_F)^{-1}=\DD^{-1/2} \left(\II-\DD_F^{-1/2}\AA_F \DD_F^{-1/2}\right)^{-1}\DD_F^{-1/2}\\
+& =\DD_F^{-1/2}\left(\sum_{\ell=0}^{\infty}(\DD_F^{-1/2}\AA_F \DD_F^{-1/2})^\ell \right)\DD_F^{-1/2}
+=\sum_{\ell=0}^{\infty}(\DD_F^{-1}\AA_F)^\ell \DD_F^{-1}.
+\end{align*}
+The above series converges due to the fact that $\LL_{[F,F]}$ is strictly diagonally dominant. Concretely, the latter implies $(\AA_F\DD_F^{-1})^\ell$ tends to zero as $\ell$ tends to infinity. Substituting this in the definition of $\proj{G}{T}$ and letting $\boldone_u = \begin{bmatrix}\boldone_u^{F} & \boldone_u^{T} \end{bmatrix}^{\top}$ we get that
+
+\begin{align*}
+\proj{G}{T} \boldone_u & = \begin{bmatrix} -\sum_{\ell = 0}^{\infty}\LL_{[T,F]} (\DD_F^{-1}\AA_F)^\ell \DD_F^{-1} & \II_T \end{bmatrix} \begin{bmatrix} \boldone_u^{F} \\ \boldone_u^{T} \end{bmatrix} \\
+& = \sum_{\ell = 0}^{\infty}-\LL_{[T,F]} (\DD_F^{-1}\AA_F)^\ell \DD_F^{-1} \boldone_u^{F}.
+\end{align*}
+In particular, it follows that for any $v \in T$
+\[ \left[ \sum_{\ell = 0}^{\infty}-\LL_{[T,F]} (\DD_F^{-1}\AA_F)^\ell \DD_F^{-1} \boldone_u^{F} \right] (v) =\sum_{\substack{u_0=u,\ldots,u_{\ell-1}\in F, \\ u_\ell=v}} \frac{\prod_{i=0}^{\ell-1} \ww_{u_i u_{i+1}}}{\prod_{i=1}^{\ell-1} \dd(u_i)}. \qedhere
+\]
+\end{proof}
+\minenergytoS*
+\begin{proof}[Proof of Lemma~\ref{lem:min_energy_to_S}]
+
+Given a valid demand vector $\bb$ with $\bb^{\top} \boldone = 0$, Lemma~2.1 due to Miller and Peng~\cite{MillerP13} shows that the minimum energy for routing $\bb$ is given by $\bb^{\top}\LL^{\dagger} \bb$. Since by construction we have that $[\boldone_u - \proj{G}{K} \boldone_u]^{\top} \boldone = 0$, substituting this demand vector in place of $\bb$ gives the lemma.
+\end{proof}
+
+
+%Consider $G/S$ obtained from $G$ by contracting $S$ to one vertex $S^*$, while keeping multiple edges and their own weights. We call $\ff$ a routing from $u$ to $S$ if it satisfies the conditions in the statement of this lemma. A routing $\ff$ from $u$ to $S$ gives the same energy on $G$ and $G/S$. On $G/S$, we use Thomson's Principle~\cite{thomsonTait}. Then the minimum energy is achieved by the electrical flow from $u$ to $S^*$. Let the potential vector of this flow be $\ppi$. Then we need to show that the current induced by $\pi$ on any edge $e$ from $v$ to $S^*$ is proportional to the probability of a random walk starting from $u$ and using $e$ as the last edge before reaching $S^*$. This is true because 
+%\begin{align}
+%&\ff_{e=vS^*}\\
+%=&\ww_e\ppi_e\
+%=&\ww_e\sum_{w=(w^{(0)}=v, \ldots, u), w\text{ is internally disjoint from }\{S^*\}}\frac{\prod_{0\le i<\ell(w)}\ww_{w^{(i)}w^{(i+1)}}}{\prod_{0\le i<\ell(w)}\deg(w^{(i)})}
+%\end{align} and 
+%\begin{align}
+%&\prob{w\in W(u, S^*)}{e=vS^*\text{ is the last edge used by }w}\\
+%=&\sum_{w=(w^{(0)}=u, \ldots, v, S^*), w\text{ is internally disjoint from }\{S^*\}}\frac{\prod_{0\le i<\ell(w)}\ww_{w^{(i)}w^{(i+1)}}}{\prod_{0\le i<\ell(w)}\deg(w^{(i)})}\\
+%=&\sum_{w=(S^*, v, \ldots, u), w\text{ is internally disjoint from }\{S^*\}}\frac{\prod_{0\le i<\ell(w)}\ww_{w^{(i)}w^{(i+1)}}}{\prod_{0< i\le \ell(w)}\deg(w^{(i)})}\\
+%=&\frac{\ww_{e=S^*v}}{\deg(u)}\sum_{w=(v, \ldots, u), w\text{ is internally disjoint from }\{S^*\}}\frac{\prod_{0\le i<\ell(w)}\ww_{w^{(i)}w^{(i+1)}}}{\prod_{0\le i< \ell(w)}\deg(w^{(i)})}\\
+%\end{align} differ by a constant factor $\frac{1}{\deg(u)}$ for each edge $e=S^*v\in E$.
+%\end{proof}
+
+Now we prove Theorem~\ref{thm:SparsifySchur},
+which states that sampling random walks generates sparsifiers of Schur complements:
+\SparsifySchur*
+%Specifically, we will show that for any graph $G$ with a subset of vertices $K$, the graph $H$ with $V(H) = K$ generated by sampling 
+%\[
+%T = O( \log{n} \epsilon^{-2})
+%\]
+%times for every edge in $G$
+%a random walk extending from both of its end points until they reach $K$,
+%and adding it to $H$ with weight
+%\[
+%\frac{1}{TL},
+%\]
+%where $L$ is the length of the walk,
+%results in a graph $H$ such that with high probability,
+%\[
+%\LL_{H} \approx_{\epsilon} \SC(G,K).
+%\]
+
+Note that this rescaling by $1 / \rho \left(\sum_{1\le i\le \ell}\frac{1}{\ww_{w_{i-1}w_{i}}}\right)$ is quite natural:
+Consider the degenerate case where $T=V$. This routine generates $\rho$ copies of each edge, which then need to be rescaled by $1 / \rho$ to ensure approximation to the original graph. 
+
+Similar to other randomized graph sparsification
+algorithms~\cite{SpielmanS08:journal,KoutisLP15,AbrahamDKKP16,DurfeePPR17,JindalKPS17},
+our sampling scheme directly interacts with Chernoff bounds. Our random matrices are `groups' of edges related to random walks
+starting from the edge $e$. We will utilize Theorem 1.1 due to~\cite{Tropp12}, which we paraphrase in our notion of approximations.
+
+\begin{theorem} %(Matrix Concentration}
+Let $\normalfont \XX_{1}, \XX_{2} \ldots \XX_{k}$ be a set of random matrices satisfying the following properties:
+\begin{enumerate}
+\item Their expected sum is a projection operator onto some subspace, i.e., 
+\[
+\normalfont \sum_{i} \expec{}{\XX_i} = \PPi.
+\]
+\item For each $\XX_{i}$, its entire support satisfies:
+\[
+0 \preceq \XX_{i} \preceq \frac{\epsilon^2}{O\left( \log{n} \right)} \II.
+\]
+\end{enumerate}
+Then, with high probability, we have
+\[
+\sum_{i} \XX_{i} \approx_{\epsilon} \PPi.
+\]
+\end{theorem}
+
+Re-normalizations of these bounds similar to the work of~\cite{SpielmanS08:journal}
+give the following graph theoretic interpretation of the theorem above.
+\begin{corollary}
+\label{cor:Sparsify}
+Let $E_1 \ldots E_k$ be distributions over random edges satisfying the following properties:
+\begin{enumerate}
+\item Their expectation sums to the graph $G$, i.e.,
+\[
+\sum_{i} \expec{}{E_i} = G.
+\]
+\item For each $E_{i}$, any edge in its support has
+low leverage score in $G$, i.e., 
+\[
+\normalfont \ww_{e} \er^{G} \left( e \right)
+\leq
+\frac{\epsilon^2}{O\left( \log{n} \right)}.
+\]
+\end{enumerate}
+Then, with high probability, we have
+\[
+\sum_{i} \LL_{E_{i}} \approx_{\epsilon} \LL_{G}. 
+\]
+\end{corollary}
+
+To fit the sampling scheme outlined in Theorem~\ref{thm:SparsifySchur}
+into the requirements of Corollary~\ref{cor:Sparsify},
+we need (1) a specific interpretation of Schur complements in terms of walks, and (2) a bound on the effective resistances between two vertices at a given distance.
+
+Given a walk $w = u_0,\ldots,u_{\ell}$ of length $\ell$ in $G$ with a subset a vertices $T$, we say that $w$ is a \emph{terminal-free} walk iff $u_0,u_{\ell} \in T$ and $u_1,\ldots,u_{\ell-1} \in V \setminus T$. 
+
+
+\begin{fact}[\cite{DurfeePPR17}, Lemma 5.4]\label{fact:WalkDecomposition}
+For any undirected, weighted graph $G$
+and any subset of vertices $T \subseteq V$,
+the Schur complement $\SC(G,T)$ is given as an union over all multi-edges corresponding to terminal-free walks $u_{0}, \ldots ,u_{\ell}$ with weight
+\[
+ \frac{\prod_{i = 0}^{\ell - 1}\ww_{u_{i}u_{i+1}}}{\prod_{i = 1}^{\ell - 1}\dd\left( u_{i} \right)}.
+\]
+\end{fact}
+%as well as triangle inequality of effective resistances,
+%which on unweighted graphs can be described as:
+The fact below follows by repeatedly applying the triangle inequality of the effective resistances between two vertices.
+\begin{fact}
+\label{fact:ERBound}
+In an weighted undirected graph $G$, the effective resistance
+between two vertices that are connected by a path $p=(p_0,\ldots,p_\ell)$ is at most $\sum_{i=0}^{\ell-1}1/\ww_{p_ip_{i+1}}$.
+\end{fact}
+
+Combining the above results gives the guarantees of our sparsification routine.
+
+\begin{proof}[Proof of Theorem~\ref{thm:SparsifySchur}]
+For every edge $e \in E$, let $W_e$ be the random graph corresponding the the terminal-free random walk that started at edge $e$. Define $H = \rho \cdot \sum_{e} W_e$ to be the output graph by our sparsification routine, where $\rho= O(\log n \epsilon^{-2})$ is the sampling overhead. To prove that $\LL_H \approx_{\epsilon} \SC(G,T)$ with high probability, we need to show that (1) $\expec{}{H} = \SC(G, T)$ and (2) for any edge $f$ in $W_e$, its leverage score $\ww_f \er^{W_e}( f )$  is at most $\leq \epsilon^{2}/ \log n$ (by Corollary~\ref{cor:Sparsify}). Note that (2) immediately follows from the effective resistance bound of Fact~\ref{fact:ERBound} and the choice of $\rho =O(\log n / \epsilon^2)$. We next show (1).
+
+To this end, we start by describing the decomposition of $\SC(G, T)$ into
+random multi-edges, which correspond to random terminal-free walks in Fact~\ref{fact:WalkDecomposition}. The main idea is to sub-divide each walk 
+$u_0 \ldots u_{\ell}$ of length $\ell$ in $G$ into $\ell$ walks of the same length, each starting at one of the $\ell$ edges on the walk, and each having weight
+\[
+ \frac{\prod_{i = 0}^{\ell - 1}\ww_{u_{i}u_{i+1}}}{\prod_{i = 1}^{\ell - 1}\dd\left( u_{i} \right)}
+\]
+%Then we treat all the walks starting at some edge $e$
+%as one of the random graphs.
+By construction of our sparsification routine, note that every random graph $W_e$ is a distribution over walks $u_0 \ldots u_{\ell}$, each picked with probability
+%That is, it's a distribution where each such walk is sampled
+%with probability
+\[
+\frac{1}{\ww_e} \frac{\prod_{i = 0}^{\ell - 1}\ww_{u_{i}u_{i+1}}}{\prod_{i = 1}^{\ell - 1}\dd\left( u_{i} \right)}.
+\]
+Thus, to retain expectation, when such a walk is picked, our routine correctly adds it to $H$ with weight $1/(\rho \sum_{i=0}^{\ell-1}1/\ww_{u_iu_{i+1}}).$ 
+
+Formally, we get the following chain of equalities
+%\numberthis \label{eqn}
+\begin{align*}
+ \expec{}{H} & = \rho \cdot \sum_{e} \expec {}{W_e}  \\
+             & = \rho \cdot \sum_{e} \sum_{ w = u_0, u_1 \ldots u_{\ell\left( w \right)} : w \ni e} \frac{1}{\rho \left(\sum_{i=0}^{\ell-1}1/\ww_{u_iu_{i+1}}\right)} \cdot \frac{1}{\ww_e} \cdot \frac{\prod_{i = 0}^{\ell - 1}\ww_{u_{i}u_{i+1}}}{\prod_{i = 1}^{\ell - 1}\dd\left( u_{i} \right)}  \\
+             & = \sum_{w = u_0, u_1 \ldots u_{\ell\left( w \right)}} \sum_{e : e \in w} \frac{1}{\left(\sum_{i=0}^{\ell-1}1/\ww_{u_iu_{i+1}}\right)} \cdot \frac{1}{\ww_e} \cdot \frac{\prod_{i = 0}^{\ell - 1}\ww_{u_{i}u_{i+1}}}{\prod_{i = 1}^{\ell - 1}\dd\left( u_{i} \right)}  \\
+             & = \sum_{w = u_0, u_1 \ldots u_{\ell\left( w \right)}} \frac{\prod_{i = 0}^{\ell - 1}\ww_{u_{i}u_{i+1}}}{\prod_{i = 1}^{\ell - 1}\dd\left( u_{i} \right)}  \\ 
+             &= \SC(G,T).
+\end{align*}
+%In order to invoke Corollary~\ref{cor:Sparsify} on these
+%random graphs, it remainsi to bound the leverage score,
+%or weight times effective resistance, of any edge picked.
+%This follows from the effective resistance bound from
+%Fact~\ref{fact:ERBound}, as well as the choice of
+%$T = O(\log{n} / \epsilon^{-2})$.
+\end{proof}

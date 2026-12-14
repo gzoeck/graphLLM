@@ -1,0 +1,30 @@
+
+\begin{abstract}
+We show that Laplacian and 
+  symmetric diagonally dominant (SDD) matrices can be well 
+  approximated by linear-sized sparse Cholesky factorizations.
+Specifically, $n \times n$ matrices of these types have constant-factor
+  approximations of the form $\LL  \LL^{T}$, where $\LL$ is a
+  lower-triangular matrix with $O(n)$ non-zero entries.
+This factorization allows us to solve linear systems in
+  such matrices in $O(n)$ work and $O(\log{n}\log^2\log{n})$ depth.
+
+We also present nearly linear time algorithms that construct solvers that
+  are almost this efficient.
+In doing so, we give the first nearly-linear work routine for
+constructing spectral vertex sparsifiers---that is, spectral
+approximations of Schur complements of Laplacian matrices.
+
+%as well as the first solver algorithm that recursively
+%invokes itself to perform sparsification.
+%These components, as well as our construction of good pivoting orders, may
+%be of independent interest.
+
+%%obtaining algorithms that preprocess SDD linear systems in
+%%$O(m\log{n} + n\log^{2 + o(1)}{n})$ work and $O(n^{o(1)}$ depth,
+%%after which an $\epsilon$-approximation can be obtained
+%%in $O(m + n\log^{1 + o(1)}{n})$ work and $O(n^{o(1)})$ depth.
+%%\richard{A lot of these bounds can be improved by `cheating',
+%%aka. chaining with other solvers, is there a way to avoid this?}
+\end{abstract}
+

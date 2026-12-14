@@ -1,0 +1,521 @@
+\section{Overview} 
+\label{sec:overview}
+
+\paragraph{Dynamic Algorithms via the Core Graph Framework.}
+
+The dynamic core graph framework suggests interleaving dynamic edge and vertex sparsification to build dynamic algorithms. The first layer might consist of an $n$-vertex graph with $m = \tilde{O}(n)$ edges, the second then works on a graph with at most $n/k$ vertices and $\tilde{O}(n/k)$ edges, and so on. This naturally leads to a hierarchy of graphs with geometrically decreasing sizes, which enables us to re-initialize the smaller graphs more frequently.\footnote{To obtain worst-case update times, one needs to de-amortize re-initializations; however, this can be achieved by standard techniques.} 
+
+For connectivity, recent work \cite{meierhans2026dynamic} has shown vertex sparsification to be rather straightforward, and we observe that their algorithm can be naturally extended to give vertex sparsifiers also for the minimum spanning forest and $2$-edge connectivity problems. We thus focus on presenting our novel edge sparsification algorithms in this overview. 
+
+We next outline our dynamic edge sparsifier for MST in \Cref{subsec:overview_mst_spars} and our dynamic edge sparsifier for 2-edge connectivity in \Cref{subsec:overview_2edge_spars}. The full technical details for the edge sparsifiers are given in \Cref{sec:mst} and \Cref{sec:2edgeconn}, respectively. In \Cref{sec:mainSec}, we show that given these edge sparsifiers as subroutines, it is rather straightforward to develop algorithms that solve the respective problems.
+
+\subsection{Dynamic Edge Sparsifier for Minimum Spanning Tree}
+\label{subsec:overview_mst_spars}
+
+\paragraph{Dynamic MST Sparsifiers.}
+
+Let us start by defining the notion of an edge sparsifier for the minimum spanning tree problem. We call a subgraph $H \subseteq G$ a \textit{minimum spanning forest (MSF) sparsifier} if the minimum spanning forest of $H$ and $G$ coincide. Since a minimum spanning tree itself can be computed extremely fast, this concept is superfluous for static graphs. For dynamic graphs, however, maintaining an MST sparsifier with few edges seems very tricky at first.
+
+One might first be tempted to try to extend the recent edge sparsifier for connectivity from Meierhans and Probst Gutenberg \cite{meierhans2026dynamic} or to exploit the techniques by Kapron, King, and Mountjoy \cite{kapron} that have previously been the key to poly-logarithmic worst-case update time for the connectivity problem. But both algorithms attempt to reconnect two connected components $A, B$ of $H$ after the deletion of an edge $f$ with endpoints in $A$ and $B$ by sampling uniformly from the cut $E_G(A, B)$. \cite{kapron} relies on a clever bit trick and the obliviousness of the adversary; \cite{meierhans2026dynamic} reduces to expanders and can therefore assume $|E_G(A, B)| = \tilde{\Omega}(\vol_G(A))$, thus sampling edges incident to $A$ uniformly at random yields a cut edge after only $\tilde{O}(1)$ samples with high probability.
+
+However, note that for the MST problem, we are asking for the edge in $E_G(A, B)$ of \textbf{minimum} weight, not just an arbitrary edge. Since $|E_G(A, B)|$ can be rather large, previous strategies do not extend, and a novel approach needs to be designed.
+
+While it is natural to consider bucketing by edge weights, a naive approach -- bucketing all edges with weight in $[(1+\eps)^i, (1+\eps)^{i+1})$ and maintaining connectivity sparsifiers on these edge sets -- yields sparsifiers that only approximate the MST in weight by a $(1+\eps)$-factor. This provides no improvement over the approximate minimum spanning tree obtained from a connectivity algorithm that returns a spanning forest in a black-box manner. 
+
+\paragraph{Peeling Non-important High-Weight Edges.} 
+
+In our approach, we also partition the edges by weight; however, we use a much more careful algorithm to ensure that the exact MST remains contained in $H$. 
+
+Our approach starts with the following fundamental, but crucial, insight by Wulff-Nilsen \cite{W17}: if we have two buckets $E_\text{low}$ and $E_\text{high}$ containing the low-weight and high-weight edges respectively, then an edge in $E_\text{high}$ can only be in the MST if it crosses between two connected components in the graph $G[E_\text{low}]$. Below is a more formal version of this statement. 
+
+\begin{observation}[\cite{W17}] \label{obs:wn}
+    Let $G = (V, E, \ww)$ be a weighted graph, and let $E_{\textnormal{low}}, E_{\textnormal{high}}$ be a partition of $E$ such that $\ww(e) \leq \ww(f)$ for all $e \in E_{\textnormal{low}}, f \in E_{\textnormal{high}}$. Then the minimum spanning tree of $G$ is in $(V, E_{\textnormal{low}} \cup E_{\textnormal{cross}})$ where \begin{equation*}
+        E_{\textnormal{cross}} = \{uv \in E_{\textnormal{high}} \mid u,v \textnormal{ in separate connected components of } (V, E_{\textnormal{low}}) \}.
+    \end{equation*}
+\end{observation}
+
+In \cite{W17} and the subsequent article \cite{NSW17}, the insight above is combined with the expander decomposition framework to produce a collection of smaller sub-problems, onto which they recurse and then combine into a single MSF. However, it is not clear how their rather intricate algorithm can be sped up to have polylogarithmic update time.
+
+Instead, we follow the same insight but give a simple and fast algorithm: we first peel a small fraction of high-weight edges, and then distinguish between two cases. Either this breaks the graph into a bunch of small connected components (the balanced case), or there is a large component after removing the high-weight edges (the unbalanced case).
+
+\paragraph{The Balanced Case.}
+
+We let $E_{\text{high}}$ consist of a $\gamma = c/\log_2 n$ fraction of the edges for a small constant $c > 0$, i.e., $E_{\text{high}}$ contains the $\gamma \cdot |E|$ highest weight edges in $E$. Assume that removing $E_{\text{high}}$ causes the graph to shatter into components $\mathcal{X} = X_1, \ldots X_k$ such that $|X_i| \leq |V|/2$ for all $i$. If this assumption holds repeatedly, iterating this procedure by applying it to each connected component yields singleton vertices after $\log_2 n$ iterations. Then, simply adding all edges that ever end up in a set $E_{\text{high}}$ and cross two components directly yields an MST sparsifier, and since the recursion depth is only $\log_2 n$, at most a $c$ fraction of the edges of the initial graph make their way into the sparsifier. See \Cref{fig:balanced_case} for an illustration of this case. 
+
+However, always reaching this scenario is not only not realistic, but impossible. Each such round increases the density of the remaining connected components, and sooner or later, there is going to be a large connected component $|X_j| \geq |V|/2$. In the next paragraph, we outline our strategy for this crucial case. 
+
+\begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[
+            scale=0.9,
+            every node/.style={transform shape},
+            vertex/.style={circle, draw=black, fill=white, thick, inner sep=1.8pt},
+            blob/.style={draw=gray!20, dashed, line width=2pt},
+            heavy edge/.style={red, line width=1.5pt},
+            light edge/.style={blue!80, line width=0.8pt},
+            discarded/.style={gray!45, dashed, line width=0.8pt}
+        ]
+    
+        \def\placenodes#1{
+            \node[vertex] (#1-t1) at (0, 3.1) {};
+            \node[vertex] (#1-t2) at (-0.8, 2.3) {};
+            \node[vertex] (#1-t3) at (0.8, 2.3) {};
+            \node[vertex] (#1-t4) at (0, 1.5) {};
+    
+            \node[vertex] (#1-l1) at (-1.1, -0.1) {};
+            \node[vertex] (#1-l2) at (-2.3, -0.1) {};
+            \node[vertex] (#1-l3) at (-1.1, -1.3) {};
+            \node[vertex] (#1-l4) at (-2.3, -1.3) {};
+    
+            \node[vertex] (#1-r1) at (1.1, -0.1) {};
+            \node[vertex] (#1-r2) at (2.3, -0.1) {};
+            \node[vertex] (#1-r3) at (1.1, -1.3) {}; 
+            \node[vertex] (#1-r4) at (2.3, -1.3) {};
+            \node[vertex] (#1-r5) at (1.7, -0.7) {};
+        }
+    
+        \def\drawblobs{
+            \begin{scope}[on background layer]
+                \draw[blob] (0, 2.3) circle (1.25);
+                \node[font=\large, text=black] at (-1.5, 3.4) {$X_1$};
+                
+                \draw[blob] (-1.7, -0.7) circle (1.25);
+                \node[font=\large, text=black] at (-3.2, 0.5) {$X_2$};
+                
+                \draw[blob] (1.7, -0.7) circle (1.25);
+                \node[font=\large, text=black] at (3.2, 0.5) {$X_3$};
+            \end{scope}
+        }
+    
+        \begin{scope}[shift={(0,0)}]
+            \node[font=\bfseries, align=center] at (0, 4.3) {Original Graph $G$};
+            \placenodes{A}
+            \drawblobs
+    
+            \draw[heavy edge] (A-t2) -- (A-t3);
+            \draw[light edge] (A-t1) -- (A-t2);
+            \draw[light edge] (A-t1) -- (A-t3);
+            \draw[light edge] (A-t2) -- (A-t4);
+            \draw[light edge] (A-t3) -- (A-t4);
+    
+            \draw[heavy edge] (A-l1) -- (A-l4);
+            \draw[light edge] (A-l1) -- (A-l2);
+            \draw[light edge] (A-l2) -- (A-l4);
+            \draw[light edge] (A-l4) -- (A-l3);
+            \draw[light edge] (A-l3) -- (A-l1);
+    
+            \draw[heavy edge] (A-r1) -- (A-r2);
+            \draw[heavy edge] (A-r3) -- (A-r4);
+            \draw[light edge] (A-r1) -- (A-r3);
+            \draw[light edge] (A-r2) -- (A-r5);
+            \draw[light edge] (A-r4) -- (A-r5);
+            \draw[light edge] (A-r3) -- (A-r5);
+            
+            \draw[heavy edge] (A-t4) -- (A-l1);
+            \draw[heavy edge] (A-t4) -- (A-r1);
+            \draw[heavy edge] (A-t3) -- (A-r2);
+            \draw[heavy edge] (A-l3) -- (A-r3);
+        \end{scope}
+    
+        \begin{scope}[shift={(7.5,0)}]
+            \node[font=\bfseries, align=center] at (0, 4.3) {Sparsifier $H$};
+            \placenodes{B}
+            \drawblobs
+    
+            \draw[discarded] (B-t2) -- (B-t3);
+            \draw[light edge] (B-t1) -- (B-t2);
+            \draw[light edge] (B-t1) -- (B-t3);
+            \draw[light edge] (B-t2) -- (B-t4);
+            \draw[light edge] (B-t3) -- (B-t4);
+    
+            \draw[discarded] (B-l1) -- (B-l4);
+            \draw[discarded] (B-l3) -- (B-l1);
+            \draw[light edge] (B-l1) -- (B-l2);
+            \draw[light edge] (B-l2) -- (B-l4);
+            \draw[light edge] (B-l4) -- (B-l3);
+    
+            \draw[discarded] (B-r1) -- (B-r2);
+            \draw[discarded] (B-r3) -- (B-r4);
+            \draw[light edge] (B-r1) -- (B-r3); 
+            \draw[light edge] (B-r2) -- (B-r5);
+            \draw[light edge] (B-r4) -- (B-r5);
+            \draw[light edge] (B-r3) -- (B-r5);
+    
+            \draw[heavy edge] (B-t4) -- (B-l1);
+            \draw[heavy edge] (B-t4) -- (B-r1);
+            \draw[heavy edge] (B-t3) -- (B-r2);
+            \draw[heavy edge] (B-l3) -- (B-r3);
+        \end{scope}
+    
+        \end{tikzpicture}
+        \caption{The \emph{balanced} case. The edges in $E_{\text{high}}$ are displayed in red, and the remaining edges in $E \setminus E_{\text{high}}$ are displayed in blue. Notice that all inter-component edges are preserved, and each red edge in a cluster is unused by the sparsifier.}
+        \label{fig:balanced_case}
+\end{figure}
+
+\paragraph{The Unbalanced Case.}
+
+If the graph does not get shattered into small components, we are instead going to recurse on the largest component, which we call $X_{\text{large}}$, and everything else $X_{\text{small}} = V \setminus X_{\text{large}}$. However, most or all the edges in $E_{\text{high}}$ could be in $E_\text{cross} = E(X_{\text{small}}, X_{\text{large}})$. We therefore make a crucial observation that allows us to sparsify the cut. For every vertex $v \in X_{\text{small}}$, we let $e_v$ be the lowest weight edge in $E(\{v\}, X_{\text{large}})$, i.e., the lowest weight edge from $v$ to the component $X_{\text{large}}$. These edges $\{e_v \mid v \in X_{\text{small}} \}$ contain all edges of $E_\text{high}$ across the cut $(X_{\text{small}}, X_{\text{large}})$ that can end up in the MST. 
+
+To see why this is the case, assume, towards a contradiction, that two such edges $xu$ and $xv$ in the MST are adjacent to a vertex $x \in X_{\text{small}}$, and assume $\ww(xu) > \ww(xv)$ w.l.o.g since we can assume edge weights to be distinct. By construction, $G[X_{\text{large}}] \setminus E_{\text{high}}$ is connected, so there is a path from $u$ to $v$ where every edge has weight less than $\ww(xu)$. But then $xu$ is the highest-weight edge in a cycle of $G$, which contradicts its being in the MST, because it can be swapped with an edge that preserves connectivity and decreases the total weight. See \Cref{fig:unbalanced_case} for an illustration. 
+
+Crucially, every vertex can be on the smaller side of such a cut at most $\log_2 n$ times, and we therefore only add $n \log n$ additional edges to the sparsifier due to the unbalanced case. 
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        scale=0.9,
+        every node/.style={transform shape},
+        vertex/.style={circle, draw=black, fill=white, thick, inner sep=1.8pt},
+        blob/.style={draw=gray!20, dashed, line width=2pt},
+        heavy edge/.style={red, line width=1.5pt},
+        light edge/.style={blue!80, line width=0.8pt},
+        discarded/.style={gray!45, dashed, line width=0.8pt}
+    ]
+
+    \def\placenodes#1{
+        \node[vertex] (#1-u1) at (1.5, 2.1) {};
+        \node[vertex] (#1-u2) at (0.4, 1.5) {};
+        \node[vertex] (#1-u3) at (0.4, 0.5) {};
+        \node[vertex] (#1-u4) at (1.5, -0.1) {};
+        \node[vertex] (#1-u5) at (2.6, 0.5) {};
+        \node[vertex] (#1-u6) at (2.6, 1.5) {};
+        \node[vertex] (#1-u7) at (1.5, 0.9) {};
+
+        \node[vertex, label={[font=\normalsize, text=black]90:$v$}] (#1-v1) at (-0.8, 2.4) {};
+        \node[vertex] (#1-v2) at (-1.6, 3.1) {};
+        \node[vertex] (#1-v3) at (-2.1, 2.1) {};
+
+        \node[vertex, label={[font=\normalsize, text=black]-90:$w$}] (#1-w1) at (-0.8, -0.4) {};
+        \node[vertex] (#1-w2) at (-2.1, -0.1) {};
+        \node[vertex] (#1-w3) at (-1.6, -1.1) {};
+    }
+
+    \begin{scope}[shift={(0,0)}]
+        \node[font=\bfseries, align=center] at (0.5, 4.2) {Original Graph $G$};
+        \placenodes{A}
+        
+        \begin{scope}[on background layer]
+            \draw[blob] (1.5, 1.0) circle (1.45);
+            \node[font=\large, text=black] at (3.2, 2.6) {$X_{\text{large}}$};
+            
+            \draw[blob] (-1.5, 2.5) circle (0.95);
+            \node[font=\large, text=black] at (-2.8, 3.5) {$X_2$};
+            
+            \draw[blob] (-1.5, -0.5) circle (0.95);
+            \node[font=\large, text=black] at (-2.8, -1.5) {$X_3$};
+        \end{scope}
+
+        \draw[heavy edge] (A-u1) -- (A-u6);
+        \draw[heavy edge] (A-u2) -- (A-u3);
+        \draw[heavy edge] (A-u4) -- (A-u5);
+        \draw[heavy edge] (A-u7) -- (A-u4);
+        \draw[light edge] (A-u1) -- (A-u2);
+        \draw[light edge] (A-u2) -- (A-u4);
+        \draw[light edge] (A-u4) -- (A-u6);
+        \draw[light edge] (A-u6) -- (A-u5);
+        \draw[light edge] (A-u5) -- (A-u3);
+        \draw[light edge] (A-u3) -- (A-u1);
+        \draw[light edge] (A-u2) -- (A-u6);
+        \draw[light edge] (A-u3) -- (A-u4);
+        \draw[light edge] (A-u2) -- (A-u7);
+        \draw[light edge] (A-u6) -- (A-u7);
+
+        \draw[heavy edge] (A-v2) -- (A-v3);
+        \draw[light edge] (A-v1) -- (A-v2);
+        \draw[light edge] (A-v1) -- (A-v3);
+
+        \draw[heavy edge] (A-w2) -- (A-w3);
+        \draw[light edge] (A-w1) -- (A-w2);
+        \draw[light edge] (A-w1) -- (A-w3);
+
+        \draw[heavy edge] (A-v3) -- (A-w2);
+
+        \draw[heavy edge] (A-v1) -- (A-u1);
+        \draw[heavy edge] (A-v1) -- (A-u2);
+        \draw[heavy edge] (A-w1) -- (A-u4);
+        \draw[heavy edge] (A-w1) -- (A-u3);
+        \draw[heavy edge] (A-v2) -- (A-u1);
+        \draw[heavy edge] (A-w3) -- (A-u4);
+    \end{scope}
+
+    \begin{scope}[shift={(7.5,0)}]
+        \node[font=\bfseries, align=center] at (0.5, 4.2) {Sparsifier $H$};
+        \placenodes{B}
+        
+        \begin{scope}[on background layer]
+            \draw[blob] (1.5, 1.0) circle (1.45);
+            \node[font=\large, text=black] at (3.2, 2.6) {$X_{\text{large}}$};
+        \end{scope}
+
+        \draw[discarded] (B-u1) -- (B-u6);
+        \draw[discarded] (B-u2) -- (B-u3);
+        \draw[discarded] (B-u4) -- (B-u5);
+        \draw[discarded] (B-u7) -- (B-u4);
+        \draw[light edge] (B-u1) -- (B-u2);
+        \draw[light edge] (B-u2) -- (B-u4);
+        \draw[light edge] (B-u4) -- (B-u6);
+        \draw[light edge] (B-u6) -- (B-u5);
+        \draw[light edge] (B-u5) -- (B-u3);
+        \draw[light edge] (B-u3) -- (B-u1);
+        \draw[discarded] (B-u2) -- (B-u6);
+        \draw[discarded] (B-u3) -- (B-u4);
+        \draw[light edge] (B-u2) -- (B-u7);
+        \draw[light edge] (B-u6) -- (B-u7);
+
+        \draw[discarded] (B-v2) -- (B-v3);
+        \draw[light edge] (B-v1) -- (B-v2);
+        \draw[light edge] (B-v1) -- (B-v3);
+
+        \draw[discarded] (B-w2) -- (B-w3);
+        \draw[light edge] (B-w1) -- (B-w2);
+        \draw[light edge] (B-w1) -- (B-w3);
+
+        \draw[heavy edge] (B-v3) -- (B-w2);
+
+        \draw[heavy edge] (B-v1) -- (B-u1) node[pos=0.4, below=0pt, text=black, font=\normalsize] {$e_v$};
+        \draw[discarded] (B-v1) -- (B-u2);
+        \draw[heavy edge] (B-w1) -- (B-u4) node[pos=0.4, above=0pt, text=black, font=\normalsize] {$e_w$};
+        \draw[discarded] (B-w1) -- (B-u3);
+        \draw[heavy edge] (B-v2) -- (B-u1);
+        \draw[heavy edge] (B-w3) -- (B-u4);
+    \end{scope}
+
+    \end{tikzpicture}
+    \caption{The \emph{unbalanced} case. The edges in $E_{\text{high}}$ are displayed in red, and the remaining edges in $E \setminus E_{\text{high}}$ are displayed in blue. Notice that in the sparsifier, every vertex in $X_\text{small}$ is connected to at most one vertex in $X_\text{large}$ using a red edge.}
+    \label{fig:unbalanced_case}
+\end{figure}
+
+\paragraph{Dynamic Maintenance. }
+
+Next, we discuss extending this framework to dynamic graphs. For a dynamic sparsifier, edge insertions can just be added to the sparsifier. We therefore focus on edge deletions. This is where expander components become important, because they are a stable version of connected components. 
+
+Towards dynamizing this hierarchy, let us first make the strong simplifying assumption that the connected components that occur remain the same over the course of the update sequence. We will remove this assumption in the next paragraph. If this is the case, the only non-trivial maintenance is the lowest-weight edge connecting every vertex in $X_{\text{small}}$ to $X_{\text{large}}$. We can simply maintain this edge set with a priority queue at each vertex. Furthermore, the only edges that ever get deleted from the sparsifier edges are deleted in $G$, as desired. Next, we show that expander decompositions can be used to maintain stable connected components, which completes our algorithm. 
+
+\paragraph{Expander Decomposition for Stable Connected Components.}
+
+An expander decomposition partitions the vertex set of a graph $G = (V, E)$ into a collection of connected components $\mathcal{X} = \{X_1, \dots, X_k\}$ called expanders, such that at most $\rho \cdot m$ edges cross between components. Additionally, each such component is very well-connected, which makes it impossible to remove a small number of edges that disconnect a large number of vertices from a component $X_i$. This is exploited by expander pruning, which we use to remove an additional $\tilde{O}(1/\rho)$ edges after each deletion, such that every vertex that gets disconnected from $X_i$ becomes a singleton within $G[X_i]$ \cite{meierhans2025expanderpruningpolylogarithmicworstcase}. 
+
+We use this machinery to maintain the sparsifier above, where we now compute an expander decomposition of $G \setminus E_{\text{high}}$. Then, the expanders take the place of the connected components, and we distinguish between the balanced and the unbalanced case as before. In the balanced case, we simply additionally insert the crossing edges of the expander decomposition into the sparsifier. In the unbalanced case, we also add them to the sparsifier, and do not consider these edges when we maintain the cheapest edge connecting vertices from $X_{\text{small}}$ to $X_{\text{large}}$. Choosing $\rho = 1/\tilde{O}(1)$ suffices to ensure that the extra edges added sum to $c' m$.  
+
+\begin{figure}[H]
+        \centering
+        \begin{tikzpicture}[
+            scale=0.9,
+            every node/.style={transform shape},
+            vertex/.style={circle, draw=black, fill=white, thick, inner sep=1.8pt},
+            blob/.style={draw=gray!20, dashed, line width=2pt},
+            heavy edge/.style={red, line width=1.5pt},
+            light edge/.style={blue!80, line width=0.8pt},
+            discarded/.style={gray!45, dashed, line width=0.8pt}
+        ]
+    
+        \def\placenodes#1{
+            \node[vertex] (#1-t1) at (0, 3.1) {};
+            \node[vertex] (#1-t2) at (-0.8, 2.3) {};
+            \node[vertex] (#1-t3) at (0.8, 2.3) {};
+            \node[vertex] (#1-t4) at (0, 1.5) {};
+    
+            \node[vertex] (#1-l1) at (-1.1, -0.1) {};
+            \node[vertex] (#1-l2) at (-2.3, -0.1) {};
+            \node[vertex] (#1-l3) at (-1.1, -1.3) {};
+            \node[vertex] (#1-l4) at (-2.3, -1.3) {};
+    
+            \node[vertex] (#1-r1) at (1.1, -0.1) {};
+            \node[vertex] (#1-r2) at (2.3, -0.1) {};
+            \node[vertex] (#1-r3) at (1.1, -1.3) {}; 
+            \node[vertex] (#1-r4) at (2.3, -1.3) {};
+            \node[vertex] (#1-r5) at (1.7, -0.7) {};
+        }
+    
+        \def\drawblobs{
+            \begin{scope}[on background layer]
+                \draw[blob] (0, 2.3) circle (1.25);
+                \node[font=\large, text=black] at (-1.5, 3.4) {$X_1$};
+                
+                \draw[blob] (-1.7, -0.7) circle (1.25);
+                \node[font=\large, text=black] at (-3.2, 0.5) {$X_2$};
+                
+                \draw[blob] (1.7, -0.7) circle (1.25);
+                \node[font=\large, text=black] at (3.2, 0.5) {$X_3$};
+            \end{scope}
+        }
+    
+        \begin{scope}[shift={(0,0)}]
+            \node[font=\bfseries, align=center] at (0, 4.3) {Original Graph $G$};
+            \placenodes{A}
+            \drawblobs
+    
+            \draw[heavy edge] (A-t2) -- (A-t3);
+            \draw[light edge] (A-t1) -- (A-t2);
+            \draw[light edge] (A-t1) -- (A-t3);
+            \draw[light edge] (A-t2) -- (A-t4);
+            \draw[light edge] (A-t3) -- (A-t4);
+    
+            \draw[heavy edge] (A-l1) -- (A-l4);
+            \draw[light edge] (A-l1) -- (A-l2);
+            \draw[light edge] (A-l2) -- (A-l4);
+            \draw[light edge] (A-l4) -- (A-l3);
+            \draw[light edge] (A-l3) -- (A-l1);
+    
+            \draw[heavy edge] (A-r1) -- (A-r2);
+            \draw[heavy edge] (A-r3) -- (A-r4);
+            \draw[light edge] (A-r1) -- (A-r3);
+            \draw[light edge] (A-r2) -- (A-r5);
+            \draw[light edge] (A-r4) -- (A-r5);
+            \draw[light edge] (A-r3) -- (A-r5);
+            
+            \draw[light edge] (A-t4) -- (A-l1);
+            \draw[heavy edge] (A-t4) -- (A-r1);
+            \draw[light edge] (A-t3) -- (A-r2);
+            \draw[heavy edge] (A-l3) -- (A-r3);
+        \end{scope}
+    
+        \begin{scope}[shift={(7.5,0)}]
+            \node[font=\bfseries, align=center] at (0, 4.3) {Sparsifier $H$};
+            \placenodes{B}
+            \drawblobs
+    
+            \draw[discarded] (B-t2) -- (B-t3);
+            \draw[light edge] (B-t1) -- (B-t2);
+            \draw[light edge] (B-t1) -- (B-t3);
+            \draw[light edge] (B-t2) -- (B-t4);
+            \draw[light edge] (B-t3) -- (B-t4);
+    
+            \draw[discarded] (B-l1) -- (B-l4);
+            \draw[discarded] (B-l3) -- (B-l1);
+            \draw[light edge] (B-l1) -- (B-l2);
+            \draw[light edge] (B-l2) -- (B-l4);
+            \draw[light edge] (B-l4) -- (B-l3);
+    
+            \draw[discarded] (B-r1) -- (B-r2);
+            \draw[discarded] (B-r3) -- (B-r4);
+            \draw[light edge] (B-r1) -- (B-r3); 
+            \draw[light edge] (B-r2) -- (B-r5);
+            \draw[light edge] (B-r4) -- (B-r5);
+            \draw[light edge] (B-r3) -- (B-r5);
+    
+            \draw[light edge] (B-t4) -- (B-l1);
+            \draw[heavy edge] (B-t4) -- (B-r1);
+            \draw[light edge] (B-t3) -- (B-r2);
+            \draw[heavy edge] (B-l3) -- (B-r3);
+        \end{scope}
+    
+        \end{tikzpicture}
+        \caption{We show the \emph{balanced} case again, but this time, each cluster is an expander. The edges in $E_{\text{high}}$ are displayed in red, and the remaining edges in $E \setminus E_{\text{high}}$ are displayed in blue. Notice that some (but few) blue edges are crossing the components now.}
+        \label{fig:balanced_case_expander}
+\end{figure}
+
+We now dynamically maintain this sparsifier $H$, while ensuring that the only edges deleted from $H$ are those deleted from $G$. Firstly, we simply add every edge that gets inserted into $G$ to $H$. Secondly, whenever an edge is deleted, we run the expander pruning algorithm on every expander this edge is in. We add the $\tilde{O}(1)$ edges that the expander pruning algorithm suggests to remove to $H$, which ensures that any MST edges among them are preserved. This ensures that we never have to start new recursive branches because the only connected components that appear have their entire volume in $H$. 
+Apart from the edges added because of expander pruning, at most $\tilde{O}(1)$ edges are added due to changes in what edge connects $X_{\text{small}}$ to $X_{\text{large}}$ on various levels of the hierarchy. We remark that an edge deletion always only affects one branch of the recursive sparsifier. 
+
+\paragraph{Further sparsifying Sparse Graphs. } If $m$ is small, the $n \log_2 n$ term from the unbalanced case becomes significant. To improve the sparsity in terms of $n$, we then contract logarithmically sized components before applying the sparsifier, which improves the sparsity to $m/16 + n - 1$. This is crucial for our algorithm because we need to obtain ultrasparsifiers to build a hierarchy.
+
+\paragraph{A dynamic MST Algorithm via Vertex Sparsification.} Given such a powerful edge sparsifier, maintaining a minimum spanning tree becomes rather straightforward via the techniques from \cite{meierhans2026dynamic}. At a high level, we would like to just apply the sparsifier a logarithmic number of times, obtaining a sequence of graphs $G_0 = G, G_1, \ldots, G_{\Lambda}$ where $\Lambda = \tilde{O}(1)$, which directly yields the MST. Thereafter, edge deletions of $G$ cause at most $\eta = \tilde{O}(1)$ edges to be added to each sparsifier. The resulting edge insertions (or edge insertions into $G$) each lead to only one additional insertion on the next higher level, which causes only $(\Lambda+1) \cdot \eta$ changes to any level. The rather subtle point that enables us to use a logarithmic number of layers is that insertions do not cause recourse, and an edge deletion at layer $i$ causes at most one edge deletion at layer $i + 1$.
+
+The above changes, of course, cause $G_{\Lambda}$ to no longer be an MST. To fix this, we periodically (re-)initialize the graph $G_i$ whenever $t$ is divisible by $x_i \defeq \ceil{2^{\Lambda - i - 8}/ ((\Lambda+1)\eta)}$. Notice that whenever layer $i$ is (re-)initialized, so are layers $i + 1, \ldots, \Lambda$, and that layer $\Lambda$ is (re-)initialized after every update.
+
+Implementing the algorithm directly as discussed above would lead to prohibitively high update times because the computation of layer $\Lambda$ alone would be linear. These high-index layers, however, consist of a tree and very few additional edges. Therefore, we can apply core graphs, which are a vertex sparsification technique that essentially reduces the size of a graph to the number of off-tree edges. They work via carefully contracting paths with no adjacent off-tree edges in the tree. 
+
+\paragraph{Precomputing in the Background for Worst-Case Update Time. }
+
+As described, the algorithms do not run in poly-logarithmic worst-case update time. This is because occasionally, we have to rebuild a layer with a low index, which is very costly at the time. However, such rebuilds can be pre-computed, and we can therefore amortize the computation over a lot of update steps. This ultimately leads to a worst-case time algorithm for dynamic MST. 
+
+\subsection{Dynamic Edge Sparsifier for 2-Edge Connectivity}
+\label{subsec:overview_2edge_spars}
+
+\paragraph{Dynamic $2$-Edge Connectivity Sparsifier.}
+
+To avoid clutter, let us assume for this section that the dynamic input graph $G$ remains connected. As mentioned in \Cref{sec:intro}, a popular approach for maintaining $2$-edge connectivity of $G$ is to maintain a spanning tree $T$ and then to maintain which edges of $T$ are bridges, i.e., edges whose removal disconnects the graph. If $T$ contains no bridges, then the underlying graph $G$ is $2$-edge connected. 
+
+While there is no certificate for being a bridge, there is one for being a non-bridge: each off-tree edge $f = xy$ forms a cycle with the $x$-to-$y$ path in the spanning tree $T$, so all edges on this path are non-bridges. We say that each such edge on the path is \emph{covered} by $f$. 
+
+With this in mind, when we define an edge sparsifier for $2$-edge connectivity, it is crucial that we do not lose essential covering information. We thus define it as an algorithm that, given a graph $G$, maintains a subgraph $H \subseteq G$ along with a set $N \subseteq E(G)$ of non-bridge edges such that:
+\begin{itemize}
+    \item every edge $e \in N$ indeed has its endpoints $2$-edge connected in $G$, and 
+    \item for every edge $xy \in G \setminus N$, $x,y$ are $2$-edge connected in $H$ if they are $2$-edge connected in $G$.
+\end{itemize}
+
+While the astute reader might rightfully point out that $2$-edge connectivity can be preserved straightforwardly using a sparsifier $H$ with at most $2n$ edges by using two disjoint spanning forests (see \cite{nagamochi1992linear}), the key challenge here is in obtaining ultra-sparsifier guarantees, i.e., if $m = n - 1 + k$, we still want to reduce the number of edges further to $m' = n - 1 + k/16$ (and ensuring that $H$ and $N$ change by only $\tilde{O}(1)$ edges per update to $G$).\footnote{Note that while this was also required for the MST problem, it was mitigated there by contracting small components, which is not feasible for this problem.} Note that we can assume that $k = \Omega(n)$ as we can greedily remove degree-$1$ vertices from $G$ and contract degree-$2$ vertices. The $2$-edge connectivity information of the obtained graph can be used to recover the $2$-edge connectivity information of the original graph.
+
+\paragraph{Maintaining Coverage Information Implicitly for Expander Graphs.}
+
+Let us denote by $T$ an arbitrary spanning tree of $G$. While the key obstacle towards worst-case algorithms is that edges in $T$ might have high congestion, i.e., be covered by many off-tree edges, and result in expensive updates, this problem can be mitigated on expanders by maintaining coverage implicitly as follows.
+
+Consider a graph $G = (V, E)$ that is guaranteed to remain a $\phi$-expander throughout a sequence of updates. That is, for every set $\emptyset \subset C \subset V$ with $\vol_G(C) = \sum_{v \in C} \deg_G(v) \leq m$, we have that $|E(C, V \setminus C)|/\vol_G(C) \geq \phi$. Now, for any set $C$ with $2/\phi \leq \vol_G(C) \leq m$, we have at least $2$ edges leaving the set $C$, i.e, $|\partial_G C| \geq 2$. Thus, for any two sets $C_1, C_2$ of volume at least $2/\phi$, by the max-flow min-cut theorem, there are at least $2$ edge-disjoint paths starting in $C_1$ and ending in $C_2$. This insight inspires the following case distinction. For each edge $e \in T$, we say it is
+\begin{itemize}
+    \item \underline{volume-covered:} if both connected components of $T \setminus e$ have volumes at least $2 / \phi$. Thus, we know that $e$ is covered since, of the two edge-disjoint paths between the connected components, at least one does not contain $e$ and forms a cycle containing $e$ with $T$.
+    \item \underline{cut-covered:} if the smaller side $C$ in $T \setminus e$ has less than $2/\phi$ volume, we embed the edges $f \in \partial_G C$ into $e$. Since the volume of $C$ is small, this also bounds the congestion on $e$ by $2/\phi$. We say $e$ is cut-covered if some such edge $f$ embeds into $e$, certifying that $e$ is not a bridge.
+\end{itemize}
+In  \Cref{fig:covered}, we illustrate the above definition. The fundamental cut induced by edge $f_1$ has a small side, and indeed $f_1$ is a bridge. The edge $f_2$, on the other hand, partitions $T$ into two large components which are well-connected in $G$ since it is an expander, and is therefore volume-covered. Finally, $f_3$ also partitions the tree into a small and large component, but this time the edge is cut-covered.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    scale=1,
+    % Define styles for nodes and edges
+    vnode/.style={circle, draw=black, fill=white, minimum size=0.25cm, inner sep=0pt, font=\sffamily\bfseries},
+    grayedge/.style={lightgray, dashed, thin},
+    treeedge/.style={black, ultra thick}
+]
+
+    \def\n{10}
+    \def\xradius{3cm} 
+    \def\yradius{1.5cm}
+    \foreach \i in {1,...,\n} {
+        \pgfmathsetmacro{\angle}{360/\n*(\i-1)}
+        \node[vnode] (\i) at ({\xradius * cos(\angle)}, {\yradius * sin(\angle)}) {};
+    }
+
+    \draw[grayedge] (1) -- (3); \draw[grayedge] (1) -- (4);
+    \draw[grayedge] (1) -- (5); \draw[grayedge] (1) -- (6);
+    \draw[grayedge] (2) -- (4); \draw[grayedge] (2) -- (5);
+    \draw[grayedge] (2) -- (6);  
+    \draw[grayedge] (3) -- (6); \draw[grayedge] (3) -- (8);
+    \draw[grayedge] (3) -- (9); 
+    \draw[grayedge] (4) -- (8); \draw[grayedge] (4) -- (10);
+    \draw[grayedge] (5) -- (8); \draw[grayedge] (5) -- (9);
+    \draw[grayedge] (5) -- (10); \draw[grayedge] (6) -- (9);
+    \draw[grayedge] (6) -- (10);
+    \draw[grayedge] (1) -- (10); \draw[grayedge] (2) -- (3);
+
+    \draw[treeedge, red] (1) -- (2);
+    \draw[treeedge] (2) -- (3);
+    \draw[treeedge] (3) -- (4);
+    \draw[treeedge] (3) -- (5);
+    \draw[treeedge] (5) -- (6);
+    \draw[treeedge, red] (6) -- (7);
+    \draw[treeedge, red] (3) -- (8);
+    \draw[treeedge] (8) -- (9);
+    \draw[treeedge] (8) -- (10);
+
+    \node[draw=none] at (-3,-.5) {$f_1$};
+    \node[draw=none] at (-0.4,0) {$f_2$};
+    \node[draw=none] at (2.9,0.7) {$f_3$};
+
+
+\end{tikzpicture}
+\caption{The edge $f_1$ is a bridge, $f_2$ is volume-covered, and $f_3$ is cut-covered.}
+\label{fig:covered}
+\end{figure}
+
+\paragraph{Our $2$-Edge Connectivity Sparsifier.}
+
+Our algorithm first decomposes the graph into $\phi$-expanders $X_1, X_2, \ldots, X_k$ for some appropriately chosen $\phi = \tilde{\Omega}(1)$, such that less than $m/16$ edges $E_\text{rest}$ are between clusters. We then initialize for each expander $G[X_i]$ a spanning forest $T_i = \textsc{SpanningForest}(G[X_i])$ and determine for each edge in $T_i$ whether it is volume-covered, cut-covered, or a bridge. Edges in $G[X_i]$ that are not in $T_i$ are naturally non-bridges, as they form a cycle with the tree.
+
+Then, we initialize the set $N$ to be all non-bridges of the graphs $G[X_i]$ and set $H = (G \setminus N) \cup \textsc{SpanningForest}(G \cap N)$. We have:
+\begin{itemize}
+    \item \underline{Correctness of $N$:} every edge $e \in N$ is not a bridge in $G$ since it is not a bridge in some $G[X_i] \subseteq G$.
+    \item \ul{For every edge $e = xy$ in $G \setminus N$, $e$ is in $H$ and $2$-edge connected in $H$ if and only if it is $2$-edge connected in $G$:} To see this, observe first that for any graphs $A$ and $B$ spanning the same connected components, adding edge $e$ to both preserves this property: $A \cup e$ and $B \cup e$ have the same connected components. Since $\textsc{SpanningForest}(G \cap N)$ spans the same connected components as $G \cap N$, we have that $H \setminus e$ spans the same connected components as $G \setminus e$. But $e$ is $2$-edge connected in $H$ ($G$) if and only if its endpoints are connected in $H \setminus e$ ($G \setminus e$). The proof follows.
+    \item \underline{$H$ is sparse:} Each edge in $(G \setminus N) \setminus E_\text{rest}$ is a bridge in some expander graph $G[X_i]$. Since expanders are vertex-disjoint, each such edge $e$ is also a bridge in $G \setminus E_\text{rest}$. But note that removing a bridge from a graph increases the number of connected components, and thus, the number of edges of any spanning forest by $1$. The forest $\textsc{SpanningForest}(G \cap N)$ has at most $n - |(G \setminus N) \setminus E_\text{rest}| - 1$ edges, so the number of edges in $H$ is at most
+    \[
+        n - |(G \setminus N) \setminus E_\text{rest}| - 1 + |G \setminus N| \leq n - 1 + |E_\text{rest}| \leq n - 1 + \frac{m}{16}.
+    \]
+\end{itemize}
+
+\paragraph{Sparsifier Maintenance.}
+
+As for the MST sparsifier, edge insertions to $G$ are straightforward; they can simply be added directly to $H$. We can thus focus on processing deletions to $G$.
+
+First, we use the worst-case expander pruning algorithm from \cite{meierhans2025expanderpruningpolylogarithmicworstcase}, which removes $\tilde{O}(1)$ volume at each time step from some expander $G[X_i]$. We remove these edges from $N$. Each edge pruned from the expander $G[X_i]$ might result in updates to the tree $T_i$ currently spanning $G[X_i]$ and to the status of the edges in $T_i$ on whether they are volume-covered/cut-covered or bridges. While the tree $T_i$ can be repaired to be a spanning tree using our MST algorithm, our algorithm needs to do the latter tasks itself. We prove that only $\tilde{O}(1)$ edges change status, and we can efficiently find a small superset of these edges and re-evaluate their status. These proofs are rather technical, and we refer the reader to \Cref{sec:2edgeconn} for full details.
+
+We update $N$ based on these updates, and as mentioned above, we can bound the number of changes by $\tilde{O}(1)$. Finally, we update $H$ to again equal $(G \setminus N) \cup \textsc{SpanningForest}(G \cap N)$. But note that the set $N$ has changed little, so there are also only $\tilde{O}(1)$ changes to both $G \setminus N$ and to $G \cap N$. Using our dynamic MST algorithm to process these changes, we can update $H$ by changing $\tilde{O}(1)$ edges that we find after $\tilde{O}(1)$ processing time, as desired.

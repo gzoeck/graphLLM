@@ -1,0 +1,985 @@
+\section{Cut Sparsifiers Against an Adaptive Adversary}
+\label{sec:adaptive}
+In this section, we show an adaptive algorithm for maintaining cut sparsifiers with amortized and worst-case update time:
+
+\begin{theorem}\label{thm:amortizedCutSparsifierMainResult}
+For any $1 \leq k \leq \log n$, there exists an algorithm that maintains an $O(k)$-approximate cut-sparsifier $\tilde{G}$ on any dynamic graph $G$. The algorithm  works against an adaptive adversary with high probability, has $O(m)$ initialization time, $\tilde{O}(n^{1/k})$ amortized update time and contains $\tilde{O}(n \log W)$ edges.
+\end{theorem}
+Note that the amortized update time is $\polylog(n)$ when $k = \log n$. 
+
+\begin{theorem}\label{thm:worstCaseCutSparsifierMainResult}
+For any $1 < k \leq \sqrt{\log n} /\log \log n$, there exists an algorithm that maintains an $k^{O(k)}$-approximate cut-sparsifier $\tilde{G}$ on any dynamic graph $G$, that works against an adaptive adversary with high probability, has $\tilde{O}(m \log W)$ initialization time, $n^{O(1/k)}$ worst-case update time and contains $\tilde{O}(n \log W)$ edges.
+\end{theorem}
+
+Setting $k = \log \log n/ (\log\log\log n)^c$ for some constant $c$, we obtain the following corollary. Setting $k = 1/0.001$, we obtain second corollary.
+
+\begin{corollary}
+There exists an algorithm with worst-case update time $n^{o(1)} \log W$ that maintains an $O(\log n)$-approximate cut-sparsifier of size $n^{1+o(1)} \log W$ against an adaptive adversary.
+\end{corollary}
+\begin{corollary}
+There exists an algorithm with worst-case update time $O(n^{0.001} \log W)$ that maintains an $O(1)$-approximate cut-sparsifier of size $\tilde{O}(n^{1+0.001} \log W)$ against an adaptive adversary.
+\end{corollary}
+
+
+
+
+
+To prove the above theorems, we apply the reductions  from \Cref{sec:uniform_degree_reduction,sec:worst_case_blackbox} and work on decremental unweighted graphs $H$ that have near-uniform degrees and remain $\phi$-expanders. The main technical result of the section is \Cref{thm:mainDecrCutSparsifier} below which is achieved using a new \emph{proactive sampling} approach. 
+Note that,  instead of   requiring that the input graph $H$ always has the desired properties, we allow the theorem to work on any $H$, but only guarantee that the output $\tilde{H}$ is a cut sparsifier when $H$ is a near-uniform degree expander. After this, we can combine \Cref{thm:mainDecrCutSparsifier} with our black box reduction to get similar results for the more general fully dynamic setting, with no requirements on $H$.
+
+\begin{theorem}\label{thm:mainDecrCutSparsifier}
+Let $H$ be   a decremental unweighted graph 
+ that satisfies $\Delta_{\max} \geq \Delta_{\min} \geq \frac{80 \log n}{\phi}$ for some fixed $1/\phi \in (1, n)$, where  $\Delta_{\max}$ is the maximum degree of the initial   graph $H$. Then, there exists an algorithm that maintains $\tilde{H} \subseteq H$ along with a weight function $\tilde{w}$ such that
+\begin{itemize}
+    \item At any stage, where $H$ has $\Delta_{\min} \leq \min\deg(H)$ and $\Phi(H) \geq \phi$, we have that $\tilde{H}$ weighted by $\tilde{w}$ is an  $O(\log n)$-approximate cut sparsifier of $H$, and
+    \item the graph $\tilde{H}$ has at most $\tilde{O}\left(|V(H)| \left(\frac{\Delta_{\max}}{ \phi \Delta_{\min}}\right)^2\right)$ edges.
+\end{itemize}
+The algorithm can be initialized in $O(m)$ time and has worst-case update time $\tilde{O}\left(\left(\frac{\Delta_{\max}}{\Delta_{\min}\phi}\right)^3 \right)$. The algorithm runs correctly with high probability.
+\end{theorem}
+
+The section is organized as follows: 
+\Cref{subsec:algoCutSparsifier} presents the algorithm that achieves bounds of \Cref{thm:mainDecrCutSparsifier} but with only the amortized update time. Our presented algorithm will be further analyzed in \Cref{subsec:anaylsisCutSparsifier} with the focus on analyzing the upper bound of the weight of every cut; within the same subsection we also show how to modify our algorithm to obtain the worst-case update time. Finally, we combine \Cref{thm:mainDecrCutSparsifier} with our black-box reduction to obtain several the main results of this section in \Cref{subsec:resultsViaBlackBoxFromCutSparsifier}.
+
+
+\subsection{Algorithm}
+\label{subsec:algoCutSparsifier}
+
+In this section, we give the description of the initialization and update procedure of our algorithm with amortized update time. For the ease of presentation, we express an edge sampling probability as 
+  $$\rho = \rhoValue,$$
+  where $\alpha$ is the constant that controls the exponent in our high probability bound. This probability $\rho$ is also  called compression probability in \cite{BenczurK15}. We also use a vertex-degree threshold defined by  $\zeta = \phi \Delta_{min}$.
+
+\paragraph{Overview.} 
+The algorithm maintains   for every vertex $v \in V(H)$ a set $S_v$, which is   a subset of selected incident edges $\textsc{Inc}_H(v)$ of $v$, and  maintains the cut sparsifier $\tilde{H}$ to be the union of these selected edges, i.e., $\tilde{H} = \bigcup_v S_v$.  The algorithm further gives  every sampled   edge in $\tilde{H}$ the weight $1/\rho$, and these new weights defines the weight function $\tilde{w}$.
+  For convenience,  we assume that the assigned weight for edges not in $\tilde{H}$ is $0$.
+  
+  
+\begin{algorithm2e}
+\caption{Vertex Sampling.}
+\label{alg:preprocessing}
+
+\SetKwProg{procedure}{Procedure}{}{}
+\SetKwFunction{init}{Init}
+\SetKwFunction{sample}{SampleVertex}
+\SetKwFunction{update}{EdgeUpdate}
+\procedure{\sample{$v$, $H$, $\rho$}}{
+    $S_v \gets \emptyset$\;
+    \tcc{(Implement the loop below using \Cref{thm:fast sampling}).\label{lne:sampleEdge}}
+    \ForEach{$(u,v) \in \textsc{Inc}_H(v)$}{
+        Sample $S_v$    by adding each edge independently with probability $\rho$ 
+    }
+}
+\end{algorithm2e} 
+
+\paragraph{Initialization.} We initialize each set $S_v$, using the procedure $\textsc{SampleVertex}(v, H, \rho)$ described in \Cref{alg:preprocessing}. This procedure is given a vertex $v \in V(H)$ and first empties the set $S_v$ and then samples every edge in $\textsc{Inc}_H(v)$ independently and uniformly at random into a collection $S_v$. Whilst we use in the analysis that every edge is evaluated one after another, we use for efficiency, the following efficient
+subset sampling result,  which allows us to sample a subset of edges in time proportional to the number of edges sampled.
+
+\begin{theorem}[Efficient Subset Sampling, see \cite{knuth1997seminumerical, devroye2006nonuniform, bringmann2012efficient}]\label{thm:fast sampling}
+Given a universe $U$ of size $n$ and a sampling probability $p$. Then, we can compute a set $S \subseteq U$ in worst-case time $O(pn \log n)$ where each element of $U$ is in $S$ with probability $p$ independently. The algorithm succeeds with high probability.
+\end{theorem}
+
+
+\paragraph{Edge Deletions and the Sampling Schedule.} The algorithm maintains a \emph{sampling schedule} $T_{\schedule}(u) \subseteq \mathbb{N}$ for each vertex $u \in V$  that records at which stages  vertex $u$ should be sampled, i.e., at which stage we invoke $\textsc{SampleVertex}(u, H, \rho)$ to replace the current set $S_u$ in the cut sparsifier $\tilde{H}$. We initialize each schedule $T_{\schedule}(u)$ to $\{0\}$ since we run the procedure $\textsc{SampleVertex}(u, H, \rho)$ for every $u \in V$ to initialize the algorithm. 
+ 
+To process an adversarial deletion of edge $(u,v)$ from $H$ at stage $t$, we invoke procedure $\textsc{EdgeDeletion}((u,v),t)$ given in \Cref{alg:update} which adapts the schedule and executes the scheduled sampling procedures. More precisely, the algorithm first adds $t, t + 2^0, t + 2^1, t + 2^2, \dots$ to both $T_{\schedule}(u)$ and $T_{\schedule}(v)$. Moreover, if the degree of one of them is divisible by $\zeta$ (i.e. every $\zeta$ times that an incident edge is deleted to a vertex $z$), we schedule a vertex resampling for all of its neighbors at stages $t, t + 2^0, t + 2^1, t + 2^2, \dots$. While for the current cut-sparsifier only the updates scheduled for stage $t$ affect $\tilde{H}$ directly, the subsequent updates manifest a \emph{proactive} sampling strategy that makes it harder for the adversary to change $\tilde{H}$ to deviate from the promised approximation bound on all cuts. We further point out that once a degree drop was realized at a vertex $c$, we also add the current stage to a set $T_{DegreeUpdate}(c)$. This set serves no direct purpose in our algorithm but is a bookkeeping device that is of crucial importance to our analysis. Once the schedule has been updated, all vertex samplings scheduled for the current stage are executed.
+
+\begin{algorithm2e}
+\caption{Handling an Edge Deletion.}
+\label{alg:update}
+\SetKwProg{procedure}{Procedure}{}{}
+\SetKwFunction{sample}{SampleVertex}
+\SetKwFunction{update}{EdgeDeletion}
+\procedure{\update{$(u,v), t$}}{
+    \ForEach{$z \in \{u,v\}$}{
+        Add $t, t + 2^0, t + 2^1, t + 2^2, t + 2^3, \dots$ to $T_{\schedule}(z)$\;
+        \If(\label{lne:ifDegreeHigh}){$\deg_H(z)$ is divisible by $\zeta$}{
+            Add $t$ to $T_{DegreeUpdate}(z)$ \label{lne:degreeUpdateT} \tcc*[f]{used only for analysis}\;
+            \ForEach{$y \in \mathcal{N}(z)$}
+            {
+                Add $t, t + 2^0, t + 2^1, t + 2^2, t + 2^3, \dots$ to $T_{\schedule}(y)$ \label{lne:neighborInducedStages}
+            }
+        }
+    }
+    \ForEach(\label{lne:foreachSchedule}){$v \in V$ where $t \in T_{\schedule}(v)$}{
+        $S_v \gets$ \sample{$v$, $H$, $\rho$}\;
+        Adjust $\tilde{H} = \bigcup_{u \in V} S_u$ accordingly.
+    }
+}
+\end{algorithm2e}
+
+
+\subsection{Analysis}
+\label{subsec:anaylsisCutSparsifier}
+
+We analyze the above algorithm in three parts:
+\begin{enumerate}
+    \item \label{item:lowerBound} In \Cref{subsec:lowerBoundAdaptiveSparsifier}, we prove a lower bound on the weight of cuts in $\tilde{H}$, i.e.,  we show that for every $X \subseteq V(H)$, with high probability we have 
+    \[
+        |E_H(X, \overline{X})|/2 \leq  w_{\tilde{H}}(E_H(X, \overline{X})).
+    \]
+    \item \label{item:upperBound} We provide an upper bound on cuts in $\tilde{H}$, i.e.,  we show that for every $X \subseteq V(H)$, with high probability we have
+    \[
+        w_{\tilde{H}}(E_H(X, \overline{X})) \leq O(\log n) |E_H(X, \overline{X})|.
+    \]
+    Since it is rather involved to derive the upper bound directly, we first give a simple upper bound in \Cref{subsec:simpleUpperBoundForCutSparsifier} that provides some intuition about the algorithm and our \emph{proactive sampling} approach and provides a first approximation ratio of $\tilde{O}(\Delta_{\max}/(\Delta_{\min}\phi))$. We then improve the upper bound to a logarithmic approximation ratio by refining the analysis in \Cref{subsec:improvingTheUpperBoundForCutSparsifier}.
+    \item Finally we show how to tweak the algorithm slightly, and show that the algorithm can obtain the claimed worst-case update time, the space bound and the guarantees from the bounds \ref{item:lowerBound} and \ref{item:upperBound} which culminates in a proof of \Cref{thm:mainDecrCutSparsifier}. 
+\end{enumerate}
+We point out that the two guarantees on the weight of the cuts in $\tilde{H}$ (weighted by $\tilde{w}$) are only guaranteed at stages where $\min\deg(H) \geq \Delta_{\min}$ and $\Phi(H) \geq \phi$. We implicitly assume that the above guarantees are given in our proofs. 
+
+Throughout the proofs, we use a superscript to indicate the version of a variable or function, for example $H^t$ refers to the graph $H$ at the end of stage $t$. Finally, the following folklore result will be used in various parts of the proof.
+
+\begin{theorem}[Folklore Result]\label{thm:folklore}
+It holds for any positive integer $n$ and $k$  that ${n \choose k} \leq \left(\frac{e \cdot n}{k}\right)^k$.
+\end{theorem}
+
+\subsubsection{Lower Bound}
+\label{subsec:lowerBoundAdaptiveSparsifier} 
+In this section  we establish a lower bound on the weight of any cut in the cut-sparsifier $\tilde{H}$. The main result is summarized in the following lemma.
+
+\begin{lemma} \label{lma:lowerBoundAdaptiveCutSparsifier}
+Throughout the entire algorithm, 
+we have that for any cut $(X, \overline{X})$ at any stage $t$, we have
+\begin{equation}\label{eq:cutSatisfiesLowerBound}
+|E_{H^t}(X, \overline{X})|/2 \leq  \tilde{w}^t(X, \overline{X})
+\end{equation}
+with probability $1- n^{-\alpha}$ for $\alpha > 1$.
+\end{lemma}
+\begin{proof}
+The first crucial observation for the proof is that each edge $(u,v)$ has two chances to appear in the sparsifier $\tilde{H}$: it can be in $S_u$ or it can be in $S_v$. In particular, if $(u,v) \in S_u$, then calling \textsc{VertexSample}$(v,H,\rho)$ cannot remove $(u,v)$ from $\tilde{H}$; the only way it can be removed is via a call to \textsc{VertexSample}$(u,H,\rho)$
+
+To prove the lemma, let us first consider a specific cut $(X, \overline{X})$, where $k = |X|\leq |\overline{X}|$. The main focus of our proof is on establishing that constraint 
+(\ref{eq:cutSatisfiesLowerBound}) is violated for a specific cut $(X, \overline{X})$ at a specific stage $t$ with probability at most $n^{-10\alpha k}$ (this is the result of the final claim in this lemma, \Cref{clm:finalClaimLowerBound}).
+
+We can then obtain 
+\Cref{lma:lowerBoundAdaptiveCutSparsifier} which stipulates that there exists \emph{no} cut that violates constraint (\ref{eq:cutSatisfiesLowerBound}) by taking the union over the violating events for all cuts and obtain that there indeed does not exist such a violating cut with probability at most
+\begin{align*}
+    \mathbb{P}&\left[\bigcap_{X \subseteq V} \{|E_{H^t}(X, \overline{X})|/2 \leq  \tilde{w}^t(E_{\tilde{H}^t}(X, \overline{X}))\}\right] \\
+    &\geq 1 - \mathbb{P}\left[\bigcup_{X \subseteq V} \{|E_{H^t}(X, \overline{X})|/2 >  \tilde{w}^t(E_{\tilde{H}^t}(X, \overline{X}))\}\right] \\
+    &\geq 1 - 2 \cdot \sum_{k=1}^{n/2} {n \choose k} n^{-10\alpha k} \geq 1 - n^{-\alpha}
+\end{align*}
+by using DeMorgan and a simple union bound.
+
+To show that the probability that cut $(X, \overline{X})$ violates Constraint (\ref{eq:cutSatisfiesLowerBound}) at any stage $t$ is at most $n^{-10\alpha k}$, we proceed to prove  
+through the following three steps: 
+\begin{enumerate}
+    \item There is a subset $C_{\geq \epsilon}$ of the vertices in $X$ that carries at least an $(1-\epsilon)$-fraction of the weight of the edges in the cut $(X, \overline{X})$ in $H$, for every $0 \leq \epsilon \leq 1$, and \label{item:subsetCwithMany}
+    \item if Constraint (\ref{eq:cutSatisfiesLowerBound}) is violated, then a large number of the vertices in $C_{\geq \epsilon/4}$ have sampled an extremely small fraction of the edges in the cut that they are incident to, and
+    \item this latter event occurs with extremely small probability.
+\end{enumerate}
+
+To make Item \ref{item:subsetCwithMany} more formal,  let us define the set ${C}_{\geq \epsilon}$ to be the collection of vertices $c \in X$, such that $|E_{H^t}(\{ c \}, \overline{X})| \geq \phi\Delta_{\min} \epsilon$. We can then prove that most edges in $E_{H^t}(X,\overline{X})$ are incident to a vertex in $C_{\geq \epsilon}$.
+
+\begin{restatable}{claim}{almostEntireCutAtFraction}
+\label{clm:concentrationOfEdgesAtCertainVertices}
+Let $\epsilon$ be defined as before, Then, it holds for  every stage $t$ that 
+\begin{equation}
+(1-\epsilon)|E_{H^t}(X, \overline{X})| \leq  |E_{H^t}({C}_{\geq \epsilon}, \overline{X})|.
+\end{equation}
+\end{restatable}
+\begin{proof}
+Since $k = |X|$ and  every vertex in $X$ has degree at least $\Delta_{\min}(H^t) \geq \Delta_{\min}$, it holds that  the total volume of $X$ is $\vol_{H^t}(X) \geq k \cdot \Delta_{\min}$. By the definition of conductance, we therefore have that 
+\begin{equation}\label{eq:manyEdgesInCut}
+|E_{H^t}(X, \overline{X})| \geq \vol_{H^t}(X) \cdot \phi \geq k \phi\Delta_{\min}.
+\end{equation}
+
+Next, observe that every vertex that is not in ${C}_{\geq \epsilon}$ contributes less than $\phi\Delta_{\min} \epsilon$ edges to $E_{H^t}(X \setminus C_{\geq \epsilon}, \overline{X})$. However, since there are at most $k$ vertices in $X \setminus C_{\geq \epsilon}$, we have that 
+\begin{equation} \label{eq:fewEdgesInRestrCut}
+    |E_{H^t}(X \setminus C_{\geq \epsilon}, \overline{X})| < k \phi\Delta_{\min}\epsilon.
+\end{equation}
+Combining  (\ref{eq:manyEdgesInCut}) and (\ref{eq:fewEdgesInRestrCut}), we have that at least a $(1-\epsilon)$-fraction of all edges in the cut has to be incident to a vertex in ${C}_{\geq \epsilon}$.
+\end{proof}
+
+Next, let us define the notion of underestimating.
+
+\begin{definition}\label{def:underestimating}
+For each vertex $c \in C_{\geq \epsilon}$, stage $t$ and a real number $\beta$, we say that $c$ is $\beta$-underestimating at stage $t$ if 
+\[
+\tilde{w}^t(\{ c \}, \overline{X}) \leq \beta \cdot |E_{H^t}(\{ c \}, \overline{X})|.
+\]
+We say that $c$ is $\beta$-underestimating if there exists a stage $t$ where it is $\beta$-underestimating at stage $t$.
+\end{definition}
+
+We point out that $\tilde{w}^t(\{ c \}, \overline{X})$ in $\tilde{H}^t$ is lower bounded by the number of edges in $S_c$ at stage $t$ time $1/\rho$, since an edge $(x,y)$ is in $\tilde{H}$ with weight $1/\rho$ if it is sampled into either the set $S_x$ or $S_y$. For the remaining part  of the proof,  for each edge $(x,y)$ in the cut with $x \in X$ and $y \in \overline{X}$ we only  focus  on whether $(x,y)$ is present in $S_x$, as this is sufficient to establish the lower bound. The following claim will be used in our analysis.
+ 
+\begin{claim}\label{clm:ifLemmaVioThenManyAlphaUnderestimating}
+If $|E_{H^t}(X, \overline{X})|/2 > \tilde{w}^t(X, \overline{X})$, then there are  at least $\eta = \phi k \Delta_{\min}/(8\Delta_{\max})$ vertices $C$ in $C_{\geq 1/20}$ that are $3/4$-underestimating.
+\end{claim}
+\begin{proof}
+Assume for contradiction that $C$, the set of $3/4$-underestimating vertices is of size less than $\eta$. Observe that every vertex $c$ in $C_{\geq 1/20} \setminus C$ satisfies at any stage $t$ that
+\[
+\tilde{w}^t(\{ c \}, \overline{X}) > 3/4 \cdot |E_{H^t}(\{ c \}, \overline{X})|
+\]
+Now, if $C$ was empty, then we could lower bound the number of edges in $|E_{H^t}(C_{\geq 1/20}, \overline{X})|$ by $(19/20)k\phi\Delta_{\min}$ using \Cref{clm:concentrationOfEdgesAtCertainVertices}. To account for the fact that $C$ might not be empty, and at most $ \eta$ vertices in $C$ could potentially have no incident edges in $\tilde{H}^t$. But since the maximum degree is bounded by $\Delta_{\max}$, we have
+\begin{align*}
+    \tilde{w}^t(X, \overline{X}) \geq (19/20)\tilde{w}^t(C_{\geq 1/20}, \overline{X}) &> (19/20)(3/4) \cdot |E_{H^t}(C_{\geq 1/20}, \overline{X})| - \eta \cdot \Delta_{\max} \\
+    &> (7/10) \cdot |E_{H^t}(C_{\geq 1/20}, \overline{X})| - \phi k \Delta_{\min}/8 \\
+    &> (1/2) \cdot |E_{H^t}(C_{\geq 1/20}, \overline{X})|\\
+    &\geq |E_{H^t}(X, \overline{X})|/2,
+\end{align*}
+which leads to a   contradiction. Hence, the statement follows.
+\end{proof}
+
+Let us now prove the final crucial claim where we use the following version of a classic Chernoff bound.
+
+\begin{theorem}[Scaled Chernoff Bound]
+\label{thm:scaledChernoff}
+Let $Y = \sum_i Y_i$, where each random variable $Y_i \in [0,W]$ for some $W > 0$, and $\{Y_i\}_i$ are independently distributed. Then, it holds for any $0 < \delta < 1$ that
+\[
+    \mathbb{P}[Y < (1-\delta)\mathbb{E}[Y]] \leq e^{-\frac{\delta \mathbb{E}[Y]}{ 2W}}.
+\]  
+\end{theorem}
+
+\begin{claim}
+\label{clm:alphaUnderestimateSeldom}
+For any subset $C \subseteq C_{\geq 1/20}$ of size $\ell$, the probability that \emph{all} vertices in $C$ are $3/4$-underestimated at some stage $t$ is at most $n^{-\frac{2^6(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}\ell}$.
+\end{claim}
+\begin{proof}
+The algorithm proceeds by repeatedly calling $\textsc{SampleVertex}(v, H, \rho)$ for various vertices $v \in V$. Let $c_1$ be the first vertex in $C$ for which $\textsc{SampleVertex}$ is called, let $c_2$ be the second, and so on. Note that we could have $c_i = c_j$, if a $\textsc{SampleVertex}$ is called twice for some vertex in $C$. 
+Let  $Y_i$ be the boolean random variable that is true if (1) at the time that $\textsc{SampleVertex}(v, H, \rho)$ is called we have $c_i \in C_{\geq 1/20}$ and (2) after the new $S_{c_i}$ is sampled we have that $c_i$ is $\alpha$-underestimating. 
+
+We now observe that if $c_i \in C_{\geq 1/20}$ we have 
+\begin{align*}
+    \mathbb{P}&[Y_i \;|\; Y_0, Y_1, Y_2, \dots, Y_{i-1}, c_i \in C_{\geq 1/20} ] \\ 
+    &= \mathbb{P}\left[\tilde{w}^t(\{ c \}, \overline{X}) < 3/4 \cdot |E_{H^t}(\{ c \}, \overline{X})|\right] \\
+    &\leq  e^{-\frac{|E_{H^t}(\{ c \}, \overline{X})|\rho}{16}} \\
+    &\leq  e^{-\frac{\phi\Delta_{\min}\rho}{2^9}} \\
+    &<  n^{-\frac{2^7(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}}, 
+\end{align*}
+where we use that the sampling of edges incident to $c$ is independent of previous events in the first step, and therefore the probability is exactly the probability that $c$ is $3/4$-underestimating at the particular stage $t$. But this in turn is based on $|E_{H^t}(\{ c \}, \overline{X})|$ independent edge sampling experiments that have value $0$ or $1/\rho$. The first inequality comes from the scaled Chernoff bound in \Cref{thm:scaledChernoff} and finally we use the definition of $C_{\geq 1/20}$ which implies that there are at least $\phi\Delta_{\min}/20$ edges in the set and plug in $\rho = \frac{2^{16}(\alpha+1)\log n \Delta_{\max} }{\Delta_{\min}^2\phi^2}$ explicitly.
+
+We further note that if $c_i \notin C_{\geq 1/20}$, then the probability of $Y_i$ is $0$ by definition. 
+
+Now, note that are clearly at most $mn$ vertices $c_i$, and hence at most $mn$ variables $Y_i$: the adversary can perform at most $m$ deletions, and, as a very rough upper bound, each deletion can at most lead to a resampling of each of the $\ell \leq n$ vertices in $C$. We further note that we have 
+\begin{align*}
+\lefteqn{\mathbb{P}[\textrm{at least } \ell \textrm{ of the } Y_i \textrm{ are true}]}\\
+& \leq \mathbb{P}[\textrm{at least } \ell \textrm{ vertices in } C_{\geq 1/20} \textrm{ are } 3/4\textrm{-underestimating at time } t ].
+\end{align*}
+This is straight-forward to see from the fact that if at least $\ell$ vertices in $C_{\geq 1/20}$ are underestimating at some stage, then for each of them there is a distinct variable $Y_i$ that evaluates to true.  We thus have that
+\[
+    \mathbb{P}\left[\bigcup_{0\leq t\leq m} \bigcap_{c \in C_{\geq 1/20}} \left\{\tilde{w}^t(\{ c \}, \overline{X}) \leq 3/4 \cdot |E_{H^t}(\{ c \}, \overline{X})|\right\}\right] \leq  \mathbb{P}\left[\bigcup_{I \subseteq [mn], |I| \geq \ell} \bigcap_{i \in I} Y_i \right]
+\]
+
+Finally, we can use a union bound and, since we can find a strict time-wise ordering of the indices in any set $I$, we can apply the chain rule to obtain
+\begin{align*}
+    \mathbb{P}\left[\bigcup_{I \subseteq [mn], |I| \geq \ell} \bigcap_{i \in I} Y_i \right]
+   &\leq \sum_{I \subseteq [mn], |I| \geq \ell} \mathbb{P}\left[ \bigcap_{i \in I} Y_i \right] \\
+   &= \sum_{i_1 < i_2 <\dots < i_{k}\subseteq [mn], k \geq \ell} \;\;\prod_{j = 1}^k \mathbb{P}\left[ Y_{i_j} | Y_{i_1}, Y_{i_2}, \dots, Y_{i_{j-1}} \right]
+\end{align*}
+and since each term $\mathbb{P}\left[ Y_{i_j} | Y_{i_1}, Y_{i_2}, \dots, Y_{i_{j-1}} \right]$ is upper bounded by $n^{-\frac{2^7(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}} $ as shown before (here we can use the law of total probability to condition on a subset of the variables $Y_1,Y_2, \dots, Y_{i-1}$), we can finally obtain
+\[
+    \sum_{i_1 < i_2 <\dots < i_{k} \subseteq [mn], k \geq \ell} \;\;\prod_{j = 1}^k \mathbb{P}\left[ Y_{i_j} | Y_{i_1}, Y_{i_2}, \dots, Y_{i_{j-1}} \right]
+   \leq {mn \choose \ell} \prod_{j = 1}^\ell n^{-\frac{2^7(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}}.
+\]
+The last term can be upper bounded by $\left(\frac{emn}{\ell}\right)^\ell n^{-\frac{2^7(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}\ell} $. To see that this is at most $n^{-\frac{2^6(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}\ell} $, note that $\left(\frac{emn}{\ell}\right)^\ell \leq n^{5\ell}$ by \Cref{thm:folklore} while $\frac{2^7(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}\ell > 10\ell$.
+\end{proof}
+
+It remains to combine the last two  claims to finish the proof of the lemma.
+
+\begin{claim}
+\label{clm:finalClaimLowerBound}
+The probability that at any stage $t$, 
+\[
+|E_{H^t}(X, \overline{X})|/2 >  \tilde{w}^t(E_{H^t}(X, \overline{X}))
+\]
+is at most $n^{-10 \alpha k}$.
+\end{claim}
+\begin{proof}
+We have by \Cref{clm:ifLemmaVioThenManyAlphaUnderestimating} that
+\begin{align*}
+    \mathbb{P}&\left[\bigcup_{t=0}^{m} \{|E_{H^t}(X, \overline{X})|/2 >  \tilde{w}^t(X, \overline{X})\}\right] \\
+    &\leq \mathbb{P}\left[ \bigcup_{C \subseteq C_{\geq 1/20}, |C| \geq \eta} \{ \exists\mbox{ a stage }t \mbox{ where every vertex in } C \mbox{ is } 3/4\mbox{-underestimated}\}\right]\\
+    &\leq \sum_{C \subseteq C_{\geq 1/20}, |C| \geq \eta} \mathbb{P}\left[ \exists\mbox{ a stage }t \mbox{ where every vertex in } C \mbox{ is } 3/4
+    \mbox{-underestimated}\right]\\
+    &\leq \sum_{C \subseteq C_{\geq 1/20}, |C| \geq \eta} n^{-\frac{2^6(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}\eta} \leq {n \choose \eta} n^{-\frac{2^6(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}\eta} \leq \left(\frac{en}{\eta}\right)^{\eta} \cdot n^{-\frac{2^6(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}\eta} < n^{-10 \alpha k}
+\end{align*}
+where the second inequality stems from a union bound, we then use \Cref{clm:alphaUnderestimateSeldom} to derive the next inequality, and finally we use \Cref{thm:folklore} and plug in the value of $\eta = \phi k \Delta_{\min}/(8 \Delta_{\max})$.
+\end{proof}
+This completes the proof of the lemma.
+\end{proof}
+
+\subsubsection{A Simple Upper Bound on the Approximation}
+\label{subsec:simpleUpperBoundForCutSparsifier}
+
+In this section, we give an  upper bound on how much $\tilde{H}$ overestimates $H$. The central to our proof is the following lemma.
+
+\begin{restatable}{lemma}{arbitrarySetUpperBound}
+\label{clm:simpleUpperBound}
+It holds for any stage $t$,  any set of edges $E' \subseteq E(H^0)$, and any $\ell \in \mathbb{R}^+$ that 
+\[
+    \mathbb{P}\left[\tilde{w}^t(E') \geq \ell \right] \leq \left(\frac{2e^2 \lg t \cdot |E'|}{\ell}\right)^{\ell \rho}
+\]
+where $\tilde{w}^t$ is the weight function of $\tilde{H}^t$ that assigns edges in $\tilde{H}^t$ weight $1 / \rho$ and edges not in $\tilde{H}^t$ weight $0$.
+\end{restatable}
+
+ 
+To explain why the lemma above is the key to our $O(\log n)$-approximation result shown in the next section, we apply the lemma in a straight forward manner to obtain the following upper bound result.
+
+
+\begin{theorem}
+\label{clm:simpleApprox}
+At all stages $t$, we have that $\tilde{H}$ forms an $\tilde{O}\left(\frac{\Delta_{\max}}{\phi \Delta_{\min}}\right)$-approximate cut-sparsifier of $H$ with probability at least $1 - n^{-\alpha}$ for any constant $\alpha > 0$.
+\end{theorem}
+\begin{proof}
+For any cut $(X, \overline{X})$, where $k = |X| \leq |\overline{X}|$, we use \Cref{clm:simpleUpperBound} on the edges $E_{H^0}(X, \overline{X})$, where we set $\ell = 4e^2 \cdot \lg n \cdot |E_{H^0}(X, \overline{X})|$ and obtain that
+\begin{align} \label{eq:upperBoundOn0Version}
+\mathbb{P}&\left[\tilde{w}^t(E_{H^0}(X, \overline{X})) \geq 4e^2 \cdot \lg n \cdot |E_{H^0}(X, \overline{X})| \right]
+\leq 2^{-4e^2 \cdot \lg n \cdot |E_{H^0}(X, \overline{X})| \rho}
+\end{align}
+Further, we have that $X$ has volume at least $k \cdot \Delta_{\min}$ and since it forms the smaller side of the cut, we have by expansion of $H$ that $|E_{H}(X, \overline{X})| \geq \phi \cdot k \cdot \Delta_{\min}$ at any stage under consideration. Thus, 
+\begin{align} \label{eq:upperBoundOnVersionSimpler}
+    2^{-4e^2 \cdot \lg n \cdot |E_{H^0}(X, \overline{X})| \rho} \leq 2^{-4e^2 \cdot \lg(n) \phi \cdot k \cdot \Delta_{\min} \rho} \leq n^{-(\alpha+2)k}
+\end{align}
+because $\rho = \rhoValue$. Further, we have
+\[
+    \frac{|E_{H^0}(X, \overline{X})|}{|E_{H}^t(X, \overline{X})|} \leq \frac{\Delta_{\max} k}{\phi \Delta_{\min} k} =\frac{\Delta_{\max}}{\phi \Delta_{\min}}.
+\]
+because the $k$ vertices in $X$ have maximum degree $\Delta_{\max}$ which upper bounds the size of the cut and the minimum degree of each vertex is $\Delta_{\min}$ and a $\phi$-fraction of these incident edges is in the cut by the definition of conductance.
+
+Thus, combining with   (\ref{eq:upperBoundOn0Version}) and (\ref{eq:upperBoundOnVersionSimpler}) it holds   with probability at least $n^{-(\alpha+2)k}$  that
+\[
+    \tilde{w}^t(E_{H^t}(X, \overline{X})) \leq  \frac{\Delta_{\max}}{\phi \Delta_{\min}} \cdot \tilde{w}^t(E_{H^0}(X, \overline{X})) \leq \frac{4e^2 \cdot \lg n \Delta_{\max}}{\phi \Delta_{\min}}  \cdot |E_{H^0}(X, \overline{X})|.
+\]
+It follows that if we use the analysis above for any cut and then use a union bound over all cuts and stages, we obtain
+\begin{align*}
+\mathbb{P}&\left[ \text{At some stage, } \tilde{H} \text{ is not a } \left(\frac{4e^2\Delta_{\max}}{\phi \Delta_{\min}} \lg n\right) \text{ cut-sparsifier of } H\right]\\
+&= \mathbb{P}\left[\exists t, \exists (X, \overline{X}), \tilde{w}^t(E_{H^0}(X, \overline{X})| \geq 4e^2 \cdot \lg n \cdot |E_{H^0}(X, \overline{X})|\right] \\
+&\leq \bigcup_{\substack{0 \leq t \leq m,\\ 1 \leq k \leq n/2,\\ X \subseteq V, k = |X|}} \mathbb{P}\left[\tilde{w}^t(E_{H^0}(X, \overline{X})) \geq 4e^2 \cdot \lg n \cdot |E_{H^0}(X, \overline{X})| \right] \\
+&\leq n^{-\alpha}. \qedhere
+\end{align*}
+\end{proof}
+
+Now we are ready to prove  \Cref{clm:simpleUpperBound}.
+ 
+
+\begin{proof}[Proof of \Cref{clm:simpleUpperBound}]
+Let us begin the proof by formalizing the random process that leads to the sparsifier $\tilde{H}^t$. %
+The algorithm can be viewed  as repeatedly performing edge-experiments, each of which takes some edge $(u,v)$ and adds it to $S_u$ with probability $\rho$. Let $Z_0$ correspond to the first experiment performed by the algorithm,  $Z_1$ correspond to the second one, and etc.  We set $Z_i = 1$ if the corresponding edge $(u,v)$ was indeed sampled into $S_u$. Notice that,  regardless of the values of $Z_0, \ldots Z_{i-1}$, we have that the probability of $Z_i$ to evaluate to true is $\rho$.  Recall that time $t'$ refers to the state of the algorithm after $t'$ adversarial updates, and before $t'+1$ adversarial updates. Each experiment $Z_i$ is concerned with sampling some particular edge $(u,v)$ into a set $S_z$ for $z \in \{u,v\}$ and occurs at some particular time $t'$.
+
+For convenience, we introduce the boolean random variables $Z_{z, (u,v)}^{t'}$ where $z \in \{u,v\}$ such that $Z_{z, (u,v)}^{t'}$ is true if and only if
+\begin{itemize}
+    \item there exists an experiment $Z_i$ that is conducted at stage $t'$ and concerned with sampling the edge $(u,v)$ into the set $S_z$, {\bf and}
+    \item that experiment $Z_i$ is successful. 
+\end{itemize}
+With this set-up in place let us describe how to express the event that an edge $(u,v)$ is in $\tilde{H}^t$ using the notation defined so far: if the edge $(u,v)$ is in $\tilde{H}^t$ then we have that the edge $(u,v)$ is in the set $S_u$ \emph{or} in the set $S_v$ at stage $t$, i.e. $(u,v) \in S^t_z$ for some $z\in\{u,v\}$. Further, in order to be in such a set $S^t_z$ there must have been some experiment $Z_{z, (u,v)}^{t'}$ that was successful \emph{and} the set $S_z$ was not resampled thereafter, i.e. at no stage $t''$ after stage $t'$ and before (or including) stage $t$ was scheduled in $\mathcal{T}_{\schedule}(z)$.
+
+Let us summarize our discussion formally as follows:
+\begin{align*}
+    \{ (u,v) \in \tilde{H}^t \} &= \{ (u,v) \in S_u^t\} \;\bigcup\; \{ (u,v) \in S_v^t\} \\&= \left\{ \bigcup_{t'= 0, z \in \{u,v\}}^{t} \left( Z_{z, (u,v)}^{t'} \; \land \not\exists t'' \in \mathcal{T}_{\schedule}(z), t' <
+    t'' \leq t \right) \right\}.
+\end{align*}
+Here, we point out that the set $\mathcal{T}_{\schedule}(z)$ is a random set depending on the entire update sequence. However, as the key to our analysis is to order events time-wise, we henceforth argue about the event where $\mathcal{T}^{t'}_{\schedule}(z)$ is in place of $\mathcal{T}_{\schedule}(z)$, that is instead of considering the final update schedule $\mathcal{T}_{\schedule}(z)$ for vertex $z$, we consider only the schedule $\mathcal{T}^{t'}_{\schedule}(z)$ that the algorithm learnt during stage $t'$. It is not hard to observe that
+\begin{align}\label{eq:subsetEventT}
+   \left\{ \bigcup_{t'= 0, z \in \{u,v\}}^{t} \left( Z_{z, (u,v)}^{t'} \; \land \not\exists t'' \in \mathcal{T}_{\schedule}(z), t' <
+    t'' \leq t \right) \right\}\\ 
+    \subseteq \left\{ \bigcup_{t'= 0, z \in \{u,v\}}^{t} \left( Z_{z, (u,v)}^{t'} \; \land \not\exists t'' \in \mathcal{T}^{t'}_{\schedule}(z), t' <
+    t'' \leq t \right) \right\}
+\end{align}
+since the set $\mathcal{T}^{t'}_{\schedule}(z) \subseteq \mathcal{T}_{\schedule}(z)$ and therefore a stage $t'$ might now be considered even if at a later stage $t''$ (still before or at $t$) new stages are added to $\mathcal{T}_{\schedule}(z)$.
+
+Let us now focus on the second part of the event. To ease the discussion, let us introduce the concept of $u$ and $(u,v)$-relevance. 
+
+\begin{definition}[$u$-relevant] For any vertex $u \in V$, and stage $t'$, we say that stage $t'$ is $u$-relevant if there exists no index $t'' \in \mathcal{T}^{t'}_{\schedule}(u)$ with $t' < t'' \leq t$.
+\end{definition}
+\begin{definition}[$(u,v)$-relevant]
+For any edge $(u,v)$ and stage $t'$, we say that an experiment $Z_i$ that is evaluated at stage $t''$ and concerned with edge $(x,y)$ is $(u,v)$-\emph{relevant} if $(x,y) = (u,v)$, $t' = t''$ and $t''$ is $u$-\emph{relevant} or $v$-\emph{relevant}.
+\end{definition}
+
+The concept of relevance is crucial to our analysis, because an edge $(u,v)$ can only end up in $\tilde{H}^t$ as a result of some $(u,v)$-relevant experiment $Z_i$ at time $t' \leq t$; any experiment that is not $(u,v)$-relevant, either does not concern edge $(u,v)$, or it occurs at a non-relevant time $t'$, in which case both $S_u$ and $S_v$ will be resampled in the time interval $(t',t]$, so experiment $Z_i$ cannot be the one responsible for adding edge $(u,v)$ to up in $\tilde{H}^t$.
+
+In the next claim, we argue that there is only a small number of $u$-relevant stages, and therefore only a small number of $(u,v)$-relevant experiments for each edge $(u,v)$.
+
+\begin{restatable}{claim}{clmSchedule}
+\label{clm:fewEvents}
+For every vertex $u$, there are at most $\lg t$ stages that are $u$-\emph{relevant}. Moreover, for every edge $(u,v)$, there are at most $2\lg t$ experiments that are $(u,v)$-\emph{relevant}.
+\end{restatable}
+\begin{proof}
+We have that for each \emph{relevant} stage $t'$ that there is no index $t'' \in \mathcal{T}^{t'}_{\schedule}(u)$ with $t' < t'' \leq t$. Thus, in order to create a \emph{relevant} stage $s' \leq t$ after $t'$, there has to be an adversarial update that \emph{touches} $u$ (either directly by deleting an edge incident to $u$ or indirectly by decreasing the degree of a neighbor of $u$), at some stage $s$, where $t' < s \leq s' \leq t$ such that $s'$ is added to $\mathcal{T}_{schedule}(u)$. 
+
+But observe that then,   \Cref{alg:update} also adds stages $s, s+2^0, s+2^1, s+ 2^2, \dots$ to $\mathcal{T}_{\schedule}(u)$ during the same update procedure. This implies that
+\[
+s' \geq s + 2^{\lceil\lg (t - s) \rceil - 1} 
+\]
+since we have that the stage $s + 2^{\lceil\lg (t - s) \rceil - 1} \leq s + 2^{\lg (t - s)} \leq s + t - s = t$ occurs before or at $t$, so each stage before $s + 2^{\lceil\lg (t - s) \rceil - 1}$ cannot satisfy the condition. 
+
+But this implies that $s' - t' \geq s + 2^{\lceil\lg t - s \rceil - 1} - t' \geq s + (t - s)/2 - t' \geq (t-t')/2$ which in turn implies that between any two \emph{relevant} stages, the distance between the stage and $t$ halves. But this upper bounds the number of \emph{relevant} stages by $\lg t$. The second statement of the claim follows immediately from the first.
+\end{proof}
+
+Equipped with the developed notation and \Cref{clm:fewEvents}, we can now lay out the strategy to finish our proof: we next prove that for every set $F \subseteq E'$ of edges, the probability that \emph{all} edges $F$ are in $\tilde{H}^t$ is small. Once this proof is established, we can prove our lemma by taking a union bound over all large sets of edges, and show that   no large subset of $E'$ is contained in $\tilde{H}^t$ with high probability. 
+
+We start this proof by defining the concept of $F$-relevance which is a straight-forward extension of $(u,v)$-relevance.
+
+\begin{definition}[$F$-relevant] For any set $F \subseteq E'$, we say that an experiment $Z_i$ is $F$-\emph{relevant} if $Z_i$ is \emph{relevant} for some edge $(u,v) \in F$.
+\end{definition}
+We make two crucial observations. The first observation is that the $F$-relevance of an experiment $Z_i$ depends only on events that occurred before the experiment $Z_i$ was carried out. This follows since we update the schedule $T_{\schedule}(u)$ for every $u$ before we carry out new experiments at each stage. Thus, when the experiment is conducted, we can already check whether it is $F$-relevant.
+
+\begin{observation}
+\label{obs:dependentOnPast}
+Whether $Z_i$ is $F$-relevant depends on the variables $Z_0, Z_1, \dots, Z_{i-1}$ and the updates issued by the adversary up to stage $t'$.
+\end{observation}
+
+But since $F$-relevance only depends on information that was accessible before the experiment $Z_i$ was evaluated, it is straight-forward to conclude that conditioning on $F$-relevance does not change the probability of $Z_i$ which is set to true with probability $\rho$ independent of past events. 
+
+\begin{observation}
+\label{obs:independentOfPast}
+For every experiment $Z_i$,
+\[
+    \mathbb{P}[Z_i \;|\; Z_i \mbox{ is } F \mbox{-relevant}] = \rho
+\]
+\end{observation}
+
+Then for any fixed set $F \subseteq E'$, we define a new stochastic process $X_1, X_2, \dots$ where $X_i$ is the random indicator variable for the event that
+\begin{itemize}
+    \item the adversary performs at least $i$ $F$-relevant experiments, \emph{and}
+    \item the $i$-th $F$-relevant experiment succeeds.
+\end{itemize}
+
+We now introduce another key observation, which follows from the two above observations. Here, we use the fact if we reach the $i$-th $F$-relevant experiment $Z_{j}$ for some $j$, then the variables $X_1, X_2, \dots, X_{i-1}$ have already been determined, and since each experiment uses fresh randomness, $Z_j$ will be true with probability $\rho$ regardless of the outcomes of $X_1, X_2, \dots, X_{i-1}$.
+
+\begin{observation}
+\label{clm:probForXi}
+We have for any $i$ that $\mathbb{P}[X_i = 1 | X_1, X_2, \dots, X_{i-1}] \leq \rho$.
+\end{observation}
+
+We note a subtlety in the observation above. The outcomes $X_1, \ldots X_{i-1}$ can influence $X_i$, because it is possible that the adversary's strategy is such that if $X_1, \ldots X_{i-1}$ are all true, then there simply will not be an $i$-th $F$-relevant experiment, so $X_i$ will necessarily be $0$. That is why we could not have strict equality in the observation above. But what we do know is that, even if the $i$-th $F$-relevant experiment does occur, its probability of success is at most $\rho$.
+
+Now we can prove the following claim. 
+
+\begin{claim}
+\label{clm:exactlyFinH}
+For any set $F \subseteq E'$, the probability that every edge in $F$ is contained in $\tilde{H}^t$ is at most $(2e\lg t \cdot \rho)^{|F|}$. 
+\end{claim}
+\begin{proof}
+Letting $X_1, X_2, \dots$ refer to stochastic process as before, we observe that 
+\[
+\{ F \subseteq \tilde{H}^t\} \subseteq \left\{\sum_i X_i \geq |F|\right\}
+\]
+because in order to have $|F|$ edges sampled there have to be at least $|F|$ successful $F$-relevant experiments.
+
+Now we observe that, since each experiment that is $F$-relevant has to be $(u,v)$-relevant for $(u,v) \in F$ and there are at most $2|F|\lg t$ such experiments by \Cref{clm:fewEvents}, it holds  that $X_{i} = 0$ for $i > 2|F| \lg t$. 
+
+To calculate the probability of the event $\left\{\sum_i X_i \geq |F|\right\}$ which gives and upper bound on the desired probability, we can consider all configurations of indices, i.e. all sets of at least $|F|$ indices that are distinct and in the range $[1, 2|F| \lg t]$ and calculate the probability that \emph{all} variables $X_i$ with the chosen indices realize to $1$. Formally,
+\[
+\mathbb{P}\left[\sum_i X_i \geq |F|\right] = \mathbb{P}\left[ \bigcup_{\substack{k_1 < k_2 < \dots < k_{|F|} \\ \subseteq [1, 2|F|\lg t]}} \bigcap_{\ell = 1}^{|F|} X_{k_\ell} = 1\right].
+\]
+By a union bound, it is straight-forward to obtain that 
+\[
+\mathbb{P}\left[ \bigcup_{\substack{k_1 < k_2 < \dots < k_{|F|} \\ \subseteq [1, 2|F|\lg t]}} \bigcap_{\ell = 1}^{|F|} X_{k_\ell} = 1\right] \leq  \sum_{\substack{k_1 < k_2 < \dots < k_{|F|} \\ \subseteq [1, 2|F|\lg t]}} \mathbb{P}\left[\bigcap_{\ell = 1}^{|F|} X_{k_\ell} = 1\right].
+\]
+Finally,     using the chain rule to expand the right-hand terms and  using \Cref{clm:probForXi} to the product terms (combined with a straight-forward application of the law of total probability), we obtain the final bound
+\begin{align*}
+\sum_{\substack{ k_1 < k_2 < \dots < k_{|F|} \\ \subseteq [1, 2|F|\lg t]}} \mathbb{P}\left[\bigcap_{\ell = 1}^{|F|} X_{k_\ell} = 1\right] &= \sum_{\substack{ k_1 < k_2 < \dots < k_{|F|} \\ \subseteq [1, 2|F|\lg t]}} \prod_{\ell = 1}^{|F|} \mathbb{P}\left[ X_{k_\ell} = 1 \;|\; X_{k_1}, X_{k_2}, \dots, X_{k_{\ell -1}}\right]\\
+&\leq \sum_{\substack{ k_1 < k_2 < \dots < k_{|F|} \\ \subseteq [1, 2|F|\lg t]}} \prod_{\ell = 1}^{|F|} \rho = {2|F| \lg t \choose |F|} \cdot \rho^{|F|}
+\end{align*}
+The bound in our lemma is then obtained by using the Folklore \Cref{thm:folklore}.
+\end{proof}
+
+We can thus finally bound the probability that we were originally interested in by taking a union bound over all sets $F \subseteq E'$ of size $\ell \rho$ (since each edge is assigned weight $1/\rho$ in $\tilde{H}$) and obtain 
+\[
+    \mathbb{P}[|\tilde{w}^t(E') \geq \ell] \leq \mathbb{P}\left[\bigcup_{F \subseteq E', |F| \geq \ell \rho} F \subseteq \tilde{H}^t\right] \leq \left(\frac{2e |E'|}{\ell \rho}\right)^{\ell \rho} (e \lg t \cdot \rho )^{\ell \rho} = \left(\frac{2e^2 \lg t \cdot |E'|}{\ell}\right)^{\ell \rho}
+\]
+using a union bound, \Cref{clm:exactlyFinH} and again the folklore result ${n \choose k} \leq \left(\frac{e \cdot n}{k}\right)^k$.
+\end{proof}
+
+\subsubsection{An Improved Upper Bound on the Approximation}
+\label{subsec:improvingTheUpperBoundForCutSparsifier}
+
+Finally, we discuss how to refine our analysis to achieve an $O(\log n)$-approximation. We note that in the previous upper bound proof, we have at no point exploited that we resample neighbors once a vertex has lost $\zeta$ of its incident edges, as described in \Cref{lne:ifDegreeHigh} in \Cref{alg:update}. This is our main tool to improve the approximation ratio, since it gives us a way to ``restart'' a part of the cut sparsifier where the initial sample is no longer representative of the underlying edge set. The main result of this section is summarised as follows:
+
+
+\begin{restatable}{theorem}{mainApproxUpperBound}
+\label{thm:upperBoundCutSparsifier}
+At all stages $t$, we have that $\tilde{H}$ is an $O(\log n)$-approximate cut sparsifier of $H$ with high probability, i.e. with probability $1 - n^{-\alpha}$.
+\end{restatable}
+
+We can derive the above theorem by refining the proof of \Cref{clm:simpleUpperBound} to obtain the following result and then by taking a union bound over all stages and cuts, similarly to the way we derived \Cref{clm:simpleApprox}.
+
+\begin{lemma}\label{lma:keyLemmaUpperBoundCutSparsifier}
+For any cut $(X,\overline{X})$, $k = |X| \leq |\overline{X}|$, at any stage $t$, we have that
+\begin{equation}
+\label{eq:OversampleRefinedWithLowProb}
+    \mathbb{P}\left[\tilde{w}^t(E_{H^t}(X, \overline{X})) \geq 8e \lg n |E_{H^t}(X, \overline{X})|\right] \leq n^{-8k(\alpha+1)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Now, in the analysis, we shift our perspective from analyzing events on edges toward analyzing events related to vertices in $X$. To formalize these events, for any vertex $c \in X$, we use the set $T_{DegreeUpdate}(c)$ that accounts for how often the degree of $c$ is decreased by a significant fraction, throughout the course of the algorithm.
+
+More precisely, whenever the degree of $c$ has its degree drop by $\zeta$ edges, we enter the if-statement in \Cref{lne:ifDegreeHigh} of \Cref{alg:update}, add the current stage $t'$ to $T_{DegreeUpdate}(c)$ in  \Cref{lne:degreeUpdateT} and schedule a resampling event for every vertex $y$ in $\mathcal{N}_H(c)$ for $t', t'+2^0, t'+2^1, \dots$. Let us denote by $T_{DegreeUpdate}^{t'}(c)$ the set $T_{DegreeUpdate}(c)$ at the end of stage $t'$. We define the notion of phases.
+
+\begin{definition}
+We say that a vertex $c \in V$ is in \emph{phase} $j$ at stage $t''$, if $|T_{DegreeUpdate}^{t''}(c)| = j$. Informally, $c$ is in phase $j$ at stage $t''$ if up to the end of stage $t''$, there were exactly $j$ stages where a distinct index was added to $T_{DegreeUpdate}(c)$.
+\end{definition}
+
+Using this new concept, let us introduce new notions of relevance for an experiment that incorporates the perspective on vertices and the observation that the edge was sampled within the last phase of the vertex. We therefore introduce a new notion on relevance that focuses on a vertex $c$ and a phase $j$ that the vertex is in. We say an experiment is $(c,j)$-relevant, if it is concerned with an edge that is incident to $c$ {\bf and} in the cut $(X, \overline{X})$ {\bf while} the vertex $c$ is in the $j^{th}$ phase.
+
+\begin{definition}[$(c, j)$-relevant] For any vertex $c \in X$, and integer $j$, we say that an experiment $Z_i$ conducted at stage $t'$ concerned with edge $(u,v)$ is $(c, j)$-relevant if
+\begin{itemize}
+    \item $(u,v) \in E_{H^{t'}}(\{c\}, \overline{X})$, \emph{and}
+    \item $Z_{(u,v)}^{t'}$ is relevant for $(u,v)$, \emph{and}
+    \item $|T_{DegreeUpdate}^{t'}(c)| = j$.
+\end{itemize}
+\end{definition}
+
+We also generalize this notion to any subset $C$ of $X$ where we use function $\iota$ to encode the phase of concern for each vertex $c \in C$.
+
+\begin{definition}[$(C, \iota)$-relevant] For any set $C \subseteq X$, and function $\iota : C \mapsto \mathbb{N}$ that maps any vertex $c \in C$ to an integer $\iota(c)$, we say that an experiment $Z_i$ is $(C, \iota)$-relevant if there is a vertex $c \in C$ such that $Z_i$ is $(c,\iota(c))$-relevant.
+\end{definition}
+
+As before in \Cref{subsec:simpleUpperBoundForCutSparsifier}, we also make some observations regarding each variable $Z_i$ in regard to the new notions of relevance. 
+We first observe that for an experiment $Z_i$, we can test $(c,j)$-relevance using the information from experiments $Z_0, Z_1, \dots, Z_{i-1}$ and the adversarial updates up to the stage during which $Z_i$ is executed. To see this observe that from the adversarial updates up to the current stage, we can construct all schedules $\mathcal{T}_{Schedule}(u)$ for any $u \in V$ and therefore check which edge $(x,y)$ the experiment $Z_i$ is concerned with before the experiment is conducted. Thus, we can also check whether the edge is in $E_{H^{t'}}(\{c\}, \overline{X})$ straight-forwardly. By \Cref{obs:dependentOnPast}, we also have that $(u,v)$-relevance can be determined from this information. Finally, we point out that, since the experiment is conducted at the stage $t'$ after the schedule for stage $t'$ was constructed in \Cref{alg:update}, we can certainly determine whether $|T_{DegreeUpdate}^{t'}(c)| = j$. We summarize our result as follows.
+
+\begin{observation}
+\label{obs:dependentOnPastCJRelevant}
+Whether $Z_i$ conducted at stage $t'$ is $(c,j)$-relevant depends only on the variables $Z_0, Z_1, \dots, Z_{i-1}$ and the updates issued by the adversary up to stage $t'$.
+\end{observation}
+
+Further, similarly to \Cref{obs:independentOfPast}, we can establish that an experiment conditioned on the fact that it is $(c,j)$-relevant has success probability $\rho$.  
+This follows since the outcome, which is determined by  fresh random bits,  evaluates to be true with probability exactly $\rho$, and the information encoded by the conditioning statement, which concerns past events, cannot encode the outcome of the sampling step. 
+
+\begin{observation}
+\label{obs:independentOfPastCJRelevant}
+We have for every experiment $Z_i$ that
+\[
+    \mathbb{P}[Z_i \;|\; Z_i \mbox{ is } (c,j) \mbox{-relevant}] = \rho
+\]
+\end{observation}
+
+Next, let us consider any fixed function $\iota$ that maps every vertex in $X$ to some arbitrary integer in $[0, m]$. We then define a new stochastic process $Y_1^{\iota}, Y_2^{\iota}, \dots$ where $Y_i^{\iota}$ is the random indicator variable for the event that
+\begin{itemize}
+    \item the adversary performs at least $i$ $(X, \iota)$-relevant experiments, \emph{and}
+    \item the $i$-th $(X, \iota)$-relevant experiment succeeds.
+\end{itemize}
+
+By the previous two observations, we immediately derive the following insight. 
+
+\begin{observation}
+\label{obs:probForXiCJRelevant}
+We have for any $i$ that $\mathbb{P}[Y_i = 1 | Y_1, Y_2, \dots, Y_{i-1}] \leq \rho$.
+\end{observation}
+
+Using this set-up, let us define some events of particular interest. Let $\iota$ be an arbitrary function as defined above and $\ell$ an integer, then we denote by $\mathcal{E}^{\iota}_\ell$ the event that
+\begin{itemize}
+    \item $\sum_i |Y_i^{\iota}| \geq \ell$, \emph{and}
+    \item for every vertex $c \in X$, we have that $c$ is in phase $\iota(c)$ at stage $t$.
+\end{itemize}
+Further, define $\mathcal{E}_\ell = \bigcup_{\iota} \mathcal{E}^{\iota}_\ell$, i.e. the event that there exists a function $\iota$ such that $\mathcal{E}^{\iota}_\ell$ occurs.
+
+\begin{claim}\label{clm:numEdgesInSparsifierReducedToIndVar}
+For any $\ell \geq 0$, the event $\{|E_{\tilde{H}^t}(X, \overline{X})| \geq \ell\}$ is a subset of the event $\mathcal{E}_\ell$.
+\end{claim}
+\begin{proof}
+Observe first that at time $t$ there exists a unique function $\iota$ that satisfies the 
+second requirement of event $\mathcal{E}^{\iota}_\ell$, namely, that for every vertex $c \in X$, we have that $c$ is in phase $\iota(c)$ at stage $t$. Further, we observe that when a vertex $c$ enters the last phase $\iota(c)$, then every edge in $E_{\tilde{H}^t}(\{c\}, \overline{X})$ is resampled as can be verified from inspecting \Cref{alg:update}. Thus, the experiment that sampled an edge $(u,v) \in E_{\tilde{H}^t}(\{c\}, \overline{X})$ into the cut-sparsifier is $(c, \iota(c))$-relevant. Thus, every edge sampled into the sparsifier in the cut $(X, \overline{X})$ is $(X, \iota)$-relevant. It is clear that in order to have at least $\ell$ edges in the cut $(X, \overline{X})$ sampled into the sparsifier $\tilde{H}^t$, we must have at least the same number of successful $(X, \iota)$-relevant experiments, and therefore at least that many indicator variables $Y_i^{\iota}$ that evaluate to $1$. 
+\end{proof}
+
+Next let us prove the following claim.
+
+\begin{claim}\label{clm:upperBoundForTauEvent}
+It holds for any function $\iota$ and integer $\eta$  that 
+\[
+\mathbb{P}[\mathcal{E}^{\iota}_\ell \cap \{ |E_{H^t}(X, \overline{X})| = \eta\}] \leq \left(\frac{4e |E_{H^t}(X, \overline{X})| \lg t}{\ell}\right)^\ell \rho^\ell.
+\]
+\end{claim}
+\begin{proof}
+We claim that if there are more than $\eta' = 4\eta \cdot \lg t$ experiments that are $(X, \iota)$-relevant, then we cannot have that every vertex $c$ is in phase $\iota(c)$ at stage $t$ and that $|E_{H^t}(X, \overline{X})| = \eta$. Thus, in this case, the probability of the event is $0$. 
+
+To see this, we first observe that at any stage, the number of edges in the cut $(X, \overline{X})$ is at least $\phi \Delta_{\min}k$ since the volume of $X$ is at least $\Delta_{\min}k$. Now, let us consider for every vertex $c \in X$, the edges in $E_{H}(\{c\}, \overline{X})$ at the stage where the vertex enters phase $\iota(c)$. We observe that only edges that are present at that stage  can be sampled in an experiment that is $(c, \iota(c))$-relevant, by definition. Since we are still in phase $\iota(c)$ at stage $t$ and  the number of vertices in $X$ is at most $k$, we conclude that the number of such edges is at most $|E_{H^t}(X, \overline{X})| + k \zeta$.
+
+By our previous observation and the fact that $\zeta = \phi \Delta_{\min}$, we thus have that at most $2|E_{H^t}(C_{\geq \epsilon}, \overline{X})|$ such edges exists. By \Cref{clm:fewEvents}, we further have that there can be at most $2\lg t$ experiments for every such an edge $(u,v)$ that are $(X, \iota)$-relevant, since every experiment that is $(X, \iota)$ relevant is $(u,v)$-relevant. 
+Thus, the total number of $(X, \iota)$-relevant experiments can be at most $\eta' = 4\eta \cdot \lg t$,
+since   otherwise the event   certainly does not occur in which case the upper bound is trivially given. Otherwise, we have that
+\[
+\mathbb{P}[\mathcal{E}^{\iota}_\ell \cap \{ |E_{H^t}(X, \overline{X})| = \eta\}] \leq \mathbb{P}[ \sum_{i=1}^{\eta'} |Y_i^{\iota}| \geq \ell].
+\]
+Following the analysis in \Cref{clm:exactlyFinH}, we obtain
+\begin{align*}
+    \mathbb{P}[ \sum_{i=1}^{\eta'} |Y_i^{\iota}| \geq \ell] &= \mathbb{P}\left[ \bigcup_{ \substack{k_1 < k_2 < \dots < k_{\ell} \\ \subseteq [1, \eta']}} \bigcap_{\ell = 1}^{\ell} Y_{k_\ell}^{\iota} = 1\right] \\
+    &\leq \sum_{ \substack{k_1 < k_2 < \dots < k_{\ell} \\ \subseteq [1, \eta']}} \prod_{\ell = 1}^{\ell} \mathbb{P}[Y_{k_\ell}^{\iota} = 1 \; | Y^{\iota}_{k_1}, Y^{\iota}_{k_2}, \dots, Y^{\iota}_{k_{\ell-1}} \;]\\
+    & \leq \left(\frac{e \eta'}{\ell}\right)^\ell \rho^\ell
+\end{align*}
+where we use the chain rule, a union bound and \Cref{obs:probForXiCJRelevant} in the first inequality and \Cref{thm:folklore} in the second. We derive the final bound by plugging in the value of $\eta'$.
+\end{proof}
+
+This claim enables us to finish the proof of the lemma. We set $\ell' = 16e \lg n |E_{H^t}(X, \overline{X})|$ and observe that 
+\begin{align*}
+    \mathbb{P}\left[\tilde{w}^t(E_{H^t}(X, \overline{X})) \geq \ell' \right] &= \mathbb{P}\left[|E_{\tilde{H}^t}(X, \overline{X})| \geq \ell' \rho \right]\\
+    &\leq \mathbb{P}\left[\bigcup_{\eta \in [\phi k\Delta_{\min}, k\Delta_{\max}]} \mathcal{E}_{\ell' \rho} \; \cap \; \{|E_{H^t}(X, \overline{X})| = \eta\}\right]\\
+    &= \mathbb{P}\left[\bigcup_{\eta \in [\phi k\Delta_{\min}, k\Delta_{\max}]} (\cup_{\iota} \mathcal{E}_{\ell' \rho}^{\iota}) \; \cap \; \{|E_{H^t}(X, \overline{X})| = \eta\}\right]\\
+    &= \mathbb{P}\left[\bigcup_{\substack{\eta \in [\phi k\Delta_{\min}, k\Delta_{\max}] \\ \text{ any choice of } \iota}} \mathcal{E}_{\ell' \rho}^{\iota} \; \cap \; \{|E_{H^t}(X, \overline{X})| = \eta\}\right]
+\end{align*}
+where we first use that the edge weight in the cut sparsifier is $1/\rho$ and derive the inequality by \Cref{clm:numEdgesInSparsifierReducedToIndVar} and the insight that $|E_{H^t}(X, \overline{X})|$ has to be of size $\eta \in [\phi k\Delta_{\min}, k\Delta_{\max}]$ for some $\eta$ since each of the $k$ vertices in $X$ has maximum degree $\Delta_{\max}$ and minimum degree $\Delta_{\min}$ where a $\phi$-fraction of the total edges is in the cut $(X, \overline{X})$ since we have conductance at least $\phi$ and by \cref{clm:concentrationOfEdgesAtCertainVertices}. This last insight allows us to invoke the law of total probability to derive that summing over the values of $\eta$ we include every possible event. Finally, we expand along the definition of $\mathcal{E}_\ell$.
+
+We then apply a union bound and use \Cref{clm:upperBoundForTauEvent} to derive
+\begin{align*}
+\mathbb{P}&\left[\bigcup_{\substack{\eta \in [\phi k\Delta_{\min}, k\Delta_{\max}] \\ \text{ any choice of } \iota}} \mathcal{E}_{\ell' \rho}^{\iota} \; \cap \; \{|E_{H^t}(X, \overline{X})| = \eta\}\right] 
+\\
+&\leq \sum_{\substack{\eta \in [\phi k\Delta_{\min}, k\Delta_{\max}] \\ \text{ any choice of } \iota}}  \mathbb{P}\left[\mathcal{E}_{\ell' \rho}^{\iota} \; \cap \; \{|E_{H^t}(X, \overline{X})| = \eta\}\right]\\
+&\leq  \sum_{\substack{\eta \in [\phi k\Delta_{\min}, k\Delta_{\max}] \\ \text{ any choice of } \iota}} \left(\frac{4e |E_{H^t}(X, \overline{X})| \lg t}{\ell' \rho}\right)^{\ell' \rho} \rho^{\ell' \rho} \\
+&\leq m^{k+1}  \left(\frac{4e  |E_{H^t}(X, \overline{X})| \lg t}{\ell' \rho}\right)^{\ell' \rho} \rho^{\ell' \rho} \leq m^{k+1}  \left(\frac{4e  |E_{H^t}(X, \overline{X})| \lg t}{\ell' }\right)^{\ell' \rho} 
+\end{align*}
+where we use in the second last step that there are at most $m$ stages, and therefore every vertex in $X$ can be in at most $m$ phases. There are at most $k$ vertices in $X$, so there are at most $m^k$ maps $\iota$. Further there are at most $m$ choices of $\eta$. 
+
+We remind the reader that $\ell' = 16e \lg n |E_{H^t}(X, \overline{X})|$ and $\rho = \rhoValue$. Thus, we finally obtain
+\begin{align*}
+m^{k+1}  \left(\frac{4e  |E_{H^t}(X, \overline{X})| \lg t}{\ell' }\right)^{\ell' \rho} &\leq m^{k+1}  \left(\frac{8e  |E_{H^t}(X, \overline{X})| \lg n }{16e \lg n |E_{H^t}(X, \overline{X})|}\right)^{\ell' \rho}\\
+&\leq m^{k+1} 2^{-\ell' \rho} \leq m^{k+1} 2^{-16e k \lg n (\alpha+2)} \\
+&\leq m^{k+1} n^{-8e k(\alpha+2)} \leq n^{-16k(\alpha+2)}.
+\end{align*}
+and we finally use that $|E_{H^t}(X, \overline{X})| \geq k\Delta_{\min}\phi$, and since $\rho \geq 1/\Delta_{\min}$ we have $\ell' \rho \geq k \cdot 8e \lg t $. This implies the desired result.
+\end{proof}
+
+\subsubsection{Putting it all together}
+\label{subsec:worstCaseForDecrCutSparsifier}
+
+\paragraph{An Algorithm for Worst-Case Update Time.} Let us first consider to use \Cref{alg:update2} in place of \Cref{alg:update}. The difference between the two algorithms is constituted in the change that before, a vertex $z \in \{u,v\}$ would enter the for-each loop every $\zeta$ times an incident edge was deleted and schedule a vertex update for each of its neighbors (for the stages $t, t + 2^0, t + 2^1, t + 2^2, t + 2^3, \dots$). 
+
+In the new algorithm, after every edge deletion we reschedule a few neighbors of $z$ only (again for the stages $t, t + 2^0, t + 2^1, t + 2^2, t + 2^3, \dots$). Thus, instead of spending all time for resampling at once, we spread updates in round-robin scheduling fashion. After $\zeta$ edges incident to a vertex are removed, it is clear that all its neighbors have  been rescheduled. Thus, since the last point in which all neighbors were resampled, at most $\zeta$ edges have been deleted incident to $z$. Carefully studying the proof of \Cref{clm:upperBoundForTauEvent}, the upper bound still applies to this algorithm and the same is true for the lower bound.
+
+\begin{algorithm2e}
+\caption{Handling an Edge Deletion.}
+\label{alg:update2}
+\SetKwProg{procedure}{Procedure}{}{}
+\SetKwFunction{sample}{SampleVertex}
+\SetKwFunction{update}{EdgeDeletion}
+\procedure{\update{$(u,v), t$}}{
+    \ForEach{$z \in \{u,v\}$}{
+        Add $t, t + 2^0, t + 2^1, t + 2^2, t + 2^3, \dots$ to $T_{\schedule}(z)$\;
+        $i \gets \deg_H(z) \mod \zeta$.\;
+        \ForEach(\label{lne:scheduleNewUpdates}){$j \in [0, \lceil\Delta_{\max}/\zeta \rceil]$}
+        {
+            Let $y$ be the $(i \cdot \lfloor\Delta_{\max}/\zeta \rfloor + j)^{th}$ vertex in $\mathcal{N}(z)$\;
+            Add $t, t + 2^0, t + 2^1, t + 2^2, t + 2^3, \dots$ to $T_{\schedule}(y)$ \label{lne2:neighborInducedStages}
+        }
+        
+    }
+    \ForEach(\label{lne2:foreachSchedule}){$v \in V$ where $t \in T_{\schedule}(v)$}{
+        $S_v \gets$ \sample{$v$, $H$, $\rho$}\;
+    }
+}
+\end{algorithm2e}
+
+\paragraph{Analyzing Running Time and Size.} Further, we now have that at each stage there are at most $O(\frac{\Delta_{\max}\log n}{\zeta}) = O(\frac{\Delta_{\max}\log n}{\Delta_{\min}\phi})$ vertices scheduled for resampling, since at each stage $t$, the algorithm schedules at most $O(\frac{\Delta_{\max}}{\Delta_{\min}\phi})$ for any given stage $t, t+2^0, t+2^1, t+2^2, \dots$, one for each iteration of the foreach-loop in \Cref{lne:scheduleNewUpdates}. But since all updates scheduled at a stage $t'$ were issued during stages $t', t' - 2^0, t' - 2^1, t' - 2^2, \dots$ the upper bound applies. Finally, we observe that each invocation of $\textsc{SampleVertex}(v,H,\rho)$ can be implemented in worst-case time $O(\rho \Delta_{\max} \log n)$ by \Cref{thm:fast sampling} where $\rho = \rhoValue$. Thus, the total worst-case update time is 
+\[
+O\left(\frac{\Delta_{\max}\log n}{\Delta_{\min}\phi}\right) \cdot O(\rho \Delta_{\max} \log n) = O\left(\left(\frac{\Delta_{\max}\log n}{\Delta_{\min}\phi}\right)^3 \right).
+\]
+
+We also point out that it is straight-forward by a simple Chernoff bound to derive that for every vertex $u \in V(H)$, every set $S_u$ at any stage is of size $O(\rho \Delta_{\max} \log n)$ w.h.p. But since there are $|V(H)|$ vertices in $H$, the total size of the cut-sparsifier is bounded by $O\left(n\left(\frac{\Delta_{\max}\log n}{\Delta_{\min}\phi}\right)^2 \right)$ with high probability.
+
+\paragraph{Approximation Ratio and Success Probability.} Since further upper and lower bounds from \Cref{lma:lowerBoundAdaptiveCutSparsifier} and \Cref{thm:upperBoundCutSparsifier} still  hold, we can multiply the weights of $\tilde{H}$ and derive \Cref{thm:mainDecrCutSparsifier}. We observe that the probability of correctness of at least $1-n^{-\alpha}$ can be derived by replacing $\alpha$ by $2\alpha$ in the value of $\rho$ which does not affect the asymptotic udpate time.
+
+\paragraph{An Extension to Low Approximation Ratios.} Finally, we also point out that by resampling a vertex $u$ after an edge $(u,v)$ was deleted at stage $t$, at stages $t$ and $t+(1+\epsilon)^i$ for every $i$, where we can choose $\epsilon$ very small, we can improve the approximation ratio of the cut sparsifier since we can prove that there are $O(\frac{1}{\epsilon}\lg t)$ many $u$-relevant stages by following the proof of claim. This in turn gives an  $O(\log_{1/\epsilon} t)$-approximation ratio for our cut-sparsifier by following the remaining proofs. The worst-case update time of this modified algorithm is $O\left(\left(\frac{\Delta_{\max}\lg t}{\Delta_{\min}\phi \epsilon}\right)^3 \right)$. We thus derive the following theorem by setting $\epsilon = n^{-3/k}$ which generalizes  \Cref{thm:mainDecrCutSparsifier}.
+
+\begin{theorem}\label{thm:generalStatementCutSparsifier}
+Given a decremental unweighted graph $H$, and fixed values $\frac{1}{\phi} \in (1, n), \Delta_{\max} \geq \Delta_{\min} \geq \frac{80 \log n}{\phi}, 1 < k < \log n$, such that the initial graph $H$ has maximum degree $\Delta_{\max}$. Then, there exists an algorithm that maintains $\tilde{H} \subseteq H$ along with a weight function $\tilde{w}$ such that
+\begin{itemize}
+    \item At any stage, where $H$ has $\Delta_{min} \leq \min\deg(H)$ and $\Phi(H) \geq \phi$, we have that $\tilde{H}$ weighted by $\tilde{w}$ is a $O(k)$-approximate cut sparsifier of $H$, and
+    \item the graph $\tilde{H}$ has at most $\tilde{O}\left(|V(H)| \left(\frac{\Delta_{max}\log n}{ \phi \Delta_{min}}\right)^2\right)$ edges.
+\end{itemize}
+The algorithm can be initialized in $O(m)$ time and has worst-case update time $\tilde{O}\left(\left(\frac{\Delta_{max}\log n}{\Delta_{min}\phi}\right)^3 n^{1/k} \right)$. The algorithm runs correctly with high probability, i.e. with probability $1 - n^{-\alpha}$ for any fixed constant $\alpha > 0$.
+\end{theorem}
+
+\subsubsection{Extending the Algorithm for ``pruned $\phi$-sub-expanders"}
+
+So far, we have established \Cref{thm:mainDecrCutSparsifier}, i.e. we have given a decremental algorithm $\mathcal{A}$ which can maintain a cut-sparsifier on a almost-uniform-degree  $\phi$-expander. Thus, algorithm $\mathcal{A}$ satisfies \Cref{def:amortized:decremental_algorithm}, and it is therefore straight-forward to extend it to an amortized algorithm for general graphs which is part of the next section. 
+
+However, this will not be sufficient to obtain an algorithm for general graphs with low worst-case update time. In order to use the reduction from \Cref{thm:reduction_worst_case}, the algorithm $\mathcal{A}$ has to work on pruned $\phi$-sub-expanders as described in
+\Cref{def:worst-case:decremental_algorithm}. In this section, we show that our algorithm $\mathcal{A}$ already satisfies \Cref{def:worst-case:decremental_algorithm} if it just deletes the edge set $P_t$ at stage $t$ from $G$ and adds it to $\tilde{H}$ which only incurs a subpolynomial increase in the running time and a small additive term in the size of the sparsifier. We prove the following lemma.
+
+\begin{lemma}\label{lma:WorstCaseBlackBoxCutSparsifier}
+Given a decremental unweighted graph $H$ and an increasing edge set $P$ (where $P$ is initially empty and grows at stage $t$ by $P_t$ of size at most $2^{O(\sqrt{\log n})}$), and fixed values $\frac{1}{\phi} \in (1, n), \Delta_{\max} \geq \Delta_{\min} \geq \frac{80 \log n}{\phi}, 1 < k < \log n$, such that the initial graph $H$ has maximum degree $\Delta_{\max}$. Then, there exists an algorithm that maintains $\tilde{H} \subseteq H$ along with a weight function $\tilde{w}$ such that
+\begin{itemize}
+    \item At any stage, where $H$ has $\Delta_{\min} \leq \min\deg(H)$ and $\Phi(H) \geq \phi$, we have that $\tilde{H}$ weighted by $\tilde{w}$ is a $O(k)$-approximate cut sparsifier of $H$, and
+    \item the graph $\tilde{H}$ has at most $\tilde{O}\left(|V(H)| \left(\frac{\Delta_{\max}\log n}{ \phi \Delta_{\min}}\right)^2 + |P|\right)$ edges.
+\end{itemize}
+The algorithm can be initialized in $O(m)$ time and has worst-case update time 
+$$
+2^{O(\sqrt{\log n})} \cdot \tilde{O}\left(\left(\frac{\Delta_{\max}\log n}{\Delta_{\min}\phi}\right)^3 n^{1/k} \right).
+$$
+The algorithm runs correctly with high probability, i.e. with probability $1 - n^{-\alpha}$ for any fixed constant $\alpha > 0$.
+\end{lemma}
+\begin{proof}
+Let us consider that the algorithm from \Cref{thm:mainDecrCutSparsifier} is run with the above parameters and processes at each stage $t$ the adversarial edge deletion to $H$ \emph{and} the deletion of the edges in $P_t$ and thereafter adds all edges in $P_t$ to $\tilde{H}$ for the rest of the algorithm.  
+It is straight-forward to obtain the size bound and running time stated by the proof in \Cref{subsec:worstCaseForDecrCutSparsifier}. 
+
+However, lower and upper bound proofs are clearly affected by the fact that the algorithm runs on the graph $H \setminus P$. This is since $H \setminus P$ might not be an expander or satisfy the min-degree lower bound of $\Delta_{\min}$ at some times. However, the graph $H$ still satisfies these guarantees and this will in fact give even stronger lower and upper bounds. To see this, fix a specific cut $(X,\overline{X})$ and observe that lower and upper bound essentially use the concentration achieved by the edge sampling experiments of edges in the cut $(X,\overline{X})$. But in our new algorithm, we can now include the edges in $P$ that are in the cut $(X,\overline{X})$ as experiments with unit weight into $\tilde{H}$ that succeed with probability $1$. Since the amount of overestimation/underestimation is the same, but each of these edges in $P$ does not contribute to the error we must thus have that the remaining edges deviate even more from the average. 
+More precisely, for the lower bound proven in \Cref{subsec:lowerBoundAdaptiveSparsifier}, the only claim affected is \Cref{clm:alphaUnderestimateSeldom} where we took a Chernoff bound to upper bound the probability that a specific vertex $c \in C_{\geq 1/20}$ at some stage $t$ is $3/4$-underestimating with probability at most $n^{-\frac{2^6(\alpha+1)\Delta_{\max}}{\Delta_{\min}\phi}\ell}$.
+
+To derive this bound we used the scaled Chernoff bound from \Cref{thm:scaledChernoff} and the definition of $C_{\geq 1/20}$ which implies that there are at least $\phi\Delta_{\min}/20$ edges in the set $E_{H^t}(\{c\}, \overline{X})$. But we notice that, if we let each edge in $E_{H^t}(\{c\}, \overline{X}) \cap P$ be sampled in an experiment with probability $1$ (which also means these experiments are independent of the sampling step at the vertex),  we obtain the exact same upper bound. The rest of the proof is a straight-forward extension.
+
+For the upper bound, considering the stochastic process $Z_0, Z_1, \dots$, we observe that there could only be less $(u,v)$-relevant experiments since edges in $P$ are now removed from the graph $H \setminus P$ that the algorithm operates on while the guarantees on $H$ remain unchanged. Thus, in the final proof of \Cref{clm:upperBoundForTauEvent} the probability upper bound still applies and everything goes through, giving the same upper bound on $\tilde{H} \setminus P$ for $H$. But the edges in $P$ are added with unit weight and can therefore at most add for each cut, the weight of the cut. Thus, we obtain again an $O(k)$ approximation.
+\end{proof}
+
+\subsection{Applying the Black Box Reduction}
+\label{subsec:resultsViaBlackBoxFromCutSparsifier}
+
+In this section, we first state that the graph problems of maintaining a cut-sparsifier fits the framework of a graph problem defined in \Cref{define_properties}.
+The proof can be found in \Cref{sec:properties}
+
+\begin{restatable}{lemma}{cutSparsifierIsAGraphProperty}\label{lma:cutSparsifierIsAGraphProblem}
+Let $\H(\epsilon, G)$ be the set of all valid $e^{\epsilon}$-approximate cut-sparsifiers of $G$.
+Then $\H$ satisfies \property{} from \Cref{define_properties}.
+\end{restatable}
+
+Using this lemma, we can now derive our first main result from \Cref{thm:amortizedCutSparsifierMainResult}: an amortized adaptive algorithm  that maintains an $O(k)$-approximate cut-sparsifier.
+
+\paragraph{Proof of \Cref{thm:amortizedCutSparsifierMainResult}}
+\begin{proof}
+We invoke \Cref{thm:amortized:fully_dynamic_weighted} with $\phi = 1/\log^4 n$ and have by \Cref{lma:cutSparsifierIsAGraphProblem} that the required graph properties are given, and by \Cref{thm:generalStatementCutSparsifier} there is an algorithm $\mathcal{A}$ that maintains an $O(k)$-approximate cut-sparsifier on decremental $(1/\log^4 n)$-expanders with preprocessing time $O(m)$, size bounded by $\tilde{O}(n)$ and worst-case by $\tilde{O}(n^{1/k})$ (here we use that by \Cref{def:amortized:decremental_algorithm} the degrees in the graph that the algorithm $\mathcal{A}$ is run upon are at all times in $[c_1 \cdot \Delta\phi, c_2 \cdot \Delta/\phi]$ for some constants $c_1, c_2$ and $\Delta$). Thus, the preprocessing time of the final algorithm is $O(m)$, and the worst-case update time $\tilde{O}(n^{1/k})$ and the size of the output graph is $\tilde{O}(n \log W)$.
+\end{proof}
+
+Next, we show that  our algorithm from \Cref{subsec:worstCaseForDecrCutSparsifier} can be extended to  an algorithm for cut-sparsifiers with bounded worst-case update time for general weighted graphs which proves \Cref{thm:worstCaseCutSparsifierMainResult}
+
+
+\paragraph{Proof of \Cref{thm:worstCaseCutSparsifierMainResult}}
+\begin{proof}
+We can now simply use the algorithm from \Cref{lma:WorstCaseBlackBoxCutSparsifier} with approximation $k^2 = e^{2 \log k}$ in the black box reduction~(c.f.~ \Cref{thm:reduction_worst_case}) where we set $N =n, d = n^{1/k}$, and $L = \lceil k \rceil$ and choose $\phi = 1/\log^4 n$.  
+
+Thus, we obtain an algorithm to maintain cut-sparsifiers for general weighted graphs on $n$ nodes, 
+and aspect ratio $W$, with approximation ratio $e^{O(\log k) \cdot L} = k^{O(k)}$
+ with preprocessing time $\tilde{O}(m \log W)$ and size $\tilde{O}(n \log W)$, and worst-case update time
+\begin{align*}
+&\left(n^{O(1/\sqrt{\log n})} \cdot \tilde{O}\left(\left(\frac{\Delta_{\max}\log n}{\Delta_{\min}\phi}\right)^3 n^{1/k^2}\right) \right)^{O(L)}
+\cdot (1 + \tilde{O}(n^{1/k} \log W)) \\
+&= (\log n)^{O(k)} \cdot n^{O(1/\sqrt{\log n}} \cdot n^{1/k} \cdot n^{O(1/k)} \log W \\
+&= n^{O(1/k)} \log W
+\end{align*}
+where we bound the recourse by our worst-case update time (each edge is update explicitly in $\tilde{H}$ so the bound on the running time must subsume the number of edge updates) and  the upper bound on $k$ to conclude that $(\log n)^{O(k)} = n^{O(1/k)}$ for all valid choices of $k$.
+\end{proof}
+
+
+\section{Spanners and Spectral Sparsifiers Against an Adaptive Adversary}
+\label{sec:adaptive_more}
+
+In this section, we show that adaptive algorithm for both spanners and spectral sparsifiers follows easily from our adaptive algorithms for cut sparsifiers. The results are formally summarized as follows:
+
+
+
+\begin{theorem}\label{thm:SpannerMainResult}
+There exists an algorithm that maintains an $\polylog(n)$-approximate spanner $\tilde{G}$ on any dynamic graph $G$. The algorithm  works against an adaptive adversary with high probability, has $O(m)$ initialization time, $O(\polylog n)$ amortized update time and contains $\tilde{O}(n \log W)$ edges.
+\end{theorem}
+
+\begin{theorem}
+\label{thm:SpannerMainResult_worstcase}
+For any $1 \leq k = O(\sqrt{\log n})$, there exists an algorithm that maintains an $\log^{O(k)} n$-approximate spanner $\tilde{G}$ on any dynamic graph $G$. The algorithm works against an adaptive adversary with high probability, has $\tilde{O}(m \log W)$ initialization time, $\tilde{O}(n^{1/k})$ worst-case update time and contains  $\tilde{O}(n \log W)$ edges.
+\end{theorem}
+
+\begin{theorem}\label{thm:SpectralMainResult}
+There exists an algorithm that maintains an $O(\polylog n)$-approximate spectral sparsifier $\tilde{G}$ on any dynamic graph $G$. The algorithm  works against an adaptive adversary with high probability, has $O(m)$ initialization time, $O(\polylog n)$ amortized update time and contains $\tilde{O}(n \log W)$ edges.
+\end{theorem}
+
+\begin{theorem}
+\label{thm:SpectralMainResult_worstcase}
+There exists an algorithm that maintains, for any given parameter $k\ge 1$, an $\log^{O(k)}n$-approximate spanner $\tilde{G}$ on any dynamic graph $G$. The algorithm  works against an adaptive adversary with high probability, has $O(m)$ initialization time, $\tilde{O}(n^{1/k})$ worst-case update time and contains  $\tilde{O}(n \log W)$ edges.
+\end{theorem}
+
+
+The main idea of all the above results follows from the observation that any cut sparsifier of an expander is both a spanner and a spectral sparsifier of that expander.  
+
+As the approximation ratio of \Cref{thm:SpectralMainResult,thm:SpectralMainResult_worstcase} is quite high, in \Cref{sec:spectral:query}, we also provide an additional result for spectral sparsifier with good approximation ratio.
+The data structure in \Cref{sec:spectral:query} maintains a dynamic data structure with polylogarithmic amortized update which allows us to query for a $(1+\epsilon)$-approximate spectral sparsifier 
+using $\tilde{O}(n / \epsilon^3)$ query time and this algorithm works against an adaptive adversary:
+
+\begin{restatable}{theorem}{thmSpectralQuery}
+\label{thm:query:spectral_sparsifier}
+There exists a fully dynamic algorithm that maintains for any weighted graph 
+an $e^\epsilon$-approximate spectral sparsifier against an \emph{adaptive} adversary. The algorithm's pre-processing time is bounded by $O(m)$, amortized update time is $
+O\left(
+	\log^{19} n
+\right),
+$
+and query time is $O(n \log^{25} (n) \epsilon^{-3} \log W)$,
+where $W$ is the ratio between the largest and the smallest edge weight.
+The query operation returns an $e^\epsilon$-approximate spectral sparsifier of $G$.
+\end{restatable}
+
+
+\subsection{Adaptive Spanners}
+\label{subsec:SpannerViaBlackBoxFromCutSparsifier}
+
+Let us begin by proving that a cut-sparsifier on a $\phi$-expander is a spanner.
+
+\begin{lemma}\label{lma:cutSparsifierIsSpannerOnExpander}
+Let $G=(V,E)$ be an unweighted $\phi$-expander with $m$ edges.
+Let $H$ is an $\alpha$-approximate cut-sparsifer of $G$ which is also a subgraph of $G$. Then, any
+two vertices $u$ and $v$, there is a path in $H$ containing at
+most $L=O(\frac{\alpha\log\alpha m}{\phi})$ edges connecting $u$
+and $v$. In particular, let $H'$ be the unweighted graph with the same
+edge set as $H$. Then, $H'$ is an $L$-spanner of $G$.
+\end{lemma}
+\begin{proof}
+First, observe that $H$ a $(\phi/\alpha)$-expander. Next, suppose for contradiction that there are
+two vertices $u$ and $v$ with \emph{unweighted} distance in $H$
+greater than $L=\frac{100\alpha\log m}{\phi}$. For each $0\le i\le L/2$,
+let $B_{i}$ contain all vertices reachable from $u$ using at most $i$
+edges. That is, $B_{i}$ is a ball around $u$ of \emph{unweighted} radius $i$. Similarly, let $B'_{i}$ be a ball around $v$ of unweighted
+radius $i$. Note that $B_{L/2}$ and $B'_{L/2}$ must be vertex disjoint.
+So we assume w.l.o.g.~that $\vol_{H}(B_{L/2})\le\vol_{H}(B'_{L/2})$.
+Now, we claim that there is $i\le L/2$ such that $B_{i}$ is a $\phi/\alpha$-sparse
+cut in $H$. Otherwise, we have that 
+\[
+\vol_{H}(B_{L/2})\ge(1+\phi/\alpha)^{L/2}\cdot\vol_{H}(B_{0})\ge e^{10\log\alpha m} \cdot 1/\alpha \ge(\alpha m)^{5}
+\]
+This is a contradiction because $H$ is a $\alpha$-approximate
+cut-sparsifer of $G$, and so $\vol_{H}(V)<\alpha\vol_{G}(V)\le2\alpha m$.
+
+The above argument shows that $H'$ has diameter at most $L$. As $H'$ is a subgraph of $G$, $H'$ must be an $L$-spanner of $G$.
+\end{proof}
+
+Again, we also need in this section hat the problem of maintaining a spanner fits the framework from \Cref{define_properties}.
+This is proven in \Cref{sec:properties}.
+
+\begin{restatable}{lemma}{spannerIsAGraphProblem}\label{lma:spannerIsAGraphProblem}
+Let $\H(G, \epsilon)$ be the set of all valid $e^\epsilon$-approximate spanners of $G$.
+So $H \in \H(G, \epsilon)$, when $\dist_G(u,v) \le \dist_H(u,v) \le e^\epsilon \dist_G(u,v)$.
+Then $\H$ satisfies properties \property{} from \Cref{define_properties}.
+\end{restatable}
+
+Using these two lemmas, it is now straight-forward to obtain an algorithm that maintains a spanner on general graphs.
+
+
+\paragraph{Proof of \Cref{thm:SpannerMainResult}}
+\begin{proof}
+We can use the algorithm $\mathcal{A}$ from \Cref{thm:generalStatementCutSparsifier} for any approximation parameter $k \geq 1$, which gives an algorithm that maintains an $O(k \cdot \log^{5} n)$-spanner on a $(1/\log^4 n)$-expander with amortized update time $\tilde{O}(n^{1/k})$ of size $\tilde{O}(n)$ by \Cref{lma:cutSparsifierIsSpannerOnExpander}, where we assume that $\Delta_{min} = \Tilde{\Theta}(\Delta_{max})$.
+
+Since,  by \Cref{lma:spannerIsAGraphProblem},  $\alpha$-spanner fits the framework in the black box reduction~(\Cref{thm:amortized:fully_dynamic_weighted}), we can apply the algorithm $\mathcal{A}$ which is then run on a graph where vertex degrees are at all times where a cut-sparsifier is requested is in $[c_1 \cdot \Delta\phi, c_2 \cdot \Delta/\phi]$ for some constants $c_1, c_2$ and $\Delta$). Thus, the preprocessing time of the final algorithm is $O(m)$, and the amortized update time $\tilde{O}(n^{1/k})$ and the size of the output graph is $\tilde{O}(n \log W)$ while the approximation becomes $k \cdot \log^{O(1)} n$. Setting $k = \log n$, we obtain our final result.
+\end{proof}
+
+\paragraph{Proof of \Cref{thm:SpannerMainResult_worstcase}}
+\begin{proof}
+Given approximation parameter $1 \leq k \leq \sqrt{\log n}$ in the theorem. Then, we first use the algorithm from \Cref{lma:WorstCaseBlackBoxCutSparsifier} with approximation $\log n$, which gives an algorithm that maintains a $(\polylog n)$-spanner on an $(1/\log^4 n)$-expander with worst-case update time $2^{O(\sqrt{\log n})}$ of size $\tilde{O}(n)$ by \Cref{lma:cutSparsifierIsSpannerOnExpander}.
+
+Since $\alpha$-spanner fits the framework of the black box reduction~(c.f., \Cref{thm:reduction_worst_case}) by \Cref{lma:spannerIsAGraphProblem}, we can apply the algorithm above and set the parameters in the black box to  $\epsilon = k, N =n, d = n^{1/k}$ which implies $L = \lceil  k \rceil$ and choose again $\phi = 1/\log^4 n$.   
+Hence, we obtain an algorithm to maintain a $(\polylog n)^{O(L)} = (\log n)^{O(k)}$-spanner for general weighted graphs on $n$ nodes, and aspect ratio $W$, with preprocessing time $\tilde{O}(m \log W)$, size $\tilde{O}(n \log W)$, and worst-case update time $\tilde{O}(2^{O(\sqrt{\log n})} \cdot n^{1/k}) = \tilde{O}(n^{O(1/k)})$. Choosing $k$ by a constant factor larger then the input parameter $k$, we can decrease the running time to $\tilde{O}(n^{1/k})$ at the cost of a slightly increased approximation ratio.
+\end{proof}
+
+
+\subsection{Adaptive Spectral Sparsifiers}
+\label{sec:adaptive_spectral}
+
+\global\long\def\xvec{\vec{x}}
+\global\long\def\xx{\vec{x}}
+\global\long\def\Lhat{\widehat{L}}
+\global\long\def\Gtil{\tilde{G}}
+
+In this section, we show that our result on adaptive algorithms for
+cut sparsifiers immediately an adaptive algorithm for spectral sparsifier:
+
+First, we need the following well-known lemma (see e.g.~Lemma 6.7 of \cite{ChuzhoyGLNPS19}) which says that any two expanders with the same degree profile are approximate
+spectral sparsifiers of each other. We only give the proof here for
+completeness (our proof is almost identical to the one in \cite{ChuzhoyGLNPS19} except that we rename some notations).
+
+Below, the degree of a vertex $v$ is the total weight of edges incident to $v$ (i.e. the weighted degree where we count the self loops as well). 
+\begin{lemma}
+\label{lem:spectral exact degree}Let $G$ and $\tilde{G}$ be two
+graph such that with the same set of vertices such that $\deg_{G}(v)=\deg_{\Gtil}(v)$
+for all vertices $v$. If both $G$ and $\tilde{G}$ are $\phi$-expanders.
+Then, for any $\xvec\in\mathbb{R}^{n}$, we have $\frac{\phi^{2}}{4}\xvec L_{G}\xvec\le\xvec L_{\Gtil}\xvec\le\frac{4}{\phi^{2}}\xvec L_{G}\xvec$.
+\end{lemma}
+
+\begin{proof}
+Let $(\deg)$ denote the degree vector where $(\deg)_{v}=\deg_{G}(v)=\deg_{\Gtil}(v)$
+and $D$ be the diagonal matrix where $(D)_{vv}=\deg_{v}$. For any
+graph $H$, the normalized Laplacian $\Lhat_{H}$ of a weighted graph
+$H$ is defined as $D^{-1/2}L_{H}D^{-1/2}$, where $L_{H}$ is the
+Laplacian of $H$.
+
+Let $\Lhat_{G}$ and $\Lhat_{\Gtil}$ be normalized Laplacians of
+$G$ and $\Gtil$, respectively. It is well-known that eigenvalues
+of normalized Laplacians are between $0$ and $2$. Also, observe
+that, for any graph $H$, $L_{H}\vec{1}=0$. Therefore, $\Lhat_{G}(\deg)^{1/2}=\Lhat_{\Gtil}(\deg)^{1/2}=0$.
+That is, $(\deg)^{1/2}$ is in the kernel of both $\Lhat_{G}$ and
+$\Lhat_{\Gtil}$.
+Let $\lambda$ be the second smallest eigenvalue of $\Lhat_{G}$.
+Then for any vector $\xx'\perp\left(\deg_{G}\right)^{\frac{1}{2}}$,
+we have: 
+\[
+\frac{\lambda}{2}\xx'^{\top}\Lhat_{\Gtil}\xx'\le\lambda\lVert\xx'\rVert^{2}\le\xx'^{\top}\Lhat_{G}\xx',
+\]
+since the largest eigenvalue of $\Lhat_{\Gtil}$ is at most $2$. This
+implies that, for every vector $\xx\in\mathbb{R}^{n}$, $\xx^{\top}\Lhat_{G}\xx\ge\frac{\lambda}{2}\xx^{\top}\Lhat_{\Gtil}\xx$
+holds. Indeed, we can write 
+\[
+\xx=\xx'+c\left(\deg\right)^{\frac{1}{2}}
+\]
+where $\xx'\perp(\deg_{G})^{\frac{1}{2}}$ and $c$ is a scalar. This
+gives: 
+\begin{align*}
+\xx^{\top}\Lhat_{G}\xx & =\left(\xx'+c\left(\deg\right)^{\frac{1}{2}}\right)^{\top}\Lhat_{G}\left(\xx'+c\left(\deg\right)^{\frac{1}{2}}\right)\\
+ & =\xx'^{\top}\Lhat_{G}\xx'\\
+ & \ge\frac{\lambda}{2}\cdot\xx'^{\top}\Lhat_{\Gtil}\xx'\\
+ & =\frac{\lambda}{2}\cdot\left(\xx'+c\left(\deg\right)^{\frac{1}{2}}\right)^{\top}\Lhat_{D}\left(\xx'+c\left(\deg\right)^{\frac{1}{2}}\right)\\
+ & =\frac{\lambda}{2}\cdot\xx^{\top}\Lhat_{\Gtil}\xx.
+\end{align*}
+By Cheeger's inequality, we have $\lambda\ge\Phi(G)^{2}/2\ge\phi^{2}/2$.
+Therefore, for any vector $\xx\in\mathbb{R}^{n}$: 
+\begin{equation}
+\xx^{\top}\Lhat_{G}\xx\ge\frac{\phi^{2}}{4}\xx^{\top}\Lhat_{\Gtil}\xx\label{eq:cheeger}
+\end{equation}
+We can now conclude that, for any vector $\xx\in\mathbb{R}^{n}$:
+\begin{align*}
+\xx^{\top}L_{G}\xx & =\xx^{\top}D^{1/2}\Lhat_{G}D^{1/2}\xx\\
+ & \ge\frac{\phi^{2}}{4}\xx^{\top}D^{1/2}\Lhat_{\Gtil}D^{1/2}\xx\\
+ & =\frac{\phi^{2}}{4}\xx^{\top}D^{1/2}D^{-1/2}L_{\Gtil}D^{-1/2}D^{1/2}\xx\\
+ & =\frac{\phi^{2}}{4}\xx^{\top}L_{\Gtil}\xx
+\end{align*}
+where the inequality follows by applying \Cref{eq:cheeger} to vector
+$D^{1/2}\xvec$. The proof that $\xx^{\top}L_{\Gtil}\xx\ge\frac{\phi^{2}}{4}\xx^{\top}L_{G}\xx$
+is symmetric.
+\end{proof}
+
+Next, we relax the condition in the above lemma and show that it holds even when the degree
+profiles of both graphs are approximately the same:
+\begin{lemma}
+\label{lem:spectral approx degree}Let $\alpha>1$ be an approximation
+parameter. Let $G$ and $\Gtil$ be two graphs with the same set of
+vertices such that $\frac{1}{\alpha}\deg_{G}(v)\le\deg_{\Gtil}(v)\le\alpha\deg_{G}(v)$
+for all vertices $v$. Suppose that both $G$ and $\Gtil$ are $\phi$-expanders.
+Then, $\Gtil$ is a $\poly(\alpha/\phi)$-approximate spectral sparsifier
+of $G$.
+\end{lemma}
+
+\begin{proof}
+Let $\deg'(v)=\max\{\deg_{G}(v),\deg_{\Gtil}(v)\}$ for all $v$.
+Let $G'$ and $\Gtil'$ be obtained from $G$ and $\Gtil$ by adding
+self-loops so that the degree of each vertex $v$ is $\deg'(v)$ in
+both $G$ and $\Gtil$. Observe that (1) both $G$ and $\Gtil$ are
+still $(\phi/\alpha)$-expanders because the degree of each vertex
+is increased by at most $\alpha$ factor, and (2) $L_{G}=L_{G'}$
+and $L_{\Gtil}=L_{\Gtil'}$ because self-loops do not contribute to
+any entry in the Laplacian matrices. By applying \Cref{lem:spectral exact degree}
+to $G'$ and $\Gtil'$, we are done. 
+\end{proof}
+\begin{corollary}
+\label{cor: cut on expander is spectral}
+Let $G$ be a $\phi$-expander. If $\Gtil$ is $\gamma$-approximate
+cut sparsifier of $G$, then $\tilde{G}$ is a $\poly(\gamma/\phi)$-approximate
+spectral sparsifier of $G$.
+\end{corollary}
+
+\begin{proof}
+Observe that $\Gtil$ must be a $(\phi/\gamma)$-expander. So both
+$G$ and $\Gtil$ are $(\phi/\gamma)$-expanders and each vertex $v$
+is such that $\frac{1}{\gamma}\deg_{G}(v)\le\deg_{\Gtil}(v)\le\gamma\deg_{G}(v)$.
+The claim follows from applying \Cref{lem:spectral approx degree}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:SpectralMainResult,thm:SpectralMainResult_worstcase}]
+Spectral sparsifiers satisfy all the required properties to be maintained by our reduction to expanders, 
+as proven in \Cref{lem:spectralSparsifierIsAGraphProblem}.
+By \Cref{cor: cut on expander is spectral} the algorithms of \Cref{thm:generalStatementCutSparsifier} 
+also maintains a $O(k/\phi)$-approximate spectral sparsifier. 
+So the same proof of \Cref{thm:amortizedCutSparsifierMainResult} (see \Cref{subsec:resultsViaBlackBoxFromCutSparsifier})
+also yields a $\polylog(n)$-approximate spectral sparsifier 
+by choosing $k = \log n$, $\phi = 1/\log^4 n$. 
+Thus we obtain \Cref{thm:SpectralMainResult}.
+
+Likewise, \Cref{lma:WorstCaseBlackBoxCutSparsifier} also maintains a $O(k/\phi)$-approximate spectral sparsifier,
+so the proof of \Cref{thm:worstCaseCutSparsifierMainResult} (see \Cref{subsec:resultsViaBlackBoxFromCutSparsifier})
+also yields \Cref{thm:SpectralMainResult}.
+The only difference is the approximation guarantee.
+The approximation of the spectral sparsifier is
+$$
+O(k^2/\phi)^{O(L)} \le \log^{O(k)}n,
+$$
+where $O(k^2/\phi)$ comes from running a $k^2$-approximate cut sparsifier,
+and $O(L)$ comes from \Cref{thm:reduction_worst_case}.
+The upper bound uses $k \le \sqrt{\log n}/\log \log n$ and $L = \lceil k \rceil$.
+\end{proof}

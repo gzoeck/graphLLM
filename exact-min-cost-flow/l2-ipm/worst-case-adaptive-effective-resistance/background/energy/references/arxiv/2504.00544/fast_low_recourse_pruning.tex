@@ -1,0 +1,242 @@
+\section{Worst-Case Time Low Recourse Expander Pruning}
+\label{sec:worst_case_low_rec}
+
+In this section, we show that by careful scheduling, the batching based pruning algorithm developed in the previous sections allows us to obtain the best of both worlds: slow pruning for worst-case recourse with simultaneous worst-case update time guarantees. To do so, we first show that a flow certificate can be initialized on a decremental graph. Since computing a flow certificate was the only step requiring amortization in \Cref{sec:amortized_low_rec}, this then allows us to build an adapted batching scheme with low worst-case time. 
+
+\subsection{Flow Certificate Repairing via Nesting}
+
+Since we intend to use flow certificates in a worst-case decremental environment, it is only natural to spread the initialization of a flow certificate over $\tilde{\Omega}(\vol_G(S))$ deletions to adequately bound the compute spent after each individual deletion. However, then the underlying graph is undergoing edge (and vertex) deletions while a flow certificate is being initialized. Namely, some large fraction of the edges routing flow in a certificate could be removed from the graph by the time said flow has finished being computed. Fortunately, we can repair a flow certificate with little overhead using the nesting property introduced in \Cref{fct:flow_cert_comp}. Furthermore, the re-initialization is the only operation for which the algorithm presented in \Cref{sec:amortized_low_rec} uses more than $\tilde{O}(1/\phi^2)$ compute steps, and therefore resorts to amortization. 
+
+We first extend the definition of pruned expander graphs to allow measuring with respect to some externally provided degree vector $\dd$ that is an overestimation of the actual degrees. Notice that $\dd \geq \deg_{G}$, and therefore this is a strengthening of the definition of pruned expander graphs (\Cref{def:pruned_exp}).
+
+\begin{definition}
+    We call a decremental graph $G = (V, E)$ a $\phi$-(decremental pruned) expander with respect to $\dd \in \R^V$ if $\dd \geq \deg_{G}$ and at any stage for all $S \subset V$ so that $\vol_{\dd}(S) \leq \vol_{\dd}(S \setminus V)$ we have $|E_{G^{(i)}}(S, V \setminus S)| \geq \phi \cdot \vol_{\dd}(S)$ where $\vol_{\dd}(S) := \sum_{v \in S} \dd(v)$.
+\end{definition}
+
+In our algorithm, we will always set $\dd$ to the degree vector of the input graph. However, we use the data structure developed in this section to initialize flows on a already partially pruned subgraph of the input graph, and we therefore introduce this extra parameter for convenience. 
+
+\paragraph{Limiting the number of deletions. } In the remainder of this article, we make use of the assumption that the total number of deletions is bounded by $\phi m/\polylog(m)$ for some suitably large poly-logarithmic factor. This ensures that all the sets $S_i$ ever pruned are the smaller side of the corresponding cut in the remaining graph with a large poly-logarithmic gap. Thus, the total source capacity always exceeds the total sink capacity. Although we keep track of this assumption in our statements, the reader might want ignore this technicality when initially reading this section.
+
+\paragraph{Worst-case flow initialization.} We state the main lemma of this subsection. It yields a flow with the  same guarantees as the call to $\textsc{Dinitz}()$ in \Cref{alg:flow_cert_maint:dinitz} of \Cref{alg:flow_cert_maint}, and therefore allows smearing out the computation that $\textsc{Dinitz}()$ performed in \Cref{alg:flow_cert_maint}. This is the only amortized part of \Cref{alg:flow_cert_maint}. 
+
+\begin{lemma}
+    \label{lem:init_spread}
+    The data structure $\textsc{WorstCaseFlow}(G = (V, E), S, \dd, \phi)$ is initialized with 
+    \begin{enumerate}
+        \item a $\phi/10$-expander $G$ with respect to $\dd$,
+        \item a set $S$ such that $\vol_{\dd}(S) \leq (128 \log_2 n) \cdot 100\lambda  \cdot 2^{k - l} / \phi$,
+        \item and then processes batches $\{P_l, \ldots, P_{k} \}$ and $\{U_l, \ldots, U_{k}\}$ of edge and vertex deletions $P_i \subseteq E$ and $U_i \subseteq V$ to $G$ such that
+        \begin{itemize}
+            \item $G$ remains a $\phi/10$-decremental pruned expander with respect to $\dd$ throughout
+            \item and $ \vol_{\dd}(V \setminus S)\geq \vol_{\dd}(S)/(50k^2)$ ($S$ firmly on smaller side of the cut).
+        \end{itemize}
+        Furthermore, $|P_i| \leq 2^{k - i}$ and $\vol_{\dd}(U_i) \leq 2 \cdot 10^7 \log_2^3 n \cdot 2^{k - i} / \phi$ for $\lambda = k + 1 + \log_2 \phi^{-1} = O(\log m)$ and $k = \ceil{\log_2 m}$.
+    \end{enumerate}
+    Then, the algorithm is initialized in time $\tilde{O}(k^3 \cdot \vol_{\dd}(S)/\phi)$ and processes each batch $(P_i, U_i)$ in time $\tilde{O}(k^4 \cdot 2^{k - i}/\phi^2)$ and finally returns a flow $\ff$ that routes at least $(10l \cdot k + l + 1) \cdot \dd[S \setminus U]$ source to sinks of capacity at most $(10k - 1) \dd[V \setminus (S \cup U)]$ with edge capacity $8000 k^3/\phi$ where $U : = \bigcup_{i = 1}^k U_i$.
+\end{lemma}
+
+\paragraph{Algorithm overview. } In the following algorithm description and analysis, we denote with $G^{(i)} = (V^{(i)}, E^{(i)})$ the graph $G[V \setminus \bigcup_{j = l}^i U_j] \setminus \bigcup_{j = l}^i P_j$, i.e. the graph $G$ after removing batches $P_l, \ldots, P_i$ and $U_l, \ldots U_i$, and $G^{(0)} = G$.
+
+The $\textsc{WorstCaseFlow}()$ algorithm (See \Cref{alg:worst_case_flow_cert}) leverages the $\textsc{FlowBacktracking}()$ algorithm (See \Cref{alg:flow_backtracking}) which is very similar to the $\textsc{BatchFlowCert}()$ algorithm developed in \Cref{sec:amortized_low_rec}. 
+
+\paragraph{Flow backtracking. }The flow backtracking algorithm $\textsc{FlowBacktracking}$ (\Cref{alg:flow_backtracking}) is given a graph $G = (V, E)$ alongside a set $S \subseteq V$, a vector $\dd$ that over-estimates the degrees, and parameters $\phi$ and $\theta$. The parameter $\phi$ is used to quantify the expansion, and $\theta$ quantifies the amount of flow we want to route out of the set $S$. 
+
+It initializes a cycle-free flow $\ff$ routing $(11\theta + 1) \dd[S]$ source flow to sinks of capacity $8\dd[V \setminus S]$. Then, it receives batches $(P_i, U_i)$ of vertex and edge deletions. Thereafter, it removes all the flow on deleted edges in $P_i$ and edges incident to deleted vertices in $U_i$ via backtracking as in \Cref{alg:flow_cert_maint}. However, instead of pruning vertices that send out too little flow, it merely returns these vertices by adding them to $S_{\text{rerun}}$. Furthermore, it does not need to worry about interactions between multiple nesting flows in comparison to the more complicated flow-backtracking algorithm presented in \Cref{sec:amortized_low_rec}.
+
+\paragraph{Worst-case flow algorithm.} The $\textsc{WorstCaseFlow}()$ algorithm (See \Cref{alg:worst_case_flow_cert}) first initializes a $\textsc{FlowBacktracking}()$ data structure routing out of the set $S$. It then processes one batch of deletions after another, and initializes an extra $\textsc{FlowBacktracking}()$ data structure for the union of the returned vertex sets after each deletion batch. It makes sure that all $\textsc{FlowBacktracking}()$ data structures route out $10k \dd(v)$ extra flow per soruce $v$ by setting their $\theta$ parameter to $10kl + 10k + l + 1$, and therefore the flows stored in these data structures add up to the desired flow $\ff$ routing out $(10kl + l + 1)\deg(v)$ in the end since the sink capacity of every vertex $v$ per flow is bounded by $9\deg(v)$ and the source is at least $\theta \deg(v)$ for vertices $v \in S cap U$. 
+
+The pseudocodes \Cref{alg:worst_case_flow_cert} and \Cref{alg:flow_backtracking} contain a detailed description of the algorithms.
+
+\begin{algorithm}
+\caption{\textsc{WorstCaseFlow}($G^{(l - 1)} = (V^{(l - 1)}, E^{(l - 1)}), S, \dd, \phi, \{(P_l, U_l), \ldots, (P_k, U_k)\}$)}
+\label{alg:worst_case_flow_cert}
+    $S'_l \gets S$ \\ 
+    \For{$i = l, \ldots,  k - 1$}{
+        \tcp{Process the next batch}
+        $\mathcal{D}_i \gets \textsc{FlowBacktracking}()$ \\
+        $\mathcal{D}_i.\textsc{Initialize}(G^{(i - 1)}, S'_i, \dd, \phi, 10(l \cdot k + k) + l + 1)$ \\
+        \For{$j = l, \ldots, i$}{
+            $S^{j, i}_{\text{rerun}}, \ff_j \gets \mathcal{D}_j.\textsc{RemoveBatch}(P_i, U_i)$ \\
+        }
+        $S'_{i + 1} \gets V^{(i)} \cap \bigcup_{j = l}^i S^j_{\text{rerun}}$ \tcp*{Non pruned vertices that route out to little}
+    }
+    $\mathcal{D}_{k} \gets \textsc{FlowBacktracking}()$ \\
+    $\ff_{k} \gets \mathcal{D}_{k + 1}.\textsc{Initialize}(G^{(k)}, S'_{k + 1}, \dd, \phi, k )$ \\
+    \Return{$\sum_{i = l}^k \ff_i$}
+\end{algorithm}
+
+\begin{algorithm}
+\caption{\textsc{FlowBacktracking}()}
+\label{alg:flow_backtracking}
+\SetKwFunction{proc}{\textsc{RemoveFlow}}\SetKwFunction{procbatch}{\textsc{RemoveBatch}}
+\SetKwFunction{procinit}{\textsc{Initialize}}
+
+\SetKwProg{myproc}{Procedure}{}{}
+
+\myproc{\procinit{$G = (V, E), S, \dd, \phi, \theta$}}{
+    $\ff \leftarrow \textsc{Dinitz}((V, E, \frac{400 \theta}{\phi}), \ss = (\theta + 1) \cdot \dd[S], \tt = 8 \cdot \dd [V \setminus S], h = \frac{200}{\phi} \log_2 n)$ \label{alg:flow_backtracking:dinitz}\\   Compute a path-cycle decomposition of $\ff$, and update $\ff$ by removing all cycles. \\
+    $\dir{G} \gets (\dir{V} = V, \dir{E} = \supp(\ff))$ \\
+    $\mathcal{D} \gets \textsc{DynTree}.\textsc{Initialize}(\dir{G}, \ff)$ \tcp*{Initialize empty tree.} 
+    $\widehat{G} \gets G$; $\qq \gets \veczero_V$ \\
+    \Return{$\ff$}
+}
+
+\myproc{\procbatch{$P, U$}}{
+    $P' \gets P \cup \widehat{E}(U, \cdot)$ \tcp*{Add all edges adjacent to $U$ to be removed. }
+    $\widehat{G} \gets (\widehat{G} \setminus P)[\widehat{V} \setminus U]$ \tcp*{Remove batch of vertices and edges from graph. }
+    $S_{\text{rerun}} \gets \emptyset$ \\
+    \ForEach{$e = (u,v) \in P'$}{
+        \For{$j = 1, \ldots, 400\theta/\phi$}{
+            \If{$(u,v) \in \dir{E}$ or $(v, u) \in \dir{E}$}{
+                Assume wlog that $e = (u,v) \in \dir{E}$. \\
+                    \If{$\mathcal{D}.\textsc{ReadCurrentFlow}(e) > 0$}{
+                        \If{$\mathcal{D}.\textsc{ReadCurrentFlow}(\mathcal{D}.\textsc{FindMin}(v)) = 0$}{
+                        $e' = (x,y) \gets \mathcal{D}.\textsc{FindMin}(v)$ \\
+                        $\mathcal{D}.\textsc{Delete}(e')$; $\dir{G} \gets \dir{G} \setminus \{e'\}$ \\
+                        }
+                        $\mathcal{D}.\textsc{UpdateFlow}(v, - 1)$\\
+                        $r \gets \mathcal{D}.\textsc{FindRoot}(v)$\label{alg:flow_backtracking:root} \\ 
+                        \If{$(x, r)$ in $\dir{E}$}{
+                            $\mathcal{D}.\textsc{Insert}(x,r)$
+                        }
+                        \If{$r \in S$}{
+                            $\qq(r) \gets \qq(r) + 1$ \\
+                            \If{$\qq(r) > \dd(v)$}{
+                                \tcp{Give up on vertex $r$}
+                                $S_{\text{rerun}} \gets S_{\text{rerun}}
+                                \cup \{r\}$ 
+                            }
+                        }
+                    
+                }
+            }
+        }
+    }
+    \Return{$S_{\text{rerun}}, \ff$}
+}
+\end{algorithm}
+
+\paragraph{Analysis. } We first analyse the $\textsc{FlowBacktracking}()$ data structure (\Cref{alg:flow_backtracking}) in an analogous way to the analysis of \Cref{alg:flow_cert_maint}. 
+
+\begin{lemma}
+    \label{lem:flow_backtracking}
+    For any $l \in [k]$, when initialized with 
+    \begin{itemize}
+        \item a graph $G^{(l - 1)} = (V^{(l - 1)}, E^{(l - 1)})$, a parameter $\phi$ and vector $\dd$ such that $G^{(l - 1)}$ is a $\phi/10$ decremental pruned expander with respect to $\dd$ and
+        \item a set $S \subset V$ and some integer $\theta$
+    \end{itemize}
+    the data structure $\textsc{FlowBacktracking}()$ (\Cref{alg:flow_backtracking}) processes a sequence of batches $(P_i, U_i)$ for $i = l, \ldots, k$ such that 
+    \begin{itemize}
+        \item $G^{(i)}$ remains a $\phi/10$ decremental pruned expander,
+        \item $8\vol_{\dd}(S \cap V(G^{(i)})) \leq \vol_{\dd}(V(G^{(i)}) \setminus S)/(\theta + 1)$
+        \item $|P_i| \leq 2^{k - i}$ and $\vol_{\dd}(U_i) \leq (128 \log_2 n) \cdot 100\lambda \cdot 2^{k - i} / \phi$
+    \end{itemize}    
+    After processing all batches it explicitly maintains a set $S_{\text{rerun}}$ and a $(\theta, 10, 400\theta \cdot k/\phi)$ flow certificate $(V \cap (S \setminus S_{\text{rerun}}), \ff)$. Furthermore, $\vol_{\dd}(S_{\text{rerun}}^i) \leq 400 \theta \cdot k \cdot 132 \cdot 2^{k - i}/\phi$ where $S_{\text{rerun}}^i$ is the set of vertices returned after processing batch $i$ and $S_{\text{rerun}} = \bigcup_{i = l}^k S_{\text{rerun}}^i$. 
+    
+    The processing time per batch $(P_i, U_i)$ is $\tilde{O}(\frac{\theta k}{\phi} (|P_i| + \vol_{\dd}(U_i)))$ and the initialization time is $\tilde{O}(\theta \vol_{\dd}(S)/\phi)$.
+\end{lemma}
+\begin{proof}
+    We first show that Dinitz algorithm in \Cref{alg:flow_backtracking:dinitz} of \Cref{alg:flow_backtracking} computes a flow routing the demands. The proof is completely analogous to the proof of  \Cref{clm:exact_max_flow}. 
+
+    After running Dinitz algorithm for $h = \frac{200}{\phi} \log_2 n$ iterations, the distance from every vertex in $S$ to a vertex in $V^{(l-i)} \setminus S$ in the residual graph is at least $h$. Let $S_{\leq j}$ denote the number of vertices that can be reached from $S$ in at most $j$ hops from $S$ in the residual graph. The total number of edges in $G^{(l - 1)}$ is at least $\frac{\phi}{10} \vol_{\dd}(S_{\leq j})$ by expansion of $G^{(l - 1)}$ with respect to $\dd$. At most half the saturation can be due to flow entering the set $S_{\leq j}$. But the total amount of source is at most $(\theta + 1)\vol_{\dd}(S_{\leq j})$ and every edge has capacity $400\theta/\phi$. Therefore, at least a quarter of the edges remain in the cut, and therefore $\vol_{\dd}(S_{\leq j + 1}) \geq (1 + \phi/40)\vol_{\dd}(S_{\leq j}$. For $j = \frac{200}{\phi} \log_2 n$ the set $S_{\leq j}$ contains all vertices in $V^{(l - 1)}$, and therefore the flow is routed since the total sink always exceeds the total source demand.
+
+    We then argue that the algorithm maintains a $(\theta, 10, 400\theta \cdot k/\phi)$ flow certificate $(S \setminus S_{\text{rerun}}, \ff)$ analogously to the proof of \Cref{lem:cert_maint}. The algorithm backtracks and removes flow and adds a vertex $v \in S$ to $S_{\text{rerun}}$ whenever it emits $\dd(v)$ less flow than it started out with (and it did not get pruned). Therefore it still emits $\theta$ flow as long as it has not entered $S_{\text{rerun}}$. Furthermore, every source $v$ initially absorbs $8 \dd(v)$ source. Every time it absorbs one extra flow it gets re-connected, and since there are at most $\dd(v)$ edges carrying flow into $v$ it absorbs at most $9 \dd(v)$ flow throughout. 
+
+    The runtime of the initialization follows from \Cref{fct:dinitz}. The runtime of the $\textsc{RemoveBatch}()$ routine is proportional to $400 \theta k/\phi (\vol_{\dd}(U) + |P|)$ and therefore the runtime follows. Furthermore, the size of the set $S_{\text{rerun}}^i$ is proportional to $\frac{400 \theta k}{\phi} (\vol_{\dd}(U) + |P|)$. This concludes the proof. 
+\end{proof}
+
+Given the previous lemma, it is easy to prove the main lemma of this section. 
+
+\begin{proof}[Proof of \Cref{lem:init_spread}]
+By \Cref{lem:flow_backtracking} we have that $S_{\text{rerun}}^{i,j}$, i.e. the $i$-th set $S_{\text{rerun}}$ output by data structure $\mathcal{D}_j$, has volume $\vol_{\dd}(S_{\text{rerun}}^{i, j}) \leq 400 \theta \cdot k \cdot 132 \cdot 2^{k - i}/\phi$, and therefore the volume $\vol_{\dd}(S'_{i + 1}) \leq 400 \theta \cdot k^2 \cdot 2 \cdot 66 \cdot 2^{k - i}/\phi $ is bounded. Notice that this volume is also upper bounded by the volume of $S$ and therefore firmly on the small side of the cut. 
+
+Then, the runtime guarantees follow directly from the description of the algorithm and \Cref{lem:flow_backtracking}. 
+
+Since the sink capacity of a vertex $v$ never exceeds $9k \deg_{G^{(0)}}(v)$, and every source $v$ is guaranteed to continue sending out $(10 k \cdot l + 10k + l + 1)\deg_{G^{(0)}}(v)$ flow, the net out-flow of every source is still $(10 k \cdot l + l + 1)\deg_{G^{(0)}}(v)$ as desired. The edge capacity is at most $k \cdot 400 \theta/\phi \leq 8000 k^3/\phi$ for large enough $k$, and the sink capacity is at most $9k \deg_{G^{(0)}}(v) \leq (10k - 1)\deg_{G^{(0)}}(v)$ as argued above. 
+
+This concludes the proof.
+\end{proof}
+
+
+
+
+
+            
+
+
+
+\subsection{A Low Recourse Worst-Case Update Time Pruning Algorithm}
+
+In this section, we use the developed worst-case flow certificates to finally get low recourse and a worst-case update time guarantee simultaneously. 
+
+\paragraph{Data structure description.}
+
+As previously in \Cref{sec:amortized} and \Cref{sec:amortized_low_rec}, the worst-case recourse algorithm $\textsc{WorstCaseLowRec}()$ also processes the edge deletions in batches with the batching scheme presented in \Cref{sec:batching}. 
+
+We recall that whenever a batch becomes half-full for the first time, it will never be empty again, and that edges always move from a batch $B_j$ to a batch $B_{j - 1}$. Furthermore, when batch $B_j$ becomes full, all the batches $B_{j + 1}, \ldots, B_{k}$ are half-full after. 
+
+\paragraph{Pre-computing Framework. } We first discuss how this rebuilding scheme is tailored to the worst-case recourse and update time setting by allowing a lot of distribution of computational cost. The next update of a half-full or empty batch $B_j$ can be computed as soon as the batch $B_{j + 1}$ becomes full. At that stage, however, the batches $B_{j + 2}, \ldots, B_{k}$ are all half full, and therefore a lot more insertions have to arrive before the update of batch $B_j$ has to be ready. We use this time to distribute the cost of computing this update.
+
+\begin{itemize}
+    \item \underline{Notation and Rebuild Requirements:} To accurately describe our rebuilding scheme, we first introduce some notation. As described above, we always run the meta algorithm (\Cref{alg:batch_pruning}) on batches $B_i, A_i$, where the set $B_i$ contains deletions as described above, and the set $A_i$ contains additional pruned vertices to ensure monotonicity of the pruned set. The exact sets $A_i$ are described in detail below and in \Cref{sec:batching}. We denote with $S_i$ the set that the meta algorithm proposes to prune at level $i$ in \Cref{alg:batch_pruning:proposal} of \Cref{alg:batch_pruning} and with $S_0$ the vertices that are already pruned as in \Cref{sec:amortized_low_rec}. We then denote $\widehat{S}_i := S_i \setminus S_0$, i.e. the sets that are proposed to be pruned but have not yet been pruned. We maintain that there is a flow $\ff_i$ routing at least $10ik \dd[\widehat{S}_i]$ source to sinks of capacity at most $10k\dd[V \setminus \bigcup_{l = 0}^i S_l]$ in $G_i := G[V \bigcup_{l = 0}^{i - 1} S_l]$ where $G$ is a decremental graph and thus experiences deletions. As before, we maintain that every vertex that is in a previously pruned set $A_i$ is also in $S_0$. 
+
+    Every layer $i \leq k - 2$ can be pre-computing a rebuild of the layers $i, \ldots, k$ at any stage. We refer to the relevant variables $X$ of layer $j$ being precomputed by a rebuild of layer $i$ as $X^{(i)}_j$, i.e. $B_j^{(i)}$ denotes the set of  deletions at layer $j$ that a rebuild at layer $i$ proposes. When pre-building the flows $\ff_j^{(i)}$ we ensure that they route at least $(10jk + j + 1) \dd\left[\widehat{S}_j^{(i)}\right]$ source to sinks of capacity at most $(10k - 1)\dd\left[V \setminus \left(\bigcup_{l = 0}^{i - 1} S_l \cup \bigcup_{l = i}^j S_l^{(i)}\right)\right]$ in $G_j^{(i)} := G\left[V \setminus \left(\bigcup_{l = 0}^{i - 1} S_l \cup \bigcup_{l = i}^{j - 1} S_l^{(i)}\right)\right]$. See  item 'Pre-computing Rebuilds' for a detailed description of our rebuilding algorithm. 
+    \item \underline{Algorithm:} Whenever a rebuild at layer $i$ finishes, it replaces all sets $B_j \gets B_{j}^{(i)}$, $A_j \gets A_{j}^{(i)}$ and $S_j \gets S_{j}^{(i)}$, and it replaces the flows $\ff_j \gets \ff_j^{(i)}$. This exactly corresponds to a $\textsc{ReInitialize}()$ operation in \Cref{alg:flow_cert_maint}. Therefore, we run the algorithm presented in section \Cref{sec:amortized_low_rec} for our new batching sequence while pre-computing the \textsc{ReInitialize} step. The layers $k - 1, \ldots, \theta$ don't need to be pre-computed in the background because they are small and can therefore be computed in a single step. 
+    \item \underline{Pre-computing Rebuilds: } Only empty and half empty layers pre-compute rebuilds. Whenever layer $i \leq k - 2$ is empty or half-empty, and layer $i + 1$ becomes full, a rebuild starts pre-computing at layer $i$. We now describe how such a rebuild at layer $i$ is computed. 
+
+    We first update the sets $A^{(i)}_i$ and $B^{(i)}_i$, by setting $B_i^{(i)} \gets B_i \cup B_{i + 1}$ and $A^{(i)}_i \gets A_i \cup S_i \cup A_{i + 1} \cup S_{i + 1}$. We then re-start an instance of \textsc{BatchPruning}() (\Cref{alg:batch_pruning}) at index $i$ of the for loop for $B_i^{(i)}, A_i^{(i)}$ and run this iteration of the loop, yielding a set $S^{(i)}_i$. Then we recall that $G_j^{(i)} := G\left[V \setminus \left(\bigcup_{l = 0}^{i - 1} S_l \cup \bigcup_{l = i}^{j - 1} S_l^{(i)}\right)\right]$, and we initialize a worst case flow certificate $\mathcal{D}_j^{(i)} \gets \textsc{WorstCaseFlow}(G^{(i)}_i, S_i^{(i)})$ from $S^{(i)}_i$ to its complement in $G_i^{(i)}$. All of these compute steps are distributed over the next $2^{k - i - 2}$ deletions, which is when $B_{i + 2}$ will become full and we start preparing the variables $X^{(i)}_{i + 1}$. 
+
+    We next describe the steps the rebuild takes when the set $B_j$ for $j \geq i + 2$ becomes full, and the sets $B_{i + 1}, \ldots, B_{j - 1}$ are already full as well and therefore the variables $X^{(i)}_{i + 1}, \ldots,  X^{(i)}_{j - 1}$ have been initialized. The re-build first sets $B_{j - 1}^{(i)} \gets B_j$ and $A_{j - 1}^{(i)} \gets A_j \cup S_j$. Then it runs the $(j - 1)$-th iteration of imonts instance of \textsc{BatchPruning}() (\Cref{alg:batch_pruning}) yielding a set $S^{(i)}_{j - 1}$.
+    
+    It passes $(\bigcup_{j' \geq j - 1} B_{j'}, \bigcup_{j' \geq j - 1} B_{j'} S_{j'} \cup A_{j'})$ as a deletion batch to $\mathcal{D}_{i}^{(i)}, \ldots, \mathcal{D}_{j - 2}^{(i)}$. This ensures that the worst-case flows are supported on the graph $G[V \setminus S_0]$, because $G[V \setminus S_0]$ is a sub-graph of $G[V \setminus \bigcup_{j = 1}^\lambda S_j \cup A_j]$ because of the ensured monotonicity of pruning.   
+    
+    Furthermore, a new data structure $\mathcal{D}_{j - 1}^{(i)} \gets \textsc{WorstCaseFlow}(G^{(i)}_{j - 1}, S_{j - 1}^{(i)}, \deg_{G^{(0)}}, \phi)$ is initialized to compute a flow certificate routing out of $S_{j - 1}^{(i)}$ in $G^{(i)}_{j - 1}$. This compute is distributed over the next $2^{k - j - 2}$ deletions.
+
+    We finally describe how our data-strucure handles the final layers $k - 1$ and $k$. We pre-compute the batches with index $k - 1$ and $k$ when all batches $B_j$, $j \geq i$ are full. We run the \textsc{BatchPruning}() (\Cref{alg:batch_pruning}) instance of layer $i$ to the end, compute all the flows directly, and pass the deletion sets to the data structures $\mathcal{D}_{i}^{(i)}, \ldots, \mathcal{D}_{k - 2}^{(i)}$. Finally, the algorithm additionally sets $S_{k}^{(i)} \gets \bigcup_{j \geq k} S_{j}^{(i)}$ and $A_{k}^{(i)} \gets \bigcup_{j \geq k} A_{j}^{(i)}$ to add the pruning from layers that don't contain any deletions. 
+
+    At this point, the pre-computation finishes and the precomputed variables become the global view, i.e. $X_{j} \gets X^{(i)}_j$ for $i \geq j$. Finally, a batch flow certificate \textsc{BatchFLowCert}() is re-initialized for the new sets $S_i, \ldots, S_k$ with the flows $\ff_{j}$ precomputed by the data-structures $\mathcal{D}_{j}^{(i)}$. Since these flows and variables are already available, the $\textsc{ReInitialize}(\{S_i', \ldots, S'_k\})$ routine now runs in time $O(k)$. 
+
+    Finally, the algorithm uses $\textsc{DeleteEdge}(e)$ of the \textsc{BatchFlowCert}() to delete $10^7 \lambda \log_2(n)/\phi$ edges incident to each set $S_j$ after every edge deletion. This ensures that the set $S_{j}$ is fully pruned when it's replaced, and therefore $G[V \setminus S_0] = G\left[V \setminus \bigcup_{i = j}^k S_j \right]$ when i.e. layer $i$ finishes its pre-compute and is about to swap in the pre-computed variables. This ensures that all the pre-computed flows are supported on the current graph. 
+\end{itemize}
+
+\paragraph{Analysis of Worst-Case Pruning Algorithm. }
+
+We first state the main theorem of this section and our whole article. 
+
+\begin{restatable}{theorem}{LowRecPrune}
+    \label{thm:double_low_recourse}
+    There is an algorithm that given a $\phi$-expander graph $G = (V, E)$ and a sequence of up to $\tilde{\Omega}(\phi |E|)$ edge deletions to $G$, and adds up to $\tilde{O}\left(\phi^{-2}\right)$ vertices to a initially empty set $A$ after each deletion such that $G[V \setminus A]$ remains a $\Omega\left(\frac{\phi}{\log_2^4 m}\right)$-expander throughout. Furthermore, every update is processed in worst-case time $\tilde{O}\left(\phi^{-2}\right)$. 
+\end{restatable}
+
+To prove \Cref{thm:double_low_recourse}, we first show the correctness of our algorithm, i.e. we show that the remaining graph remains a good expander.
+
+\begin{lemma}[Correctness]
+\label{lem:double_low_recourse_correctness}
+    The algorithm $\textsc{WorstCaseLowRec}()$ maintains a set $A$ such that $G[V \setminus A]$ remains a $\Omega(\phi/\log_2^4 m)$ expander throughout given a sequence of up to $\tilde{\Omega}(\phi m)$ deletions.
+\end{lemma}
+\begin{proof}
+    We let $A = S_0$. We show that $\left(\left(\bigcup_{i = 1}^{k} S_k\right) \setminus S_0, \ff := \sum_{i = 1}^{k} \ff_i\right)$ is a $(10k, 10k^2, 8000 k^4/\phi)$ flow certificate on $G[V \setminus S_0]$ throughout as in \Cref{sec:amortized_low_rec}. Our batching scheme ensures that batch $B_i$ contains at most $2^{k - i}$ edges. We have that $\vol_G(S_i) \leq 2(64 \log_2 n ) \lambda  \cdot 132 \cdot 2^{k - i}$, and by the description of our algorithm $2^{k - i - 1}$ operations in between the time $S_i$ got published, and it gets re-published next. Therefore, all its edges enter $S_0$, because the algorithm prunes the whole volume and an expander is always connected. Therefore, the preconditions of \Cref{thm:batch_flow_cert} are satisfied whenever a rebuild is switched, and thus the flow $\ff := \sum_{i = 1}^{k} \ff_i$ is such a flow certificate as claimed if the rebuilds are computed correctly, which we argue next. 
+    
+    We next show that the rebuilds are computed, i.e. that the flow $\ff_l$ routes $(10 k \cdot l + l + 1)\deg_{G^{(0)}}(v)$ flow from sources $v \in S_l \cap V$ to sinks of capacity $(10k - 1)\deg_{G^{(0)}}(v)$ for $v \in V \setminus S$ with capacity $8000k^3/\phi$. We first argue that the preconditions of \Cref{lem:init_spread}  are met. Since the number of deleted edges is less than $c \phi \vol_{G^{(0)}}/\log_2^3 m$ for some small enough constant $c > 0$ , the pruned sets are always firmly on the small side by  \Cref{clm:volume}. The size of the discarded set and further pruned sets are bounded with $2 \cdot 10^7 \log_2^3 2^{k - l}/\phi$ by \Cref{inv:item3} of \Cref{lem:main_invariant} and a geometric series in accordance with the precondition of \Cref{lem:init_spread}. Furthermore, the graph $G\left[V \setminus \bigcup_{i = 0}^k S_k\right]$ is a $\phi/10$ expander throughout since the meta algorithm maintains an expansion certificate as in \Cref{lem:exp_cert} because the final excess $2^{-1 - \log_2 \phi^{-1}}/\phi$ is less than $1$ when routing to sinks $\deg_{G}$, and this excess can be absorbed by just adding another $\deg_{G}$ sink as in \Cref{lem:exp_cert}. Here, it is crucial that $\bigcup_{j \in [\lambda]} A_j \subseteq S_0$ Therefore, \Cref{lem:init_spread} applies, and it directly follows flow certificates are initialized correctly. We remark that the additional pruning ensures that $G[V \setminus S_0] = G\left[V \setminus \bigcup_{i = 1}^k S_i \cup A_i \right]$ before a rebuild gets switched in, and since the pre-computed flows are supported on $G\left[V \setminus \bigcup_{i = 1}^k S_i \right]$ by the description of our algorithm and \Cref{lem:init_spread} they are supported on the current state of the decremental pruned graph $G$.
+    
+    The expansion guarantee of $G[V \setminus S_0] \setminus B$, where $B$ is the set of deleted edges, then directly follows from \Cref{lem:flow_cert_guarantees_exp} since $k = \ceil{\log_2 m}$.
+\end{proof}
+
+Then, we prove the worst case runtime guarantee and recourse. 
+
+\begin{lemma}[Worst-Case Runtime]
+    \label{lem:double_low_recourse_runtime}
+    The algorithm $\textsc{WorstCaseLowRec}()$ processes each edge update in worst case update time $\tilde{O}\left(\phi^{-2}\right)$ and prunes at most $\tilde{O}
+    \left(\phi^{-2}\right)$ vertices after every edge deletion given a sequence of up to $\tilde{\Omega}(\phi m)$ deletions.
+\end{lemma}
+\begin{proof}
+    The volume of the set pruned at level $i$ is at most $2 \cdot  (64 \log_2 n)100 \lambda \cdot 2^{k - i}/\phi$ by \Cref{clm:source_reduction} and a geometric sum for $i = k$. We note that $\lambda = \ceil{\log_2 m} + \log_2 \phi^{-1} + 1$ and therefore $\lambda = \tilde{O}(1)$ because every unweighted connected graph has expansion $\phi \geq 1/m$. Running the $i$-th step in the main loop of the meta algorithm (\Cref{alg:batch_pruning}) only takes time $\tilde{O}( 2^{k - i}/\phi^2)$ by \Cref{clm:source_reduction} since its pre-conditions are again met by our batching scheme. The initialization of a worst case flow \textsc{WorstCaseFlow} at level $i$ takes at most $\tilde{O}( 2^{k - i}/\phi)$ by \Cref{clm:runtime} which can be amortized over the $2^{k - i - 2}$ deletions until the next batch gets full by executing $\tilde{O}(\phi^{-1})$ compute per step. The same holds for the amortization of each batch removal, of which there are at most $k$. Since there are up to $k$ levels pre-computing in parallel, and each of these has to execute up to $k$ worst case batch certificate builds, the total update time only increases by a factor $k^2 = O(\log^2 m)$. Finally, the algorithm from section \Cref{sec:amortized_low_rec} is run on the current state of the algorithm (without computing rebuilds), which adds at most $\tilde{O}(1/\phi^2)$ to the processing time. 
+    The worst-case update time therefore follows from the description of our algorithm. 
+\end{proof}
+
+We then conclude with a proof of the main result of this article. 
+
+\begin{proof}[Proof of \Cref{thm:double_low_recourse}]
+ Follows directly from \Cref{lem:double_low_recourse_correctness} and \Cref{lem:double_low_recourse_runtime}.
+\end{proof}
+

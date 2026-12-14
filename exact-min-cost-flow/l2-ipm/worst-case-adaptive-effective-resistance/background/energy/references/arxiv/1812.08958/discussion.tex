@@ -1,0 +1,51 @@
+\section{Discussion}
+\label{section:discuss}
+\subsection{Weighted Graphs}
+\label{section:weighted}
+Our results extend to weighted graphs in a straightforward manner. The cut-matching framework can be adapted to weighted graphs in a standard way. As to our dynamic flow subroutine, we need to use link-cut tree (i.e. dynamic tree) data structure for weighted graphs to make the running time proportional to the total number of edges rather than the total weight. Our dynamic flow subroutine in the trimming step works well with link-cut tree. The reason is that between rounds we remove level cuts, that is, we find some level $k$, and remove all nodes above the level $k$. For readers familiar with the application of dynamic tree in Push-Relabel algorithm, it is easy to see that to maintain the cut-link tree data structure across rounds, the removal of nodes in level cuts correspond to cut sub-trees in the data structure, which is easy to carry out. We state the results for weighted graphs, and refrain from giving a more tedious analysis.
+\begin{thm}
+	[Weighted Expander Decomposition]\label{thm:main-weighted}
+	There is a randomized algorithm that with high probability given a graph $G=(V,E,w)$ with $m$ edges and total weight $W=\sum_e w_e= m^{O(1)}$ and a parameter
+	$\phi$, partitions $V$ into $V_{1},\dots,V_{k}$ in
+	time $O(m\log^{5}m/\phi)$ such that $\min_{i}\Phi_{G\{V_{i}\}}\ge\phi$
+	and $\sum_{i}\delta(V_{i})=O(\phi W\log^{3}m)$\footnote{Here, volume and cut-size are defined as the sum of edges' weights rather than number of edges.}. 
+	%Given weighted graph $G=(V,E,w)$, with $|E|=m$ and total weights $W=\sum_e w_e$ polynomially bounded by $m$. In $O(m\log^5 m/\phi)$ running time, we can find a partition of $V=V_1\uplus\ldots\uplus V_k$ for some $k$ such that each $G\{V_i\}$ is a $\Omega(\phi)$ expander (here volume is defined as the sum of edges' weights rather than number of edges):
+	%\[
+	%\forall i,\forall S\subset V_i, \vol_G(S)\leq \vol_G(V_i)/2: \sum_{e\in E(S,V_i-S)}w_e \geq \phi \vol_G(S)
+	%\]
+	%The total weight of edges between $V_i,V_j$ for $i\neq j$ is at most $O(W\phi\log^3m)$.
+\end{thm}
+%We proceed to discuss some of the main ideas of our algorithm, and we keep the discussion at high-level.
+%Our result extends to weighted graphs in a fairly straightforward
+%way by using the dynamic tree data structure. See {*}{*}{*} for more
+%details.
+
+
+\begin{thm}[Weighted Expander Pruning]
+	\label{thm:pruning-weighted}Let $G=(V,E,w)$ be a $\phi$ expander with $m$ edges and total weight $W = \sum_e w_e$. There is a deterministic
+	algorithm with access to adjacency lists of $G$ such that, given
+	an online sequence of edge deletions in $G$ whose total weight of such edges is at most $\phi W/10$, can
+	maintain a \emph{pruned set} $P\subseteq V$ such that the following
+	property holds. Let $G_i$ and $P_{i}$ be the graph $G$ and the set $P$ after the $i$-th deletion. Let $W_i$ be the total weight of deleted edges up to time $i$.
+	We have, for all $i$, 
+	\begin{enumerate}
+		\item $P_{0}=\emptyset$ and $P_{i}\subseteq P_{i+1}$,
+		\item $vol(P_{i})\le8W_i/\phi$ and $|E(P_{i},V-P_{i})|\le4W_i$, and
+		\item $G_i\{V-P_{i}\}$ is a $\phi/6$ expander. 
+	\end{enumerate}
+	The total time for updating $P_{0},\dots,P_{k}$ is $O(m\log m/\phi)$. 
+\end{thm} 
+
+It is impossible to make the amortized update time of \Cref{thm:pruning-weighted} hold for short update sequences. 
+This is because the conductance can change drastically just by deleting an edge with very high weight.
+
+\input{application}
+
+\subsection{Open problems}
+Derandomizing the expansion decomposition in \Cref{thm:expander decomp} is very interesting as it would break a long-standing $O(\sqrt{n})$ worst-case
+update time of deterministic dynamic connectivity on $n$-node graphs
+to $n^{o(1)}$ worst-case update time by using the framework of \cite{NanongkaiSW17}. An efficient parallel or distributed implementation of our expander decomposition algorithm will also be of interesting. Chang, Pettie, and Zhang \cite{ChangPZ18} recently give a distributed algorithm of a weaker variant of expander decomposition with some application.
+
+For the trimming step, can we remove the dependency on $1/\phi$ in the running time? This will very likely require some dynamic version of the nearly linear time approximate max flow algorithms~\cite{KelnerLOS14,Sherman13}. To what extent can we reduce the number of inter cluster edges? Improving ours by a logarithmic factor to $O(\phi m \log^2 m)$ might be possible using a more complicated variant of the cut-matching game \cite{OrecchiaSVV08}. 
+%
+A challenging question about expander pruning algorithm in \Cref{thm:pruning} is whether the amortized update time of $O(\log n/\phi^{2})$ can be made worst-case\footnote{Currently, using \Cref{thm:pruning} and the technique from Section 5.2 of \cite{NanongkaiSW17}, we can obtain a worst-case algorithm with bad update time and guarantee. More precisely, when initially $\phi = \Omega(1/\text{polylog}(n))$, the update time is $2^{O(\sqrt{\log n})}$. More importantly, it only guarantees that the set $P$ contains some set $W$ where $G\{V-W\}$ is a $1/2^{O(\sqrt{\log n})}$ expander, instead of the complement $G\{V-P\}$ itself}. 

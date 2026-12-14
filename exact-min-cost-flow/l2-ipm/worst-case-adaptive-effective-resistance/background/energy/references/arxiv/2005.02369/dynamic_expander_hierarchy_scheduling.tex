@@ -1,0 +1,57 @@
+\subsection{Proof of Theorem~\ref{thm:dynamic_R_tree}}
+\label{subsec:fully_dynamic_expander_decomposition}
+
+Fix $\phi=2^{-\Theta(\sqrt{\log m})}=n^{-o(1)}$ and let $t=\log_{1/\phi}m=\Theta(\sqrt{\log m})$.
+Fix $\psi=2^{\Theta(\log^{1/4} m)}=n^{o(1)}$ and let $L=\log_{\psi}m=\Theta(\log ^{3/4}m)$.
+We will use the following theorem on maintaining a \phied.
+
+\begin{theorem}[Fully Dynamic Expander Decomposition]
+\label{thm:fully_dynamic_expander_decomposition}
+There is a randomized algorithm, that, given any unweighted graph $G$ on $n$ vertices undergoing a sequence of $k\le \phi m/12$ updates including vertex insertions, edge insertions and deletions, maintains a boundary-linked $(\phi\cdot 6^{-L})$-expander decomposition in worst-case update time $\tilde{O}(\psi\cdot (6^L/\phi)^2)$ and pre-processing time $\tilde{O}(m/\phi)$. Moreover, after each update, the number of new boundary edges is $O(\psi)$.
+\end{theorem}
+
+The proof of Theorem~\ref{thm:fully_dynamic_expander_decomposition} is deferred to Appendix~\ref{apd:dynamic_expander_decomposition}. 
+We now show the proof of Theorem~\ref{thm:dynamic_R_tree} using Theorem~\ref{thm:fully_dynamic_expander_decomposition}.
+
+First, we show how to maintain the $\phi$-EH with amortized update time $2^{O(\log^{3/4} n)}$ using it. 
+The proof is similar to the proof in the previous section. 
+We divide the updates of $G$ into phases, such that each phase consist of $\phi m/12(\psi\log n)^t$ consecutive updates. For each phase, we first preprocess the current graph by computing an $\phi$-EH of $G$ using the algorithm in Lemma~\ref{lem:static_EH_construction}, which has depth $t=\Theta(\sqrt{\log m})$. Then upon an update to $G$, we first update $G^0$ accordingly so that $G^0=G$ always hold. Then for each $0\le i\le t-1$, we maintain a \phied \text{ }of $G^{i}$ using the algorithm of Theorem~\ref{thm:fully_dynamic_expander_decomposition}, and set $G^{i+1}$ to be the contracted graph with respect to the \phiep.
+Let $t'<t$ be the largest integer such that $(\psi\log n)^{t'}=\Theta(\phi^{t'}m)$, so
+so $t'=\Theta(\sqrt{\log m})$ and $\phi^{t'}m=2^{O(\log^{3/4}m)}$.
+For the graphs $G^{t'},\ldots,G^t$, upon each update to $G$, we recompute its \phied\text{ }from scratch. 
+Note that, from Theorem~\ref{thm:fully_dynamic_expander_decomposition}, an update of $G^i$ may result in at most $O(\psi)$ updates in $G^{i+1}$. Therefore, after $\phi m/12(\psi\log n)^t$ updates to $G$, each graph $G^i$ may encounter at most $\left(\phi m/12(\psi\log n)^t\right)\cdot (O(\psi)^{t})\le \phi m/12$ updates. Therefore, from Theorem~\ref{thm:fully_dynamic_expander_decomposition}, at any time of any phase, for each $1\le i\le t$ the boundary-linked $\phi\cdot 6^{-L}$ expander decomposition of $G^i$ that we maintain is valid.
+For the update time, upon each update, it takes $2^{O(\log^{3/4}m)}$ time to recompute the its \phied\text{ }of the graphs $G^{t'},\ldots,G^t$ from scratch, and from Theorem~\ref{thm:fully_dynamic_expander_decomposition}, it takes $\psi^{t'}\cdot(6^L/\phi)^2=2^{O(\log^{3/4}m)}$ time for maintaining the graphs $G^0,\ldots,G^{t'-1}$. 
+At the beginning of each phase, from Lemma~\ref{lem:static_EH_construction}, the time needed to recompute the whole expander hierarchy is $\tilde{O}(m/\phi)$.
+We charge it uniformly to all the updates in the phase, so each update is charged at most $(\psi\log n)^{t}/\phi^2=2^{O(\log^{1/2}m)}$. Therefore, the amortized update time for maintaining the $\phi$-EH is $2^{O(\log^{3/4}m)}$.
+
+We now show how to maintain the $\phi$-EH with worst-case update time $2^{O(\log^{3/4} n)}$. Note that, in our algorithm, the only part whose running time needs to be amortized is the recomputing the whole expander hierarchy, which happens at the beginning of each phase. Observe that, the reason that we need to recompute an EH from scratch is that the previous EH, which was recomputed at the beginning of the last phase, cannot endure too many updates from Theorem~\ref{thm:fully_dynamic_expander_decomposition}. Therefore, when the number of updates to an newly-computed EH reaches a threshold, which is the number of the updates in a phase, we have to recompute the whole EH \emph{right away} to withstand the new updates. This takes $\tilde{O}(m/\phi)$ time, and according to our algorithm above, this is done in the period of one single update.
+
+The idea to avoid this ``EH-recomputing in one update'' issue is to intuitively distribute the work of an EH-recomputing among the period of a batch of udpates. Specifically, we define the \emph{EH-phases} as follows.
+Let $T=\phi m/12(\psi\log n)^t/3$. For each $j$, we start an EH-phase from the $(jT+1)$th update, let it run for $3T$ updates and terminate it at the $(j+3)T$th update. So there are at most $3$ EH-phases running at the same time.
+In each EH-phase, we recompute EH of a graph (which will be specified later) from scratch and then maintain it over certain batch of updates.
+Among the three EHs that are maintained by different EH-phases, one of them will be designated as the \emph{main EH}, which is the output of the algorithm. Namely, whenever there is a query on the EH that is maintained by the algorithm, the algorithm uses the main EH that it is currently maintaining.
+
+Each EH-phase is divided into three stages, each containing a batch of $T$ consecutive updates. The first and the second stage is called the preparation stage, and the third stage is called the execution stage, in which the EH is finally ``put to work'', in the sense that the expander hierarchy that is maintained in this stage of this EH-phase is designated to be the main EH of the algorithm.
+See Figure~\ref{fig:EH_scheduling} for an illustration.
+
+\begin{figure}[h]
+\centering
+\includegraphics[scale=0.60]{EH_scheduling}
+\caption{The scheduling of consecutive EH-phases. The green arrow represents the stages of the main EH. $D(i,j)$ represents the batch of updates from the $i$th to the $j$th.}
+\label{fig:EH_scheduling}
+\end{figure}
+
+To be specific, we now describe three stages of an EH-phase, which we call the current EH-phase, and its relation to its previous EH-phase.
+Let $G$ be the graph at the beginning of the previous EH-phase, and let $G_{T}, G_{2T}, G_{3T}$ and $G_{4T}$ be the graphs after $T,2T, 3T$ and $4T$ updates, respectively.
+The current EH-phase starts from the $(T+1)$th update, and ends at the $4T$th update.
+In the first stage of the current EH-phase (from the $(T+1)$th update to the $2T$th update), it recomputes an EH of $G_T$, such that after each update in this stage, the running time is $O((\psi\log n)^t/\phi^2)=2^{O(\sqrt{\log n})}$. In the second stage of the current phase, (from the $(2T+1)$th update to the $3T$th update), it sequentially handles the updates from the $(T+1)$th to the $3T$th on the EH that it just computed, by handling two updates after each new update comes. Specifically, it first handles the $(T+1)$th and the $(T+2)$th after the $(2T+1)$th update comes, and then handles the $(T+3)$th and the $(T+4)$th after the $(2T+2)$th update comes, and so on. At the end of this stage, it ``catches up'' all the updates. It is easy to see that in this stage, the running time of after each update is $2^{O(\log^{3/4}m)}$. In the third stage, (from the $(3T+1)$th update to the $4T$th update), the EH is designated as the main EH of the algorithm and it normally handles all updates, which takes time $2^{O(\log^{3/4}m)}$ per update. Note that, from Theorem~\ref{thm:fully_dynamic_expander_decomposition}, each EH that is maintained in an EH-phase, after it is initially computed from scratch, can endure $3T$ updates. Therefore, at any time, the EH that we maintain in this way is valid, and in this way we manage to get $2^{O(\log^{3/4}m)}$ worst-case update time.
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,107 @@
+
+
+We show that our bound on the maximum load of a vertex
+from Lemma~\ref{lem:VertexLoad} is close to tight.
+This bound is crucial for bounding the effect of a single
+insertion/deletion on the random walks since all walks that interact with that vertex go into the error term.
+
+\begin{claim}
+\label{claim:BadInstance}
+For any value $k$, there exists a bounded degree graph such that if we
+take a random walk starting at every vertex until it reaches $k$ distinct
+vertex, the maximum load of an edge is $\Omega(k^2 / \log{k})$.
+\end{claim}
+
+Note that the bounded degree assumption allow us to ignore the
+distinction between edge and vertex loads.
+
+
+\begin{figure}[h]
+
+\begin{center}
+\scalebox{0.8}{
+\tikzstyle{vertex}=[circle,fill=black,minimum size=8pt,inner sep=0pt]
+
+\begin{tikzpicture}[scale = 0.7]
+    \foreach \i in {0, ..., 12} {
+        \foreach \j in {3, ..., 6} {
+            \node[vertex] (\i) at ({\j*cos(\i * 30)}, {\j*sin(\i * 30)}) {};
+        }
+        \foreach \j in {3, ..., 5} {
+            \draw[line width = 0.75mm] ({\j*cos(\i * 30)}, {\j*sin(\i * 30)}) -- ({(\j+1)*cos(\i * 30)}, {(\j+1)*sin(\i * 30)}) {};
+        }
+    }
+
+    \foreach \u in {0, ..., 11} {
+       	\draw[line width = 0.75mm] ({3*cos(\u * 30)}, {3*sin(\u * 30)}) -- ({3*cos((\u + 1) * 30)}, {3*sin((\u + 1) * 30)}) {};
+        
+        \foreach \j in {1, 2, 3}{
+            \pgfmathrandominteger{\v}{1}{12};
+           	\draw[line width = 0.75mm] ({3*cos(\u * 30)}, {3*sin(\u * 30)}) -- ({3*cos(\v * 30)}, {3*sin(\v * 30)}) {};
+        }
+    }
+\end{tikzpicture}
+}
+\end{center}
+
+\caption{An instance of the graph described in Definition~\ref{def:Sun}}
+\label{fig:Sun}
+
+\end{figure}
+
+
+We build our hard instance by having a very well connected core graph,
+and paths leading from it. The main observation is that vertices from these paths need to walk on this core piece in order to reach $k$ distinct vertices. An example of such a graph is shown in Figure~\ref{fig:Sun} and a formal definition is given below.
+
+\begin{definition}
+\label{def:Sun}
+We say that a graph $G=(V,E)$ is a \emph{path augmented expander} if it is defined as follows
+\begin{tight_enumerate}
+\item Let $G$ be a bounded-degree graph of constant expansion on $k$ vertices, denoted  as the \emph{core}.
+\item Extend $G$ by adding for each core vertex $u$, a path of length $k / 10$, denoted as the `ray' of $u$.
+\end{tight_enumerate}
+\end{definition}
+
+For our overall bound on the number of steps that a random walk
+takes in the core component, we need the following bound on the
+expected number of steps of a walk within each ray.
+\begin{lemma}
+\label{lem:WalkPath}
+The probability that a random walk starting from one end of a path
+reaches $n$ vertices to the right before returning to the end of the
+path is at most $1/n$.
+\end{lemma}
+
+\begin{proof}
+The resistance between the second vertex and the vertex $n$ is $(n-1)$,
+while the resistance between the vertices $1$ and $2$ is $1$.
+Since the long term behavior of random walks is akin to electrical flow,
+we get that such a random walk reaches vertex $n$ before vertex $1$ with
+probability $ 1/(1+n-1) = 1/n$.
+\end{proof}
+
+We now have all the tools to prove our lower bound.
+
+\begin{proof}[Proof of Claim~\ref{claim:BadInstance}]
+Consider the graph as given in Definition~\ref{def:Sun}.
+Specifically, consider the random walk starting at each
+vertex from some ray.
+Since each ray has at most $k/10$ vertices,
+at least $k/2$ distinct vertices must come
+from outside of this ray. We show that with probability at least $1/2$, such a
+walk must reach $\Omega(k / \log{k})$ core vertices before
+visiting $k$ distinct vertices.
+
+At each core vertex, Lemma~\ref{lem:WalkPath} gives
+that the probability that the walk hits at least $i$ vertices is
+\[
+\sum_{j = 1}^{i} \frac{1}{i} \leq O\left( \log{k} \right).
+\]
+Thus the expected number of distinct vertices visited after $k$
+steps is at most most $ k / 10$. The later gives that with probability at least $1/2$, such a walk takes at least $\Omega(k / \log{k})$ steps among core vertices. As the core graph is an expander, the number of distinct core vertices visited is at least $\Omega(k/\log{k})$ as well. 
+
+Since the random walks from each vertex are independent, applying Chernoff bound gives that with high probability at least $\Omega(k^2)$ walks
+spend at least $\Omega(k^2 / \log{k})$ steps in the core.
+As there are $k$ vertices in the core, one of them must have load
+$\Omega(k^2 / \log{k})$.
+\end{proof}

@@ -1,0 +1,221 @@
+\section{An Edge-Sparsifier for Fully-Dynamic Minimum Spanning Forest}
+\label{sec:mst}
+
+In this section, we introduce a novel edge sparsifier for the MST problem, which forms the central technical contribution of our work on fully dynamic minimum spanning forests. We state the result formally in the theorem below. In \Cref{subsec:completeMST}, we then show how to leverage vertex sparsification to obtain a fully dynamic minimum spanning forest algorithm.
+
+\begin{restatable}{theorem}{edgeSparsifierMST}\label{thm:edgeSparsifierMST}
+Let $G$ be a decremental graph. Then, there is an algorithm that maintains a sparsifier $H$ such that
+\begin{enumerate}
+    \item at any stage $t$, $\msf(H^{(t)}) = \msf(G^{(t)})$ and
+    \item $|E(H^{(0)})| \leq n - \left(\text{\#connected components of }G^{(0)}\right) + m/16$ and after each deletion to $G$, at most $\tilde{O}(1)$ new edges are added to $H$.
+\end{enumerate}
+The algorithm takes $\tilde{O}(m)$ time to initialize. Every update to $G$ can be processed in $\tilde{O}(1)$ time. The algorithm succeeds with high probability, and explicitly reports failures. 
+\end{restatable}
+
+We first describe our core sparsification algorithm, which falls short of the sparsity guarantees in terms of the number of vertices $n$ stated in \Cref{thm:edgeSparsifierMST}. Finally, we retrieve the full theorem via a simple reduction in \Cref{sec:proof_msf_sparsifier}. 
+
+\subsection{Constructing the Initial Sparsifier}
+\label{subsec:msf_sparsifier_construction}
+
+The construction of the sparsifier is recursive. We therefore use $|V|$ and $|E|$ when referring to the number of vertices and edges, respectively, and reserve the symbols $n$ and $m$ for the input graph. For simplicity, we slightly overload notation and refer to the current graph as $G$, but we remark that it may be a subgraph of the top-level graph. The base case is a graph with a single vertex, which has a trivial sparsifier.  
+
+For simplicity, we assume that the expander decomposition algorithm never fails. We discuss reporting failures at the very end of this section. 
+
+\paragraph{Algorithm Description.}
+
+Let $E_\text{high}$ be the set of the $\frac{|E|}{64 \log_2 n}$ highest weight edges in $E$, and $E_\text{low} = E \setminus E_\text{high}$. We assume that edge weights are unique without loss of generality.
+
+Then, we let $\phi = \frac{c}{\log_2^{5} n}$ where $c > 0$ is a sufficiently small positive constant. We first compute a $\phi$-expander decomposition of $G[E_\text{low}]$ using \Cref{lem:expander_decomp}, where we add a self-loop at each endpoint of every edge in $E_{\text{high}}$.\footnote{These self-loops ensure that for each expander, the number of edges in $E_{\text{low}}$ leaving a vertex is at least $\phi$ times the number of adjacent edges in $E_{\text{high}}$, or most of the volume of the expander is adjacent to this vertex.}
+Let $\mathcal{X} = \{X_1, \dots, X_x\}$ be the expander components, and let $X_{\text{large}}$ be the largest expander in terms of vertex count, i.e., $X_{\text{large}} = X_j$ for some $j$ such that $|X_j| \geq |X_i|$ for all $i \neq j$.
+We now distinguish two cases based on the size of $X_{\text{large}}$.
+\begin{itemize}
+    \item If $|X_{\text{large}}| \leq \frac{|V|}{2}$, we say $G$ is \textbf{balanced}. We recursively compute a sparsifier $H_i$ of each expander $G[X_i] \setminus E_{\text{high}}$, then set $H$ as the graph induced by the edge set
+    \[
+        E(\mathcal{X}) \cup \bigcup_{1 \leq i \leq x} E(H_i).
+    \]
+    We remark that $E(\mathcal{X}) = E_{\text{low}}(\mathcal{X}) \cup E_{\text{high}}(\mathcal{X})$ contains all crossing edges, not just the crossing edges of the graph $G[E_{\text{low}}]$ that we pass to the expander decomposition.
+    \item If $|X_{\text{large}}| > \frac{|V|}{2}$, we say $G$ is \textbf{unbalanced}. We recursively compute a sparsifier $H_\text{small}$ of the graph $G[V \setminus X_{\text{large}}]$ and a sparsifier $H_\text{large}$ of $G[X_{\text{large}}] \setminus E_{\text{high}}$. For each $v \in V \setminus X_{\text{large}}$, let $e_v \in E_\text{high}(\{v\}, X_{\text{large}})$ be the lowest weight edge (if exists) of $E_\text{high}$ between $v$ and a vertex in $X_{\text{large}}$. Finally, we let $H$ be the graph induced by the edge set
+    \[
+        E(H_\text{small}) \cup E(H_\text{large}) \cup E_\text{low}(\mathcal{X}) \cup \{e_v \mid v \in V \setminus X_{\text{large}}\}.
+    \]
+\end{itemize}
+
+Next, we show that the computed sparsifier $H$ contains the minimum spanning forest, which follows rather directly from the construction. 
+
+\begin{claim}
+    \label{clm:sparsifier_initial}
+    The sparsifier $H$ of $G$ constructed above satisfies $\msf(H) = \msf(G)$.
+    \begin{proof}
+        First, we show that any $e \in E(G) \setminus E(H)$ we removed is not included in $\msf(G)$. We may remove an edge $e$ for three reasons:
+        \begin{itemize}
+            \item $e \in E_\text{high}$ and both its endpoints are in an expander $X$ whose edges are all in $E_\text{low}$. Since the expander is connected, $e$ must be the heaviest edge in a cycle of $X + e$, so $e \notin \msf(G)$.
+            \item $G$ is in the unbalanced case, $e \in E_\text{high}(V \setminus X_{\text{large}}, X_{\text{large}})$, and there is a lighter edge $e' \in E_\text{high}(V \setminus X_{\text{large}}, X_{\text{large}})$ sharing the same endpoint of $e$ in $V \setminus X_{\text{large}}$. Write $e = uv$ and $e' = uv'$ where $u \in V \setminus X_{\text{large}}$ and $v, v' \in X_{\text{large}}$. Since $v$ and $v'$ are connected in $X_{\text{large}}$, $e$ must be the heaviest edge of a cycle in $X_{\text{large}} + \{e, e'\}$, so $e \notin \msf(G)$.
+            \item $e$ is removed when we sparsify a subgraph recursively. We can conclude $e \notin \msf(G)$ for the same reasons.
+        \end{itemize}
+        This implies that $\msf(G) \subseteq H$ and thus $\msf(H) = \msf(G)$. 
+    \end{proof}
+\end{claim}
+
+Next, we assign a level, or recursion depth, to each subgraph we sparsify for the purpose of analysing our algorithm. The top-level graph is the only level-$0$ subgraph. For each $i > 0$, the level-$i$ subgraphs are constructed from each level-$(i - 1)$ subgraph $G$. If $G$ is in the balanced case, we set each $X_i$ as a level-$i$ subgraph, and if $G$ is in the unbalanced case, we set $G[V \setminus X_{\text{large}}]$ and $G[X_\text{large}]$ as level-$i$ subgraphs.
+
+These subgraphs form the node set of a recursion tree $\mathcal{T}$ naturally, where the root is the top-level graph, and the children of a level-$i$ subgraph are the level-$(i + 1)$ subgraphs it produces. We will refer to the children, parents, ancestors, and descendants of a subgraph in this sense.
+
+\begin{claim}
+    \label{clm:levels}
+    There are at most $256 \cdot \log_2^2 n$ recursion levels.
+\end{claim}
+\begin{proof}
+        Consider any root-to-leaf path in the recursion tree. Each vertex in this path corresponds to a subgraph. Now, let $G_i$ be a level-$i$ graph with $n'$ vertices and $m'$ edges. If $G_i$ is balanced, each expander contains at most $\frac{n'}{2}$ vertices. If it is unbalanced, then $G[V \setminus X_{\text{large}}]$ has fewer than $\frac{n'}{2}$ vertices and $G[X_{\text{large}}]$ has at most $m' - \frac{m'}{64 \cdot \log_2 n}$ edges. Since there are $n$ vertices and $m$ edges initially, the vertex decreasing can happen at most $\log_2 n$ times. Until the number of edges in the graph has halved, each iteration of edge decreasing takes away at least a $1/(128 \log_2 n)$ fraction of the initial number of edges. Therefore, the number of such iterations is bounded by $128 \log_2^2 n$. The claim follows. 
+\end{proof}
+
+\begin{claim}
+    \label{clm:initial_size}
+    Initially, $H$ contains at most $\frac{m}{32} + n \log_2 n$ edges.
+    \begin{proof}
+        Notice that every edge $e \in H$ belongs to the inter-component edges (i.e., $E(\mathcal{X})$ in the balanced case and $E_\text{low}(\mathcal{X}) \cup \{e_v \mid v \in V \setminus X_{\text{large}}\}$ in the unbalanced case) of a subgraph, so we just count those edges over all the subgraphs considered by our recursion.
+
+        First, we bound the edges in $E_\text{low}(\mathcal{X})$ of each such subgraph. By \Cref{lem:expander_decomp}, we have
+        \[
+            |E_\text{low}(\mathcal{X})| = O\left(\log^3 |E|\right) \cdot \phi \cdot 2|E| < \frac{|E|}{64 \cdot 256 \log_2^2 n}.
+        \] 
+        Notice that the levelled graphs of the same level are vertex-disjoint, and there are at most $256 \log_2^2 n$ levels by \Cref{clm:levels}. Thus, there are at most
+        \[
+            256 \log_2^2 n \cdot \frac{m}{64 \cdot 256\log_2^2 n} = \frac{m}{64}
+        \]
+        such edges in total.
+
+        Next, we bound the remaining edges, which are in $E_\text{high}(\mathcal{X})$ of a levelled graph. In the balanced case, all edges in $E_\text{high}(\mathcal{X})$ are included in $H$, so there are $|E_\text{high}(\mathcal{X})| \leq \frac{|E|}{64 \log_2 n}$ such edges. We partition the edge set in our recursion tree, and there are at most $\log_2 n$ balanced cases on each root-to-leaf path. Thus, the total number of remaining edges in the balanced levelled graphs is at most
+        \[
+            \log_2 n \cdot \frac{m}{64 \log_2 n} = \frac{m}{64}.
+        \]
+        In the unbalanced case, we only preserve the edge $e_v$ for each $v \in V \setminus X_{\text{large}}$, so there are at most $|V \setminus X_{\text{large}}| < \frac{|V|}{2}$ such edges. We charge each such edge to its endpoint in $V \setminus X_{\text{large}}$. Since the component of a vertex can only be half in size at most $\log_2 n$ times, every vertex can be charged at most $\log_2 n $ times. Therefore, the total number of such edges is at most $n \log_2 n$.
+        
+        We conclude that there are at most
+        \[
+            \frac{m}{64} + \frac{m}{64} + n\log_2 n = \frac{m}{32} + n \log_2 n
+        \]
+        edges in $H$ in total.
+    \end{proof}
+\end{claim}
+
+\subsubsection{Processing Edge Deletions}
+
+In this section, we show how to maintain the construction from \Cref{subsec:msf_sparsifier_construction} under edge deletions. The main technical tool enabling the maintenance is worst-case expander pruning, which allows us to maintain an expander throughout a sequence of edge deletions. 
+
+\paragraph{Additional Initialization}
+
+As above, we first do an expander decomposition and obtain the vertex clusters $X_1, \dots, X_x$. For each expander $X_i$, we set up a pruning data structure $\mathcal{P}_{X_i}$ using \Cref{lem:expander_pruning}. The data structure maintains an initially empty edge set $P \subseteq E(X_i)$, such that $(G \setminus P)[X_i \setminus S]$ remains an expander, where $S$ contains all vertices in $(G \setminus P)$ with volume $0$, i.e., isolated vertices. Note that according to \Cref{lem:expander_pruning}, every $\mathcal{P}_{X_i}$ has a deletion limit.
+
+If $G$ is unbalanced, we initialize a data structure $\mathcal{D}_G$ consisting of $|V \setminus X_{\text{large}}|$ min-heaps for each $v \in V \setminus X_{\text{large}}$. Each $\mathcal{D}_G(v)$ stores the edges of $E_\text{high}(\{v\}, X_{\text{large}})$ according to their weights. 
+
+These data structures are maintained for every level of the recursion. 
+
+\paragraph{Handling edge deletions}
+
+Suppose we delete edge $e$ from $G$. We delete $e$ from $H$ (if $e \in H$) and update $H$ recursively. Below, we describe how the update of $H$ is processed for the top-level graph $G$. We will perform these operations for each recursion level.
+
+First, if $G$ is unbalanced, we remove $e = uv$ from the queue $\mathcal{D}_G(w)$ that contains $e$ where $w \in \{u, v\}$. Notice that only edges with one endpoint in $X_{\text{large}}$ end up in a priority queue, and therefore at most one of the two can contain $e$. If $e$ was the lightest edge connecting one of the vertices in $X_{\text{small}} = V \setminus X_{\text{large}}$ to $X_{\text{large}}$, we replace it with the lowest-weight edge in the corresponding priority queue. We add this edge to $H$.
+
+Regardless of whether $G$ is balanced or unbalanced, we then check if $e$ is an edge internal to an expander $G[X_i]$. If this is the case, we inform $\mathcal{P}_{X_i}$ of the deletion of $e$. If $\mathcal{P}_{X_i}$ has not reached the deletion limit, we obtain a set of edges $\Delta P \subseteq X_i$ whose removal preserves the expander. Add all these edges in $\Delta P$ to $H$, and additionally add $\frac{2\gamma}{\phi}$ edges incident to $X_i$ (if they exist) into $H$ where $\gamma = \tilde{O}(1)$ is as given in \Cref{lem:expander_pruning}. If $\mathcal{P}_{X_i}$ reaches its deletion limit, we claim below that by the extra additions, every edge incident to $X_i$ is already included in $H$, so we no longer need to maintain $\mathcal{P}_{X_i}$. We say $X_i$ is \textbf{active} if $\mathcal{P}_{X_i}$ has not reached the limit and $X_i$ is \textbf{inactive} otherwise.
+
+In the unbalanced case, we further add some of the edges in $E_{\text{high}}(X_{\text{small}}, X_{\text{large}})$ to $H$ and remove them from the priority queues. For every vertex $v$ that is incident to either the deleted edge, one of the edges output by expander pruning, or one of the arbitrarily selected additional edges, we remove $1/\phi$ arbitrary additional edges incident to $v$ (if they exist) of $E_{\text{high}}(X_{\text{small}}, X_{\text{large}})$ from their respective heaps and add them to $H$. If this causes the minimum maintained by the heaps to change, we additionally add the new minimum-weight edges. 
+
+\begin{claim}
+    \label{clm:singleton_expander}
+    Consider an expander component $X_i$, and let $P$ be the set maintained by $\mathcal{P}_{X_i}$. If a vertex $x \in X_i$ becomes a singleton in $G[X_i] \setminus P$, then all remaining edges incident to $x$ are in $H$.
+\end{claim}
+
+\begin{proof}
+    Since $x$ becomes a singleton, every edge of $G[X_i] \setminus E_{\text{high}}$ incident to $x$ has either already been deleted from $G$ or placed into the pruned set $P$. Whenever an edge is added to $P$, our algorithm immediately adds it to $H$. Therefore, all remaining edges of $G[X_i] \setminus E_{\text{high}}$ incident to $x$ are in $H$.
+
+    It remains to account for the edges in $E_{\text{high}}$ incident to $x$. Since we additionally add $1 / \phi$ edges adjacent to every endpoint per deleted or pruned edge to $H$, and there are at most $1/\phi$ times the initial degree of $x$ such edges by expansion (because we added a self-loop for each such edge before computing the expander decomposition), these are also all in $H$. This concludes the proof.  
+\end{proof}
+
+\begin{claim}
+    \label{clm:inactive_expander}
+    If an expander $X$ is inactive, every edge incident to $X$ is added to $H$.
+    \begin{proof}
+        Suppose $X$ has $m'$ edges initially. When $\mathcal{P}_X$ reaches its deletion limit, $X$ underwent $\frac{\phi m'}{\gamma}$ edge deletions. Since $\frac{2\gamma}{\phi}$ edges incident to $X$ are added to $H$ for each deletion, we have already added $\frac{\phi m'}{\gamma} \cdot \frac{2\gamma}{\phi} = 2m'$ edges to $H$, so all edges incident to $X$ are in $H$. By expansion, this also holds for the edges in $E_{\text{high}}$ adjacent to $X$ because every vertex of degree $D$ in $G[X] \setminus E_{\text{high}}$ is incident to at most $D/\phi$ edges in $E_{\text{high}}$ (since we add self-loops for them in our algorithm). These get included in $H$ by the description of our algorithm.
+    \end{proof}
+\end{claim}
+
+\begin{claim}
+\label{clm:point_to_remainder}
+    Assume that we are in the unbalanced case. Then, either all edges in data structures $\mathcal{D}(\cdot)$ are adjacent to the same connected component of $G[X_{\textnormal{large}}] \setminus P$, or all edges adjacent to $X_{\textnormal{large}}$ are in $H$.
+\end{claim}
+\begin{proof}
+     We can assume that we are in the active case by \Cref{clm:inactive_expander}. Then, every time an edge gets pruned or deleted, we remove $1/\phi$ edges that are adjacent to the endpoints from the heaps. Again, by expansion and since we add a self-loop for each such edge, all of them are removed once a vertex becomes a singleton. By expansion, every non-singleton vertex is connected.
+\end{proof}
+
+\begin{claim}
+    \label{clm:msf_maintaining}
+    After deleting any edge $e \in E$ and updating $H$, we still have $H \subseteq G$ and $\msf(H) = \msf(G)$. Moreover, $H$ increases by at most $\tilde{O}(1)$ edges.
+
+    \begin{proof}
+        We must have $H \subseteq G$ since we delete $e$ from $H$.
+        
+        Let $f \in E \setminus \{e\}$ be an edge not in $H$. To show $\msf(H) = \msf(G)$, it suffices to show that $f \notin \msf(G)$. By our algorithm, \Cref{clm:singleton_expander}, and \Cref{clm:inactive_expander}, $f$ cannot be incident to a singleton vertex of the maintained expander or in an inactive expander. Thus, $f$ is contained in an unpruned part of an expander or between two of them. If it is between them, it has to be heavy, so applying \Cref{clm:point_to_remainder} and following the proof of \Cref{clm:sparsifier_initial} gives $f \notin \msf(G)$.
+        We add at most
+        \[
+            O\left(1 + |\Delta P| + \frac{2\gamma}{\phi} + \frac{1}{\phi}\left(1 + |\Delta P| + \frac{2\gamma}{\phi}\right)\right) \leq O\left(\frac{1}{\phi} \cdot \left(1 + \frac{\gamma}{\phi^2} + \frac{2\gamma}{\phi}\right)\right) = \tilde{O}(1)
+        \]
+        edges to $H$ in each recursion level. Since there are $\tilde{O}(1)$ levels, we add $\tilde{O}(1)$ edges to $H$.
+    \end{proof}
+\end{claim}
+
+\subsection{Bounding the Required Time for Initialization and Updates}
+
+\begin{claim}
+    \label{clm:runtime_update}
+    After each edge deletion, we need $\tilde{O}(1)$ time to update $H$.
+    \begin{proof}
+        By \Cref{clm:levels}, at most $\tilde{O}(1)$ many heaps contain $e$. Removing $e$ from each heap costs $O(\log m)$ time. Updating each $\mathcal{P}_{X_i}$ and finding the pruned edges $\Delta P$ can be done in $\frac{\gamma}{\phi^2} = \tilde{O}(1)$ time. The additional pruning and maintenance of the heaps can be done in $\tilde{O}(1/\phi^3)$ time. Finding the next lightest edge $e'$ costs $O(\log m)$ time. All other operations can be done in $\tilde{O}(1)$ time.
+    \end{proof}
+\end{claim}
+
+\begin{claim}
+    \label{clm:runtime}
+    We need time $\tilde{O}(m)$ to construct $H$ and initialize each $\mathcal{D}_G$ and $\mathcal{P}_{X_i}$.
+    \begin{proof}
+        Fix a level $i$ and let $G_1, \dots, G_s$ be the level-$i$ subgraphs (note that they are disjoint). Let each $G_j$ contain $n_j$ vertices and $m_j$ edges. The time we spend on this level includes
+        \begin{itemize}
+            \item Computing a $\phi$-expander decomposition of each $G_j$. By \Cref{lem:expander_decomp}, this cost time
+            \[
+                \sum_{1 \leq j \leq s} \tilde{O}\left(\frac{m_j}{\phi}\right) \leq \tilde{O}\left(\frac{m}{\phi}\right) = \tilde{O}(m).
+            \]
+            \item Removing edges of $E_\text{high}$ in each expander, which can be done in $O(m)$ time by a linear scan.
+            \item (For each unbalanced $G_j$) Removing edges of $E_\text{high}(\mathcal{X}) \setminus \{e_v \mid v \in V \setminus X_{\text{large}}\}$. This can be done in $O(m \log m) = \tilde{O}(m)$ time by sorting the edges.
+            \item Constructing $\mathcal{D}_{G_j}$ (for each unbalanced $G_j$) and $\mathcal{P}_{X_i}$. They can be done in $\tilde{O}(m)$ time.
+        \end{itemize}
+        Since there are $\tilde{O}(1)$ levels by \Cref{clm:levels}, the total runtime is $\tilde{O}(m)$.
+    \end{proof}
+\end{claim}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:edgeSparsifierMST}}{Main Theorem}}
+\label{sec:proof_msf_sparsifier}
+
+We finally assemble the results shown above to prove \Cref{thm:edgeSparsifierMST}, the main theorem of this section. We assume that the graph is initially connected; otherwise, we run the algorithm separately on each component. By \Cref{clm:initial_size}, we initially reduce the edge count of a graph with $m$ edges and $n$ vertices to $m/32 + n \log_2 n$. If $n \log_2 n \leq m/32$, \Cref{thm:edgeSparsifierMST} directly follows from \Cref{clm:sparsifier_initial}, \Cref{clm:msf_maintaining}, and \Cref{clm:runtime}.
+
+We now describe how we handle the very sparse case when $n \log_2 n > m/32$, i.e., $m < 32 \cdot n \log_2 n$. We replace every vertex $v$ with degree $D > 3$ with a collection of $D$ vertices and assign one of the edges of $v$ to each such vertex. Then, we add a path between these vertices, and give all the edges on the path the weight $-\infty$. Clearly, the MST of the graph remains the same after contracting all edges with weight $-\infty$. The new graph has $n' \leq 3m$ vertices and $m' \leq 3m$ edges.
+
+We will now introduce the concept of shattering forests, which allows us to decompose this minimum spanning tree into small chunks. This will then let us work on a graph with fewer vertices, achieving the claimed density bound in this very sparse case.  
+
+\begin{definition}[Shattering Forest] \label{def:shattering_forest}
+Given graphs $G = (V, E)$ and $H \subseteq G$, we call a forest $F \subseteq G$ composed of trees $T_1, \ldots, T_\eta$ a $\kappa$-shattering forest with respect to $H$ if $\vol_H(V(T_i)) \leq \kappa$ for all $i \in 1, \ldots, \eta$ and $V(G) = V(F)$. 
+\end{definition}
+
+\begin{lemma}[see \cite{frederickson1985data}, Lemma 1]\label{lma:clusteringFrederikson}
+For an $n$-vertex connected tree $T$ with maximum degree $3$, and a positive integer $z$ such that $n \geq 3z-2$, there is an algorithm that runs in time $O(n)$ and returns a set $E' \subseteq E(T)$ such that each connected component in $T \setminus E'$ contains at least $z$ and at most $3z-2$ vertices.
+\end{lemma}
+
+The minimum spanning tree in our graph now has maximum degree $3$, and we can split it into components of size at least $z = 3 \cdot 128 \log_2^2 n$ by \Cref{lma:clusteringFrederikson}. There are $\eta \leq \frac{n'}{z} \leq \frac{m}{128 \log_2^2 n}$ such components, each having a volume at most $9z = \tilde{O}(1)$. We contract each such component, and then run the algorithm described above on this graph. Note that this graph has at most $m' - (n' - \eta) = m' - n' + \eta = m - n + \eta \leq m$ edges. The initial sparsifier on this contracted graph then has at most
+\[
+    \frac{m}{32} + \frac{n'}{z} \log_2 \frac{n'}{z} \leq \frac{m}{32} + \frac{m}{128 \log_2^2 n} \cdot 4\log_2 n \leq \frac{m}{16}
+\]
+edges, and uncontracting adds at most $n - 1$ additional edges. 
+
+When returning the sparsifier, we contract the $-\infty$-edges that correspond to a single vertex, and whenever an update touches a component (i.e., an endpoint of a deleted edge lies in a component), we add all edges incident to that component to the final sparsifier, which only adds $\tilde{O}(1)$ edges. Correctness again follows directly from \Cref{clm:sparsifier_initial}, \Cref{clm:msf_maintaining}, and \Cref{clm:runtime}.
+
+We finally address potential failures in the expander decomposition algorithm, since this algorithm only succeeds with high probability. If the expander decomposition is deficient, one of the components is not a $\phi$-expander, or there are too many crossing edges. If there are too many crossing edges, we detect the failure immediately. Otherwise, a component $X_i$ of the expander decomposition could become disconnected, which is the only reason our algorithm would fail to return a proper MST sparsifier. We can avoid this by explicitly maintaining the connectivity of the components with the algorithm of \cite{meierhans2026dynamic}. If the expander decomposition gets derandomized in the future, this step will no longer be necessary. 
+
+This concludes the proof of \Cref{thm:edgeSparsifierMST}.

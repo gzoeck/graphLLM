@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Lt}{\widetilde O}
+\newcommand{\R}{\mathbb R}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{0pt}
+\title{\vspace{-2em}Electrical-direction refreshes for\\decremental spectral sparsification}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-3em}
+\begin{theorem}
+Let a weighted undirected multigraph on $n$ vertices and initially $m\ge2$ edges undergo edge deletions. Fix $0<\varepsilon\le 1/2$ and any constant $c>0$. There is a direct refresh algorithm such that, with probability at least $1-m^{-c}$, after every deletion the published reweighted subgraph $H\subseteq G$ satisfies
+\[
+ (1-\varepsilon)L_G\preceq L_H\preceq(1+\varepsilon)L_G,\qquad
+ |E(H)|=\Lt(\varepsilon^{-2}\operatorname{rank}L_G).
+\]
+Every prefix of $t\ge1$ deletions causes $\Lt(\varepsilon^{-2}t)$ insertions, removals, and reweightings after initialization. The adversary can choose its next deletion from the entire published history. The bounds hide logarithms in $m$ and $1/\varepsilon$. The proof gives a recourse bound. Its implementation uses global spectral tests and edge scans.
+\end{theorem}
+
+\textbf{Setup.}
+Discard self-loops. Write $L=L_G$, $a_e=\sqrt{w_e}\,b_e$ for a signed weighted incidence vector, $\tau_e=a_e^\top L^\dagger a_e=w_eR_G(e)$, and
+\[
+ v_e=\frac{L^{\dagger/2}a_e}{\sqrt{\tau_e}},\qquad
+ \sum_e \tau_e v_ev_e^\top=I
+\]
+on $\operatorname{im}L$. All vectors and identities below are on this space. In particular every $v_e$ is a unit vector. Empty graphs require no samples.
+
+Store an anchor $u_e$ equal to $\tau_e$ at initialization. Whenever the current $\tau_e$ reaches $2u_e$, replace $u_e$ by $\tau_e$ and independently redraw the edge. An edge uses a bit $X_e$ with sampling parameter $p_e=\min(1,\alpha u_e)$ and contributes $w_eX_e/p_e$ to $H$. The constant $\alpha$ is specified on page~\pageref{page:tests}. Every draw uses fresh randomness. Rayleigh monotonicity gives $u_e\le\tau_e\le2u_e$ between changes. The normalized output and its error norm are
+\[
+ M=\sum_e \frac{X_e}{p_e}\tau_e v_ev_e^\top,\qquad s=\|M-I\|_{\op}.
+\]
+After each deletion, perform the anchor changes, then repair while $s>\varepsilon$. Initialization can use the same loop. One can find a unit eigenvector $x$ with $|x^\top(M-I)x|=s$ by unrestricted linear algebra.
+
+\textbf{Anchor changes have small sampling mass.}
+If $f$ is deleted, Foster's identity $\sum_e\tau_e=\operatorname{rank}L$ gives
+\[
+ 0\le\sum_{e\ne f}(\tau'_e-\tau_e)
+   =\tau_f+\operatorname{rank}L_{G-f}-\operatorname{rank}L_G\le 1.
+\]
+This includes deletions of bridges and changes in the number of components. Each anchor change to $\tau_e$ has $p_e^{\rm new}\le\alpha\tau_e\le2\alpha(\tau_e-u_e^{\rm old})$. Thus the sum of new probabilities over all anchor changes in a prefix of $t$ deletions is at most $2\alpha t$.
+
+\newpage
+\section*{Which edges to refresh}\label{page:tests}
+For $j=1,\ldots,J$ put $\theta_j=2^{-j}$, where $J=\lceil\log_2(64m/\varepsilon)\rceil$. At scale $\theta$ use the clipped squared voltage
+\[
+ h_\theta(z)=\min\{\theta,(z^2-\theta)_+\}.
+\]
+This function vanishes on $|z|\le\sqrt{\theta}$, is $2\sqrt{2\theta}$-Lipschitz, and $\sum_j h_{\theta_j}(z)=(z^2-\theta_J)_+$ for $|z|\le1$.
+For any fixed edge function $g$ let
+\[
+ Z(g)=\sum_e (X_e/p_e-1)\,\tau_e g_e .
+\]
+For a unit test direction $x$, its squared-voltage function $g_e=\ip{v_e}{x}^2$ satisfies $Z(g)=x^\top(M-I)x$.
+
+A finite description of the direction is needed because the adversary sees the samples. Set
+\[
+ K=\lceil\log_2(512J/\varepsilon)\rceil,\quad
+ a=\frac{\varepsilon}{4096J(K+1)},\quad
+ \alpha=C_c a^{-2}\log\!\big(2mJ(K+1)\big).
+\]
+Here $C_c$ is a sufficiently large constant. For a chosen $\theta$ and $\beta_\ell=2^{-\ell}$, $0\le\ell\le K$, build $y_\ell$ from zero. While some edge $e$ satisfies $|\ip{v_e}{x-y_\ell}|>\beta_\ell\sqrt\theta$, add $\operatorname{sign}(\ip{v_e}{x-y_\ell})\,\beta_\ell\sqrt\theta\,v_e$ to $y_\ell$. Each addition reduces $\|x-y_\ell\|^2$ by more than $\beta_\ell^2\theta$. Consequently
+\[
+ \|y_\ell\|\le2,\qquad
+ \max_e|\ip{v_e}{x-y_\ell}|\le\beta_\ell\sqrt{\theta},\qquad
+ \#\text{signed edge IDs needed}\le k:=1/(\beta_\ell^2\theta).
+\]
+The electrical vectors are computed in the graph at the time of the test, so the signed IDs determine the vector once the deletion history is fixed.
+
+For $\ell=0$, take $g_e=h_\theta(\ip{v_e}{y_0})$. For $\ell\ge1$, take
+\[
+ g_e=h_\theta(\ip{v_e}{y_\ell})-h_\theta(\ip{v_e}{y_{\ell-1}}).
+\]
+Call $k$ the cost assigned to this test in the proof. The algorithm chooses any such test with $|Z(g)|>a$. It redraws all bits with $p_e<1$ and $g_e\ne0$. The actual refresh set lies in the union of at most two sets of the form $\{e:|\ip{v_e}{y}|>\sqrt\theta\}$. For each set, isotropy gives $\sum_e\tau_e\mathbf 1_{\{|\ip{v_e}{y}|>\sqrt\theta\}}\le\|y\|^2/\theta$. Therefore
+\[
+ \sum_{e:g_e\ne0}p_e\le 8\alpha/\theta\le8\alpha k. \tag{1}
+\]
+The set can contain many unsampled edges. Bound (1) controls the number of sampled edges it involves.
+
+\textbf{Existence of a violated test.}
+For the extremizing $x$, removing the part below $\theta_J$ changes its error by at most $3m\theta_J$. Indeed $p_e<1$ implies $\tau_e/p_e\le2/\alpha$, and $p_e=1$ contributes zero error. At a fixed scale, replacing $x$ by $y_K$ changes each clipped voltage by at most $2\sqrt{2}\,\beta_K\theta$. Where the values differ, $|\ip{v_e}{x}|\ge\sqrt\theta/2$. Thus the total absolute change to $Z$ at this scale is at most
+\[
+ 12\beta_K\sum_e |X_e/p_e-1|\tau_e\ip{v_e}{x}^2
+ \le 12\beta_K(2+s).
+\]
+If every test from $x$ passes, telescoping over $\ell$ and summing over $j$ now gives
+$s\le3m\theta_J+12J\beta_K(2+s)+J(K+1)a$, which contradicts $s>\varepsilon$ by the choices above.
+
+\newpage
+\section*{Why adaptive repairs have low recourse}
+\textbf{Probability for a fixed test.}
+Fix a sequence of deletion IDs and encoded repairs. Follow it regardless of whether its tests fail. The graph, all anchor probabilities, all sets of edges redrawn, and the index of the active draw for each edge are then deterministic. The active bits used in any one test are independent Bernoulli variables with their specified $p_e$. A test of cost $k=1/(\beta^2\theta)$ satisfies
+\[
+ \|g\|_\infty\le C\beta\theta,\qquad \sum_{e:g_e\ne0}\tau_e\le8/\theta.
+\]
+The first inequality follows from Lipschitzness and
+$|\ip{v_e}{y_\ell-y_{\ell-1}}|\le3\beta\sqrt\theta$ at a fine scale. For the base test use $|h_\theta|\le\theta$. In counting possible transcripts, keep pairs of encoded vectors only if they satisfy these deterministic inequalities and the norm bounds above. Each summand of $Z(g)$ has absolute value at most $C'\beta\theta/\alpha$ and the variance sum is at most $C'\beta^2\theta/\alpha$. Since $a\le\beta_K$, scalar Bernstein gives
+\[
+ \Pr(|Z(g)|>a)\le2\exp\big(-c_0\alpha a^2 k\big). \tag{2}
+\]
+
+\textbf{Disjoint witnesses.}
+A repair redraws every nonconstant bit in its failed test. Hence distinct failed tests along a \emph{fixed transcript} use disjoint random draws. Their probabilities multiply. This is the disjoint-witness argument for degree repairs in Lemma~4.2 of Probst Gutenberg, Yeh, and Z\"ocklein, \emph{Adaptive Sparsifier Revisited}. Here a test checks the voltage of edges in an electrical direction, and the exponent in (2) pays for the description of that direction.
+
+Write $Q=\sum k$ over the repairs in a transcript and $B=2mJ(K+1)$. The number of transcripts with $t$ deletions and total cost $Q$ is at most $B^{C(t+Q)}$ for an absolute $C$. Each deletion names one edge. Each test specifies two scale indices and at most $2k$ signed edge IDs, with delimiters. This also describes the interleaving of deletions and repairs. For a fixed transcript the probability of all claimed failures is at most $2^Q\exp(-c_0\alpha a^2Q)$. Summing over integer $t,Q$ shows, with probability $1-m^{-c-2}$ after increasing $C_c$, that every realized prefix has $Q=O(t)$ for $t\ge1$, and that initialization needs no repair. The same prefix bound rules out a nonterminating repair loop.
+
+\textbf{Counting actual changes.}
+For a fixed transcript with $Q=O(t)$, the sum of the probabilities of fresh draws at repairs and anchor changes is $O(\alpha t)$ by (1) and the anchor bound. Charge an initial sampled edge once if it is ever touched by one of those operations. The expected number of these initial edges is also $O(\alpha t)$: for every surviving edge its initial $p_e$ is at most its current $p_e$. Charge true input deletions separately at cost at most $t$. For the fixed transcript, the count of fresh successes and initially touched successes is a sum of independent indicators. A Chernoff bound gives failure probability $\exp(-\Omega(\alpha t))$ for exceeding a sufficiently large multiple of $\alpha t$. A second union bound over $B^{O(t)}$ transcripts gives the same bound on actual successes for every realized prefix. Every newly sampled edge accounts for at most one insertion and one subsequent removal. This counts reweightings even if implemented as removal followed by insertion.
+
+At termination $s\le\varepsilon$, so the spectral guarantee holds. Each published edge contributes $\tau_e/p_e\ge1/\alpha$ to $\tr M\le(1+\varepsilon)\operatorname{rank}L$, proving the size bound.
+
+\newpage
+\section*{Implementation and the remaining runtime question}
+There is a polynomial-time direct implementation. In exact real arithmetic, test the two symmetric matrices $(1+\varepsilon)L_G-L_H$ and $L_H-(1-\varepsilon)L_G$ for positive semidefiniteness by dense symmetric elimination. A negative direction of either form gives $z$ with $|z^\top(L_H-L_G)z|>\varepsilon z^\top L_G z$. Here $z^\top L_Gz>0$ since $H\subseteq G$. Any such direction suffices: in the existence proof on page~\pageref{page:tests}, replace $s$ by $|x^\top(M-I)x|$ throughout. Normalize $z^\top L_G z=1$. The coordinate tested on $e=uv$ is
+\[
+ \ip{v_e}{x}=\frac{z_u-z_v}{\sqrt{R_G(e)}},\qquad x=L_G^{1/2}z.
+\]
+Thus the refreshed set consists of edges with a sufficiently large normalized voltage in one of two encoded directions. A dense representation of $L_G^\dagger$ also lets one evaluate the inner product of two electrical edge vectors from four matrix entries.
+
+After a failed test of positive semidefiniteness, construct signed edge descriptions greedily from the witness, trying $(j,\ell)$ in increasing order of $k$. For each candidate the two descriptions use $O(k)$ vector additions. Each addition updates all edge inner products in $O(m)$ arithmetic operations using a stored $L_G^\dagger$. There are at most $J(K+1)$ candidates. If the winning cost is $k$, this search uses $O(mJ(K+1)k)$ operations. Recomputing $L_G^\dagger$ once per deletion and testing the two forms each take $O(n^3+m)$ arithmetic operations, using componentwise grounding or the known kernel of $L_G$. There are $O(t+1)$ such checks and the sum of winning costs is $O(t)$ with high probability. This gives the explicit work bound
+\[
+ O\!\left((t+1)\big(n^3+mJ(K+1)\big)\right)
+\]
+including initialization. Even the elementary anchor implementation scans the surviving edge scores after each deletion.
+
+To obtain near-linear total work by this route, a data structure would have to handle score increases, certify the spectral error or find a violated test, and report or sample the affected edges. Cost $\Lt(\varepsilon^{-2})$ per external deletion and $\Lt(\varepsilon^{-2} k)$ per identified repair would suffice. A point query for $R_G(e)$ evaluates an individual score. It does not report promotions, a violating voltage, or the edges of a voltage level set. This is the missing implementation result for this construction. The general-graph algorithm of Probst Gutenberg, Yeh, and Z\"ocklein supplies a polylogarithmic amortized runtime through expander decomposition.
+
+For example, connect two vertices by $N$ unit-weight edges and one edge of weight $N$, with $N\gg\alpha$. Deleting the heavy edge simultaneously doubles all $N$ surviving scores, from $1/(2N)$ to $1/N$. The new sampling probabilities over that entire promotion set sum to just $\alpha$. This illustrates the difference between listing the affected input edges and changing the sampled output.
+
+\textbf{Static sampling reference.}
+D.~Spielman and N.~Srivastava, \emph{Graph Sparsification by Effective Resistances}, SIAM Journal on Computing 40(6), 2011. \href{https://doi.org/10.1137/080734029}{doi:10.1137/080734029}.
+\end{document}

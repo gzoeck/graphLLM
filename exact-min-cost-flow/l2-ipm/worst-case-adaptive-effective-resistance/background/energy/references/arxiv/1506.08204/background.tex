@@ -1,0 +1,128 @@
+\section{Background}
+
+We will show that diagonally dominant matrix $A$ can be
+  well-approximated by a product $\UU^{T} \DD \UU$ where $\UU$ is upper-triangular and sparse
+  and $\DD$ is diagonal.
+By solving linear equations in each of these matrices, we can quickly solve a
+  system of linear equations in $A$.
+We now  review the notion of approximation that we require
+  along with some of its standard properties.
+
+For symmetric matrices $A$ and $B$, we write
+  $A \pgeq B$ if $A - B$ is positive semidefinite.
+The ordering given by $\pgeq$ is called the ``Loewner partial order''.
+\iffull{\begin{fact}\label{fact:orderInverse}
+For $A$ and $B$ positive definite,
+$A \pgeq B$ if and only if $B^{-1} \pgeq A^{-1}$.
+\end{fact}
+\begin{fact}\label{fact:orderCAC}
+If $A \pgeq B$ and $C$ is any matrix of compatible dimension,
+  then $C A C^{T} \pgeq C B C^{T}$.
+\end{fact}
+
+}{}We say that $\AA$ is an $\epsilon$-approximation of $\BB$, written
+  $\AA  \approx_{\epsilon} \BB $,
+if
+\[
+  e^{\epsilon} \BB \pgeq \AA \pgeq e^{-\epsilon} \BB.
+\]
+Observe that this relation is symmetric.
+\iffull{
+Simple arithmetic yields the following fact about compositions of approximations.
+\begin{fact}\label{frac:orderComposition}
+If $\AA \approx_{\epsilon} \BB$
+  and $\BB \approx_{\delta } \CC$, then
+  $\AA \approx_{\epsilon + \delta} \CC$.
+\end{fact}
+
+}{}
+
+\iffull{
+We say that $\xxtil$ is an $\epsilon$-approximate solution to the
+  system $\AA \xx = \bb$ if
+\[
+  \norm{\xxtil - \AA^{-1} \bb}_{\AA} \leq \epsilon \norm{\xx}_{\AA},
+\]
+ where
+\[
+  \norm{\xx}_{\AA} =  (\xx^{T} \AA \xx)^{1/2}.
+\]}
+{
+We say that $\xxtil$ is an $\epsilon$-approximate solution to the
+  system $\AA \xx = \bb$ if
+  $\norm{\xxtil - \AA^{-1} \bb}_{\AA} \leq \epsilon \norm{\xx}_{\AA}$,
+ where $\norm{\xx}_{\AA} =  (\xx^{T} \AA \xx)^{1/2}$.
+}
+This is the notion of approximate solution typically used when
+  analyzing preconditioned linear system solvers, and it is the notion assumed in the
+  works we reference that use these solvers as subroutines.
+\iffull{
+\begin{fact}\label{fact:approxSolve}
+If $\epsilon<1/2$, $\AA \approx_{\epsilon} \BB$ and 
+  $\BB \xxtil = \bb$, then
+  $\xxtil$ is a $2 \sqrt{\epsilon}$ approximate solution to
+  $\AA \xx = \bb$.
+\end{fact}
+
+% see the check.
+%To bound ||B^{-1}b-A^{-1}b||_{A}.
+%  Upper boundB^{-1}AB^{-1}-2B^{-1}+A^{-1}	\leq	e^{\epsilon}B^{-1}-2B^{-1}+A^{-1}
+% Assume \epsilon<1/2
+% , we haveB^{-1}AB^{-1}-2B^{-1}+A^{-1}	\leq	(e^{\epsilon}-2)B^{-1}+A^{-1}
+%	\leq	e^{-\epsilon}(e^{\epsilon}-2)A^{-1}+A^{-1}
+%	=	2(1-e^{-\epsilon})A^{-1}
+%	\leq	2(1-1+\epsilon)A^{-1}
+%	=	2\epsilon A^{-1}.
+% So, we get \sqrt{2\epsilon}
+%  on one side. Lower bound, we haveB^{-1}AB^{-1}-2B^{-1}+A^{-1}	\geq	e^{-\epsilon}B^{-1}-2B^{-1}+A^{-1}
+%	\geq	e^{\epsilon}(e^{-\epsilon}-2)A^{-1}+A^{-1}
+%	=	2(1-e^{\epsilon})A^{-1}
+%	\geq	2(1-1-2\epsilon)A^{-1}
+%	\geq	-4\epsilon A^{-1}.
+% So, we get 2\sqrt{\epsilon}
+%  on the another side.
+
+
+}{}So, if one can find a matrix $\BB$ that is a good approximation of
+  $\AA$ and such that one can quickly solve linear equations in $\BB$, then
+  one can quickly compute approximate solutions to systems of linear
+  equations in $\AA$.
+Using methods such as \textit{iterative refinement}, one can use
+  multiple solves in $\BB$ and multiplies by $\AA$ to obtain
+  arbitrarily good approximations.
+For example, if $\BB$ is a constant approximation of $\AA$, then
+  for every $\epsilon < 1$, one can obtain an $\epsilon$ approximate
+  solution of a linear system in $\AA$ by performing 
+  $O (\log (\epsilon^{-1}))$ solves in $\BB$ and multiplies by $\AA$
+  (see, for example, \cite[Lemma 4.4]{PengS14}).
+
+It is known that one can reduce the problem of solving systems of equations in SDD matrices
+  to either the special case of Laplacian matrices or SDDM matrices---the family of SDD matrices that
+  are nonsingular and have non-positive off diagonal entries (see, e.g. \cite{SpielmanTengLinsolve,CohenKMPPRX}).
+We will usually consider SDDM matrices.
+Every SDDM matrix $\AA$ can be uniquely written as a sum $\LL + \XX $ where $\LL$ is a Laplacian matrix
+  and $\XX$ is a nonnegative diagonal matrix.
+  
+The main properties of SDDM matrices that we exploit are that they are closed under Schur complements
+  and that they can be \textit{sparsified}.
+The stongest known sparsifications come from the main result of \cite{BSS}, which implies the following.
+
+\begin{theorem}\label{thm:BSS}
+For every $n$-dimensional SDDM matrix $\AA $
+  and every $\epsilon \leq 1$, there is a SDDM
+   matrix $\BB $ having at most $10 n / \epsilon^{2}$ nonzero entries that is
+  an $\epsilon$-approximation of $\AA$. In particular, the number of non-zero
+  entries in $\BB$ above the diagonal is at most $4.1 n / \epsilon^{2}$.
+\end{theorem}
+\iffull{
+While the matrix $\BB$ guaranteed to exist by this theorem may be
+  found in polynomials time, this is not fast enough for the
+  algorithms we desire.
+So, we only use Theorem~\ref{thm:BSS} to prove existence results.
+We
+  later show how to replace it with faster algorithms, at some expense
+  in the quality of the sparsifiers we produce.
+
+
+
+}{}

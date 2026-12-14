@@ -1,0 +1,252 @@
+
+\section{Verifying Sparsifier Properties}
+\label{sec:properties}
+
+Here we verify that the sparsifiers considered in this paper
+satisfy the conditions \property{} defined in \Cref{define_properties}.
+
+\subsection{Spanners}
+We start by verifying spanners, as distances are a very intuitive graph property,
+so that verification of the properties should be the easiest to understand.
+
+
+\spannerIsAGraphProblem*
+
+\begin{proof}
+We prove properties \property{} in sequence.
+\paragraph{Perturbation Property}
+Let $G$ be a graph and $G'$ be the same graph 
+where each edge $e$ has its cost multiplied by some factor $1 \le f_e \le e^\epsilon$.
+Because of $f_e \ge 1$ the distances in $G'$ can not be shorter than the distances in $G$.
+Further, the distances in $G'$ can at most be larger by a factor of $e^\epsilon$ than the distances in $G$.
+Thus we have $G' \in \H(G, \epsilon)$ and $e^\epsilon \cdot G \in \H(G', \epsilon)$,
+so property \eqref{con:identity} is satisfied.
+
+\paragraph{Union Property}
+Let $G_1,...,G_k$ be some graphs, $ s_1,...,s_k \in \R_{\geq}\setminus \{0\}$, and $G = \bigcup_{i=1}^k s_i \cdot G_i$. 
+Let $H_i \in \H(G_i, \epsilon)$ for all $i=1,...,k$. 
+For any $s,t \in V$ and a shortest path in $G$ connecting them,
+we can decompose the path into segments $p_1,p_2,\ldots$,  
+where each $p_i$ is contained in some $s_{G_{j_i}} \cdot G_{j_i}$.
+Let $v_i, v_{i+1}$ be the first and last node of $p_i$,
+then $$\dist_G(s,t) 
+= 
+\sum_i s_{j_i} \dist_{G_{i_j}}(v_i, v_{i+1})
+\le
+\sum_i s_{j_i} \dist_{H_{i_j}}(v_i, v_{i+1})
+\le
+\sum_i s_{j_i} e^\epsilon \dist_{G_{i_j}}(v_i, v_{i+1})
+=
+e^\epsilon \dist_G(s,t),
+$$
+so we have $\bigcup_i s_i H_i \in \H(\bigcup_i s_i G_i, \epsilon)$ 
+and property \eqref{con:union} is satisfied.
+
+\paragraph{Transition Property}
+Let $H_1,H_2 \in \H(G, \epsilon)$ and $H \subset H_1$,
+then $H \cup H_2 \in \H(G, \epsilon)$,
+because $\dist_{H \cup H_2}(s,t) \le \dist_{H_2}(s,t) \le e^\epsilon \dist_{G}(s,t)$
+and further $\dist_G(s,t) \le \dist_{H_1 \cup H_2}(s,t) \le \dist_{H \cup H_2}(s,t)$,
+where we use the previous property \eqref{con:union} 
+and the fact that distances can only increase when removing edges.
+So property \eqref{con:increment} is satisfied.
+
+\paragraph{Transitivity Property}
+Let $H \in \H(G, \epsilon)$ and $H' \in \H(H, \delta)$,
+then for any pairs $s,t$ we have
+$$
+\dist_{G}(s,t)
+\le
+\dist_{H}(s,t)
+\le
+\dist_{H'}(s,t)
+\le
+e^\delta \dist_{H}(s,t)
+\le
+e^{\delta+\epsilon} \dist_{G}(s,t).
+$$
+thus property \eqref{con:nested} is satisfied.
+
+\paragraph{Contraction Property}
+At last, consider property \eqref{con:contraction}.
+Let $H \in \H(G, \epsilon)$ and $W \subset V$. 
+Let $G'$ be the graph $G$ after contracting the set $W$,
+and likewise let $H'$ be the graph $H$ after contracting the same set of nodes.
+For any $s,t \in V$ and some shortest path in $G$ connecting them,
+let $u \in W$ be the first node in $W$ that is visited and $v$ be the last visited node in $W$.
+Then 
+\begin{align*}
+\dist_{G'}(s,t) 
+&= 
+\dist_G(s,u) + \dist_G(v,t)
+\le
+\dist_H(s,u) + \dist_H(v,t)
+=
+\dist_{H'}(s, t) \\
+&=
+\dist_H(s,u) + \dist_H(v,t)
+\le
+e^\epsilon(\dist_G(s,u) + \dist_G(v,t))
+=
+e^\epsilon \dist_{G'}(s,t),
+\end{align*}
+so $H' \in \H(G', \epsilon)$ which means property \eqref{con:contraction} is satisfied.
+\end{proof}
+
+
+\subsection{Spectral Sparsifiers}
+
+Next, we verify that spectral sparsifiers satisfy the properties \property.
+Unlike the previous lemma, this proof is based on linear algebra.
+
+\spectralSparsifierIsAGraphProblem*
+
+\begin{proof}
+For any vertex $u$, let $\vec{e}_u$ be the $u$-th standard unit vector, i.e., $\vec{e}_u(v)=1$ if $v=u$, and $\vec{e}_u(v)=0$ otherwise. Then, the Laplacian matrix $L_G$ of graph $G=(V,E)$ can be written as 
+$$L_G = \sum_{\{u,v\} \in E} w_G(u,v) (\vec{e}_u - \vec{e}_v) (\vec{e}_u - \vec{e}_v)^\top,$$
+where $w_G(u,v)$ is the weight of edge $\{u,v\}$.
+A spectral sparsifier of $G$, is a subgraph $H$ with edge weights $w_H$ such that for all vectors $\vec f \in \R^{|V|}$ we have
+$$
+e^{-\epsilon} (\vec f)^\top L_G \vec f \le (\vec f)^\top L_H \vec f \le e^{\epsilon} (\vec f)^\top L_G \vec f.
+$$
+
+\paragraph{Pertubation Property}
+
+Property \eqref{con:identity} is satisfied, because for any $G'$ with the same edges as $G$, but scaled by up to $e^{\pm \epsilon}$ satisfies
+$$
+\vec f^\top L_G \vec f
+= 
+\sum_{\{u,v\} \in E} w_G(u,v) (\vec{f}_u - \vec{f}_v)^2
+\le
+e^{\epsilon}
+\sum_{\{u,v\} \in E} w_{G'}(u,v) (\vec{f}_u - \vec{f}_v)^2
+=
+e^{\epsilon}
+\vec f^\top L_{G'} \vec f,
+$$
+$$
+\vec f^\top L_{G'} \vec f
+= 
+\sum_{\{u,v\} \in E} w_{G'}(u,v) (\vec{f}_u - \vec{f}_v)^2
+\le
+e^{\epsilon}
+\sum_{\{u,v\} \in E} w_G(u,v) (\vec{f}_u - \vec{f}_v)^2
+=
+e^{\epsilon}
+\vec f^\top L_{G} \vec f.
+$$
+
+\paragraph{Transitivity Property}
+
+For $H \in \H(G,\epsilon)$ and $H' \in \H(H,\delta)$,
+it holds that $H' \in \H(G,\epsilon+\delta)$, since
+$$
+\vec f^\top L_{H'} \vec f
+\le
+e^{\delta} \vec f^\top L_{H} \vec f
+=
+e^{\epsilon}e^{\delta}
+\vec f^\top L_{G} \vec f,
+$$
+and similarly it holds that 
+  $\vec f^\top L_{H'} \vec f \ge e^{-(\epsilon+\delta)} \vec f^\top L_{G} \vec f$.
+This implies that Property~\eqref{con:nested} is satisfied.
+  
+\paragraph{Union Property}
+ 
+To study Property~\eqref{con:union}, notice that, 
+for graphs $G_1,...,G_d$ and scalars $s_1,...,s_d \in \R$, 
+we could define $G := \bigcup_i G_i$ and have that $L_{G} = \sum_i s_i L_{G'}$. 
+Therefore Property~\eqref{con:union} is satisfied.
+
+\paragraph{Transition Property}
+  
+For $H_1,H_2 \in \H(G, \epsilon)$ and $H \subset H_1$ 
+we have 
+\begin{align*}
+x^\top L((e^{\delta}-1) H \cup H_2) x  &
+= 
+(e^{\delta}-1) x^\top L_H x  + x^\top L_{H_2}x 
+\le 
+(e^{\delta}-1) x^\top L_{H_1} x + x^\top L_{H_2} x\\
+& 
+\le 
+e^\epsilon ((e^{\delta}-1) x^\top L_G x + x^\top L_G x)
+=
+e^{\epsilon + \delta} x^\top L_Gx
+\end{align*}
+where we used that graph Laplacians are PSD, so $x^\top L_H x \le x^\top L_H x + x^\top L_{H_1 \setminus H} x = x^\top L_{H_1} x$.
+Conversely, we have
+$$
+x^\top L((e^{\delta}-1) H \cup H_2) x 
+=
+(e^{\delta}-1) x^\top L_H x  + x^\top L_{H_2}x 
+\ge
+x^\top L_{H_2}x 
+\ge
+x^\top L_{G}x.
+$$
+In summary, we obtain that $(e^\delta - 1) H \cup H_2 \in \H(G, \epsilon+\delta)$, 
+so property \eqref{con:increment} is true.
+
+\paragraph{Contraction Property}
+
+And lastly for \eqref{con:contraction} consider the following.
+Let $G = (V,E)$ be a graph and $H \in \H(G, \epsilon)$.
+Let $G' = (V', E')$ be a graph obtained from $G$ by contracting some set of nodes $X \subset V$
+(so $V' = (V \setminus X) \cup \{ X \}$),
+and let $H'$ be the graph obtained from $H$ when contracting the same set of nodes.
+For any $f' \in \R^{V'}$ let $f \in \R^V$ by setting $f_v = f'_v$ for $v \in V \setminus X$ and $f_v = f'_X$ for $v \in X$.
+Further let $w_G(u,v) = 0$ if edge $\{u,v\}$ does not exist. Then
+\begin{align*}
+\lefteqn{f'^\top L_{G'} f'}\\
+&=
+\sum_{u',v' \in V'} w_{G'}(u',v') (\vec{f'}_{u'} - \vec{f'}_{v'})^2 \\
+&=
+\sum_{u',v' \in V\setminus X} w_{G'}(u',v') (\vec{f'}_{u'} - \vec{f'}_{v'})^2
++
+\sum_{v' \in V\setminus X} w_{G'}(X,v') (\vec{f'}_{X} - \vec{f'}_{v'})^2
++
+w_{G'}(X,X) (\vec{f'}_{X} - \vec{f'}_{X})^2 \\
+&=
+\sum_{u,v \in V\setminus X} w_{G}(u,v) (\vec{f}_{u} - \vec{f}_{v})^2
++
+\sum_{u \in X,v \in V\setminus X} w_{G}(u,v) (\vec{f}_{u} - \vec{f}_{v})^2
++
+\sum_{u,v \in X} w_{G}(u,v) (\vec{f}_{u} - \vec{f}_{v})^2 \\
+&=
+\sum_{u,v \in V} w_{G}(u,v) (\vec{f}_{u} - \vec{f}_{v})^2 \\
+&=
+f^\top L_G f
+\end{align*}
+Hence we have
+$$
+f'^\top L_{G'} f' = f^\top L_G f \le e^\epsilon f^\top L_H f = f'^\top L_{H'} f'
+$$
+and likewise $f'^\top L_{G'} f' \ge e^{-\epsilon} f'^\top L_{H'} f'$, so $H' \in \H(G', \epsilon)$.
+Thus \eqref{con:contraction} is satisfied.
+\end{proof}
+
+
+\subsection{Cut Sparsifiers}
+
+The last remaining sparsifier, that is considered in this paper,
+are cut-sparsifiers.
+The proof for cut-sparsifiers is based on the previous proof of spectral-sparsifiers.
+
+\cutSparsifierIsAGraphProperty*
+
+\begin{proof}
+A cut sparsifier $H$ of $G$ is a graph with the property that for any subset $W \subset V$
+we have
+$$\delta_G(W) \le \delta_H(W) \le e^\epsilon \delta_H(W).$$
+If we define for a set $W \subset V$ a vector $f_v = 1$ for $v \in W$ and $f_v = 0$ otherwise,
+then $f^\top L_G f$ is exactly the size of the cut in $G$, when $L_G$ is the Laplacian of $G$.
+Hence we can restate the cut sparsifier property as
+$$f^\top L_H f \le f^\top L_G f \le e^\epsilon f^\top L_H f$$
+for all vector $f \in \{0,1\}^V$.
+
+The proof of \Cref{lma:cutSparsifierIsAGraphProblem}
+is now identical to the proof of \Cref{lem:spectralSparsifierIsAGraphProblem},
+except that we restrict the vector to come from $\{0,1\}^V$.
+\end{proof}

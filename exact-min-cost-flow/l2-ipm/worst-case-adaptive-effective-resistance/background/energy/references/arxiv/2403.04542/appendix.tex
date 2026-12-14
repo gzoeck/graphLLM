@@ -1,0 +1,375 @@
+\section{Appendix}
+
+\input{prev_work}
+
+\subsection{Push-Pull-Relabel Algorithm}
+\label{subsec:Push-Pull-Relabel-Algorithm}
+
+\begin{algorithm}[H]
+    \begin{algorithmic}
+    \caption{$\textsc{ValidState}(G = (V,E), \cc, \Delta, \nabla, h)$}\label{alg:ValidState}
+    \State def $\textsc{Init}$
+    \Indent
+    \State $\tilde{E} \leftarrow E(G), (\cc,\Delta,\nabla) \leftarrow (\cc,\Delta,\nabla), (\ff, \bell) \leftarrow (\veczero,\veczero)$
+    \State $\textsc{PushRelabel}()$
+    \EndIndent
+    \State 
+    \State def $\textsc{IncreaseSource}(\delta)$
+    \Indent
+    \State $\Delta \leftarrow \Delta + \delta$
+    \State $\textsc{PushRelabel}()$
+    \EndIndent
+    \State 
+    \State def $\textsc{RemoveEdges}(D)$
+    \Indent
+    \State $\tilde{E} \leftarrow \tilde{E} \setminus D, (\ff, \bell) \leftarrow (\ff|_{\tilde{E}},\bell|_{\tilde{V}})$
+    \State $\textsc{PullRelabel}()$
+    \State $\textsc{PushRelabel}()$
+    \EndIndent
+    \State
+    \State def $\textsc{PushRelabel}()$
+    \Indent
+    \While{$\exists v$ where $\bell(v)<h$ and $\Gamma(v) > \nabla(v)$}
+        \State Let $v$ be a vertex minimizing $\bell(v)$.
+        \If{$\exists (v, u)$ such that $\cc_f(v, u)>0, \bell(v)=\bell(u)+1$}
+            %\State $f =\min \left(\Gamma(v) - \nabla(v), \cc_f(v, u), 2\nabla(u) - \Gamma(u) \right)$
+            \State $\ff(v, u) \leftarrow \ff(v, u) + \frac{1}{2}, \ff(u, v) \leftarrow -\ff(v, u)$ // Sends $\frac{1}{2}$ units of pos. excess from $v$ to $u$
+        \Else
+            \State $\bell(v) \leftarrow \bell(v) + 1$
+        \EndIf
+    \EndWhile
+    \EndIndent
+    \State
+    \State def $\textsc{PullRelabel}()$
+    \Indent
+    \While{$\exists v$ where $\bell(v) > 0$ and $\Gamma(v) < \nabla(v)/2$ }
+        \State Let $v$ be a vertex maximizing $\bell(v)$
+        \If{$\exists (u, v)$ such that $\cc_f(u, v)>0, \bell(u)=\bell(v)+1$ }
+        %\State $f=\min \left(\Gamma(u) - \nabla(v)/2, \cc_f(u, v), \nabla(v) - \Gamma(v) \right)$ 
+        \State $\ff(v, u) \leftarrow \ff(v, u) - \frac{1}{2}, \ff(u, v) \leftarrow - \ff(v, u)$ // Sends $\frac{1}{2}$ units of neg. excess from $v$ to $u$
+        \Else
+            \State $\bell(v) \leftarrow \bell(v) - 1$
+        \EndIf
+    \EndWhile
+    \EndIndent
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Reduction to Out-Expanders}
+\label{subsec:Reduction-to-Out-Expanders}
+
+\begin{algorithm}[H]
+    \begin{algorithmic}
+    \caption{$\textsc{BiDirectedExpanderPruning}(G, W, \Pi)$}\label{alg:BiDirectedExpanderPruning}
+    \State def $\textsc{Init}$
+    \Indent
+    \State $(\tilde{V}_1, \mathcal{P}_1, E^r_1) \leftarrow \textsc{DirectedExpanderPruning}(G, W, \Pi)$
+    \State $(\tilde{V}_2, \mathcal{P}_2, E^r_2) \leftarrow \textsc{DirectedExpanderPruning}(G^{rev}, W, \Pi)$
+    \State $\tilde{V} \leftarrow \tilde{V}_1 \cap \tilde{V}_2, \mathcal{P} \leftarrow \mathcal{P}_1 \cup \mathcal{P}_2, E^r \leftarrow E^r_1 \cup E^r_2$ // dynamically updated
+    \EndIndent
+    \State 
+    \State def $\textsc{RemoveEdges}(D)$
+    \Indent
+    \State $(\tilde{V}_1, \mathcal{P}_1, E^r_1).\textsc{RemoveEdges}(D)$ 
+    \State $(\tilde{V}_2, \mathcal{P}_2, E^r_2).\textsc{RemoveVertices}(\tilde{V}_2 \setminus \tilde{V}_1)$
+    \State $(\tilde{V}_2, \mathcal{P}_2, E^r_2).\textsc{RemoveEdges}(D)$ 
+    \State $\textsc{AdjustPartition}$
+    \EndIndent
+    \State
+    \State def $\textsc{AdjustPartition}()$
+    \Indent
+    \While{$\tilde{V}_1 \neq \tilde{V}_2$}
+    \State $(\tilde{V}_1, \mathcal{P}_1, E^r_1).\textsc{RemoveVertices}(\tilde{V}_1 \setminus \tilde{V}_2)$
+    \State $(\tilde{V}_2, \mathcal{P}_2, E^r_2).\textsc{RemoveVertices}(\tilde{V}_2 \setminus \tilde{V}_1)$
+    \EndWhile
+    \EndIndent
+    \end{algorithmic}
+    \label{alg:bidirectedExp}
+\end{algorithm}
+
+\begin{proof}[Proof of \Cref{thm:ExpanderPruning}]
+    Let $E^r, E^r_1, E^r_2, \mathcal{P}, \mathcal{P}_1, \mathcal{P}_2, \mathcal{D}$ denote the final values of the variables. To invoke the conclusions of \Cref{lm:DirectedExpanderDecomp}, we need to guarantee that the calls to both one directional data structures satisfy for $i \in \{1,2\}: \frac{20}{\psi} \cdot |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}_i} \cup E_{\mathcal{P}_i})| < e(G)$. Once we have established the assumption of \Cref{lm:DirectedExpanderDecomp}, \cref{itm:DEP-thm1}, \ref{itm:DEP-thm2}, and \ref{itm:DEP-thm4} will be direct consequences of \Cref{lm:DirectedExpanderDecomp}.\\
+    \\
+    We observe that $E_{\mathcal{S}_1}^- = E^r_2$ and $E_{\mathcal{S}_2}^- = E^r_1$. Combining it with \cref{itm:DEP-lm2} and \cref{itm:DEP-lm3} of Lemma \ref{lm:DirectedExpanderDecomp}, one obtains $|E^r_1| \leq \frac{\phi}{3\psi} \cdot \left(|\Pi^{-1}(E_2^r)| + |\Pi^{-1}(\mathcal{D})| \right).$ By symmetry, we also have $|E^r_2| \leq \frac{\phi}{3\psi} \cdot \left(|\Pi^{-1}(E_1^r)| + |\Pi^{-1}(\mathcal{D})| \right)$. Combining the two bounds yields
+    \begin{align}\label{proof-biDEP}
+        \frac{\phi}{\psi} \cdot |\Pi^{-1}(E^r)| &\leq |E^r| = |E^r_1| + |E^r_2| \leq \frac{\phi}{3 \psi} \cdot \left(|\Pi^{-1}(E^r)| + 2 \cdot |\Pi^{-1}(\mathcal{D})| \right),
+    \end{align}
+    where we used that the congestion of $\Pi$ is at most $\frac{\psi}{\phi}$ in the first inequality and that $E^r = E^r_1 \cup E^r_2$. We may thus bound $|\Pi^{-1}(E^r)| \leq 2 \cdot |\Pi^{-1}(\mathcal{D})|$.\\
+    \\
+    Using this fact together with $E_{\mathcal{S}_1}^-, E_{\mathcal{S}_2}^- \subseteq E_{\mathcal{S}}$, item \ref{itm:DEP-lm3} of Lemma \ref{lm:DirectedExpanderDecomp} implies item 3 directly. To bound $\Pi^{-1}(E_{\mathcal{P}})$, we note that any embedding path of $\Pi$ that enters some $P \in \mathcal{P}$ also leaves it or ends in $P$. Since there are at most $\vol_W(P)$ embedding paths ending in $P$, we can bound 
+    \begin{align*}
+        |\Pi^{-1}(E_{\mathcal{P}})| &\leq \sum_{P \in \mathcal{P}} \vol_W(P) + |\Pi^{-1}(E^r)| \leq \frac{4}{\psi} \cdot |\Pi^{-1}(\mathcal{D})| + 2 \cdot |\Pi^{-1}(\mathcal{D})| \\
+        &\leq \frac{6}{\psi} \cdot |\Pi^{-1}(\mathcal{D})|,
+    \end{align*}
+    where we used in the second inequality item 3 and $|\Pi^{-1}(E^r)| \leq 2 \cdot |\Pi^{-1}(\mathcal{D})|$. Since $E_{\mathcal{S}_1} \cup E_{\mathcal{P}_1}, E_{\mathcal{S}_2} 
+    \cup E_{\mathcal{P}_2} \subseteq E_{\mathcal{P}}$, this in particular establishes the assumption of \Cref{lm:DirectedExpanderDecomp}.\\
+    \\
+    For the run-time bound, we observe that $O\left(\frac{h}{\psi^2} \cdot |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{P}})| + h \cdot \sum_{d \in \mathcal{D} \cup E_{\mathcal{P}}} |\ff_{t_d}(d)| \right)$ follows immediately from the run-time bound of Lemma \ref{lm:DirectedExpanderDecomp} and the fact that $E_{\mathcal{S}_1}, E_{\mathcal{S}_2} \subseteq E_{\mathcal{P}}$. Using that $|\Pi^{-1}(E_{\mathcal{P}})| \leq \frac{6}{\psi} \cdot |\Pi^{-1}(\mathcal{D})|$ and the congestion of $\Pi$ is bounded $\frac{\psi}{\phi}$, the bound of the first term simplifies to $O\left(\frac{h}{\psi^3} \cdot |\Pi^{-1}(\mathcal{D})| \right) = O\left(\frac{h}{\psi^2 \phi} \cdot |\mathcal{D}| \right)$. To bound the second term of the run-time, we consider the edges in $E_{\mathcal{P}} = \bigcup_{P \in \mathcal{P}} E_{G \setminus \mathcal{D}_P}(P,V_P) \cup E(V_P, P)$, where $V_P$ is $\tilde{V}$ and $\mathcal{D}_P$ is equal to $\mathcal{D}$ at the time $t_P$ when $P$ is deleted. Since every unit of flow entering any $P \in \mathcal{P}$ must end up in a sink of $P$ or flow out again, we may bound $\sum_{d \in E_{P}} |\ff_{t_d}(d)| \leq \vol_W(P) + \sum_{d \in E^r \cap E_P} |\ff_{t_d}(d)|,$ where $E_P = E_{G \setminus \mathcal{D}_P}(P,V_P) \cup E(V_P, P)$. Summing over all $P$ yields 
+    \begin{align*}
+        \sum_{d \in E_{\mathcal{P}}} |\ff_{t_d}(d)| &\leq \sum_{P \in \mathcal{P}} \vol_W(P) + \sum_{d \in E^r} |\ff_{t_d}(d)| \leq \frac{4}{\psi} \cdot |\Pi^{-1}(\mathcal{D})| + \frac{16 \cdot E^r}{\phi \psi^2} \\
+        &\leq \frac{20 \cdot \Pi^{-1}(\mathcal{D})}{\psi^3} \leq \frac{20 \cdot |\mathcal{D}|}{\psi^2 \phi},
+    \end{align*}
+    where we used in the second inequality item 3 and that the capacity is bounded by $\frac{16}{\phi \cdot \psi^2}$, in the third we combined item 2 and 3 and in the last we used the bound on the congestion of $\Pi$. 
+\end{proof}
+
+\subsection{Maintaining Out-Expanders}
+\label{subsec:outExpan}
+
+It remains to prove \Cref{lm:DirectedExpanderDecomp}.    \Cref{alg:DirectedExpanderPruning} gives an implementation of $\textsc{DirectedExpanderPruning}$. The $\textsc{Init}$ function initializes for an out-expander $(G, W, \Pi)$ the expander pruning variables $\tilde{V}, \mathcal{P}, E^r, \mathcal{D}$ as well as a first valid state $(\ff, \bell)$ of the $\textsc{ValidState}$ algorithm (see \Cref{alg:ValidState}). This valid state $(\ff, \bell)$, we will use to find the pruning cuts in function \textsc{Prune}. Using $\textsc{RemoveEdges}$ the user can remove edges $D$ from $G[\tilde{V}]$. Removing edges might force us to prune away some part of the $G[\tilde{V}]$ and add the pruned part to the collection of pruning sets $\mathcal{P}$. To find the pruning set $P$, we adopt a similar strategy as in \cite{saranurak2019expander}. We inject additional source flow into the flow problem: for any witness edge $e = (u,v) \in E(W)$, where an edge on the embedding path $\Pi(e)$ is in $D$, we increase the sources $\Delta(u), \Delta(v)$ by $\frac{4}{\psi}$. Since we updated the flow problem by increasing the source capacities and removing edges, we need to update the valid state $(\ff, \bell)$. This new valid state $(\ff, \bell)$, then allows us to locate the pruning set in the function \textsc{AdjustPartition}. In \textsc{AdjustPartition}, we check whether there is a vertex in the remaining graph $G[\tilde{V}]$ on level $h$. If there is no such vertex, it will certify that in fact $G[\tilde{V}]$ has already a good out-witness and we don't need to prune away any subgraph. If on the other hand, there is a vertex on level $h$ we will find a pruning set $P$ using the function \textsc{Prune}. This set $P$ is then added to the collection of pruning sets $\mathcal{P}$ and the vertices in $P$ are removed from $\tilde{V}$. The cut edges $E_{G\setminus \mathcal{D}}(P,\tilde{V})$ are added to the remove edges $E^r$. Since $\tilde{V}$ has become smaller, we need to update the valid state $(\ff, \bell)$ again. We do this once more by injecting additional source at the endpoints of any witness edge $e \in E(W)$, where some edge on the path $\Pi(e)$ is in $E_{G\setminus \mathcal{D}}(\tilde{V},P)$. Thereafter we again check whether in the new valid state $(\ff, \bell)$ there is a vertex in $\tilde{V}$ on level $h$. We keep on doing this procedure until there no longer is a vertex on level $h$. We will prove that the volume of the pruning sets can be related to the size of the set of edges $D$ initially removed by the user. So far we have not explained how to find the pruning set in function \textsc{Prune}. This is accomplished by a standard level cutting procedure. We start with $P$ being all vertices on level $h$ and then check whether the vertices on the next level have volume at least $\phi \cdot \vol_G(P)$. If it is the case, we add vertices on the next level to $P$ and otherwise return $P$.
+
+Through the function \textsc{RemoveVertices} the user can remove vertices $S$ from $\tilde{V}$. Similar to the function \textsc{RemoveEdges}, we will have to inject additional source at the endpoints of the witness edges $e \in E(W)$, where some edge of $\Pi(e)$ is in $E_{G \setminus \mathcal{D}}(\tilde{V},S)$, and update the valid state $(\ff, \bell)$ accordingly. This might again leave some vertices on level $h$ and will again force us to prune some vertices. This is again accomplished by a call to \textsc{AdjustPartition}. And similar to \textsc{RemoveEdges}, we will again prove that the volume of the pruning sets can be related to the volume of the set $S$ initially removed by the user.
+
+\begin{comment}
+\begin{algorithm}[H]
+\caption{$\textsc{PruneOrCertify}(G, \ell)$}\label{alg:PruneOrCertify}
+\begin{algorithmic}[1]
+\State $S \leftarrow \emptyset, i \leftarrow h$ 
+\Repeat 
+\State $S \leftarrow S \cup\left\{v \in \tilde{V} \mid \bell(v) = i\right\}$
+\State $i \leftarrow i - 1$
+\Until{$\operatorname{vol}_{G}\left(\{v \in \tilde{V} \mid \bell(v) \leq i\}\right) < (1 + \phi) \cdot \operatorname{vol}_{G}(S)$} 
+\State \Return the cut $S$ 
+\end{algorithmic}
+\end{algorithm}
+\end{comment}
+
+\begin{algorithm}[H]
+    \caption{$\textsc{DirectedExpanderPruning}(G, W, \Pi)$}\label{alg:DirectedExpanderPruning}
+    \begin{algorithmic}[1]
+    \State def $\textsc{Init}$ 
+    \Indent
+    \State $\tilde{V} \leftarrow V, \mathcal{P} \leftarrow \emptyset, E^+_{\mathcal{S}} \leftarrow \emptyset, E^-_{\mathcal{S}} \leftarrow \emptyset, E^r \leftarrow \emptyset, \mathcal{D} \leftarrow \emptyset$
+    \State $(\ff, \bell) \leftarrow \textsc{ValidState}(G, \frac{18}{\phi \psi^2}\cdot \vecone,\veczero,\deg_W,h)$
+    \EndIndent
+    \State 
+    \State def $\textsc{RemoveEdges}(D)$
+    \Indent
+    \State $\mathcal{D} \gets \mathcal{D} \cup D$
+    \State $(\ff, \bell).\textsc{RemoveEdges}(D)$ 
+    \State $(\ff, \bell).\textsc{IncreaseSource}(\frac{4}{\psi} \deg_{\Pi^{-1}(D)})$ 
+    \State $\textsc{AdjustPartition}()$
+    \EndIndent
+    \State 
+    \State def $\textsc{RemoveVertices}(S)$
+    \Indent
+    \State $\tilde{V} \leftarrow \tilde{V} \setminus S, E^+_{\mathcal{S}} \leftarrow E^+_{\mathcal{S}} \cup E_{G\setminus \mathcal{D}}(S,\tilde{V}), E^-_{\mathcal{S}} \leftarrow E^-_{\mathcal{S}} \cup E_{G\setminus \mathcal{D}}(\tilde{V},S)$
+    \State $(\ff, \bell).\textsc{RemoveEdges}\left(E_{G\setminus \mathcal{D}}(\tilde{V},S) \cup E_{G\setminus \mathcal{D}}(S,\tilde{V})\right)$ 
+    \State $(\ff, \bell).\textsc{IncreaseSource}(\frac{4}{\psi} \deg_{\Pi^{-1}(E_{G\setminus \mathcal{D}}(\tilde{V},S) \cup E_{G\setminus \mathcal{D}}(S,\tilde{V}))})$ 
+    \State $\textsc{AdjustPartition}()$
+    \EndIndent
+    \State
+    \State def $\textsc{AdjustPartition}()$
+    \Indent
+    \While{$\exists v \in \tilde{V}$ with $\bell(v) = h$}
+    \State $P \leftarrow \textsc{Prune}(G \setminus \mathcal{D},\bell)$
+    \State $\mathcal{P} \leftarrow \mathcal{P} \cup \{P\}, \tilde{V} \leftarrow \tilde{V} \setminus P, E^r \leftarrow E^r \cup E_{G \setminus \mathcal{D}}(P,\tilde{V})$ \label{alg:DiExpDecomp-AdjustPartition}
+    \State $(\ff, \bell).\textsc{RemoveEdges}(E_{G \setminus \mathcal{D}}(P,\tilde{V}) \cup E_{G \setminus \mathcal{D}}(\tilde{V},P))$ 
+    \State $(\ff, \bell).\textsc{IncreaseSource}(\frac{4}{\psi} \deg_{\Pi^{-1}\left(E_{G \setminus \mathcal{D}}(P,\tilde{V}) \cup E_{G \setminus \mathcal{D}}(\tilde{V},P)\right)})$
+    \EndWhile
+    \EndIndent
+    \State
+    \State def $\textsc{Prune}(G, \bell)$ 
+    \Indent
+    \State $S \leftarrow \emptyset, i \leftarrow h$ 
+    \Repeat 
+    \State $S \leftarrow S \cup\left\{v \in \tilde{V} \mid \bell(v) = i\right\}$
+    \State $i \leftarrow i - 1$
+    \Until{$\operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}\left(\{v \in \tilde{V} \mid \bell(v) \leq i\}\right) < (1 + \frac{\phi}{72}) \cdot \operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S)$} 
+    \State \Return the cut $S$ 
+    \EndIndent
+    \end{algorithmic}
+\end{algorithm}
+
+
+\begin{proof}[Proof of Lemma \ref{lm:DirectedExpanderDecomp}]
+Before we start with the actual proof, let us specify the sink and source capacity vectors $\Delta, \nabla \in \R^{V(G)}$. The sink capacities $\nabla(v)$ are fixed during the entire algorithm in line 3 to $\deg_W(v)$. The source capacities $\Delta$ are initially $\boldsymbol{0}$ (see again line 3), but during the course of the algorithm $\Delta$ is increased in lines 8, 14, 22. We remark that item \ref{itm:DEP-lm4} follows immediately from line \ref{alg:DiExpDecomp-AdjustPartition} in $\textsc{AdjustPartition}$. To establish item \ref{itm:DEP-lm1}, it suffices to prove the next claim.
+
+\begin{claim}
+    After every call to $\textsc{AdjustPartition}$, $(G \setminus \mathcal{D})[\tilde{V}]$ has a $\left(\frac{\phi \psi^4}{400}, \frac{\psi^2}{20}\right)$-out-witness $\tilde{W}$.
+\end{claim}
+
+\begin{proof}
+In order to construct $(\tilde{W}, \tilde{\Pi})$ we first pick a path-decomposition of $\ff$ such that at every vertex exactly $\max(0, \ff(v))$ paths begin and at most $\max(0, -\ff(v))$ end. \\
+\\
+We initialize $\tilde{W}$ as $W_0 := \left(W \setminus \Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}} \cup E_{\mathcal{P}})\right)[\tilde{V}]$. For any vertex $v \in \tilde{V},$ we pick $\min(\max(0, \ff(v)) , \Delta(v))$ paths starting with $v$ (remark that $v$ might still have negative excess and thus $\ff(v) > \Delta(v)$). Note that any such path $p_{v,w}$ starting in $v$ and ending in $w$, is a path in $\tilde{V}$ because we removed all edges between any $P \in \mathcal{P}$ and $\tilde{V}$ and all edges between $\mathcal{S}$ and $\tilde{V}$. We add the edge $e = (v,w)$ to $\tilde{W}$ and embed this edge through $\tilde{\Pi}(e) = p_{v,w}$. If $\max(0, \ff(v)) < \Delta(v)$ then we additionally add $\Delta(v) - \max(0, \ff(v))$ self-loops to $v$. We observe that we added exactly $\Delta(v)$ out-edges to $v$. Since $(\ff, \bell)$ is valid by \Cref{lm:PushPullRelabel} and $\forall v \in \tilde{V}: \bell(v) < h$, we added at most $\Delta(v) - \ff(v) \leq \nabla(v)$ incoming edges to $v$. Hence, we can relate the degree in $\tilde{W}$ to the degree in $W$ and in $G$ by
+\begin{align}\label{proof:PruneOrCertify1}
+    \deg_{\tilde{W}}(v) &\leq \deg_{W_0}(v) + \nabla(v) + \Delta(v) \nonumber \leq \deg_{W_0}(v) + \deg_W(v) + \frac{4}{\psi}\left(\deg_W(v) - \deg_{W_0}(v)\right) \nonumber \\
+    &\leq \frac{5}{\psi} \deg_W(v) \leq \frac{5}{\psi^2} \deg_G(v)
+\end{align}
+and by the upper-bound 
+\begin{align*}
+    \deg_G(v) &\leq \deg_W(v) = \deg_{W_0}(v) + \left(\deg_W(v) - \deg_{W_0}(v)\right) \\
+    &\leq \deg_{W_0}(v) + \frac{4}{\psi}\left(\deg_W(v) - \deg_{W_0}(v)\right) \leq \deg_{W_0}(v) + \Delta(v) \leq \deg_{\tilde{W}}(v),
+\end{align*}
+where the first inequality is due to \eqref{def:Witness}, and the last due to the fact that we add at least $\Delta(v)$ out-going edges to $v$ when constructing $\tilde{W}$ from $W$. We point out that the new embedding $\tilde{\Pi}$ is a combination of the old embedding $\Pi$ and flow paths with congestion at most $\frac{18}{\phi \psi^2}$. Hence, it is clear that $\tilde{\Pi}$ is an embedding with congestion at most $\frac{20}{\phi\psi^2}$. What remains to be proven is that $\tilde{W}$ is a $\frac{\psi^2}{20}$-out-expander.\\
+\\
+Let us consider an arbitrary cut $(S, \tilde{V} \setminus S)$ where $\vol_{\tilde{W}}(S) \leq e(\tilde{W})$. To bound $e_{\tilde{W}}(S, \tilde{V} \setminus S)$, we observe that 
+\[e_{\tilde{W}}(S, \tilde{V} \setminus S) \geq e_{W_0}(S,\tilde{V} \setminus S) + \left|\tilde{\Pi}^{-1}\left(E_{G \setminus (\mathcal{D} \cup E_{\mathcal{S}}^-)}(S, \tilde{V} \setminus S)\right)\right|. \]
+We observe that if $e_{W_0}(S,\tilde{V}\setminus S) \geq \frac{1}{2} e_{W}(S,V \setminus S)$ then we immediately find that the cut is dense enough, because $e_{W}(S,V\setminus S) \geq \psi \cdot \min \left(\vol_W(S), \vol_W(V \setminus S)\right) \geq \frac{\psi^2}{5} \min \left(\vol_{\tilde{W}}(S), \vol_{\tilde{W}}(\tilde{V} \setminus S)\right)$. We may thus assume the contrary. As a second observation, 
+\begin{align*}
+    \vol_W(S) &\leq \vol_{\tilde{W}}(S) \leq e(\tilde{W}) \leq e(W) + \frac{4}{\psi} \cdot |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}} \cup E_{\mathcal{P}})| \\
+    &\leq \left(1 + \frac{1}{5}\right) \cdot e(W),
+\end{align*}
+where the last inequality is true by the assumptions of the Lemma. This in particular implies that $\vol_W(S) \leq \frac{6}{5} \cdot \frac{5}{4} \cdot \left(\frac{4}{5} \cdot e(W) \right) \leq \frac{3}{2} \cdot \vol_W(V \setminus S)$. We note that exactly 
+\begin{align*}
+    \sum_{v \in S} \Delta(v) &\geq \frac{4}{\psi} (e_W(S, V \setminus S) - e_{W_0}(S, \tilde{V} \setminus S)) \\
+    &\geq \frac{2}{\psi} e_W(S, V \setminus S) \geq 2 \cdot \min\left(\vol_W(S), \vol_W(V \setminus S)\right) \geq \frac{4}{3} \vol_W(S)
+\end{align*}
+embedding paths start in $S$ and at most $\sum_{v \in S} \nabla(v) \leq \vol_W(S)$ end in $S$. Therefore at least $\frac{1}{3} \cdot \vol_W(S) \geq \frac{\psi}{15} \vol_{\tilde{W}}(S)$ edges cross the cut $(S,\tilde{V} \setminus S)$.
+
+
+
+\end{proof}
+
+It remains to prove items \ref{itm:DEP-lm2} and \ref{itm:DEP-lm3}. Item \ref{itm:DEP-lm2} is a direct consequence of the next claim.
+
+\begin{claim}
+    At the end of each while-loop iteration of $\textsc{AdjustPartition}()$, we have that $e_{G \setminus (\mathcal{D} \cup E_{\mathcal{S}}^-)}(S, \tilde{V}) \leq \frac{\phi}{4} \cdot \operatorname{vol}_{G}(S),$ where we denote by $S$ the set as defined in the current iteration in Line 18.
+\end{claim}
+
+\begin{proof}
+Let us consider the sets $S_i = \{v \in \tilde{V} \mid \bell(v) \geq i\}.$ We observe that $\operatorname{vol}_G(S_1) \leq 2m$. Thus, by our choice of $h$, there exists $1 \leq i < h$ such that $\operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i}) < (1 + \frac{\phi}{72}) \cdot \operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1})$ and thus the loop of $\textsc{Prune}$ breaks. We observe that
+\begin{align*}
+    e_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}, \tilde{V} \setminus S_{i+1}) &\leq e_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}, S_{i} \setminus S_{i+1}) + e_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}, \tilde{V} \setminus S_{i}) \\
+    &\leq \left( \operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i}) - \operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}) \right) + e_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}, \tilde{V} \setminus S_{i})
+\end{align*}
+According to the definition of state \eqref{def:state}, we have that the capacity of the edges $e \in E_{G \setminus \mathcal{D}}(S_{i+1}, \tilde{V} \setminus S_i)$ are saturated and the edges $e \in E_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(\tilde{V} \setminus S_i, S_{i+1})$ do not carry any flow. Hence the flow on the edges of $E_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}, \tilde{V} \setminus S_i)$ must either be sourced at $S_{i+1}$ or enter through the edges $E_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_i \setminus S_{i+1}, S_{i+1})$. Hence, we can bound 
+\begin{align*}
+    \cc_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}, \tilde{V} \setminus S_{i}) &\leq \Delta(S_{i+1}) + \cc_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i} \setminus S_{i+1}, S_{i+1}) \\
+    &\leq \Delta(S_{i+1}) + \left(\cc_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i}) - \cc_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1})\right).
+\end{align*}
+Using that the capacity of each edge is $\frac{18}{\phi \psi^2}$ and the second inequality of \eqref{def:Witness}, we obtain the bound
+\begin{align*}
+    e_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}, \tilde{V} \setminus S_{i+1}) &\leq \frac{\phi \cdot \psi^2\cdot \Delta(S_{i+1})}{18} + 2 \cdot \left( \operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i}) - \operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}) \right) \\
+    &\leq \frac{4 \cdot \phi \cdot \psi \cdot \operatorname{vol}_W(S_{i+1})}{18} + \frac{\phi}{36} \cdot \operatorname{vol}_{G \setminus \left(\mathcal{D} \cup E^-_{\mathcal{S}}\right)}(S_{i+1}) \leq \frac{\phi}{4} \cdot \operatorname{vol}_{G}(S_{i+1}),
+\end{align*}
+\end{proof}
+For item \ref{itm:DEP-lm3}, we remark that item 2 and 4 imply that $\bigcup_{P \in \mathcal{P}} P$ is a sparse cut in $G \setminus \left( \mathcal{D} \cup E_{\mathcal{S}}^-\right)$, i.e. 
+\[e_{G \setminus (\mathcal{D} \cup E_{\mathcal{S}}^-)}\left(\bigcup_{P \in \mathcal{P}} P, V \setminus \bigcup_{P \in \mathcal{P}} P\right) \leq |E_r| \leq \frac{\phi}{4} \cdot \sum_{P \in \mathcal{P}} \vol_G(P).\]
+Likewise, we find that $\bigcup_{P \in \mathcal{P}} P$ is a sparse cut in $W \setminus \Pi^{-1}\left( \mathcal{D} \cup E_{\mathcal{S}}^-\right)$, i.e. 
+\begin{align*}
+    e_{W \setminus \Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}}^-)}\left(\bigcup_{P \in \mathcal{P}} P, V \setminus \bigcup_{P \in \mathcal{P}} P\right) &\leq \frac{\psi}{\phi} \cdot e_{G \setminus (\mathcal{D} \cup E_{\mathcal{S}}^-)}\left(\bigcup_{P \in \mathcal{P}} P, V \setminus \bigcup_{P \in \mathcal{P}} P\right) \\
+    &\leq \frac{\psi}{4} \cdot \sum_{P \in \mathcal{P}} \vol_G(P) \leq \frac{\psi}{4} \cdot \sum_{P \in \mathcal{P}} \vol_W(P),
+\end{align*}
+where we used in the first inequality that the congestion of $\Pi$ is bounded by $\frac{\psi}{\phi}$. Using Lemma \ref{lm:helper}, this implies that $\min\left( \vol_W(\tilde{V}), \sum_{P \in \mathcal{P}} \vol_W(P) \right) \leq \frac{4 \cdot |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}}^-)|}{3 \psi}$. Since for every vertex $v \in \bigcup_{P \in \mathcal{P}} P$ we have for all time $t$ after $t_P$, the time when $P$ is removed, $\Gamma_t(v) \geq \nabla(v)/2$, we can bound 
+\[\sum_{P \in \mathcal{P}} \vol_W(P)/2 \leq \|\Delta\|_1 \leq \frac{4}{\psi} \cdot |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}} \cup E_{\mathcal{P}})| < e(W)/2.\]
+This implies that $\vol_W(\tilde{V}) \geq e(W)$ and $\sum_{P \in \mathcal{P}} \vol_W(P) \leq \frac{4 \cdot |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}}^-)|}{3 \psi}$. The run-time bound follows immediately from the run-time bound of Lemma \ref{lm:PushPullRelabel} and the fact that $\|\Delta\|_1 = \frac{4}{\psi} \cdot |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}} \cup E_{\mathcal{P}})|$.
+
+\end{proof}
+
+
+\subsection{Static Expander Decomposition}
+\label{subsec:staticExpDecom}
+In this section, we discuss how we can use the algorithm $\textsc{BiDirectedExpanderPruning}$ of \Cref{thm:ExpanderPruning} as a subroutine for a static expander decomposition. But before we turn to the outline of the algorithm, we recall the directed version of the cut-matching game. We point out that in the theorem statements of \cite{khandekar2009graph,louis2010cut} there is no mention of \underline{\textbf{fake}} edges as used below but these can be gleaned off the algorithmic description as first observed in \cite{chuzhoy2020deterministic}.
+
+\begin{theorem}[\cite{khandekar2009graph,louis2010cut}]\label{thm:CutMatching}
+    Given a directed graph $G=(V, E)$ of $m$ edges and a parameter $\phi$, the cut-matching game takes $O((m \log^3 m) / \phi)$ time and either returns
+    \begin{enumerate}
+        \item \label{item:CM-thm1} a $O(1/\log^2(m))$-witness $(W, \Pi)$ certifying that $G \cup \mathcal{F}$ is a $\phi$-expander for some set of \underline{\textbf{fake}} edges $\mathcal{F}$ where $|\Pi^{-1}(\mathcal{F})| \leq c \cdot \frac{m}{\log^4(m)}$, where $c > 0$, or
+        \item \label{item:CM-thm2} a balanced sparse cut $(A, \bar{A})$ in $G$: $e_G(A, \bar{A}) \leq O\left(\phi \cdot \log^2(m) \cdot \min(\vol_G(A) , \vol_G(\bar{A}))\right)$ such that $\vol_G(A), \vol_G(\bar{A}) = \Omega(c \cdot m/\log^6 m)$.
+    \end{enumerate}
+\end{theorem}
+
+The statement above slightly deviates from well-known cut-matching game formulations. It is more common that the cut-matching game either certifies that $G$ is a $\phi$-expander or provides a cut that might be unbalanced. But it is straightforward to obtain the formulation in \Cref{thm:CutMatching}. Recall that the cut-matching algorithm attempts to embed a witness using $O(\log^2(m))$ single commodity flows. A cut $(A, \bar{A})$ is provided if the algorithm fails to route one of these network flows. If one uses the push-relabel algorithm for routing these single commodity flows, it is easy to see that one obtains a pre-flow $\ff$ such that all positive excess flow is stuck on the smaller side of the cut and the total amount is at most $\min(\vol_G(A), \vol_G(\bar{A}))$. Thus, one can readily find a source-sink pair matching $F$ of size at most $\min(\vol_G(A), \vol_G(\bar{A}))$ and extend the pre-flow to an actual routing in $G \cup F$. Indeed if the cut $(A, \bar{A})$ is unbalanced, the algorithm picks such a set of fake edges $F$ and routes the remaining excess flow along these edges. It then continues with routing the next single-commodity flow in $G$. If the algorithm eventually manages to embed a witness, the witness will actually be embedded into $G \cup \mathcal{F}$, where $\mathcal{F}$ is the union of all the fake edge sets $F$ added over all rounds. 
+
+
+
+In \Cref{alg:StaticExpanderDecomposition}, we then use $\textsc{BiDirectedExpanderPruning}$ to remove the set $\mathcal{F}$ of fake edges from $G \cup \mathcal{F}$ making only marginal adjustments to the witness embedding. In the first line of the algorithm, we check if the CutMatching game provides a cut or a witness embedding. If it provides a cut, we recurse on the two sides of the cut. If it provides a witness embedding, we remove the fake edges using the function \textsc{RemoveEdges}. This subroutine initializes an instance of \textsc{BiDirectedExpanderPruning} for the graph and computes a pruning set for the deleted edges $\mathcal{F}$. In the end, the subroutine computes expander decompositions for the pruning sets and combines those into an expander decompositon of the entire graph.
+
+\begin{theorem}\label{thm:StaticExpanderDecomp}
+    Given a directed graph $G$, we can compute a $\left(O(\log^{19} m), \lambda, O\left(\frac{1}{\log^4 m}\right)\right)$-expander decomposition $(\mathcal{X}, E_r)$ in run time $O(m \log^{20}(m)/\phi)$ provided $\lambda \leq O(1/\log^{12}(m))$.
+\end{theorem}
+
+\begin{proof}
+    Consistent with previous sections, we denote the expansion of the witness by $\psi = O(1/\log^2(n))$. We specify $\phi = \frac{32000 \lambda}{\psi^6}$. We will call the $\textsc{CutMatching}$ with $\phi$ and the \textsc{BiDirectedExpanderPruning} with $(\phi, \psi)$. This guarantees that the expander returned by \textsc{BiDirectedExpanderPruning} are $\lambda$-expanders with $(\lambda, \psi^2/2)$ witness. We also note that $\Pi^{-1}(\mathcal{F})$ satisfies the conditions of \Cref{lm:DirectedExpanderDecomp} provided $c > 0$ is small enough.
+    \Cref{Def:ED-item1} and \ref{Def:ED-item3} of the Definition of an expander decomposition are immediate from the algorithm. We prove \cref{Def:ED-item2} and the run-time bound by induction on the size of the graph. For the induction step, we consider a call to $\textsc{ExpanderDecomposition}(G)$ where $G$ has $m$ edges. There are two cases to consider, either we find a balanced sparse cut in $G$ and make a recursive call or we don't and remove the fake edges $\mathcal{F}$ at the end.\\
+    \\
+    In the first case, we can bound (w.l.o.g. we assume that $e_G(A) \geq e_G(\bar{A})$ and thus $e_G(A) \geq m/3$)
+    \begin{align*}
+        |E^r| &\leq |E^r_1| + |E^r_2| + e_G(A, \bar{A}) \\
+        &\leq c_1 \cdot \lambda \cdot \log^{19}(e(A)) \cdot e(A) + c_1 \cdot \lambda \cdot \log^{19}(e(\bar{A})) \cdot e(\bar{A}) + O(\phi \cdot \log^2(m) \cdot m)\\
+        &\leq c_1 \cdot \lambda \cdot \log^{18}\left(m\right) \cdot \log\left(\left(1 - \frac{1}{\log^4(m)}\right)m\right) \cdot e(A) + c_1 \cdot \lambda \cdot \log^{19}(m) \cdot e(\bar{A}) + O(\phi \cdot \log^2(m) \cdot m)\\
+        &\leq c_1 \cdot \log^{19}(m) \cdot \phi \cdot m - \frac{c_1}{2} \cdot \lambda \cdot \log^{14}\left(m\right) \cdot e(A) + O(\phi \cdot \log^2(m) \cdot m)\\
+        &\leq c_1 \cdot \log^{18}(m) \cdot \phi \cdot m
+    \end{align*}
+    where we used in the second inequality the induction assumption and \cref{item:CM-thm2} of \Cref{thm:CutMatching} and in the last that $c_1 > 0$ is a constant large enough. Similarly, we bound the run-time by the contributions of the call to $\textsc{CutMatching}$ and the two calls to $\textsc{ExpanderDecomposition}$ with $G[A], G[\bar{A}]$. Again by \Cref{thm:CutMatching} and by the induction assumption, we can bound these contributions (using the same argument as above) by 
+    \[O(m \cdot \log^{3}(m)/\phi) + c_2 \cdot e(A) \cdot \log^{20}(e(A))/\lambda + c_2 \cdot e(\bar{A}) \cdot \log^{20}(e(\bar{A}))/\lambda \leq c_2 \cdot \log^{20}(m) \cdot m / \lambda,\]
+    where $c_2 >0$ ia again a constant large enough. In the second case, we can use \cref{itm:DEP-thm2} and \cref{itm:DEP-thm3} of \Cref{thm:ExpanderPruning} to bound $|E^r| \leq O(\frac{\phi}{\psi} \cdot |\Pi^{-1}(\mathcal{F})|) $. Using \cref{item:CM-thm1} of \Cref{thm:CutMatching}, we find that provided $c$ is small enough $|E^r| \leq \phi \cdot m \leq O(\lambda \cdot \psi^{-6} \cdot m) = O(\lambda \cdot \log(m)^{12} \cdot m)$. While the run-time is determined by the call to $\textsc{CutMatching}$ and the call to $\textsc{RemoveEdges}$. The run-time of the call to $\textsc{CutMatching}$ is again bounded by $m\cdot \log^3(m)/\phi = O(\lambda \cdot \log^{15}(m))$. To bound the run-time of the call to $\textsc{RemoveVertices}$, we point out that the run-time of the update is in $O\left(\frac{h}{\psi^2} \cdot |\Pi^{-1}(\mathcal{F})|\right)$ \footnote{Here we use the fact that at the time we delete $\mathcal{F}$ the pseudo flow $\ff$ is still $\boldsymbol{0}$.} according to \Cref{thm:ExpanderPruning} and that by induction assumption the run-time of the recursive calls in line 15 is bounded by 
+    \begin{align*}
+        \sum_{P \in \mathcal{P}_1} \frac{|P| \cdot \log^{20}(|P|)}{\lambda} &\leq \frac{\log^{20}(m)}{\lambda} \cdot \sum_{P \in \mathcal{P}_1} |P| \leq \frac{\log^{20}(m)}{\lambda} \cdot \frac{|\Pi^{-1}(|\mathcal{F}|)|}{\psi} \\
+        &= O\left(\frac{m \log^{18}(m)}{\lambda}\right),
+    \end{align*}
+    where we used item three of \Cref{thm:ExpanderPruning} in the last inequality. 
+\end{proof}
+
+\begin{algorithm}[H]
+    \begin{algorithmic}[1]
+    \caption{$\textsc{ExpanderDecomposition}(G)$}\label{alg:StaticExpanderDecomposition}
+    \If{$\textsc{CutMatching}(G)$ provides a cut $(A, \bar{A})$}
+    \State $(\mathcal{X}_1, E^r_1) \leftarrow \textsc{ExpanderDecomposition}(G[A])$
+    \State $(\mathcal{X}_2, E^r_2) \leftarrow \textsc{ExpanderDecomposition}(G[\bar{A}])$
+    \State \Return $(\mathcal{X}_1 \cup \mathcal{X}_2, E^r_1 \cup E^r_2 \cup E_G(A,\bar{A}))$
+    \Else
+    \State $\textsc{CutMatching}(G)$ provides $(W, \Pi)$ embedded into $G \cup \mathcal{F}$
+    \State \Return $\textsc{RemoveEdges}(G, W, \Pi, \mathcal{F})$
+    \EndIf
+    \State 
+    \State def $\textsc{RemoveEdges}(G, W, \Pi, \mathcal{D})$
+    \Indent
+    \State $((\tilde{V}, \tilde{W}, \tilde{\Pi}), \mathcal{P}, E^r_0) \leftarrow \textsc{BiDirectedExpanderPruning}(G, W, \Pi)$
+    \State $((\tilde{V}, \tilde{W}, \tilde{\Pi}), \mathcal{P}, E^r_0).\textsc{RemoveEdges}(\mathcal{D})$
+    \State $\mathcal{X} \leftarrow \{(\tilde{V}, \tilde{W}, \tilde{\Pi})\}, E^r \leftarrow E^r_0$
+    \For{$P \in \mathcal{P}$}
+    \State \label{alg:SED-recursion} $(\mathcal{X}_1, E^r_1) \leftarrow \textsc{ExpanderDecomposition}(P)$
+    \State $\mathcal{X} \leftarrow \mathcal{X} \cup \mathcal{X}_1$
+    \State $E^r \leftarrow E^r \cup E^r_1$
+    \EndFor
+    \State \Return $(\mathcal{X}, E^r)$
+    \EndIndent
+    \end{algorithmic}
+\end{algorithm}
+
+
+\subsection{Dynamic Expander Decomposition}
+\label{subsec:dynExpanderDecomposition}
+
+In this section, we discuss how we can use the algorithm $\textsc{BiDirectedExpanderPruning}$ and the algorithm $\textsc{ExpanderDecomposition}$ as a subroutines for a dynamic expander decomposition. The algorithm is given in \textsc{DynamicExpanderDecomposition} (see \Cref{alg:DynamicExpanderDecomposition}). We initialize the data structure with an expander decomposition $(\mathcal{X}_0, E^r_0)$. The data structure then initializes in the lines 3-5, for each component of the expander decomposition an instance of \textsc{BiDirectedExpanderPruning}. For any edge deletion $d$, the data structure envokes the function \textsc{RemoveEdges}. This algorithm, first finds the component $X$ such that $d \in E(X)$ and then deletes the edge from that expander component using the functions of \textsc{BiDirectedExpanderPruning}. This might potentially require to prune away additional subgraphs of the expander $X$. We replace $X$ in the expander decomposition $\mathcal{X}$ by the remainder of $X$ and add the cut edges of the pruning cuts to $E^r$. For any of these pruned subgraphs, we run the static expander decomposition to obtain an expander decomposition $(\mathcal{X}_1, E^r_1)$ and add the components of $\mathcal{X}_1$ to $\mathcal{X}$ and the edges of $E^r_1$ to $E^r$. 
+
+\begin{theorem}\label{thm:DED}For every $(\beta, \phi, \psi)$-expander decomposition $(\mathcal{X}, E_r)$ of a directed graph $G$, there is a randomized data structure $\textsc{DynamicExpanderDecomposition}(G)$ (see \Cref{alg:DynamicExpanderDecomposition}). For up to $c \cdot \phi \cdot \psi \cdot e(G)$ calls, where $c$ is a fixed constant, of the form
+\begin{itemize}
+    \item $\textsc{RemoveEdge}(d)$: where $d \in E(V)$, adds $d$ to $\mathcal{D}$ (initially $\mathcal{D} = \emptyset$)
+\end{itemize}
+the algorithm explicitly updates the tuple $(\mathcal{X}, E^r)$ after each call, such that thereafter $(\mathcal{X}, E^r)$ is a $\left(4 \cdot \beta, \frac{\phi \psi^6}{32000}, \frac{\psi^4}{800}\right)$-expander-decomposition for $G \setminus \mathcal{D}$ refining the previous. The run-time is bounded by $O\left(\frac{|\mathcal{D}|}{\phi^2} \cdot \log e(G) \cdot \max\left(\log^{19}|\mathcal{D}|, \frac{1}{\psi^2}\right)\right).$
+\end{theorem}
+
+\begin{algorithm}[H]
+    \begin{algorithmic}[1]
+    \caption{$\textsc{DynamicExpanderDecomposition}(\mathcal{X}_0, E^r_0)$}\label{alg:DynamicExpanderDecomposition}
+    \State def $\textsc{Init}$
+    \Indent
+    \State $(\mathcal{X}, E^r) \leftarrow (\mathcal{X}_0, E^r_0)$
+    \For{$X \in \mathcal{X}$}
+    \State $(V_X, \mathcal{P}_X, E^r_X) \leftarrow \textsc{BiDirectedExpanderPruning}(X, W_X, \Pi_X)$
+    \EndFor
+    \EndIndent
+    \State 
+    \State def $\textsc{RemoveEdge}(d)$
+    \Indent
+    \State Find $(X, W, \Pi) \in \mathcal{X}$ such that $d \in E(X)$.
+    \State $((V_X, W_X, \Pi_X), \mathcal{P}_X,E^r_X).\textsc{RemoveEdges}(d)$
+    \State Replace $(X, W, \Pi)$ by $(V_X, W_X, \Pi_X)$
+    \For{$P$ new in $\mathcal{P}_X$} 
+    \State $(\mathcal{X}_1, E^r_1) \leftarrow \textsc{ExpanderDecomposition}(P)$ \label{alg:DynExpDec-line12}
+    \State $\mathcal{X} \leftarrow \mathcal{X} \cup \mathcal{X}_1$
+    \State $E^r \leftarrow E^r \cup E^r_1$
+    \EndFor
+    \EndIndent
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{proof}[Proof sketch]
+    Given that we delete at most $c \cdot \phi \cdot \psi \cdot e(G)$, the assumption of \Cref{thm:ExpanderPruning} is satisfied. \Cref{Def:ED-item1} of the definition of the directed expander decomposition is a direct consequence of \cref{itm:DEP-thm1} in \Cref{thm:ExpanderPruning} and the fact that we apply $\textsc{ExpanderDecomposition}$ to all sets that are pruned away. \Cref{Def:ED-item3} is implied by \cref{itm:DEP-thm4} of \Cref{thm:ExpanderPruning} and \Cref{thm:StaticExpanderDecomp}. For \cref{Def:ED-item2} we note that all edges $E^r$ have either been removed during $\textsc{BiDirectedExpanderPruning}$ or $\textsc{ExpanderDecomposition}$. In the first subroutine we removed at most $O\left(|\mathcal{D}|\right)$ according to \cref{itm:DEP-thm2} and \cref{itm:DEP-thm3}, and, according to \Cref{thm:StaticExpanderDecomp}, in the second subroutine at most $\phi \cdot \beta \cdot p,$ where $p$ is the sum of all $|X_1|$ of line 12. \Cref{itm:DEP-thm3} implies that $p$ is bounded by $\frac{4}{\psi} \cdot \left|\Pi^{-1}(\mathcal{D})\right| = 4 \cdot \frac{|\mathcal{D}|}{\phi} = 2 \cdot e(G).$ Similarly the run-time is determined by the edge removals of $\textsc{BiDirectedExpanderPruning}$ and the calls to $\textsc{ExpanderDecomposition}$. Hence, we may bound the run-time by $O\left(\frac{h}{\psi^2 \phi} \cdot |\mathcal{D}|\right) + O\left( q \cdot \log^{20}(q)/\phi\right) = O\left(\frac{|\mathcal{D}|}{\phi^2} \cdot \log e(G) \cdot \max\left(\log^{19}|\mathcal{D}|, \frac{1}{\psi^2}\right)\right).$
+\end{proof}
+
+To obtain \Cref{Main-thm}, we combine \Cref{thm:StaticExpanderDecomp} and \Cref{thm:DED}. After $O(\phi \cdot \psi \cdot e(G))$ deletions, we restart the maintenance of the expander decomposition with \Cref{thm:StaticExpanderDecomp}.
+

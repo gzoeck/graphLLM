@@ -1,0 +1,191 @@
+In this section, we show that given a random walk $w$ of length $\ell$ in a weighted $G$ with polynomially bounded weights, we can efficiently sample an approximation to $s(w) = \sum_{i=1}^{\ell} (1/\ww_{w_{i-1}w_i})$. Concretely, we prove the following lemma from Section~\ref{sec:DynamicSCWeighted}.
+
+\approxsample*
+
+
+To prove the above lemma, we employ a doubling technique. Specifically, for any pair of vertices $u,v \in V$, and a random walk $w$ of length $\ell$ that starts at $u$ and ends at $v$, it is easy to see that
+\[
+	\pmf{\ell}{u}{v} = \sum_{y \in V} \left(\pmf{\ell/2}{u}{y} * \pmf{\ell/2}{y}{v} \right),
+\]
+where $*$ denotes the convolution between two probability mass functions. However, one challenge here is that we cannot afford dealing with exact representations of probability mass functions as this would be computationally expensive. Instead, we introduce an \emph{approximate} representation of such functions, and then give an algorithm that allows computing the convolution between such approximate representations. Before proceeding further, note that we can scale down the edge weights so that $\ww_{e} \leq 1$, and thus $1/\ww_e \geq 1$ for every $e \in E$. In addition, we remark that $\ww$ does not need to be integral. 
+
+%By scaling, we assume $\ww_e\le 1$ so that $\frac{1}{\ww_e}\ge 1$ for all $e\in E$. Note that we do not need $\ww$ to be integral. 
+
+Let us introduce a compact way to represent any given probability mass function approximately $f$. The main idea is to `move' each number in the support of $f$ by $(1 + \epsilon)$, which in turn results in a $(1+ \epsilon)$ approximation of the sampled value for $f$. Formally, let $f$ be a probability mass function such that $f(x)=0$, for each $x\not\in \{0,\ldots,n^{c}\}$, where $c$ is a positive constant. For $j \geq 1$, let $I_k^{j}$ be the interval $[(1+\epsilon)^{k}, (1+\epsilon)^{k+j})$ for $k \in \{0, \ldots, L \}$ where $L=O\left((c+d)\epsilon^{-1}\log n\right)$. Note that the upper bound $L$ is chosen in such a way that $\cup_{k} I_k^{1}$ covers the range of $\pmf{\ell}{u}{\ell}$ for every possible triplet $(u,v,\ell)$. For $j \geq 1$ and $\epsilon > 0$, we say that $g$ is an $(\epsilon,j)$-approximation of a probability mass function $f$ iff there exists a matrix $\HH$ satisfying the following properties:
+%\begin{tight_enumerate}
+%\item  $\sum_{i=0}^L \HH_{x,i}=\psi(x), \forall x\in\mathbb{Z}^+$, \label{cond:1}
+%\item $\sum_{0\le x\le n^{c'}}\HH_{x,i}=\gg_i, \forall 0\le i\le L$,\label{cond:2}
+%\item $\HH_{x,i}=0, \forall x\not\in d_i^j$,\label{cond:3}
+%\end{tight_enumerate}
+
+%\setlist[enumerate]{topsep=0pt,itemsep=-1ex,partopsep=1ex,parsep=1ex}
+
+\begin{enumerate}[noitemsep, label=(\alph*), leftmargin=*, itemsep=0.4ex, before={\everymath{\displaystyle}}]%
+%\noitemsep
+  \item $\sum_{k=0}^{L} \HH_{x,k}=f(x),~\forall x \in \{0,\ldots,n^{c}\}$, \label{cond:1}
+  \item $\sum_{x=0}^{n^{c}} \HH_{x,k}=g(k),~\forall k \in \{0,\ldots, L\}$,\label{cond:2}
+  \item $\HH_{x,k}=0,~\forall x \not \in I_k^j$.\label{cond:3}
+\end{enumerate}
+
+Note that an $(\epsilon, j)$-approximation of $f$ is also an $\left(\epsilon, (j+1)\right)$-approximation of $f$. Moreover, observe that the intervals $\{I_k^1\}_{k \in \{0\} \cup L}$ are disjoint for different $k$ but $I_k^{j}$ overlaps with $I_{k'}^j$ whenever $j \geq 2$ and $|k-k'|< j$.
+
+\begin{algorithm2e}[t]
+\caption{\textsc{Convolute}$(g^{(1)}, g^{(2)}, \epsilon, j)$}
+\label{alg:multiply}
+\Input{Two $(\epsilon, j)$-approximations $g^{(1)}$ and $g^{(2)}$  of two probability mass functions $f^{(1)}$ and $f^{(2)}$}
+\Output{An $\left(\epsilon, (j+1)\right)$-approximation $g := g^{(1)} * g^{(2)}$ of $f := f^{(1)} * f^{(2)}$}
+Set $g \gets \boldzero$ \;
+\For{$(k_1, k_2) \in \{0,\ldots,L\}^2$}
+{
+ Find $k_3$ such that $(1+\epsilon)^{k_1}+(1+\epsilon)^{k_2} \in I_{k_3}^1$ \; 
+ Set $g(k_3) \gets g({k_3}) + g^{(1)}({k_1}) \cdot g^{(2)}({k_2})$ \;
+}
+\Return $g$
+\end{algorithm2e}
+
+Next we show how to compute the convolution of two probability mass functions under their approximate representations. Let and $g^{(1)}$ and $g^{(2)}$ be ($\epsilon, j$)-approximations of probability mass functions $f^{(1)}$ and $f^{(2)}$, respectively. Now consider two intervals $I_{k_1}^j$ and $I_{k_2}^j$. Without loss of generality, assume that $k_1 \le k_2$. If $x \in I_{k_1}^j$ and $y \in I_{k_2}^j$, then 
+\[
+x+y\in I' := [\textrm{le}, \textrm{ri}), \text{ where } \textrm{le} :=\left((1+\epsilon)^{k_1}+(1+\epsilon)^{k_2}\right), ~~ \textrm{ri} := \left((1+\epsilon)^{k_1+j}+(1+\epsilon)^{k_2+j}\right).
+\]
+
+Furthermore, let $I_{k_3}^{1}$ be an interval such that $\textrm{le} \in I_{k_3}^{1}$. The latter implies that $(1+\epsilon)^{k_3}\le \textrm{le} < (1+\epsilon)^{k_3+1}$. Since $\textrm{ri} = \textrm{le} \cdot (1+\epsilon)^j$, it follows that $\textrm{ri} < (1+\epsilon)^{k_3 + j + 1}$. Bringing together the above bounds we get that $(1+\epsilon)^{k_3} \leq \text{le} < (1+\epsilon)^{k_3 + j + 1}$, i.e.,  $I' \subseteq I_{k_3}^{j+1}$. Since $k_3$ depends on $k_1,k_2,$ and $j$ we sometimes write $k_3(k_1,k_2,j)$ instead of $k_3$. 
+
+Since the above approach gives us a way to combine two different intervals, it is now straightforward to compute the convolution between two probability mass functions. This task is performed in the standard way and we review its implementation details in Algorithm~\ref{alg:multiply} for the sake of completeness.
+
+
+
+\begin{lemma}
+\label{lem:multiply}
+Let $j \geq 1$ and $\epsilon > 0$ by two parameters. Given any two $(\epsilon,j)$-approximations $g^{(1)}$ and $g^{(2)}$ of probability mass functions $f^{(1)}$ and $f^{(2)},$ \textsc{Convolute}$(g^{(1)},g^{(2)}, \epsilon,j)$~\emph{(}Algorithm~\ref{alg:multiply}\emph{)} computes in $\tilde{O}(\epsilon^{2})$ time an $\left(\epsilon, (j+1) \right)$-approximation $g := g^{(1)} * g^{(2)}$ of the convolution $f : = f^{(1)} * f^{(2)}$. 
+\end{lemma}
+\begin{proof}
+We first show the correctness. Since $g^{(1)}$ and $g^{(2)}$ are $(\epsilon,j)$-approximations to $f^{(1)}$ and $f^{(2)}$ by assumption of the lemma, we know that there exists matrices $\HH^{(1)}$ and $\HH^{(2)}$ satisfying properties \ref{cond:1}, \ref{cond:2}  and \ref{cond:3}. To show that the output $g$ is correct we need to construct a matrix $\HH$ that satisfies each of these properties. By construction of the algorithm, the new matrix $\HH$ is defined as follows:
+\[
+	\HH_{z,k_3} := \sum_{\substack{x \in I_{k_1}^{j}, x \in I_{k_2}^{j} \\ x+y = z, k_3 = k_3(k_1,k_2,j)}} \HH^{(1)}_{x,k_1} \cdot \HH^{(2)}_{y,k_2},\quad z \in \{0,\ldots,n^{c}\},~ k_{3} \in \{0,\ldots, L\}.
+\]
+We start by showing property \ref{cond:1} for $\HH$. Concretely, for any $z \in \{0,\ldots,n^{c}\}$ we get that
+\begin{align*}
+\sum_{k_3=0}^L \HH_{z,k_3} & = \sum_{k_3 = 0 }^L \sum_{\substack{x \in I_{k_1}^{j}, x \in I_{k_2}^{j} \\ x+y = z, k_3 = k_3(k_1,k_2,j)}} \HH^{(1)}_{x,k_1} \cdot \HH^{(2)}_{y,k_2}\\
+& = \sum_{x \in I_{k_1}^j, y \in I_{k_2}^j, x+y=z} \HH^{(1)}_{x,k_1} \cdot \HH^{(2)}_{y,k_2}\\
+& = \sum_{x+y=z} \left(\sum_{x\in I_{k_1}^j}\HH^{(1)}_{x,k_1}\right)\left(\sum_{y\in I_{k_2}^j}\HH^{(2)}_{y,k_2}\right)\\
+& =\sum_{x+y=z} f^{(1)}(x) \cdot f^{(1)}(y)\\
+& = \left(f^{(1)} * f^{(2)}\right)(z) = f(z).
+\end{align*}
+Next, $\HH$ satisfies property \ref{cond:2} since for any $k_3 \in \{0,\ldots,L\}$ we get that
+\begin{align*}
+\sum_{z = 0}^{n^{c} }\HH_{z,k_3} & =  \sum_{z = 0}^{n^{c}} \sum_{\substack{x \in I_{k_1}^{j}, x \in I_{k_2}^{j} \\ x+y = z, k_3 = k_3(k_1,k_2,j)}} \HH^{(1)}_{x,k_1} \cdot \HH^{(2)}_{y,k_2} \\
+& = \sum_{x \in I_{k_1}^j, y \in d_{k_2}^j, k_3=k_3(k_1,k_2,j)} \HH^{(1)}_{x,k_1} \cdot \HH^{(2)}_{y,k_2}\\
+& =  \sum_{k_3=k_3(k_1,k_2,j)} \left(\sum_{x\in I_{k_1}^j}\HH^{(1)}_{x,k_1}\right)\left(\sum_{y\in I_{k_2}^j}\HH^{(2)}_{y,k_2}\right)\\
+& = \sum_{k_3=k_3(k_1,k_2,j)} g^{(1)}_{k_1} \cdot g^{(2)}_{k_2}\\
+& = \left(g^{(1)} * g^{(2)}\right) (k_3) = g (k_3).
+\end{align*} 
+
+where the penultimate equality follows by Algorithm~\ref{alg:multiply}.
+
+Finally, for every $x \not \in I_k^{j}$, we have that $\HH_{x,k} = 0$, i.e., property~\ref{cond:3} holds for $\HH$. The latter holds since $x \in I_{k_1}^j$ and $y \in I_{k_2}^j$ gives that $x+y \in I_{k_3(k_1,k_2,j)}^{j+1}$. Thus, by definition of approximate probability mass function, it follows that $g = g^{(1)} * g^{(2)}$ is an $\left(\epsilon, (j+1) \right)$-approximation of $f = f^{(1)} * f^{(2)}$. 
+
+For the running time first recall that $L=O\left((c+d) \epsilon^{-1} \log n \right) = \tilde{O}(\epsilon^{-1})$. Since the cost for implementing \textsc{Convolute} is bounded by $\tilde{O}(L^{2})$, it follows that we can implement this procedure in $\tilde{O}(\epsilon^{-2})$ time.
+\end{proof}
+
+The last ingredient we need is to show that given a family of probability mass functions, and their corresponding approximations, choosing one of these functions according to some probability distribution yields a random approximation in the natural way. Specifically, for an index set $Q$, let $\{f^{(q)}\}_{q \in Q}$ be a set of probability mass functions. Let $\hat{q}$ be be a random variable~(independent from $\{f^{(q)}\}_{q \in Q}$) such that for every $q \in Q$, $\displaystyle \mbox{Pr}[\hat{q}=q] = \pp(q)$, and $\sum_{q \in Q} \pp(q) = 1$. Furthermore, define \[ f := f^{(\hat{q})} = \sum_{q \in Q} \pp(q)f^{(q)} \]. 
+
+%Let $X_k$ ($k\in K$) be a set of random variables. Let $\hat{k}$ be a random variable (independent from $X_k, k\in K$) such that $\prob{\hat{k}}{\hat{k}=k}=\pp_{k}$ and $\sum_{k\in K}\pp_{k}=1$. We can compute the distributions of $Y\defeq X_{\hat{k}}$ by the distributions of $X_k, k\in K$.
+\begin{lemma}
+\label{lem:addition}
+Suppose $g^{(q)}$ is an $(\epsilon, j)$-approximation of the probability mass function $f^{q}$, for all $q\in Q$. Let $f$ be the probability mass function as defined above. Then \[ g := \sum_{q \in Q} \pp(q) g^{(q)} \] is an $(\epsilon, j)$-approximation of $f$.
+\end{lemma}
+\begin{proof} By definition of an $(\epsilon,j)$-approximation, we know that there exist matrices $\{\HH^{(q)}\}_{q\in Q}$ for $\{g^{(q)}\}_{ q \in Q}$ satisfying properties~\ref{cond:1},~\ref{cond:2} and ~\ref{cond:3}. We need to show that for $g$ as defined in the lemma, there exist a suitable matrix $\HH$ that satisifes each of these properties. To this end, define $\HH$ as follows 
+\[
+	\HH_{x,k} := \sum_{q\in Q} \pp(q) \HH^{(q)}_{x,k}, \quad x \in \{0,\ldots, n^{c}\},~k \in \{0,\ldots,L\}.
+\]
+We start by showing property~\ref{cond:1}. Concretely, for any $z \in \{0,\ldots,n^{c}\}$ we get that
+
+\begin{align*}
+\sum_{k=0}^L \HH_{x,k} = \sum_{k=0}^L \sum_{q \in Q} \pp(q) \HH^{(q)}_{x,k} =\sum_{q \in Q} \pp(q) \sum_{k=0}^L \HH^{(q)}_{x,k} =\sum_{q \in Q} \pp(q) f^{(q)}(x) = f(x).
+\end{align*}
+
+Next, $\HH$ satisfies property~\ref{cond:2} since for any $k \in \{0,\ldots, L\}$ we get that
+ 
+\begin{align*}
+\sum_{x=0}^{n^{c}} \HH_{x,k} = \sum_{x=0}^{n^{c}} \sum_{q \in Q} \pp(q) \HH^{(q)}_{x,k} = \sum_{q \in Q} \pp(q) \sum_{x=0}^{n^{c}} \HH^{(q)}_{x,k} = \sum_{q \in Q} \pp(q) g^{(q)}(k) = & g(k).
+\end{align*}
+
+Finally, for every $x\not\in I_k^j$, we have that $\HH_{x,k}=0$, i.e., property~\ref{cond:3} is satisfied for $\HH$. The latter holds since for all $x \not \in I_{k}^{j}$ we have that $\HH^{(q)}_{x,k}=0$ and thus $\HH_{x,k}=\sum_{q \in Q} \pp(q) \HH^{(q)}_{x,k} = 0$. As a result we conclude that $g$ is an $(\epsilon, j)$-approximation of $f$ with matrix $\HH$ satisfying all the required properties.
+\end{proof}
+
+We now describe how to compute a probability distribution that will in turn allow us to sample approximately from $\pmf{\ell}{u}{v}$. At a high level we accomplish this task by employing the ``doubling technique'' together with the approximate representations and their convolution. As an input, the algorithm receives a weighted graph $G$ with polynomially bounded weights, a length parameter $\ell \geq 1$, an error parameter $\epsilon > 0$ and two vertices $u,v \in V$. The procedure computes and outputs a vector $\left(j_{u,v},\pmfg{\ell}{u}{v}, p_{\ell}^{u,v}\right)$, where $j_{u,v} \geq 1$ is a precision parameter, $\pmfg{\ell}{u}{v}$ is an $(\epsilon,j_{u,v})$-approximation of $\pmf{\ell}{u}{v}$, and $p_{\ell}^{u,v} = \prob{u}{w_{\ell} = v}$ is the probability that the random walk $w$ that originates at $u$ hits $v$ after $\ell$ steps. 
+
+If $(\ell=1)$, then there are two possibilities depending on whether $(u,v) \in E$ or not. If the former holds, then the algorithms simply returns $(1,\vec{0},0)$ as it is not possible to reach $v$ after performing one step of the random walk from $v$. Otherwise, we simply return $(1,\pmfg{1}{u}{v}, p_{\ell}^{u,v})$, where $\pmfg{1}{u}{v}(\frac{1}{\ww_{u,v}}) = 1$ and $p_{\ell}^{u,v} = \frac{\ww_{u,v}}{\dd_G(v)}$. 
+
+However, if $(\ell > 1)$, then it first halves $\ell$ into two parts $\ell' = \lfloor \ell/2 \rfloor$ and $\ell'' = \lceil \ell/2 \rceil$. Next, for each $y \in V$ it recursively calls itself with input parameters $(G,u,y,\ell',\epsilon)$ and $(G,y,v,\ell'',\epsilon)$. The outputs from these two calls are then combined using the convolution manipulations described above to produce the final output. Exact details for implementing this procedure are summarized in Algorithm~\ref{alg:ComputeDistribution}. The following lemma proves the correctness and the running time of the algorithm.
+
+%Now we can calculate an approximation of $\psi_G(v,u,l)$ by Algorithm~\ref{alg:ComputeDistribution}.
+
+
+
+\begin{algorithm2e}[t]
+\caption{\textsc{ComputeDistrib}$(G,u,v,\ell,\epsilon)$}
+\label{alg:ComputeDistribution}
+\Input{Weighted graph $G=(V,E,\ww)$, with $\ww_e = [1, n^{c}]$ for each $e \in E$ and $c > 0$, two vertices $u,v \in V$, a length parameter $\ell \in [1,n^{d}]$ and an error parameter $\epsilon > 0$}
+\Output{A vector $(j_{u,v}, \pmfg{\ell}{u}{v}, p^{u,v}_{\ell})$, where $j_{u,v} \geq 1$ is a precision parameter, $\pmfg{\ell}{u}{v}$ is an $(\epsilon,j_{u,v})$-approximation of $\pmf{\ell}{u}{v}$, and $p^{u,v}_{\ell}$ is the probability that the random walk $w$ that starts at $u$ hits $v$ after $\ell$ steps}
+
+\If{$(\ell=1)$}
+{
+ If $(u,v) \not\in E$, return $(1,\boldzero, 0)$ \;
+ If $(u,v) \in E$, return $(1,\pmfg{\ell}{u}{v}, p^{u,v}_{\ell})$, where $g_1^{u,v}(\frac{1}{\ww(u,v)}) \gets 1$ and $p_{\ell}^{u,v} \gets \frac{\ww(u,v)}{\dd(v)}$ \;
+}
+\If{$(\ell \geq 2)$}
+{
+Set $\ell' \gets \lfloor \ell/2 \rfloor$ and $\ell'' \gets \lceil \ell/2 \rceil$ \;
+\For{every $y \in V$}
+{
+ Invoke \textsc{ComputeDistrib}$(G,u,y,\ell',\epsilon)$ and \textsc{ComputeDistrib}$(G,y,v,\ell'',\epsilon)$ \;
+ Let $(j_{u,y},\pmfg{\ell'}{u}{y},p_{\ell'}^{u,y})$ and $(j_{y,v},\pmfg{\ell''}{y}{v},p_{\ell''}^{y,v})$ be the corresponding outputs \;
+}
+ 
+ Set $\pmfg{\ell}{u}{v} \gets \sum_{y \in V} p_{\ell'}^{u,y} p_{\ell''}^{y,v} \cdot  \left( \pmfg{\ell'}{u}{y} * \pmfg{\ell''}{y}{v} \right)$ \;
+ Return $\left((\max_{y \in V}\max(j_{u,y},j_{y,v}))+1, \pmfg{\ell}{u}{v}, \sum_{y\in V} p_{\ell'}^{u,y} \cdot p_{\ell''}^{y,v}\right)$ \;
+}
+\end{algorithm2e}
+
+
+
+\begin{lemma}
+\label{lem:correctness_alg_computedistribution}
+Given a weighted graph $G=(V,E,\ww)$ with $\ww_e \in [1,n^{c}]$ for each $e \in E$ and $c>0$, two vertices $u,v \in V$, a length parameter $\ell \in [1,n^{d}]$ and an error parameter $\epsilon > 0$, \textsc{ComputeDistrib}$(G,u,v,\ell,\epsilon)$~(Algorithm~\ref{alg:ComputeDistribution}) correctly computes a vector $(j_{u,v}, \pmfg{\ell}{u}{v}, p_{\ell}^{u,v})$ in $\tilde{O}(n^{3} \epsilon^{-2})$ time, where $\pmfg{\ell}{u}{v}$ is an $(\epsilon,j_{u,v})$-approximation to $\pmf{\ell}{u}{v}$ and $p_{\ell}^{u,v}$ is the probability that the random walk $w$ the starts at $u$ hits $v$ after $\ell$ steps. Moreover, the output $j_{u,v}$ cannot exceed $O(\log n)$.
+\end{lemma}
+\begin{proof}
+We first prove that the third coordinate of the output vector equals $\prob{u}{w_{\ell} = v}$. We proceed by induction on the length of the walk $\ell$. If $(\ell=1)$, it is easy to check that the condition holds by construction of the algorithm. Next assume $(\ell \ge 2)$ and note that $(\ell'<\ell)$ and $(\ell'' < \ell)$. Applying induction hypothesis on each recursion call, we know $p^{u,y}_{\ell'}$ is $\prob{u}{w_{\ell}=y}$ and $p^{y,v}_{\ell''}$ is $\prob{y}{w_{\ell''} = u}$. The latter along with the fact that $(\ell'+\ell''=\ell)$ imply
+
+\begin{align*}
+\sum_{y\in V} \left(p^{u,y}_{\ell'} \cdot p^{y,v}_{\ell''}\right) =\sum_{y\in V} \left(\prob{u}{w_{\ell}=y} \cdot \prob{y}{w_{\ell''} = u}\right) = \prob{u}{w_{\ell}=v}.
+\end{align*}
+
+We next prove that the second coordinate $\pmfg{\ell}{u}{v}$ is an $(\epsilon, j)$-approximation of $\pmf{\ell}{u}{v}$. First, since $j_{u,v}=(\max_{y}\max(j_{v,y},j_{y,u}))+1$, Lemma~\ref{lem:multiply} implies that $\left(\pmfg{\ell'}{u}{y} * \pmfg{\ell''}{y}{v} \right)$ is an $(\epsilon, j_{u,v})$-approximation of $f^{u,y,v}_{s(w),\ell',\ell'}$ where we define $f^{u,y,v}_{s(w),\ell',\ell'}$ to be the probability mass function of $s(w)$, conditioning on $w\sim w_{v,u}$, $\ell(w)=\ell'+\ell''$ and $w_{\ell'}=y$. Second, consider the triplets $\{(u,y,v)\}_{y \in V}$, and let $g_y = \pmfg{\ell'}{u}{y} * \pmfg{\ell''}{y}{v}$ and $p_y = p_{\ell'}^{u,y}\cdot p_{\ell'}{y,v}$. Then by Lemma~\ref{lem:addition} we get that $\pmfg{\ell}{u}{v} = \sum_{y \in V} p_y \cdot g_y$ is the desired $(\epsilon, j_{u,v})$-approximation.
+
+Finally, we prove that $j_{u,v}= O(\log n)$. We will inductively show that the first coordinate $j_{u,v}$ of the output vector from \textsc{ComputeDistrib}$(G,u,v,\ell,\epsilon)$ is at most $k+1$, for $\ell \le 2^k$. For the base case $k=0$, which implies that $\ell =1$ and and the claim trivially holds. Now assume $that k \ge 1$. Since $\ell \le 2^k$, by construction we get that $\ell' \leq 2^{k-1}$ and $\ell'' \le 2^{k-1}$. By induction hypothesis, the first coordinates returned by all of the recursion calls are no more than $(k-1)+1=k$. Thus, the returned $j_{u,v}$ at most $k+1 = O(\log n)$.
+
+For the running time, note that in all recursion calls of the procedure \text{ComputeDistrib} there are at most $n^2$ possible pairs $(u, v)$ and  $O(\log n)$ possible values of $\ell$. In each of these calls, we invoke the procedure $\textsc{Convolute}$ exactly $n$ times, where each invocation costs $\Otil(\epsilon^{-2})$ by Lemma~\ref{lem:multiply}. Thus the total running time is bounded by $\Otil(n^3\epsilon^{-2})$. 
+
+\end{proof}
+
+We now have all the tools to prove Lemma~\ref{lem:approx_sample}.
+\begin{proof}[Proof of Lemma~\ref{lem:approx_sample}]
+
+Our algorithm for sampling $s(w)$ is implemented as follows. First, it invokes the procedure $\textsc{computeDistrib}(G,u,v,\ell, \epsilon)$ and obtains the resulting vector $(j_{u,v}, \pmfg{\ell}{u}{v}, p^{u,v}_\ell)$. Then it samples from the distribution by choosing the interval $I^{j_{u,v}}_k = [\textrm{le}, \textrm{ri}]$ with probability $\pmfg{\ell}{u}{v}(k)$, where $\textrm{le} := (1+ O(\frac{\epsilon}{\log n}))^{k}$ and $\textrm{ri} := (1+ O(\frac{\epsilon}{\log n}))^{k+j_{u,v}}$. Finally the algorithm outputs $\text{ri}$. This procedure is summarized in Algorithm~\ref{alg:approx_sample}.
+
+\begin{algorithm2e}[t]
+\caption{\textsc{Sample}$(G,u,v,\ell,\epsilon)$}
+\label{alg:approx_sample}
+\Input{Weighted graph $G=(V,E,\ww)$, with $\ww_e = [1,n^{c}]$ for each $e \in E$ and some $c > 0$, two vertices $u,v \in V$, a length parameter $\ell \in [1,n^{d}]$ and an error parameter $\epsilon > 0$} 
+\Output{A sampled $s(w)$ up to a $(1+\epsilon)$ relative error, where $w$ is a random walk of length $\ell$ that starts at $u$ and ends at $v$}
+
+Set $(j_{u,v}, \pmfg{\ell}{u}{v}, p^{u,v}_{\ell}) \gets $ \textsc{ComputeDistrib}$(G,u,v,\ell,O(\frac{\epsilon}{\log n}))$ \;
+Let $k_0$ be the index of the interval $I^{j_{u,v}}_{k_0}$ that is sampled according to distribution $\pmfg{\ell}{u}{v}$ \;
+Return $\left(1+ O(\frac{\epsilon}{\log n})\right)^{k_0 + j_{u,v}}$\;
+\end{algorithm2e}
+
+We next argue about the correctness. Note that by property~\ref{cond:2} in the definition of approximation $\pmfg{\ell}{u}{v}$ of $\pmf{\ell}{u}{v}$, this sampling process can be viewed as sampling the pair $(x,i)$ from the distribution $\HH_{x,i}$, without knowing $x$. Furthermore, by property~\ref{cond:1}, each $x$ is sampled with the correct probability $\pmf{\ell}{u}{v}(x)$. Since $\epsilon \le 0.5$ it follows by Lemma~\ref{lem:correctness_alg_computedistribution} that $\textrm{ri}/\textrm{le}=(1+O(\frac{\epsilon}{\log n}))^{j_{u,v}} \le (1+\epsilon)$. Thus by property~\ref{cond:3} we get that $\textrm{ri}$ is within $[x,(1+\epsilon)x]$ for the (unknown) sampled $x$. 
+
+The running time of our sampling procedure is asymptotically dominated by the running time of $\textsc{ComputeDistrib}$, which is in turn bounded by $O(n^{3} \epsilon^{-2})$, as desired. 
+\end{proof}

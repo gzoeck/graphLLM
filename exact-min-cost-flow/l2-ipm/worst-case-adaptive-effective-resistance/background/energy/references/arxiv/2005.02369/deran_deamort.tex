@@ -1,0 +1,215 @@
+
+\section{Derandomization and Deamortization}
+\label{sec:deterministic-EH}
+In this section, we show that our algorithm in Theorem~\ref{thm:dynamic_R_tree}, which maintains an $(n^{o(1)},n^{o(1)})$-expander hierarchy of a dynamic graph on $n$ vertices in $n^{o(1)}$ time can be de-randomized and de-amortized easily using the results in~\cite{ChuzhoyGLNPS19det} and~\cite{NanongkaiSW17}.
+Throughout the section, we use $\bar O(\cdot)$ to hide $(\log\log n)^{O(1)}$ factors. The main result of this section can be summarized as the following theorem.
+\begin{thm}
+\label{thm:derand_deamort_main}
+There is a deterministic algorithm, that, given a fully dynamic unweighted graph $G$ on $n$ vertices, maintains a data structure representing a $(2^{-\bar O(\log^{2/3}n)},2^{-O(\log^{5/6}n)})$-expander hierarchy with slack $2^{\bar O(\log^{1/2}n)}$ of $G$ in $2^{-O(\log^{5/6}n)}$ worst-case update time and the data structure supports the following query: given a vertex $u\in V(G)$, return a leaf-to-root path of $u$ in the hierarchy in $O(\log^{1/6} n)$ time.
+\end{thm}
+Compared with Theorem~\ref{thm:dynamic_R_tree}, the algorithm in Theorem~\ref{thm:derand_deamort_main} is deterministic, and also gives worst-case update time guarantees. On the flip side, it does not explicitly maintain a single expander hierarchy, but will constantly switch between several expander hierarchies that we maintain in the background, as we will see later.
+The proof of the main theorem consists of two parts, that we will show in the following subsections: the first part shows how to derandomize the algorithm in Theorem~\ref{thm:dynamic_R_tree} using a recent result in \cite{ChuzhoyGLNPS19det}; and the second part shows how to de-amortize the algorithm in Theorem~\ref{thm:dynamic_R_tree}, using similar techniques from~\cite{NanongkaiSW17}. 
+We note that, by directly combining the methods from the two subsections, we immediately obtain an algorithm for Theorem~\ref{thm:derand_deamort_main}.
+We now describe the two parts in more detail.
+
+
+\subsection{De-randomization}
+In this section we provide the proof of the following theorem.
+\begin{thm}
+\label{thm:deterministic_dynamic_ED}
+There is a deterministic algorithm, that, given a fully dynamic unweighted
+graph $G$ on $n$ vertices, explicitly maintains a $(2^{-\bar O(\log^{2/3}n)},2^{-O(\log^{5/6}n)})$-expander
+hierarchy with slack $2^{\bar O(\log^{1/2}n)}$ of $G$ in amortized update time $2^{\bar O(\log^{5/6}n)}$.
+\end{thm}
+Recall that the algorithm in Theorem \ref{thm:dynamic_R_tree} utilizes the algorithm in Lemma~\ref{lem:fully_dynamic_expander_decomposition} as a subroutine, and upon this, everything is deterministic.
+Recall also that the algorithm in Lemma~\ref{lem:fully_dynamic_expander_decomposition} utilizes as subroutines the algorithm in Theorem~\ref{thm:dynamic_expander_pruning}, which is deterministic, and the algorithm in Theorem~\ref{thm:decomp} as subroutines, which is randomized, and upon this, everything is deterministic.
+Observe that the only randomized part in the algorithm in Theorem~\ref{thm:dynamic_R_tree} is the subroutine of the cut-matching game.
+Therefore, the only part that is randomized in the algorithm of Theorem \ref{thm:dynamic_R_tree} is also the cut-matching step in Lemma~\ref{thm:cut-matching}.
+
+A recent result by Chuzhoy et al~\cite{ChuzhoyGLNPS19det} gave a deterministic algorithm for the cut-matching step with weaker parameters, that is stated as follows.
+\begin{lemma}
+\label{thm:cut-matching_deterministic}
+There is a deterministic algorithm, that, given an unweighted graph $G=(V,E)$ with $m$ edges and a parameter $\phi>0$,
+\begin{enumerate}
+\item either certifies that $G$ has conductance $\Phi_G\geq8\phi$; 
+\item or finds a cut $(A,\overline{A})$ of $G$ with conductance $\Phi_G(A)\le\gamma^*\phi$, and $\vol_G(A),\vol_G(\bar{A})$ are both at least $m/(16\gamma^*)$, i.e., we find a relatively balanced low conductance cut;
+\item or finds a cut $(A,\bar{A})$, such that $\Phi_G(A)\le\gamma^*\phi$ and $\vol_G(\bar{A})\le m/(16\gamma^*)$, and $A$ is a near $8\phi$-expander;
+\end{enumerate}
+with the parameter $\gamma^*=2^{O(\log^{2/3}m(\log\log n)^{1/3})}=2^{\bar O(\log^{2/3}m)}$. Moreover, the algorithm runs in time $\tilde O(m\gamma^*/\phi)$,
+\end{lemma}
+The following corollary is immediately obtained by replacing the randomized cut-matching step in the algorithm of Theorem~\ref{thm:decomp} with the algorithm in the above theorem.
+\begin{corollary}\label{cor:decomp_deterministic}
+There is a deterministic algorithm that, given a graph $G=(V,E)$, a cluster $C\subseteq V$ with $\vol_{G}(C)=m$ and $|E_{G}(C,V\setminus C)|\le b$, and parameters $\alpha,\phi$ such that $\alpha\le 2^{-\bar O(\log^{2/3}m)}$, computes an $(\alpha,\phi)$-expander decomposition of $C$ in $\tilde{O}(b/\phi^2+m\gamma^*/\phi)$ time, with $\gamma^*=2^{O(\log^{2/3}m(\log\log n)^{1/3})}=2^{\bar O(\log^{2/3}m)}$.%\harry{running time, high probability values of paraemters?}
+\end{corollary}
+To obtain the algorithm for Theorem~\ref{thm:deterministic_dynamic_ED}, we simply replace the randomized cut-matching step with the algorithm in Corollary~\ref{cor:decomp_deterministic}. 
+We also change the parameters in  Section \ref{sec:dynamic_expander_decomposition} accordingly as 
+$\alpha=2^{-\bar O(\log^{2/3}m)}$ and $\phi=2^{-O(\log^{5/6}n)}$.
+We keep
+$\psi=2^{O(\sqrt{\log n})}$, so $h=\Theta(\log_{\psi}n)=\Theta(\sqrt{\log n})$ as before, the depth of the hierarchy is $O(\log^{1/6}n)$ and $\rho=O(\psi\cdot 38^{h}/\alpha)=2^{\bar O(\log^{2/3}m)}$.
+From the same proof of Section \ref{sec:dynamic_expander_decomposition} (with distinct parameters), we can show that we can maintain an $(\alpha,\phi)=(2^{-\bar O(\log^{2/3}n)},2^{- O(\log^{5/6}n)})$-expander
+hierarchy with slack $2^{\bar O(\log^{1/2}n)}$ of an $n$-vertex fully-dynamic graph in amortized update time $O(1/\phi^{2})\cdot\rho^{\dep(T)}=2^{O(\log^{5/6}n)}$.
+
+\subsection{De-amortization}
+The main result in this section is the following theorem.
+\begin{thm}
+\label{thm:deamortized_dynamic_ED}
+There is a randomized algorithm, that, given a fully dynamic unweighted
+graph $G$ on $n$ vertices undergoing adaptive edge insertions and deletions, maintains a data structure representing a $(2^{-O(\log^{1/2} n)},2^{-O(\log^{3/4}n)})$-expander
+hierarchy with slack $2^{O(\log^{1/2} n)}$ of $G$ in $2^{O(\log^{3/4}n)}$ worst-case update
+time and the data structure supports the following query: given a vertex $u$, return a leaf-to-root path of $u$ in the hierarchy in $O(\log^{1/4} n)$ time
+with high probability.
+\end{thm}
+
+\iffalse
+Note that once we use this standard technique, there can be a point of time that the algorithm
+switches the pointer from old hierarchy to the new hierarchy (that
+has been processed in the background and is ready to be used at some
+point). This is why we do not really maintain \textbf{one} hierarchy explicitly because the change between the old and new one can be large. Note that we can still support the query quickly.
+How to de-amortized multi-level pruning.
+\fi
+
+In order to construct an algorithm for Theorem~\ref{thm:deamortized_dynamic_ED}, we first show that we can de-amortize the algorithm in Lemma~\ref{lem:fully_dynamic_expander_decomposition}, and then we describe how to use this new algorithm of Lemma~\ref{lem:fully_dynamic_expander_decomposition} to construct an algorithm for Theorem~\ref{thm:deamortized_dynamic_ED}.
+
+The crux in de-amortizing the algorithm in Lemma~\ref{lem:fully_dynamic_expander_decomposition} is to de-amortize the core subroutine: \mlp. 
+Recall that \mlp extensively uses the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} for expander pruning, that we denote by $\bset$. However, the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} only guarantees small amortized update time, and cannot be de-amortized.
+To overcome this issue, the key observation is that, we cannot sequentially feed the algorithm $\bset$ up to the current update and force it to produce information with respect to the current graph. Instead, when we feed the algorithm $\bset$ with a batch of updates that has already shown up in the update sequence, we have to wait for a certain number of updates that is comparable to the length of the batch that we feed to $\bset$, so that it can distribute the running time for processing the batch that we feed to it evenly to the new updates, thus achieving the worst-case update time guarantee.
+
+In the remainder of this section, we first describe how to de-amortize the \mlp process, and then describe how to use it to further de-amortize the algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition} and eventually provide an algorithm for Theorem~\ref{thm:deamortized_dynamic_ED}.
+
+\paragraph{De-amortize \mlp.}
+Recall that the \mlp consists of a hierarchy of algorithms $A_1,\ldots,A_{\hbar}$, such that, when an higher-level algorithm produces a pruned set, every lower-level algorithm works on the remaining graph where the pruned set is taken out from $U$.
+The high-level intuition for de-amortizing \mlp is to ``delay'' the work in each algorithm, so that there are enough updates for the algorithm to distribute their work on. For this to be accomplished, we will have to incur a multiplicative loss of $\psi$ in the update time.
+
+Let $U$ be the cluster that we run the \mlp process on.
+We denote by $D$ the sequence of updates on $G$ that are relevant to $U$. 
+For a pair of integers $1\le i<j\le N$, we denote $D(i,j)$ as the subsequence of $D$ from the $i$th update to the $j$th update (including both). We call such a subsequence a \emph{batch}.  
+For a cluster $W$ of vertices that is $(\alpha',\phi')$-linked in $G$ upon the $(i-1)$th update, we denote by $\mathcal{B}(W,i,j,\alpha',\phi')$ to be the run of the algorithm in Theorem~\ref{thm:dynamic_expander_pruning}, starting with the cluster $W$ in $G$ with boundary-linkedness parameters $\alpha'$ and $\phi'$, handling the updates in $D(i,j)$. Note that, an update on $G$ may be irrelevant of $W$ (i.e., both endpoints of the updated edge are not in $W$). In this case we simply ignore this update in the run of $\mathcal{B}(W,i,j,\alpha',\phi')$.
+
+Recall that the input for the \mlp process is a cluster that is $(\alpha',\phi')$-linked in $G$ for parameters $\alpha',\phi'$ that are known to the algorithm, and the \mlp process handles the next $N=\phi'\vol_G(U)/1200$ updates that are relevant to $U$.
+Recall that $\psi=2^{O(\sqrt{\log n})}$ and $\hbar=\log_{\psi}N$.
+
+The new algorithm consists of a hierarchy of $\hbar-1$ sub-algorithms $A'_{\hbar-1},A'_{\hbar-2},\ldots,A'_{1}$.
+We first describe the work of sub-algorithm $A'_{\hbar-1}$. Recall that in Section \ref{sec:dynamic_expander_decomposition}, the work of $A_{\hbar}$ is divided into stages with length $\ell_{\hbar-1}=\psi^{\hbar-1}$ each.
+Similarly, the work of $A'_{\hbar-1}$ is also divided into stages with length $\ell_{\hbar-1}$ each. However, the work in each stage is now completely different. In the first stage, $A'_{\hbar-1}$ does nothing.
+For each $1\le t\le N/\ell_{\hbar-1}$, note that, at the beginning of the $(t+1)$th stage, the batch $D(1,t\ell_{\hbar-1})$ of updates has completely shown up. We simply let $A'_{\hbar-1}$ run $\bset(U,1,t\ell_{\hbar-1},\alpha',\phi')$ in its $(t+1)$th stage, with the work evenly distributed upon all updates in this stage.
+And after this stage is finished, $A'_{\hbar-1}$ sends the pruned set $P^{\hbar-1}_{t\ell_{\hbar-1}}$ to $A'_{\hbar-2}$.
+Intuitively, the sub-algorithm $A'_{\hbar-1}$ processes batches of size $[\psi^{\hbar-1}, \psi^{\hbar}]$, and is always ``$\psi^{\hbar-1}$ updates late'' compared to the current update.
+From the above discussion, in a stage of $A'_{\hbar-1}$, at most $N=\psi^{\hbar}$ updates are handled. 
+%Therefore, from Theorem~\ref{thm:dynamic_expander_pruning}, the running time per update is $O(\psi/\phi'^2)$.
+
+We now describe, for each $2\le s\le \hbar-2$, the work of sub-algorithm $A'_{s}$, which is similar to $A'_{\hbar-1}$.
+The work of sub-algorithm $A'_{s}$ is divided into stages with length $\ell_s$ each. In the first stage, it does nothing. For each $1\le t\le 2\psi-1$, note that at the end of the $t$th stage on $A'_{s}$, the batch $D(1,t\ell_{s})$ of updates has completely shown up, and $A'_{s}$ has not received anything from $A'_{s+1}$.
+In the $(t+1)$th stage, we simply let $A'_{s}$ run $\bset(U,1,t\ell_{s},\alpha',\phi')$ in its $(t+1)$th stage, with the work evenly distributed upon all updates in this stage.
+And after this stage is finished, $A'_{s}$ sends the pruned set $P^{s}_{t\ell_{s}}$ to $A'_{s-1}$. Starting from the $(2\psi+1)$th stage on $A'_{s}$, we call every next $\psi$ stages on $A'_s$ a \emph{phase} of $A'_s$. Note that, from the description of the work on $A'_{s+1}$, for each $t'\ge 0$, at the beginning of the $(t'+1)$th phase on $A'_{s}$, it receives a set $P^{s+1}_{t'\ell_{s+1}}$ from $A'_{s+1}$. We now describe the work of $A'_s$ within this phase. For each $0\le t\le \psi-1$, in the $(t+1)$ stage within this phase, we let it run the process
+$\bset(\overline{P^{s+1}_{t'\ell_{s+1}}},t'\ell_{s+1},(t'+1)\ell_{s+1}+t\ell_{s},\alpha'/38^{\hbar-s-1},\phi'/38^{\hbar-s-1})$, with the work evenly distributed upon all updates in this stage.
+This completes the work on $A'_{s}$.
+After the $(t+1)$th stage on $A'_s$ is finished, $A'_{s}$ sends the pruned set $P^{s}_{t\ell_s}$ to $A'_{s-1}$.
+Intuitively, the subalgorithm $A_s$ process batches of size $[\psi^{s}, 2\psi^{s+1}]$, and is always ``$\psi^{s}$ updates late'' compared with the current update.
+From the above discussion, in a stage of $A'_{s}$, at most $2\psi^{s+1}$ updates are handled. %Therefore, from Theorem~\ref{thm:dynamic_expander_pruning}, the running time per update is $O(38^{2L}\psi/\phi'^2)$.
+ 
+It remains to describe the work of $A'_1$. While the sub-algorithms $A'_2, A'_3,\ldots,A'_{\hbar-1}$ can be one-stage late, the work on $A'_1$ has to be up-to-date.
+The work of sub-algorithm $A'_{1}$ is also divided into stages with length $\ell_1=\psi$ each.
+In the first $2\psi$ stages, upon the $i$th update, the sub-algorithm $A'_{1}$ simply runs
+$\bset(U,1,i,\alpha'/38^{\hbar-2},\phi'/38^{\hbar-2})$.
+Starting from the $(2\psi+1)$th stage on $A'_{1}$, we call every next $\psi$ stages on $A'_1$ a \emph{phase} of $A'_1$. Note that, from the description of the work on $A'_{1}$, for each $t'\ge 0$, at the beginning of the $(t'+1)$th phase on $A'_{1}$, it receives a set $P^{2}_{t'\ell_{2}}$ from $A'_{2}$. We now describe the work of $A'_s$ within this phase. For each $0\le i\le \psi^2-1$, upon the $i$th update stage within this phase, we let it run the entire process
+$\bset(\overline{P^{2}_{t'\ell_{2}}},t'\ell_{s+1}+1,t'\ell_{s+1}+i,\alpha'/38^{\hbar-2},\phi'/38^{\hbar-2})$.
+Put in other words, within the phase, upon each update, the machine $M_1$ makes an individual run of the algorithm in Theorem~\ref{thm:dynamic_expander_pruning} handling all updates in this phase (from the first update in this phase to the current update).
+This completes the work on $A'_{1}$.
+From the above discussion, upon each update, $A'_1$ handles a batch of at most $2\psi^{2}$ updates.
+
+From the discussion, the worst-case update time in this de-amortized \mlp is at most $O(\psi^2)$-factor larger than the amortized update time of \mlp. Therefore, the worst-case update-time $O(\psi^2\cdot 38^{2h}/\phi'^2)$.
+
+
+
+\paragraph{De-amortize \cp.}
+Recall that the input to \cp process is a cluster that is $(\alpha,\phi')$-linked in the current graph $G$.
+Also recall that, the CD-process contains a main \mlp process, and additionally, for each set $\tilde P^s$ in the collection $\{\tilde P^1,\ldots,\tilde P^{\hbar}\}$ of sets maintained by the \mlp process, the CD-process recomputes an $(\alpha,\phi')$-expander decomposition on $\tilde P^s$ every time it changes (namely, every $\psi^s$ updates on $U$). For obtaining the expander decomposition in time, we tweak the de-amortized \mlp a bit, by letting each sub-algorithm $A'_s$ runs, in each phase, not only a process of $\bset$ handling a batch of updates, but also an $(\alpha,\phi')$-expander decomposition on the pruned out set of vertices, after completing the process of $\bset$, with the total work of both tasks evenly distributed on all updates in this stage. Note that this increase the worst-case update time by $O(1)$-factor.
+
+
+
+
+
+\paragraph{De-amortize the algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition}.}
+Recall that the algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition} simply first computes an $(\alpha,\phi)$-expander decomposition, and then, for each cluster in the $(\alpha,\phi)$-expander decomposition, it starts a CD-process on it with respect to the well-linkedness parameter $(\alpha,\phi')$ of this cluster. We have already shown how to de-amortize the CD-process. However, to completely de-amortize the algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition}, we need one more step. Note that when the CD-process on a cluster $U$ has handled $N=\phi'\vol_G(U)/1200$ updates, the cluster $U$ will be reset. In particular, the algorithm will recompute an $(\alpha,\phi)$-expander decomposition from scratch on $U$, and then starts a new CD-process on each of the cluster in this decomposition. 
+This cluster-resetting step needs to be de-amortized as well.
+
+In order to achieve this, we run three CD-processes on the same cluster $U$ in parallel, each maintaining an $(\alpha/38^h,\phi/38^h)$-expander decomposition of $U$. At any time, one of the CD-process is used by the algorithm (that we call \emph{online}), and the others are temporarily not (that we call \emph{in the background}).
+When the online CD-process terminates, we switch it into the background, and bring online another CD-process that was in the background.
+We carefully choose the ``offset'' between these CD-process and schedule their work so that at any time, the online CD-process maintains an available decomposition of the current cluster.
+
+We now describe the algorithm in more detail. We maintain $3$ tweaked CD-process in parallel. Each tweaked CD-process has three phases: the preparing phase; the chasing phase; and the working phase; each spans the time of a consecutive $N/3$ updates (recall that $N$ is the number of updates that can be handled by a CD-process). The offset between each pair of tweaked CD-process is also $N/3$.
+Assume the input is a cluster $U$ that is $(\alpha,\phi')$-linked in $G$.
+Assume that some tweaked CD-process starts at the $k$th update, and we denote by $G_k$ the graph after the $k$th update. In the first phase of the tweaked CD-process, the preparing phase, it computes an $(\alpha,\phi')$-expander decomposition of $U$ in $G_k$. In the second phase, the chasing phase, it handles the batch $D(k+1,k+2N/3)$ of updates. Note that, before this phase, the tweaked CD-process is $N/3$ updates behind, and after this phase, the tweaked CD-process manages to maintain an $(\alpha/38^h,\phi'/38^h)$-expander decomposition of the up-to-date graph. Intuitively, this can be achieved by running a normal CD-process with double speed.
+In the third phase, the working phase, it runs a normal CD-process to handle the batch $D(k+2N/3+1,k+N)$ of updates.
+The work in the first and the second phases is evenly distributed over all updates in that phase. 
+Each tweaked CD-process is online only at its working phase.
+It is not hard to see that, the combination of three tweaked CD-process defined above maintains an $(\alpha/38^h,\phi'/38^h)$-expander decomposition of the up-to-date graph, and achieves the worst-case update time within a $O(1)$-factor of the worst-case update time of a normal de-amortized CD-process described above. Therefore, the worst-case update time is $O(\psi^2\cdot 38^{2h}/\phi'^2)$.
+
+
+
+
+\paragraph{Constructing the algorithm for Theorem~\ref{thm:deamortized_dynamic_ED}.}
+Recall that the algorithm in Lemma~\ref{lem:fully_dynamic_expander_decomposition} maintains an $(\alpha/38^h,\phi'/38^h)$-expander decomposition, such that the amortized recourse in the contracted graph with respect to the decomposition is $\rho=O(38^h\cdot\psi/\alpha)$. However, to construct an algorithm for Theorem~\ref{thm:deamortized_dynamic_ED} using the de-amortized algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition}, we need to ensure that the worst-case recourse is $2^{O(\sqrt{\log n})}$, preferably $O(\rho)$.
+This can be achieved by further tweaking the de-amortized algorithm for Lemma~\ref{lem:fully_dynamic_expander_decomposition} a bit. Specifically, for each $i$ and in each stage of $G^{i}$, we not only distribute the running time evenly over all updates, but also distribute the recourse that is needed to propagate to the graph $G^{i-1}$ at one-level above. In this way, we ensure that the worst-case recourse for the graph $G^{i}$ is at most $O(\rho)^i$, thus achieving the worst-case update time 
+$O(\psi^2\cdot 38^{2h}/\phi'^2)\cdot O(\rho)^i=2^{-O(\log^{3/4}n)}$.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ \iffalse
+\begin{itemize}
+\item This is just use the scheduling algorithm in {[}NSW{]} instead of
+the simpler one we show. In fact, the one we presented here is a simplification
+of the one in {[}NSW{]}. 
+\item The only different between {[}NSW{]} and our multi-level scheduling
+is this. Here: we feed a \textbf{sequence }of updates to pruning algorithm
+in section 5. {[}NSW{]}: the input to pruning algorithm is always
+a batch of update. This is possible again using the standard ``building
+in the background'' in each of the $h$ levels. 
+\item This already deamortize multi-level pruning. Why? although the pruning
+algorithm of section 5 only in a guarantee amortized update time.
+This is only amortized when for sequence of updates. But now we only
+feed one-batch updates. So the running time is worst-case. 
+\end{itemize}
+
+
+
+
+
+
+
+\subsection{Derandomization and Derandomization}
+\begin{thm}
+There is a deterministic algorithm, that, given a fully dynamic unweighted
+graph $G$ on $n$ vertices, maintains a data structure representing
+a $(2^{-O'(\log^{2/3}n)},2^{-O'(\log^{5/6}n)})$-expander hierarchy
+$T$ of $G$ using $2^{-O'(\log^{5/6}n)}$ worst-case update time
+and the data structure supports the following query: given a vertex
+$u$, return a leaf-to-root path of $u$ in $T$ in $O(\log n)$ time
+with high probability.
+\end{thm}
+\fi
+

@@ -1,0 +1,134 @@
+%\paragraph{Nearly expander and feasible routing.}
+In this section, we describe the trimming step and prove \Cref{thm:trimming}, which is the key technical contribution of this paper. We start with defining a nearly expander formally and introducing the flow terminology we use in our subroutine.
+%Recall when we take the trimming step, we have a set $A$ that is a nearly $\phi$ expander, which we formally define as follows.
+\subsection{Preliminaries}
+\label{sec:flow_prelim}
+\begin{definition}[Nearly Expander]
+\label{defn:nearlyexp}
+Given $G=(V,E)$ and a set of nodes $A\subset V$, we say $A$ is a {\em nearly $\phi$ expander} in $G$ if 
+\[
+\forall S\subseteq A, \vol(S)\leq \vol(A)/2 : |E(S,V\setminus S)| \geq \phi\vol(S)
+\]
+Note if the left hand side of the inequality is $|E(S,A\setminus S)|$, $G\{A\}$ would be a $\phi$ expander.    
+\end{definition}
+The trimming step aims to find a $A'\subseteq A$ that $G\{A'\}$ is a $\phi/6$ expander, i.e.,
+\[
+\forall S\subseteq A', \vol(S) \leq \vol(A')/2 : |E(S,A'\setminus S)| \geq \phi\vol(S)/6
+\]  
+Recall when we consider induced subgraphs, we always add self-loops to nodes so that the degree of a node is the same as its degree in the original graph,
+%(where each self-loop contributes one to the degree)
+ so there is no ambiguity on the notation $\vol(S)$. 
+
+ A {\em flow problem} $\Pi$ on  a graph $G=(V,E)$ is specified by a source function $\Delta: V\rightarrow \mathbb{R}_{\geq 0}$, a sink function $T:V\rightarrow \mathbb{R}_{\geq 0}$, and edge capacities $c:E\rightarrow \mathbb{R}_{\geq 0}$.
+We use {\em mass} to refer to the substance being routed.
+For a node $v$, $\Delta(v)$ specifies the amount of mass initially placed on $v$, and $T(v)$ specifies the capacity of $v$ as a sink. For an edge $e$, $c(e)$ bounds how much mass can be routed along the edge.
+
+A {\em routing} (or {\em flow}) $f:V\times V \rightarrow \mathbb{R}$ satisfies $f(u,v)=-f(v,u)$ and  $f(u,v)=0$ for $\{u,v\}\notin E$. $f(u,v)>0$ means that mass is routed in the direction from $u$ to $v$, and vice versa. If $f(u,v) = c(e)$, then we say $(u,v)$ is {\em saturated} (in the direction from $u$ to $v$).  
+Given $\Delta$, we also treat $f$ as a function on vertices, where $f(v)=\Delta(v)+\sum_u f(u,v)$ is the amount of mass ending at $v$ after the routing $f$. 
+If $f(v) \ge T(v)$, then we say $v$'s sink is {\em saturated}.
+% 
+
+$f$ is a {\em feasible routing/flow} for $\Pi$ if $|f(u,v)| \leq c(u,v)$ for each edge $e = \{u,v\}$ (i.e. obey edge capacities), $\sum_u f(v,u) \leq \Delta(v)$ for each $v$ (i.e. the net amount of mass routed away from a node can be at most the amount of its initial mass), and $f(v) \leq T(v)$ for each $v$. These notations are more natural in the discussion of local flow methods. 
+% For any sets $S,S' \subset V$, let $\Delta(S) =\sum_{v\in S} \Delta(v)$ and  $T(S)= \sum_{v\in S} T(v)$ and $c(S,S')= \sum_{e\in E(S,S')} c(e)$. Observe that if there exists $S$ where $\Delta(S) > T(S) + c(S,V-S)$, then there cannot exists a feasible routing.
+
+\subsection{Finding an Expander inside a Nearly Expander}
+In this section, we describe a generic algorithm for finding an expander inside a nearly expander.
+%
+%Now we discuss the intuition of why the trimming step is possible, and give a clean way to perform it using exact max flow computation which takes super-linear time (i.e. slow trimming).
+The algorithm is based on the following simple observation: If $A$ is a nearly expander in $G$, but $G\{A\}$ is not an induced expander, then any low conductance cut in $G\{A\}$ must be ``close'' to the places where $A$ is cut off from $G$. More formally, consider the following flow problem in $G\{A\}$. We let each edge in $E(A,V\setminus A)$ be a source of $2/\phi$ units of mass\footnote{
+	We slightly abuse the notation to place initial mass on an edge that no longer exists in $G\{A\}$. As a cut edge $\{u,v\}\in E(A,V\setminus A)$ with $v\in A$ corresponds to a self-loop attached to $v$ in $G\{A\}$, technically $v$ is where we actually place the initial mass. Note if $x$ edges in $E(A,V\setminus A)$ are incident to $v$, the amount of source mass on $v$ will be $2x/\phi$ units. 
+%	In our discussion we stick with the notation of treating each cut edge as a source of $2/\phi$ units of mass to avoid the complication of computing the actual amount of source mass on nodes.
+}, 
+each node $v$ be a sink of capacity equal to its degree $\deg(v)$%\footnote{By a sink of capacity $x$ we mean we are allowed to route at most $x$ units of mass to the node}
+, and edges all have capacity $2/\phi$. See \Cref{fig:flowproblem} for an example. We have the following:
+\begin{figure}
+	\begin{centering}
+		\includegraphics[viewport=90bp 150bp 550bp 460bp,clip,scale=0.6]{figure_augmented_graph}
+		\par\end{centering}
+	\caption{The flow problem for \ref{prop:certify}. The blue-dashed arrows and corresponding
+		numbers indicate the sink capacity of edge nodes. The red-dotted arrows
+		and corresponding numbers indicate the source function. Each black-bold
+		edge is an edge in $G\{A\}$ and has edge capacity of $2/\phi$. Each black-thin edge is an
+		edge outside $G\{A\}$. \label{fig:flowproblem}}
+	
+\end{figure}
+\begin{prop}\label{prop:certify}
+	Suppose that $A\subset V$ is a nearly $\phi$ expander in $G$, but $G\{A\}$ is not a $\phi/6$ expander. Then, the flow problem constructed as above doesn't have a feasible routing.
+% \footnote{By a feasible routing in $G\{A\}$ we mean to route all the $2|E(A,V-A)|/\phi$ units of mass from sources to nodes in $A$, such that the amount of mass each node receives is at most its sink capacity, and the amount of mass routed along any edge is below the edge capacity. We formally introduce our notation for flow problems in \ref{sxn:flow}}.
+\end{prop}
+\begin{proof}
+	Given the assumptions, there must be a $S\subset A, \vol(S) \leq \vol(A)/2$ such that
+	
+	 $$\frac{|E(S,A-S)|}{\vol(S)} \leq \phi/6,$$ but 
+		$$\frac{|E(S,V-S)|}{\vol(S)}=\frac{|E(S,A-S)|+|E(S,V-A)|}{\vol(S)} \geq \phi.$$
+	Let $a=|E(S,V-A)|,b=|E(S,A-S)|$, the above two inequalities give $a\geq 5b$ and $\vol(S)\leq \frac{6a}{5\phi}$. That is, any sparse cut $S$ in $G\{A\}$ must be local to where $A$ is cut off from the rest of the graph.
+%	 Thus, if $G\{A\}$ is not a $\phi/6$ expander, any low conductance cut $S$ must have most of its boundary edges going out to $V-A$ compared to $A-S$. 
+	
+  Each of the $a=|E(S,V-A)|$ edges is a source of $2/\phi$ units of mass, so the total amount of source mass started in $S$ is $2a/\phi$. However, the total sink capacity of nodes in $S$ is $\vol(S)\leq 6a/(5\phi)$, and the amount of mass that can be routed out of $S$ to $A-S$ along the $b=|E(S,A-S)|$ edges is at most $2b/\phi\leq 2a/(5\phi)$ due to edge capacity. As $2a/\phi> 6a/(5\phi)+2a/(5\phi)$, there is too much initial mass in $S$ that we cannot route all the mass to sinks in $S$ or out of $S$ under edge and sink capacities and thus there can be no feasible routing of the flow problem we construct.  \end{proof}
+
+Flow problems where each node is a sink with capacity proportional to its degree have been used previously in the literature (e.g. for finding densest subgraphs \cite{Goldberg84} and for improving cut quality \cite{LangR04,AndersenL08,OrecchiaZ14,VeldtGM16,WangFHMR17}). Note that \ref{prop:certify} holds if we use sink capacity $T(v)=c\deg(v)$ for any $c\leq 1$. The scalar $c$ dictates how local the flow computation needs to be, as long as $c$ is not too small so there is no feasible routing due to the trivial reason that the total sink capacity over the entire graph is not enough for the source mass. In our setting, the nearly expander guarantee allows us to use a fairly large $c=1$ and still recognize any sparse cut in $G\{A\}$ as long as there exists one. Thus, our flow computation can be very efficient, since it only needs to explore region very local to where we put initial mass. This local feature of our flow problem is why the running time of our trimming step is proportional to $|E(A,V\setminus A)|$ instead of $|E(G\{A\})|$, and enable us to extend the result to the dynamic setting (see \Cref{thm:pruning}). We note this idea has be exploited before to design local algorithms, for example, the local improve algorithm by Orecchia and Zhu \cite{OrecchiaZ14} comparing to the global improve algorithm by Andersen and Lang \cite{AndersenL08}. Intuition similar to our key observation \Cref{prop:certify} is also exploited by \cite{NanongkaiS16,NanongkaiSW17} for bounded degree graphs.
+
+\begin{algorithm}
+\caption{Trimming}
+\label{alg:trimming}
+\fbox{
+\parbox{0.97\columnwidth}{
+{\em Trimming}($G$,$A$,$\phi$) \\ 
+\tab Set $A'=A$\\
+\tab {\bf While} $G\{A'\}$ is not a certified $\phi/6$ expander\\
+\tab \tab Construct the flow problem in $G\{A'\}$ where\\
+\tab \tab \tab Each edge in $E(A',V-A')$ is a source of $2/\phi$ units of mass,\\
+\tab \tab \tab Each node $v\in A'$ is a sink of capacity $\deg(v)$,\\
+\tab \tab \tab Each edge in $G\{A'\}$ has capacity $2/\phi$.\\
+\tab \tab Use a flow algorithm to find a feasible routing.\\
+\tab \tab {\bf If} a feasible routing is found\\
+\tab \tab \tab $G\{A'\}$ is a certified $\phi/6$ expander.\\
+\tab \tab {\bf Else} (i.e. a cut is found in $G\{A'\}$ with $S$ being the small side)\\
+\tab \tab \tab $A'=A'-S$
+}}
+\end{algorithm}
+
+Given \Cref{prop:certify}, we can take a generic approach for our trimming step as in \Cref{alg:trimming}. We proceed in rounds, where we start with $A'=A$ in the first round, construct our flow problem in $G\{A'\}$, and use some flow algorithm to route the initial mass to sinks. If a feasible routing is found, as any subset $A'$ of $A$ is inherently a nearly $\phi$ expander in $G$, \Cref{prop:certify} certifies that $G\{A'\}$ is a $\phi/6$ expander. If the flow algorithm doesn't find a feasible routing, we will get a cut $S$ in $G\{A'\}$. In this case we trim $S$ (i.e. remove nodes in $S$ and their incident edges) from $A'$, and proceed to the next round. We do this iteratively until in some round our flow algorithm finds a feasible routing for the flow problem defined on $G\{A'\}$ to certify the $G\{A'\}$ in that round is a $\phi/6$ expander.
+
+\subsection{Slow Trimming}
+\label{sec:trimming_slow}
+
+%Note in general we won't use an exact max flow algorithm for efficiency purpose, this case can happen even when a feasible routing exists, and the returned cut $S$ can be an approximate min cut instead of the min cut. 
+As a warm-up, we show that if we solve the flow problem in \Cref{alg:trimming} using an exact max flow algorithm, then the algorithm will finish in at most $2$ rounds. Note that using exact max flow is too slow for us because currently all known algorithms take $m^{1+\Omega(1)}$ time (\cite{LeeS14,Madry16}). Nonetheless, this gives some intuition for our efficient algorithm in the next section. 
+
+To be instructive, we will temporarily switch to an $s-t$ max-flow formulation, and translate the standard max-flow min-cut property to our flow language. 
+
+\noindent
+\fbox{
+\parbox{0.97\columnwidth}{
+{\bf Our flow problem in max-flow notation: } The flow problem in our discussion is equivalent to a $s-t$ max-flow problem in the augmented network of $G\{A\}$ where we add a super-source $s$, a super-sink $t$ to $G\{A\}$, add a directed edge of capacity $2/\phi$ from $s$ to each source in $E(A,V\setminus A)$, add a directed edge of capacity $\deg(v)$ from each $v\in A$ to $t$, and each original (undirected) edge in $G\{A\}$ has capacity $2/\phi$. 
+
+\vskip 0.1in
+Routing $x$ units of mass out of a source $e$ is equivalent to sending $x$ flow along the edge from $s$ to $e$, and routing $x$ units of mass to the sink of a node $v$ is equivalent to sending $x$ flow along the edge from $v$ to $t$. Routing all the mass from sources to sinks (i.e. a feasible routing in our notation) is equivalent to the $s-t$ max-flow problem having max-flow value $\frac{2|E(A,V-A)|}{\phi}$.
+}}
+
+If we are not done after the first round of trimming, we will have a max-flow $f$, and a corresponding min-cut $S$ in the augmented network of $G\{A\}$, where $S$ is the side containing the super-source $s$. 
+The important fact about exact max-flow and min-cut is that $f$ will saturate all edges going out of $S$. This implies the following:
+\begin{claim}
+\label{claim:maxflow}
+The standard max-flow min-cut properties translate $f$ and $S$ to a routing and cut in our notation with the following properties.
+\begin{enumerate}
+\item We can route $2/\phi$ units of mass from every source in $A\setminus S$ to sinks, because in the augmented network the edge from $s$ to any such source crosses the min-cut, so $f$ sends $2/\phi$ flow along the edge. Moreover, as $f$ only sends flow out of $S$, the mass from any source in $A\setminus S$ must be routed to sinks in $A\setminus S$ using only edges in $G\{A\setminus S\}$.
+\item We can route $2/\phi$ units of mass from every edge in $E(S,A\setminus S)$ to sinks in $A\setminus S$ using only edges in $G\{A\setminus S\}$. Again this is due to $f$ saturating every edge across the cut from $S$ to $A\setminus S$.
+\item Any node $v\in A$ that falls in $S$ must have its sink saturated, i.e. it receives $\deg(v)$ units of mass. This is because the edge $(v,t)$ in the augmented network crosses the min-cut.
+\end{enumerate}
+\end{claim}
+In the second round, we have $A'=A\setminus S$. Consider the flow problem we construct on $G\{A'\}$ in the second round: the sources are the edges in $E(A',V\setminus A')$, which are of one of the two types
+\begin{enumerate}
+\item Sources in $E(A',V\setminus A')\bigcap E(A,V\setminus A)$: These are also sources in the first round that falls in $A\setminus S$. By \ref{claim:maxflow}$(1)$, we can route $2/\phi$ units of mass from each of of these sources to sinks in $G\{A'\}$.
+\item Sources in $E(A',V\setminus A')-E(A,V\setminus A)$: These new sources are exactly the cut edges in $E(S,A\setminus S)$. By \ref{claim:maxflow}$(2)$, we can route $2/\phi$ units of mass from each of of these sources to sinks in $G\{A'\}$.
+\end{enumerate}
+Thus, the flow routing from the first round already gives us a feasible routing in the second round, and we can certify $G\{A'\}$ is a $\phi/6$ expander. Moreover, by \ref{claim:maxflow}$(3)$ every node $v$ in $S=A\setminus A'$ receives $\deg(v)$ units of mass in the routing of first round, so the total volume of the nodes we remove from $A$ is bounded by the total amount of mass $2|E(A,V-A)|/\phi$, which gives $\vol(A')\geq \vol(A)-2|E(A,V-A)|/\phi$. Moreover, as the routing in the first round routes $2/\phi$ units of mass out of every edge in $E(A',V\setminus A')$, and these mass are distinct since $f$ only routes mass from $S$ to $A\setminus S$, so $2|E(A',V\setminus A')|/\phi$ is also bounded by the total amount of mass $2|E(A,V-A)|/\phi$, which gives $|E(A',V-A')|\leq |E(A,V-A)|$.
+
+The above discussion already gives (even a stronger version of) everything we want in \ref{thm:trimming} except the running time. 
+
+%
+%Following the above argument, our trimming step runs in rounds. We start with $A'=A$, and iteratively trim (i.e. remove) nodes and their incident edges from $A'$ until we can certify $G\{A'\}$ is a $\phi/6$ expander. Each round we construct the aforementioned flow problem in $G\{A'\}$: every cut edge in $E(A',V-A')$ is a source of $2/\phi$ units of mass, each node has sink capacity equal to its degree, and edges have capacity $2/\phi$. If we find a feasible flow routing in $A'$ we can certify $G\{A'\}$ is a $\phi/6$ expander. The reason is that if $A$ is a nearly $\phi$ expander in $G$, then from the definition it is easy to see that any $A'\subset A$ is also a nearly $\phi$ expander. Then by our previous argument, a feasible flow routing certifies there is no low conductance cut in $G\{A'\}$. If we cannot find a feasible routing, the flow algorithm we use will return a cut $S$ in $G\{A'\}$. We trim $S$ from $A'$ and proceed to the next round. The procedure keeps going until we finish with some $\phi/6$ expander $G\{A'\}$. 
+%
+
+

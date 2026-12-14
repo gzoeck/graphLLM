@@ -1,0 +1,308 @@
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{fancybox}
+\usepackage{comment}
+\usepackage{xcolor}
+\usepackage{nameref}
+\usepackage{bbm}
+
+\definecolor{ForestGreen}{rgb}{0.1333,0.5451,0.1333}
+\definecolor{DarkRed}{rgb}{0.8,0,0}
+\definecolor{Red}{rgb}{1,0,0}
+\usepackage[linktocpage=true,
+%pagebackref=true,
+colorlinks,
+linkcolor=ForestGreen,citecolor=ForestGreen,
+bookmarks,bookmarksopen,bookmarksnumbered]
+{hyperref}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+
+% \usepackage[ruled, noend, linesnumbered]{algorithm2e}
+
+\usepackage{subfig}
+
+\usepackage{thm-restate}
+\usepackage[ruled, noend, linesnumbered]{algorithm2e}
+
+\usepackage{float}
+\usepackage{cleveref}
+
+
+
+%% Custom commands
+%% ===============
+
+%% Special characters for number sets, e.g. real or complex numbers.
+\newcommand{\Cov}[1]{\operatorname{{}Cov}\left[#1\right]}
+\newcommand{\ind}[1]{\mathbf{1}\left[#1\right]}
+\newcommand{\prob}[1]{\operatorname{Pr}\left( #1 \right)}
+
+\def\lam{\lambda}
+\def\lammin{\lambda_{\textnormal{min}}}
+\def\lammax{\lambda_{\textnormal{max}}}
+\def\nfrac{\frac{1}{n}}
+
+\def\setof#1{\left\{#1  \right\}}
+\def\smallsetof#1{\{#1  \}}
+
+
+\def\trace#1{\mathrm{Tr} \left(#1 \right)}
+
+\def\floor#1{\left\lfloor #1 \right\rfloor}
+\def\ceil#1{\left\lceil #1 \right\rceil}
+
+\def\dim#1{\mathrm{dim} (#1)}
+\def\sgn#1{\mathrm{sgn} (#1)}
+\def\tn#1{\textnormal{#1}}
+
+
+
+\def\abs#1{\left|#1  \right|}
+\def\smallabs#1{| #1 |}
+
+\def\norm#1{\left\| #1 \right\|}
+\def\rbrack#1{\left( #1 \right)}
+\def\smallnorm#1{\| #1 \|}
+
+\def\normop#1{\left\| #1 \right\|_{\mathrm{op}}}
+\def\normsop#1{\| #1 \|_{\mathrm{op}}}
+
+\newcommand\ip[1]{\left< #1 \right>}
+
+\newcommand\sumn{\sum_{i=1}^n}
+\newcommand\sumiton{\sum_{i=1}^n}
+\newcommand\sumjton{\sum_{j=1}^n}
+\newcommand\sumkton{\sum_{k=1}^n}
+\newcommand\sumlton{\sum_{l=1}^n}
+
+
+\newcommand{\veryshortarrow}[1][3pt]{\mathrel{%
+   \hbox{\rule[\dimexpr\fontdimen22\textfont2-.2pt\relax]{#1}{.4pt}}%
+   \mkern-4mu\hbox{\usefont{U}{lasy}{m}{n}\symbol{41}}}}
+
+
+\def\enorm#1{\left\| #1 \right\|_{\textnormal{e}}}
+\def\vnorm#1{\left\| #1 \right\|_{\textnormal{v}}}
+
+\def\OL{\operatorname{OL}}
+
+
+
+\def\calA{\mathcal{A}}
+\def\calC{\mathcal{C}}
+\def\calD{\mathcal{D}}
+\def\calE{\mathcal{E}}
+\def\calF{\mathcal{F}}
+\def\calG{\mathcal{G}}
+\def\calL{\mathcal{L}}
+\def\calS{\mathcal{S}}
+\def\calT{\mathcal{T}}
+\def\calM{\mathcal{M}}
+
+
+\def\setn{\left[n\right]}
+\def\desexp{E_{(i, k)}}
+\def\desexpt{E_{(i, 1)}}
+\def\desexpc{E_{(i, 0)}}
+\def\expfrac{\frac{\ind{\desexp}}{\prob{\desexp}}}
+
+\def\dto{\stackrel{\textnormal{d}}{\rightarrow}}
+\def\pto{\stackrel{\textnormal{p}}{\rightarrow}}
+\def\dmax{\textnormal{deg}_{\textnormal{max}}}
+
+
+% \newcommand\zz{\mathit{z}}
+
+\newcommand\veczero{\boldsymbol{0}}
+\newcommand\vecone{\boldsymbol{1}}
+
+\newcommand\matzero{\boldsymbol{0}}
+\newcommand\matone{\boldsymbol{1}}
+
+\renewcommand{\deg}{\textnormal{deg}}
+
+\newcommand\poly{\textnormal{poly}}
+
+
+\newcommand\R{\mathbb{R}}
+\newcommand\Matn{\mathbb{R}^{n \times n}}
+\newcommand\N{\mathbb{N}}
+
+% \newcommand{\E}[1]{\mathop{{}\mathbb{E}}\left[#1\right]}
+\newcommand{\Var}[1]{\operatorname{Var}\left[#1\right]}
+\newcommand{\Ex}[1]{{}\mathop{\mathbb{E}}_{#1}}
+\newcommand\tr{\mathrm{Tr}}
+
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\val}{val}
+
+\DeclareMathOperator*{\diag}{diag}
+\DeclareMathOperator*{\Span}{span}
+\DeclareMathOperator{\rank}{rank}
+% \DeclareMathOperator*{\supp}{supp}
+
+\DeclareMathOperator*{\im}{im}
+
+
+\newcommand{\polylog}{\text{ polylog }} 
+\newcommand{\concat}{\oplus}
+\newcommand{\diam}{diam}
+\newcommand{\dist}{\textnormal{dist}}
+
+
+
+\newcommand\F{\mathbb{F}}
+\newcommand\Z{\mathbb{Z}}
+\newcommand\C{\mathbb{C}}
+\newcommand\Q{\mathbb{Q}}
+\newcommand{\bitset}{\{0,1\}}
+\newcommand\field{\mathbb{F}}
+\newcommand\dims{m}
+\newcommand\vecspace{\field^\dims}
+\newcommand\degree{d}
+\newcommand\Tr{\text{Tr}}
+\newcommand\oracle{\mathcal{O}}
+\newcommand{\eps}{\varepsilon}
+\renewcommand{\O}{\mathcal{O}}
+\newcommand{\pe}{\preceq}
+\newcommand{\se}{\succeq}
+% \renewcommand{\l}{\langle}
+\renewcommand{\r}{\rangle}
+\newcommand{\assign}{\leftarrow}
+\newcommand{\otilde}{\O}
+\renewcommand{\d}{\delta}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\conv}{\mathrm{conv}}
+\newcommand{\rmspan}{\mathrm{span}}
+\renewcommand{\split}{{\mathrm{split}}}
+\newcommand{\ts}{\widetilde{s}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\ttl}{\widetilde{t_\ell}}
+\newcommand{\g}{\nabla}
+\newcommand{\wD}{\widehat{\Delta}}
+\newcommand{\vone}{\mathbf{1}}
+\newcommand{\magic}{magical}
+\newcommand{\Magic}{Magical}
+\newcommand{\length}{\mathrm{length}}
+
+\newcommand{\pconcat}{\oplus}
+
+\newcommand{\bc}{\bm{c}}
+\newcommand{\bd}{\boldsymbol{d}}
+\renewcommand{\bf}{\bm{f}}
+\newcommand{\bg}{\boldsymbol{g}}
+\newcommand{\bp}{\boldsymbol{p}}
+\newcommand{\br}{\boldsymbol{r}}
+\newcommand{\bw}{\boldsymbol{w}}
+\newcommand{\bss}{\boldsymbol{s}}
+\newcommand{\bu}{\boldsymbol{u}}
+\newcommand{\bv}{\boldsymbol{v}}
+\newcommand{\bz}{\boldsymbol{z}}
+\newcommand{\bx}{\boldsymbol{x}}
+\newcommand{\by}{\boldsymbol{y}}
+\newcommand{\bell}{\boldsymbol{\ell}}
+\newcommand{\bchi}{\boldsymbol{\chi}}
+\newcommand{\bDelta}{\boldsymbol{\Delta}}
+\newcommand{\blambda}{\boldsymbol{\lambda}}
+\renewcommand{\root}{\mathsf{root}}
+
+\renewcommand{\hat}{\widehat}
+\renewcommand{\tilde}{\widetilde}
+
+\newcommand{\init}{\mathrm{(init)}}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cC}{\mathcal{C}}
+\renewcommand{\SS}{\mathcal{S}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cZ}{\mathcal{Z}}
+
+\newcommand{\Htil}{\tilde{H}}
+\newcommand{\tilN}{\tilde{N}}
+\newcommand{\Otil}{\tilde{O}}
+
+
+%% Use the alternative epsilon per default and define the old one as \oldepsilon
+\let\oldepsilon\epsilon
+\renewcommand{\epsilon}{\ensuremath\varepsilon}
+
+%% Also set the alternate phi as default.
+\let\oldphi\phi
+\renewcommand{\phi}{\ensuremath{\varphi}}
+
+\newcommand{\gernot}[1]{{ \textbf{\color{purple} Gernot: #1}}}
+
+\newcommand{\cO}{\mathcal{O}}
+
+\newcommand{\ostop}{\operatorname{stop}}
+
+%% Bold matrices and vectors
+\renewcommand\AA{\boldsymbol{\mathrm{{A}}}}
+\newcommand\BB{\boldsymbol{\mathrm{{B}}}}
+\newcommand\CC{\boldsymbol{\mathrm{{C}}}}
+\newcommand\DD{\boldsymbol{\mathrm{{D}}}}
+\newcommand\EE{\boldsymbol{\mathrm{{E}}}}
+\newcommand\FF{\boldsymbol{\mathrm{{F}}}}
+\newcommand\GG{\boldsymbol{\mathrm{{G}}}}
+\newcommand\HH{\boldsymbol{\mathrm{{H}}}}
+\newcommand\II{\boldsymbol{\mathrm{{I}}}}
+\newcommand\JJ{\boldsymbol{\mathrm{{J}}}}
+\newcommand\KK{\boldsymbol{\mathrm{{K}}}}
+\newcommand\MM{\boldsymbol{\mathrm{{M}}}}
+\newcommand\NN{\boldsymbol{\mathrm{{N}}}}
+\newcommand\LL{\boldsymbol{\mathrm{{L}}}}
+\newcommand\PP{\boldsymbol{\mathrm{{P}}}}
+\newcommand\QQ{\boldsymbol{\mathrm{{Q}}}}
+\newcommand\RR{\boldsymbol{\mathrm{{R}}}}
+\renewcommand\SS{\boldsymbol{\mathrm{{S}}}}
+\newcommand\TT{\boldsymbol{\mathrm{{T}}}}
+\newcommand\UU{\boldsymbol{\mathrm{{U}}}}
+\newcommand\WW{\boldsymbol{\mathrm{{W}}}}
+\newcommand\VV{\boldsymbol{\mathrm{{V}}}}
+\newcommand\XX{\boldsymbol{\mathrm{{X}}}}
+\newcommand\YY{\boldsymbol{\mathrm{{Y}}}}
+\newcommand\ZZ{\boldsymbol{\mathrm{{Z}}}}
+\newcommand{\DDelta}{\boldsymbol{\mathrm{\Delta}}}
+
+\renewcommand\aa{\boldsymbol{\mathrm{a}}}
+\newcommand\bb{\boldsymbol{\mathrm{b}}}
+\newcommand\cc{\boldsymbol{\mathrm{c}}}
+\newcommand\dd{\boldsymbol{\mathrm{d}}}
+\newcommand\ee{\boldsymbol{\mathrm{e}}}
+\newcommand\ff{\boldsymbol{\mathrm{f}}}
+\renewcommand\gg{\boldsymbol{\mathrm{g}}}
+\newcommand\hh{\boldsymbol{\mathrm{h}}}
+\newcommand\ii{\boldsymbol{\mathrm{i}}}
+\newcommand\jj{\boldsymbol{\mathrm{j}}}
+\newcommand\kk{\boldsymbol{\mathrm{k}}}
+% \renewcommand\ll{\boldsymbol{\mathrm{\ell}}}
+\newcommand\pp{\boldsymbol{\mathrm{p}}}
+\newcommand\qq{\boldsymbol{\mathrm{q}}}
+\newcommand\bs{\boldsymbol{\mathrm{s}}}
+\newcommand\nn{\boldsymbol{\mathrm{n}}}
+\newcommand\rr{\boldsymbol{\mathrm{r}}}
+\renewcommand\ss{\boldsymbol{\mathrm{s}}}
+\def\tt{\boldsymbol{\mathrm{t}}}
+\newcommand\uu{\boldsymbol{\mathrm{u}}}
+\newcommand\vv{\boldsymbol{\mathrm{v}}}
+\newcommand\ww{\boldsymbol{\mathrm{w}}}
+\newcommand\xx{\boldsymbol{\mathrm{x}}}
+\newcommand\yy{\boldsymbol{\mathrm{y}}}
+\newcommand\zz{\boldsymbol{\mathrm{z}}}
+
+% algorithm2e commands
+\SetKw{Break}{break}
+\SetKwComment{Comment}{$\triangleright$\ }{}
+\SetCommentSty{mycommfont}
+\newcommand\mycommfont[1]{\footnotesize\textcolor{gray}{#1}}

@@ -1,0 +1,111 @@
+\section{Overview}
+\label{sec:overview}
+
+To convey the workings of our algorithm, it is natural to present the sections in
+a top-down manner to better highlight and motivate why we need to solve certain subproblems.
+The later main text will give the formal proof in the bottom-up order, as our proofs build on the precise properties and guarantees of the subroutines derived before.
+
+\subsection{Min-Cost Flow, Transshipment and its Dual}
+\label{sec:transship_flow_dual}
+
+Our algorithm for min-cost flow first reduces the min-cost flow problem to transshipment on a sparse bipartite graph $G = (V, E, \cc)$ with some vertex demands $\dd$ (\Cref{sec:reduceToTrans}). The transshipment problem 
+\begin{equation}
+    \label{eq:transship}
+    \min_{\BB^\top \ff = \dd, \ff \geq 0} \cc^\top \ff
+\end{equation}
+is a special case of min-cost flow where all the capacities are unbounded. Because our ultimate goal is to handle edge deletions, the reduction to this form does not address the central issue that arises for algorithms in flow space: Deleting an edge causes the current flow to no-longer route the demands. Therefore, we take the dual of \eqref{eq:transship} which translates the problem to voltage space (i.e. vertex potentials)
+\begin{equation}
+    \label{eq:transship_dual}
+    \max_{\cc - \BB \yy \geq \veczero} \dd^\top \yy.
+\end{equation}
+This form is more amenable to edge deletions, since the vertex potentials $\yy$ remain feasible under edge deletions. Finally, we consider the thresholded version of \eqref{eq:transship_dual} and simply aim to decide if $\max_{\cc - \BB \yy \geq \veczero} \dd^\top \yy \geq F$ instead of maximizing the dual. 
+
+\subsection{Solving the Thresholded Transshipment Dual via Min-Ratio Cuts}
+
+In this section, we outline how to solve the transshipment dual problem by repeatedly solving the min-ratio cut problem on a fully dynamic graph $G = (V, E, \uu, \gg)$, where $\uu \in \R_{\geq 0}^E$ are best interpreted as edge capacities (different from the capacities in the original min-cost flow instance) and $\gg \in \R^V \perp \vecone$ are referred to  as vertex gradients. We denote $\UU = \diag(\uu)$. Then, the min-ratio cut problem is given by
+\begin{equation}
+    \label{eq:min_ratio_cut}
+    \min_{\bDelta \in \R^V} \frac{\l\gg, \bDelta\r}{\norm{\UU \BB \bDelta}_1}. 
+\end{equation}
+Notice, that the solution of \eqref{eq:min_ratio_cut} is always negative and that it therefore maximizes the absolute value of the ratio.
+We show that there is always a optimal solution $\bDelta = \pm \vecone_{C}$, i.e. there exist optimal $\bDelta$ which indicate cuts in the graph.
+Furthermore, despite being used to solve the transshipment dual on a directed graph, this problem is undirected in that only the signs of the gradients depend on the side of the cut.
+
+To show that \eqref{eq:min_ratio_cut} can be used to solve the transshipment dual problem \eqref{eq:transship_dual}, we closely follow the $\ell_1$-IPM framework introduced by \cite{chen2022maximum} for the first almost-linear time algorithm for minimum-cost flow, adapted to dual space, and apply it to the transshipment dual. Following \cite{chen2022maximum} we introduce a potential $\Phi : \R^V \to \R$
+\begin{equation}
+    \Phi(\yy) \defeq 100m\log(F - \l \dd, \yy \r) + \sum_{e = (u,v) \in G} (\cc(e) - (\BB\yy)(e))^{-\alpha}
+\end{equation}
+for $\alpha \approx 1/\log(mC)$ where $m$ denotes the initial number of edges in $G$ and all costs are integers in the interval $[-C, C]$. If a solution of cost $F$ exists, then the potential $\Phi(\yy)$ is unbounded and goes to $-\infty$ as $\l \dd, \yy \r$ approaches $F$.
+
+The barrier $(\cdot)^{-\alpha}$ can be thought of as the more standard $\log(\cdot)$ barrier to ensure that $\yy$ remains feasible, but it penalizes approaching the boundary more harshly and thus ensures that $(\cc(e) - (\BB\yy)(e)) \geq 1/n^{\tilde{O}(1)}$ as long as $(\cc(e) - (\BB\yy)(e))^{-\alpha} \leq \tilde{O}(m)$. This ensures that the bit-complexity remains bounded by $\tilde{O}(1)$, which directly follows from the following description of vertex gradients and edge capacities respectively.  
+We let
+\begin{equation*}
+    \gg \defeq \grad \Phi(\yy) = \frac{-100m}{F - \l \dd, \yy \r} \dd + \alpha \BB^{\top} (\cc - (\BB\yy))^{-1 - \alpha}
+\end{equation*}
+and $\uu(e) \defeq (\cc(e) - (\BB\yy)(e))^{-1-\alpha}$ where the $-1 - \alpha$ exponent is applied to every element in the vectors separately. The Taylor-expansion 
+\begin{equation*}
+    \Phi(\yy + \bDelta) \approx \Phi(\yy) + \l \gg, \bDelta \r + \norm{\UU\BB \bDelta}_2^2 \le \Phi(\yy) + \l \gg, \bDelta \r + \norm{\UU\BB \bDelta}_1^2
+\end{equation*}
+implies that solving the min-ratio cut problem to $1/\kappa$ accuracy yields an update reducing the potential by approximately $1/\kappa^2$ if there is a solution to \eqref{eq:transship_dual} with cost $F$ because the optimum ratio is then $\approx 1$.
+
+This can be turned into an algorithm for decremental transshipment with the following observations. First, if there is a feasible $\yy$ with $\l \dd, \yy \r \ge F$, then there exists a solution to the min-ratio cut problem that decreases the potentials by at least $m^{-o(1)}$ (\Cref{lem:existSmallRatioCut}). Thus if our min-ratio cut algorithm cannot find a good solution, we conclude that $\max_{\cc-\BB\yy\ge0} \l \dd,\yy \r < F$, and continue.
+
+It is not difficult to initialize $\yy$ so that the potential is initially $\O(m)$, and when $\Phi(\yy) \le \O(m)$, one can show that $\l \dd, \yy \r \ge F - m^{-O(1)}$ (\Cref{lem:smallPot}). Finally, edge deletions cannot increase the potential, and each edge deletion only causes $O(1)$ updates to the gradients and capacities. Overall, the algorithm only makes $m^{1+o(1)}$ calls to the dynamic min-ratio cut data structure. We refer the reader to \Cref{sec:IPM} for a detailed description of the interior point method.
+
+\subsection{Min-Ratio Cuts on Trees}
+
+Despite its description involving an arbitrary update vector $\bDelta$ in \eqref{eq:min_ratio_cut}, the min-ratio cut problem always has a solution that updates along a single cut, i.e., we have
+\begin{equation*}
+    \min_{C \subseteq V} \frac{\l\gg, \vecone_C\r}{\norm{\UU \BB \vecone_{C}}_1} = \min_{\bDelta \in \R^V} \frac{\l\gg, \bDelta\r}{\norm{\UU \BB \bDelta}_1}
+\end{equation*}
+which explains the nomenclature and allows us to focus our efforts on cuts from here on out. We refer the reader to \Cref{lem:cut_suffices} for a short proof of this fact.
+
+To describe how we repeatedly solve the min-ratio cut problem approximately on a fully dynamic graph $G$, we assume that the problem is posed on a dynamic tree $T$ instead. We will later reduce to this case using dynamic tree-cut sparsifiers, the main data structure we develop in this paper.
+
+In an analogue to the cycle decomposition of circulations in flow-space, we next show by induction that it suffices to consider cuts induced by a single tree edge. Consider a min-ratio tree cut $C$ that cuts $k > 1$ tree edges. We show that there is a cut with at most $k - 1$ edges achieving at least as good quality. Because the graph is a tree there is at least one connected component $C'$ (after removing the cut edges) that is only incident to a single cut edge. Since shifting the $\bDelta = \vecone_{C}$ vector does not change its ratio, we may assume that this connected component receives value $1$, i.e., $\bDelta(v) = 1$ for $v \in C'$. Now notice that $\vecone_{C} = \vecone_{C'} + \vecone_{C \setminus C'}$ where $C'$ is a cut induced by removing a single edge, and $C \setminus C'$ is a cut induced by removing $k - 1$ edges. But then we obtain
+\begin{equation}
+    \label{eq:one_less_edge}
+    \min\left(\frac{\l\gg, \vecone_{C'}\r}{\norm{\UU \BB \vecone_{C'}}}, \frac{\l\gg, \vecone_{C \setminus C'}\r}{\norm{\UU \BB _{C \setminus C'}}} \right) \leq  \frac{\l\gg, \vecone_{C'} + \vecone_{C \setminus C'}\r}{\norm{\UU \BB \vecone_{C'}} + \norm{\UU \BB \vecone_{C \setminus C'}}} = \frac{\l\gg, \vecone_{C}\r}{\norm{\UU \BB \vecone_{C}}}
+\end{equation}
+where the inequality follows from the well known fact that $\min(a/b, c/d) \leq \frac{a + c}{b + d}$ given $b, d > 0$. Iterating \eqref{eq:one_less_edge} directly yields that it suffices to consider cuts induced by single tree edges. 
+
+Given this insight, it suffices to maintain the ratio achieved by every tree edge under updates to the tree, edge capacities, and gradients, where we are guaranteed that $\gg \perp \vecone$ at all times. It turns out that the tree-cut sparsifiers we maintain have hop diameter bounded by $\O(1)$\footnote{The hop-diameter of a graph is the diameter of its uncapacitated version.}. This allows us to maintain the quality of each single edge cut in $\O(1)$ time: whenever vertices $u$ and $v$ undergo an update in the form of an edge insertion, deletion, or gradient change, only edges in the path $T[u, v]$ connecting $u, v$ have their qualities change.
+
+We refer the reader to \Cref{sec:min_ratio} for a detailed description of our min-ratio cut data structure on trees. This section also contains an additional component necessary to our overall algorithm. We must maintain approximations to the true gradient and capacities to know which edges to update in the dynamic min-ratio cut data structure, and this involves detecting edges which have accumulated large potential differences across the cuts we have returned. We build a standard data structure for this problem in \Cref{sec:detection}.
+
+\subsection{Reducing to Trees via Tree-Cut Sparsifiers}
+
+In this section, we explain our construction of tree-cut sparsifiers $T$ for a dynamic graph $G = (V, E, \uu)$. These are trees on a larger vertex set that capture every cut up to some multiplicative factor $q$. This allows us to approximate the min-ratio cut in $G$ with a tree cut up to a multiplicative loss $q$.
+
+\begin{restatable}[(Tree/Forest) Cut Sparsifier]{definition}{TreeCutSparsifer}
+\label{def:tree_cut_sparsifer}
+Given graph $G = (V,E, \uu)$, a \emph{cut sparsifier} $G' = (V', E', \uu')$ of quality $q$ is a graph with $V \subseteq V'$ such that for every pair of disjoint sets $A, B \subseteq V$, we have that $\mincut_{G}(A, B) \leq \mincut_{G'}(A, B) \leq q \cdot \mincut_{G}(A, B)$. We say that $G'$ is a \emph{forest cut sparsifier} if $G'$ is a cut sparsifier and a forest graph; and we say $G'$ is a \emph{tree cut sparsifier} if $G'$ is a cut sparsifier and a tree graph. 
+\end{restatable}
+
+At a high level, our algorithm wishes to maintain an \emph{expander hierarchy} on a dynamic capacitated graph $G$, introduced by \cite{goranci2021expander}. Broadly, an expander hierarchy is constructed by first finding an expander decomposition of $G$. In fact, a stronger notion called \emph{boundary-linkedness} (\Cref{def:boundaryLinkedExp}) is necessary, but this generally follows from most expander decomposition constructions. Then each expander piece is contracted, and the algorithm then finds an expander decomposition on the contracted graph, and repeats. Note that this naturally leads to a tree structure. \cite{goranci2021expander} proves that this tree is a tree-cut sparsifier of quality $\O(1)^k/\phi$, where $k = O(\log_{1/\phi} m)$ is the number of layers in the expander hierarchy. This is $\O(1)^k/\phi \le m^{o(1)}$, for $\phi = 2^{-\sqrt{\log m}}$.
+
+The work of \cite{goranci2021expander} showed how to maintain an expander hierarchy in unit capacity graphs. Our first goal is to extend this to capacitated graphs that only undergo edge \emph{deletions}. Later, we show how to construct a tree-cut sparsifier on fully dynamic graphs by using the \emph{core-graph} technique and batching. We start by discussing how to maintain an expander decomposition on a capacitated graph undergoing edge deletions.
+
+\paragraph{Capacitated Decremental Expander Decomposition.}
+An expander decomposition is a partition $\mathcal{X}$ of the vertices in $G = (V, E, \uu)$, such that for every $X \in \mathcal{X}$ the induced subgraph $G[X]$ is a $\phi/\tilde{O}(1)$ expander with respect to conductance, i.e., $\uu_G(S, X \setminus S)/\min(\vol_{G}(S), \vol_G(X \setminus S) \geq \phi$ for all $S \subseteq X$. Futhermore, the total capacity of the crossing edges is bounded with $\tilde{O}(\phi \cdot U^{\text{total}})$, where we denote the total capacity of all the edges in $G$ with $U^{\text{total}}$. 
+
+While this problem has been studied before using more involved techniques \cite{li2021deterministic}, we give the simplest imaginable reduction to the uncapacitated setting. This is important for us because we require an additional property of the expander decomposition we maintain: the vertex sets of the expanders refine over time, and the total volume of all edges that are ever cut is bounded by $\tilde{O}(\phi \cdot U^{\text{total}})$ over all edge deletions.
+
+We first fix a value $U^{\text{cutoff}} = \phi \cdot \frac{U^{\text{total}}}{m}$, and let $G'$ be the sub-graph of $G$ that only contains edges with capacity at least $U^{\text{cutoff}}$, and additionally contains self loops of capacity $\vol_G(v)$ for every vertex $v$. Notice that computing a weighted expander decomposition for this graph $G'$ suffices, since the same decomposition has at most $\phi U^{\text{total}}$ extra crossing edge capacity in $G$, and we have $\vol_{G}(S) \leq \vol_{G'}(S)$ for every set $S \subseteq V$ due to the additional self loops. 
+
+We now exploit that all the non-self loop edges in $G'$ have high capacity to replace $G'$ by an unweighted multi-graph $G''$. We simply replace every edge with  $\ceil{\uu(e)/U^{\text{cutoff}}}$ uncapacitated multi-edges. Notice that the capacity of every cut in $G''$ 2-approximates the capacity of the cut in $G'$ (after scaling with $U^{\text{cutoff}}$), and that the volume of $G''$ is lower bounded by the volume of $G'$. Furthermore $G''$ only contains $O(m/\phi)$ edges. 
+
+An uncapacitated decremental expander decomposition that refines over time under edge deletions can then be computed using recent works on expander decompositions, specifically \cite{sulser2024} adapted using ideas from \cite{hua2023maintaining} to enable vertex splits and self-loop insertions. This \emph{refining property} of the expander decomposition then ensures that the total amount of capacity on all edges cut at any point in time is $\tilde{O}(\phi \cdot U^{total})$.
+
+Overall, we have given an algorithm to maintain an expander hierarchy, and thus a tree-cut sparsifier of quality $2^{O(\sqrt{\log m} \log \log m)}$ in $m^{1+o(1)}$ time in decremental capacitated graphs.
+
+\paragraph{Fully Dynamic Tree-Cut Sparsifiers. }
+Finally, we reduce from the fully dynamic case to the decremental case using batching. To describe the main ideas used in our batching scheme, we consider a current tree-cut sparsifier $T$ of some graph $G$ that receives a batch of insertions $I$. We show that we can compute a new tree-cut sparsifier of $G \cup I$ in time proportional to $|I|$ without losing too much quality. Batching the updates appropriately then turns such an algorithm into a fully dynamic tree-cut sparsifier data structure. 
+
+To compute a tree-cut sparsifier of $G \cup I$, we instead consider the graph $T \cup I$. It is not surprising that $T \cup I$ is a cut-sparsifier of $G \cup I$ given that $T$ is a tree-cut sparsifier of $G$. Then, we instantiate a set of terminals $B \subseteq V(T)$. Initially, every endpoint of an edge in $I$ is added to $B$. Then, $B$ is extended to a branch-free set, i.e. a set such that the set of paths $\mathcal{P}$ containing all tree paths $T[a, b]$ for $a, b \in B$ such that it does not intersect any other terminal is edge-disjoint. This extension can be achieved by doubling the size of the terminal set.
+
+Then, we remove the minimum capacity edge from each such path and refer to the trees in the leftover forest as cores. Thereafter, the algorithm contracts the cores (forest pieces) and computes a tree-cut sparsifier on the contracted graph merely containing the identified min-capacity edges and the inserted edges in $I$. This graph contains approximately $|I|$ edges, and therefore computing the tree-cut sparsifier takes time roughly proportional to $|I|$. Then, this tree is mapped back to a tree on the whole graph via un-contracting the cores. 
+
+Since the procedure described above loses an $q$ factor in quality every time it is applied, we make sure that the sequential depth $k$ of this operation in the final batching scheme handling insertions is very low, i.e., $q^k = \hat{O}(1)$. 
+
+See \Cref{sec:tree_cut_spars} for a full description of our tree-cut sparsifier data structure. 

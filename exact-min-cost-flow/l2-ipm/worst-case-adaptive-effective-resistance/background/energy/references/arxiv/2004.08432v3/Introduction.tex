@@ -1,0 +1,482 @@
+\section{Introduction}\label{sec:intro}
+
+
+
+
+
+Dynamic graph algorithms maintain information in an input graph undergoing edge {\em updates}, which typically take the form of edge insertions and deletions. Many efficient algorithms have been developed in this setting, such as those for maintaining a minimum spanning tree, maximum matching, shortest distances, and sparsifiers. However, many of these algorithms are randomized and, more importantly, make the so-called
+{\em oblivious adversary assumption}, which assumes that each update given to the algorithm cannot depend on earlier query-answers of the algorithms. In other words, the whole update sequence is fixed by some adversary in advance, and then each update is given to the algorithm one by one. 
+This assumption is crucial for many recent advances in the design of efficient randomized algorithms for dynamic problems
+(e.g.  \cite{KapronKM13,HenzingerKN14_focs,chechik,BernsteinPW19,BaswanaKS12,AbrahamDKKP16,Solomon16,BaswanaGS18,BhattacharyaCHN18}). 
+
+
+
+
+The oblivious-adversary assumption significantly limits the use of dynamic algorithms in certain interactive environments and, in particular, the setting where these dynamic algorithms are employed as \emph{subroutines} for other algorithms. 
+For example, \cite{ChuGPSSW18} pointed out that their goal of computing a (static) short cycle decomposition could have been achieved easily using existing dynamic spanner algorithms, 
+if such algorithms worked without the oblivious-adversary assumption.
+In addition, if the partially-dynamic single-source shortest paths algorithm of \cite{HenzingerKN14_focs} worked without this assumption, we would have an almost-linear time approximate min-cost flow and balanced separator algorithm in the static setting   (see, e.g., \cite{BernsteinC16,Bernstein17,gutenberg2020decremental,gutenberg2020deterministic}, for recent developments in this direction). Because of this,  designing dynamic algorithms 
+\emph{without}  the oblivious adversary assumption has become  a major goal in the field of dynamic graph algorithms in recent years. We call such algorithms {\em adaptive} and say that they work against an {\em adaptive adversary}. 
+
+
+
+
+
+Thanks to the recent efforts in developing adaptive algorithms, such algorithms now exist for maintaining a number of graph primitives, such as minimum spanning trees with  bounded worst-case update time \cite{ChuzhoyGLNPS19,NanongkaiSW17,NanongkaiS17,Wulff-Nilsen17}, partially-dynamic single-source shortest paths \cite{EvenS, ChuzhoyK19,BernsteinC16, BernsteinChechikSparse, Bernstein17, gutenberg2020deterministic, gutenberg2020decremental, GutenbergWW20}, and fully-dynamic matching \cite{BhattacharyaHI15,BhattacharyaHN16,BhattacharyaHN17,BhattacharyaK19,Wajc19}. %
+This line of research on dynamic graph algorithms has also brought new insights on algorithm design in the static setting (e.g. flow, vertex connectivity, matching, and traveling salesman problem \cite{Madry10,ChuzhoyK19,BrandLNPSSSW20,ChekuriQ2017near,ChekuriQ2018fast}).
+One very recent exciting application is the use of an adaptive dynamic algorithm called {\em expander decomposition} to compute maximum-weight matching and related problems in nearly-linear time on moderately dense graphs \cite{BrandLNPSSSW20}.
+
+\paragraph{Graph sparsifiers.} Despite the fast recent progress, very little was known for certain important primitives, like maintaining {\em graph sparsifiers} against an adaptive adversary.
+To formalize our discussion, we say that a sparsifier of a graph $G=(V, E)$ is a sparse graph $H=(V, E')$ that approximately preserves properties of $G$, such as  all cuts ({\em cut sparsifiers}), all-pairs distances ({\em spanners}), and spectral properties ({\em spectral sparsifiers}). 
+For any integer $\alpha\geq 1$, an {\em $\alpha$-spanner} of graph $G=(V,E)$ is a subgraph $H$ such that for any pair of nodes $(u,v)$, the distance between $u$ and $v$ in $H$ is at
+most $\alpha$ times their distance in $G$. 
+An {\em $\alpha$-cut sparsifier} of $G$ is a sparse graph $H$ that
+preserves all cut sizes up to an $\alpha$ factor: that is, $\delta_H(S)\in [\delta_G(S), \alpha \delta_G(S)]$ for every $S\subseteq V$, where $\delta_G(S)$ (respectively $\delta_H(S)$) is the total weight of edges  between $S$ and $V\setminus S$ in $G$ (respectively $H$) for any $S\subset V$.
+An $\alpha$-spectral sparsifier is a stronger object than an $\alpha$-cut sparsifier, but we defer the formal definition to \Cref{sec:preliminiaries}.
+
+
+
+A dynamic algorithm for maintaining a spanner or a cut sparsifier is given a weighted undirected $n$-node graph $G$ to preprocess, and returns a spanner or cut-sparsifier $H$ of $G$. After this, it must process a sequence of {\em updates}, each of which  is an edge insertion or deletion of $G$. After each update, the algorithm outputs edges to be inserted and deleted to $H$ so that the updated $H$ remains an $\alpha$-spanner of the updated $G$.
+The  algorithm's performance is measured by the {\em preprocessing time} (the time to preprocess $G$ initially); the {\em update time} (the time to process each update); the {\em stretch} (the value of $\alpha$); and the {\em size} of the spanner (the number of edges).
+The update time is typically categorized into two types: \emph{amortized case} update time and \emph{worst case} update time. The more desirable one is the {\em worst-case} update time  which holds for every single update. This is in contrast to an {\em amortized} update time which holds ``on average''; i.e., for any $t$, an algorithm is said to have an amortized update time of $t$ if, for any $k$, the total time it spends to process the first $k$ updates is at most $kt$.
+
+Spanners and cut sparsifers are fundamental objects that have been studied extensively in various settings (e.g., \cite{AlthoferDDJS93,RodittyZ11,BaswanaS07,RodittyTZ05,DerbelMZ10,GrossmanP17,GhaffariK18,BenczurK15,FungHHP11,AhnGM12,AhnGM13}). 
+In the dynamic setting,  they have been actively studied  since 2005 (e.g. \cite{AusielloFI06,FeigenbaumKMSZ05,Baswana08,Elkin11,BernsteinR11,BaswanaKS12,BodwinK16,BernsteinFH19}). A fairly tight algorithm with amortized update time for maintaining dynamic spanners was   known in 2008 due to Baswana~et~al.~\cite{BaswanaKS12}. For any $k\geq 1$, their algorithm   maintains, with high probability, a $(2k-1)$-spanner of size  $\tilde{O}(kn^{1+1/k})$ in $O(k^{2}\log^{2}n)$  amortized update time\footnote{Throughout, $\tilde O$ hides $O(\polylog(n))$. With high probability (w.h.p.) means with probability at least $1-1/n^c$ for any constant $c>1$.}. 
+The stretch and size tradeoff is almost tight assuming  Erd\H{o}s' girth conjecture, which implies that a $(2k-1)$-spanner must contain $\Omega(n^{1+1/k})$ edges. 
+Recently, Bernstein et al. \cite{BernsteinFH19} showed how to ``de-amortize'' the result of Baswana~et~al.~\cite{BaswanaKS12}, giving an algorithm that  in $O(1)^k \log^3(n)$ {\em worst-case} update time maintains, w.h.p., a $(2k-1)$-spanner of size $\tilde O(n^{1+1/k})$.
+We refer the reader to 
+ \Cref{tab:spanner} for other related results and clear comparison. 
+For dynamic cut sparsifiers, the only result we are aware of is  \cite{AbrahamDKKP16}, which maintains a $(1+\epsilon)$-cut sparsifier in polylogarithmic worst-case update time. \cite{AbrahamDKKP16} can also maintain a $(1+\epsilon)$-spectral sparsifier within the same update time, but this holds only for the amortized update time.
+
+
+Similar to other dynamic algorithms, most existing dynamic spanner and cut sparsifier algorithms are {\em not} adaptive. The exceptions are the algorithms of \cite{AusielloFI06}, which can maintain 
+a $3$-spanner (respectively a $5$-spanner) of size $O(n^{1+1/2})$ (respectively  $O(n^{1+1/3})$) in $O(\Delta)$ time, where $\Delta$ is the maximum degree. These algorithms are deterministic, and thus work against an adaptive adversary. Since $\Delta$ can be as large as $\Omega(n)$, their update time is  rather inefficient as typically $\poly\log(n)$ or $n^{o(1)}$ update times are desired. Designing dynamic algorithms for this low update time is one of the major objectives of our paper.
+
+
+
+\global\long\def\H{\mathcal{H}}
+
+
+
+
+\paragraph{Challenges.} Developing efficient adaptive algorithms for maintaining graph sparsifiers posts great challenges in the general research program towards adaptive dynamic algorithms. 
+First, computing most sparsifiers inherently relies on the use of randomness. Even in the static setting, existing fast algorithms for constructing cut and spectral sparsifiers are all randomized, and  known deterministic algorithms   require  $\Omega(n^4)$ time~\cite{BatsonSS14,zouzias2012matrix}. In fact, a nearly-linear time deterministic algorithm for a certain cut sparsifier would resolve a major open problem about computing the minimum cut deterministically \cite{KawarabayashiT2015deterministic,GawrychowskiMW20,MukhopadhyayN2019weighted}.
+Thus, in contrast to other primitives,  such as the minimum spanning tree or approximate maximum matching, for which  efficient deterministic algorithms exist in the static setting, there is little chance to dynamically  maintain sparsifiers {\em deterministically}. (Deterministic dynamic algorithms always work against adaptive adversaries.) 
+
+Secondly, even if we allowed infinite update time and focused on the strictly simpler objective of minimizing the changes in the maintained sparsifier (the so-called {\em recourse} or {\em replacements} in online algorithms), it is entirely unclear from existing techniques whether it is possible to maintain such a sparsifier against an adaptive adversary while only making (amortized) $\polylog(n)$ changes to the sparsifier per update to the input graph. For example, an $O(\log n)$-spanner of $\tilde O(n)$ edges can be easily maintained with $\tilde O(n)$ recourse per update by replacing the entire spanner by a new one after every update. Is it possible that an adversary who can see the output spanner can make a few changes to the graph so that a new $O(\log n)$-spanner has to change completely? An answer to this question is unclear. This is in contrast to most dynamic graph primitives where bounding the changes is obvious even against adaptive adversaries. For example, it can be easily shown that the minimum spanning tree requires at most one edge insertion and one edge deletion after each update to the input graph. 
+
+
+
+Designing algorithms with low recourse is a prerequisite for fast dynamic algorithms, and there are several graph problems where low-recourse algorithms were the crucial bottleneck, e.g.~maximal independent set \cite{Censor-HillelHK16,AssadiOSS18sublinear_m,ChechikZ19,BehnezhadDHSS19,Monemizadeh19}, planar embeddings \cite{ChechikZ19,BehnezhadDHSS19}, and topological sorting \cite{BernsteinC18cycle}. In particular, the lack of recourse-efficient algorithms makes it very challenging to maintain sparsifiers against an adaptive adversary.
+
+
+
+\subsection{Our Results}
+We show how to dynamically maintain both spanners, cut sparsifiers, and spectral sparsifiers against an adaptive adversary in \emph{poly-logarithmic} update time and recourse. 
+We summarize these results as follows: 
+
+
+\begin{theorem}
+[Adaptive Spanner]\label{thm:main spanner}There is a randomized
+\emph{adaptive} algorithm that, given an $n$-vertex graph undergoing
+edge insertions and deletions, with high probability, explicitly maintains
+a $\polylog(n)$-spanner of size $\Otil(n)$ using $\polylog(n)$
+amortized update time.
+\end{theorem}
+
+\begin{theorem}
+[Adaptive Cut Sparsifier]\label{thm:main cut}There is a  randomized
+\emph{adaptive} algorithm that, given an $n$-vertex graph undergoing
+edge insertions and deletions and a parameter $k\ge1$, with high
+probability, maintains an $O(k)$-cut sparsifier of size $\tilde{O}(n)$
+using $\tilde{O}(n^{1/k})$ amortized update time, which is $\polylog(n)$
+time when $k=\log n$.
+\end{theorem}
+
+
+\begin{theorem}
+[Adaptive Spectral Sparsifier]\label{thm:main spectral adaptive}There is a  randomized
+\emph{adaptive} algorithm that, given an $n$-vertex graph undergoing
+edge insertions and deletions, with high
+probability, maintains an $\polylog(n)$-spectral sparsifier of size $\tilde{O}(n)$
+using $\polylog(n)$ amortized update time.
+\end{theorem}
+
+All results above hold even against a stronger adversary, called {\em randomness-adaptive} in \cite{NanongkaiS17}. This adversary can access the random bits previously used by our algorithms (but not the future random bits).
+\Cref{thm:main spanner} is the first algorithm with $o(n)$ update time against an adaptive adversary, and answers the open problem in \cite{AhmedB_survey}. The only previous adaptive algorithm is by \cite{AusielloFI06} which can take $O(n)$ update time. 
+No non-trivial dynamic adaptive algorithm for
+cut sparsifiers and spectral sparsifiers is known before \Cref{thm:main cut,thm:main spectral adaptive}. 
+
+Compared to results assuming the oblivious-adversary assumption (e.g.~\cite{BaswanaKS12,BernsteinFH19,AbrahamDKKP16}), our bounds are not as tight. For example,  \Cref{thm:main spanner} does not achieve the standard $(2k-1)$-spanner with $O(n^{1+1/k})$ edges. 
+One reason for this limitation is that it is not clear if such trade-off is possible even when we focus on the {\em recourse}, as discussed above.
+Maintaining spanners or other sparsifiers against adaptive adversaries with tight trade-offs and polylogarithmic recourse is a challenging barrier that is beyond the scope of this paper. 
+Additionally, the sparse-spanner regime studied in this paper is generally the most useful for applications to other problems (see discussion in \Cref{sec:intro:app}); getting a sharper trade-off would not lead to significant improvements for most of these applications. 
+
+
+All the above results can be \emph{deamortized}.\footnote{To do this, we use, e.g., the sparsification technique~\cite{EppsteinGIN97} and a sophisticated dynamic expander decomposition; see \Cref{sec:overview_worstcase} for an overview.}
+For example, a $2^{O(\sqrt{\log n}\log\log(n))}$-spanner
+of size $\Otil(n)$ can be maintained in $2^{O(\sqrt{\log n}\log\log(n))}$
+\emph{worst-case} update time. Also, for any $k$, a $2^{O(k\polylog(k))}$-cut
+sparsifier of size $\Otil(n)$ can be maintained in $\tilde{O}(n^{1/k})$
+worst-case time. 
+In particular, we can maintain an $O(\log^{*}n)$-cut
+sparsifier and an $O(1)$-cut sparsifier in $n^{o(1)}$ and $n^{\epsilon}$ time
+for any constant $\epsilon$, respectively.
+
+Our deamortization technique also implies, as a side result, the first non-trivial algorithm with \emph{worst-case} update time against an oblivious adversary for maintaining spectral sparsifiers. 
+
+\begin{theorem}
+[Oblivious Spectral Sparsifier]\label{cor:main spectral}There is
+a randomized algorithm against an oblivious adversary that, given
+an $n$-vertex graph undergoing edge insertions and deletions and
+$\epsilon\ge1/\polylog(n)$, with high probability, maintains a $(1+\epsilon)$-spectral
+sparsifier of size $n\cdot 2^{O(\sqrt{\log n})}$ using $2^{O(\log^{3/4}n)}$
+worst-case update time.
+\end{theorem}
+
+\noindent The previous algorithm by Abraham et al.~\cite{AbrahamDKKP16} maintains a $(1+\epsilon)$-spectral sparsifier
+of size $\Otil(n)$ using $\polylog(n)$ amortize update time. It
+was asked in the same paper if the update time can be made worst-case.
+\Cref{cor:main spectral} almost answers this open question
+modulo $n^{o(1)}$ factors.
+
+
+
+
+
+\subsection{Applications} \label{sec:intro:app}
+Our results imply several interesting applications.
+Our first set of applications are for the decremental $(1+\epsilon)$-approximate single-source shortest paths (SSSP) problem. 
+There has been a line of work \cite{BernsteinC16,Bernstein17,BernsteinChechikSparse,gutenberg2020deterministic} on fast adaptive algorithms for solving this problem.
+Although all these algorithms are adaptive, they share a drawback that they cannot return the shortest path itself; they can only maintain distance estimates.
+Very recently, Chuzhoy and Khanna~\cite{ChuzhoyK19} showed a partial fix to this issue for some algorithms \cite{BernsteinC16,Bernstein17} and consequently obtained impressive applications to static flow algorithms. 
+Unfortunately, this fix only applies in a more restricted setting, and moreover it is not clear how the technique from \cite{ChuzhoyK19} can be used to fix the same issue in  other algorithms (e.g.   \cite{BernsteinChechikSparse,gutenberg2020deterministic}).
+
+We show that our main result from \Cref{thm:main spanner} can be employed  in a consistent and simple way, such that  the path-reporting issue in all previous  algorithms in \cite{BernsteinC16,Bernstein17,BernsteinChechikSparse,gutenberg2020deterministic} can be fixed. This resolves an open question posed in multiple papers \cite{Bernstein17,gutenberg2020deterministic,ChuzhoyK19}. We summarize these applications below:
+
+\begin{restatable}[Fixing the path-reporting issue of \cite{BernsteinChechikSparse,gutenberg2020deterministic}]{corollary}{gutenbergExtension}\label{thm:sparseGraphSSSPWithPathQueryMainResult}
+For any decremental unweighted graph $G=(V,E)$, fixed source $s$, and constant $\epsilon > 0$, there is an adaptive algorithm $\mathcal{B}$ that maintains  the $(1+\epsilon)$-approximate distances from vertex $s$ to every vertex $v \in V$ \emph{and supports corresponding shortest path queries}. The algorithm $\mathcal{B}$ has expected total update time $mn^{0.5+o(1)}$, distance estimate query time $O(\log \log n)$ and shortest path query time $\tilde{O}(n)$. 
+\end{restatable}
+
+\Cref{thm:sparseGraphSSSPWithPathQueryMainResult} gives the first adaptive algorithm without the path-reporting issue that can take $o(n^2)$ total update time.
+The next algorithm works on weighted graphs and is near-optimal on dense graphs:
+
+\begin{restatable}[Fixing the path-reporting issue of \cite{BernsteinC16,Bernstein17}]{corollary}{bernsteinExtension}\label{thm:denseGraphSSSPWithPathQueryMainResult}
+For any decremental weighted graph $G=(V,E,w)$ with $W$ being the ratio between maximum and minimum edge weight, fixed source $s$, and $\epsilon > 0$, there is an adaptive algorithm $\mathcal{A}$ that maintains  the $(1+\epsilon)$-approximate distances from vertex $s$ to every vertex $v \in V$ \emph{and supports corresponding shortest path queries}. The algorithm $\mathcal{A}$ has expected total update time $\tilde{O}(n^2 \log W)$, distance estimate query time $O(\log \log (nW))$ and shortest path query time $\tilde{O}(n \log W)$. \end{restatable}
+
+\Cref{thm:denseGraphSSSPWithPathQueryMainResult} can be compared to two previous results  \cite{ChuzhoyK19,ChuzhoyS20} 
+In \cite{ChuzhoyK19}, their algorithm requires slower $n^{2+o(1)}\log W$ total update time, and needs to assume that the input graph undergoes only \emph{vertex} deletions which is more restrictive. So \Cref{thm:denseGraphSSSPWithPathQueryMainResult} strictly improves the algorithm by \cite{ChuzhoyK19}.
+In \cite{ChuzhoyS20}, they use very different techniques than ours and show an algorithm with   $n^{2+o(1)}\log W$ total update time, distance query time $O(\log \log (nW))$, shortest path query time $O(|P|n^{o(1)})$ when a path $P$ is returned, and is deterministic. This algorithm is incomparable to \Cref{thm:denseGraphSSSPWithPathQueryMainResult}. Our result has slightly faster total update time, but their algorithm is deterministic and guarantees faster shortest path query time. 
+
+By plugging \Cref{thm:denseGraphSSSPWithPathQueryMainResult} into the standard multiplicative weight update framework (e.g. \cite{GargK07,Fleischer00,ChuzhoyK19,Madry10}), we get the following:
+
+
+
+\begin{corollary}\label{thm:intro:flow applications}
+There exist $(1+\epsilon)$-approximate algorithms with expected running time $\tilde{O}(n^2)$ for the following problems: 
+\begin{enumerate}[noitemsep]
+    \item minimum-cost maximum $s$-$t$ flow in undirected vertex-capacitated graphs, and
+    \item minimum-cost maximum $s$-$t$ flow in undirected unit-edge-capacity graphs. 
+\end{enumerate}
+\end{corollary}
+
+\Cref{thm:intro:flow applications} slightly improves the results from \cite{ChuzhoyK19,ChuzhoyS20} with running time $n^{2+o(1)}$ to $\tilde{O}(n^2)$.\footnote{We note that the result of \cite{ChuzhoyS20} is deterministic.}
+
+
+
+The second set of applications are faster algorithms for variants of multi-commodity flow problems using \Cref{thm:main spanner}.
+For example, we achieve a static
+$\tilde{O}((n+k)n)$-time $\polylog(n)$-approximation algorithm for the \emph{congestion minimization} problem with $k$ demand pairs
+on unweighted vertex-capacitated graphs. This improves the $\tilde{O}((m+k)n)$-time
+$O(\log(n)/\log\log(n))$-approximation algorithms implied by Karakostas~\cite{Karakostas08} in terms of the running time at the cost of a worse approximation ratio. 
+See \Cref{sec:multiflow,sec:multiflow_proof} for more detail. 
+
+Finally,  we apply \Cref{cor:main spectral} to the problem of  maintaining \emph{effective resistance}. Durfee et~al.~\cite{DurfeeGGP18,DurfeeGGP18-older} presented a dynamic algorithm with
+$\tilde{O}(n^{6/7})$ amortized update time for $(1+\epsilon)$-approximately maintaining  the effective resistance between a fixed pair of nodes. Plugging our result in the algorithm
+of Durfee et al.~leads to an $n^{6/7+o(1)}$ worst-case update time. (Both of these results assume an oblivious
+adversary.)
+
+
+\subsection{Techniques}
+
+To prove the above results, the first key tool is the black-box reduction
+in \Cref{thm:meta} that allows us to focus on {\em almost-uniform-degree expanders}\footnote{Expanders are graphs with high conductance (see \Cref{sec:overview}). Intuitively, they are ``robustly connected'' graphs.}.
+\Cref{thm:meta} works for a large class of problems satisfying natural properties
+(defined in \Cref{sec:overview}) which includes spanners, cut sparsifiers,
+and spectral sparsifiers.
+Hence the theorem uses the term ``$\alpha$-approximate sparsifier'' without defining the exact type of sparsifier. 
+\begin{theorem}
+[Informal Blackbox Reduction, 
+see \Cref{def:amortized:decremental_algorithm} and \Cref{thm:amortized:fully_dynamic_weighted} for the formal statements]\label{thm:meta}Assume that there is an algorithm ${\cal A}$
+that can maintain an $\alpha$-approximate sparsifier on an $n$-vertex
+graph $G$ with the following promises:
+\begin{itemize}[noitemsep]
+\item $G$ undergoes batches of edge deletions\footnote{%
+That means, in each iteration the algorithm is given a set $D \subset E$ of edges that are to be deleted.} (isolated nodes are automatically removed from $G$),
+\item $G$ is unweighted, 
+\item after each batch of deletions, $G$ is an expander graph, and
+\item after each batch of deletions, $G$ has almost uniform degree, i.e.~the maximum degree
+$\Delta_{\max}$ and the minimum degree $\Delta_{\min}$ are within a
+$\polylog(n)$ factor. 
+\end{itemize}
+Then, there is another algorithm $\cal B$ with essentially the same amortized
+update time for maintaining an $\alpha$-approximate sparsifier of essentially
+the same size on a \emph{general weighted} graph undergoing both edge
+insertions and deletions.
+If $\cal A$ is adaptive or deterministic,
+then so is $\cal B$. 
+\end{theorem}
+
+As it is well-known that many problems become
+much easier on expanders (e.g.,~\cite{Trevisan05,SpielmanT04,Sherman13,JambulapatiS18,ChangS19,LSZ}), we believe that this
+reduction will be useful for future developments of dynamic algorithms. For example, if one can come up with
+an adaptive algorithm for maintaining $(1+\epsilon)$-cut sparsifiers on expanders,
+then one can immediately obtain the same result on general graphs. 
+
+Our second technique is a new sampling scheme called \emph{proactive resampling}:
+here we constantly re-sample parts of the input graph so that, independent of an adversary's computational power, a desired structure of the underlying graph can be always maintained; see \Cref{sec:overview} for a high-level discussion of this technique. Since there are still few known tools for designing algorithms that work against an adaptive adversary, we expect that our technique will prove useful for the design of other adaptive algorithms in the future. 
+
+
+We further extend the black-box reduction from \Cref{thm:meta} to algorithms with worst-case update time, which allows us to deamortize both \Cref{thm:main spanner} and \Cref{thm:main cut} with slightly worse guarantees. It also easily implies \Cref{cor:main spectral}. %
+
+
+
+\endinput
+
+
+
+
+
+\section{Introduction--OLD}
+
+
+
+We present a new and unified approach for dynamically maintaining spectral sparsifiers and spanners,
+with applications to dynamic effective resistance and static flow computation. 
+Our algorithms are conceptually different from previous dynamic spectral sparsifiers and spanners algorithms. 
+They are based on strengthened versions of the {\em expander decomposition framework} 
+introduced by Nanongkai, Saranurak and Wulff-Nilsen \cite{NanongkaiSW17,NanongkaiS17,Wulff-Nilsen17} 
+for maintaining dynamic spanning forests and minimum spanning forests. 
+Some of our algorithms are perhaps the simplest demonstrations of the utility of this framework. 
+Below we discuss our results before turning to the concepts used to obtain them. 
+
+\paragraph{The Problems.}
+Recall that for any integer $\alpha\geq 1$ an {\em $\alpha$-spanner} of a graph $G$ is a subgraph $H$ such that for any pair of nodes $(u,v)$, the distance between $u$ and $v$ in $H$ is at
+most $\alpha$ times their distance in $G$. 
+A \emph{$(1+\epsilon)$-spectral sparsifier} of $G$ is a graph $G'$ on the same vertex set such that the quadratic forms induced by the Laplacians of $G$ and $G'$ approximate one another up to a multiplicative $(1 + \epsilon)$, i.e. for every vector $x\in \mathbb{R}^n,$
+$x^{\top} L x \leq x^{\top} L' x \leq (1+\epsilon)x^{\top} L x,$ 
+where $L$ and $L'$ are the Laplacians of $G$ and $G'$ respectively. 
+If the inequality holds only for $x \in \{0,1\}^n$, then we say that $G'$ is a \emph{$(1+\epsilon)$-cut sparsifier} of $G$. 
+
+An algorithm for the \emph{dynamic $\alpha$-spanner} and \emph{$(1+\epsilon)$-spectral sparsifier} problems is given a weighted undirected $n$-node graph $G$ to preprocess and returns a spanner or spectral sparsifier $H$ of $G$. Then it has to handle a sequence of {\em updates}, where each update is an edge insertion or deletion of $G$. After each update, the algorithm outputs edges to be inserted and deleted to $H$ so that the updated $H$ remains an $\alpha$-spanner or $(1+\epsilon)$-spectral sparsifier of the updated $G$.
+
+The performance of dynamic algorithms is primarily measured by the {\em update time}, the time to handle each update.\footnote{The \emph{preprocessing time} which is the time to preprocess $G$ initially is also a concern. All our algorithms have almost-linear preprocessing time.}
+The update time is typically categorized into two types, {\em worst-case} and {\em amortized}. The more desirable one is {\em worst-case} update time which holds for every single update. This is in contrast with an {\em amortized} update time which holds ``on average''; i.e., for any $t$, an algorithm is said to have an amortized update time of $t$ if, for any $k$, the total time it spends to process the first $k$ updates is at most $kt$.
+
+
+
+
+\subsection{Our Results}
+
+Throughout, $n$ denotes the number of nodes, $m$ denotes the number of edges, 
+with high probability (w.h.p.) means with probability at least $1-1/n^c$ for any constant $c>1$, 
+and $\tilde O$ hides $\polylog(n)$ and $\poly(1/\epsilon)$.  
+For simplicity, we assume that edge weights are polynomially bounded in this section.
+
+
+\paragraph{Result 1: Spectral Sparsifiers with Worst-Case Update Time:} 
+Our first algorithm takes $n^{o(1)}$ {\em worst-case} update time 
+to maintain a graph $G'$ that is a $(1\pm\epsilon)$-spectral sparsifier 
+of size $n^{1+o(1)}$ with high probability. 
+This result addresses the open question by  Abraham~et~al. \cite{AbrahamDKKP16}, 
+who presented an algorithm with $\tilde O(1)$ {\em amortized} update time 
+for maintaining a $(1\pm\epsilon)$-spectral sparsifier size $\tilde O(n)$. 
+They could also achieve $\tilde O(1)$ {\em worst-case} update time, 
+but for a weaker notion of {\em $(1\pm\epsilon)$-cut sparsifier} 
+(recall that a $(1\pm\epsilon)$-spectral sparsifier is always a $(1\pm\epsilon)$-cut sparsifier).
+This result gives the first dynamic algorithm 
+for spectral sparsifiers with worst-case update time 
+that is faster than computing from scratch.%
+
+
+{\em Dynamic Effective Resistance:} 
+As an immediate consequence of our first result, 
+we can deamortize an algorithm of Durfee~et~al. \cite{DurfeeGGP18,DurfeeGGP18-older}. 
+The authors presented a dynamic algorithm for $(1\pm\epsilon)$-approximately maintaining 
+in $\tilde O(n^{6/7})$ amortized update time 
+the effective resistance between a pair of nodes 
+that is fixed from the beginning.%
+\footnote{The result can be found in \cite{DurfeeGGP18-older} 
+which is an older version of \cite{DurfeeGGP18}. 
+To our best knowledge, the result remains correct. 
+We thank Gramoz Goranci (private communication) for a clarification.} 
+Plugging our result in the algorithm of Durfee~et~al. \cite{DurfeeGGP18,DurfeeGGP18-older} 
+leads to an $n^{6/7+o(1)}$ worst-case update time. 
+
+
+
+\paragraph{Result 2: Spanners Against Adaptive Adversaries:}
+
+Our second algorithm takes $n^{o(1)}$  worst-case update time to maintain a graph $G'$ that is a $n^{o(1)}$-spanner of size $n^{1+o(1)}$ with high probability. 
+Importantly, this algorithm works against {\em adaptive adversaries}, meaning that an update to the input graph may depend on the algorithm's outputs (i.e. the maintained spanner). No previous algorithms were known which achieves this in $o(n)$ update time. This is in sharp contrast with the fastest algorithms without such property which can maintain, e.g., an $O(\sqrt{\log n})$-spanner of size  $n^{1+o(1)}$ in $n^{o(1)}$ worst-case update time w.h.p.~\cite{BernsteinFH19} (see \Cref{tab:spanner} in \Cref{sec:tables} and \Cref{sec:related} for more details).
+This in fact reflects a challenge that is becoming a central issue in dynamic algorithms research (e.g. \cite{ChuzhoyK19,BernsteinC16,Bernstein17,BernsteinChechikSparse,NanongkaiSW17,NanongkaiS17}), where the fastest algorithms that can handle adaptive adversaries are critically slower than those that cannot (see, e.g., \Cref{tab:adaptive} in \Cref{sec:tables}).
+Our second result addresses this challenge for dynamic spanners. 
+
+
+
+
+
+
+
+{\em Recourse:} Our result also addresses an open on the recourse, the number of modifications to the spanner without concerning the time complexity.  Bounding the recourse is a challenging research topic that has been actively studied for, e.g., set cover \cite{GuptaK0P17}, maximum matching \cite{BernsteinHR18},  Steiner trees \cite{LackiOPSZ15,GuGK13,GuptaK14,ImaseW91,MegowSVW16}, and flows~\cite{GuptaKS14}. Prior to our work, no $o(n)$ recourse bound was known for maintaining a spanner deterministically or even against adaptive adversaries. (An $\tilde O(n)$ recourse bound can be trivially obtained for maintaining an $O(\log n)$-spanner of size $\tilde O(n)$ by constructing a new spanner after every update.)
+Note that the update time is obviously an upper bound of the recourse; thus our second algorithm gives the first $o(n)$ recourse bound against adaptive adversaries. Further, it can be easily modified to become a deterministic algorithm which can maintain an $\polylog(n)$-spanner with $\tilde O(1)$ amortized recourse, see \Cref{sec:recourse}.
+
+Note that our algorithm can also replace much of the recent short-cycle decomposition algorithm of Chu et al. \cite{ChuGPSSW18}: It was pointed out in \cite{ChuGPSSW18} that a rather intricate method could have been avoided if an efficient dynamic spanner algorithm against adaptive adversaries existed. Our algorithm suffices for precisely this purpose. However, this does not improve the running time of the more recent results \cite{LiuSY19,SaranurakW19,ParterY19}.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\paragraph{Result 3: Data Structure Against Adaptive Adversaries, with Queries:} 
+Our third algorithm does not maintain a spanner or spectral sparsifier all the time, 
+but can return them when queried. 
+It takes polylogarithmic amortized time to process each edge update 
+and takes $\widetilde{O}(n)$ worst-case time to output a $\polylog(n)$-spanner 
+and a $(1+\epsilon)$-spectral sparsifier of size $\tilde O(n)$ when they are queried. 
+Like the second algorithm,  it works against adaptive adversaries. 
+
+This dynamic spectral sparsifier also implies a dynamic Laplacian solver that holds against adaptive adversaries.
+This dynamic algorithm supports updates in polylogarithmic amortized time 
+and solving any system in the Laplacian in $\tilde{O}(n)$ time.
+
+{\em Congestion Minimization and Multi-commodity Flow:} 
+We can use the above algorithm in the multiplicative-weight update framework 
+to solve the (static) {\em vertex-capacitated congestion minimization problem} faster. 
+In this problem, we are given an undirected $n$-vertex graph $G=(V,E)$
+with vertex capacities $c(v)\in[1,C]$ for vertices $v\in V$ 
+and $k$ demand pairs $(s_{1},t_{1}),\dots,(s_{k},t_{k})$. 
+We need to find a collection of $k$ paths $\text{\ensuremath{\P}}=\{P_{1},\dots,P_{k}\}$
+where $P_{i}$ is a path from $s_{i}$ to $t_{i}$ 
+such that \emph{congestion induced by $\P$},
+defined as $\max_{v}\frac{|\{i\mid v\in P_{i}\}|}{c(v)}$,
+is minimized. 
+We achieve a static $\tilde O((n+k)n\log C)$-time $\polylog(n)$-approximation algorithm 
+for the congestion minimization problem with $k$ demand pairs on unweighted vertex-capacitated graphs. 
+This improves the $\tilde{O}((m+k)n\log C)$-time $O(\log(n)/\log\log(n))$-approximation algorithms 
+implied by Karakostas \cite{Karakostas08} in terms of the running time at the cost of a worse approximation ratio. 
+As an intermediate step, we obtain $\polylog(n)$-approximation algorithms for maximum throughput
+flow and maximum concurrent flow with $k$ commodities with running time $\tilde O(n^{2})$ and $\tilde O((n+k)n)$ respectively; 
+see \Cref{tab:multiflow} in \Cref{sec:tables}.
+
+
+
+
+\subsection{Techniques} \label{sec:techniques}
+Our approach is based on strengthened versions 
+of the {\em expander decomposition framework} 
+introduced by Nanongkai, Saranurak and Wulff-Nilsen \cite{NanongkaiSW17,NanongkaiS17,Wulff-Nilsen17} 
+for maintaining dynamic spanning forest and minimum spanning forests, 
+and has later found another application in decremental single-source shortest paths \cite{ChuzhoyK19}. 
+To the best of our knowledge, our spectral sparsifier algorithms 
+are the simplest demonstrations of the use of this framework. 
+We also introduce concepts for constructing spanners 
+that we believe are new even in the static setting. 
+Also might be of an independent interest is the adaptation of 
+the {\em distributed congestion minimization algorithms} \cite{GhaffariKS17,GhaffariL18}, 
+making them useful in the dynamic setting. 
+
+
+
+Our approach for dynamic spectral sparsifiers is very different 
+from the previous approach by Abraham~et~al. \cite{AbrahamDKKP16}. 
+Their algorithm (with amortized update time) 
+relies on maintaining {\em dynamic spanners} 
+with a certain property called {\em monotonicity}. 
+If one wants to guarantee (say) $n^{o(1)}$ worst-case update time 
+for maintaining a spectral sparsifier via the approach of Abraham~et~al., 
+one needs to maintain such spanners in $n^{o(1)}$ worst-case update time. 
+Unfortunately, existing algorithms 
+that can maintain spanners in $n^{o(1)}$ worst-case update time (e.g. \cite{BernsteinFH19}) 
+do not guarantee the monotonicity property, 
+and guaranteeing such property seems difficult.\footnote{%
+We thank Sebastian Forster for pointing out this issue.} 
+
+In contrast to the approach of Abraham~et~al., 
+we start with a simple static construction 
+of a spectral sparsifier of an expander based on edge sampling.  We then leverage this to general dynamic graphs $G$ 
+via the expander decomposition framework \cite{NanongkaiSW17,NanongkaiS17,Wulff-Nilsen17,SaranurakW19}.
+Essentially, the framework consists of three tools, 
+where we refer to a graph with conductance at least $1/n^{o(1)}$ as an expander:
+
+\begin{enumerate}[noitemsep,nolistsep]
+    \item a {\em static expander decomposition} algorithm 
+    that decomposes nodes into expanders with $o(m)$ edges between the expanders \cite{SaranurakW19}, 
+    \item a {\em pruning} algorithm that, given a graph that is an expander originally, 
+    repeatedly removes (``prunes'') some edges from the graph 
+    so that the remaining part is an expander~\cite{SaranurakW19}, 
+    and 
+    \item sparsification techniques in the style of Eppstein~et~al.~\cite{EppsteinGIN97} 
+    which make some dynamic graph algorithms on sparse graphs work on general graphs. 
+\end{enumerate}
+
+
+Roughly speaking, these tools allow us to maintain 
+a partition of edges in a given dynamic graph into expanders 
+and run our algorithm on each expander separately. 
+These ideas are already enough for our first and third algorithm. 
+Our second algorithm is also based on the same framework, 
+but needs a more sophisticated static construction on expanders. 
+It is based on {\em embedding} a sparse expander $H$ into a potentially dense expander $G$.  
+It can be shown that, if every edge in $H$ corresponds to a short path in $G$ 
+and each edge in $G$ is contained in only a few such short paths, 
+then a union of these short paths give a spanner of $G$. 
+This leads to the need to solve the {\em congestion minimization} problem on expanders, 
+which we can adapt the recent distributed algorithms of \cite{GhaffariKS17,GhaffariL18} to solve. 
+To the best of our knowledge, no previous spanner constructions are based on the expander embedding concept. 
+
+
+On a technical note, to implement the above ideas 
+we have to strengthen the expander decomposition framework in several places. 
+First, the above embedding algorithm requires 
+that the expanders are of {\em almost uniform degree}, 
+i.e. the average degree is close to the min degree. 
+Because of this, we need to modify the static expander decomposition algorithm \cite{SaranurakW19} 
+to guarantee this property.
+Secondly, previous expander pruning algorithm 
+either only guarantees an amortized update time \cite{SaranurakW19} 
+or only works in constant-degree expanders \cite{NanongkaiSW17}; 
+we extend it to guarantee a worst-case update time in general expanders. 
+Lastly, the previous sparsification technique of \cite{EppsteinGIN97} are for unweighted graphs 
+and the object maintained by the algorithm must satisfy some properties 
+which we call the \emph{nested property} and the \emph{stable property}. 
+We extend it to handle weighted graphs and show that, 
+if we are willing to pay an $n^{o(1)}$ factor in the update time, 
+then the nested property can be weakened and the stable property can be removed.  
+
+We provide an overview of the above ideas in greater detail in \Cref{sec:overview}. 
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,196 @@
+\section{Fully-Dynamic Algorithms via Edge Sparsifiers}
+\label{sec:mainSec}
+
+In this section, we prove our main theorem using our novel edge sparsifiers from \Cref{sec:mst} and \Cref{sec:2edgeconn}. 
+
+\mainThm*
+
+We first describe in \Cref{subsec:completeMST} how to obtain a fully-dynamic minimum spanning forest algorithm by giving a framework that interleaves vertex sparsification with the edge sparsifier from \Cref{thm:edgeSparsifierMST}. We then show in \Cref{subsec:complete2EdgeConn} how to adapt this framework to get fully-dynamic $2$-edge connectivity.
+
+\subsection{Fully-Dynamic Minimum Spanning Tree}
+\label{subsec:completeMST}
+
+To simplify the exposition, we first describe an algorithm that achieves only \emph{amortized} update time $\tilde{O}(1)$. We later discuss how to de-amortize the algorithm using standard techniques.
+
+The algorithm maintains a hierarchy over $\Lambda + 1$ layers for $\Lambda = \ceil{\log_2 m} + 4$.
+At initialization and after every update, we update the hierarchy one layer after another in increasing order of $i$, i.e., we process layer $i$ before processing layer $i+1$. We let time $t$ refer to the number of updates to $G$; that is, initialization takes place at time $0$, and the processing after the $t$-th update to $G$ takes place at time $t$. We define for $0 \leq i \leq \Lambda$, $x_i \defeq \ceil{2^{\Lambda - i - 8}/ ((\Lambda+1)\eta)}$ where $\eta = \tilde{O}(1)$ is a universal upper bound on the recourse obtained by algorithms in \Cref{thm:edgeSparsifierMST} or \Cref{thm:edgeSparsifier2conn}. Then, we \emph{(re-)initialize} layer $i$ at every time step $t$ divisible by $x_i$. That is, we remove all information stored at level $i$ and recompute it. By construction, if we (re-)initialize layer $i$, then we also (re-)initialize all layers $j > i$.
+
+For each layer $0 \leq i \leq \Lambda$, we maintain a graph $G_i$. Intuitively, as $i$ increases, $G_i$ gets closer to a spanning forest. Formally, we maintain the following invariant.
+
+\begin{restatable}{invariant}{keyInv}\label{inv:keyInv}
+At any time, $G = G_0 \supseteq G_1 \supseteq G_2 \supseteq \cdots \supseteq G_{\Lambda}$, and for any layer $i \in [\Lambda]$, we have:
+\begin{enumerate}
+    \item $|E(G_i)| \leq n-\text{(\#connected components in $G$)}  + m/2^i$, and
+    \item $G_i$ spans $G$, i.e., $\text{(\#connected components in $G_i$)} = \text{(\#connected components in $G$)}$.
+\end{enumerate}
+\end{restatable}
+
+To this end, we use the edge sparsifiers developed in the first part of the article, and achieve vertex sparsification simply by contracting paths to off-forest edges and periodic rebuilds (it is this part that requires amortization). We have at all times $G_0 = G$ and $F_0 = (V, \emptyset)$. More concretely, at time $t$, at each layer $i = 1, \ldots, \Lambda$, 
+\begin{itemize}
+    \item \underline{If $t$ is divisible by $x_i$:} $F_i$ is (re-)initialized to be a  minimum spanning forest of $G_{i-1}$ (i.e., a forest spanning the connected components of $G_{i-1}$ with minimum weight). Let $\bar{E}_{i} = E(G_{i-1}) \setminus F_{i}$ be the off-forest edges. Let $V(\bar{E}_{i})$ denote the set of endpoints of $\bar{E}_{i}$. Let $B_i$ be the set of branching vertices of $V(\bar{E}_i)$ in $F_i$, i.e., the minimal set such that for every $u,v \in V(\bar{E}_i)$, their least common ancestor (we can arbitrarily assign $F_i$ a root vertex) in $F_i$ (if one exists) is in $B_i$.
+
+    The algorithm computes the Steiner forest $\bar{F}_i$ of $F_i$ with respect to $B_i \cup V(\bar{E}_i)$, that is, the forest obtained from $F_i$ by greedily removing degree-1 vertices that are not in $B_i \cup V(\bar{E}_i)$ and then replacing maximal path segments in $F_i$ that are internally vertex-disjoint with $B_i \cup V(\bar{E}_i)$ by edges between the path's endpoints, taking the maximum weight of any edge on the path. For every edge $e \in F_i$, we denote by $\bar{e}$ the edge in $\bar{F}_i$ that was obtained from contracting the unique path containing $e$, and define $\bar{e}$ to be $\bot$ if no such path exists. For convenience, we define for $e \in \bar{E}_i$, $\bar{e} = e$.
+
+    The algorithm then computes the reduced graph $\bar{G}_i = \bar{F}_i \cup \bar{E}_i$.  Finally, we (re-)initialize the edge sparsifier data structure $\mathcal{D}_i$ from \Cref{thm:edgeSparsifierMST} on $\bar{G}_i$ and forest $\bar{F}_i$ to maintain a sparsifier $\bar{H}_i$. Then, $G_i$ is (re-)initialized to $G_i = F_i \cup (\bar{H}_i \setminus \bar{F}_i)$. 
+    
+    \item \underline{Otherwise:} We distinguish by updates:
+    \begin{itemize}
+        \item \underline{for every edge $e$ inserted into $G_{i-1}$:} the edge $e$ is also added to $G_i$.
+        \item \underline{for every edge $e$ deleted from $G_{i-1}$:} we first remove $e$ from $G_i$ if exists. Then,
+        \begin{itemize}
+            \item \underline{if $e \in F_i$:} then we remove it from $F_i$ and remove $\bar{e}$ from $\bar{G}_i$ (and thus $\bar{F}_i$).
+            \item \underline{if $e \in G_{i-1} \setminus F_i$:} we remove $e$ from $\bar{G}_{i}$.
+        \end{itemize}
+        We forward the updates to $\bar{G}_i$ to $\mathcal{D}_i$ and add the additional edges added to the sparsifier $\bar{H}_i$ to $G_i$.  
+    \end{itemize}
+\end{itemize}
+
+This completes the high-level overview of our algorithm. We next prove that \Cref{inv:keyInv} remains correct, and analyze the runtime of the above algorithm.
+
+\paragraph{Correctness of the Algorithm.} We start by establishing our invariant.
+
+\keyInv*
+\begin{proof}
+    We have $G_0 = G$ and $F_0 = (V, \emptyset)$ by definition. The property $G_{i-1} \supseteq G_{i}$ is straightforward from the definition of the algorithm. The fact that $G_i$ spans $G$ follows from our definition of $G_i$, $\bar{G}_i$, and the property from \Cref{thm:edgeSparsifierMST} that preserves the MSF of the input graph.
+
+    We prove the invariant by induction on the time $t$ and the layer $i$. Let us consider any layer $i$. Let us again distinguish between (re-)initialization and normal time steps and prove slightly strengthened claims:
+\begin{itemize}
+    \item \underline{$t$ divisible by $x_i$:} By induction, the graph $G_{i-1}$ satisfies 
+    \[|E(G_{i-1})| \leq n-\text{(\#connected components in $G_{i - 1}$)}  + m/2^{i-1}.\]
+    Thus, there are at most $m/2^{i-1}$ off-forest edges $\bar{E}_i$ as any spanning forest $F_i$ of $G_{i-1}$ has $n-\text{(\#connected components in $G_{i - 1}$)}$ edges.
+    
+    We can therefore upper bound the number of endpoints $V(\bar{E}_i)$ trivially by $2\cdot m/2^{i-1}$, and it is well-known that the branching set of a spanning forest is at most as large as the underlying set. Thus, $|V(\bar{E}_i) \cup B_i| \leq 4 \cdot m/2^{i - 1}$. 
+    
+    Since $\bar{F}_i$ is a forest over vertex set $V(\bar{E}_i) \cup B_i$, it has at most $4 \cdot m/2^{i-1} - 1$ edges. Thus, $\bar{G}_i = \bar{F}_i \cup \bar{E}_i$ consists of at most $m_i = 5 \cdot m/2^{i-1}$ edges. Thus, $\bar{H}_i \setminus \bar{F}_i$ contains at most $m_i/16 < m/2^i$ edges. Since $G_i$ is set to $F_i \cup (\bar{H}_i \setminus \bar{F}_i)$, we have 
+    \[
+        |E(G_{i})| \leq n-\text{(\#connected components in $G_i$)} + m/2^i.
+    \]
+    \item \underline{Otherwise:} first, note that deleting an edge in $G_i$ increases the number of connected components by at most $1$, so this update cannot make the inequality untrue.
+
+    If $e$ is inserted into $G$, it is simply added to every graph $G_i$ that is not (re-)initialized. Thus, there is only a single edge added to $G_i$. On the other hand, a deletion in $G_{i-1}$ results in at most one deletion in $\bar{G}_i$. By definition of $\eta$, this results in at most $\eta$ additional edges in $\bar{H}_i$, which are then added to $G_i$. But note that each deletion in $G_{i-1}$ results in only a single deletion in $G_{i}$. Thus, for $0 < j \leq i$, a deletion in $G$ causes at most a single deletion in each $G_{j-1}$, which causes $\eta$ insertions into $\bar{H}_{j}$, which are then added to $G_j$. Note that here we implicitly exploit that if $t$ is not divisible by $x_i$, then it is not divisible by $x_j$ for $j \leq i$. Thus, in either case, a single update to $G$ causes at most $(i+1)\eta \leq (\Lambda+1)\eta$ edge insertions to $G_i$.
+
+    Since at most $t - \lfloor t / x_i\rfloor x_i \leq x_i$ time steps have passed since the last (re-)initialization of $G_i$, we conclude 
+    \begin{align*}
+        |E(G_i)| &\leq n-\text{(\#connected components in $G_i$)} + m_i / 16 + x_i \cdot (\Lambda+1)\eta \\&\leq n-\text{(\#connected components in $G_i$)} + m/2^{i}.
+    \end{align*}
+    Note that we can assume $x_i > 1$ (since otherwise, layer $i$ is (re-)initialized at every time step), which yields $x_i \cdot (\Lambda + 1)\eta \leq 2^{\Lambda - i - 7} \leq \frac{1}{4} \cdot \frac{m}{2^i}$. \qedhere 
+\end{itemize}
+\end{proof}
+
+Next, we prove that each graph $G_i$ contains the minimum spanning forest of $G$.
+
+\begin{claim}\label{clm:mstContained}
+    At any stage, for any layer $i$, $\msf(G_i) = \msf(G)$.
+\end{claim}
+
+\begin{proof}
+    We prove the claim by induction on the time $t$ and layer $i$. Whenever $G_i$ is (re-)initialized, we compute $F_i = \msf(G_{i-1})$ and add $F_i$ to $G_i$. Thus, clearly, at times $t$ divisible by $x_i$, we have $\msf(G_i) = F_i = \msf(G_{i - 1}) = \msf(G)$, where we use the induction hypothesis in the last equality.
+
+    For any other time $t$, we may have two cases. If a new edge $e$ is inserted into $G^{(t-1)}$ to obtain $G^{(t)}$, we promptly add it to $G_0, G_1, \ldots, G_i$. Then
+    \[
+        \msf(G^{(t)}) = \msf(G^{(t-1)} \cup \{e\}) = \msf(G^{(t-1)}_i \cup \{e\}) = \msf(G^{(t)}_i),
+    \]
+    as desired. Otherwise, an edge $e$ is deleted from $G^{(t-1)}$ to obtain $G^{(t)}$. But note that the edges not inserted into $G_i$ are only the edges in the original set $\bar{E}_i$ that have since not been added by the data structure $\mathcal{D}_i$ to $\bar{H}_i$. From the construction of $\bar{G}_i$ and the property of \Cref{thm:edgeSparsifierMST} that we always have $\msf(\bar{G}_i) = \msf(\bar{H}_i)$, we get that, again, the minimum spanning forest of $G$ is in $G_i$.    
+\end{proof}
+
+We immediately get that the forest $F_{\Lambda}$ is a minimum spanning forest.
+
+\begin{corollary}
+At any stage, $F_{\Lambda}$ is a minimum spanning forest of $G$.
+\end{corollary}
+\begin{proof}
+    Follows directly from the second property of \Cref{inv:keyInv} and \Cref{clm:mstContained}.
+\end{proof}
+
+\paragraph{Runtime Analysis.}
+
+We first bound the size of instances.
+
+\begin{claim}\label{clm:instanceSize}
+    At any stage, for any layer $0 \leq i \leq \Lambda$, $G_i \setminus F_i$ contains at most $m/2^{i} + x_i$ edges.
+\end{claim}
+
+\begin{proof}
+    By \Cref{inv:keyInv}, at all times we have $|E(G_i)| \leq n - c(G_i) + m/2^i$. At the most recent (re-)initialization, $F_i$ is a spanning forest of $G_{i - 1}$ (and thus spans $G_i$), so it has $n - c(G_i)$ edges where $c(G_i)$ is the number of components of $G_i$. Over the at most $x_i$ update steps since that (re-)initialization, each update to $G$ results in at most one edge deletion in $F_i$ and no insertions into $F_i$, so $|F_i| \geq n - c(G_i) - x_i$. Therefore,
+    \[
+        |E(G_i) \setminus F_i| = |E(G_i)| - |F_i| \leq \left(n - c(G_i) + \frac{m}{2^i}\right) - \left(n - c(G_i) - x_i\right) = \frac{m}{2^i} + x_i. \qedhere
+    \]
+\end{proof}
+
+\begin{lemma}
+    \label{lma:runtime}
+    There is a fully-dynamic graph algorithm for the \textup{\textsc{MSF}} problem with $\tilde{O}(1)$ amortized update time. The algorithm is Las-Vegas randomized, i.e., it succeeds at each update with high probability, and reports in the case of failure. The algorithm works against an adaptive adversary.
+\end{lemma}
+
+\begin{proof}
+    To implement the above framework efficiently, we maintain each forest $F_i$ in a link-cut tree data structure where each edge update requires $O(\log n)$ worst-case update time. This allows us to query the least common ancestor of any two vertices in $O(\log n)$ worst-case time.
+
+    Let us first compute the cost of a (re-)initialization at layer $i$. We can make a copy of the link-cut data structure of $F_{i-1}$ in $\tilde{O}(1)$ worst-case time (using persistence \cite{driscoll1986making}). We can then compute the minimum spanning forest of $G_i$ as follows: we find the branching set $B$ of $V(E(G_{i-1}\setminus F_{i-1}))$, and compute the reduced forest $\bar{F}_{i}$ where degree $1$ vertices that are not in $B \cup V(E(G_{i-1}\setminus F_{i-1}))$ are greedily removed and maximal path segments that are internally vertex-disjoint to $B \cup V(E(G_{i-1}\setminus F_{i-1}))$ are contracted, taking the maximum weight of any edge on the path. We can construct this graph in $\tilde{O}(m/2^{i})$ time since $|E(G_{i-1}\setminus F_{i-1})| \leq m/2^{i}$ by \Cref{inv:keyInv} and the fact that $F_{i-1}$ is initially spanning all connected components and has undergone at most $x_{i-1} \leq m/2^{i-1}$ edge deletions (which bounds the number of connected components that it spans). The new minimum spanning forest $F_i$ can then be obtained by constructing the minimum spanning forest on the reduced graph and making appropriate changes to $F_{i-1}$. Again, this can be implemented straightforwardly in time $\tilde{O}(m/2^i)$. The same argument upper bounds the size of the reduced graph $\bar{G}_i$ that is constructed and input to the algorithm from \Cref{thm:edgeSparsifierMST}, which again only requires $\tilde{O}(m/2^i)$ initialization time. Since layer $i$ is (re-)initialized every $x_i$ time steps, the amortized update time is $\tilde{O}(m/2^i \cdot 1/x_i) = \tilde{O}(1)$, as desired.
+
+    Further, each update at layer $i$ costs at most $\tilde{O}(1)$ time. There are only this many updates to $G_{i}$ for a single update to $G$, and each update is almost immediately forwarded to the data structure $\mathcal{D}_i$, which processes each update in time $\tilde{O}(1)$ by \Cref{thm:edgeSparsifierMST}.
+
+    Since each edge sparsification algorithm from \Cref{thm:edgeSparsifierMST} succeeds with high probability or reports failure, so does our algorithm, as we can simply forward the reporting.
+\end{proof}
+
+\paragraph{De-amortization.} 
+
+Lastly, we claim that \Cref{lma:runtime} can be de-amortized to achieve a worst-case $\tilde{O}(1)$ update time. Standard de-amortization techniques suggest mitigating the issue of high rebuild costs at a time step by initializing in the background, running at each stage only $\tilde{O}(1)$ operations, and only (re-)initializing the data structures once the rebuild is completed. This requires planning for delays, which causes us to use shorter rebuild periods $x_i$ to enforce the properties above. This increases the runtime only by a constant factor. We refer the reader to \cite{meierhans2026dynamic} for a more thorough discussion of such techniques and how they can be applied to this framework.
+
+\subsection{Fully-Dynamic 2-Edge Connectivity}
+\label{subsec:complete2EdgeConn}
+
+For $2$-Edge-Connectivity, we suggest the same algorithm as presented in \Cref{subsec:completeMST} with two simple modifications:
+\begin{enumerate}
+    \item When (re-)initializing a layer $i$, instead of letting $F_i$ be the minimum spanning forest of $G_i$, we let $F_{i}$ be an arbitrary spanning forest of $G_{i-1}$ that extends $F_{i-1}$, i.e., $F_{i-1} \subseteq F_i$.
+    \item For the edge sparsification data structure  $\mathcal{D}_i$, we take the algorithm from \Cref{thm:edgeSparsifier2conn} instead of \Cref{thm:edgeSparsifierMST}. 
+\end{enumerate}
+It is not hard to see that the proof of \Cref{inv:keyInv} and the runtime analysis in \Cref{lma:runtime} (and its de-amortization) are unaffected by these changes. Additionally, by (re-)initializing $F_i$ as an extension of $F_{i-1}$, we have that $F_0 = (V, \emptyset) \subseteq F_1 \subseteq F_2 \subseteq \ldots \subseteq F_{\Lambda}$ at all times.
+
+\paragraph{Implementing $2$-Edge Connectivity Queries.}
+
+To implement queries, we use the nestedness property of these forests: for each data structure $\mathcal{D}_i$, we obtain, along with the sparsifier $\bar{H}_i$, a set $\bar{N}_i$ of all edges that are non-bridges in $\bar{G}_i$. Recall that $\bar{G}_i = \bar{F}_i \cup \bar{E}_i$. Each edge $e =xy \in \bar{F}_i$ corresponds to a path in $F_i$, and thus in $F_{\Lambda}$ by nestedness. Recall that $\bar{E}_i \subseteq E$. Now, for each edge $\bar{e} = xy \in \bar{N}_i$:
+\begin{itemize}
+    \item \underline{if $\bar{e} \in \bar{F}_i$:} then we mark all edges on the $x$-to-$y$ path in $F_{\Lambda}$ as covered. 
+    \item \underline{otherwise:} we have $\bar{e} \in \bar{E}_i \subseteq E$, and we simply cover $e = \bar{e}$. 
+\end{itemize}
+
+Upon query, we return that $G$ is $2$-edge connected if and only if $G$ is connected and every edge in $F_{\Lambda}$ is covered. Upon query for arbitrary vertices $u,v \in V$, we return that $u,v$ are $2$-edge connected if and only if there is a $u$-to-$v$ path in $F_{\Lambda}$ and every edge on the path is covered.
+
+We next prove the correctness of our query implementation.
+
+\paragraph{Correctness of the Query.} We first prove the following basic claim on the usefulness of the covering information on reduced graphs $\bar{G}_i$.
+
+\begin{claim}\label{clm:reducedGraphCorrespondence}
+For every layer $i$, and edge $e \in G_i$, we have that if $\bar{e} = \bot$, then $e$ is a bridge in $G_i$, and otherwise, $e$ is $2$-edge connected in $G_i$ if and only if $\bar{e}$ is $2$-edge connected in $\bar{G}_i$.
+\end{claim}
+\begin{proof}
+Any edge that is incident to a degree $1$ vertex is clearly a bridge. Removing a bridge from a graph does not change the connectivity of any other edge. Thus, greedily removing degree $1$ vertices in $F_i$ that are not in $B_i \cup V(\bar{E}_i)$ (and thus also have degree $1$ in $G_{i-1}$) can only remove bridges of $G_{i-1}$.
+
+For the remaining edges of $G_{i-1}$, some paths where all internal vertices have degree $2$ are contracted into a single edge to obtain $\bar{G}_i$. Note that the endpoints of an edge $e = xy$ are $2$-edge connected if and only if $e$ is on some cycle in $G_{i-1}$. But for a degree $2$ vertex $x$, both incident edges must be on any such cycle, and thus $x$ can be contracted into one of its neighbors. Since a one-to-one correspondence between cycles can be established, this also does not affect the $2$-edge connectivity of any other edge in the graph. The claim follows.
+\end{proof}
+
+\begin{claim}[Correctness of Covering Information]\label{clm:iCovered}
+    For any layer $i$, we say that an edge $e \in E$ is $i$-covered if it is covered by any of the sets $\bar{N}_1, \bar{N}_2, \ldots, \bar{N}_i$. For every edge $e \in G_i$, if it is $i$-covered, then its endpoints are $2$-edge connected in $G$. Otherwise, it is $2$-edge connected in $G$ if and only if it is $2$-edge connected in $G_i$.
+\end{claim}
+\begin{proof}
+We prove the claim by induction on $i$. For $i = 0$, the claim is vacuously true since $G_0 = G$. For $i > 0$, we have that $G_i$ is the pre-image of the sparsifier $\bar{H}_i$ w.r.t. $F_i$ of the reduced graph $\bar{G}_i$. By \Cref{clm:reducedGraphCorrespondence} and \Cref{thm:edgeSparsifier2conn}, the claim follows.
+\end{proof}
+
+We have, from \Cref{clm:iCovered} and $G_{\Lambda} = F_{\Lambda}$ spanning the same components as $G$ (by \Cref{inv:keyInv}), that every edge in $\bar{F}_{\Lambda}$ is covered if and only if it is $2$-edge connected in $G$. It remains to allude to the well-known fact (see, for example, \cite{frederickson1997ambivalent}) that every two vertices $x,y \in V$ are $2$-edge connected in $G$ if and only if, for a maximal spanning forest $F_{\Lambda}$ of $G$, each edge on the $x$-to-$y$ path in $F_{\Lambda}$ is $2$-edge connected. 
+
+\paragraph{Runtime Analysis.} It remains to give a runtime analysis.
+
+\begin{claim}[Runtime for Covering Information]
+The above algorithm can be implemented to run with initialization time $\tilde{O}(m)$, worst-case update and query time $\tilde{O}(1)$. The algorithm succeeds w.h.p. and withstands an adaptive adversary.
+\end{claim}
+\begin{proof}
+Since \Cref{lma:runtime} (and its de-amortization) extends, we only analyze the additional overhead from organizing covering information. 
+
+To this end, we use a link-cut data structure to maintain the forest $F_{\Lambda}$ explicitly along with the covering information. That is, for every layer $i$ and edge $\bar{e} \in \bar{N}_i$, if $\bar{e} = xy \in \bar{F}_i$, we add one unit of mass to each edge on the $x$-to-$y$ path in $F_{\Lambda}$, and if it is an edge $\bar{e} = e \in F_{\Lambda}$, we simply add one unit of mass to this edge. We maintain with each edge $e \in F_{\Lambda}$ a counter $\Delta(e)$ that tracks the number of times that some unit of mass was added. Note that adding or subtracting one unit of mass to a path/edge can be done in $\tilde{O}(1)$ worst-case time via the link-cut data structure.
+
+For queries, the link-cut data structure allows us to ask in $\tilde{O}(1)$ worst-case time for an edge $e$ in the forest with minimal mass $\Delta(e)$, or given vertices $x, y \in V$, for an edge $e$ of minimal mass $\Delta(e)$ along the $x$-to-$y$ path. In either case, if $\Delta(e) = 0$, it is not covered and we can output $e$ as a bridge; otherwise, we confirm $2$-edge connectivity. 
+
+Finally, to update the mass $\Delta(e)$ in $F_{\Lambda}$ efficiently, we use the following strategy: we let all other data structures process the current update to $G$; then we learn about all edges $\bar{e} = xy$ that are removed from $\bar{N}_i$ on every layer $i$. There are only $\tilde{O}(1)$ such edges by \Cref{thm:edgeSparsifier2conn}, and we can remove the mass from all the corresponding paths/edges in $F_{\Lambda}$. We then process the updates to $F_{\Lambda}$; there should be only one such edge change. Finally, we add mass along all $x$-to-$y$ paths for edges $\bar{e} = xy$ that joined $\bar{N}_i$ at the current stage.
+
+The above update strategy enforces that every update is along a tree path in $F_{\Lambda}$ and can thus be processed in $\tilde{O}(1)$ worst-case update time, as desired.
+\end{proof}

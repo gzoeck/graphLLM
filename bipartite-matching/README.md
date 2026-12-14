@@ -2,6 +2,8 @@
 
 [Bipartite matching from the lowest set bit](matching-by-parity-self-contained.tex) · [Proof, pp. 1–3](matching-by-parity-self-contained.pdf)
 
+**A self-contained, three-page proof that bipartite matching is in deterministic $\mathrm{NC}^3$.** Sections 1–5 include the parallel linear algebra and the construction of the matching itself. The fourth and final page gives a worked example and historical context.
+
 ## Theorem · Minimum-cost perfect matching
 
 For every fixed integer $a\ge0$, there is a deterministic algorithm that, given $n\ge1$ and an integer cost matrix $C\in\mathbb Z^{n\times n}$ with $|C_{ij}|\le n^a$, outputs a permutation

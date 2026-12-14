@@ -1,0 +1,1012 @@
+\documentclass[11pt]{article}
+\input{defs}
+\usepackage{fullpage}
+\usepackage{orcidlink}
+\usepackage{xcolor}
+\usepackage{bbm}
+\usepackage{subfig}
+\usepackage{graphicx}
+
+\newcommand{\aurelio}[1]{{\textbf{ \color{magenta} Aurelio: #1}}}
+\newcommand{\paper}[2]{\href{file://refs/#1.pdf}{#1: #2}}
+\newcommand{\papershort}[1]{\href{file://refs/#1.pdf}{#1}}
+
+\newcommand{\todo}[1]{{\bf \color{red} TODO: #1}}
+\newcommand{\todolow}[1]{{\bf \color{o range} TODOLOW: #1}}
+
+\newcommand{\mprobst}[1]{{\bf \color{Red} Max: #1}}
+
+\DeclareMathOperator{\dirlap}{dirlap}
+\DeclareMathOperator{\outdef}{outdef}
+\DeclareMathOperator{\outexc}{outex}
+\DeclareMathOperator{\cost}{cost}
+
+\DeclareMathOperator{\cutval}{cut\_val}
+\DeclareMathOperator{\mincut}{mincut}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\dist}{dist}
+
+\newcommand\dir{\overrightarrow}
+\DeclareMathOperator{\supp}{supp}
+
+\title{Near-Optimal Algorithm for Directed Expander Decompositions}
+
+\date{}
+\newcommand*\samethanks[1][\value{footnote}]{\footnotemark[#1]}
+\author{Aurelio L. Sulser\thanks{The research leading to these results has received funding from the starting grant “A New Paradigm for Flow and Cut Algorithms” (no. $TMSGI2\_218022$) of the Swiss National Science Foundation.} \\ ETH Zurich \\ asulser@ethz.ch \\ \and Maximilian Probst Gutenberg\samethanks \hspace{0.5em}\orcidlink{0000-0003-3522-156X}
+ \\ ETH Zurich \\ maximilian.probst@inf.ethz.ch}
+
+\begin{document}
+
+
+\pagenumbering{gobble}
+
+\maketitle
+
+\begin{abstract}
+%In this work, we introduce the first algorithm to compute expander decompositions in $m$-edge \emph{directed} graphs with near-optimal time complexity of $\tilde{O}(m)$\footnote{In this article, we use $\tilde{O}(\cdot)$ notation to suppress factors logarithmic in $m$, i.e., $O(m \log^c m) = \tilde{O}(m)$ for any constant $c > 0$.}. Additionally, our algorithm can maintain such decompositions in dynamic graphs, achieving near-optimal update times. This significantly improves upon previous algorithms \cite{bernstein2020deterministic, hua2023maintaining}, which were optimal only up to subpolynomial factors. Furthermore, our approach is notably simpler and more accessible than prior works.
+
+%To develop our new algorithm, we introduce a novel push-pull-relabel flow framework that generalizes the classic push-relabel flow algorithm \cite{goldberg1988new} which was recently dynamized for computing expander decompositions in \emph{undirected} graphs \cite{henzinger2020local, saranurak2019expander}. We then show that the flow problems formulated in recent work \cite{hua2023maintaining} to decompose directed graphs can be solved much more efficiently in the push-pull-relabel flow framework. 
+
+%Our algorithm has already been employed to achieve the currently fastest algorithm for computing min-cost flows \cite{vdB2024decrMincost}. We further believe that our approach can expedite and simplify recent breakthroughs in combinatorial graph algorithms, particularly those aimed at developing fast maximum flow algorithms \cite{chuzhoy2024faster, chuzhoy2024maximum, bernstein2024maximum}.
+
+
+In this work, we present the first algorithm to compute expander decompositions in an $m$-edge \emph{directed} graph with near-optimal time $\tilde{O}(m)$\footnote{In this article, we use $\tilde{O}(\cdot)$ notation to suppress factors logarithmic in $m$, i.e. $O(m \log^c m) = \tilde{O}(m)$ for every constant $c > 0$.}. Further, our algorithm can maintain such a decomposition in a dynamic graph and again obtains near-optimal update times. Our result improves over previous algorithms \cite{bernstein2020deterministic, hua2023maintaining} that only obtained algorithms optimal up to subpolynomial factors.
+
+In order to obtain our new algorithm, we present a new push-pull-relabel flow framework that generalizes the classic push-relabel flow algorithm \cite{goldberg1988new} which was later dynamized for computing expander decompositions in \emph{undirected} graphs \cite{henzinger2020local, saranurak2019expander}. We then show that the flow problems formulated in recent work \cite{hua2023maintaining} to decompose directed graphs can be solved much more efficiently in the push-pull-relabel flow framework. 
+
+Recently, our algorithm has already been employed to obtain the currently fastest algorithm to compute min-cost flows \cite{vdB2024decrMincost}. We further believe that our algorithm can be used to speed-up and simplify recent breakthroughs in combinatorial graph algorithms towards fast maximum flow algorithms \cite{chuzhoy2024faster, chuzhoy2024maximum, bernstein2024maximum}.
+\end{abstract}
+
+\pagebreak
+
+%\tableofcontents
+
+\pagebreak
+\pagenumbering{arabic}
+
+\section{Introduction}
+Over the past two decades, expanders and expander decompositions have been pivotal in advancing on fundamental algorithmic graph problems. The development and application of the first fast algorithm to compute near-expander decompositions was given in the development of the first near-linear time Laplacian solvers \cite{spielman2004nearly}, a breakthrough in modern graph algorithms. Subsequently, a line of research \cite{henzinger2020local, wulff2017fully, nanongkai2017dynamic,nanongkai2017dynamicMinimum} has focused on strengthening this result by developing fast flow-based pruning techniques that refine near-expander decompositions into expander decompositions. This line of research culminated in \cite{saranurak2019expander} where a new, faster, simpler, and more user-friendly expander decomposition framework was presented. This advancement has catalyzed the widespread use of expander decompositions as a tool in graph algorithms and was instrumental in the recent surge of applications of expander decompositions in both static and dynamic graph settings for various cut, flow, and shortest path problems \cite{spielman2004nearly, kelner2014almost, henzinger2020local, wulff2017fully, nanongkai2017dynamic,nanongkai2017dynamicMinimum,chuzhoy2019new,bernstein2020deterministic,liu2020vertex, bernstein2020fully,van2021minimum,saranurak2021simple,chalermsook2021vertex, li2021deterministic,chuzhoy2021deterministic, goranci2021expander, chuzhoy2021decremental,bernstein2022deterministic, bernstein2022deterministic, kyng2022derandomizing, jin2022fully, van2023deterministic, kyng2023dynamic, chen2023almost, jin2024fully, chuzhoy2024maximum, bernstein2024maximum, vdB2024decrMincost}. In this work, we study the problem of computing and maintaining expander decompositions in \emph{directed} graphs, defined as follows. 
+
+\begin{definition}[Directed Expander Decomposition]\label{def:expdecomIntro}
+Given an $m$-edge directed graph $G$, we say a partition $\mathcal{X}$ of the vertex set of $G$ and a subset of edges $E^r \subseteq E$ forms an $(\beta, \phi)$-expander decomposition if 
+\begin{enumerate}
+    \item \label{Def:ED-item1} $\forall X \in \mathcal{X}$, $G[X]$ is a $\phi$-expander meaning for all cuts $(S, \bar{S}): \frac{\min\{e_G(S, \bar{S}), e_G(\bar{S}, S)\}}{\min\{\vol_G(S), \vol_G(\bar{S})\}} \geq \phi$, and
+    \item \label{Def:ED-item2} $|E^r| \leq \beta \cdot \phi \cdot m$, and 
+    \item \label{Def:ED-item3} the graph $(G \setminus E^r) / \mathcal{X}$, that is the graph $G$ minus the edges in $E^r$ where expander components in $\mathcal{X}$ are contracted into supernodes, is a directed acyclic graph (DAG).
+\end{enumerate}
+\end{definition}
+
+In our algorithm, we implicitly maintain an ordering of the partition sets in $\mathcal{X}$ and let $E^r$ be the edges that go 'backward' in this ordering of expander components. Note that we can only obtain a meaningful bound on the number of such 'backward' edges since a bound on \emph{all} edges between expander components cannot be achieved as can be seen from any graph $G$ that is acyclic (which implies that $\mathcal{X}$ has to be a collection of singletons by  \Cref{Def:ED-item1} forcing all edges to be between components). Directed expanders and expander decompositions have been introduced in \cite{bernstein2020deterministic} in an attempt to derandomize algorithms to maintain strongly connected components and single-source shortest paths in directed graphs undergoing edge deletions. Recently, \cite{hua2023maintaining} gave an alternative algorithm to compute and maintain directed expander decomposition that refines the framework from \cite{bernstein2020deterministic} and heavily improves subpolynomial factors. Besides working on directed graphs, this algorithm also yields additional properties for expander decompositions that cannot be achieved with existing techniques - even in undirected graphs. In this article, we further refine these techniques to obtain an algorithm that is optimal up to logarithmic factors in $m$ - as opposed to subpolynomial factors. Since their invention, directed expander decompositions and the techniques to maintain such decompositions have been pivotal in the design of fast dynamic graph data structures and in ongoing research for fast 'combinatorial' maximum flow algorithms. We discuss in \Cref{subsec:appl} these recent lines of research and how our algorithm benefits recent breakthrough results. For an in-depth discussion of expander decomposition techniques and applications both in directed and undirected graphs, we refer the interested reader to \Cref{subsec:prevWork}.
+
+\subsection{Our Contribution} 
+In this article, we finally give a simple algorithm that generalizes the algorithm from \cite{saranurak2019expander} in a clean way. Further, our algorithm is the first to obtain near-optimal runtimes for both static and dynamic expander decompositions in directed graphs. Our result is summarized in the theorem below.
+
+\begin{theorem}\label{Main-thm}Given a parameter $\phi \leq c/ \log^{12} m$ for a fixed constant $c > 0$, and a directed $m$-edge graph $G$ undergoing a sequence of edge deletions, there is a randomized data structure that constructs and maintains a $(O(\log^{19} m), \Omega(\phi/\log^{12} m), O(1/\log^8 m))$-expander decomposition \footnote{Here we use the augmented expander decomposition definition \ref{def:augmentedED}.} $(\mathcal{X}, E^r)$ of $G$. The initialization of the data structure takes time $O(m \log^{20}(m)/\phi)$ and the amortized time to process each edge deletion is $O(\log^{28}(m)/\phi^2)$.
+\end{theorem} 
+
+Further, our algorithm has the property that it is refining for up to $O(\phi \cdot \psi \cdot m)$ edge deletions meaning that $\mathcal{X}$ is a refinement of its earlier versions (every expander component in $\mathcal{X}$ is a subset of an expander component in any earlier expander decomposition) and the size of $E^r$ does never exceed $\tilde{O}(\phi m)$. Our algorithms are deterministic, however, they rely on calling a fast randomized algorithm to find balanced sparse cuts or certify that no such cut exists (see \cite{khandekar2009graph, louis2010cut}). Our new techniques are much simpler and more accessible than previous work, besides also being much faster. We hope that by giving a simpler algorithm for directed expander decompositions, we can help to make this tool more accessible to other researchers in the field with the hope that this can further accelerate recent advances in dynamic and static graph algorithms.
+
+\subsection{Applications}
+\label{subsec:appl}
+
+Our new algorithms have direct applications to the currently fastest approaches for bipartite matching/ maximum flow/ min-cost flows and the data structures that are employed to obtain these results:
+\begin{enumerate}
+    \item Our algorithm is already used in the fastest min-cost flow algorithm that is known to-date \cite{vdB2024decrMincost} which achieves runtime $m \cdot e^{O(\log^{3/4}(m) \log\log(m))}$ yielding the first improvement over the recent breakthrough in \cite{chen2022maximum} achieving the first near-linear time algorithm for min-cost flows. In the framework of \cite{vdB2024decrMincost}, our algorithmic techniques are used to maintain an expander decomposition of an \emph{undirected} graph where it is heavily exploited that our algorithm maintains the expander decomposition such that it refines over time. This guarantee is pivotal in the construction of a fully-dynamic algorithm to maintain dynamic expander hierarchies which is the key data structure in the paper. While \cite{vdB2024decrMincost} could also have relied solely on the techniques \cite{hua2023maintaining} to obtain such a data structure with subpolynomial update and query times, these subpolynomial factors would have been substantially larger and would thus not have yielded a faster min-cost flow algorithm overall.
+
+    \item In \cite{bernstein2020deterministic},  directed expander decompositions for decremental graphs were used to obtain the first algorithm to maintain $(1+\epsilon)$-approximate Single-Source Shortest-Paths (SSSPs) in a decremental graphs in time $o(mn)$, though only for the special case of dense graphs. This problem is well-motivated as a simple reduction based on the Multiplicative Weights Update (MWU) framework implies that the maximum flow problem can be solved approximately by solving approximate decremental SSSP. By standard refinement of flows this yields an exact maximum flow algorithm. Very recently, Chuzhoy and Khanna \cite{chuzhoy2024faster, chuzhoy2024maximum} showed that for the update sequence generated by the MWU to solve the bipartite matching problem - a special case of the maximum flow problem - decremental SSSP can be maintained in $n^{2+o(1)}$ time by refining the techniques from \cite{bernstein2020near, bernstein2020deterministic}. This yields the first near-optimal 'combinatorial'\footnote{We refrain from defining the scope of combinatorial algorithms here and refer the reader to \cite{chuzhoy2024faster, chuzhoy2024maximum} for a discussion.} algorithm for the bipartite matching problem for very dense graphs. While the above algorithms are 'combinatorial', they are still very intricate. Most of these complications stem from the maintenance of the directed expander decomposition used internally by the decremental SSSP data structure. We hope that our technique can help to simplify and speed-up these components to yield a simpler algorithm overall.
+
+    \item In independent work \cite{bernstein2024maximum}, an alternative 'combinatorial' maximum flow that runs in $n^{2+o(1)}$ time was given. This algorithm cleverly extends push-relabel algorithms to run more efficiently when given an ordering of vertices that roughly aligns with the topological order induced by the acyclic graph formed from the support of an optimal maximum flow solution. To obtain this approximate ordering they compute a static expander hierarchy of the directed input graph. This generalizes the notion of directed expander decompositions further. In their work, they heavily build on the techniques from \cite{hua2023maintaining} to obtain the expander hierarchy. Unfortunately, the algorithm to obtain this hierarchy is very involved. We hope that our new techniques can help to simplify and speed-up their algorithms.    
+\end{enumerate}
+
+
+
+%The latter problem is heavily motivated by the fact that the maximum flow problem can be reduced to the single-source shortest path problem in directed graphs undergoing edge deletions. While a fast algorithm for the maximum flow problem has been given in \cite{chen2022maximum}, this would yield an alternative, possibly simpler and more combinatorial approach. This is hinted at by the recent simple and combinatorial negative single-source shortest paths algorithm in \cite{bernstein2022negative} that heavily relies on low-diameter decompositions for directed graphs which are inspired by the generalization of expander decompositions (see also \cite{bernstein2020near}); and exemplified by the work in \cite{chuzhoy2024faster} which presents a faster combinatorial algorithm for the bipartite matching problem, a special case of the maximum flow problem, that heavily builds on directed expander decompositions.\footnote{
+%For a more detailed discussion of expander decomposition techniques and applications both in directed and undirected graphs, we refer the interested reader to \Cref{subsec:prevWork}.} 
+ 
+%But while expander decompositions for directed graphs have been explored in recent work \cite{bernstein2020deterministic, hua2023maintaining, chuzhoy2024faster} and static and dynamic algorithms are known with \emph{almost-optimal}\footnote{In this article, we follow the convention to say that an algorithm runs in \emph{almost-optimal} time if the algorithm is optimal up to a subpolynomial factor $m^{o(1)}$ in the size of the input graph. We say that the algorithm is \emph{near-optimal} if the runtime is optimal up to $\polylog(m)$, i.e. polylogarithmic factors in $m$.} runtime and approximation guarantees, current techniques remain cumbersome and inaccessible. 
+
+\subsection{Our Techniques} 
+
+\paragraph{High-Level Strategy.} We obtain our result by following the high-level strategy of \cite{saranurak2019expander} for undirected graphs: we draw on existing literature (specifically \cite{khandekar2009graph, louis2010cut}) for an algorithm that either outputs a balanced sparse cut which allows us to recurse on both sides; or outputs a witness that no such cut exists. This witness can be represented as an expander graph $W$ that embeds into $G \cup F$ with low congestion where $F$ is a set of few \emph{fake} edges. In the second case, we set up a flow problem to extract a large expander (the first algorithm only finds balanced sparse cuts, so many unbalanced sparse cuts might remain) which suffices to again recurse efficiently. 
+
+
+%\paragraph{The (Dynamic) Flow Problem in \cite{saranurak2019expander}.} To outline our algorithm, we first sketch the techniques of \cite{saranurak2019expander}. In \cite{saranurak2019expander}, the following sequence of flow problems is formulated: initially, we add $8/\phi$ units of source commodity to each endpoint of an edge in $F$ and then ask to route the commodity in $G$ where each vertex $v$ is a sink of value $\deg_G(v)$ and each edge has capacity $8/\phi$. It then runs an (approximate) maximum flow algorithm on the flow problem. Whenever the algorithm detects that no feasible flow exists\footnote{Technically, the algorithm might already output cuts when some cut has capacity less than a constant times the amount of flow that is required to be routed through the cut.}, it finds a cut $(A, \overline{A})$ where $A$ is the smaller side of the cut and then poses the same problem for the network $G[\overline{A}]$ where this time the source commodity is assigned for each edge in $E_G(A, \overline{A}) \cup F$. The algorithm terminates once the flow problem can be solved and outputs the final induced graph.
+
+%In \cite{saranurak2019expander}, it is shown that once a feasible flow exists then the (induced) graph is a $\Omega(\phi)$-expander. Further, it is shown that the amount of source commodity decreases over the sequence of flow problems proportional to the volume of the set $A$ of vertices that are removed at each step. This yields that the final induced graph is still large. Thus, the final graph outputted is a large expander, as desired. 
+
+%Finally, \cite{saranurak2019expander} shows that in the sequence of flow problems, each problem can be warm-started by re-using the flow computed in the previous instance to detect a cut induced on the remaining vertex set. This result is obtained by two main insights: 
+%\begin{enumerate}
+    %\item if the flow $\ff$ to find the cut $(A, \bar{A})$ is a \emph{pre-flow}, that is a flow that respects capacities and has no negative excess at any vertex (i.e. it does not route away more flow from a vertex than is inputted by the source), then {\color{red} injecting additional source flow to saturate any edge in $E_G(A, \bar{A})$ guarantees that} the induced flow $\ff|_{\bar{A}}$ is a pre-flow in the flow problem formulated for $G[\bar{A}]$, and
+    %\item the classic push-relabel framework can naturally be extended to warm-start on such a flow $\ff|_{\bar{A}}$ as it is built to just further refine pre-flows at every step.
+%\end{enumerate}
+%This dynamization of the push-relabel framework allows to bound the cost of computation of \emph{all} flow problems linearly in the amount of source commodity which in term is bounded by the number of edges that appear in either $F$ or one of the identified min-cuts.
+
+%\begin{figure}[!ht]
+    %\centering \includegraphics[width=8cm]{figs/asymCut.png} \caption{In directed graphs, cuts are asymmetric. While $(A, \bar{A})$ might be a sparse cut (red edges), the cut $(\bar{A}, A)$ might contain many edges (blue). A straightforward extension of \cite{saranurak2019expander} would add $8/\phi$ units of flow to each endpoint of a red and blue edge in the graph $G[\bar{A}]$. However, it is not clear with this approach how to bound the total amount of flow injected throughout the algorithm.} \label{fig:aymCuts}
+%\end{figure}
+
+%\paragraph{The (Dynamic) Flow Problem in Directed Graphs.} In directed graphs, while the above flow problem upon becoming feasible also certifies that the remaining graph is a $\Omega(\phi)$-expander, the argument that the sequence of flow problems terminates does not work: the asymmetry of cuts might force us for a small cut $E_G(A, \bar{A})$ to induce on $\bar{A}$ while having many edges in $E_G(\bar{A}, A)$ each of which would add $8/\phi$ source flow to the new flow problem (see \Cref{fig:aymCuts}). This makes it seemingly impossible to argue that the amount of source commodity in the next flow problem is smaller.
+
+%To recover the argument that the sequence of flow problems terminates (with the remaining expander graph being large) both \cite{bernstein2020deterministic, hua2023maintaining} suggest setting up the flow problems more carefully such that each cut $(A, \bar{A})$ that is found in this sequence and induced upon is a \emph{sparse cut}. Here, we only describe the less lossy flow problem formulation developed in \cite{hua2023maintaining}. To ensure that each cut $(A, \bar{A})$ that is found is a sparse cut, \cite{hua2023maintaining} proposes a slightly different flow problem: instead of adding source commodity $8/\phi$ per endpoint of an edge that is fake or not fully contained in the induced graph, it tailors the amount of new source commodity using the witness graph $W$, possibly injecting much less source commodity in the process. Concretely, this places at most $\tilde{O}(\vol_G(S))$ units of source commodity for any set $S$ which means that if any such cut $(S, \bar{S})$ is congested (where each edge has capacity $\tilde\Theta(1/\phi)$), then the cut is sparse.
+
+%But while correctness and termination of the flow problem sequence are now ensured, this leaves a significant problem: the current flow $\ff$ that was used to find the cut $(A, \bar{A})$ no longer has the property that $\ff|_{\bar{A}}$ is a \emph{pre-flow} in the flow problem formulated on network $G[\bar{A}]$ even if $\ff$ is a pre-flow. While capacity constraints are still enforced, i.e. $\ff|_{\bar{A}}$ still is a pseudo-flow (see \cite{hochbaum2008pseudoflow} for reference on pseudo-flow), some vertices might now have negative excess since the flow $\ff$ might have routed up to $8/\phi$ units of flow via an edge $(u,v)$ in $E_G(A, \bar{A})$ but in the flow problem on $G[\bar{A}]$ for the same edge, less than $8/\phi$ units of flow commodity were added to $v$. See also \Cref{fig:tooMuchFlow}.
+
+%\begin{figure}[!ht]
+    %\centering \includegraphics[width=8cm]{figs/tooMuchFlow.png} \caption{A sparse cut $(A, \bar{A})$ might force the algorithm to induce on $\bar{A}$ and pose a new flow problem. For a fixed set $S \subseteq \bar{A}$, by using the witness, we ensure that there are only $\tilde{O}(\vol_G(S))$ units of flow injected into $S$. But the flow $\ff$ might move many more units of flow across the cut $(A, S)$. Thus, $\ff|_{\bar{A}}$ is not necessarily a pre-flow but only a pseudoflow. Note that it is crucial to not inject more than $\tilde{O}(\vol_G(S))$ units of flow into $S$ as otherwise, a non-sparse cut (w.r.t. $G[\bar{A}]$) might become congested. } \label{fig:tooMuchFlow}
+%\end{figure}
+
+
+%Thus, dynamizing the push-relabel framework does not appear natural for this sequence of problems as it crucially requires that the maintained flow is a pre-flow at all times. In \cite{hua2023maintaining}, an involved batching technique is used instead (based on the technique in \cite{nanongkai2017dynamicMinimum}) that does not use dynamic flow problems but instead reduces to few static flow problems, however, at the loss of quality and runtime by subpolynomial factors.
+
+%{\color{red} new version of flow problem in [SW19], directed graphs}
+
+\paragraph{The (Dynamic) Flow Problem in \cite{saranurak2019expander}.} To outline our algorithm, we first sketch the techniques of \cite{saranurak2019expander}. In \cite{saranurak2019expander}, the following sequence of flow problems is formulated: initially, we add $\frac{1}{2\phi}$ units of source commodity to each endpoint of an edge in $F$ and then ask to route the commodity in $G$ where each vertex $v$ is a sink of value $\deg_G(v)$ and each edge has capacity $\frac{1}{2\phi}$. It then runs an (approximate) maximum flow algorithm on the flow problem. Whenever the algorithm detects that no feasible flow exists\footnote{Technically, the algorithm might already output cuts when some cut has capacity less than a constant times the amount of flow that is required to be routed through the cut.}, it finds a cut $(A, \overline{A})$ where $A$ is the smaller side of the cut and then poses the same problem for the network $G[\overline{A}]$ where this time the source commodity is assigned for each edge in $E_G(A, \overline{A}) \cup F$. The algorithm terminates once the flow problem can be solved and outputs the final induced graph. In \cite{saranurak2019expander}, it is shown that once a feasible flow exists then the (induced) graph is a $\Omega(\phi)$-expander. Further, it is shown that in the sequence of flow problems, each problem can be warm-started by re-using the flow computed in the previous instance to detect a cut induced on the remaining vertex set. This result is obtained by two main insights: 
+\begin{enumerate}
+    \item if the flow $\ff$ to find the cut $(A, \bar{A})$ is a \emph{pre-flow}, that is a flow that respects capacities and has no negative excess at any vertex (i.e. it does not route away more flow from a vertex than is inputted by the source), then injecting additional source flow for any edge $E_G(A, \bar{A})$ guarantees that the induced flow $\ff|_{\bar{A}}$ is a pre-flow in the flow problem formulated for $G[\bar{A}]$. That is because the amount of flow that was routed via such a cut edge is at most $2/\phi$ and thus placing $2/\phi$ new source commodity at the endpoint ensures that no negative excess exists in the induced flow $\ff|_{\bar{A}}$,
+    \item the classic push-relabel framework can naturally be extended to warm-start on such a flow $\ff|_{\bar{A}}$ as it is built to just further refine pre-flows at every step.
+\end{enumerate}
+This dynamization of the push-relabel framework allows to bound the cost of computation of \emph{all} flow problems linearly in the amount of source commodity which in term is bounded by the number of edges that appear in either $F$ or one of the identified min-cuts. Finally, \cite{saranurak2019expander} shows that the amount of source commodity remaining in $\bar{A}$ decreases over the sequence of flow problems proportional to the volume of the set $A$ of vertices that are removed at each step. Indeed, they observe that at each vertex $v$ in $A$ at least $\deg(v)$ many commodity units are absorbed and that the total amount of source injected due to the cut edges $E_G(A,\bar{A})$ is bounded by $\frac{1}{2 \phi} \cdot e_G(A,\bar{A}) \leq \vol_G(A)/2$. This yields that the final induced graph is still large. Thus, the final graph outputted is a large expander, as desired. 
+
+\begin{figure}
+  \centering
+  \subfloat[In directed graphs, cuts are asymmetric. While $(A, \bar{A})$ might be a sparse cut, the cut $(\bar{A}, A)$ might contain many edges. A straightforward extension of \cite{saranurak2019expander} would inject $2/\phi$ units of commodity to each endpoint of $E_G(A, \bar{A}) \cup F$. However, it is not clear with this approach how to bound the total amount of flow injected throughout the algorithm.]{\includegraphics[width=0.45\textwidth]{figs/NaiveInjection.jpg}\label{fig:SourceInjection-A}}
+  \hfill
+  \subfloat[We inject $\Theta(1/\psi)$ units of commodity at the end points of any witness embedding path (green) going through an edge of $E_G(A, \bar{A}) \cup F$. We can bound the total amount by $O(\vol(A)/\text{poly}(\psi))$. But the injection might well be in the interior of $A, \bar{A}$ possibly leaving negative excess at the endpoints of the cut edges.]{\includegraphics[width=0.45\textwidth]{figs/SophisticatedInjection.jpg}\label{fig:SourceInjection-B}}
+  \caption{Injection of Commodity due to edges in $E_G(A, \bar{A}) \cup F$}
+\end{figure}
+
+\paragraph{The (Dynamic) Flow Problem in Directed Graphs.} In directed graphs, while the above flow problem upon becoming feasible also certifies that the remaining graph is a $\Omega(\phi)$-expander, the argument that the sequence of flow problems terminates does not work: the asymmetry of cuts might force us for a small cut $E_G(A, \bar{A})$ to induce on $\bar{A}$ while having many edges in $E_G(\bar{A}, A)$ each of which would add $2/\phi$ source flow to the new flow problem (see \Cref{fig:SourceInjection-A}). Hence, we might end up injecting up to $\Omega(\vol_G(A)/\phi)$ more flow due to the cut edges. This makes it seemingly impossible to argue that the amount of source commodity in the next flow problem is smaller. To recover the argument that the sequence of flow problems terminates (with the remaining expander graph being large) both \cite{bernstein2020deterministic, hua2023maintaining} suggest setting up the flow problems more carefully such that each cut $(A, \bar{A})$ that is found in this sequence and induced upon is a \emph{sparse cut}. Here, we only describe the less lossy flow problem formulation developed in \cite{hua2023maintaining}. To ensure that each cut $(A, \bar{A})$ that is found is a sparse cut, \cite{hua2023maintaining} proposes a slightly different flow problem: instead of adding source commodity $\frac{1}{2\phi}$ per endpoint of an edge that is fake or not fully contained in the induced graph, it tailors the amount of new source commodity using the witness graph $W$, possibly injecting much less source commodity in the process. Concretely, we have that $W$ is a $\psi$-expander over the same vertex set as $G$ with degrees similar to degrees in $G$ up to a factor of $\Theta(\text{poly}(\psi))$ and an embedding $\Pi$ into $G \cup F$ with congestion $O(\phi/\psi)$, for $\phi = \tilde{\Theta}(1)$. To set-up the flow problem, we inject $\Theta(1/\psi)$ units at the endpoints of any edge $e$ in the witness $W$ whose embedding path $\Pi(e)$ goes through an edge in $E_G(A, \bar{A}) \cup F$. We note that any such witness embedding path $\Pi(e)$ either crosses the sparse cut $(A, \bar{A})$ or has an endpoint in $A$. This allows to bound the additional source injected by $O(\vol_G(A)/\text{poly}(\psi)) = \tilde{O}(\vol_G(A))$ where we use that $\psi = \tilde{\Theta}(1)$. But while correctness and termination of the flow problem sequence are now ensured, this leaves a significant problem: the current flow $\ff$ that was used to find the cut $(A, \bar{A})$ no longer has the property that $\ff|_{\bar{A}}$ is a \emph{pre-flow} in the flow problem formulated on network $G[\bar{A}]$ even if $\ff$ is a pre-flow. While capacity constraints are still enforced, i.e. $\ff|_{\bar{A}}$ still is a pseudo-flow (see \cite{hochbaum2008pseudoflow} for reference on pseudo-flow), some vertices might now have negative excess since the additional commodity might be injected in the interior of $\bar{A}$ far from the cut $(A, \bar{A})$ (see \Cref{fig:SourceInjection-B}). Indeed, for an edge $(u,v)$ in $E_G(A, \bar{A})$ a lot of flow might have been routed through $(u,v)$ but no additional commodity might be injected at $v$ since all witness embedding paths passing through $(u,v)$ might not end in $v$. Thus, dynamizing the push-relabel framework does not appear natural for this sequence of problems as it crucially requires that the maintained flow is a pre-flow at all times. In \cite{hua2023maintaining}, an involved batching technique is used instead (based on the technique in \cite{nanongkai2017dynamicMinimum}) that does not use dynamic flow problems but instead reduces to few static flow problems, however, at the loss of quality and runtime by subpolynomial factors.
+
+
+\paragraph{The Push-Pull-Relabel Framework.} The main technical contribution of this paper is a new framework that refines pseudo-flows as efficiently as the push-relabel framework refines pre-flows. Thus, we give a generalization of the latter widely-used and well-studied framework that we believe might have applications well beyond our problem. Recall that the classic push-relabel framework maintains labels $\bell$ for all vertices and a pre-flow $\ff$. In each iteration, it 'pushes' positive excess flow at a vertex $v$ to a vertex at a lower label (to be precise to a vertex at level $\bell(v) - 1$); or if no 'push' is possible, it increases the labels of some vertices: it 'relabels'. Using a clever potential-based analysis, one can show that it suffices to only increase the labels to a certain threshold before all flow is settled. In our framework, we allow deleting edges, without compensating by adding source commodity at the endpoints, which might create negative excess leaving $\ff$ a pseudo-flow (instead of a pre-flow). Now, while our framework applies the same strategy for 'pushes' and 'relabels', we also need a new operation 'pull'. Intuitively, our algorithm tries to 'pull' back the source commodity that now causes the negative excess (this unit of commodity was 'pushed' earlier to some other vertices). To do so, a vertex $v$ with negative excess can 'pull' commodity from vertices at a higher level (again it can only pull from a vertex at level $\bell(v) + 1$). But it is not difficult to construct an example where this strategy does not suffice: therefore, we also need to sometimes decrease the label of a vertex to ensure correctness. However, the latter change to the 'relabel' operation breaks the property that labels are non-decreasing over time. A property that is crucial in the existing efficiency analysis. Instead, we give a much more careful argument to analyze the potentials that bound the number of push, pull, and relabeling operations that deal with the non-monotonicity of the levels over time. The argument is sketched below. Combining this framework with the above-discussed set-up of dynamic flow problems as proposed in \cite{hua2023maintaining} then yields the first near-optimal algorithm to compute an expander decomposition in a directed graph. Further, our technique extends seamlessly to also deal with edge deletions to $G$, yielding an algorithm to prune expander graphs that undergo edge deletions.
+
+\paragraph{A Sketch of the Runtime of Push-Pull-Relabel.} The run-time analysis in standard push-relabel considers the run-time contribution of the push and relabel operations separately. Using a potential argument, one can then relate the contribution of the push operations to the relabeling operations. A similar argument albeit much more delicate also allows to relate the contribution of the push and the pull operations to the contribution of the relabeling operations in the extended push-pull-relabel algorithm. What might seem more daunting is to bound the run-time contribution of the relabelings given that the level function $\bell$ is no longer point-wise non-decreasing. Let us revisit the argument to bound the run-time contribution of the relabelings in the push-relabel of \cite{saranurak2019expander}. Any relabeling of $v$, incurs a cost of $O(\deg(v))$ as each incident edge has to be checked before a relabeling. At such a relabeling of $v$, the sink of $v$, which has by choice capacity $\deg_G(v)$, must be full and any commodity unit in it remains there till termination. Since the label of $v$ does not decrease and is bounded by $h$, we may thus charge for the run-time contribution of the relabelings of $v$ each unit in the sink of $v$ exactly $h$. Overall vertices, we conclude that any commodity unit was charged at most $h$ units. In the push-pull-relabel algorithm, a commodity unit might end up in various sinks. So a more clever charging argument needs to be devised. To guide intuition an analogy to flows of protons and electrons is useful. The protons correspond to commodity units and the electrons to the lack of commodity units. We are now moving protons and electrons around in the network and whenever a proton and an electron meet at a vertex they form a neutron which stays put at the vertex indefinitely. The neutrons will provide a mean to charge work in the analysis. The sink of each vertex $v$ can absorb $\deg(v)$ commodity units or put differently $\deg(v)$ protons. Electrons only form when we delete an edge $(u,v)$, i.e. exactly $\ff^+(u,v)$ new electrons form at $v$. By choice, we now say that if we perform a push from $u$ to $v$ of one unit then exactly one proton moves from $u$ to $v$, while if we perform a pull from $u$ to $v$ then exactly one electron moves from $v$ to $u$. Since we only perform a push away from $v$ if there are more than $\deg_G(v)$ free protons (not part of a neutron) at $v$ and a pull towards $v$ if there are free electrons at $v$, we find that $\min(\textbf{n}(v) + \deg_G(v)/2, \textbf{p}(v))$, where $\textbf{p}(v)$ denotes the number of protons at $v$ (including the ones in a neutron) and $\textbf{n}(v)$ denotes the number of electrons at $v$, is non-decreasing. This fact allows us to conclude that whenever we change from increasing $\bell(v)$ to decreasing $\bell(v)$ at least $\deg(v)/2$ new neutrons have formed at $v$. Since any neutron at $v$ stays put indefinitely, we can charge the run-time contributions of the relabelings of $v$ to the number of neutrons at $v$. 
+
+\paragraph{Roadmap.} In the remainder of the article, we first give preliminaries in \Cref{sec:prelim}, then present our new push-pull-relabel framework in \Cref{sec:pushpullRelabel} and finally show how to obtain our result in \Cref{Main-thm} using the new framework in \Cref{sec:dirExpanderDecomp}.
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+\paragraph{Graphs.} We let $\deg_G \in \R^{V(G)}$ denote the degree vector of graph $G$. For all vertex $v \in V$, we have $\deg_G(v)$ equal to the number of edges incident to $v$ (both incoming and outgoing are counted). Moreover, for any subset of edges $D \subseteq E(G)$ we denote by $G_{D}$ the graph with vertex set $V(G)$ and edge set $D$ and by $\deg_D$ the degree vector of the subgraph $G_{D}$. We denote by $\vol_G(S)$ for any $S \subseteq V$, the sum of degrees of vertices in $S$. We denote by $E_G(A, B)$ for any $A, B \subseteq V$ the set of directed edges in $E(G)$ with tail in $A$ and head in $B$. We define $e(G) = |E(G)|$ and $e_G(A,B) = |E_G(A,B)|$. For any partition $\mathcal{P}$ of $V(G)$, we denote the graph obtained by contracting each partition class to a single vertex by $G/\mathcal{P}$. Two vertices in $G/\mathcal{P}$ are adjacent if there is an edge between the corresponding partition classes in $G$. Moreover, for any vertex $v \in V(G)$ we denote by $\mathbbm{1}_v \in \R^{V(G)}$ the vector with all entries equal to zero apart from the entry at $v$ equaling one. %\aurelio{increasing partitions and edge set}
+
+\paragraph{Flows.} We call a tuple $(G, \cc, \Delta, \nabla)$ a flow problem, if $G$ is a directed graph, the capacity function $\cc: V(G) \times V(G) \rightarrow \R^{\geq 0}$ is such that for all $(u,v) \not \in E$ we have $\cc(u,v) = 0$, and $\Delta, \nabla: V(G) \rightarrow \R^{\geq 0}$ denote the source and the sink capacities.
+We denote flows on $G$ as functions $\ff: V(G) \times V(G) \rightarrow \R$ such that $\ff$ is anti-symmetric, i.e. $\ff(u,v) = - \ff(v,u)$. Given a vertex $v \in V(G)$ we introduce the notation $\ff(v) = \sum_u \ff(v,u)$ and likewise $\cc(v) = \sum_u \cc(v,u) + \cc(u,v).$ Moreover, we write $\ff^+(u,v) = \max(\ff(u,v), 0)$. Given a flow $\ff$, we say a vertex $v \in V(G)$ has $\Gamma(v) = \Delta(v) - \ff(v)$ excess. We say that it has positive excess if $\Gamma(v) > \nabla(v)$ and $v$ has negative excess if $\Gamma(v) < \nabla(v)/2.$ For a subset $\tilde{V} \subseteq V(G)$, we induce the flow $\ff$, and the sink $\nabla$, source $\Delta$ and edge capacities $\cc$ onto $G[\tilde{V}]$ in a function sense and write $\ff|_{\tilde{V}}, \nabla|_{\tilde{V}}, \Delta|_{\tilde{V}}, \cc|_{\tilde{V}}$. Moreover, for any subset $E \subseteq E(G)$, we write $\ff|_{E}$ for the flow induced by $\ff$ onto the subgraph of $G$ consisting only of the edges $E$. We say that a flow $\ff$ is a \emph{pseudo-flow} if it satisfies the capacity constraints:
+\[\forall (u,v) \in V(G) \times V(G): -\cc(v,u) \leq \ff(u,v) \leq \cc(u,v).\] We say $\ff$ is a \emph{pre-flow} if $\ff$ is a pseudo-flow and has no negative excess at any vertex. We say a flow $\ff$ is \emph{feasible} if it is a pre-flow and additionally no vertex has positive excess. Moreover, for any subset $S \subseteq V$ we denote by $\Delta(S), \nabla(S)$ the sum $\sum_{v \in S} \Delta(v), \sum_{v \in S} \nabla(v)$ respectively and for any subset $D \subseteq E(G)$ we denote by $\cc(D)$ the sum $\sum_{d \in D} \cc(d).$
+
+%\paragraph{Flows.} We call a tuple $(G, \cc, \Delta, \nabla)$ a flow problem, if $G$ is a directed graph, the capacity function $\cc: V(G) \times V(G) \rightarrow \R^+$ is such that for all $(u,v) \not \in E$ we have $\cc(u,v) = 0$, and $\Delta, \nabla: V(G) \rightarrow \R^+$ denote the source and the sink capacities. We denote flows on $G$ as functions $\ff: V(G) \times V(G) \rightarrow \R$ such that for all $(u,v) \not \in E$ we have $\ff(u,v) = 0$. Given a vertex $v \in V(G)$ we introduce the notation $\ff(v) = \sum_u \ff(v,u) + \ff(u,v), \ff^+(v) = \sum_u \ff(v,u), \ff^-(v) = \sum_u \ff(u,v)$ and likewise $\cc(v) = \sum_u \cc(v,u) + \cc(u,v), \cc^+(v) = \sum_u \cc(v,u), \cc^-(v) = \sum_u \cc(u,v).$ For a subset $\tilde{V} \subseteq V(G)$, we induce the flow $\ff$, and the sink $\nabla$, source $\Delta$ and edge capacities $\cc$ onto $G[\tilde{V}]$ in a function sense and write $\ff|_{\tilde{V}}, \nabla|_{\tilde{V}}, \Delta|_{\tilde{V}}, \cc|_{\tilde{V}}$.
+
+\paragraph{Expanders.} 
+Given graph $G = (V,E)$, we say a cut $(S, \bar{S})$ is $\phi$-out sparse if $e_G(S) \leq e(G)$ and $e_G(S, V \setminus S) < \phi \cdot \vol_G(S)$. We say $G$ is a $\phi$-out expander if it has no $\phi$-out-sparse cut. We say $G$ is a $\phi$-expander if $G$ and $G^{rev}$, the graph where all edges of $G$ are reversed, are both $\phi$-out expander. The next lemma that is folklore and crucial in our expander pruning argument.
+
+\begin{lemma} \label{lm:helper}
+    Given a $\phi$-expander $G=(V,E)$, then take $S \subseteq V$ and a set of edge deletions $D$. We have that $e_{G \setminus {D}}(S, V \setminus S)  < \frac{\phi}{4} \cdot \operatorname{vol}_G(S)$ implies $\min(\operatorname{vol}_G(S), \operatorname{vol}_G(V \setminus S)) < \frac{4\cdot |D|}{3\phi}.$
+\end{lemma}
+\begin{proof}
+    If $\min(\operatorname{vol}_G(S), \operatorname{vol}_G(V \setminus S)) \geq \frac{4 \cdot |D|}{3 \phi}$, then $e_{G \setminus {D}}(S, V \setminus S) \geq \phi \cdot \min(\operatorname{vol}_G(S), \operatorname{vol}_G(V \setminus S)) - |{D}| \geq \frac{\phi}{4} \min(\operatorname{vol}_G(S), \operatorname{vol}_G(V \setminus S))$.
+\end{proof}
+
+\paragraph{Graph Embeddings.} Given two graphs $H$ and $G$ over the same vertex set $V$, we say that $\Pi$ is an embedding of $H$ into $G$ if for every edge $e = (u,v) \in E(H)$, $\Pi(e)$ is a simple $uv$-path in $G$. We define the congestion of an edge $e \in E(G)$ induced by the embedding $\Pi$ to be the maximum number of paths in the image of $\Pi$ that contain $e$. We define the congestion of $\Pi$ to be the maximum congestion achieved by any such edge $e \in E(G)$. 
+Moreover, for any edge $e \in E(G)$ we will denote by $\Pi^{-1}(e)$ the set of edges $f \in E(H)$ such that $e$ is an edge on the path $\Pi(f)$. Given an entire set of edges $D \subseteq E(G)$, we denote by $\Pi^{-1}(D)$ the set of edges $f \in E(H)$ such that some edge of the path $\Pi(f)$ is in $D$. Given two graphs $H_1, H_2$ on the same vertex set and embeddings $\Pi_1 : H_1 \rightarrow G, \Pi_2 : H_2 \rightarrow G$ then we denote by $\Pi_1 \cup \Pi_2 : H_1 \cup H_2 \rightarrow G$ the embedding of the graph $H_1 \cup H_2 = (V(H_1), E(H_1) \cup E(H_2))$ .
+
+\paragraph{Expander Decompositions with Witnesses.} For the rest of the article, we use a definition of expander decompositions that encodes much more structure than given in \Cref{def:expdecomIntro}. In particular, the definition below incorporates the use of witness graphs which are instrumental to our algorithm. 
+
+\begin{definition}\label{def:Witness}
+    Given a directed graph $G$, we say $(W, \Pi)$ is a $(\phi, \psi)$-out-witness for $G$ if 1) $W$ is a $\psi$-out-expander, and 2) $\Pi$ embeds $W$ into $G$ with congestion at most $\frac{\psi}{\phi}$, and 3) $ \forall v \in V(W): \deg_{G}(v) \leq \deg_{W}(v) \leq \frac{\deg_G(v)}{\psi}$. If $(W, \Pi)$ is a $(\phi, \psi)$-out-witness for $G$ and for $G^{rev}$, then we say that $(W, \Pi)$ is a $(\phi, \psi)$-witness for $G$.
+
+\begin{fact}
+    If $(W_1, \Pi_1)$ is a $(\phi, \psi)$-out-witness for $G$ and $(W_2, \Pi_2)$ is a $(\phi, \psi)$-out-witness for $G^{rev},$ then $(W_1 \cup W_2, \Pi_1 \cup \Pi_2)$ is a $(\psi\phi/4, \psi^2/2)$-witness for $G$.
+\end{fact}
+
+\begin{proof}
+    We observe that for any cut $(S, V\setminus S): e_{W_1 \cup W_2}(S,V \setminus S) \geq \psi \cdot \min(\vol_{W_1}(S), \vol_{W_2}(S), \vol_{W_1}(V \setminus S), \vol_{W_2}(V \setminus S)) \geq \frac{\psi^2}{2} \min(\vol_{W_1 \cup W_2}(S), \vol_{W_1 \cup W_2}(V \setminus S))$.  Item 2, 3 are immediate.
+\end{proof}
+
+%    We say that $(W, \Pi)$ is a directed graph $G$, a $\phi$-out-expander with $\psi$-out-witness $(W, \Pi)$ if there exists a $\psi$-out-expander $W$ embedded into $G$ via $\Pi$ with congestion at most $\frac{\psi}{\phi}$ and
+%    \begin{equation}\label{def:Witness}
+%        \forall v \in V(W): \deg_{G}(v) \leq \deg_{W}(v) \leq \frac{\deg_G(v)}{\psi}.
+%    \end{equation}
+%    We call a directed graph $G$, a $\phi$-expander with $\psi$-witness $(W, \Pi) = (W_1 \cup W_2, \Pi_1 \cup \Pi_2)$ if $G$ is a $\phi$-out-expander with $\psi$-out-witness $(W_1, \Pi_1)$ and $G^{rev}$, where all edges are reversed, is a $\phi$-out-expander with $\psi$-out-witness $(W_2, \Pi_2)$.
+\end{definition}
+
+The next fact establishes that a $(\phi, \psi)$-(out-)witness for $G$ certifies that $G$ is a $\phi$-(out-)expander, justifying the name witness.
+
+\begin{fact}[see \cite{hua2023maintaining}, Claim 2.1]\label{fact}
+If $(W, \Pi)$ is a $(\phi,\psi)$-witness for $G$, then $G$ is a $\phi$-expander.
+\end{fact}
+
+\begin{proof}
+    For any set $S \subseteq V(G)$, we have in the witness that $e_W(S, V \setminus S) \geq \psi \cdot \min(\vol_W(S) , \vol_W(V \setminus S)) \geq \psi \cdot \min(\vol_G(S) , \vol_G(V \setminus S))$. Since for any one of these cut edges there is an embedding path crossing the cut and since the congestion of the embedding is at most $\frac{\psi}{\phi}$, we have $e_G(S, V \setminus S) \geq \frac{\phi}{\psi} \cdot e_W(S, V \setminus S) \geq \phi \cdot \min(\vol_G(S) , \vol_G(V \setminus S)).$
+\end{proof}
+
+\begin{definition}[Augmented Expander Decomposition]\label{def:augmentedED}
+    We call a collection $\mathcal{X}$ and a subset $E^r \subseteq E$ a $(\beta, \phi, \psi)$-expander decomposition of a graph $G$, if 
+    \begin{enumerate}
+        \item \label{Def:ED-item1} $\forall (X, W, \Pi) \in \mathcal{X}$, $G[X]$ has a $(\phi, \psi)$-witness $(W, \Pi)$,
+        \item \label{Def:ED-item2} $|E^r| \leq \beta \cdot \phi \cdot e(G)$,
+        \item \label{Def:ED-item3} $(G \setminus E^r)/ \mathcal{P}$ is a DAG, where $\mathcal{P} = \{X \mid (X, W, \Pi) \in \mathcal{X}\}$.
+    \end{enumerate}
+    Given two expander decompositions $(\mathcal{X}_1,E^r_1)$ of the graph $G$ and  $ (\mathcal{X}_2,E^r_2)$ of the graph $G \setminus \mathcal{D}$, where $\mathcal{D} \subseteq E(G)$, we say $(\mathcal{X}_2,E^r_2)$ refines $(\mathcal{X}_1,E^r_1)$ if 1) for all partition classes $X_2$, where $(X_2, W_2, \Pi_2) \in \mathcal{X}_2$, there is a class $X_1$, where 
+    $(X_1, W_1, \Pi_1) \in \mathcal{X}_1$, such that $X_2 \subseteq X_1$ and 2) $E_1^r \subseteq E_2^r \cup \mathcal{D}$.
+\end{definition}
+
+%We point out that the definition of expander decomposition in the directed setting has a significant complication compared to the undirected setting. In the directed setting, it might well be that cut $(A,B)$ is only sparse in one direction, i.e. $e_G(A,B) \leq \phi \cdot \min(\vol_G(A), \vol_G(B)) < e_G(B,A)$. In that sense, the set of removed edges $E^r$ of the directed expander decompositon only contains one direction of each cut and thus when contracting in $G \setminus E^r$ the partition classes of the decomposition we obtain in general a non-trivial $DAG$. In the undirected setting, the graph is undirected this $DAG$ is in fact empty.
+
+
+
+
+
+\begin{comment}
+\paragraph{Vectors and matrices. } We denote vectors as bold lowercase letters $\xx$. For $\xx \in \R^n$ and $S \subseteq [n]$ we let $\xx(S)$ denote the sum of the entries of $\xx$ in the coordinates of $S$, i.e. $\xx(S) = \sum_{i \in S} \xx(i)$, and we let $\xx[S] \in \R^n$ denote $\xx$ restricted to $S$, i.e. $\xx[S](i) = \xx(i)$ if $i \in S$ and $\xx[S](i) = 0$ otherwise. We use $\mathbf{0}$ and $\mathbf{1}$ to denote the all-$0$ and the all-$1$ vectors respectively. We use $\mathbf{1}_u$ to denote the indicator vector which is zero everywhere but for coordinate $u$ where it is equal $1$. We use $\supp(\xx)$ to denote the support of a set, i.e. the set of coordinates in which $\xx$ is non-zero.
+
+\paragraph{Graphs.} In this article, we work with both undirected and directed graphs, uncapacitated and capacitated. An undirected, capacitated graph $G=(V,E,\cc)$ consists of a vertex set $V$, an edge set $E$ where each edge is represented as a two-element set, i.e. if there is an undirected edge between $u$ and $v$ in $G$, then $\{u,v\} \in E$, and finally we have capacities $\cc \in \R^{|E|}_{\geq 0}$. We sometimes write $G = (V,E)$ which we take to be equivalent to the triple $(V, E, \vecone)$. We let $\mathbf{deg}_G$ denote the degree vector of graph $G$ where for each vertex $v \in V$, we have $\mathbf{deg}_G(v)$ equal to the number of edges incident to $v$. We denote by $\vol_G(S)$ for any $S \subseteq V$, the sum of degrees of vertices in $S$. We denote by $E(A, B)$ for any $A, B \subseteq V$ the set of edges in $E$ with one endpoint in $A$ and another in $B$. For a graph $G$ and a positive integer $\alpha$, we write $\alpha \cdot G$ to denote the graph tuple $(V, E, \alpha \cdot \cc)$.
+
+For a directed graph $\dir{G} = (\dir{V}, \dir{E}, \dir{\cc})$, we have $\dir{V}$ again being the vertex set, and $\dir{E}$ be a set of two-tuples, where $(u,v) \in \dir{E}$ if and only if there is an edge directed from $u$ to $v$. We write $\dir{G} \gets \textsc{Directify}(G)$ to denote a transformation of an undirected graph $G$ into a directed graph where $\dir{V} = V$, $\dir{E} = \{ (u,v) | \{u,v\} \in E\}$ and each such tuple $(u,v)$ receives capacity $ \dir{\cc}(u,v) = \cc(\{u,v\})$. We let $\mathbf{deg^{out}}_{\dir{G}}$ be the out-degree vector of $\dir{G}$, i.e. the for vertex $v$, $\mathbf{deg^{out}}_{\dir{G}}(v)$ is the number of edges in $\dir{E}$ with tail $v$. We denote by $\dir{E}(A, B)$ for any $A, B \subseteq V$ the set of edges in $E$ with tail in $A$ and head in $B$. Given any set $S \subseteq V$, we let $\dir{G}[S]$ denote the graph induced by the vertex set $S$.
+
+For convenience, we extend the capacity functions $\cc$ / $\dir{\cc}$ to all two-element sets $\{u,v\} \subseteq V$/ tuples $(u,v) \in V^2$ to be zero everywhere where it is not defined. 
+
+\paragraph{The Incidence Matrix.} We define $\BB_{\dir{G}} \in \R^{|\dir{V}| \times |\dir{E}|}$ to be the edge-vertex incidence matrix 
+\begin{align*}
+    \BB_{\dir{G}}(v, e) = \begin{cases} 
+        1 & \text{if } e = (u,v) \\
+        -1 & \text{if } e = (v,u) \\
+        0 & \text{otherwise}
+    \end{cases}
+\end{align*}
+
+\paragraph{Flows.} For flows, we only consider directed, capacitated graphs $\dir{G} = (\dir{V}, \dir{E}, \dir{\cc})$ where all anti-parallel edges are present in $\dir{E}$, i.e. if $(u,v) \in \dir{E}$ then so is $(v,u)$. We call a flow $\ff \in \R^{|\dir{E}|}$ \emph{feasible} if $\mathbf{0} \leq \ff \leq \dir{\cc}$. We let $\ss \in \R^{|\dir{V}|}_{\geq 0}$ denote a source vector, and $\tt \in \R^{|\dir{V}|}_{\geq 0}$ a sink vector. We say that $\ss$ and $\tt$ are valid if $\vecone^{\trp} (\ss - \tt) \leq 0$. We assume that all source and sink vector pairs that we work with are valid.
+
+We define the source and sink excess $\xx^{\text{source}}_{\ss, \tt, \dir{G}, \ff} = \max(\ss - \tt - \BB_{\dir{G}} \ff, \veczero)$ and $\xx^{\text{sink}}_{\ss, \tt, \dir{G}, \ff} = \max(- \ss + \tt + \BB_{\dir{G}} \ff, \veczero)$  which are given by the source and sink demands not routed by $\ff$ respectively. If $\xx^{source}_{\ss, \tt, \dir{G}, \ff} = \veczero$ all the flow is said to be routed. 
+
+We define the residual graph to be $\dir{G}_{\ff} = (\dir{V}, \dir{E}_{\ff}, \dir{\cc}_{\ff})$ where we have $\dir{\cc}_{\ff}(u,v) = \max\{0, \dir{\cc}(u,v) - \ff(u,v) + \ff(v,u)\}$ for all $(u,v) \in V^2$, and $(u,v)$ in $E_{\ff}$ if and only if $\dir{\cc}_{\ff}(u,v) > 0$. We then typically want to solve the problem of routing the residual source vector $\xx^{\text{source}}_{\ss, \tt, \dir{G}, \ff}$ and residual sink vector $\xx^{\text{source}}_{\ss, \tt, \dir{G}, \ff}$.
+
+\paragraph{Push-Relabel Maximum Flow Algorithm. } We next explain the algorithm behind the famous Push-Relabel framework by Tarjan and Goldberg and state one of the main theorems of their paper on correctness. We give the details for the implementation and a runtime analysis in the later part of the paper.
+
+The Push-Relabel Algorithm maintains a labeling $\ell$ over the vertex set and initializes each label also called the \emph{level} of a vertex to $0$. It initializes a flow $\ff$ also to be the zero-flow. It then iteratively manipulates $\ell$ and $\ff$ as follows. As long as it can find an \emph{active} vertex, that is a vertex $v$ with $\ell(v) < n$ and $\xx^{\text{source}}_{\ss, \tt, \dir{G}, \ff}(v) > 0$, it either finds that
+\begin{itemize}
+    \item \textsc{Push}: $v$ has an edge in $G_{\ff}$ to a lower-level vertex $u$, i.e. there is an edge $(v,u) \in E_{\ff}$ with $\ell(v) = \ell(u) + 1$: then, it add $\min\{ \xx^{\text{source}}_{\ss, \tt, \dir{G}, \ff}(v), \dir{\cc}_{\ff}(v,u) \}$ units of flow to the edge from $(v,u)$. 
+    \item \textsc{Relabel}: or $v$ has no such edge incident in $E_{\ff}$, in this case, it find the edge $(v, u) \in E_{\ff}$ with smallest $\ell(u) \geq \ell(v)$ and increases the level $\ell(v)$ to $\ell(u) +1$, and if there is no such edge in $E_{\ff}$, sets $\ell(v)$ to $n$.
+\end{itemize}
+Once this process terminates, they output the flow $\ff'$ where $\ff'(u,v) = \max\{0, \ff(u,v) - \ff(v,u)\}$ for each edge $(u,v) \in \dir{E}$ (i.e. $\ff'$ is the flow $\ff$ after cancelling flows on anti-parallel edges).
+
+Tarjan and Goldberg show that the order in which the active vertices are selected to update the labelling/ flow is not important for correctness.
+
+They then show that the level $\ell(v)$ serves as a lower bound for each vertex $v$ on the distance from residual sink vertices in the residual graph $G_{\ff'}$. They then show the following result which allows us to establish the correctness of the algorithm to find maximum flows.
+
+\begin{fact}[Push-Relabel]
+    \label{fct:pushRelabel}
+    Given a graph $G = (V,E, \dir{\cc})$, sources $\ss$ and sinks $\tt$, and an integer $1 \leq h \leq n$. Then, running the Push-Relabel Algorithm as explained above with the modification that vertices are no longer considered active if their level is $h$ or higher yields a flow $\ff'$ that is feasible with respect to $\dir{\cc}$ such that:
+    \begin{enumerate}
+        \item there is no path consisting of less than $h$ edges in the residual graph $G_{\ff'}$ from any vertex $s \in \supp(\xx^{\text{source}}_{\ss, \tt, \dir{G}, \ff'})$ to any vertex $t \in \supp(\xx^{\text{sink}}_{\ss, \tt, \dir{G}, \ff'})$.
+        \item $\BB \ff' + \ss \geq \veczero$, i.e. the in-flow into a vertex (where the original source can be interpreted as in-flow) is at least as big as the out-flow at each vertex. 
+    \end{enumerate}
+\end{fact}
+\begin{remark}
+To obtain an actual Maximum Flow, one has to choose $h = n$ and then use that the residual graph of $\ff'$ and $\ff$ are identical, and that choosing $h = n$ amounts to proving the non-existence of any path in the residual network to route flow from a source to a sink. But this means that there is no augmenting path in the residual network which establishes optimality of the flow. While there might still be excess flow at some vertices, the remaining task is then to route this flow back to their respective source vertices which can be achieved by tracing the flow paths created by the algorithm.
+\end{remark}
+\end{comment}
+
+\begin{comment}
+\section{Our Framework}
+
+\subsection{Push-Pull-Relabel}
+
+For any edge $e$, we denote by $f^+(e) = \max\{f(e), 0\}$ and by $f^-(e) = \max\{-f(e), 0\}$. Moreover, $\forall v \in V(G): \operatorname{ab}_f(v) = \min\{f^-(v), \deg(v) \}$ and $\operatorname{ex}_f(v) = \Delta(v) - f^+(v) + f^-(v) - \operatorname{ab}_f(v).$
+
+\begin{definition}
+    Given a directed graph $G$, a source capacity $\Delta$ and an edge capacity $c$, then we call a function $f: E(G) \rightarrow \R$ a pre-flow if 
+    \[\forall e=(u,v) \in E(G): f(u,v) \leq c(e).\]
+    Given a level function $\ell: V(G) \longrightarrow [h]$, we call a tuple $(f, \ell)$ a state for $(G, c, \Delta)$ if $f$ is a pre-flow and additionally
+    \[\forall u, v \in V(G): \left(\ell(u) > \ell(v) + 1 \right) \longrightarrow f(u, v) = c.\]
+    We call the state $(f, \ell)$ valid if it satisfies
+    \begin{enumerate}
+        \item $\forall v \in V(G):  \left( f^-(v) + \Delta(v) < f^+(v) \right)\longrightarrow \ell(v) = 0$ 
+        \item $\forall v \in V(G): \left(f^+(v) + \nabla(v) < \Delta(v) + f^-(v) \right) \longrightarrow \ell(v) = h.$
+    \end{enumerate}
+\end{definition}
+
+$\Delta^+(v) = \Delta(v) + f^-(v) - f^+(v) - \nabla(v)$  and $\Delta^-(v) = f^+(v) - f^-(v) - \Delta(v)$. 
+
+\begin{lemma}
+    For any flow problem $(G, c, \Delta)$ and any invalid state $(f, \ell)$ the algorithm $\operatorname{PullPushRelabel}$ computes a valid state $(f', \ell')$ in time $O\left(h \cdot \sum_v \max(\Delta^+(v), \Delta^-(v))\right)$.
+\end{lemma}
+ 
+\newpage
+
+\begin{algorithm}[H]
+    \begin{algorithmic}
+    \caption{$\operatorname{Unit-Flow}(G, h,(\Delta, f, l))$}\label{alg:UnitFlow}
+    \While{$\exists v$ where $l(v) > 0$ and $\sum_{v}f(v,w) < -\deg(v)$}
+        \State Let $v$ be a vertex with highest $l(v)$.
+        \If{$\exists \operatorname{arc}(u, v)$ such that $r_f(u, v)>0, l(u)=l(v)+1$}
+            \State $\operatorname{Pull}(u, v)$
+        \Else
+            \State Relabel $(v)$.
+        \EndIf
+    \EndWhile
+    \While{$\exists v$ where $l(v)<h$ and $\Delta(v) - f(v) > \deg(v)$}
+        \State Let $v$ be a vertex with smallest $l(v)$.
+        \If{$\exists \operatorname{arc}(v, u)$ such that $r_f(v, u)>0, l(v)=l(u)+1$}
+            \State $\operatorname{Push}(v, u)$
+        \Else
+            \State Relabel $(v)$.
+        \EndIf
+    \EndWhile
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \begin{algorithmic}
+    \caption{$\operatorname{Push}(v,u)$}\label{alg:Push}
+    \State Assertion: $\operatorname{ex}(u)=0$.
+    \State $\psi=\min \left(\operatorname{ex}(v), r_f(v, u), \operatorname{deg}(u)-\operatorname{ex}(u)\right)$
+    \State Send $\psi$ units of supply from $v$ to $u$:
+    \State $f(v, u) \leftarrow f(v, u)+\psi, f(u, v) \leftarrow f(u, v)-\psi$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \begin{algorithmic}
+    \caption{$\operatorname{Pull}(u,v)$}\label{alg:Pull}
+    \State $\psi=\min \left(\Delta^-(v), r_f(v, u), \operatorname{deg}(u)-\operatorname{ex}(u)\right)$
+    \State Send $\psi$ units of supply from $v$ to $u$:
+    \State $f(v, u) \leftarrow f(v, u)+\psi, f(u, v) \leftarrow f(u, v)-\psi$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{$\operatorname{Relabel}(v,u)$}\label{alg:Relabel}
+\begin{algorithmic}
+    \If{$\sum_w f(v,w) < \Delta(v)$}
+    \State $l(v) \leftarrow l(v) - 1$
+    \Else
+    \State $l(v) \leftarrow l(v) + 1$
+    \EndIf
+    
+    \end{algorithmic}
+\end{algorithm}
+
+
+\newpage
+
+\begin{proof}
+    We introduce the potential function
+    \[\Phi(t) = \sum_v \Delta_t^+(v) \cdot \ell(v)  + \sum_v \Delta_t^-(v) \cdot \left(h - \ell(v)\right) + \sum_{p \in \Delta_t^+} (2h - c_t(p)) \]
+    where $c_0 = 0$ and   
+\end{proof}
+
+
+\subsection{Expander Decomposition}
+
+
+\subsection{Expander Pruning}
+
+\begin{definition}
+    We call a directed graph $G$, a $\phi$-out-expander with $\psi$-witness $(W, \Pi)$. If there exists a $\psi$-out-expander $W$ embedded into $G$ with congestion at most $\frac{\psi}{\phi}$ such that 
+    \[\forall v \in V(W): \deg_{W}(v) \leq \deg_{G}(\Pi(v)).\]
+    We call a directed graph $G$, a $\phi$-expander with $\psi$-witness $(W, \Pi)$. If $G$ is a $\phi$-out-expander with $\psi$-witness $(W_1, \Pi_1)$ and $G^{rev}$ is a $\phi$-out-expander with $\psi$-witness $(W_2, \Pi_2)$.
+\end{definition}
+
+
+\begin{lemma} \label{lm:helper}
+    Given a $\phi$-expander $G$ and a set of deletions $D$. Then for any sparse cut in $G' = G \setminus D$, we have $\forall S \subseteq V(G'):$
+    \[\min\{ e_{G'}(S, V(G) \setminus S), e_{G'}(S, V(G) \setminus S)\}  < \frac{\phi}{2} \cdot \text{vol}_G(S) \longrightarrow vol_G(S) < \frac{2\cdot |D|}{\phi}\]
+\end{lemma}
+
+
+
+
+
+
+\begin{lemma}\label{lm:PruneOrCertify}
+    Given a $\phi$-out-expander $G$ with a $\psi$-witness $(W, \Pi)$, a set of deletions $D$ in $G$, where $|D| \leq \phi \cdot m$, then, for any valid-state $(f,\ell)$ of a induced subgraph $\left(G\setminus D\right)[\tilde{V}]$, where $E(\tilde{V}, V(G) \setminus \tilde{V}) \subseteq D$, the algorithm $\operatorname{PruneOrCertify}$ returns a new valid-state $(f',\ell')$ and a cut $S$. Moreover, we either have
+    \begin{enumerate}
+        \item If $S$ is empty, then $\left(G\setminus D\right)[\tilde{V}]$ is a $\phi$-expander 
+        \item Otherwise, the cut $S$ satisfies 
+
+        \begin{enumerate}
+            \item $\forall v \in \tilde{V}: \ell'(v) = h \longrightarrow v \in S$
+            \item $e_{G \setminus D}(S, \tilde{V} \setminus S) \leq \phi \cdot vol_{G}(S)$
+            \item $\sum_{e \in E(\tilde{V} \setminus S, S)} f'(e) \leq \phi \cdot vol_{G}(S)$
+        \end{enumerate}
+    \end{enumerate}
+    The run time of the algorithm is $O\left(h \cdot \sum_{v \in \tilde{V}} (\Delta^+(v) + \Delta^-(v)) \right).$
+\end{lemma}
+
+\begin{algorithm}[H]
+\caption{PruneOrCertify}\label{alg:PruneOrCertify}
+\begin{algorithmic}
+\State Compute $(f',\ell')$ by running the Unit Flow algorithm for $h=\frac{16 \log (m)}{\psi \phi}$ rounds on $(f, \ell, \Delta)$.
+\State $k \leftarrow h$
+\Repeat
+\State $S \leftarrow S \cup\left\{v \in V \mid \ell'(v)=k\right\}$
+\State $k \leftarrow k - 1$
+\Until{$\phi \cdot \operatorname{vol}_G(S) \leq \operatorname{vol}_G(\left\{v \in V \mid \ell'(v)=k\right\})$}
+\State return the state $(f',\ell')$ and the cut $S$ 
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proof}[Proof of Lemma \ref{lm:PruneOrCertify}]
+It is clear that the $(f',\ell')$ returned by the $\operatorname{PushPullRelabel}$ algorithm is a valid-state. Hence, it suffices to treat the two cases separately.\\
+\\
+\textbf{Case 1:} Given the $\ell'$-feasible flow $f'$, let us construct a new $\frac{\psi}{}$-witness $\tilde{W}$ for the graph $\left(G \setminus D\right)[\tilde{V}]$ with an embedding $\tilde{\Pi}$ of congestion $\frac{2\psi}{\phi}$ and such that $\forall v \in \tilde{V}: \deg_G(v) \leq \deg_W(v)$. This will verify that $\left(G\setminus D\right)[\tilde{V}]$ is a $\frac{\phi}{}$-expander.
+
+
+
+In order to construct $\tilde{W}, \tilde{\Pi}$ we first pick a path-decomposition of $f$ such that at any vertex exactly $\max(0, f^+(v) - f^-(v))$ paths begin and at most $\max(0, f^-(v) - f^+(v))$ end. We enumerate these paths.
+
+We initialize $\tilde{W}$ as $W_0 = \Pi^{-1}((G \setminus D)[\tilde{V}])$.
+
+For any vertex $v \in \tilde{V},$ we pick the first $\min(\max(0, f^+(v) - f^-(v)) , \Delta(v))$ paths starting with $v$. For any such path $p_{v,w}$ starting in $v$ and ending in $w$, we add the edge $e = (v,w)$ to $\tilde{W}$ and embed this edge through $\tilde{\Pi}(e) = p_{v,w}$. If $\max(0, f^+(v) - f^-(v)) < \Delta(v)$ then we additionally add $\Delta(v) - \max(0, f^+(v) - f^-(v))$ self-loops to $v$. We observe that we added exactly $\Delta(v)$ outedges to $v$ and since $(f', \ell')$ is valid we added at most $f^-(v) - f^+(v) + \Delta(v) \leq \nabla(v)$ incoming edges to $v$. Hence, we have that 
+\[\deg_{\tilde{W}}(v) \leq \deg_{W_0}(v) + \nabla(v) + \Delta(v) \leq \deg_{W_0}(v) + \deg_W(v) + \frac{4}{\psi}\left(\deg_W(v) - \deg_{W_0}(v)\right) \leq \frac{5}{\psi} \deg_W(v)\]
+
+
+It is clear that $\tilde{\Pi}$ is an embedding with congestion $\frac{2\psi}{\phi}$ and it remains to prove the following claim.\\
+\\
+\textbf{Claim:} $\tilde{W}$ is a $\frac{\psi}{4}$-expander.
+
+\begin{proof}
+    Assume by contradiction that there is $S \subseteq \tilde{V}: vol_{\tilde{W}}(S) \leq vol_{\tilde{W}}(\tilde{V} \setminus S)$ such that 
+    \[e_{\tilde{W}}(S, \tilde{V} \setminus S) \leq \frac{\psi}{4} vol_{\tilde{W}}(S).\]
+    Since $W$ is a $\psi$-expander, we have
+    \[e_W(S, \tilde{V} \setminus S) + e_W(S, V(G) \setminus \tilde{V}) = e_W(S, W \setminus S) \geq \psi \cdot vol_W(S).\]
+    We observe that any edge $e \in E_W(S, V(G) \setminus \tilde{V})$ and any edge $e \in E_{W}(S, \tilde{V} \setminus S) \setminus E_{W_0}(S, \tilde{V} \setminus S)$ contributes one to the sum $\sum_{v \in S} \Delta(v)$. Therefore, we have that 
+    \[\sum_{v \in S} \Delta(v) \geq \frac{4}{\psi} \left( e_W(S, V(G) \setminus \tilde{V}) + e_{W}(S, \tilde{V} \setminus S) - e_{W_0}(S, \tilde{V} \setminus S) \right).\]
+    Since we add to any vertex $v \in S$ at least $\Delta(v)$ outgoing edges and at most $\sum_{v \in S} \nabla(v)$ of these edges can end in $S$, we add at least $\sum_{v \in S} \Delta(v) - \sum_{v \in S} \nabla(v)$ edges going across the cut $(S, \tilde{V} \setminus S).$ Hence, the number of edges going across the cut is at least
+    \[e_{W_0}(S, \tilde{V} \setminus S) + \sum_{v \in S} (\Delta(v) - \nabla(v)).\]
+    Either $e_{W_0}(S, \tilde{V} \setminus S) \geq \frac{\psi}{} vol_{\tilde{W}}(S)$ or we can lower bound it by
+    \[ \frac{4}{\psi} \left( e_W(S, V(G) \setminus \tilde{V}) + e_{W}(S, \tilde{V} \setminus S)\right) - 2 \cdot vol_W(S) \geq 4 \cdot vol_W(S) - 2 \cdot vol_W(S).\]
+    Either way, we have that at least $\frac{\psi}{} vol_{\tilde{W}}(S)$ edges cross the cut.
+\end{proof}
+\textbf{Case 2:}
+We simply need to prove that the while-loop breaks before $k = 0$. Let us enumerate the sets $S_i = \{v \in \tilde{V} \mid \ell'(v) \geq i\}.$ We observe that $vol(S_1) \leq m$. Thus, there exists $1 \leq i \leq h$ such that $vol_W(S_{i}) < (1 + \phi) \cdot vol_W(S_{i+1}).$ We observe that
+\[e_{W}(S_{i+1}, \tilde{V} \setminus S_{i+1}) \leq e_{W}(S_{i+1}, S_{i}) + e_{W}(S_{i+1}, \tilde{V} \setminus S_{i}) \leq \left( vol_W(S_{i}) - vol_W(S_{i+1}) \right) + e_{W}(S_{i+1}, \tilde{V} \setminus S_{i}).\]
+Since $(f',\ell')$ is a state, we have that the capacity of the edges $e \in E(S_{i+1}, \tilde{V} \setminus S_i)$ is saturated and the edges $e \in E(\tilde{V} \setminus S_i, S_{i+1})$ do not carry any flow. Moreover, since $(f',\ell')$ is valid we have that $\forall v \in S_{i+1}: f^+(v) \leq f^-(v) + \Delta(v)$. Hence, we can bound 
+\[c \cdot e_{W}(S_{i+1}, \tilde{V} \setminus S_{i}) \leq \Delta(S_{i+1}) + f^-(S_{i+1}) \leq \Delta(S_{i+1}) + c \cdot \left( vol_W(S_{i}) - vol_W(S_{i+1}) \right).\]
+Hence, we obtain the bound
+\begin{align}
+    e_{W}(S_{i+1}, \tilde{V} \setminus S_{i+1}) &\leq \frac{\Delta(S_{i+1})}{c} + 2 \cdot \left( vol_W(S_{i}) - vol_W(S_{i+1}) \right) \\
+    &\leq \frac{\Delta(S_{i+1})}{c} + \phi \cdot vol_W(S_{i+1}) \\
+    &\leq \phi \cdot vol_W(S_{i+1})
+\end{align}
+and thus the while loops breaks in the $i$-th iteration.
+
+\end{proof}
+
+
+\begin{theorem}[Expander Pruning]\label{thm:ExpanderPruning} Let $G=(V, E)$ be a $\phi$-expander with $m$ edges and $\psi$-witness $(W, \Pi)$. Given a set of deletions $D$, algorithm $\operatorname{ExpanderPruning}$ computes two sequences $\left(P_i\right)_i, \left(Q_i\right)_i$ of sets such that 
+
+\begin{enumerate}
+    \item $\forall i > 0: e_G\left(P_i, V_{i, i-1} \right) \leq \phi \cdot \operatorname{vol}(P_i) $
+    \item $\forall i > 0: e_G\left(V_{i,i}, Q_i\right) \leq \phi \cdot \operatorname{vol}(Q_i) $
+    \item $\sum_{i} \operatorname{vol}(P_i) + \operatorname{vol}(Q_i) \leq \frac{|D|}{\phi}$
+    \item $(G \setminus D)\left[V \setminus \bigcup_i \left(P_i \cup Q_i\right)\right]$ is a $\phi$-expander
+\end{enumerate}
+where $V_{k,l} = V \setminus \left( \bigcup_{j \leq k} P_j \cup \bigcup_{j \leq l} Q_j \right).$ The total run time is $O\left(|D| \log m / \phi^2 \right)$.
+\end{theorem}
+
+
+\begin{algorithm}[H]
+\caption{Expander Pruning}\label{alg:Expander Pruning}
+\begin{algorithmic}
+\State Let $f_0$ be the flow induced by $\Pi_1, \ell_0$ the trivial level set
+\State Let $g_0$ be the flow induced by $\Pi_2, h_0$ the trivial level set 
+\State $i \leftarrow 0$
+\Repeat 
+\State $i \leftarrow i + 1$
+\State $(P_i, (f_i, \ell_i)) \leftarrow \text{PruneOrCertify}(G, D, \tilde{V} = V_{i-1,i-1}, (f_{i-1}, \ell_{i-1}))$
+\State $(Q_i, (g_i, h_i)) \leftarrow 
+\text{PruneOrCertify}(G^{rev}, D^{rev}, \tilde{V} = V_{i,i-1}, (g_{i-1}, h_{i-1}))$
+\Until{$P_i, Q_i = \emptyset$}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proof}
+    We remark that the first, the second, and the fourth item follow immediately from Lemma \ref{lm:PruneOrCertify}. For the third item and the run time, we first observe that we can relate the third item and the run time to $\Delta^+_{f_i}, \Delta^+_{g_i}.$\\
+    \\
+    \textbf{Claim 1:} 
+    \begin{align*}
+        \sum_{i} \operatorname{vol}(P_i) &\leq \sum_{i} \Delta^+_{f_{i-1}}(V_{i-1,i-1})\\
+        \sum_{i} \operatorname{vol}(Q_i) &\leq \sum_{i} \Delta^+_{g_{i-1}}(V_{i, i-1})
+    \end{align*}
+    \\
+    \\
+    \textbf{Claim 2:} The run time is bounded by \[h \cdot \left( \sum_{i} \left(\Delta^+_{f_i}(V_{i,i}) + \Delta^-_{f_{i}}(V_{i,i})\right) + \sum_{i} \left(\Delta^+_{g_i}(V_{i,i}) + \Delta^-_{g_{i}}(V_{i,i})\right) \right) \]
+    
+
+    Now that we have derived these relationships it remains to study the evolution of $\Delta^+_{f_i}, \Delta^+_{g_i}$ over index $i$.
+    \\
+    \\
+    \textbf{Claim 3:} 
+    \begin{align*}
+        \Delta^+_{f_i}(V_{i,i}) & \leq \sum_{e \in E(V_{i,i}, P_i)} f(e) + \sum_{e \in E(Q_i, V_{i,i})} g(e) \\
+        \Delta^-_{f_i}(V_{i,i}) & \leq \sum_{e \in E(P_i, V_{i,i})} f(e) + \sum_{e \in E(V_{i,i}, Q_i)} g(e)
+    \end{align*}
+
+    \textbf{Claim 4:} 
+    \begin{align*}
+        \Delta^+_{f_i}(V_{i,j}) & \leq \frac{\Delta^+_{f_{i-1}}(V_{i,j})}{2} \\
+        \Delta^-_{f_i}(V_{i,j}) & \leq \frac{\Delta^-_{f_{i-1}}(V_{i,j})}{2}
+    \end{align*}
+    
+    We note that combining claim 1 and claim 2, we readily obtain the third item:
+    \begin{align*}
+        \sum_{i} \operatorname{vol}(P_i) + \operatorname{vol}(Q_i) &\leq \sum_{i} \Delta^+_{f_{i}}(V_{i,i}) + \Delta^+_{g_{i}}(V_{i+1, i}) \\
+        &\leq \sum_{i} \frac{1}{2^i} \cdot \left(\Delta^+_{f_0}(V) + \Delta^-_{g_0}(V_{1,0}) \right)\\
+        &\leq \frac{|D|}{\phi} 
+    \end{align*}
+
+    
+\end{proof}
+
+
+
+\begin{algorithm}[H]
+\caption{Expander Pruning}\label{alg:Expander Pruning}
+\begin{algorithmic}
+\State Let $f_0$ be the flow induced by $\Pi$
+\For{$i \leq k$}
+\State $P_i \leftarrow P_{i-1}$
+\State $(f_i, \ell_i) \leftarrow (f_{i-1}, \ell_{i-1})$
+\Repeat 
+\State $(S, (f_i, \ell_i)) \leftarrow \text{PruneOrCertify}(G, D_i, \tilde{V} = V(G) \setminus P_i, (f_i, \ell_i, \Delta))$
+\State $P_i \leftarrow P_i \cup S$
+\Until{$S = \emptyset$}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+
+
+
+\begin{theorem}[Expander Pruning]\label{thm:ExpanderPruning} Let $G=(V, E)$ be a $\phi$-expander with $m$ edges. There is a deterministic algorithm with access to adjacency lists of $G$ such that, given an online sequence of $k \leq \phi m / 10$ edge deletions in $G$, can maintain pruned sets $P, Q \subseteq V$ such that the following property holds. Let $G_i$ and $P_i, Q_i$ be the graph $G$ and the set $P, Q$ after the $i$-th deletion. We have, for all $i$,
+\begin{enumerate}
+    \item $P_0, Q_0=\emptyset$ and $P_i \subseteq P_{i+1}, Q_i \subseteq Q_{i+1}$,
+    \item $\operatorname{vol}_G\left(P_i\right), \operatorname{vol}_G\left(Q_i\right)  \leq \frac{2i}{\phi}$,
+    \item $e_{G_i}\left(P_i, V \setminus (P_i \cup Q_{i})\right), e_{G_i}\left(V \setminus (P_i \cup Q_i), Q_i\right) \leq \frac{i}{2}$,
+    \item $e_{G_i}(P_i, Q_i) \leq i$
+    \item $G_i\left\{V \setminus (P_i \cup Q_i)\right\}$ is a $\phi / 6$-expander.
+\end{enumerate}
+The total time for updating $\left(P_i\right)_i, \left(Q_i\right)_i$ is $O\left(k \log m / \phi^3\right)$.
+\end{theorem}
+
+\begin{algorithm}[H]
+\caption{Expander Pruning}\label{alg:Expander Pruning}
+\begin{algorithmic}
+\For{$i \leq k$}
+\State $P_i \leftarrow P_{i-1}, Q_i \leftarrow Q_{i-1}$
+\State $(f_i, \ell_i, \Delta_i) \leftarrow (f_{i-1}, \ell_{i-1}, \Delta_{i-1}), (g_i, h_i, \Delta_i) \leftarrow (g_{i-1}, h_{i-1}, \Delta_{i-1})$
+\Repeat 
+\State $(S, (f_i, \ell_i, \Delta_i)) \leftarrow \text{PruneOrCertify}(G, \tilde{V} = V(G) \setminus (P_i \cup Q_i), (f_i, \ell_i, \Delta_i))$
+\State $P_i \leftarrow P_i \cup S$
+\State $(T, (g_i, h_i, \Delta_i)) \leftarrow 
+\text{PruneOrCertify}(G^{rev}, \tilde{V} = V(G) \setminus (P_i \cup Q_i), (g_i, h_i, \Delta_i))$
+\State $Q_i \leftarrow Q_i \cup T$
+\Until{$S, T = \emptyset$}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proof}[Proof of Theorem \ref{thm:ExpanderPruning}]
+    We begin with verifying that we correctly call $\operatorname{PruneOrCertify}$.\\
+    \\
+    \textbf{Claim:} Given, We have that $(f_{i-1}|_{G_i[V]}, \ell_i)$ is a valid state on $G_i[]$ for 
+    \begin{proof}
+        
+    \end{proof}
+    We enumerate the sets $S, T$ by $S_k, T_k$ over all loops. By condition two of Lemma \ref{lm:PruneOrCertify} we obtain, if $S_k, T_k$ belong to the $i$-th iteration of the for-loop.
+    \begin{align}
+        e_{G_i}\left(S_k, V \setminus \left(\bigcup_{j \leq k} S_j \cup \bigcup_{j \leq k-1} T_j \right)\right) &\leq \frac{\phi}{4} \cdot \text{vol}_G(S_k) \\
+        e_{G_i}\left(T_k, V \setminus \left(\bigcup_{j \leq k} S_j \cup \bigcup_{j \leq k} T_j \right)\right) &\leq \frac{\phi}{4} \cdot \text{vol}_G(S_k)
+    \end{align}
+    Let $S_l, T_l$ be the last sets $S, T$ belonging to the $i$-th iteration. Then, we have 
+    \[P_i = \bigcup_{k \leq l} S_k, Q_i = \bigcup_{k \leq l} T_k.\]
+    Hence, 
+    \begin{align}
+        e_{G_i}\left(P_i, V \setminus (P_i \cup Q_{i}) \right) &\leq \sum_{k \leq l} e_{G_i}\left(S_k, V \setminus \left(\bigcup_{j \leq l} S_j \cup \bigcup_{j \leq l} T_j \right)\right) \\
+        &\leq \frac{\phi}{4} \cdot \sum_{k \leq l} \text{vol}_G(S_k) = \frac{\phi}{4} \cdot \text{vol}_G(P_i) \label{eq1}
+    \end{align}
+    and similarly we obtain $e_{G_i}\left(V \setminus (P_i \cup Q_{i} \right), Q_i) \leq \phi \cdot \text{vol}_G(Q_i)$. Moreover, for any edge $e \in E_{G_i}(P_{i}, Q_{i})$ there are $k, j$ such that $e \in E_{G_i}(S_k, T_l)$. If $k \leq j$ then 
+    \[e \in E_{G_i}\left(S_k, V \setminus \left(\bigcup_{j \leq k} S_j \cup \bigcup_{j \leq k-1} T_j \right)\right)\]
+    and otherwise 
+    \[e \in E_{G_i}\left(T_k, V \setminus \left(\bigcup_{j \leq k} S_j \cup \bigcup_{j \leq k} T_j \right)\right).\]
+    Hence, 
+    \begin{align}
+        e_{G_i}(P_i, Q_i) &\leq \sum_{k \leq \ell} e_{G_i}(S_k, V \setminus (P^k \cup Q^{k-1})) + e_{G_i}(V \setminus (P^k \cup Q^{k}), T^{k}) \\
+        &\leq \frac{\phi}{4} \cdot (\text{vol}_G(P_i) + \text{vol}_G(Q_i)) \label{eq2}
+    \end{align}
+    W.l.o.g. we assume that $\text{vol}_G(Q_i) \leq \text{vol}_G(P_i)$. Then inequalities \eqref{eq1}, \eqref{eq2} imply that 
+    \[e_{G_i}(P_i, V \setminus P_i) \leq \frac{\phi}{2} \cdot \text{vol}_G(P_i) \]
+    Therefore, by Lemma \ref{lm:helper} we have that 
+    \[\text{vol}_G(Q_i) \leq \text{vol}_G(P_i) \leq \frac{2i}{\phi}.\]
+    Using this bound in turn, we have that inequalities \eqref{eq1}, \eqref{eq2} imply items 3 and 4 of the theorem. Provided the algorithm ExpanderPruning terminates, item 5 follows from condition 1 of Lemma \ref{lm:PruneOrCertify}. It remains to prove that the algorithm terminates and the bound on the run-time.We remark that every time, we invoke PruneOrCertify either the $\ell$ is increased or the pre-flow $f$ was already a feasible flow. Hence, we can bound the run-time of ExpanderPruning by the sum of the run-time for each PruneOrCertify execution. Hence, we obtain the run-time bound
+    \[O\left(\sum_{i \leq k} \sum_{v \in V}(\text{ab}_{f_i}(v) + \text{ab}_{g_i}(v) + \Delta_i(v)) \cdot (\ell_{i+1}(v) - \ell_i(v)) \right).\]
+    We remark that for any vertex $v: \Delta_i(v), \text{ab}_{f_i}(v), \text{ab}_{g_i}(v)$ are increasing in $i$. Thus, the run-time is bounded by
+    \[O\left(\sum_{v \in V}\left((\text{ab}_{f_k}(v) + \text{ab}_{g_k}(v) + \Delta_k(v)) \cdot \sum_{i \leq k} (\ell_{i+1}(v) - \ell_i(v)) \right)\right) = O\left(h \cdot \sum_{v \in V}(\text{ab}_{f_k}(v) + \text{ab}_{g_k}(v) + \Delta_k(v))\right).\]
+    Moreover, we remark that
+    \[\sum_{v \in V}(\text{ab}_{f_k}(v) + \text{ab}_{g_k}(v)) = O\left(\sum_{v \in V} \Delta_k(v)\right).\]
+    Hence, the run-time is bounded by $O(h \cdot \sum_{v \in V} \Delta_k(v)).$ We note that the total source capacity is bounded by
+    \begin{align}
+        \sum_{v \in V} \Delta_k(v) &= O\left(\frac{4}{\psi} \cdot \text{cong}(\Pi) \cdot (vol_G(P_k \cup Q_k) + |D|)\right) \\
+        &= O\left(\frac{|D|}{\phi^2}\right),
+    \end{align}
+    which yields the bound on the run-time.
+\end{proof}
+
+\subsection{Dynamic Expander Decomposition}
+
+\end{comment}
+
+\section{The Push-Pull-Relabel Framework}
+\label{sec:pushpullRelabel}
+
+In the push-relabel framework as presented in \cite{goldberg1988new}, we are trying to compute a feasible flow for a flow problem $(G, \cc, \Delta, \nabla)$ by maintaining a pre-flow $\ff$ together with a level function $\bell$. The algorithm then runs in iterations terminating once $\ff$ has no positive excess at any vertex. In each iteration of the algorithm, the algorithm identifies a vertex $v$ that still has positive excess at a vertex $v$. This positive excess is then pushed to neighbors on lower levels such that the capacity constraint is still enforced. If this is not possible $v$ is relabeled meaning that its label $\bell(v)$ is increased. In this section, we are extending the push-relabel framework to the dynamic setting, where we allow for increasing the source function $\Delta$ and the deletion of edges from $G$. To do so, we need to introduce the notion of negative excess. Because for a flow $\ff$ of the flow problem, it might happen that once we delete an edge $(u,v)$ there is more flow leaving the vertex $v$ than is entering or sourced, i.e. $\Gamma_t(v) < 0$. Hence, we need to extend the discussion to include negative excess in the dynamic version. Similar to the standard push-relabel algorithm, we maintain a pseudo-flow $\ff$ and a vertex labeling $\bell$ in so-called valid states $(\ff, \bell)$. The only difference is that in the standard push-relabel algorithm, $\ff$ is a pre-flow (not only a pseudo-flow). 
+
+\begin{definition}\label{def:state}
+    Given a level function $\bell: V(G) \rightarrow [h]$ and a pseudo-flow $\ff$, we call a tuple $(\ff, \bell)$ a state for $(G, \cc, \Delta, \nabla)$ if for all edges $e = (u, v)$ having $\bell(u) > \bell(v) + 1$ implies $\ff(e) = \cc(e).$\\
+    We call the state $(\ff, \bell)$ valid if for all vertices $v \in V(G):$ 1) $\Gamma(v) < \nabla(v)/2$ implies $\bell(v) = 0$, 2) $\nabla(v) < \Gamma(v)$ implies $\bell(v) = h.$
+\end{definition}
+
+For the remainder of the paper, we have $h = O\left(\frac{\log(n)}{\phi}\right)$. To provide the reader with some intuition about the definitions, we remark that the pseudo-flow of a valid state is not feasible in the usual sense. Indeed, some vertices might have positive or negative excess. But these vertices are guaranteed to either be at level $h$ or at level $0$. Moreover, we point out that if a valid state $(\ff, \bell)$ has no vertices at level $h$, then $\ff$ might still not be a feasible flow since there might be a vertex $v$ with $\Gamma_t(v) < 0$. But it is straightforward to obtain from $\ff$ a feasible flow: extract from $\ff$ at each vertex $v$ exactly $\Delta(v)$ unit flow paths (possibly empty paths starting and ending in $v$). Let us briefly outline how we will use \Cref{lm:PushPullRelabel} in the directed expander pruning algorithm \ref{alg:DirectedExpanderPruning}. In the directed expander pruning algorithm, we start with an out-expander and an adversary performs a number of vertex or edge deletions. We aim to find a small pruning set of vertices such that if we prune away this small pruning set from the remaining graph, then we can certify that the obtained graph is still an expander. The classical way (see \cite{saranurak2019expander}) to either certify expansion of the remaining graph or to find a pruning set is by setting up a flow problem, where we inject for any deletion some additional source flow and where each vertex has sink capacity equal to its degree (this is the reason for the condition $\nabla \geq \deg $ in \Cref{lm:PushPullRelabel}). We will solve this flow problem using the flow provided by our \textsc{ValidState} algorithm (see \Cref{alg:ValidState}). We maintain this flow problem using the interface functions \textsc{IncreaseSource}, \textsc{RemoveEdges} under both adversarial deletions and under necessary pruning deletions. If the valid state computed after any such update has an additional vertex on level $h$, this will indicate that more vertices need to be pruned away. If on the other hand all vertices are on levels strictly below $h$, we will certify that the remaining graph is an expander.
+
+\begin{lemma}\label{lm:PushPullRelabel}
+Given a flow problem $(G = (V,E), \cc, \Delta, \nabla)$, where $\nabla \geq \deg$. Then, there is a deterministic data structure $\textsc{ValidState}(G, \cc, \Delta, \nabla)$ (see \Cref{alg:ValidState}) that initially computes a valid state $(\ff, \bell)$ and after every update of the form
+\begin{itemize}
+    \item $\textsc{IncreaseSource}(\mathbf{\delta}):$ where $\mathbf{\delta} \in \mathbb{N}_{\geq 0}^{n}$, we set $\Delta$ to $\Delta + \mathbf{\delta}$,
+    \item $\textsc{RemoveEdges}(D)$: where $D \subseteq E(V) \setminus \mathcal{D}$, sets $\mathcal{D}$ to $\mathcal{D} \cup D$ (initially $\mathcal{D} = \emptyset$),
+\end{itemize}
+the algorithm explicitly updates the tuple $(\ff, \bell)$ such that thereafter $(\ff, \bell)$ is a valid state for the current flow instance $(G \setminus \mathcal{D}, \cc|_{E \setminus \mathcal{D}}, \Delta|_{E \setminus \mathcal{D}}, \nabla|_{E \setminus \mathcal{D}})$. The run-time is $O\left(h \cdot \left(\|\Delta\|_1 + \sum_{d \in \mathcal{D}} (1 + |\ff_{t_d}(d)|)\right)\right)$, where $\ff_{t_d}(d)$ is equal to $\ff(d)$ at the time $d$ is deleted and $\Delta$ is the variable at the end of the algorithm.
+\end{lemma}
+
+The user interface of the data structure $\textsc{ValidState}$ are the functions $\textsc{Init}, \textsc{IncreaseSource}$ and $ \textsc{RemoveEdges}$. These functions can be used to initialize or update the flow problem. After any such update the internal state $(\ff,\bell)$ has to be updated to remain valid for the new flow problem. To facilitate these necessary updates to $(\ff,\bell)$ these functions make calls to the internal functions $\textsc{PushRelabel}$ and $ \textsc{PullRelabel}$. As described before, the function $\textsc{PushRelabel}$ performs push and relabel operations to handle any positive excess, while the function $\textsc{PullRelabel}$ performs pull and relabel operations to handle any negative excess. Let us take a closer look at the individual functions: using $\textsc{Init}$ we set up the flow problem. It makes an internal call to $\textsc{PushRelabel}$ to compute the first valid state using the standard push-relabel algorithm. Note that at this point no negative excess has been introduced and thus we do not need to resort to any pull operations. The function $\textsc{IncreaseSource}$ can be used to increase the source of the current flow problem and again this does not introduce any negative excess and hence we can again update the valid state using the standard push-relabel algorithm. Using the function $\textsc{RemoveEdges}$, we can restrict the flow problem to a subgraph. The function induces the capacities $\cc, \Delta, \nabla$ and the flow $\ff$ to the subgraph and then makes calls to both $\textsc{PushRelabel}$ and $\textsc{PullRelabel}$ to update the state. The function $\textsc{PushRelabel}$ is just the standard push-relabel algorithm. We look for a vertex $v$ with positive excess $\Gamma(v) > \nabla(v)$ at level below $h$. We pick a vertex on the lowest level possible. We try to push flow along some unsaturated outgoing edge to a vertex on a lower level. If it is not possible to push flow, we increase the label of the vertex and repeat. The function $\textsc{PullRelabel}$ is the analog of the push-relabel algorithm for negative excess. Here, we look for a vertex $v$ with negative excess $\Gamma(v) < \nabla(v)/2$ at level above $0$. We pick a vertex on the highest level possible. We try to pull flow along some unsaturated incoming edge from a vertex on a higher level. If it is not possible to pull flow then all edges $(u,v)$ where $\bell(u) > \bell(v)$ must be saturated and it is safe to decrease the label of the vertex and repeat. 
+
+%\aurelio{explain $f=\min \left(|\Gamma(v)|, \cc_f(u, v), \nabla(v) + \Gamma(u) \right)$ }
+
+\begin{proof}[Proof of \Cref{lm:PushPullRelabel}.]
+Since we only decrease the node label $\bell(v)$ when all edges $(u,v)$, where $\bell(u) > \bell(v)$, are saturated and since we only increase the node label when all edges $(v,w)$, where $\bell(v) > \bell(w)$, are saturated, we maintain that $(\ff,\bell$ is a state. Since we keep on performing push, pull or relabel operations as long as there is a vertex $v$ with $\Gamma(v) > \nabla(v), \bell(v) < h$ or $\Gamma(v) < \nabla(v)/2, \bell(v) > 0$, it is guaranteed that the algorithm computes a valid state eventually. It thus suffices to bound the run-time. \\
+\\
+Note that by maintaining at each vertex $v \in V$, a linked-list $L[v]$ containing all non-saturated edges $(v,u)$ where $\bell(v) = \bell(u) + 1$, we can implement a push in time $O(1)$. We can maintain such a linked-list for every vertex by spending time $O(\deg(v))$ every time we relabel a vertex $v$ plus $O(1)$ time for each push. We maintain a corresponding list $L'[v]$ for all pull operations. It thus suffices to bound the contribution of the push, pull, and relabel operations to the run-time. Let us index by $t$ starting with $0$ the push, pull, relabel operations as well as the calls to $\textsc{IncreaseSource}, \textsc{RemoveEdges}$ in the order they occur. We denote by $\tilde{E}_t, \ff_t, \bell_t, \Gamma_t$ the state of the variables at index $t$. We note that $\ff_t$ is supported on the edges $\tilde{E}_t$. \\
+\\
+Let us introduce functions $\textbf{p}_t, \textbf{n}_t$ where $\textbf{p}_t(v), \textbf{n}_t(v)$ can be interpreted as the amount of positive/ negative units present at vertex $v \in V$ at time $t$. These functions will satisfy 
+\begin{equation}\label{eq:sum-of-protons-electrons}
+    \forall v \in V, \Gamma_t(v) = \textbf{p}_t(v) - \textbf{n}_t(v).
+\end{equation}
+Initially, we have $\textbf{p}_0 = \Delta_0, \textbf{n}_0 = \boldsymbol{0},$ where $\Delta_0$ denotes the variable $\Delta$ at initialization of the data structure. We describe how $\textbf{p}_t, \textbf{n}_t$ evolve over time. If the t-th action is 
+\begin{enumerate}
+    \item a push of $\frac{1}{2}$ units from $u$ to $v$, then $\textbf{p}_{t+1} = \textbf{p}_t - \frac{1}{2} \cdot \mathbbm{1}_u + \frac{1}{2} \cdot \mathbbm{1}_v$
+    \item a pull of $\frac{1}{2}$ units from $u$ to $v$, then $\textbf{n}_{t+1} = \textbf{n}_t + \frac{1}{2} \cdot \mathbbm{1}_u - \frac{1}{2} \cdot \mathbbm{1}_v$
+    \item $\textsc{IncreaseSource}(\delta)$, then $\textbf{p}_{t+1} = \textbf{p}_t + \delta$
+    \item $\textsc{RemoveEdges(D)}$, then 
+    \begin{align*}
+        \forall v \in V: \textbf{p}_{t+1}(v) = \textbf{p}_t(v) + \sum_{(v,w) \in D} \left(\ff_t\right)^+(v,w), \quad \textbf{n}_{t+1}(v) = \textbf{n}_t(v) + \sum_{(u,v) \in D} \left(\ff_{t}\right)^+(u,v)
+    \end{align*}
+\end{enumerate}
+Clearly $\|\textbf{p}_t\|_1$ and $\|\textbf{n}_t\|_1$ are non-decreasing, we denote the final values by $\pi, \nu$. Let us verify that indeed the transitions above preserve the property in \eqref{eq:sum-of-protons-electrons}. For type 1/2/3 actions, this is immediate. For type 4, we observe that for any vertex $v \in V$ when inducing the flow $\ff_{t}$ onto $\tilde{E}_{t+1}$ every unit of $\sum_{(v,w) \in D} (\ff_t)^+(v,w)$ increases the commodity $\Gamma_t(v)$ at $v$ by one and every unit of $\sum_{(u,v) \in D} (\ff_t)^+(u,v)$ decreases the commodity $\Gamma_t(v)$ at $v$ by one.
+
+\begin{claim}\label{proof:LmPushPullRelabel-cl1}
+    We can bound the size of $\pi, \nu$ by
+    \[O\left(\|\Delta\|_1 + \sum_{d \in \mathcal{D}} |\ff_{t_d}(d)| \right),\]
+    where $\Delta$ denotes the final state of the variable.
+\end{claim}
+
+\begin{proof}
+    Only \textsc{IncreaseSource} and \textsc{RemoveEdges} can increase $\|\textbf{p}_t\|_1, \|\textbf{n}_t\|_1$. The bound follows immediately from 3, 4 above.
+\end{proof}
+
+\begin{claim}\label{proof:LmPushPullRelabel-cl2} 
+    The contribution to the run-time of the relabeling operations is bounded by 
+\[O\left( \sum_{v \in V} \nabla(v) \sum_{0 \leq t} |\bell_{t+1}(v) - \bell_t(v)|\right) \leq O \left(h \cdot \pi \right).\]
+\end{claim}
+
+\begin{proof}
+    Since $\deg(v) \leq \nabla(v)$, we can bound the run-time contribution of the relabeling operations by $O\left( \sum_{v \in V} \nabla(v) \sum_{0 \leq t} |\bell_{t+1}(v) - \bell_t(v)|\right)$. It thus suffices to bound this expression. We treat each $v \in V(G)$ individually. W.l.o.g. $\bell_t(v)$ increases at some time $t$, otherwise the contribution of $v$ to the sum is trivially zero. Let us consider the following time stamps $s_0 < s_1 < s_2 < \dots < s_l$ such that $s_0$ is the first time $\Gamma_t(v) \geq \nabla(v)$ and 
+    \begin{align*}
+        \forall i \geq 0: s_{2i + 1} &= \min\{t \geq s_{2i} \mid \Gamma_{t}(v) \leq \nabla(v)/2\}, \\
+        \forall i \geq 1: s_{2i} &= \min\{t \geq s_{2i - 1} \mid \Gamma_t(v) \geq \nabla(v)\}.
+    \end{align*}
+    Additionally, we define the time stamps $t_0 < t_1 < t_2 < ... $ such that 
+    \begin{align*}
+        \forall i \geq 0: t_{2i} &= \max\{t < s_{2i + 1} \mid \Gamma_t(v) \geq \nabla(v)\}, \\
+        \forall i \geq 1: t_{2i - 1} &= \max\{t < s_{2i} \mid \Gamma_t(v) \leq \nabla(v)/2\}.
+    \end{align*}
+    Let us introduce the vector $\textbf{z}_t(v) = \min(\textbf{p}_t(v), \textbf{n}_t(v) + \nabla(v)/2)$ (this corresponds to the neutrons introduced in the introduction). We observe that $\textbf{z}_t(v)$ is non-decreasing. Indeed, if we push away from $v$ there must be commodity excess, i.e. $\Gamma_t(v) \geq \nabla(v) + 1/2$ or equivalently $\textbf{p}_t(v) \geq \textbf{n}_t(v) + \nabla(v) + 1/2$, and if we pull towards $v$ there must be negative commodity excess, i.e. $\Gamma_t(v) \leq \nabla(v)/2 - 1/2$ or equivalently $\textbf{p}_t(v) \leq \textbf{n}_t(v) + \nabla(v)/2 - 1/2$. We will now establish that $\textbf{z}_{s_{2(i+1)}}(v) \geq \textbf{z}_{s_{2i}}(v) + \nabla(v)/2$. Consider the time stamps $t_{2i} \leq t < s_{2i+1}:$ since $\Gamma_{t+1}(v) < \nabla(v)$ the $t$-th operation cannot be a push away from $v$ and thus $\textbf{p}_{t_{2i}}(v) \leq \textbf{p}_{s_{2i+1}}(v)$. Combining it with the definition of the time stamp $s_{2i + 1}$, we find 
+    \[\textbf{n}_{s_{2i + 1}}(v) + \nabla(v)/2 \geq \textbf{p}_{s_{2i + 1}}(v) \geq \textbf{p}_{t_{2i}}(v).\]
+    This in turn implies that 
+    \[\textbf{z}_{s_{2(i + 1)}}(v) \geq \textbf{z}_{s_{2i + 1}}(v) \geq \textbf{p}_{t_{2i}}(v) \geq \textbf{z}_{t_{2i}}(v) + \nabla(v)/2 \geq \textbf{z}_{s_{2i}}(v) + \nabla(v)/2,\]
+    where we used in the first and the last inequality that $\textbf{z}_t(v)$ is non-decreasing and in the third the definition of the time stamp $t_{2i}$. By induction, we have $\textbf{z}_{s_{2i}}(v) \geq \textbf{z}_{s_{0}}(v) + i \cdot \nabla(v)/2 \geq \textbf{z}_{s_{0}}(v) + (i + 1) \cdot \nabla(v)/2 \geq (i + 1) \cdot \nabla(v)/2.$ This allows us to bound
+    \begin{align*}
+        \nabla(v) \cdot \sum_{s_0 \leq t} |\bell_{t+1}(v) - \bell_{t}(v)| &\leq \nabla(v) \cdot (l + 1) \cdot 2 \cdot h \leq 2 \cdot h \cdot (2 \lfloor l/2 \rfloor + 2) \cdot \nabla(v) \leq 4 \cdot h \cdot \textbf{z}_{s_{2\lfloor l/2 \rfloor}}(v), 
+    \end{align*}
+    where the $h$ is due to the fact that $\bell_k(v)$ is non-decreasing between $s_{2i}, s_{2i + 1}$ and non-increasing between $s_{2i + 1}, s_{2(i+1)}$. Summing over $v$ and bounding $\textbf{z}_t(v) \leq \textbf{p}_t(v)$ concludes the argument.
+\end{proof}
+\begin{claim}\label{proof:LmPushPullRelabel-cl3} 
+    The contribution to the run-time of the push operations and the pull operations is bounded by 
+    \[O\left(h \cdot \left( \|\Delta\|_1 + \sum_{d \in \mathcal{D}} |\ff_{t_d}(d)| \right) \right).\]
+\end{claim}
+
+\begin{proof}
+    Let us introduce the function $\Phi(t) = \sum_{v \in V} \Gamma_t(v) \cdot \bell_t(v)$. We remark that any push or pull operation of $\frac{1}{2}$ units from $u$ to $v$, where $\bell_t(u) > \bell_t(v)$, decreases $\Gamma_t(u)$ by $\frac{1}{2}$ and increases $\Gamma_t(v)$ by at most $\frac{1}{2}$ while preserving all other $\Gamma_t$ entries. Hence, any such push or pull operation decreases the function $\Phi(t)$. This allows us to bound the run-time contribution of the push and pull operations by $\sum_{0 \leq t} \max(\Phi(t) - \Phi(t + 1), 0).$ Since at termination the state is valid and thus all vertices with negative excess are on level $0$, we have $\lim_t \Phi(t) \geq 0$ for all $t$. Together with $\Phi(0) = 0$, this implies that it suffices to bound the increases to $\Phi$. As argued before push and pull operations can only decrease the potential. So let $\mathcal{T}$ be the subset of indices that do not correspond to a push or a pull. Let us denote by $t_1, t_2, \dots, t_k$ all indices at which we perform a call to $\textsc{IncreaseSource}$ or $\textsc{RemoveEdges}$. 
+    For any $i \geq 0,$  we denote by $\mathcal{T}_{t_i,t_{i+1}}$ all time indices $t$ in $\mathcal{T}$ where $t_i \leq t < t_{i+1}$ (where $t_{k+1} = \infty$ for notational convenience). To ease notation, we write 
+    \[R = h \cdot \left( \|\Delta\|_1 + \sum_{d \in \mathcal{D}} |\ff_{t_d}(d)| \right).\]
+    As a first step, we observe 
+    \begin{align*}
+        \sum_{t \in \mathcal{T}_{t_i,t_{i+1}}} \max(\Phi(t+1) - \Phi(t), 0) &= \sum_{t \in \mathcal{T}_{t_i + 1,t_{i+1}}} \sum_{v \in V} |\Gamma_t(v)| \cdot |\bell_{t+1}(v) - \bell_t(v)| \\
+        &+ \sum_{v \in V}(\Gamma_{t_i + 1}(v) - \Gamma_{t_i}(v)) \cdot \bell_{t_i + 1}(v) ,
+    \end{align*}
+    where the first term of the expression is due to the relabeling operations in $\mathcal{T}_{t_i,t_i + 1}$ and the second term is due to the function call at index $t_i$. Since $\Gamma_{t_i}(v)$ can only increase if $\textbf{p}_{t_i}(v)$ increases, we may thus bound the contribution of a vertex of the second term by
+    \begin{equation}\label{claim3-eq3}
+        \left(\textbf{p}_{t_i + 1}(v) - \textbf{p}_{t_i}(v)\right) \cdot h.
+    \end{equation}
+    Combining \cref{proof:LmPushPullRelabel-cl1}, \cref{proof:LmPushPullRelabel-cl2}, we find that $\sum_i \sum_{t \in \mathcal{T}_{t_i + 1,t_{i+1}}} \sum_{v \in V} 2\nabla(v) \cdot |\bell_{t+1}(v) - \bell_t(v)| \leq O(R)$. We may thus subtract $\sum_{t \in \mathcal{T}_{t_i + 1,t_{i+1}}} \sum_{v \in V} 2\nabla(v) \cdot |\bell_{t+1}(v) - \bell_t(v)|$ and reduce the discussion to bounding the expression
+    \begin{align}\label{eq6-PushPullRelabel}
+        \sum_{t \in \mathcal{T}_{t_i + 1,t_{i+1}}} \sum_{v \in V} (|\Gamma_t(v)| - 2\nabla(v)) \cdot |\bell_{t+1}(v) - \bell_t(v)| &+ \sum_{v \in V}(\Gamma_{t_i + 1}(v) - \Gamma_{t_i}(v)) \cdot \bell_{t_i + 1}(v).
+    \end{align}
+    We treat each vertex $v \in V$ individually. Let $\tau_i(v) \geq 0$ be maximum such that $\forall t_i \leq t < t_i + \tau_i(v): \Gamma_t(v) > 2 \cdot \nabla(v)$ or $\Gamma_t(v) < -2 \cdot \nabla(v).$ Let us consider the first term of the expression \eqref{eq6-PushPullRelabel}. Note that if $|\Gamma_t(v)| \leq 2\nabla(v)$ then after any push or pull operation at time $t$, we still have that $|\Gamma_{t+1}(v)| \leq 2\nabla(v)$. This implies that for all $t \in \mathcal{T}_{t_i + \tau_i, t_{i+1}}: |\Gamma_t(v)| \leq 2\nabla(v).$  It thus suffices to consider for each $v \in V$ the expression %\aurelio{make this more prominent}
+    
+    \begin{align}\label{eq5-PushPullRelabel}
+        \sum_{t \in \mathcal{T}_{t_i + 1,t_{i} + \tau_i(v)}} \left(|\Gamma_t(v)| - 2\nabla(v)\right) \cdot |\bell_{t+1}(v) - \bell_t(v)| &\leq \left(|\Gamma_{t_i + 1}(v)| - 2\nabla(v)\right) \cdot \sum_{t \in \mathcal{T}_{t_i + 1,t_{i}  + \tau_i(v)}} |\bell_{t+1}(v) - \bell_t(v)|.
+    \end{align}
+    
+    Let us consider the vertices $v$ such that the quantity above is strictly positive. Clearly, $\Gamma_{t_i+1}(v) > 2\nabla(v)$ or $\Gamma_{t_i+1}(v) < -2\nabla(v)$. Let us consider the first case.\\ Since at time $t_i$ the tuple $(\ff_{t_i},\bell_{t_i})$ is valid, we must have that $\Gamma_{t_i}(v) < 2\nabla(v)$ otherwise $\bell_{t_i}(v) = h$ and hence $\sum_{t \in \mathcal{T}_{t_i + 1,t_{i}  + \tau_i(v)}} |\bell_{t+1}(v) - \bell_t(v)| = 0$. 
+    Since $\Gamma_{t_i}(v)$ can only increase if $\textbf{p}_{t_i}(v)$ increases, we can bound 
+    \[\left(|\Gamma_{t_i + 1}(v)| - 2\nabla(v)\right) \leq \left( \Gamma_{t_{i}+1}(v) - \Gamma_{t_i}(v) \right) \leq \textbf{n}_{t_i+1}(v) - \textbf{n}_{t_i}(v). \]
+    Moreover, the label can only increase during $\mathcal{T}_{t_i + 1, t_i + \tau_i(v)}$ and hence $\sum_{t \in \mathcal{T}_{t_i + 1,t_{i}  + \tau_i(v)}} |\bell_{t+1}(v) - \bell_t(v)| \leq h$. We may thus bound the contribution of such a vertex to \eqref{eq5-PushPullRelabel} by
+    \begin{equation}\label{claim3-eq1}
+        \left(\textbf{p}_{t_i + 1}(v) - \textbf{p}_{t_i}(v)\right) \cdot h.
+    \end{equation}
+    If on the other hand $\Gamma_{t_i+1}(v) < -2\nabla(v)$, then since at time $t_i$ the tuple $(\ff_{t_i},\bell_{t_i})$ is valid we must have that $\Gamma_{t_i}(v) \geq 0$ otherwise $\bell_{t_i}(v) = 0$ and hence $\sum_{t \in \mathcal{T}_{t_i + 1,t_{i}  + \tau_i(v)}} |\bell_{t+1}(v) - \bell_t(v)| = 0$. Since $\Gamma_{t_i}(v)$ can only decrease if $\textbf{n}_{t_i}(v)$ increases, we can bound 
+    \[\left(|\Gamma_{t_i + 1}(v)| - 2\nabla(v)\right) \leq \left( \Gamma_{t_i}(v) - \Gamma_{t_i + 1}(v) \right) \leq \textbf{n}_{t_i+1}(v) - \textbf{n}_{t_i}(v). \]
+    Moreover, the label can only decrease during $\mathcal{T}_{t_i + 1, t_i + \tau_i(v)}$ and hence $\sum_{t \in \mathcal{T}_{t_i + 1,t_{i}  + \tau_i(v)}} |\bell_{t+1}(v) - \bell_t(v)| \leq h$. We may thus bound the contribution of such a vertex to \eqref{eq5-PushPullRelabel} by
+    \begin{equation}\label{claim3-eq2}
+        \left(\textbf{n}_{t_i + 1}(v) - \textbf{n}_{t_i + 1}(v)\right) \cdot h.
+    \end{equation}
+    Summing over all time indices $t_1, t_2, \dots$ and combining \cref{proof:LmPushPullRelabel-cl1}, \cref{proof:LmPushPullRelabel-cl2}, we can bound both equation \ref{claim3-eq3}, \ref{claim3-eq1}, \ref{claim3-eq2} by $O(R)$. This yields the conclusion. 
+    \end{proof}
+\end{proof}
+\begin{comment}
+    
+\begin{claim}\label{proof:LmPushPullRelabel-cl3}
+    The contribution to the run-time of the pull operations is bounded by $O(h \cdot (p + n))$.
+\end{claim}
+\begin{proof}
+    Let us introduce the function $\Phi(t) = \sum_{v \in V} \Delta^-_t(v) \cdot (h - \bell_t(v))$. We remark that any pull operation of $\psi$ units from $u$ to $v$ decreases $\Delta^-_t(v)$ by $\psi$ and increases $\Delta^-_t(u)$ by at most $\psi$ while preserving all other $\Delta^-_t$ entries. Hence, any such push operation decreases the function $\Phi$. This allows us to bound the run-time contribution of the push operations by
+    \[\sum_{0 \leq t} \max(\Phi(t) - \Phi(t + 1), 0).\]
+    Since $\Phi(t) \geq 0$ for all $t$, it suffices to bound the increases to $\Phi$. The same sequence of inequalities as in \eqref{eq:IneqSeq}, yields the bound
+    \begin{align*}
+        \sum_{0 \leq t} \max(\Phi(t+1) - \Phi(t), 0) &\leq h \cdot (p + n) + \sum_v \sum_{0 \leq t} \left(\Delta^-_{t+1}(v) - \deg(v)\right) \cdot |\bell_{t+1}(v) - \bell_{t}(v)|.
+    \end{align*}
+    To bound the remaining term with $h \cdot n$, we follow the same argument as in \Cref{proof:LmPushPullRelabel-cl2}.
+\end{proof}
+\end{comment}
+
+\begin{comment}
+    
+\begin{algorithm}[H]
+    \begin{algorithmic}
+    \caption{$\textsc{PushRelabel}(G, \cc, \Delta, \nabla, h, \ff, \bell)$}\label{alg:PushRelabel}
+    \While{$\exists v$ where $\bell(v)<h$ and $\Gamma(v) > \nabla(v)$}
+        \State Let $v$ be a vertex minimizing $\bell(v)$.
+        \If{$\exists (v, u)$ such that $\cc_f(v, u)>0, \bell(v)=\bell(u)+1$}
+            \State $\psi=\min \left(\Delta^+_f(v), \cc_f(v, u), \max(\deg(u) - \Delta^+_f(u), 0) \right)$
+            \State $\ff(v, u) \leftarrow \ff(v, u)+\psi, \ff(u, v) \leftarrow -\ff(v, u)$ // Sends $\psi$ units of positive excess from $v$ to $u$
+        \Else
+            \State $\bell(v) \leftarrow \bell(v) + 1$
+        \EndIf
+    \EndWhile
+    \State \Return $(\ff, \bell)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \begin{algorithmic}
+    \caption{$\textsc{PullRelabel}(G, \cc, \Delta, \nabla, h, \ff, \bell)$}\label{alg:PullRelabel}
+    \While{$\exists v$ where $\bell(v) > 0$ and $\Gamma(v) < 0$ }
+        \State Let $v$ be a vertex maximizing $\bell(v)$
+        \If{$\exists (u, v)$ such that $\cc_f(u, v)>0, \bell(u)=\bell(v)+1$ }
+        \State $\psi=\min \left(\Delta^-_f(v), \cc_f(u, v), \deg(u) \right)$ 
+        \State $\ff(v, u) \leftarrow \ff(v, u)+\psi, \ff(u, v) \leftarrow - \ff(v, u)$ // Sends $\psi$ units of negative excess from $v$ to $u$
+        \Else
+            \State $\bell(v) \leftarrow \bell(v) - 1$
+        \EndIf
+    \EndWhile
+    \State \Return $(\ff, \bell)$
+\end{algorithmic}
+\end{algorithm}
+\end{comment}
+
+\begin{comment}
+\begin{proof}
+\mprobst{This proof could greatly benefit from using bullet points when analyzing each operation (currently called action but I would re-consider that naming). }
+
+We remark that the run time of the PushPullRelabel algorithm is determined by the number of pushes, pulls, and relabels. In particular, each push and each pull contributes one flop\mprobst{I don't quite understand. What is a flop? https://www.merriam-webster.com/dictionary/flop this doesn't give me an answer. Maybe skip this entire first paragraph} while each relabelling of a vertex $v$ contributes $\deg(v)$ flops, since before we can relabel the vertex $v$ we must have verified that we cannot push/pull along an outgoing/incoming. We note at this point that if we cannot push/pull along an edge, we cannot do so in the future until we have relabeled the vertex.\\
+Maintaining at each vertex $v \in V$, a linked-list $L[v]$ containing all non-saturated edges $(v,u)$ where $l(v) = l(u) + 1$, we can implement a push in time $O(1)$. We can maintain such a linked-list for every vertex by spending time $O(\deg(v))$ every time we re-label a vertex plus $O(1)$ time for each push and pull. We maintain a corresponding list $L'[v]$ for all pull operations.
+
+Using linked lists of edges that are saturated/non-saturated at each vertex, we can implement each push/pull in time $O(1)$.
+\\
+It thus remains to bound the contribution of the pushes, pulls, and relabellings. Let us enumerate the pushes, pulls, relabellings as they occur and index them by $t$. Moreover, we introduce the following potential function \mprobst{Why does $\ell$ not have a $t$ subscript? Wouldn't it be better to just define $\Phi$ without $t$ and then denote by $\Phi^{(t)}$ the potential value after the $t$-th operation.}
+ \[\Phi(t) = \sum_v \Delta_t^+(v) \cdot \ell(v)  + \sum_v \Delta_t^-(v) \cdot \left(h - \ell(v)\right) + \sum_{p \in \Delta_t^+} (2h - c_t(p)) \] 
+ \mprobst{To me both are unclear: $p \in \Delta_t^+$, I don't recall that to be a set.. it is a function, and what is $c_t$ and especially $c_t(p)$?}
+ \mprobst{If I am interpreting correctly, then it should be $ 2(h - c_t(p))$}
+In the following, we will verify that each push, pull\mprobst{push/pull?} reduces the potential function by one and every relabelling of a vertex $v$ reduces it by $\deg(v)$. For easing the presentation of the argument, let us call units of $\Delta^+_0$ protons and units of $\Delta^-_0$ electrons. Each vertex $v$ can absorb $\deg(v)$ protons. If a proton (even it has been previously absorbed at the vertex) and an electron are present at the same vertex, then they form a neutron. In a push from $u$ to $v$, we are moving $\psi$ protons from $u$ to $v$. In a pull from $u$ to $v$ we are moving $\psi$ electrons from $v$ to $u$. We remark that a proton can be absorbed at most at one vertex and be part of at most one neutron.
+\mprobst{My subjective opinion is that this analogy does not help the reader. I understand that you like to think about it that way but I personally don't benefit from that perspective. I would explain everything in formal terms and then offer in two sentences the analogy with electrons and protons if you really feel it is what you want to write.}
+\\
+\\
+Assume that the $t$-th action is a push of $\psi$ units from $u$ to $v$, then we set $c_{t} = c_{t-1}$. Since we are considering an integer flow problem we have that $\psi \geq 1$. Moreover, since we are pushing from $u$ to $v$, we must have that $\ell(u) > \ell(v)$. Pushing $\psi$ units from $u$ to $v$ reduces $\Delta_{t-1}^+(u)$ by $\psi$ units\mprobst{This doesn't make so much sense with the time index fixed. Just omit then the sentence makes more sense?} while increasing $\Delta_{t-1}^+(v)$ by at most $\psi$ units or possibly decreasing $\Delta_{t-1}^-(v)$ by at most $\psi$ units. All other $\Delta$ terms are again preserved. Hence the potential function $\Phi$ decreases from $t$ to $t+1$ by at least one unit.\mprobst{$t-1$ to $t$?}\\
+\\
+Assume that the $t$-th action is a pull of $\psi$ units from $u$ to $v$, then we set $c_{t} = c_{t-1}$. Again we may assume that $\psi \geq 1$. Moreover, since we are pull from $u$ to $v$, we must have that $\ell(u) > \ell(v)$. Pulling $\psi$ units from $u$ to $v$ reduces $\Delta_{t-1}^-(v)$ by $\psi$ units while increasing $\Delta_{t-1}^-(v)$ by at most $\psi$ units or possibly decreasing $\Delta_{t-1}^+(v)$ by at most $\psi$ units. All other $\Delta$ terms are again preserved. Hence the potential function $\Phi$ decreases from $t$ to $t+1$ by at least one unit.\\
+\\
+Assume that the $t$-th action is a push-relabelling of $v$, then at least $\deg(v)$ protons must be currently absorbed at $v$\mprobst{push-relabelling is not defined.}. We increase for $\deg(v)$ protons $p$ absorbed at vertex $v$ the value of $c_{t+1}(p)$ by one. Hence, we have that the potential function decreases by at least $\deg(v)$.\mprobst{Argument is off, you might have $\Delta^+(v)$ have multiple elements, not you are increasing the level, the first term of the potential increases which might easily cancel what you have. You need to do some more mathy calculations here to not construct a proof that is not true.}\mprobst{time index off by one}\\
+\\
+\mprobst{The two paragraphs below don't convince me as a proof. Maybe just because I don't know what $c_t$ is but sth is off in how you analyze it.}
+Assume that the $t$-th action is a pull-relabelling of $v$, then we must have at least $\deg(v)$ neutrons at vertex $v$. Consider the protons that are part of the last $\deg(v)$ neutrons that were formed at vertex $v$. Increase their value $c_{t-1}(p)$ by one. Hence, we have that the potential function decreases by at least $\deg(v)$.\\
+\\
+It remains to argue that for any proton, we have that $c_{t} \leq 2\cdot h$. Let us focus on the protons that are absorbed or are part of a neutron at a specific vertex $v$. Let us consider the level of $v$ as a function $\ell_{t}(v)$ with the index of the action as function argument. We observe that if at the $t$-th action the level of $v$ increases, i.e. $\ell_{t}(v) - \ell_{t-1}(v) = 1$, then at least $\deg(v)$ protons must currently be absorbed while if at the $t$-th action the level of $v$ decreasing no protons are currently absorbed. This implies that whenever a $\ell_{t}(v)$ changes from increasing to decreasing all (at least $\deg(v)$) absorbed protons form neutrons. Hence, while a proton is absorbed at a vertex $v$ the level of $v$ can only increase. This in turn implies that we charge at most $h$ units to a proton while it is absorbed. On the other hand, we remark that whenever $\ell_{t}(v)$ changes from increasing to decreasing at least $\deg(v)$ new neutrons are formed at $v$. Since we are always charging to the protons in the $\deg(v)$ newest neutrons. This in turn implies that while we are charging a proton contained in a neutron the level of $v$ can only decrease. Hence, we charge a proton at most $h$ while it is contained in a neutron.\\
+\\
+This established that the potential function remains non-negative over all actions. Hence, we can bound the run time by $\Phi(0) = O(h \cdot \sum_{v} \Delta^+(v) + \Delta^-(v))$. \mprobst{This sentence is just not true if the initial flow is non-zero. Even then it swallows the amount of flow placed that is absorbed.}
+\end{proof}
+
+\end{comment}
+
+\section{Directed Expander Decompositions via the Push-Pull-Relabel Framework}
+\label{sec:dirExpanderDecomp}
+
+In this section, we discuss our main technical result that states that if $G$ is initially a $\phi$-expander, then an expander decomposition can be maintained efficiently. The algorithm behind this theorem heavily relies on the new push-pull-relabel algorithm presented in the previous section.
+
+\begin{theorem}\label{thm:ExpanderPruning} Given a $\phi$-expander $G = (V, E)$ with $(\phi,\psi)$-witness $(W, \Pi)$, there is a deterministic data structure $\textsc{BidirectedExpanderPruning}(G, W, \Pi)$ (see \Cref{alg:BiDirectedExpanderPruning}). After every update of the form
+\begin{itemize}
+    \item $\textsc{RemoveEdges}(D)$: where $D \subseteq E$, sets $\mathcal{D}$ to $\mathcal{D} \cup D$ (initially $\mathcal{D} = \emptyset$),
+\end{itemize}
+the algorithm explicitly updates $\tilde{V} \subseteq V$ and the tuple $(E^r, \mathcal{P})$, where $E^r \subseteq E(G)$ and $\mathcal{P}$ is a partition of $V \setminus \tilde{V}$ (initially $E^r , \mathcal{P} = \emptyset$), such that both $E^r$ and $\mathcal{P}$ are non-decreasing and such that after the update 
+\begin{enumerate}
+    \item \label{itm:DEP-thm1} the graph $\tilde{G} = \left(G \setminus \mathcal{D}\right)\left[\tilde{V} \right]$ has a $\left(\frac{\phi \cdot \psi^6}{32000}, \frac{\psi^4}{800}\right)$-witness $(\tilde{W}, \Pi)$,
+    \item \label{itm:DEP-thm2} $|E^r| \leq \frac{\phi}{4} \cdot \sum_{P \in \mathcal{P}} \operatorname{vol}_{G}(P)$
+    \item \label{itm:DEP-thm3} $\sum_{P \in \mathcal{P}} \operatorname{vol}_{W}(P) \leq \frac{8}{\psi} \cdot |\Pi^{-1}(\mathcal{D})|$
+    \item \label{itm:DEP-thm4} $(G \setminus (\mathcal{D} \cup E^r))/ (\mathcal{P} \cup \{\tilde{V}\})$ is a directed acyclic graph (DAG),
+\end{enumerate}
+provided $\frac{200}{\psi^2} \cdot |\Pi^{-1}(\mathcal{D})| < e(G)$. The run-time is $O\left(\frac{h}{\psi^2} \cdot |\Pi^{-1}(\mathcal{D})| + h \cdot \sum_{d \in \mathcal{D} \cup E_{\mathcal{P}}} (1 + |\ff_{t_d}(d)|) \right) = O\left(h \cdot \frac{|\mathcal{D}|}{\psi^2 \phi} \right)$, where $\mathcal{D}$ denotes the variable at the end of all updates and $E_{\mathcal{P}}$ denotes all intercluster edges of the partition $\mathcal{P} \cup \{\tilde{V}\}$.
+\end{theorem}
+
+Following the high-level approach of \cite{saranurak2019expander}, we obtain our main result \Cref{Main-thm} for the special case where $G$ is static by running a generalization of the cut-matching game to directed graphs \cite{khandekar2009graph, louis2010cut} and then apply \Cref{thm:ExpanderPruning} to handle unbalanced cuts. Combining this result again with \Cref{thm:ExpanderPruning}, we obtain our main result \Cref{Main-thm} in full generality. Both of these reductions have been known from previous work \cite{bernstein2020deterministic, hua2023maintaining}. We defer the former reduction to \Cref{subsec:staticExpDecom} and the latter to \Cref{subsec:dynExpanderDecomposition}. 
+
+\subsection{Reduction to Out-Expanders}
+
+In this subsection, we show that the task of maintaining an expander decomposition as described in \Cref{thm:ExpanderPruning} can be reduced to a simpler problem that only requires maintaining out-expanders (however under edge and vertex deletions). In particular, we reduce to the following statement whose proof is deferred to \Cref{subsec:outExpan}.
+
+\begin{lemma}\label{lm:DirectedExpanderDecomp}For every $\phi$-out-expander $G = (V, E)$ with $(\phi,\psi)$-witness $(W, \Pi)$, there is a deterministic data structure $\textsc{DirectedExpanderPruning}(G, W, \Pi)$ (see \Cref{alg:DirectedExpanderPruning}). After every update of the form (initially $\tilde{V} = V, \mathcal{S} = \emptyset, E_{\mathcal{S}} = \emptyset, E_{\mathcal{S}}^+ = \emptyset, E_{\mathcal{S}}^- = \emptyset, \mathcal{D} = \emptyset$)
+\begin{itemize}
+    \item $\textsc{RemoveEdges}(D)$: where $D \subseteq E(\tilde{V}) \setminus \mathcal{D}$, sets $\mathcal{D}$ to $\mathcal{D} \cup D$,
+    \item $\textsc{RemoveVertices}(S)$: where $S \subseteq \tilde{V}$, sets $\tilde{V}$ to $\tilde{V} \setminus S$, $\mathcal{S}$ to $\mathcal{S} \cup S$, $E_{\mathcal{S}}^+$ to $E_{\mathcal{S}}^+ \cup E_G(S, \tilde{V} \setminus S), E_{\mathcal{S}}^-$ to $E_{\mathcal{S}}^- \cup E_G(\tilde{V} \setminus S, S)$ and $E_{\mathcal{S}}$ to $E_{\mathcal{S}}^+ \cup E_{\mathcal{S}}^-$
+\end{itemize}
+the algorithm explicitly updates $\tilde{V} \subseteq V$ and the tuple $(E^r, \mathcal{P})$, where $E^r \subseteq E$ and $\mathcal{P}$ is a partition of $V \setminus \left(\mathcal{S} \cup \tilde{V}\right)$ (initially $E^r = \emptyset, \mathcal{P} = \emptyset$), such that both $E^r$ and $\mathcal{P}$ are non-decreasing and such that after the update 
+\begin{enumerate}
+    \item \label{itm:DEP-lm1} the graph $\left(G \setminus \mathcal{D}\right)\left[\tilde{V}\right]$ has a $\left(\frac{\phi \cdot \psi^4}{400}, \frac{\psi^2}{20}\right)$-out-witness $(\tilde{W}, \tilde{\Pi})$,
+    \item \label{itm:DEP-lm2} $|E^r| \leq \frac{\phi}{4} \cdot \sum_{P \in \mathcal{P}} \operatorname{vol}_G(P),$
+    \item \label{itm:DEP-lm3} $\sum_{P \in \mathcal{P}} \operatorname{vol}_W(P) \leq \frac{4}{3 \psi} \cdot \left|\Pi^{-1}(\mathcal{D} \cup E^-_{\mathcal{S}}) \right|, $
+    \item \label{itm:DEP-lm4} $E^r = \bigcup_{P} E_{G \setminus (\mathcal{D} \cup E^-_{\mathcal{S}})}(P,V_P)$, where $V_P$ is equal to $\tilde{V}$ at the time $P$ is added to $\mathcal{P}$,
+\end{enumerate}
+provided $\frac{20}{\psi} \cdot  |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}} \cup E_{\mathcal{P}})| < e(G)$, where $\mathcal{D}$ denotes the variable at the end of all updates and $E_{\mathcal{P}}$ denotes all intercluster edges of the partition $\mathcal{P} \cup \{\tilde{V}\}$. The algorithm runs in total time $O\left(\frac{h \cdot |\Pi^{-1}(\mathcal{D} \cup E_{\mathcal{S}} \cup E_{\mathcal{P}})|}{\psi^2} + h \cdot \sum_{d \in \mathcal{D} \cup E_{\mathcal{S}} \cup E_{\mathcal{P}}} (1 + |\ff_{t_d}(d)|)\right)$.
+\end{lemma}
+
+We present $\textsc{BiDirectedExpanderPruning}$ (see Algorithm \ref{alg:BiDirectedExpanderPruning}), which implements this reduction. The $\textsc{Init}$ function initializes two out-expander pruning data structure. One for the graph $G$ with witness $(W, \Pi)$ with variables $\tilde{V}_1, \mathcal{P}_1, E^r_1$ and one for the graph $G^{rev}$ with witness $(W, \Pi)$ with variables $\tilde{V}_2, \mathcal{P}_2, E^r_2$. From the guarantees of the one directional \textsc{DirectedExpanderPruning} algorithm, we will have that after each update $G[\tilde{V}_1]$ and $G^{rev}[\tilde{V}_2]$ are out-expanders. To conclude that the $G[\tilde{V}]$ is in fact an expander in both directions, we will ensure using the function \textsc{AdjustPartition} that $\tilde{V}_1, \tilde{V}_2$ agree. If they do not agree, we will remove the vertices $\tilde{V}_1 \setminus \tilde{V}_2 $ from $\tilde{V}_1$ using the function \textsc{RemoveVertices} of the algorithm \textsc{DirectedExpanderPruning} (see \Cref{alg:DirectedExpanderPruning}). Using the function \textsc{RemoveEdges} of \textsc{BiDirectedExpanderPruning}, we can remove edges from $G[\tilde{V}]$. This is again accomplish by calling the analogous function \textsc{RemoveEdges} of \textsc{DirectedExpanderPruning} for both directions. Again we have to adjust the partition such that $\tilde{V}_1, \tilde{V}_2$ agree afterwards. The algorithm and the proof are defered to \Cref{subsec:Reduction-to-Out-Expanders}.
+
+%\subsection*{Acknowledgement}
+%The authors are thankful for many fruitful discussions and feedback on an earlier version of the paper from Rasmus Kyng, Simon Meierhans and Thatchaphol Saranurak.
+\begin{comment}
+
+\mprobst{Cleaner statement Proposal}
+
+\begin{theorem}[Expander Pruning]\label{thm:ExpanderPruning} Let $G=(V, E)$ be a $\phi$-expander with $m$ edges and $\psi$-witness $(W, \Pi)$ and $G$ be undergoing up to $\phi \psi m$ edge deletions. The algorithm processes edge deletions and outputs vertex sets $P_1, P_2, \ldots, $ such that 
+\begin{enumerate}
+    \item after the algorithm terminates processing the $t$-th edge deletion to $G$ where $P_1, P_2, \ldots, P_k$ are the sets outputted by the algorithm so far, we have that $(G\setminus D)[V \setminus (\cup_{i \leq t} P_t]$ is a $\frac{1}{\phi\psi}$-expander where $D$ is the set of the first $t$ edges deleted from $G$, and
+    \item the sets $P_1, P_2, \ldots$ are pairwise vertex-disjoint, and
+    \item for any $k$, $\bar{P_k} = V \setminus (P_1 \cup P_2 \cup \ldots \cup P_{k-1})$, we have 
+$\min\{ e_{G \setminus D}( P_k , \bar{P_k}), e_{G \setminus D}(\bar{P_k}, P_k)\} \leq \frac{\phi}{2} \cdot \vol_G(P_k)$.
+\end{enumerate}
+The algorithm processes the first $t$ of up to $\phi \psi m$ edge deletions to $G$ in total runtime $O\left(t \log m / \phi^2 \right)$ and outputs all vertex sets $P_k$ explicitly.
+\end{theorem}
+
+\mprobst{To me it would be fine to give a direct proof where you just say in words what is happening. I.e.: Given a graph $H$, we let $H^{rev}$ be the graph $H$ with edges reversed, same for embedding $\Pi$ (move to prelims). We then compute a witness that $G$ is $\phi$-expander $(W, \Pi)$ and invoke the algorithm from \Cref{lm:PruneOrCertify} on $(G, W, \Pi)$ and on $(G^{rev}, W^{rev}, \Pi^{rev})$ respectively. We let $P^{out}$ be the set of vertices pruned from $G$. We let $P^{in}$ be the set of vertices pruned from $G^{rev}$. We let $P = P^{out} \cup P^{in}$. Whenever either of the data structures on $G$ or $G^{rev}$ outputs a set of vertices $S$ that is non-empty, we add the set to $P^{out}$ or $P^{in}$ respectively which implicitly updates the set $P$. 
+
+After the $t$-th update to $G$, we forward the edge deletion to each data structure on $G$ and $G^{rev}$. Then, whenever a new vertex is added to $P$ by either of the data structures, we simulate a deletion of each edge incident to such vertex in both data structures. Once $P^{out} = P^{in} = P$, we terminate processing the $t$-th update to $G$. We output the set $P_t$ that consists of all vertices added to $P$ during the processing of the $t$-th update to $G$.
+
+I think this would be much clearer than the rather intricate notation you introduced. You need the lemma below to bound recourse + update time. I would double-check whether it is really true with the update time the way that lemma 2.5 is written. Let $\bar{P}^{out}$ be the set of vertices in $P$ that were added to $P^{out}$ before they were added to $P^{in}$. Define $\bar{P}^{in}$ analogously. Then argue both sets are $\phi/2$-sparse so neither can be large but $P$ is just the union of these two sets, so volume of P is small.}
+
+
+
+\mprobst{This lemma is misplaced. I moved it here.}
+\begin{lemma} \label{lm:helper}
+    Given a $\phi$-expander $G$ \mprobst{$G=(V,E)$ then take $S \subseteq V$} and a set of \mprobst{edge} deletions $D$. Then for any sparse cut in $G' = G \setminus D$, we have $\forall S \subseteq V(G'):$
+    \[\min\{ e_{G'}(S, V(G) \setminus S), e_{G'}(S, V(G) \setminus S)\}  < \frac{\phi}{2} \cdot \text{vol}_G(S) \longrightarrow vol_G(S) < \frac{2\cdot |D|}{\phi}\]
+\end{lemma}
+
+
+\mprobst{The below statement makes things a bit complicated, I feel. Like this should be a bit more straight-forward...}
+\begin{theorem}[Expander Pruning]\label{thm:ExpanderPruning} Let $G=(V, E)$ be a $\phi$-expander with $m$ edges and $\psi$-witness $(W, \Pi)$. Given a set of deletions $\mathcal{D} = \left(d_i\right)_{1 \leq i \leq D}$, algorithm $\operatorname{ExpanderPruning}$ computes two sequences $\mathcal{P} = \left(P_i\right)_i, \mathcal{Q} = \left(Q_i\right)_i$ of sets such that 
+
+\begin{enumerate}
+    \item $\forall i > 0: e_{G \setminus D}\left(P_i, V_{i, i-1} \right) \leq \frac{5 \cdot \phi}{\psi^2} \cdot \operatorname{vol}(P_i) $
+    \item $\forall i > 0: e_{G \setminus D}\left(V_{i,i}, Q_i\right) \leq \frac{5 \cdot \phi}{\psi^2} \cdot \operatorname{vol}(Q_i) $
+    \item $\sum_{i} \operatorname{vol}(P_i) + \operatorname{vol}(Q_i) \leq O\left(\frac{|D|}{\phi}\right)$
+    \item $(G \setminus D)\left[V \setminus \bigcup_i \left(P_i \cup Q_i\right)\right]$ is a $\frac{\phi}{8}$-expander
+\end{enumerate}
+where $V_{k,l} = V \setminus \left( \bigcup_{j \leq k} P_j \cup \bigcup_{j \leq l} Q_j \right).$ The total run time is $O\left(|D| \log m / \phi^2 \right)$.
+\end{theorem}
+
+
+\begin{algorithm}[H]
+\caption{Expander Pruning}\label{alg:Expander Pruning}
+\begin{algorithmic}
+\State Let $f, g$ be the zero flow and $\ell, h$ the trivial level set, $\tilde{V} = V(G)$ and initialize $\mathcal{P}, \mathcal{Q}$
+\For{ $1 \leq i \leq D$}
+    \State $\left(\tilde{V}, (f, \ell), (g, h), \left(P_i\right)_i, \left(Q_i\right)_i\right) \leftarrow \operatorname{ExpanderPruningStep}(G[\tilde{V}], (d_j)_{1 \leq j \leq i}, (f, \ell), (g, h) )$ \mprobst{Appeal to some theorem? Is this the cut-matching game?}
+    \State Append $\left(P_i\right)_i$ to $\mathcal{P}$ and $\left(Q_i\right)_i$ to $\mathcal{Q}$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{ExpanderPruningStep($G, D, (f, \ell), (g, h))$}\label{alg:Expander Pruning}
+\begin{algorithmic}
+\State Let $(f_0, \ell_0) = (f, \ell), (g_0, h_0) = (g, h)$ 
+\State $i \leftarrow 0$
+\Repeat 
+\State $i \leftarrow i + 1$
+\State $(P_i, (f_i, \ell_i)) \leftarrow \text{PruneOrCertify}(G, D, \tilde{V} = V_{i-1,i-1}, (f_{i-1}|_{\tilde{V}}, \ell_{i-1}|_{\tilde{V}}))$
+\State $(Q_i, (g_i, h_i)) \leftarrow 
+\text{PruneOrCertify}(G^{rev}, D^{rev}, \tilde{V} = V_{i,i-1}, (g_{i-1}|_{\tilde{V}}, h_{i-1}|_{\tilde{V}}))$
+\Until{$P_i, Q_i = \emptyset$}
+\State return $V_{\infty, \infty}, (f_{\infty}|_{V_{\infty,\infty}}, \ell_{\infty}|_{V_{\infty,\infty}}), (g_{\infty}|_{V_{\infty,\infty}}, h_{\infty}|_{V_{\infty,\infty}}), \left(P_i\right)_i, \left(Q_i\right)_i$
+\end{algorithmic}
+\end{algorithm}
+    
+
+
+\begin{proof}
+    We remark that the first, the second, and the fourth item follow immediately from Lemma \ref{lm:PruneOrCertify}. Let us first discuss the third item.\\
+    \\
+    We observe that we can bound the edges between $\left(P_i\right)_i, \left(Q_i\right)_i$ as follows \mprobst{First inequality needs to be argued for, I don't quite understand...}
+    \begin{align}\label{eq3}
+        e \left(\bigcup_i P_i, \bigcup_i Q_i \right) &\leq \sum_{i} e\left(P_i, \bigcup_{i \leq j} Q_j\right) + e\left(\bigcup_{i+1 \leq j} P_j, Q_i\right) \\
+        &\leq \sum_{i} \phi \cdot \text{vol}(P_i) + \phi \cdot \text{vol}(Q_i)
+    \end{align}
+    W.l.o.g. we may assume that $\sum_i \text{vol}(Q_i) \leq \sum_i \text{vol}(P_i)$. Then, equation \eqref{eq3} together with item one, implies that
+    \[e\left(\bigcup_i P_i, V_{\infty,-1} \right) \leq 3 \cdot \phi \cdot \text{vol}\left(\bigcup_i P_i\right).\]
+    Thus, according to Lemma \ref{lm:helper} we find that $\text{vol}\left(\bigcup_i P_i\right) \leq O \left(\frac{|D|}{\phi} \right)$. This establishes item 3 since $\sum_i \text{vol}(Q_i) \leq \sum_i \text{vol}(P_i)$. It remains to discuss the run time. From the run time of $\operatorname{PruneOrCertify}$, it follows readily that the run time of $\operatorname{ExpanderPruning}$ is bounded by 
+    \[h \cdot \left( \sum_{i} \left(\Delta^+_{f_i|_{\tilde{V}}}(V_{i,i}) + \Delta^-_{f_{i}|_{\tilde{V}}}(V_{i,i})\right) + \sum_{i} \left(\Delta^+_{g_i|_{\tilde{V}}}(V_{i+1,i}) + \Delta^-_{g_{i}|_{\tilde{V}}}(V_{i+1,i})\right) \right).\]
+    It thus suffices to relate $\Delta^+_{f_i|_{\tilde{V}}}, \Delta^+_{g_i|_{\tilde{V}}}$ to $\text{vol}(P_i), \text{vol}(Q_i).$
+    \\
+    \\
+    \textbf{Claim:} 
+    \begin{align*}
+        \Delta^+_{f_i|_{\tilde{V}}}(V_{i,i}) & \leq \text{vol}(P_i) + \text{vol}(Q_i) \\
+        \Delta^-_{f_i|_{\tilde{V}}}(V_{i,i}) & \leq \text{vol}(P_i) + \text{vol}(Q_i)
+    \end{align*} 
+    \begin{proof}
+        We remark that for any vertex $v$ in $V_{i,i}$ we have $\ell_{i-1}(v) < h$ and thus $\Delta^+_{f_{i}}(v) = 0$. Therefore, 
+        \[\Delta^+_{f_i|_{\tilde{V}}}(v) \leq \sum_{e \in E(v, P_i)} f(e) + \sum_{e \in E(v, Q_i)} f(e) + \frac{4}{\psi} \cdot |\{e \in E(W) \mid \exists u \in P_i \cup Q_i: e = (v,u)\}| .\]
+        Summing over all vertices in $V_{i,i}$ we obtain
+        \[\Delta^+_{f_i|_{\tilde{V}}}(V_{i,i}) \leq \sum_{e \in E(V_{i,i}, P_i)} f(e) + \sum_{e \in E(V_{i,i}, Q_i)} f(e) + \frac{4}{\psi} \operatorname{vol}_W(P_i \cup Q_i)\]
+        Since $e(V_{i,i}, Q_i) \leq \frac{5 \cdot \phi}{\psi^2} \operatorname{vol}(Q_i)$ we can bound the second term by $\frac{5}{\psi^2} \operatorname{vol}(Q_i)$. Moreover, any flow flowing into $P_i$ either has to flow out again or is stuck at some vertex. But the amount of flow stuck at some vertex can be at most $O(\deg(v))$. Hence, we can bound the second term by $O(\frac{5}{\psi^2} \operatorname{vol}(P_i))$ as well. These two facts together yield the bound on $\Delta^+_{f_i|_{\tilde{V}}}(V_{i,i})$ of the claim. Following a similar line of argument, we can also establish that 
+        \[\Delta^-_{f_i|_{\tilde{V}}}(v) \leq \sum_{e \in E(P_i, v)} f(e) + \sum_{e \in E(Q_i, v)} f(e)\]
+        and obtain from it the bound on $\Delta^+_{f_i|_{\tilde{V}}}(V_{i,i})$ of the claim.
+    \end{proof}
+    It is clear that the same argument yields that 
+    \begin{align}
+        \Delta^+_{g_i|_{\tilde{V}}}(V_{i+1,i}) & \leq \text{vol}(P_{i+1}) + \text{vol}(Q_i) \\
+        \Delta^-_{g_i|_{\tilde{V}}}(V_{i+1,i}) & \leq \text{vol}(P_{i+1}) + \text{vol}(Q_i)
+    \end{align}
+    and thus we may bound the run time by 
+    \[O\left(h \cdot \sum_{i} (\text{vol}(P_i) + \text{vol}(Q_i)) \right) \leq O\left(|D|\log(m)/\phi^2\right) \]
+\end{proof}
+
+\end{comment}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\newpage
+
+\appendix 
+\input{appendix}
+
+\end{document}

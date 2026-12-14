@@ -1,0 +1,151 @@
+\section{Preliminaries}
+\label{sec:prelim}
+By default, all logarithms are to the base of $2$. 
+%All graphs are finite, undirected and are allowed to have parallel edges. Sometimes graphs are also allowed to have self-loops when clearly specified, and sometimes we call graphs with parallel edges \emph{multi-graphs} explicitly. 
+Normally we use $n$ to denote the number of nodes of a graph, and use $m$ to denote the number of edges of a graph. Even when we allow parallel edges and self-loops, we will assume in this paper that $m = \poly(n)$. We use $\Ot(\cdot)$ to hide $\polylog(n)$ factors.% and $\Oh(\cdot)$ to hide $n^{o(1)}$ factors.\thatchaphol{remove it if we don't use it.}
+ 
+\paragraph{General Notation.}
+%\thatchaphol{Can we just define everything for unweighted multigraph? Then, we define the weight only when we need it.}
+Let $G=(V,E)$ be an unweighted graph. %The weight on an edge is also refered to as its \emph{capacity}. In this paper, our algorithms usually run on unweighted graphs, i.e.~$\capacity(e)=1$ for all $e\in E$. We sometimes work with weighted graphs for analysis. Note that, there is a natural correspondence between weighted graphs and multi-graphs. 
+For a vertex $v\in V$, we denote $\deg_G(v)$ as the number of edges incident to $v$ in $G$. 
+%and let $\capacity(v)$ be the sum of the capacities of all edges that are incident to node $v$, namely $\capacity(v)=\sum_{v'\in V:(v,v')\in E}\capacity(v,v')$. 
+%\thatchaphol{Define it for any set $A,B$ that maynot be disjoint.}
+For two subsets $A, B\subseteq V$ of vertices, we denote by $E_G(A, B)$ the set of
+edges with one endpoint in $A$ and the other endpoint in $B$. 
+%and denote $\capacity(A, B)=\sum_{(v,v')\in E: v\in A, v'\in B}\capacity(v,v')$. Clearly, if $G$ is unweighted, then $\deg_G(v)=\capacity(v)$ for each $v\in V$ and $|E_G(A,B)|=\capacity(A, B)$ for all pairs $A, B\subseteq V$ of disjoint subsets of vertices.
+For a subset $S\subseteq V$, we denote by $E_G(S)$ the subset of edges of $E$ with both endpoints in $S$. 
+%and we denote by $\Gamma_G(S)$ the union of $E_G(S,\overline{S})$ and the set of self-loops on vertices of $S$, where $\overline{S}=V\setminus S$.\thatchaphol{remove $\Gamma_G(S)$. Check that we never use it.}
+
+\makeatletter
+\DeclareDocumentCommand{\induced}{ o m o}{%
+        \IfNoValueTF{#1}%
+            {G}%
+            {\@ifmtarg{#1}{G}{#1}}%
+        [#2]%
+        \IfNoValueTF{#3}%
+            {}%
+            {\@ifmtarg{#3}{}{^{#3}}}%
+}
+\makeatother
+\def\border{\operatorname{border}}
+\def\cut{\operatorname{cut}}
+\def\out{\operatorname{out}}
+
+To reduce notational clutter we sometimes use the following shorthand notation
+for the cardinality of certain edge-sets:
+the cardinality of edges incident to $S\subseteq V$ is denoted with
+$\out_G(S):=|E_G(S,V\setminus S)|$;
+the \emph{border of $S\subseteq U$ w.r.t.\ $U$} is denoted with
+$\border_{G,U}(S):=|E_G(S,V\setminus U)|$; the
+\emph{cut of $S\subseteq U$ w.r.t.\ $U$} is denoted with
+$\cut_{G,U}(S) := |E_G(S,U\setminus S)|$. We drop the subscript $G$ if the
+graph is clear from the context and we write, e.g., $\out_G(v)$ instead
+of $\out_G(\{v\})$, i.e., we drop the brackets if the respective set contains
+just a single vertex.
+
+
+
+For an unweighted graph $G$ and a cluster $S\subseteq V$ we use
+$\induced{S}[w]$ to denote the subgraph of $G$ induced by the vertex set $S$
+where we add $\lceil w\rceil$ self-loops to a vertex $v\in S$ for every
+boundary edge $(v,x)$, $x\notin S$ that is incident to $v$ in $G$. Note that
+$\induced{S}$ is just the standard notion of an induced subgraph and that in
+the graph $\induced{U}[1]$ the degree of all vertices is the same as in the
+original graph $G$ (each self-loop contributes $1$ to the degree of the node
+that it is incident to).
+
+
+%denote $G\{S\}$ as the graph obtained from $G[S]$ by adding self-loops to
+%vertices of $S$, so that each vertex in $S$ has the same degree as its degree
+%in $G$ (each self-loop contributes $1$ to the degree of the node that it is
+%incident to). We remark that, when $G$ is a weighted graph, a self loop of $v$
+%can be viewed as an edge $(v,v)$ with weight $1$, so it also contributes $1$ to
+%$c(v)$.
+
+Let $T$ be a tree and denote $r$ as its root. We denote by $L(T)$ the set of
+leaves of $T$. For each $i\ge 0$, we say that a node $v\in V(T)$ is at the
+$i$th level of $T$ if the length of the unique path connecting $v$ to $r$ in
+$T$ is $i$. So the root $r$ is at the $0$th level of $T$, and all its children
+are at the $1$st level of $T$, and so on. For each $i\ge 0$, we let $V_i(T)$ be
+the set of all nodes that lie on the $i$th level of the tree $T$.
+
+\paragraph{Conductance and Expander.}
+For a weighted graph $G$ and a subset $S\subseteq V$ of its vertices, we define the \emph{volume} of $S$ in $G$ to be $\vol_G(S)=\sum_{v\in S}\deg_G(v)$. 
+We refer to a bi-partition $(S,\overline{S})$ of $V$ by a \emph{cut} of $G$ if both $S$ and $\overline{S}$ are not $\emptyset$, and we define the capacity of the cut to be $|E(S,\overline{S})|$.
+The \emph{conductance} of a cut $(S,\overline{S})$ in $G$ is defined to be $\Phi_G(S)=\frac{|E(S,\overline{S})|}{\min\{\vol_G(S),\vol_G(\overline{S})\}}$. %Clearly, if $G$ is unweighted, then for each cut $(S,\overline{S})$ of $G$, $\vol_G(S)=\sum_{v\in S}\deg_G(v)$, $\capacity(S,\overline{S})=|E_G(S,\overline{S})|$ and $\Phi_G(S)=\frac{|E_G(S,\overline{S})|}{\min\{\vol_G(S),\vol_G(\overline{S})\}}$.
+The conductance of a graph $G$ is defined to be $\Phi_G=\min_{S\subsetneq V,S\ne\emptyset}\Phi_G(S)$. For a real number $\phi>0$, we say that $G$ is a $\phi$-expander if $\Phi_G\ge \phi$.
+We will omit the subsript $G$ in the notations above if the graph is clear from the context.
+
+\begin{definition}[Near Expander]
+\label{defn:nearlyexp}
+Given an unweighted graph $G=(V,E)$ and a subset of vertices $A\subseteq V$, we say that $A$ is a {\em near $\phi$-expander} in $G$ for some real number $\phi>0$ if for all $S\subseteq A$ such that $\vol(S)\leq \vol(A)/2$, we have $|E(S,V\setminus S)| \geq \phi\cdot\vol(S)$.
+\end{definition}
+
+\paragraph{Contracted Graph.}
+Given an unweighted graph $G=(V,E)$ and a partition $\mathcal{U}=(U_1,\ldots,U_r)$ of its vertices, such that the subgraph $G[U_i]$ is connected for each $1\le i\le r$, we define the graph $G_{\cal{U}}$ to be the \emph{contracted graph} of $G$ by contracting each cluster $U_i$ to a single vertex, while keeping the parallel edges that connect vertices from the same pair of subsets in $\mathcal{U}$. %Specifically, $V(G_{\cal{U}})=\{u_1,u_2,\ldots,u_r\}$, and there is an edge between $u_i$ and $u_j$ in $E(G_{\cal{U}})$ iff there is at least one edge in $E(G)$ that has one endpoint in $U_i$ and the other endpoint in $U_j$. Moreover, the capacity of the edge $(u_i,u_j)$ in $G_{\cal{U}}$ is defined to be the sum of the capacities of all edges that has one endpoint in $U_i$ and the other endpoint in $U_j$. Namely, if we denote by $\capacity': E(G_{\mathcal{U}})\to \mathbb{R}^{+}$ the weight function of $G_{\cal{U}}$, then $\capacity'(u_i,u_j)=c(U_i,U_j)=\sum_{(v,v')\in E_G(U_i,U_j)}\capacity(v,v')$.
+
+\paragraph{(Single-commodity) Flow Notation.}
+A flow problem $\Pi = (\Delta, T, c)$ on a graph $G = (V,E)$ consists of (i) a
+source function $\Delta: V\to\mathbb{R}^{\ge 0}$, (ii) a sink capacity function
+$T: V\to \mathbb{R}^{\ge 0}$, and (iii) an edge capacity function
+$\capacity: E\to \mathbb{R}^{\ge 0}$. Specifically, for each node $v\in V$, we
+denote $\Delta(v)$ to be the amount of mass that is placed on $v$, and we
+denote $T(v)$ to be the capacity of $v$ as a sink. For an edge $e$, the
+capacity $\capacity(e)$ limits how much flow can be routed along $e$ in both
+directions.
+
+Given a \emph{single-commodity} flow $f$ on $G$, we define its
+\emph{edge-formulation} by a function $f: V\times V\to \mathbb{R}$, such that
+for any pair $(u,v)$ of nodes with $(u,v)\in E$, $f(u,v)$ equals the total
+amount of flow sent from $u$ to $v$ along the edge $(u,v)$ minus the total
+amount of flow sent from $v$ to $u$ along the edge $(u,v)$. Note that for all
+pairs $(u,v)$ such that $(u,v)\in E$, $f(u,v)=-f(v,u)$, and $f(u,v)=0$ for all
+pairs $(u,v)$ with $(u,v)\notin E$. We will also refer to an edge-formulation
+$f$ by a flow.
+%
+Given a flow problem $\Pi=(\Delta, T, \capacity)$ and a flow $f$ on $G$, for
+each node $v\in V$, we define $f_\Delta(v)=\Delta(v)+\sum_{u}f(u,v)$ to be the amount
+of mass ending at $v$ after routing the flow $f$ from the initial source
+function $\Delta$. We say that $f$ is a \emph{feasible flow} of $\Pi$ if
+$|f(u,v)|\le \capacity(u,v)$ for each edge $(u,v)\in E$,
+$\sum_{u}f(v,u)\le \Delta(v)$ for each $v\in V$, and $0 \leq f_\Delta(v)\le T(v)$ for each
+$v\in V$. %\harry{Shouldn't the latter just be $0\le f_\Delta(v)\le T(v)$}
+
+
+
+
+%We say that an edge $(u,v)$ of $E$ is \emph{saturated} (in the direction from $u$ to $v$) by $f$ if $f(u,v)=\capacity(u,v)$. If $f(v) \geq T(v)$, we say that $v$'s sink is saturated.
+
+%The following proposition is a generalization of Proposition A.3 in \cite{SaranurakW19expander} and it is crucial for proving the last property of Lemma~\ref{lem:dynamic_expander_pruning}. We defer its proof to Section~\ref{subsec:proof_of_proposition}.
+%
+%\begin{proposition}
+%	\label{pro:dynamic_flow}
+%	Let $G=(V,E)$ be a $\phi$-expander for some $\phi \in(0,1)$. Let $E^{-},E^{+}$ be two disjoint sets of edges such that $E^{-}\subseteq E$ and $E^{+}\cap E=\emptyset$. Let $G'=(G\cup E^{+})\setminus E^{-}$. For any subset $S \subseteq V$, if $G'\{A\}$ is not an $(\phi/6)$-expander, then the following flow problem in $G\{A\}$ is not feasible:
+%	\begin{enumerate}
+%		\item each node $v$ is a sink of capacity equal to its degree $\deg(v)$;
+%		\item each edge has capacity $2/\phi$;
+%		\item each edge in $E(A,V\setminus A)$ is a source of $2/\phi$ units. For each endpoint $u$ of an edge in $E^{-}\cup E^{+}$, add an initial mass of $8/\phi$ units at $u$.
+%	\end{enumerate} 
+%\end{proposition}
+
+%We will prove the following in the Appendix.
+The following subroutine is implicit in \cite{SaranurakW19expander}. They use it as a key subroutine for implementing expander trimming and pruning.
+\begin{lemma}[Incremental Flow]  \label{lem: incrementalFlow}
+	Given an $m$-edge graph $G=(V,E)$, and a flow problem $(\Delta,T,c)$ on $G$ where (i) each edge has integral capacity $1 \leq c_e \leq c_{\max}$, and (ii) each vertex $v$ can absorb $T(v) = \deg(v)$ mass of flow, there is a deterministic algorithm that maintains an incremental, initially empty set $P \subseteq V$ (i.e., vertices can only join $P$ through time) under a sequence of source-injecting operations of the following form: given $v \in V$, increase $\Delta(v)$. 
+	
+	At any time, as long as $\sum_{v \in V} \Delta(v) \leq \vol(V)/3$, the algorithm guarantees that  
+	\begin{enumerate}
+		\item the flow problem $(\Delta',T',c')$ on $G[V \setminus P]^1$ is feasible, where $\Delta'(v) = \Delta(v) + c(E(\{v\},P))$ for all $v \in V$, and $T'$, $c'$ are $T$, $c$ restricted to $V \setminus P$, respectively, and
+		\item $\vol(P) \leq 2\sum_{v \in V} \Delta(v)$ and $|E(P, V \setminus P)| \leq \frac{2 \sum_{v \in V} \Delta(v)}{\min_e \{c_e\}}$.
+	\end{enumerate}
+	The total update time is $O(c_{\max} \sum_{v \in V} \Delta(v) \log m)$.
+\end{lemma}
+Let us give some intuition about this subroutine. We are given a graph $G$ that undergoes a sequence of ``injecting'' mass operations, after some time the total mass will not be routable (i.e.~the flow problem is not feasible) and get stuck, the above subroutine will maintain a growing set $P$ such that, the mass in the remaining part $G[V\setminus P]^1$ is routable. 
+Moreover, this remains feasible even if we inject additional mass through the cut edges $E(P,V\setminus P)$ at full capacity.
+
+%\thatchaphol{Add intuitive why it is useful?}
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "main_RaeckeTree.tex"
+%%% End:

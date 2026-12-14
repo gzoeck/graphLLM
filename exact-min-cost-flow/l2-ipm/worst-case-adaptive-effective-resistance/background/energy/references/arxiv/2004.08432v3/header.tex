@@ -1,0 +1,121 @@
+
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{thmtools}
+\usepackage{xcolor}
+\usepackage{lmodern} %
+
+\usepackage{array}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage[procnumbered,ruled,vlined,linesnumbered, algo2e]{algorithm2e}
+ 
+\usepackage[T1]{fontenc}
+
+\DontPrintSemicolon
+\SetKw{KwAnd}{and}
+\SetProcNameSty{textsc}
+\SetFuncSty{textsc}
+
+\definecolor{ForestGreen}{rgb}{0.1333,0.5451,0.1333}
+\definecolor{DarkRed}{rgb}{0.8,0,0}
+\definecolor{Red}{rgb}{1,0,0}
+\usepackage[linktocpage=true,
+pagebackref=true,colorlinks,
+linkcolor=DarkRed,citecolor=ForestGreen,
+bookmarks,bookmarksopen,bookmarksnumbered]
+{hyperref}
+
+\usepackage{cleveref}
+\usepackage{geometry}
+\geometry{letterpaper,verbose,tmargin=1in,bmargin=1in,lmargin=1in,rmargin=1in}
+
+
+\global\long\def\vol{\mathrm{vol}}
+\global\long\def\prune{\mathtt{Prune}}
+\global\long\def\round{\mathtt{Round}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\emb}{\operatorname{emb}}
+\newcommand{\dist}{\operatorname{dist}}
+\global\long\def\msf{\mathsf{MSF}}
+\newcommand{\deltamax}{\Delta_{\max}}
+\newcommand{\deltamin}{\Delta_{\min}}
+\newcommand{\sampleb}{\textrm{{\sc SampleVertex}}}
+\newcommand{\Otil}{\tilde{O}}
+\newcommand{\inc}{\textsc{Inc}}
+\newcommand{\tschedule}{T_{\schedule}}
+
+\global\long\def\A{\mathcal{A}}
+\global\long\def\B{\mathcal{B}}
+\global\long\def\C{\mathcal{C}}
+\global\long\def\P{\mathcal{P}}
+\global\long\def\S{\mathcal{S}}
+\global\long\def\T{\mathcal{T}}
+\global\long\def\F{\mathcal{F}}
+\global\long\def\N{\mathbb{N}}
+\global\long\def\R{\mathbb{R}}
+\let\o\H
+
+\global\long\def\property{\eqref{con:identity}, \eqref{con:union}, \eqref{con:contraction}, \eqref{con:increment}, and \eqref{con:nested}}
+
+
+
+\declaretheorem[numberwithin=section]{theorem}
+\declaretheorem[numberlike=theorem]{lemma}
+\declaretheorem[numberlike=theorem]{proposition}
+\declaretheorem[numberlike=theorem]{corollary}
+\declaretheorem[numberlike=theorem]{definition}
+\declaretheorem[numberlike=theorem]{claim}
+\declaretheorem[numberlike=theorem]{algorithm}
+\declaretheorem[numberlike=theorem,style=remark]{remark}
+\declaretheorem[numberlike=theorem,refname={Fact,Facts},Refname={Fact,Facts},name={Fact}]{fact}
+\declaretheorem[numberlike=theorem]{observation}
+
+\providecommand{\tabularnewline}{\\}
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\providecommand{\algorithmname}{Algorithm}
+\floatname{algorithm}{\protect\algorithmname}
+\crefname{algorithm}{Algorithm}{Algorithms}
+
+\makeatletter
+\renewcommand{\paragraph}{%
+	\@startsection{paragraph}{4}%
+	{\z@}{1.25ex \@plus 1ex \@minus .2ex}{-1em}%
+	{\normalfont\normalsize\bfseries}%
+}
+\makeatother
+
+
+\ifdefined\ShowComment
+	\newcommand{\jan}[1]{\textcolor{blue}{Jan: #1}}
+	\newcommand{\he}[1]{\textcolor{red}{He: #1}}
+	\newcommand{\thatchaphol}[1]{\textcolor{purple}{TS: #1}}
+	\newcommand{\bernstein}[1]{\textcolor{orange}{AB: #1}}
+	\newcommand{\mpg}[1]{\textcolor{olive}{Max: #1}}
+
+    \newcommand{\sidford}[1]{\textcolor{DarkRed}{Sidford: #1}}
+
+ \newcommand{\danupon}[1]{\textcolor{orange}{Danupon: #1}}
+
+\else
+	\newcommand{\jan}[1]{}
+	\newcommand{\thatchaphol}[1]{}
+	\newcommand{\he}[1]{}
+	\newcommand{\mpg}[1]{}
+    \newcommand{\sidford}[1]{}
+    \def\danupon#1{}
+\fi
+
+
+\newcommand{\indep}{\rotatebox[origin=c]{90}{$\models$}}
+\newcommand{\halfbase}{\ensuremath{2^9 \log n}}
+\newcommand{\base}{\ensuremath{2^{10} \log n}}
+\newcommand{\schedule}{\mathrm{schedule}}
+\newcommand{\rhoValue}{\frac{2^{16}(\alpha+1)\log n \Delta_{max} }{\Delta_{min}^2\phi^2}}

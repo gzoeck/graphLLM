@@ -1,0 +1,84 @@
+\begin{abstract}
+	We introduce a notion for hierarchical graph clustering which we call the \emph{expander hierarchy} and show a fully dynamic algorithm for maintaining such a hierarchy on a graph with $n$ vertices undergoing edge insertions and deletions using $n^{o(1)}$ update time. 
+	An expander hierarchy is a tree representation of graphs that faithfully captures the cut-flow structure and consequently our dynamic algorithm almost immediately implies several results including:
+	\begin{enumerate}
+		\item The first fully dynamic algorithm with $n^{o(1)}$ worst-case update time that allows querying $n^{o(1)}$-approximate conductance, $s$-$t$ maximum flows, and $s$-$t$ minimum cuts for any given $(s,t)$ in $O(\log^{1/6} n)$ time. Our results are deterministic and extend to multi-commodity cuts and flows. All previous fully dynamic (or even decremental) algorithms for any of these problems take $\Omega(n)$ update or query time. 
+		The key idea behind these results is a fully dynamic algorithm for maintaining a \emph{tree flow sparsifier}, a notion introduced by R\"acke~[FOCS'02] for constructing competitive oblivious routing schemes.{\small \par}
+		\item A deterministic fully dynamic connectivity algorithm with $n^{o(1)}$ worst-case update time. 
+		This significantly simplifies the recent algorithm by Chuzhoy et al.~that uses the framework of Nanongkai, Saranurak, and Wulff-Nilsen {[}FOCS'17{]}.{\small \par}
+		\item A deterministic fully dynamic treewidth decomposition algorithm on constant-degree graphs with $n^{o(1)}$ worst-case update time that maintains a treewidth decomposition of width $\text{tw}(G)\cdot n^{o(1)}$
+		where $\text{tw}(G)$ denotes the treewidth of the current graph. This is the first non-trivial dynamic algorithm for this problem.{\small \par}
+	\end{enumerate}
+	Our technique is based on a new stronger notion of the expander decomposition, called the \emph{boundary-linked expander decomposition}. This decomposition is more robust against updates and better captures clustering structure of graphs.
+	Given that the expander decomposition has proved extremely useful in many fields, including approximation, sketching, distributed, and dynamic algorithms, we expect that our new notion will find more future applications.
+\end{abstract}
+
+\endinput
+
+
+
+\begin{abstract}
+We introduce a notion for hierarchical graph clustering which we call
+the \emph{expander hierarchy} and show a fully dynamic algorithm for
+maintaining such a hierarchy on a graph with $n$ vertices undergoing
+edge insertions and deletions using $n^{o(1)}$ update
+time. %
+%\begin{comment}
+%The algorithm is deterministic and can be sped up to an update time
+%of $2^{O(\sqrt{\log n})}$ by using randomization.
+%\end{comment}
+An expander hierarchy is a tree representation of graphs that faithfully captures the cut-flow structure and 
+consequently our dynamic algorithm almost immediately implies several results including:
+\begin{enumerate}
+\item The first fully dynamic algorithm with $n^{o(1)}$ worst-case
+update time that allows querying $n^{o(1)}$-approximate conductance,
+$s$-$t$ maximum flows, and $s$-$t$ minimum cuts for any given
+$(s,t)$ in $O(\log^{1/6} n)$ time. Our results are deterministic and extend to multi-commodity
+cuts and flows. All previous fully dynamic (or even decremental) algorithms
+for any of these problems take $\Omega(n)$ update or query time.
+The key idea behind these results is a fully dynamic algorithm for maintaining a \emph{tree flow sparsifier}, a notion introduced by R\"acke~[FOCS'02] for constructing competitive oblivious routing schemes.{\small \par}
+%These results follow from a stronger fully dynamic algorithm
+%for maintaining the \emph{tree flow sparsifiers} introduced by R\"{a}cke {[}FOCS'02{]} for oblivious routing.\gramoz{I suggest the following: The key idea behind these results is a fully dynamic algorithm for maintaining a \emph{tree flow sparsifier}, a notion introduced by R\"acke~[FOCS'02] for constructing competitive oblivious routing schemes.}{\small \par}
+\item A deterministic fully dynamic connectivity algorithm with $n^{o(1)}$
+worst-case update time. This significantly simplifies the recent algorithm by Chuzhoy et al.~that uses the framework of Nanongkai, Saranurak, and Wulff-Nilsen {[}FOCS'17{]}.{\small \par}
+%\item A Las-Vegas fully dynamic low stretch spanning forest algorithm on
+%unweighted graphs with $n^{o(1)}$ amortized update time assuming
+%an oblivious adversary. On unweighted graphs, this %
+%\begin{comment}
+%improves the recent result by Forster and Goranci {[}STOC'19{]} with
+%$O(\sqrt{n})$ amortized update time, and 
+%\end{comment}
+%matches a recent work by Chechik and Zhang {[}SODA'20{]}. {\small \par}
+\item A deterministic fully dynamic treewidth decomposition algorithm on
+constant-degree graphs with $n^{o(1)}$ worst-case update time that
+maintains a treewidth decomposition of width $\text{tw}(G)\cdot n^{o(1)}$
+where $\text{tw}(G)$ denotes the treewidth of the current graph.
+This is the first non-trivial dynamic algorithm for this
+problem.{\small \par}
+\end{enumerate}
+Our technique is based on a new stronger
+notion of the expander decomposition, called the \emph{boundary-linked
+expander decomposition}. 
+This decomposition is more robust against updates and better captures clustering structure of graphs.
+Given that the expander decomposition has proved extremely useful in many fields, including approximation, sketching, distributed, and dynamic algorithms, we expect that our new notion will find more future applications.
+\begin{comment}
+\begin{abstract}
+A key tool 
+
+for this is a generalization of the expander pruning algorithm by
+Saranurak and Wang {[}SODA'19{]}.
+
+Roughly, given a parameter $\phi\in(0,1)$, the decomposition is a
+partition of vertices into clusters such that 1) only $\phi$-fraction
+of edges are inter-cluster edges, 
+
+A generalization of the expander pruning algorithm by Saranurak and
+Wang {[}SODA'19{]} is the key technical ingredient in both the static
+algorithm for constructing the decomposition and the dynamic algorithm
+for maintaining it under updates. The expander hierarchy is defined
+as a tree corresponding the alternation between contracting each cluster
+into a vertex, and computing the decomposition on the contracted graph. 
+\end{abstract}
+\end{comment}
+\end{abstract}
+

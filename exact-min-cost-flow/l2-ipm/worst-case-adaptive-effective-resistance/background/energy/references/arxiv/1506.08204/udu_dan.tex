@@ -1,0 +1,235 @@
+\section{Linear sized $U^{T} D U$ approximations}\label{sec:existence}
+
+We now show that the vertex sparsifier chains of $\MM$ from the previous section
+  can be used to construct Cholesky factorizations of matrices that 
+  are 2-approximations of $\MM$.
+In particular, we prove that for every SDDM matrix $\MM$ of dimension $n$ there
+  exists a diagonal matrix $\DD$ and an upper-triangular matrix $\UU$
+  having $O (n)$ nonzero entries such that $\UU^{T} \DD \UU$
+  is a 2-approximation of $\MM$.
+
+The obstacle to obtaining such a factorization is that it does not allow
+  us to multiply a vector by $\ZZ^{(k_{i})}_{F_{i}F_{i}}$ in many steps.
+Rather, we must explicitly construct the matrices 
+  $\ZZ^{(k_{i})}_{F_{i}F_{i}}$.
+If we directly apply the construction suggested in the previous section,   
+  these matrices could be dense and thereby result in a matrix $\UU$
+  with too many nonzero entries.
+To get around this problem, we show that we can always find strongly
+  diagonally dominant subsets in which all the vertices have low degree.
+This will ensure that all of the matrices $\ZZ^{(k_{i})}_{F_{i}F_{i}}$
+  are sparse.
+
+\begin{lemma}
+\label{lem:subsetLowDeg}
+For every $n$-dimensional SDD matrix $\MM$ and every $\alpha \geq 0$, 
+  there is an $\alpha$-strongly diagonally dominant subset of columns $F$
+  of size at least $\frac{n}{16(1+\alpha)}$
+  such that the number of nonzeros in every column $F$ is at most twice the average
+  number of nonzeros in columns of $\MM$.
+\end{lemma}
+
+\begin{proof}
+Discard every column of $\MM$ that has more than twice the average number of nonzeros
+  per column.
+Then remove the corresponding rows.
+The remaining matrix has dimension at least $n/2$.
+Use Lemma~\ref{lem:subsetSimple}
+  to find an $\alpha$-strongly diagonally subset of the columns of 
+  this matrix.
+\end{proof}
+
+To obtain a $\UU^{T} \DD \UU$ factorization from a vertex sparsifier chain,
+  we employ the procedure in Figure~\ref{fig:UDU}.
+
+\begin{figure}[h]
+\begin{algbox}
+$(\DD, \UU) = \textsc{Decompose}\left(\MM^{(1)}, \dots , \MM^{(d)}, F_{1}, \dots , F_{d-1}\right)$,
+ where each $\MM^{(i)}$ is a SDDM matrix.
+\begin{enumerate}
+\item let $k_{i}$ be the smallest odd integer greater than or equal to $\log_{\alpha_{i}/2} \epsilon_i^{-1}$.
+
+\item For each $i < d$, write $\MM^{(i)} = \XX^{(i)} + \LL^{(i)}$
+  where $\XX^{(i)}$ is a positive diagonal matrix and $\LL^{(i)}$ is a Laplacian.
+
+\item Let $\XX^{(d)} = \II_{C_{d-1}}$
+  and let $\UUhat$ be the upper-triangular Cholesky factor of $\MM^{(d)}$.
+
+\item Let $\DD$ be the diagonal matrix with $\DD_{F_{i} F_{i}} = \XX_{i}$,
+  for $1 \leq i < d$, and $\DD_{C_{d-1} C_{d-1}} = \II_{C_{d-1}}$.
+
+
+\item Let $\UU$ be the upper-triangular matrix with $1s$ on the diagonal,
+  $\UU_{C_{d-1} C_{d-1}} =  \UUhat$, and
+  $\UU_{F_{i} C_{i}} = \ZZ_{F_{i} F_{i}}^{(k_{i})} \MM^{(i)}_{F_{i} C_{i}}$,
+  for $1 \leq i < d$.
+\end{enumerate}
+\end{algbox}
+
+\caption{Converting a vertex sparsifer chain into $\UU$ and $\DD$.}
+\label{fig:UDU}
+\end{figure}
+
+\begin{lemma}\label{lem:uduApprox}
+On input a vertex sparsifier chain of $\MM$
+  with parameters $\alpha_{i} \geq 4$ and $\epsilon_{i}>0$,
+  the algorithm \textsc{Decompose} produces matrices $\DD$ and $\UU$
+  such that
+\[
+  \UU^{T} \DD \UU \approx_{\gamma} \MM ,
+\]
+where
+\[
+  \gamma \leq 2 \sum_{i=0}^{d-1} \epsilon_{i} + 4 / \min_{i} \alpha_{i}.
+\]
+\end{lemma}
+
+%%
+%%\begin{lemma}\label{lem:uduApprox}
+%%Given a vertex sparsifier chain of $\MM$, $\alpha_{i} \geq 4$ and $\epsilon_{i}>0$,
+%%  the algorithm \textsc{Decompose} produces matrices $\DD$ and $\UU$
+%%  such that $  \UU^{T} \DD \UU \approx_{\gamma} \MM$
+%%  with $ \gamma \leq 2 \sum_{i=0}^{d-1} \epsilon_{i} + 4 / \min_{i} \alpha_{i}$.
+%%\end{lemma}
+
+\begin{proof}
+Consider the inverse of the operator $\WW = \WW^{(1)}$ realized by the algorithm
+  \textsc{ApplyChain},
+  and the operators $\WW^{(i)}$ that appear in the proof of Lemma~\ref{lem:apply_chain}.
+
+We have
+\[
+ \left(  \WW^{(i)} \right)^{-1}
+ =
+\left[
+\begin{array}{cc}
+\II & 0\\
+\MM_{C_{i}F_{i}} \ZZ^{(k_{i})}_{F_{i}F_{i}}  & \II
+\end{array}
+\right]
+\left[
+\begin{array}{cc}
+\left(\ZZ^{(k_{i})}_{F_{i}F_{i}} \right)^{-1} & 0 \\
+0 & \left(\WW^{(i+1)} \right)^{-1}
+\end{array}
+\right]
+  \left[
+\begin{array}{cc}
+\II & \ZZ^{(k_{i})}_{F_{i}F_{i}} \MM_{F_{i}C_{i}}\\
+0 & \II
+\end{array}
+\right],
+\]
+and
+\[
+ \left(  \WW^{(d)} \right)^{-1}
+  =
+ \MM^{(d)}
+ = \UUhat^{T}  \UUhat.
+\]
+After expanding and multiplying the matrices in this recursive factorization,
+  we obtain
+\[
+ \left( \WW^{(1)} \right)^{-1}
+= 
+  \UU^{T}
+\begin{bmatrix}
+\left(\ZZ^{(k_{1})}_{F_{1}F_{1}} \right)^{-1} &  \dots & 0 & 0\\
+0 & \ddots   & 0 & 0\\
+0 &  \ldots & \left(\ZZ^{(k_{d-1})}_{F_{d-1}F_{d-1}} \right)^{-1} & 0 \\
+0 &  \ldots & 0 & \II_{C_{d-1} C_{d-1}} 
+\end{bmatrix}
+  \UU.
+\]
+Moreover, we know that this latter matrix is a $2 \sum_{i=0}^{d-1} \epsilon_{i}$
+  approximation of $\MM$.
+It remains to determine the impact of replacing the matrix in the middle of
+  this expression with $\DD$.
+
+It suffices to examine how well each matrix 
+ $\left(\ZZ^{(k_{i})}_{F_{i}F_{i}} \right)^{-1}$
+  is approximated by $\XX^{(i)}$.
+From Lemma~\ref{lem:Xdom} we know that 
+\[
+\XX^{(i)} \pgeq (\alpha_{i} /2) \LL^{(i)}.
+\]
+Thus, we may use Lemma~\ref{lem:lightBlock2} with $\beta = \alpha_{i} /2$
+  to conclude that
+\[
+\XX^{(i)}
+\approx_{4 / \alpha_{i}}
+\left(\ZZ^{(k_{i})}_{F_{i}F_{i}} \right)^{-1}.
+\]
+This implies that replacing each of the matrices
+  $\left(\ZZ^{(k_{i})}_{F_{i}F_{i}} \right)^{-1}$
+  by $\XX^{(i)}$
+  increases the approximation factor by at most
+  $4 / \min_{i} \alpha_{i}$.
+\end{proof}
+
+Using this decomposition procedure in a way similar to
+Theorem~\ref{thm:result_BSS}, but with subsets chosen
+using Lemma~\ref{lem:subsetLowDeg} gives the linear
+sized decomposition.
+
+\begin{theorem}\label{thm:UDU}
+For every $n$-dimensional SDDM matrix $\MM$ there exists a diagonal matrix $\DD$ 
+  and an upper triangular matrix $\UU$ with $O (n)$ nonzero entries so that
+\[
+  \UU^{T} \DD \UU \approx_{2} \MM .
+\]
+Moreover, back and forward solves in $\UU$ can be performed 
+  with linear work in depth $O (\log^{2} n)$.
+\end{theorem}
+\begin{proof}
+We choose the same parameters as were used in the proof of
+  Theorem \ref{thm:result_BSS}: $\alpha_{i} = 4$ for all $i$
+  and $\epsilon_{i} = 1/2 (i+2)^{2}$.
+Theorem~\ref{thm:BSS} then guarantees that the average number of
+  nonzero entries in each column of $\MM^{(i)}$ is at most
+  $10 / \epsilon_{i}^{2} = 40 (i+1)^{4}$.
+If we now apply Lemma~\ref{lem:subsetLowDeg} to find $4$-diagonally dominant
+  subsets $F_{i}$ of each $\MM^{(i)}$,
+  we find that each such subset contains at least a $1/80$ fraction of the columns
+  of its matrix and that each
+  column and row of $\MM^{(i)}$ indexed by $F$ has at most $80 (i+1)^{4}$
+  nonzero entries.
+This implies that each row of
+  $\ZZ^{(k_{i})}_{F_{i}F_{i}} \MM_{F_{i}C_{i}}$
+  has at most
+  $(80 (i+1)^{4})^{k_{i}+1}$ nonzero entries.
+
+Let $n_{i}$ denote the dimension of $\MM^{(i)}$.
+By induction, we know that
+\[
+  n_{i} \leq n \left(1 - \frac{1}{80} \right)^{i-1}.
+\]
+So, the total number of nonzero entries in $\UU$ is at most
+\[
+  \sum_{i=1}^{d} n_{i} (80 (i+1)^{4})^{k_{i}+1}
+\leq 
+  n \sum_{i=1}^{d} \left(1 - \frac{1}{80} \right)^{i-1} (80 (i+1)^{4})^{k_{i}+1}.
+\]
+We will show that the term multiplying $n$ in this later expression is upper bounded by
+  a constant.
+To see this, note that $k_{i} \leq 1 + \log_{\alpha_i / 2} (2 \epsilon_{i}^{-1} )\leq \nu \log (i+1)$
+  for some constant $\nu$.
+So, there is some other constant $\mu$ for which
+\[
+(80 (i+1)^{4})^{k_{i}+1}
+\leq 
+\exp (\mu \log^{2} (i+1)).
+\]
+This implies that the sum is at most
+\[
+  \sum_{i \geq 1} \exp (\mu \log^{2} (i+1) - i / 80),
+\]
+which is bounded by a constant.
+
+The claimed bound on the work to perform backwards and forwards substitution with $\UU$
+  is standard: these operations require work linear in the number of nonzero entries of $\UU$.
+The bound on the depth follows from the fact that the substitions can be performed blockwise,
+  take depth $O (\log n)$ for each block, and the number of blocks, $d$, is logarithmic in $n$.
+\end{proof}
+
+

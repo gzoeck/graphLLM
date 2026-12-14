@@ -1,0 +1,98 @@
+
+\section{Amortized Spectral Sparsifier against Adaptive Adversaries}
+\label{sec:spectral:amortized}
+\label{sec:spectral:query}
+ 
+Here we prove our dynamic spectral sparsifier result against adaptive adversaries.
+
+\thmSpectralQuery*
+
+While the query time is slow,
+note that this data structure has some interesting applications.
+For example one can create a dynamic Laplacian system solver against adaptive adversaries,
+by running a Laplacian solver on top of the sparsifier.
+Then any update to the Laplacian system takes $\tilde{O}(1)$ amortized update time,
+and one can then solve the system for any vector $b \in \R^n$ in $\tilde{O}(n)$ time.
+As this dynamic algorithm holds against adaptive adversaries,
+it can be used inside iterative algorithms such as \cite{CohenMSV17}.
+
+\paragraph{Proof of \Cref{thm:query:spectral_sparsifier}}
+ 
+Recall that \Cref{cor:ST-decomposition} says that we obtain a spectral sparsifier 
+by simply sampling every edge proportional to the degrees of the endpoints.
+\Cref{def:amortized:decremental_algorithm} guarantees us that the graph is of near uniform degree
+and that the degrees of our graphs stay roughly the same throughout all updates.
+Thus we obtain a queray-algorithm by simply sampling the graph
+whenever a query is performed.
+
+\begin{lemma}\label{lem:query:spectral_decremental}
+For every $\phi$ there exists a decremental \emph{query}-algorithm on almost-uniform-degree $\phi$-expanders 
+(see \Cref{def:amortized:decremental_algorithm}) 
+that maintains a $e^\epsilon$-approximate spectral sparsifier
+against \emph{adaptive} adversaries.  
+The algorithm's pre-processing time is bounded by $O(m)$, 
+every edge deletion takes $O(1)$ time, 
+and it takes the algorithm 
+$O(n \epsilon^{-2} \phi^{-5} \log^2 n)$ time 
+to output a spectral sparsifier.
+\end{lemma}
+
+\begin{proof}
+The algorithm is very simple.
+During the preprocessing we check for the minimum degree of the given graph $G$.
+Let $\Delta$ be the degree.
+
+When a query is performed we sample each edge of $G$ by some probability 
+$p = \Theta(\epsilon^{-2} \phi^{-5} \Delta^{-1} \log^2 n)$
+and when an edge is included, it is scaled by $1/p$.
+Let $H$ be the resulting graph, then we return $H$ as the spectral sparsifier.
+
+\paragraph{Correctness}
+
+Based on \Cref{def:amortized:decremental_algorithm}
+we are guaranteed that $G$ is always a $\phi$-expander and
+that the minimum degree is always bounded by $O(\phi \Delta)$.
+By \Cref{cor:ST-decomposition}, with high probability the graph $H$ is an $e^\epsilon$-accurate spectral sparsifier. 
+Note that by independently resampling the edges with each query,
+the sample graph is independent of the updates, 
+so the algorithm only holds against an adaptive adversary.
+
+\paragraph{Complexity}
+
+By Markov's inequality, the size of the resulting sparsifier is bounded by
+$O(n \epsilon^{-2} \phi^{-5} \log^2 n)$,
+which also bounds the complexity for sampling the graph $H$.
+The pre-processing takes only $O(m)$ time
+and an edge deletion takes only $O(1)$ time.
+\end{proof}
+
+Using the reduction from \Cref{sec:uniform_degree_reduction},
+we then obtain our dynamic spectral sparsifier with amortized update time. 
+
+\thmSpectralQuery*
+
+\begin{proof}
+The result follows directly from \Cref{thm:amortized:fully_dynamic_weighted}
+and \Cref{lem:query:spectral_decremental}.
+We choose $\phi = \log^4 n$
+so then the preprocessing time is bounded by 
+$O(P(m)) = O(m)$, and the update time is bounded by
+$$
+O\left(
+	\phi^{-3} \log^7 n \cdot T(n) 
+	+ \frac{P(m)}{m \phi^{3}} \log^{7} n
+\right)
+=
+O\left(
+	\log^{19} n 
+\right).
+$$
+The time per query is bounded by
+$$
+O(Q(n \log^3 n) \epsilon^{-1} \log W)
+=
+O((n \log^3 (n) \epsilon^{-2} \phi^{-5} \log^2 (n))\cdot( \epsilon^{-1} \log W))
+=
+O(n \log^{25} (n) \epsilon^{-3} \log W).
+$$
+\end{proof}

@@ -1,0 +1,463 @@
+\documentclass[letterpaper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+%\usepackage{amsmath,amsfonts,amsthm,amssymb,ifthen}
+\usepackage{amsmath,amsfonts,amsthm,amssymb,color,algorithm}
+\usepackage{verbatim}
+\usepackage[shortlabels]{enumitem}
+\usepackage{fancybox}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{thmtools} 
+\usepackage{thm-restate}
+\usepackage{lipsum}
+
+\usepackage[procnumbered,ruled,vlined,linesnumbered,algo2e]{algorithm2e}
+
+\DontPrintSemicolon
+\SetKwInOut{Input}{Input}
+\SetKwInOut{Output}{Output}
+
+\usepackage{amsmath,amsfonts,amssymb,mathtools}
+
+\newcommand\numberthis{\addtocounter{equation}{1}\tag{\theequation}}
+
+
+\newcommand\rrvec{\mathbf{r}}
+
+
+
+
+\usepackage{tikz}
+\usepackage{circuitikz}
+
+
+
+\usepackage{thm-restate}
+
+\geometry{verbose,tmargin=1in,bmargin=1in,lmargin=1in,rmargin=1in}
+\synctex=-1
+
+%\useoackage{mathbbm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem] {Lemma}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newenvironment{fminipage}%
+  {\begin{Sbox}\begin{minipage}}%
+  {\end{minipage}\end{Sbox}\fbox{\TheSbox}}
+
+\newenvironment{algbox}[0]{\vskip 0.2in
+\noindent 
+\begin{fminipage}{6.3in}
+}{
+\end{fminipage}
+\vskip 0.2in
+}
+
+\def\pleq{\preccurlyeq}
+\def\pgeq{\succcurlyeq}
+\def\pge{\succ}
+\def\ple{\prec}
+
+\def\Approx#1{\approx_{#1}}
+
+\def\Span#1{\textbf{Span}\left(#1  \right)}
+\def\bvec#1{{\mbox{\boldmath $#1$}}}
+
+
+\def\prob#1#2{\mathbb{P}_{#1}\left[ #2 \right]}
+\def\pvec#1#2{\vec{\mbox{P}}^{#1}\left[ #2 \right]}
+\def\expec#1#2{{\mathbb{E}}_{#1}\left[ #2 \right]}
+\def\var#1{\mbox{\bf Var}\left[ #1 \right]}
+\newcommand{\E}{\mbox{{\bf E}}}
+
+\newcommand{\pnew}{\mathit{p}^{\mathrm{new}}}
+\newcommand{\escape}{X(u,U)}
+\newcommand{\newS}{\tilde{S}}
+\newcommand{\newF}{\tilde{F}}
+
+
+
+
+
+\def\defeq{\stackrel{\mathrm{def}}{=}}
+\def\setof#1{\left\{#1  \right\}}
+\def\sizeof#1{\left|#1  \right|}
+
+
+\newenvironment{tight_enumerate}{
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}
+  \setlength{\parskip}{1pt}
+  \setlength{\partopsep}{1pt}
+}{\end{enumerate}}
+
+
+\def\floor#1{\left\lfloor #1 \right\rfloor}
+\def\ceil#1{\left\lceil #1 \right\rceil}
+
+\def\dim#1{\mathrm{dim} (#1)}
+\def\sgn#1{\mathrm{sgn} (#1)}
+
+\def\union{\cup}
+\def\intersect{\cap}
+\def\Union{\bigcup}
+\def\Intersect{\bigcap}
+
+\def\abs#1{\left|#1  \right|}
+
+\def\norm#1{\left\| #1 \right\|}
+\def\smallnorm#1{\| #1 \|}
+
+
+\def\calC{\mathcal{C}}
+\def\calE{\mathcal{E}}
+\def\calG{\mathcal{G}}
+\def\calL{\mathcal{L}}
+\def\calS{\mathcal{S}}
+
+
+\newcommand\Ppsi{\boldsymbol{\mathit{\Psi}}}
+\newcommand\PPsi{\boldsymbol{\mathit{\Psi}}}
+\newcommand\ppsi{\boldsymbol{\mathit{\psi}}}
+\newcommand\pphi{\boldsymbol{\mathit{\phi}}}
+\newcommand\Llambda{\boldsymbol{\mathit{\Lambda}}}
+\newcommand\PPi{\boldsymbol{\Pi}}
+
+\newcommand\HH{\boldsymbol{\mathit{H}}}
+
+\newcommand\ppi{\boldsymbol{\pi}}
+\newcommand\ppitil{\tilde{\boldsymbol{\pi}}}
+\newcommand\cchi{\boldsymbol{\chi}}
+\newcommand\aalpha{\boldsymbol{\alpha}}
+\newcommand\bbeta{\boldsymbol{\beta}}
+\newcommand\ggamma{\boldsymbol{\gamma}}
+\newcommand\ddelta{\boldsymbol{\delta}}
+\newcommand\lhat{{\hat{{l}}}}
+
+
+\newcommand\boldone{\boldsymbol{1}}
+
+\newcommand\poly{\mathrm{poly}}
+
+
+\newcommand\boldzero{\boldsymbol{0}}
+
+\newcommand\pmf[3]{f_{s(w),#1}^{#2,#3}}
+\newcommand\pmfg[3]{g_{#1}^{#2,#3}}
+
+
+\def\aa{\pmb{\mathit{a}}}
+\newcommand\bb{\mathbf{b}}
+\newcommand\vv{\mathbf{v}}
+\newcommand\mm{\boldsymbol{\mathit{m}}}
+\newcommand\cc{\boldsymbol{\mathit{c}}}
+\newcommand\dd{\boldsymbol{\mathit{d}}}
+\newcommand\ee{\boldsymbol{\mathit{e}}}
+\newcommand\ff{\boldsymbol{\mathit{f}}}
+\renewcommand\gg{\boldsymbol{\mathit{g}}}
+\newcommand\ii{\boldsymbol{\mathit{i}}}
+\newcommand\jj{\boldsymbol{\mathit{j}}}
+\newcommand\kk{\boldsymbol{\mathit{k}}}
+\renewcommand\ll{\boldsymbol{\mathit{l}}}
+\newcommand\pp{\boldsymbol{\mathit{p}}}
+\newcommand\qq{\boldsymbol{\mathit{q}}}
+\newcommand\bs{\boldsymbol{\mathit{s}}}
+\newcommand\nn{\boldsymbol{\mathit{n}}}
+\newcommand\rr{\boldsymbol{\mathit{r}}}
+\renewcommand\ss{\boldsymbol{\mathit{s}}}
+\def\tt{\boldsymbol{\mathit{t}}}
+\newcommand\uu{\boldsymbol{\mathit{u}}}
+%\newcommand\vv{\boldsymbol{\mathit{v}}}
+\newcommand\ww{\boldsymbol{\mathit{w}}}
+\newcommand\yy{\boldsymbol{\mathit{y}}}
+\newcommand\zz{\boldsymbol{\mathit{z}}}
+\newcommand\xx{\mathbf{x}}
+\newcommand\xxbar{\overline{\boldsymbol{\mathit{x}}}}
+
+\renewcommand\AA{\textbf{A}}
+\newcommand\BB{\textbf{B}}
+\newcommand\CC{\boldsymbol{\mathit{C}}}
+\newcommand\DD{\textbf{D}}
+\newcommand\EE{\boldsymbol{\mathit{E}}}
+\newcommand\GG{\boldsymbol{\mathit{G}}}
+\newcommand\II{\mathbf{I}}
+\newcommand\JJ{\boldsymbol{\mathit{J}}}
+\newcommand\KK{\boldsymbol{\mathit{K}}}
+\newcommand\NN{\boldsymbol{\mathit{N}}}
+\newcommand\MM{\boldsymbol{\mathit{M}}}
+\newcommand\LL{\mathbf{L}}
+\newcommand\PP{\boldsymbol{\mathit{P}}}
+\newcommand\RR{\boldsymbol{\mathit{R}}}
+\newcommand\QQ{\boldsymbol{\mathit{Q}}}
+\renewcommand\SS{\boldsymbol{\mathit{S}}}
+\newcommand\UU{\boldsymbol{\mathit{U}}}
+\newcommand\WW{\boldsymbol{\mathit{W}}}
+\newcommand\VV{\boldsymbol{\mathit{V}}}
+\newcommand\XX{\mathbf{X}}
+\newcommand\YY{\boldsymbol{\mathit{Y}}}
+\newcommand\ZZ{\boldsymbol{\mathit{Z}}}
+\newcommand\SC{\mathbf{SC}}
+\newcommand\PPI{\boldsymbol{\Pi}}
+\newcommand\midd{\textrm{mid}}
+
+
+\newcommand{\vect}[1]{\ensuremath{\mathbf{#1}}}
+
+\newcommand\Htil{\tilde{H}}
+\newcommand\Otil{\tilde{O}}
+
+\newcommand\bbtil{\tilde{\bb}}
+\newcommand\xxtil{\tilde{\xx}}
+\newcommand\LLtil{\tilde{\LL}}
+\newcommand\PPtil{\tilde{\PP}}
+\newcommand\PPast{{\PP^*}}
+\newcommand\QQtil{\tilde{\QQ}}
+\newcommand\RRtil{\tilde{\RR}}
+\newcommand\RRast{{{\RR}^*}}
+
+\newcommand\bbast{{\bb^*}}
+
+
+\newcommand\ehat{{\hat{{e}}}}
+\newcommand\mhat{{\hat{{m}}}}
+\newcommand\nhat{{\hat{{n}}}}
+\newcommand\xhat{\boldsymbol{\hat{\mathit{x}}}}
+\newcommand\uhat{{\hat{{u}}}}
+\newcommand\vhat{{\hat{{v}}}}
+\newcommand\what{{\hat{{w}}}}
+\newcommand\wcal{\mathcal{w}}
+
+\newcommand\ttau{\boldsymbol{\mathit{\tau}}}
+\newcommand{\sym}[1]{\mathrm{sym} (#1)}
+
+
+\newcommand{\todo}[1]{{\bf \color{red} TODO: #1}}
+\newcommand{\david}[1]{{\bf \color{blue} David: #1}}
+\newcommand{\yu}[1]{{\bf \color{blue} Yu: #1}}
+\newcommand{\gramoz}[1]{{\bf \color{blue} Gramoz: #1}}
+\newcommand{\richard}[1]{{\bf \color{blue} Richard: #1}}
+
+\newcommand{\one}{\vec{1}}
+
+\newcommand{\walk}[2]{\mathcal{W}_{#1} (#2)}
+\newcommand{\walks}[3]{\mathcal{W}_{#1} (#2,#3)}
+
+%pseudo inverse of Laplacian
+\newcommand{\LP}{\LL^\dag}
+
+\newcommand{\vecnorm}[1]{\left\lVert#1\right\rVert}
+
+\newcommand{\proj}[2]{\mathbf{P}({#2})}
+
+\newcommand\er{R_{\textrm{eff}}}
+
+
+\begin{document}
+
+\title{
+Fully Dynamic Spectral Vertex Sparsifiers
+and Applications
+}
+
+\author{
+David Durfee
+\footnote{
+Emails: \texttt{\{ddurfee,ygao380\}@gatech.edu},
+~\texttt{gramoz.goranci@univie.ac.at},
+~\texttt{richard.peng@gmail.com}}
+\footnote{This material is based upon work supported by the
+National Science Foundation under Grant No. 1718533.}
+\\
+Georgia Tech
+\and
+Yu Gao\footnote{The author was supported by the ACO program at the Georgia Institute of Technology.}
+\footnotemark[1]
+\footnotemark[2]
+\\
+Georgia Tech
+\and
+Gramoz Goranci
+\footnotemark[1]
+\footnote{This work was done while visiting the
+Georgia Institute of Technology. The research leading
+to these results has received funding from the Marshall Plan Foundation and the European Research Council under the European
+Union's Seventh Framework Programme (FP/2007-2013) / ERC Grant Agreement no. 340506.}
+\\
+University of Vienna
+\and
+Richard Peng
+\footnotemark[1]
+\footnotemark[2]
+\\
+Georgia Tech
+}
+
+
+\pagenumbering{gobble}
+
+\maketitle
+
+\begin{abstract}
+
+
+We study \emph{dynamic} algorithms for maintaining spectral vertex sparsifiers
+of graphs with respect to a set of terminals $T$ of our choice.
+Such objects preserve pairwise resistances, solutions to systems of linear
+equations, and energy of electrical flows between the terminals in $T$.
+We give a data structure that supports insertions and deletions of edges,
+and terminal additions, all in sublinear time.
+We then show the applicability of our result to the following problems.
+
+(1) A data structure for dynamically maintaining solutions to Laplacian systems $\mathbf{L} \mathbf{x} = \mathbf{b}$, where $\mathbf{L}$ is the graph Laplacian matrix and $\mathbf{b}$ is a demand vector. For a bounded degree, unweighted graph, we support modifications to
+both $\mathbf{L}$ and $\mathbf{b}$ while providing access to $\epsilon$-approximations
+to the energy of routing an electrical flow with demand $\mathbf{b}$, as well
+as query access to entries of a vector $\tilde{\mathbf{x}}$ such that
+$\left\lVert \tilde{\mathbf{x}}-\mathbf{L}^{\dagger} \mathbf{b} \right\rVert_{\mathbf{L}} \leq \epsilon \left\lVert \mathbf{L}^{\dagger} \mathbf{b} \right\rVert_{\mathbf{L}}$
+in $\tilde{O}(n^{11/12}\epsilon^{-5})$ expected amortized update and query time. 
+
+(2) A data structure for maintaining fully dynamic All-Pairs Effective Resistance. For an intermixed sequence of edge insertions, deletions, and resistance queries, our data structure returns $(1 \pm \epsilon)$-approximation to all the resistance queries against an oblivious adversary with high probability. Its expected amortized update and query times are
+$\tilde{O}(\min(m^{3/4},n^{5/6} \epsilon^{-2}) \epsilon^{-4})$ on an unweighted graph, and  $\tilde{O}(n^{5/6}\epsilon^{-6})$ on weighted graphs.
+
+The key ingredients in these results are
+(1) the intepretation of Schur complement as a sum of random walks, and
+(2) a suitable choice of terminals based on the behavior of these random
+walks to make sure that the majority of walks are local, even when the graph itself
+is highly connected and
+(3) maintenance of these local walks and numerical solutions
+using data structures.
+
+These results together represent the first data structures for maintaining
+key primitives from the Laplacian paradigm for graph algorithms in
+sublinear time without assumptions on the underlying graph topologies.
+The importance of routines such as effective resistance, electrical flows,
+and Laplacian solvers in the static setting make us optimistic that some of our components can provide new building blocks for dynamic graph algorithms.
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%removed stuff below
+
+%On unit weighted graphs with $n$ vertices, these bounds can also be made sublinear in $n$.
+
+%%%%%%%%%%Given a graph Laplacian $\LL\in \mathbb{R}^{n\times n}$ and a vector $\bb\in\mathbb{R}^n$  in the range of $\LL$, the goal is to maintain an $\xx$ such that $\LL \xx=\bb$, while off-diagonals of $\LL$ and the entries of $\bb$ change over time. We focus on querying one (or a few) coordinates of $\xx$ to allow for sub-linear query times. Formally, given any index $u \in [n]$, the goal is to output $\xxtil_u$ for some approximation $\xxtil$ of $\LL^{\dag} b$. For Laplacians of unweighted, bounded degree graphs, and any vector $b$, we give the first non-trivial dynamic Laplcain solver with $\tilde{O}(m^{5/6}\epsilon^{-1/6})$ expected amortized update and query time such that upon a queried index $u$ returns an approximation $\xxtil_u$ of $\xx_u$ with $\vecnorm{\xxtil-\LP \bb}_{\LL}\le \epsilon \vecnorm{\LP \bb}_{\LL}$.
+
+
+%%%%%%%%%Consider an undirected, weighted graph $G$, a subset of terminal vertices $T$ and its corresponding Laplacian matrix. A graph $H$ with $V(H) = T$ is a vertex resistance sparsifier of $G$ with respect to $T$ if the Laplacian matrix of $H$ is obtained by the Schur complement of the Laplacian of $G$ with respect to $T$. Schur complement is a central central concept in physics and linear algebra with a wide range of applications including multi-grid solver, Markov chains and finite-element analysis. More recent applications include the simplest nearly linear time Laplacian solver and fast estimation of determinant for SDD matrices.
+
+
+
+%We allow querying one or two coordinates of $x$ which potentially admits sublinear query time. Formally, given any index $u\in [n]$, the goal is to output $\tilde{x}_u$ for some approximation $\tilde{x}$ of $\LP b$.
+
+%One application of such algorithms is the \emph{fully-dynamic} All-Pairs Effective Resistance problem, where the goal is to maintain effective resistances on a graph $G$ among any pair of query vertices under an intermixed sequence of edge insertions and deletions in $G$.
+
+%The effective resistance between a pair of vertices is a physics-motivated quantity that encapsulates both the congestion and the dilation of a flow.
+%It is directly related to random walks, and it has been instrumental in the recent works for designing fast algorithms for combinatorial optimization problems, graph sparsification, and network science.
+
+%We give an algorithm that approximates a single coordinate $x_u$ with $\Otil(\epsilon^{-1/6}m^{5/6})$ expected amortized update and query time for any fully-dynamic unweighted bounded degree graph and fully-dynamic vector $b$. The approximate guarantee is $\vecnorm{\tilde{x}-\LP b}_{L}\le \epsilon \vecnorm{\LP b}_{L}$ where the approximation of $x_u$ is $\tilde{x}_u$. The keys to our result are the maintenance of a dynamic \emph{Schur complement}~(also known as vertex resistance sparsifier) onto a set of terminal vertices of our choice and the maintenance of a dynamic projection of $b$ onto the same set of vertices.
+
+%This maintenance is obtained (1) by interpreting the Schur complement as a sum of random walks and (2) by picking the vertex subset into which the sparsifier is constructed. We can then show that each update in the graph affects a small number of such walks, which in turn leads to our sub-linear update time. We believe that this local representation of vertex sparsifiers may be of independent interest.
+
+
+
+\end{abstract}
+
+%\todo{put in funding info}
+
+
+
+\newpage
+
+\pagenumbering{arabic}
+
+\section{Introduction}
+\label{sec:Introduction}
+%(Include introduction and related works)
+\input{introduction}
+
+
+%\section{Related Works}
+%\label{sec:related}
+
+\section{Preliminaries}
+\label{sec:Preliminaries}
+\input{prelim}
+
+\section{Overview}
+\label{sec:Overview}
+
+\input{overview}
+
+\section{Dynamic Schur Complement}
+\label{sec:DynamicSchurComplement}
+
+\input{dynamicSchurComplement}
+
+
+\subsection{Dynamic Schur Complement on Weighted Graphs}
+\label{sec:DynamicSCWeighted}
+\input{dynamicSCWeighted}
+
+\section{Dynamic Laplacian Solver in Sub-linear Time}
+\label{sec:DynamicSolver}
+
+
+\input{dynamicProjection}
+
+%\section{Better Gurantees on Simple Dense Graphs}
+%\label{sec:DependOnN}
+%\input{dependency_vertex_count}
+
+
+\subsection*{Acknowledgements}
+We thank Daniel D. Sleator for helpful comments on an earlier version
+of this paper, and Xiaorui Sun for showing us the tight example for the load
+of random walks as discussed in Appendix~\ref{sec:LowerBound}.
+
+%--\section{Conclusion \& Future Work}
+%--\label{sec:Conclusion}
+%--\input{conclusion}
+
+
+\bibliographystyle{plain}
+%\input{note.bbl}
+\bibliography{main}
+
+\begin{appendix}
+
+\section{Lower Bound on Load of Edge}
+\label{sec:LowerBound}
+
+\input{lowerbound}
+
+\section{Proofs about Schur Complement}
+\label{sec:SchurComplement}
+\input{schur_complement_sparsifiers}
+
+%--- \section{Properties of Random Walks}
+%--- \label{sec:RandomWalksAppendix}
+
+%--- \input{properties_random_walks_appendix}
+
+%--- \section{A Unified View of Flows and Paths}
+%--- \label{sec:Flows}
+
+\section{Sampling Weights of a Random Walk}
+\label{sec:approx_sample}
+\input{approx_sample}
+
+\end{appendix}  
+
+\end{document}
+

@@ -1,0 +1,72 @@
+\section{Introduction}
+
+
+The notion of an expander formalizes and quantifies what makes a graph 'well-connected'. Intuitively, a graph is 'well-connected' if every cut $(S, V \setminus S)$ sends a large fraction of the edges incident to the smaller side over the cut. Formally, we say $(S, V \setminus S)$ is $\phi$-\emph{sparse} if $\frac{|E_G(S, V \setminus S)|}{\min\{\vol_G(S), \vol_G(V \setminus S)\}} < \phi$, and a $\phi$-expander is a graph that contains no $\phi$-sparse cut $(S, V \setminus S)$. 
+
+One of the many desirable properties of expander graphs is that they are robust to edge updates, particularly edge deletions to the graph \cite{bagchi2004effect,saranurak2021expander}. Say a set $B \subset E$ of edges is deleted from a $\phi$-expander $G$. It is well-known that a vertex set $A \subseteq V$ with volume scaling linearly in $B$ (and $1/\phi$), $\vol_G(A) \leq O(|B|/\phi)$ exists such that after \emph{pruning} $A$ from $G$, we recover that the graph $(G\setminus B)[V \setminus A]$ is a  $\Omega(\phi)$-expander. The proof behind this theorem can be extended to yield the following result: given a sequence of edges $e_1, e_2, \ldots, e_k$ arriving one by one, there is an online algorithm that grows $A$ monotonically over time such that at any time $t$, $A$ has volume at most $O(t/\phi)$ and $G \setminus \{e_1, e_2, \ldots, e_t\}[V \setminus A]$ is a $\Omega(\phi)$-expander.
+
+However, to the best of our knowledge, there is currently no algorithm growing the set $A$ little by little, i.e. that achieves a small worst-case recourse for $A$. In fact,  no non-trivial guarantees are currently achieved by any known algorithm. We thus ask the following question.
+
+\begin{question}\label{question1:worstCaseRec}
+Given a $\phi$-expander graph $G=(V,E)$ undergoing a sequence of edge deletions $e_1, e_2, \ldots, e_k$, is there an online algorithm that maintains a set $A$, with guarantees as above, with \emph{worst-case recourse} $\tilde{O}(1/\poly(\phi))$? 
+\end{question}
+
+A seemingly much harder question is whether there is an algorithm to maintain the set $A$ for an online sequence of edge deletions that spends only little time processing each edge deletion before publishing the updated set $A$. 
+
+\begin{question}\label{question2:worstCase}
+Given a $\phi$-expander graph $G=(V,E)$ undergoing a sequence of edge deletions $e_1, e_2, \ldots, e_k$, is there an algorithm that maintains the set $A$, with guarantees as above, that requires at most $\tilde{O}(1/\poly(\phi))$ time per update?
+\end{question}
+
+Surprisingly, while no algorithm is known that achieves the bound asked for in \Cref{question2:worstCase}, the algorithms in \cite{NSW17, saranurak2021expander, bernstein2022fully, hua2023maintaining, sulser2024} achieve worst-case update time $n^{o(1)}/ \poly(\phi)$, which already comes fairly close. 
+
+At this point, the astute reader might wonder how such a runtime bound can be achieved while no non-trivial worst-case recourse bound is achieved simultaneously. The answer is that the algorithms mentioned above cannot update the set $A$ explicitly, but instead, they build a new set $A'$ in the background and then switch the pointer from $A$ to $A'$. The difference between these two sets $A$ and $A'$ might be as large as the set $A$ itself. This however makes it cumbersome (if not impossible) to use these expander pruning algorithms as subroutines in graph algorithms with worst-case time guarantees, one of their main area of application.
+
+\paragraph{Our Contribution.} In this article, we resolve both questions and obtain an algorithm with low worst-case recourse and update time.
+
+\begin{theorem}
+    \label{thm:main_thm}
+    Given an $m$-edge $\phi$-expander graph $G = (V, E)$ and a sequence of up to $\tilde{\Omega}(\phi \cdot  m)$ edge deletions to $G$. There is a deterministic algorithm that processes each edge deletion in time $\tilde{O}(1/\phi^2)$ and adds at most $\tilde{O}(1/\phi^2)$ vertices to the initially empty set $A$. Further, at any time, $G[V \setminus A]$ is a $\tilde{\Omega}(\phi)$-expander.    
+\end{theorem}
+
+Note that our algorithm is deterministic and retains the quality of the expander pruning maintenance up to a poly-logarithmic factor in $m$. We further believe that the new techniques developed to obtain \Cref{thm:main_thm} are of general interest, significantly advance our understanding of expander maintenance techniques, and have enormous potential to help solve various other open questions relating to expander pruning. We present these ideas in detail in \Cref{sec:overview}. We refer the reader to \Cref{thm:double_low_recourse} for a more detailed statement of \Cref{thm:main_thm}.
+
+\paragraph{Applications in Dynamic Graph Algorithms.} 
+Our result from \Cref{thm:main_thm} is highly motivated since expander pruning is a fundamental tool in dynamic graph algorithms \cite{ns17, NSW17, saranurak2021expander,chuzhoy2019new, chuzhoy2020deterministic, bernstein2020deterministic, chuzhoy2021deterministic, chuzhoy2021decremental, goranci2021expander, jin2022fully, bernstein2022deterministic, kyng2023dynamic, goranci2023fully, haeupler2024dynamic, jin2024fully, chuzhoy2024faster, el2025fully}, and worst-case update time guarantees are heavily sought after in the area. 
+
+In particular, combining our result with the techniques from \cite{bernstein2022fully}, we immediately obtain the first algorithms to maintain spanners, cut and spectral sparsifiers with poly-logarithmic worst-case update time and recourse.
+
+\begin{theorem}\label{thm:spannerThm}
+Given an $m$-edge $n$-vertex weighted graph $G=(V,E,w)$ with aspect ratio $W$ undergoing at most $\tilde{O}(m)$ edge updates in the form of insertions and deletions. Then, there is a randomized algorithm, that explicitly maintains an $\tilde{O}(n \log mW)$-edge graph $H$ undergoing at most $\tilde{O}(\log mW)$ edge updates per adversarial edge update to $G$ such that at any time
+\begin{itemize}
+    \item (Distance-Preserving) for any two vertices $u,v \in V$, $\dist_H(u,v) \in \tilde{\Theta}(\dist_G(u,v))$, and
+    \item (Cut-Preserving) for any cut $(S, V \setminus S)$, we have $w_H(E_H(S, V \setminus S)) \in \tilde{\Theta}(w_G(E_G(S, V \setminus S)))$, and
+    \item (Spectral Sparsifier) for any vector ${x} \in \mathbb{R}^n$, we have that ${x}^T {L}_H {x} \in \tilde{\Theta}({x}^T {L}_G {x})$ where $L_H$ and $L_G$ are the graph Laplacians of $H$ and $G$ respectively.
+\end{itemize}
+The algorithm takes $\tilde{O}(m \log mW)$ time on initialization and then requires worst-case randomized update time $\tilde{O}(\log mW)$, works against an adaptive adversary\footnote{In the adaptive adversary model, the updates to $G$ can be designed by the algorithm on-the-go and thus with consideration of the output of the dynamic graph algorithm. This is in stark contrast to the \emph{oblivious} adversary model where the update sequence is required to be fixed by the adversary before the dynamic graph algorithm is initialized.}, and succeeds with high probability. 
+\end{theorem}
+
+Previously, this result was only known when allowing for either \emph{amortization}, an oblivious adversary assumption, or $m^{o(1)}$ worst-case update time (see \cite{bernstein2022fully}).
+
+Since spanners and cut/spectral sparsifiers are important primitives in graph algorithms, we hope that our improvement paves the way for algorithms with polylogarithmic worst-case update times for many dynamic shortest paths and cut/flow problems. We point the reader to the following exciting results  \cite{ns17, NSW17, saranurak2021expander,chuzhoy2020deterministic, goranci2021expander, kyng2023dynamic, haeupler2024dynamic} that already achieve subpolynomial worst-case times and build on (dynamic) expander techniques.
+
+
+
+\paragraph{Fully-Dynamic Connectivity with Worst-Case Time via Expander Pruning.} Our result is further motivated by the recent approach to the fully-dynamic connectivity problem \cite{ns17, NSW17, saranurak2021expander,chuzhoy2020deterministic}. The fully dynamic connectivity problem asks whether we can process edge updates efficiently and supports queries for whether any two given vertices $u,v \in V$ are connected in the current graph. Besides its fundamental nature and practical importance, the fully-dynamic connectivity problem has proven to be a test bed for developing a general toolbox for dynamic graph algorithms. 
+
+While already studied in the early 1980s \cite{harel1982line, frederickson1983data}, the first randomized algorithm with polylogarithmic update and query time was first given in \cite{henzinger1995randomized} and this algorithm was later de-randomized \cite{holm2001poly}. But both of these algorithms only achieved polylogarithmic \emph{amortized} update and worst-case query times. In \cite{kapron2013dynamic}, the first randomized algorithm was given to obtain polylogarithmic \emph{worst-case} update and query time, a result that obtained the SODA best paper award in 2013. 
+
+Since, the main open question in this line of research is whether a deterministic algorithm with worst-case update time exists. This question has been partially resolved by a sequence of impressive results \cite{ns17, wul17, NSW17, chuzhoy2020deterministic} where a deterministic algorithm with $m^{o(1)}$ \emph{worst-case} update and query time was given. 
+
+This recent approach reduces the fully dynamic connectivity problem to pruning a decremental expander graph. In our work, we give the first algorithm that achieves \emph{polylogarithmic worst-case update time} for pruning decremental expanders and our algorithm is deterministic. Thus, our result can be interpreted as removing a fundamental obstacle on the path toward the holy grail in the area: a deterministic polylogarithmic worst-case update time algorithm for fully-dynamic connectivity. We point out, however, that in the reduction to decremental expander pruning, the framework in \cite{ns17, wul17, NSW17, chuzhoy2020deterministic} already loses an $m^{o(1)}$ factor as they require approximately finding sparsest cuts deterministically, and since their hierarchy incurs logarithmic recourse over each level. 
+
+
+\paragraph{Applications in Online Algorithms.} Naturally, the low worst-case recourse achieved by our algorithm in \Cref{thm:main_thm} also seems to be a powerful tool for online algorithms. 
+
+In fact, the algorithms in \Cref{thm:spannerThm} are the first to achieve polylogarithmic recourse for spanners, cut- and spectral sparsifiers in the online setting against an adaptive adversary.
+
+As another example, our algorithm significantly simplifies the construction in \cite{gupta2022online} to maintain an orientation of a dynamic graph of polylogarithmic discrepancy with polylogarithmic \emph{amortized} recourse. Here, an orientation's discrepancy is defined as the maximum difference between in- and out-degree achieved by any vertex with respect to the chosen orientation. To obtain similar \emph{worst-case} recourse bounds, a more careful combination of our tools with their framework is necessary, possibly requiring new ideas. We believe that such new ideas might then also lead to de-amortization of the recourse bounds in \cite{gupta2020online} which considers the online car-pooling problem.
+
+
+
+
+

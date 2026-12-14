@@ -1,0 +1,207 @@
+The core building block of our algorithms is a fast 
+routine that generates and maintains an  
+approximate Schur complement onto a set of terminals $T$ of 
+our choice under insertion and deletions of edges as well 
+as terminal additions, with all of these operations being supported 
+in sub-linear time. One of the key ideas is to view to the 
+Schur complement as a sum of random walks, and then observe 
+that sampling exactly one walk per edge in the 
+original graph already yields the desired object. Concretely,
+we build upon ideas introduced in sparsifying random walk 
+polynomials~\cite{ChengCLPT15},
+and Schur complements~\cite{KyngLPSS16,DurfeePPR17} to
+show that it suffices to keep a union of these walks. The 
+following result is implicit in these works, and we will review its proof in the full version of this paper.
+
+\begin{restatable}{theorem}{SparsifySchur}
+\label{thm:SparsifySchur}
+Let $G=(V,E,w)$ be an undirected, weighted multi-graph with a subset of vertices $T$. Furthermore, let $\epsilon \in (0,1)$, and let $\rho$ be some parameter related to the concentration of sampling given by
+\[
+\rho = O\left( \log{n}  \epsilon^{-2} \right).
+\]
+Let $H$ be an initially empty graph, and for every edge $e=(u,v)$ of 
+% $G$ such that the connected component of $e$ contains at least one vertex in $T$, 
+repeat $\rho$ times the following procedure:
+\begin{enumerate}
+\itemsep0em
+\item Simulate a random walk starting from $u$ until
+it \emph{first} hits $T$ at vertex $t_1$,
+\item Simulate a random walk starting from $v$ until
+it \emph{first} hits $T$ at vertex $t_2$,
+\item Combine these two walks (including $e$) to get a walk $u = (t_1=u_0,\ldots,u_\ell=t_2)$, where $\ell$ is the length of the combined walk.
+\item Add the edge $(t_1, t_2)$ to $H$ with weight
+%\[
+%\frac{1}{\rho\left(\sum_{1\le i\le ell}\frac{1}{\ww_{w^{(i-1)}w^{(i)}}}%\right)}.
+%\]
+\[
+	1/\left( \rho \sum_{i=0}^{\ell-1} \left(1/\ww_{u_i u_{i+1}} \right )\right)
+\]
+\end{enumerate}
+The resulting graph $H$ satisfies $\normalfont \LL_H \approx_{\epsilon} \SC(G,T)$ with high probability.
+\end{restatable}
+
+The output approximate Schur complement of $H$ onto $T$ has up to $\tilde{O}(m \epsilon^{-2})$ edges, and thus is very dense to be leveraged as a sparsifier for our applications. Fortunately, there already exist efficient dynamic spectral sparsifiers, and we can always afford to keep a sparsifier $\tilde{H}$ of $H$ whose size is only $\tilde{O}(|T| \epsilon^{-2})$. 
+
+The performance of our data structure depends on how fast we can generate the random walks used to create $H$. Note that even on the length $n$ path with terminals $T$ concentrated on one end, the lengths of these walks may be as long as $\Omega(n^2)$. To overcome this we shorten the walks by augmenting $T$ with roughly $O(\beta m)$ random vertices from a carefully chosen distribution. This random augmentation of $T$ ensures that any vertex $v$ in $G$ is roughly $O(\beta^{-1})$ apart from a vertex in $T$, and then our problem reduces to understanding the rate at which a random walk spreads among \emph{distinct} edges. Concretely, our goal is to efficiently generate the first $k$ distinct edges visited by a walk in $G$. We distinguish the following cases.
+
+\begin{enumerate}
+\itemsep0em
+\item For unweighted graphs, we utilize a
+result by Barnes and Feige~\cite{BarnesF96} that shows that
+with high probability a walk reaches $k$ distinct edges
+in about $k^2$ steps.
+\item For weighted graphs, we employ an event driven
+simulation of walks. Specifically, by computing the exit probability on the current set of
+edges visited so far, we sample the first $k$ new edges reached by the walk in $\poly(k)$ time. Then, because we know the order that each edges is first
+reached, the first among them that belongs to $T$ gives the intersection
+of the walk with $T$. 
+\end{enumerate}
+
+Following Point (1), our dynamic Schur complement \sloppy data-structure $H$ with respect to a randomly augmented $T$ is initialized by generating for each edge $e \in E$, $\rho$ random walk of length roughly $\beta^{-2}$. This operation costs roughly $O(m\beta^{-2})$. We then make the observation that the ability to add terminals into $T$ means we only need to consider insertions/deletions between vertices in $T$. Specifically, for each affected edge we append its endpoints to $T$. %We then make the observation that edge insertions and deletions can be simply emulated by terminal additions, i.e. for each affected edge we append its endpoints to $T$. 
+A further advantage of this approach is that additions to $T$ only shorten random walks in $H$, and the cost of shortening or truncating these random walks in $H$ can be charged to the cost of constructing them during the initialization. Thus, it follows that we can support terminal additions, and thus insert or delete edges in $O(1)$ amortized time. Maintaining a sparsifier $\tilde{H}$ of $H$ introduces only polylogarithmic overheads, so this step does not affect much our running times. We next discuss the applicability of this result.
+
+The data-structure we presented readily gives a \emph{sub-linear} dynamic Laplacian solver for the case where $\bb$ has small support, namely
+fewer than $\beta m$ vertices of $\bb$ are non-zero. This can be accomplished by simply appending the entries of $\bb$~(more precisely, their corresponding vertices) to the Schur complement $H$, and 
+solving the system on $H$ upon receipt of an index query. The resulting solution vector can then be lifted back to the original Laplacian using Lemma~\ref{fac:solve_by_sc_and_proj}. However, note that our data-structure can only support up to $O(|T|) = O(\beta m)$ operations if we want to keep the the size of $H$ small. Thus, to limit the growth in $|T|$ we periodically rebuild the entire data structure~(i.e., we resample the set of new terminals completely) after $\beta m$ operations, which in turn gives an amortized update time of $O(m \beta^{-2}/ (\beta m)) = O(\beta^{-3})$. Combining this with the bound of $O(\beta m)$ on the query time we obtain the following trade-off
+\[
+	\tilde{O}(\beta^{-3} + \beta m),
+\]
+which is minimized when $\beta = m^{-1/4}$, thus giving an update and query time of $O(m^{3/4})$.
+
+%However note that the assumption we started with on $\bb$ is not justified, as %$\bb$ can potentially have a large number of non-zero entries, thus preventing %us from obtaining a sub-linear time algorithm using the approach we described.
+So it remains to address the case where $\bb$ has a large number of non-zero entries.
+We overcome this difficulty by projecting this vector onto the current set of terminals $T$ using the matrix $\proj{G}{T}$ and analyzing the error incurred by this projection.
+Our main observation is that the standard notion of error
+in Laplacian solvers, namely the $\LL$-norm, corresponds to energies
+of electrical flows. This allows us to incur error in some of the $\bb(u)$ values and then bound the energy of fixing them.
+To find such flows, we once again consider our problem from a random walk
+perspective, namely we view the projection of $\bb$ onto $T$ being equivalent to moving $\bb$ around via random walks~(Lemma~\ref{fac:StopVertexDistribution}). As such walks are short on unweighted graphs, we can relate their energies to the length of the walks times $\bb(u)^2$~(Lemma~\ref{lem:min_energy_to_S}). 
+
+One final obstacle is that if we move some vertex $u$ from outside of $T$ into $T$, the walks affected may be from multiple $\bb(u)$s. To address this, we bound the `load' of a vertex, defined as
+the number of walks that go through it, by the total
+length of the walks. The latter follows from the uniform distribution of random walks being stationary. Thus, as long as we picked $T$ so that all the entries in $V \setminus T$ have small magnitudes, each move
+of some $u$ into $T$ incurs some small error. Bounding the accumulation of such errors, and rebuilding appropriately gives the overall dynamic solver result.
+
+One application of the dynamic Laplacian solver is that we can maintain the energy of electrical flow for routing $\bb$. This can also be viewed as an extension of our dynamic effective resistances data-structure, which can only maintain the energy of electrical flows for $\bb$ with two non-zeros.
+Some further extensions in this direction that we believe would be useful
+are providing implicit access to the dual electrical flows, as well as
+finding the $k$ largest entries either in the flow edges or the solution
+vector $\xx$.
+However, such extensions will likely require a better
+understanding of the graph sparsifier component~\cite{AbrahamDKKP16},
+which is treated as a black box in this paper.
+
+For dynamically maintaining effective resistance in unweighted graphs, we essentially follow the same approach as with the dynamic solver for small support demand vectors, and thus obtain a running time of $O(m^{3/4})$ on both update and query time. For weighted graphs, we employ the weighted dynamic Schur complement algorithm~(following Point(2)) which gives slightly weaker guarantees, namely a bound of $\tilde{O}(m^{5/6})$ on the update and query time. Interestingly, this weighted version has another immediate advantage; by running the data-structure on the output of a dynamic spectral sparsifier~(Lemma~\ref{lem:DynamicSpectralSparsifier}), we obtained a bound of $\tilde{O}(n^{5/6})$ per operation, which is truly sub-linear irrespective of graph density. 
+
+
+%The core building block of our algorithm is a fast 
+%routine that generates and maintains an  
+%approximate Schur complement onto a set of terminals $T$ of 
+%our choice under insertion and deletions of edges as well 
+%as terminal additions, with all of these operations being supported 
+%in sub-linear time. One of the key ideas is to view to the 
+%Schur complement as a sum of random walks, and then observe 
+%that sampling exactly one walk per edge in the 
+%original graph already yields the desired object. Concretely,
+%we build upon ideas introduced in sparsifying random walk 
+%polynomials~\cite{ChengCLPT15},
+%and Schur complements~\cite{KyngLPSS16,DurfeePPR17} to
+%show that it suffices to keep a union of these walks. The 
+%following result is implicit in these works, and we review it
+%in Appendix~\ref{sec:SchurComplement} for the sake of completeness.
+%
+%\begin{restatable}{theorem}{SparsifySchur}
+%\label{thm:SparsifySchur}
+%Let $G=(V,E,w)$ be an undirected, weighted multi-graph with a subset of vertices $T$. Furthermore, let $\epsilon \in (0,1)$, and let $\rho$ be some parameter related to the concentration of sampling given by
+%\[
+%\rho = O\left( \log{n}  \epsilon^{-2} \right).
+%\]
+%Let $H$ be an initially empty graph, and for every edge $e=(u,v)$ of 
+%% $G$ such that the connected component of $e$ contains at least one vertex in $T$, 
+%repeat $\rho$ times the following procedure:
+%\begin{enumerate}
+%\itemsep0em
+%\item Simulate a random walk starting from $u$ until
+%it hits $T$ at vertex $t_1$,
+%\item Simulate a random walk starting from $v$ until
+%it hits $T$ at vertex $t_2$,
+%\item Combine these two walks (including $e$) to get a walk $u = (t_1=u_0,\ldots,u_\ell=t_2)$, where $\ell$ is the length of the combined walk.
+%\item Add the edge $(t_1, t_2)$ to $H$ with weight
+%%\[
+%%\frac{1}{\rho\left(\sum_{1\le i\le ell}\frac{1}{\ww_{w^{(i-1)}w^{(i)}}}%\right)}.
+%%\]
+%\[
+%	1/\left( \rho \sum_{i=0}^{\ell-1} \left(1/\ww_{u_i u_{i+1}} \right )\right)
+%\]
+%\end{enumerate}
+%The resulting graph $H$ satisfies $\normalfont \LL_H \approx_{\epsilon} \SC(G,T)$ with high probability.
+%\end{restatable}
+%
+%The output approximate Schur complement of $H$ onto $T$ has up to $\tilde{O}(m \epsilon^{-2})$ edges, and thus is very dense to be leveraged as a sparsifier for our applications. Fortunately, there already exist dynamic spectral sparsifiers, and we always keep a sparsifier $\tilde{H}$ of $H$ whose size is only $\tilde{O}(|T| \epsilon^{-2})$. 
+%
+%The performance of our data structure depends on how fast we can generate the random walks used to create $H$. Note that even on the length $n$ path with terminals $T$ concentrated on one end, the lengths of these walks may be as long as $\Omega(n^2)$. To overcome this we shorten the walks by augmenting $T$ with roughly $O(\beta m)$ random vertices from a carefully chosen distribution. This random augmentation of $T$ ensures that any vertex $v$ in $G$ is roughly $O(\beta^{-1})$ apart from a vertex in $T$, and then our problem reduces to understanding the rate at which a random walk spreads among \emph{distinct} edges. Concretely, our goal is to efficiently generate the first $k$ distinct edges visited by a walk in $G$. We distinguish the following cases.
+%
+%\begin{enumerate}
+%\itemsep0em
+%\item For unweighted graphs, we utilize a
+%result by Barnes and Feige~\cite{BarnesF96} that shows that
+%with high probability a walk reaches $k$ distinct edges
+%in about $k^2$ steps.
+%\item For weighted graphs, we employ an event driven
+%simulation of walks. By computing the exit probability on the current set of
+%edges visited so far, we sample the first $k$ new edges reached by the walk in $\poly(k)$ time. Then, because we know the order that each edges is first
+%reached, the first among them that belongs to $T$ gives the intersection
+%of the walk with $T$. 
+%\end{enumerate}
+%
+%Following Point (1), our dynamic Schur complement data-structure $H$ with respect to a randomly augmented $T$ is initialized by generating for each edge $e \in E$, $\rho$ random walk of length roughly $\beta^{-2}$. This operation costs roughly $O(m\beta^{-2})$. We then make the observation that the ability to add terminals into $T$ means we only need to consider insertions/deletions between vertices in $T$. Specifically, for each affected edge we append its endpoints to $T$. %We then make the observation that edge insertions and deletions can be simply emulated by terminal additions, i.e. for each affected edge we append its endpoints to $T$. 
+%A further advantage of this approach is that additions to $T$ only shorten random walks in $H$, and the cost of shortening or truncating these random walks in $H$ can be charged to the cost of constructing them during the initialization. Thus, it follows that we can support terminal additions, and thus insert or delete edges in $O(1)$ amortized time. Maintaining a sparsifier $\tilde{H}$ of $H$ introduces only polylogarithmic overheads, so this step does not affect much our running times. We next discuss the applicability of this result.
+%
+%The data-structure we presented readily gives a \emph{sub-linear} dynamic Laplacian solver for the case where $\bb$ has small support, namely
+%fewer than $\beta m$ vertices of $\bb$ are non-zero. This can be accomplished by simply appending the entries of $\bb$~(more precisely, their corresponding vertices) to the Schur complement $H$, and 
+%solving the system on $H$ upon receipt of an index query. However, note that our data-structure can only support up to $O(|T|) = O(\beta m)$ operations if we want to keep the the size of $H$ small. Thus, to limit the growth in $|T|$ we periodically rebuild the entire data structure~(i.e., we resample the set of new terminals completely) after $\beta m$ operations, which in turn gives an amortized update time of $O(m \beta^{-2}/ (\beta m)) = O(\beta^{-3})$. Combining this with the bound of $O(\beta m)$ on the query time we obtain the following trade-off
+%\[
+%	\tilde{O}(\beta^{-3} + \beta m),
+%\]
+%which is minimized when $\beta = m^{-1/4}$, thus giving an update and query time of $O(m^{3/4})$.
+%
+%%However note that the assumption we started with on $\bb$ is not justified, as %$\bb$ can potentially have a large number of non-zero entries, thus preventing %us from obtaining a sub-linear time algorithm using the approach we described.
+%So it remains to address the case where $\bb$ has a large number of non-zero entries.
+%We overcome this difficulty by projecting this vector onto the current set of terminals and analyzing the error incurred by this projection.
+%Our main observation is that the standard notion of error
+%in Laplacian solvers, namely the $\LL$-norm, corresponds to energies
+%of electrical flows. This allows us to incur error in some of the $\bb_{u}$ values and then bound the energy of fixing them.
+%To find such flows, we once again consider our problem from a random walk
+%perspective, namely we view the projection of $\bb$ onto $T$ being equivalent to moving $\bb$ around via random walks. As such walks are short on unweighted graphs, we can relate their energies to the length of the walks times $\bb_{u}^2$. 
+%
+%One final obstacle is that if we move some vertex $u$ from outside of $T$ into $T$, the walks affected may be from multiple $\bb_{u}$s. To address this, we bound the `load' of a vertex, defined as
+%the number of walks that go through it, by the total
+%length of the walks. The latter follows from the uniform distribution of random walks being stationary. Thus, as long as we picked $T$ so that all the entries in $V \setminus T$ have small magnitudes, each move
+%of some $u$ into $T$ incurs some small error. Bounding the accumulation of such errors, and rebuilding appropriately gives the overall dynamic solver result.
+%
+%One application of the dynamic Laplacian solver is that we can maintain the energy of electrical flow for routing $\bb$. This can also be viewed as an extension of our dynamic effective resistances data-structure, which can only maintain the energy of electrical flows for $\bb$ with two non-zeros.
+%Some further extensions in this direction that we believe would be useful
+%are providing implicit access to the dual electrical flows, as well as
+%finding the $k$ largest entries either in the flow edges or the solution
+%vector $\xx$.
+%However, such extensions will likely require a better
+%understanding of the graph sparsifier component~\cite{AbrahamDKKP16},
+%which is treated as a black box in this paper.
+%
+%For dynamically maintaining effective resistance in unweighted graphs, we essentially follow the same approach as with the dynamic solver for small support demand vectors, and thus obtain a running time of $O(m^{3/4})$ on both update and query time. For weighted graphs, we employ the weighted dynamic Schur complement algorithm~(following Point(2)) which gives slightly weaker guarantees but still provides the first non-trivial algorithm that is sub-linear in $m$. Interestingly, under a mild assumption on the number of queried vertex pairs, we can maintain effective resistance in time sublinear in $n$, irrespective of graph density. This algorithm also maintains a Schur complement but does not support terminal additions, which previously forced us to rebuild the data-structure from scratch. To support insertion and deletion of edges, we now need to regenerate all the walks that utilized an affected edge. We crucially exploit that the length of the walks we maintain are short, and employ a rejecting sampling technique to efficiently regenerate all the affected walks.
+%
+%%Nonetheless, we feel that the study of 
+%%dynamic Laplacian solver is of interest due to the connection with sublinear
+%%algorithms for PageRank and Laplacian solving~\cite{BorgsBCT14,AndoniKP18:arxiv}.
+%%Nonetheless, we feel that the study of dynamic Laplacian
+%%solver is of interest due to the connection with sublinear
+%%algorithms for PageRank and Laplacian solving~\cite{BorgsBCT14,AndoniKP18:arxiv}.
+%
+%%Say how our bounds compare to theirs.
+%
+%
+%
+%
+%
+%
+%

@@ -1,0 +1,175 @@
+
+\subsection{Applications}
+
+\label{sub:app}
+
+In this section, we list some applications which are implied by our
+new expander decomposition and expander pruning in a fairly black-box manner.
+
+
+%\paragraph{Spectral sparsifers. }
+%
+%As shown in \cite{SpielmanT04}, spectral sparsification in expanders
+%can be obtained by simply random sampling each edge independently.
+%\ref{thm:expander decomp} implies a very simple spectral sparsification
+%algorithm for arbitrary graph; given any graph $G_{0}$ with $n$
+%nodes and $m$ edge, we decompose $G$ into $\phi$ expanders where
+%$\phi=O(1/\log^{3}n)$ and the remaining $m/2$ inter-cluster edges.
+%Then, recurse on the graph induced by the inter-cluster edges. There
+%are only $O(\log n)$ iterations, each of which gives a collection
+%of expanders, each of which is trivial to sparsify. So this gives
+%an $\widetilde{O}(m)$ time algorithm for obtaining $\widetilde{O}(n/\epsilon^{2})$-size
+%$(1+\epsilon)$-spectral sparsification any graph. Note that spectral
+%sparsification is widely used in undirected/directed Laplacian solvers
+%\cite{SpielmanT04,CohenKPPRSV17}, max flow algorithms \cite{KelnerLOS14}.
+
+\paragraph{User-friendly expander decomposition. }
+
+The first construction of spectral sparsification of graphs by Spielman
+and Teng \cite{SpielmanT04} is based on their expander decomposition.
+As the clusters from their decomposition are only guaranteed to be
+contained inside \emph{some} expander, this complicates the analysis of their sparsification algorithm.
+\ref{thm:expander decomp} gives a more ``user-friendly'' decomposition
+as each of our clusters induces an expander. By using \ref{thm:expander decomp},
+both the algorithm for spectral sparsification and its analysis are
+very simple\footnote{As shown in \cite{SpielmanT04}, spectral sparsification on expanders can be done by sampling each edge independently.}. 
+%Given any graph
+	%$G_{0}$ with $n$ nodes and $m$ edge, we decompose $G_{0}$ using
+	%\ref{thm:expander decomp} into $\phi$ expanders where $\phi=O(1/\log^{3}n)$
+	%and the remaining $m/2$ inter-cluster edges. Then, recurse on the
+	%graph induced by the inter-cluster edges. There are only $O(\log n)$
+	%iterations, each of which gives a collection of expanders, and are easy to sparsify. As the union of spectral sparsifiers
+	%of disjoint subgraphs of $G$ is a sparsifier of $G$, we obtain an
+	%$\widetilde{O}(m)$ time algorithm for obtaining $\widetilde{O}(n/\epsilon^{2})$-size
+	%$(1+\epsilon)$-spectral sparsification any graph.}. 
+
+The same complication arises in the analysis of several algorithms
+which use Spielman and Teng's decomposition (e.g. spectral sketches
+\cite{JambulapatiS18}, undirected/directed Laplacian solvers \cite{SpielmanT04,CohenKPPRSV17},
+and approximate max flow algorithms \cite{KelnerLOS14}). By using
+\ref{thm:expander decomp}, one can simplify the analysis of all these
+algorithms.
+
+
+
+\paragraph{Balanced low-conductance cut. }
+
+If a graph $G=(V,E)$ has $\Phi_{G}<\phi$, then we can find in
+$\widetilde{O}(m/\phi)$ a cut $(S,\overline{S})$ with conductance $O(\phi\log^{3}m)$
+such that the volume of the smaller side $S$ is as large as any cut
+$(T,\overline{T})$ with conductance at most $\phi$ up to a constant
+factor. This is immediate from a $2\phi$ expander decomposition of
+$G$; If all clusters have volume at most $9/10$
+of the total volume, then we can easily group clusters to get a
+cut $(S,\overline{S})$ where $\Phi(S)=\widetilde{O}(\phi)$ and $\min\{\vol(S),\vol(\overline{S})\}=\Omega(|E|)$.
+Otherwise, there is one giant cluster $A$. Let $R=V-A$, and it is easy to see from the proof of \ref{thm:expander decomp} that
+$\Phi(R)=\widetilde{O}(\phi)$. As $G\{A\}$ is a $2\phi$ expander, $R$
+overlaps with half of the volume of \emph{every }low conductance cut,
+i.e. for any cut $(S,\overline{S})$ where $\Phi(S)\le\phi$ and $\vol(S)\le\vol(\overline{S})$,
+we have $\vol(S\cap R)\ge\vol(S)/2$. 
+
+The previous best spectral-based algorithm by Orecchia, Sachdeva,
+and Vishnoi \cite{OrecchiaSV12} has running time $\widetilde{O}(m)$
+but the conductance of the output cut can be $\Omega(\sqrt{\phi})$.
+The previous best flow-based algorithms have running time $\widetilde{O}(m)$, and combine the approximate max flow algorithm \cite{Peng14} with the framework
+by Orecchia et al. \cite{OrecchiaSVV08} or Sherman \cite{Sherman09}.
+These algorithms return a cut with conductance $O(\phi\log n)$ which
+is better than ours. But the running time is $\Omega(m\log^{41}m)$ as they need approximate max flow\footnote{The exponent of $41$ may have been improved to some smaller (yet still much larger than $5$) number due to recent progress in approximate max flow.} which is much more complicated than ours.
+
+%\paragraph{$(\phi,\epsilon)$-decomposition.}
+%
+%???\thatchaphol{may exclude for this version.}
+
+
+\paragraph{Short cycle decomposition.}
+
+An \emph{$(\hat{m},L)$-short cycle decomposition} of an undirected
+graph $G$, decomposes $G$ into edge-disjoint cycles, each
+of length at most $L$, with at most $\hat{m}$ edges not in these
+cycles. Chu et al. \cite{ChuGPSSW18} give a short-cycle decomposition
+construction using the expander decomposition of Nanongkai and Saranurak
+\cite{NanongkaiSW17}. Given an $n$-node $m$-edge graph $G$, they
+return $O(n^{1+O(1/\log^{1/4}n)},n^{O((\log\log n)^{3/4}/\log^{1/4}n)})$-short
+cycle decomposition in time $m^{1+O(1/\log^{1/4}n)}$. Plugging
+in our new expander decomposition immediately improves the result
+to:
+\begin{cor}
+\label{cor:short cycle}There is an algorithm that, given a graph
+$G$ with with $n$ vertices and $m$ edges, returns a $O(n^{1+O(\log\log n/\sqrt{\log n})},n^{O(\log\log n/\sqrt{\log n})})$-short
+cycle decomposition of $G$ in time $m^{1+O(1/\sqrt{\log n})}$.
+\end{cor}
+Chu et al. \cite{ChuGPSSW18} show several applications of short cycle
+decomposition including degree-preserving spectral sparsification,
+sparsification of Eulerian directed graphs, and graphical spectral
+sketches and resistance sparsifiers. \ref{cor:short cycle} implies
+algorithms for constructing all these objects in the same running
+time. 
+
+\paragraph{Dynamic minimum spanning forests.}
+
+\begin{comment}
+Expander decomposition together with expander pruning are powerful
+tools for dynamic graph algorithms where we want to maintain some
+properties/structures of a graph undergoing updates. This is because,
+in a very high level, 
+\end{comment}
+
+
+Expanders are well connected and are ``robust'' under edge deletions
+(i.e. $k$ edge deletions can disconnect only $\widetilde{O}(k/\phi)$ volume
+of a graph), and thus many dynamic graph problems become easier
+once we assume that the underlying graph is always an expander (see
+e.g. \cite{PatrascuT07}). A recent development on dynamic (minimum)
+spanning trees \cite{NanongkaiS16,Wulff-Nilsen16a,NanongkaiSW17}
+uses expander decomposition to decompose a graph into expanders and
+expander pruning to maintain such an expander under edge deletions. With
+this approach, they improved the long-standing $O(\sqrt{n})$ worst-case
+update time on an $n$-node graph of \cite{Frederickson85,EppsteinGIN97}
+to $n^{O(\log\log\log n/\log\log n)}=n^{o(1)}$. 
+
+As we improve the running time of both expander decomposition and
+pruning in \ref{thm:expander decomp} and \ref{thm:pruning} respectively,
+we immediately improve the $o(1)$ in their running time as follows:
+\begin{cor}
+There is a Las Vegas randomized dynamic minimum spanning forest algorithm
+on an $n$-node graph undergoing edge insertions and deletions with
+$O(n^{O(\sqrt{\log\log n/\log n})})$ worst-case update time both
+in expectation and with high probability.
+\end{cor}
+
+\paragraph{Dynamic low diameter decomposition.}
+
+A $(\beta,D)$ low diameter decomposition of an $n$-node $m$-edge
+graph $G=(V,E)$ is a partition $V_{1},\dots,V_{k}$ of $V$ into
+clusters where, for each $i$, the induced subgraph $G[V_{i}]$ has
+diameter at most $D$ and the number of inter-cluster edges is at
+most $\beta m$. Goranci and Krinninger \cite{GoranciK18} show 
+a dynamic algorithm for maintaining a low diameter decomposition which
+implies dynamic low-stretch spanning trees as an application.
+
+From our new expander decomposition and pruning algorithm, we can
+maintain low diameter decomposition with almost the same guarantees
+as in \cite{GoranciK18} (up to a small polylogarithmic factor). But
+we do not need to assume that the adversary is \emph{oblivious }(i.e.
+the adversary fixes the whole sequence of updates from the beginning)\footnote{This result, however, does not imply dynamic low-stretch spanning
+tree algorithm without the oblivious adversary assumption, because
+there are other steps which need this assumption.}. 
+\begin{cor}
+\label{cor:low stretch}Given any unweighted, undirected multigraph
+undergoing edge insertions and deletions, there is a fully dynamic
+algorithm for maintaining a $(\beta,\widetilde{O}(1/\beta))$ low diameter
+decomposition that has amortized update time $\widetilde{O}(1/\beta^{2})$.
+The amortized number of edges to become inter-cluster edges after
+each update is $\widetilde{O}(1/\beta)$. These guarantees hold for a \emph{non-oblivious} adversary.
+\end{cor}
+While many randomized dynamic algorithms in the literature assume
+an oblivious adversary (e.g. \cite{BaswanaGS11,BaswanaKS12,KapronKM13,HenzingerKNFOCS14,HenzingerKNstoc14,GoranciK18}),
+there are very few techniques in dynamic graph algorithm for removing
+the oblivious adversary assumption. This is important for some applications
+and is also a stepping stone for derandomizing such algorithms. \ref{cor:low stretch}
+can be seen as a progress in this research program. 
+
+
+
+%\subsection{Organization}
+%....

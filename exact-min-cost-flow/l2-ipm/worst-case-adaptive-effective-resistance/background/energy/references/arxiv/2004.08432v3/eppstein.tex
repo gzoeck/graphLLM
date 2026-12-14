@@ -1,0 +1,154 @@
+
+\section{Extension of Eppstein et al.~Sparsification}
+\label{sec:sparsification}
+ 
+
+In this section, we give another crucial primitive for obtaining the blackbox reduction in \Cref{sec:worst_case_blackbox} for algorithms with worst-case update time.
+
+Sometimes it is  easier to design a dynamic algorithm
+that is fast on sparse input graphs.
+In this section we will show that, as long as the maintained graph satisfies the properties \eqref{con:union} and 
+\eqref{con:nested}, the existence of a dynamic algorithm on sparse graphs is sufficient for us to design the one for dense graphs.  Our high-level idea behind this reduction is to sparsify the dense input graph via a modification of the sparsification technique of \cite{EppsteinGIN97}. 
+Remember that any graph problem $\H$ that satisfies  \eqref{con:union} and \eqref{con:nested} has the following property:
+Let $\bigcup_{i=1}^d G_i = G$ be a decomposition of some graph $G$ into $d$ subgraphs.
+Assume we maintain a sparsifier $H_i \in \mathcal{H}(G_i,\epsilon)$ for each $i=1,...,d$,
+and additionally a sparsifier $H \in \H(\bigcup_{i=1}^d H_i, \epsilon)$.
+Then, it holds that   $H \in \H(G, 2\epsilon)$,
+because $\bigcup_{i=1}^d H_i \in \H(G, \epsilon)$ by \eqref{con:union} 
+and $\H(\bigcup_{i=1}^d H_i, \epsilon) \subset \H(G, 2\epsilon)$ by \eqref{con:nested}. Hence, it is sufficient for us to assume that the input graph is sparser than the initial input graph $G$, since every subgraph  $G_i$ of  $G$ is clearly sparser than $G$ and the union of every $G_i$'s sparsifier $H_i$, i.e., $\bigcup_{i=1}^d H_i$, is sparser than $G$. Applying this reduction technique recursively gives us the following result:
+
+
+
+
+
+
+\begin{theorem}\label{thm:eppstein}
+Let $N \ge 1$, $d \ge 2$ be some fixed parameters and $L :=  \lceil \log(N)/ \log d \rceil$. Assume that   $\H$ satisfies \eqref{con:union} and \eqref{con:nested}, and the following holds:
+\begin{itemize}
+    \item There exists an algorithm $\A$ for $\H(\epsilon)$
+with the property that the ratio
+between the largest and the  smallest edge weight in the output graph, 
+compared to the one of the input graph, increases by at most $w \ge 1$.
+\item The input graph $G$ for algorithm $\A$ has $n$ nodes, $m$ edges, and the ratio between the largest and smallest edge weights is bounded by $wW^L$ for some  $W\geq 1$. 
+\end{itemize}
+We define $T(n,m), R(n), S(n), P(m)$ as follows:
+\begin{itemize}
+	\item $P(m)\ge m$ is the preprocessing time.
+	\item $S(n) \ge n$ is an upper bound on the number of edges in the output graph.
+	\item $T(n,m)$ is the update time of $\A$.
+    \item $R(n, m)$ is the recourse. %
+\end{itemize}
+Then there exists an algorithm $\B$ for problem $\H(\epsilon\cdot L)$
+on up to $N$ node graphs\footnote{%
+This means the number of nodes must be bounded by $N$ throughout all updates. }
+with ratio  between the largest  and the  smallest edge weight bounded by  $W$.
+The output graph size is $S$
+with weight ratio $Ww^L$.
+Algorithm $\B$ has update time $O(L \cdot R(n,dS(n))^{L} \cdot T(n,d S(n)))$
+and recourse $O(R(n,dS(n))^{L})$.
+The preprocessing time is bounded by $O(L N d P(dS(n)))$,
+though if $\H(\epsilon, G)$ is a set of subgraphs of $G$,
+then the preprocessing decreases to
+$O(L P(m))$.
+
+\end{theorem}
+
+\begin{proof}
+We will first describe the high level idea:
+We split the graph $G$ into $d$ equally sized parts $G_1,...,G_d$ and
+use the given dynamic algorithm to maintain $H_1,...,H_d$ where
+$H_i \in \mathcal{H}(G_i, p)$.
+Note that one update to $G$ leads to a single update in only one of the
+$G_i$ at cost $T(n,m/d)$ and recourse $R(n, m/d)$.
+We also maintain $H \in \mathcal{H}( \bigcup_{i=1}^d H_i, p )$ in
+$R(n, m/d) \cdot T(n,dS(n))$ time, 
+because $\bigcup_{i=1}^d H_i$ has $dS(n)$ edges 
+and  one update to some $G_i$ leads to $R(n,m/d)$ changes in $H_i$.
+This means we now obtained a new algorithm, which for some $G$ maintains
+$H \in \mathcal{H}(G, 2p)$ in $R(n, m/d) \cdot T(n,dS(n))$ update time.
+To prove the lemma, the trick  is to repeat this
+recursively by splitting each $G_i$ into another $d$ smaller graphs.
+
+\paragraph{Constructing smaller graphs.}
+
+Let $G^{(0,1)} := G$  be the original
+graph and $G^{(\ell+1,d(i-1)+1)},\ldots,G^{(\ell+1,di)}$ the $d$ graphs obtained
+by splitting $G^{(\ell,i)}$ into $d$ equal sized graphs. So $G^{(\ell,i)}$
+refers to the $i$th graph in level $\ell$, i.e., the number of recursions. 
+
+\paragraph{Maintaining the graph property.}
+
+Let $L = \lceil \log (N) / \log d \rceil$ be the bottom level,
+then each $G^{(L,i)}$ has at most $m/N \le n \le S(n)$ edges.
+We use the given algorithm $\mathcal{A}$ to maintain
+$H^{(L,i)} \in \mathcal{H}(G^{(L,i)}, p)$ for every $1\leq i\leq d^L$, and use
+ the same  algorithm to maintain
+$H^{(\ell ,i)} \in \mathcal{H}\left(\bigcup_{k=1}^d H^{(\ell+1, di+k)}, p\right)$
+for every $0 \leq \ell
+\leq L-1$ and $1\leq i \leq d^{\ell}-1$.
+By induction, we have that 
+$$
+H^{(\ell,i)} \in 
+\mathcal{H}\left(
+	\bigcup_{j = d^{L-\ell}\cdot (i-1)}^{d^{L-\ell}\cdot i} G^{(L,j)}, 
+	p(L-\ell)
+\right)
+$$
+and thus $H^{(0,1)} \in \mathcal{H}(G, pL)$, 
+so we are maintaining the property $\H$ of $G$.
+Note that, as long as  the ratio of the edge weights of $G$ is by $W$,
+  the ratio of the edge weights of $H^{(\ell,i)}$ must be bounded by $Ww^L$,
+as the ratio increases by a factor of $w$ in each level.
+Moreover, the size of each input graph given to $\mathcal{A}$ is bounded by $dS(n)$, 
+thus every instance of $\mathcal{A}$ has update and recourse complexity $T(n,dS(n)),R(n,dS(n))$.
+
+\paragraph{Update Propagation and Complexity.}
+
+When there is an edge deletion to $G$, we only have to traverse the
+decomposition of $G$ to find the graph $G^{(L,i)}$ that contains the edge
+that needs to be deleted, and update that graph accordingly. 
+Likewise, if an edge is added to $G$, simply add the edge to some
+$G^{(L,i)}$ with less than $S(n)$ edges 
+(we can maintain a list of such $G^{(L,i)}$).
+These updates can result in $R(n,dS(n))$ changes to $H^{(L,i)}$ 
+which means we must now perform $R(n,dS(n))$ updates to the algorithm that maintains
+$H^{(L-1 ,j)} \in \mathcal{H}(\bigcup_{k=1}^d H^{(L, dj+k)}, p)$
+where $j$ is such that $i \in [dj+1,dj+d]$. 
+This is repeated recursively,
+i.e. for every changed edge in some $H^{(\ell ,i)}$ for some $\ell,i$, 
+we perform up to $R(n,dS(n))$ updates to the algorithm 
+that maintains $H^{(\ell-1,j)} \in \mathcal{H}(\bigcup_{k=1}^d H^{(\ell, dj+k)}, p)$, 
+where $j$ is such that $i \in [dj+1,dj+d]$.
+This implies that, when updating one edge in $G$, 
+we  need to  perform up to $R(n,dS(n))^L$ updates
+to the algorithm maintaining $H^{(0,1)}$,
+because the number of updates increases by a factor of $R(n,dS(n))$ for every level.
+The update time is thus
+$O(L \cdot R(n,dS(n))^L \cdot T(n,dS(n)))$.
+
+\paragraph{Pre-processing Complexity.}
+
+We are left with analysing the pre-processing time.
+For any $\ell,i$ the graph $H^{(\ell,i)}$ has at most $dS(n)$ edges,
+so the preprocessing of that graph requires $O(P(dS(n)))$ time.
+The total complexity of initialization is thus bounded by
+$$
+O\left(\sum_{\ell}\sum_{i} P(dS(n))\right)
+=
+O(L d^L P(dS(n)))
+=
+O(L N d P(dS(n))).
+$$
+However, if  $\H(G, \epsilon)$ is a set of subgraphs,
+then for any fixed $\ell$  the total number of edges 
+of all $H^{(\ell,i)}$, $i=1,...,d^\ell$, together is bounded by $m$,
+because they are edge disjoint and subgraphs of $G$.
+Let $m_i^\ell := \sum_{j=1}^d |E[H^{(\ell-1,id+j)}]|$ be  the size of the graph that is sparsified to $H^{(\ell,i)}$, 
+then the pre-processing time of layer $\ell$ can be bounded by
+\begin{align*}
+\sum_{i \ge 0} P(m^\ell_i)
+&\le
+P\left(\sum_{i \ge 0} m^\ell_i\right) \le O(P(m))
+\end{align*}
+since $P(m) \ge m$. Hence, the total pre-processing time is  $O(L P(m))$.
+\end{proof}

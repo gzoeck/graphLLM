@@ -1,0 +1,55 @@
+
+\subsection{Organization}
+
+
+We give a high-level overview of our approach in \Cref{sec:overview}, and list the preliminaries in \Cref{sec:preliminiaries}.
+
+The goal of \Cref{part:reduction} is to prove the blackbox reduction summarised in \Cref{thm:meta}. 
+As warm-up we start in \Cref{sec:simple_amortized_reduction} with a simpler variant that does not provide the uniform degree guarantee.
+We then extend the result in \Cref{sec:uniform_degree_reduction} to further provide the uniform degree guarantee.
+Both of these results yield dynamic algorithms with amortized update time.
+In order to obtain worst-case update time, we must create further tools.
+The first tool is presented in \Cref{sec:pruning}, where we discuss the expander pruning algorithm with worst-case update time, which  generalizes and improves the one in \cite{NanongkaiS17} for maintaining an expander under updates. 
+In \Cref{sec:sparsification} we study the extension of Eppstein et al.  sparsification technique which is crucial for us to study the worst-case update time. 
+Finally, we combine these tools and prove the blackbox reduction to expander graphs for worst-case update time in \Cref{sec:worst_case_blackbox}.
+
+
+
+ 
+
+
+
+The goal of \Cref{part:algorithm} is to develop fast dynamic algorithms on expanders which are, thanks to  the blackbox reduction, sufficient for us to obtain dynamic algorithms for general graphs.  Specifically, in \Cref{sec:adaptive} we develop the \emph{proactive resampling} technique and present an adaptive algorithm for cut-sparsifiers in \Cref{thm:main cut}. As a cut sparsifier of an expander is also a spanner and a spectral sparsifier, we can immediately prove 
+\Cref{thm:main spanner,thm:main spectral adaptive} in \Cref{sec:adaptive_more}. \Cref{secss} proves a side-result on constructing spectral sparsifiers against an oblivious adversary, which corresponds to 
+\Cref{cor:main spectral}. 
+ 
+Finally, in \Cref{part:application} we show applications to decremental shortest paths in \Cref{sec:SSSP}, dynamic effective resistance in \Cref{sec:effective_resistance}, and variants of multi-commodity flow problems in \Cref{sec:multiflow}.
+
+\endinput
+
+We start by giving the overview of our techniques in \Cref{sec:overview}.
+Some preliminaries including relevant notation and facts about expanders 
+are given in \Cref{sec:preliminiaries}. 
+ 
+
+We then continue with the first main part of our paper,
+where we will prove the tools of the expander framework:
+the expander decomposition (\Cref{sec:decomposition}),
+expander pruning (\Cref{sec:pruning}),
+and the extension of the Eppstein et al.~sparsification (\Cref{sec:sparsification}).
+
+At last, we show a general framework that reduces fully dynamic algorithms on general graphs
+to decremental algorithm on expander graphs.
+
+The next part shows how to apply the framework and reduction
+to obtain fast dynamic algorithms.
+In Section~\ref{secss} we construct a dynamic algorithm 
+for spectral sparsifiers with subpolynomial worst-case update time.
+A dynamic algorithm with worst-case update time for spanners 
+against adaptive adversaries is constructed in \Cref{sec:spanner}.
+At last, we give applications 
+of these dynamic algorithms in \Cref{sec:multiflow} and \Cref {sec:effective_resistance,sec:recourse}.
+This includes 1) faster multi-commodity flow and congestion minimization algorithms, 
+2) a dynamic effective resistance algorithm with worst-case update time, 
+and 3) a deterministic dynamic spanner algorithm with $\tilde O(1)$ recourse, 
+respectively.

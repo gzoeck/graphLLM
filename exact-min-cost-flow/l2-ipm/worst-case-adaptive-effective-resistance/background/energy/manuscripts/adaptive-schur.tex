@@ -1,0 +1,239 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{163A50}
+\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink,citecolor=ink]{hyperref}
+\hypersetup{pdftitle={Maintaining a Schur complement under adaptive edge updates},pdfsubject={Adaptive spectral vertex sparsification and contractive matrix martingales}}
+\usepackage{enumitem}
+\setlist{itemsep=3pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Ot}{\widetilde O}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\wh}{\widehat}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Tbase}{S_0}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\head}[1]{\par\smallskip\textbf{#1.} }
+\title{Maintaining a Schur complement under adaptive edge updates}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-3.5em}
+\begin{theorem}\label{th:main}
+Let an undirected simple unweighted graph on $n$ named vertices have at most $m$ edges at any time.
+Let $1\le k\le n$, $0<\eps<1/2$, and let $P$ be a prescribed set of $\Ot(n/k)$ terminals. It may grow by explicit terminal requests subject to the same size bound.
+There is a randomized data structure maintaining an explicit weighted graph $H_t$ on original vertices $T_t\supseteq P_t$ such that, simultaneously at the ends of the updates,
+\[
+ (1-\eps)\SC(L_{G_t},T_t)\preceq L_{H_t}\preceq(1+\eps)\SC(L_{G_t},T_t).
+\]
+The number of vertices and edges in the output is $\Ot_\eps(n/k)$. Initialization and $U=\Ot(m/k)$ edge insertions, deletions, or terminal requests together take $\Ot((m+U)\poly(k,\eps^{-1}))$ time with high probability. The next update may depend on the entire past, including the output and all random bits already used.
+\end{theorem}
+
+Here $y^\top\SC(L,T)y=\min_{x|_T=y}x^\top Lx$, which also defines the target on disconnected graphs. The maintained graph is a spectral vertex sparsifier. A stale sampled pair can remain in its support after the corresponding exact fill conductance vanishes.
+
+Time counts maintaining the output and its edits. A fresh copy of the entire output, if requested, takes its size to enumerate. Auxiliary terminals may change at rebuilds. Explicitly requested terminals persist. We use the usual sparse-input convention for isolated vertex names. Materializing an externally supplied list of prescribed isolated vertices costs its input/output length. One can use $m+n$ as the input size instead under an explicit vertex-array convention. Use the polynomial-weight computational model of the supplied papers for $\eps^{-1}\le n^{O(1)}$. For smaller $\eps$, direct polynomial-time exact elimination at every update is already within the stated polynomial dependence on $\eps^{-1}$, and the dense terminal graph fits the $\Ot_\eps(n/k)$ edge bound. All probability bounds can be made $1-n^{-c}$ for a prescribed constant $c$. Log factors below can include $\log(1/\eps)$.
+
+\head{Construction}Durfee, Gao, Goranci and Peng (DGGP) represent terminal conductances by random walks and promote the endpoints of changed edges \cite{dggp}. We use the same excursion identity. We sample a fresh star at a chosen terminal and independently estimate which old pairs lose conductance at a promotion. The second operation matters because refreshing just the new star leaves every old pair that the new terminal intercepted in the data structure. A reverse-walk sampler supplies the two operations. A contractive matrix martingale controls adjacency sampling error. Separate counters control the error from obsolete conductances. Expander boundaries localize this additive error, including after deletions.
+
+
+\head{The elementary unweighted update}Let $S$ be the old terminal set. In $\SC(F,S\cup\{v\})$ let $w_i$ be the conductance from $v$ to $i\in S$, and put $c=\sum_i w_i$. Eliminating $v$ shows that for distinct $i,j\in S$ the old conductance exceeds the new one by $w_iw_j/c$, interpreted as zero if $c=0$. This gives a particularly short fresh loss sampler in the single unweighted group. Take one positive-length walk from $v$ until its first return to $v$ or hit of $S$. It hits $i$ with probability $w_i/d_v$. If it hits $i$, independently walk from $v$ to $S$, allowing returns. This gives $j$ with probability $w_j/c$. Output the unordered pair $ij$ with weight $d_v/2$ if $i\ne j$. Its expected weight is exactly $w_iw_j/c$, conditional on the past. In an unweighted bounded-degree snapshot $d_v\le k$ after terminal splitting. For a weighted sparse snapshot we need this type of sample \emph{in each scale}, at a cost independent of the conductance ratio. That is the purpose of the Doob construction below.
+
+\section{The frozen graph and its excursion measures}
+
+First work on a frozen weighted graph $F$ with $M$ edges of polynomially bounded positive weights. Section~\ref{sec:epochs} obtains these graphs by edge sparsification. Split each vertex of support degree greater than $k$ into one terminal leaf per incident edge. The number of original vertices split is at most $2M/k$. The copies have their original vertex's potential in the final output. Keep distinct copy names internally. The split graph has $O(M)$ nonisolated vertices and support degrees at most $k$. We use $d_x$ for weighted degree and $g_x$ for support degree.
+
+Treat connected components with at most $k$ edges directly. Compute their exact Schur complement on the local terminals, by dense elimination, each time their terminal set changes. A component without terminals contributes zero. This takes $\poly(k)$ per affected component plus $\Ot(M\poly(k))$ for initialization. It handles arbitrarily many small components without requiring a terminal in each one. In larger components compute a $k$-hitting set by Lemma 3.11 of \cite{inc}. Add the prescribed vertices, split leaves and, if necessary, one vertex per large component. Enlarging a hitting set preserves its bounds. The split leaves represent only $O(M/k)$ original terminal names. Other than the prescribed vertices, this step uses $\Ot(M/k)$ further original names.
+
+For each nonempty dyadic edge-weight class $[w,2w)$, form the unweighted support graph $J_w$ of all frozen edges of weight \emph{at least} $w$. Decompose $J_w$ into $\phi$-expanders for $\phi=1/(4k)$, using Saranurak and Wang, Theorem 1.2 \cite{sw}. Make both ends of every crossing edge terminals. There are $\Ot(\phi M)$ such ends over all scales. Ignore isolated vertices of a threshold graph. The resulting fixed ground set is $S_0$. Denote the growing working terminal set in this epoch by $S\supseteq S_0$.
+
+An oriented terminal excursion $p=(z_0,\ldots,z_r)$ has endpoints in $S$, no interior vertex in $S$, and mass
+\[
+ q(p)=\frac{\prod_{a=0}^{r-1}c_{z_a z_{a+1}}}{\prod_{a=1}^{r-1}d_{z_a}}.
+\]
+Sum $q(p)/2$ over orientations to get each undirected conductance, ignoring equal endpoints. This is the killed-walk expansion of the Schur complement (DGGP, Appendix B). Keep length-one excursions as exact terminal edges. Group all longer excursions by the dyadic class of their lightest edge. Such an excursion lies in one cluster $C$ of $J_w$. Indeed, traversing a crossing edge would put two consecutive terminals on the excursion, which forces length one. Let $A$ be the zero-diagonal adjacency of one such group $(w,C)$, divided by $w$. Its Laplacian in original units is $w(\diag(A\one)-A)$.
+
+\head{One mark per oriented path}Mark the first edge in the minimum dyadic class, in the orientation of the path. For each oriented edge $e=(x,y)$ of that class start two independent walks at $x$ and $y$, each stopped at $S$. The reversed walk from $x$ is the left part of the path. Require every edge of that part to have weight at least $2w$, and every edge of the right part to have weight at least $w$. Discard paths of length one, loops on the terminal set, and outcomes outside $C$. Give the resulting edge weight $c_e/(2w)$ in normalized units. The probability of a particular pair of walk segments is $q(p)/c_e$ by reversibility. Exactly one marked occurrence represents each oriented path, even with repeated traversals. This proves the representation of $A$. Marking lets all filters use a constant number of bits regardless of the number of repeated steps.
+
+\head{Variation under a promotion}Promote $v$ and compare to the previous $S$. An excursion with two old endpoints survives with precisely its former mass if it avoids $v$ internally. Otherwise it vanishes. All gains are incident to $v$. This is true \emph{in each group}, with the same weight and cluster conventions. It is stronger than monotonicity of the full Schur complement as a quadratic form.
+
+\section{Fresh star and loss samples}\label{sec:oracle}
+
+\begin{lemma}\label{lem:oracle}
+After $\Ot(M\poly(k,\theta^{-1}))$ preprocessing, each group has the following two samplers, conditional on the current history. A star sample at $u\in S$ has outcomes indexed by incident pairs. A loss sample at a promotion $v$ has outcomes indexed by the old pairs that lose mass. Their intensity measures approximate the corresponding normalized conductances or losses entrywise within $1\pm\theta$. Each is implemented by a proposal of known total rate $B=\Ot(\poly(k))$, allowing a null outcome, at cost $\Ot(\poly(k))$ per trial. In particular the exact star degree and the total old-pair loss per promotion are bounded by $B$, after increasing its constant. Samples requested at different times use fresh bits.
+\end{lemma}
+
+\begin{proof}
+Write $I=V(F)\setminus S_0$, $K=(L_{II})^{-1}$. Using Section 5.2 of \cite{inc}, precompute $a,b$ with $L_{II}a=b$ and $g_x/2\le b_x\le 2g_x$, and relative $O(\theta)$ estimates of every $K_{vv}$. The latter are resistances to the contracted ground. Take the estimation constant small enough for a relative $\theta$ error after inversion. Conditional on correct preprocessing these numerical data are fixed. By the hitting-set congestion bound (Definition 3.9),
+\[
+ \frac{a_v}{K_{vv}}=\sum_{z\in I} b_z\Pr_z(\tau_v<\tau_{S_0})\le 2\Gamma_{S_0}(v)=\Ot(k^2).
+ \tag{1}
+\]
+This is a uniform bound for the underlying distribution, so the next target $v$ can be chosen adaptively.
+
+Consider the Doob chain of \cite{inc}, Section 5.3.1, started at $v\in I$,
+\[
+ Q(x,y)=\frac{c_{xy}a_y}{d_xa_x}\quad(x,y\in I),\qquad
+ Q(x,\square)=\frac{b_x}{d_xa_x}.
+\]
+Let $z$ be the vertex just before absorption. Reverse the path from its \emph{last} visit to $v$ through $z$. For each specified first-hit path $\pi$ from $z$ to $v$ in $I$, the joint mass of $z,\pi$ is
+\[
+             \frac{K_{vv} b_z}{a_v}\Pr_z(\pi). \tag{2}
+\]
+Here $\Pr_z(\pi)$ is the ordinary walk probability of the specified steps, including the zero-step path for $z=v$. Indeed the suffix, including killing, has mass $b_z\Pr_z(\pi)/(a_vd_v)$ by telescoping and reversibility. Summing all prefixes ending at $v$ multiplies by the expected number of visits to $v$, which is $d_vK_{vv}$ since return paths have the same probability in both chains. This is the pathwise version of Lemma 5.6 of \cite{inc}.
+
+Choose an incident edge at $z$ uniformly among its $g_z$ possibilities. Multiplication by
+\[
+                 \frac{a_v}{K_{vv}}\frac{g_z}{b_z} \tag{3}
+\]
+now gives the measure obtained by summing over all incident edge starts, following an ordinary walk up to its first visit to $v$. Use the precomputed estimate for $K_{vv}$. The same fixed relative error applies to every accepted outcome of this branch. The factor is bounded by (1). Filters for avoiding current terminals and for allowed weight classes act on the suffix in (2). In the Doob chain they are flags reset at every return to $v$. The segment before that reset is immaterial.
+
+For a target $u\in S_0$, a half-walk can start at $u$ (enumerate its incident edge starts). Every other half-walk ending there has a unique last step $y u$, with $y\in I$. Start $Q$ at $y$ and reverse its \emph{entire} trajectory before killing. For each resulting path from $z$ to $y$ append $yu$. Its ordinary walk mass, summed over incident edge starts at $z$, is obtained by multiplying the proposal by
+\[
+                       c_{yu}a_y\,g_z/b_z.
+\]
+Indeed the unmultiplied path mass before choosing the incident edge is $b_z\Pr_z(\pi)/(d_ya_y)$. The extra ordinary step has probability $c_{yu}/d_y$. Also $c_{yu}K_{yy}\le1$ by the direct edge to ground. Thus each of the at most $k$ neighbor branches has bounded rate by (1). All taboo and weight filters include the appended step.
+
+For a star at $u$, designate in turn the left and the right half as the half ending at $u$. Use the corresponding reverse proposal, require its marked edge to be in the specified class and orientation, and simulate the other half independently to its first terminal. Apply the marking rule and the length and endpoint filters. An accepted nonloop has exactly one designated half ending at $u$. Multiply by $c_e/(2w)\le 1$.
+
+For a loss at a new $v\notin S$, take two disjoint cases. In the first the left half visits $v$ before the old terminals. In the second the right half visits $v$ and the left half avoids it. Use (2) up to the \emph{first} visit on the designated half, then continue from $v$ with a fresh ordinary walk to the old $S$. Generate the opposite half independently, imposing the extra avoidance test in the second case. Return the two old endpoints, with exactly the same weight and marking filters. The Markov property at the first visit proves that this samples precisely the deleted old excursion measure up to the stated scalar accuracy. These branches also cover a visit at the start of a half-walk.
+
+All branches can be mixed with known upper rate bounds and thinned by their actual bounded multipliers. For example one may use a generous common $B=\Ot((k+1)^3)$ for a group. Membership in a current terminal set costs $O(1)$ or logarithmic time. Ordinary walks up to $S_0$ visit $\Ot(k)$ distinct vertices with high probability. Doob walks visit $\Ot(k^2)$ distinct vertices with high probability by Section 5.3.1 of \cite{inc}. A weight filter, avoidance test, and zero-length test can be recorded with constantly many states per vertex. For a last-visit test, reset the state on returning to the target. Lemma A.1 of \cite{inc} samples discovery/absorption in this augmented chain in time polynomial in the support degree and the number of distinct states. An absorbing label can be recovered from its entering edge, so even a long walk inside a heavy pair has the claimed cost. One may couple to untruncated draws and stop the implementation on a polynomially unlikely cap violation. Conditioning for time bounds occurs after analyzing these ideal draws.
+\end{proof}
+
+\section{An adaptive additive approximation for one excursion group}\label{sec:refresh}
+
+We now give the refresh argument. This is the part that replaces the oblivious analysis of walk truncation. Fix a group $(w,C)$, work in its normalized units, and choose
+\[
+ h=\eps\phi^2/10^5,\qquad \theta=h/(100B),\qquad
+ \rho=C_0 B h^{-2}\log^2 N ,
+ \tag{4}
+\]
+where $N$ is a polynomial upper bound on the problem parameters and $C_0$ is sufficiently large. Increase $B\ge1$ to dominate both the exact and proposal rates, including any numerical slack. Denote the current true adjacency by $A$, its row sums by $d^A$, and the sampled adjacency by $\wh A$. The output uses the genuine Laplacian of the sampled nonnegative edge weights.
+
+Poissonize a sampler by drawing $\Pois(\rho B)$ independent proposals and thinning. Give each accepted token weight $1/\rho$. Conditional on its input, the counts in distinct unordered pairs are independent Poisson variables, with means $\rho$ times the corresponding sampler intensities. This independence across pairs is also used to count repairs.
+
+\head{Refreshing a star}At $u$, discard all sampled incident edges, install a fresh Poissonized current star, and store its sampled degree as $b^\circ_u$. Reset two counters $l_u,a_u$ to zero. Each new token at $uj$ adds $1/\rho$ to $a_j$. Write $a$ here for the counter, distinct from the static Doob vector. The first counter will measure changes of the true graph. The second measures variance contributed by other stars.
+
+\head{Promoting a terminal}With the old set still available, draw the Poissonized loss sampler. With the new set draw a separate Poissonized gain sampler, the new terminal's star. For each returned pair add $1/\rho$ to $l$ at each old endpoint. Refresh the new terminal's star using independent samples. Thus the mean receipt at an old vertex estimates its total incident variation, counting both gains and losses. Discarded loops contribute to neither adjacency nor degree. At initialization start with zeros and refresh all the initial terminal stars once, then repair. In the deletion handling below one may also force a star refresh after its true row becomes zero.
+
+\head{Repairs}First refresh any $u$ with $l_u>h$ or $a_u>32B$ until both tests pass everywhere. Then refresh a vertex with $|\wh d_u-b^\circ_u|>20h$, if one exists, and return to the counter tests. Stop when all three tests pass. Only sampled token endpoints, reset vertices, and changed sampled degrees need queue maintenance. One may finish repairs after each promotion. Intermediate states inside a public update are private working states.
+
+\begin{lemma}\label{lem:refresh}
+At all completed repairs,
+\[
+ \big\|L(\wh A)-L(A)\big\|\le 40h
+ \tag{5}
+\]
+with high probability against an adaptive adversary. If $D$ counts mandatory refreshes, promotions and the initial vertices processed, the total work is $\Ot((1+D)\poly(k,\eps^{-1}))$ with high probability. The same bounds apply up to a polynomial horizon with any prescribed polynomially small failure probability.
+\end{lemma}
+
+\begin{proof}
+We give the probability and termination arguments together. Temporarily stop at a sufficiently large polynomial cap on the number of operations. All the following high-probability events apply up to that cap. The repair count at the end of the proof removes it.
+
+\emph{What the counters certify.}
+For adaptive Poisson trials with predictable means $\rho\mu_i$, let $X_i$ be the observed counts. For each starting time the process
+\[
+ \exp\!\left(\tfrac12\rho\textstyle\sum_i\mu_i-\textstyle\sum_i X_i\right)
+\]
+is a nonnegative supermartingale since $1-e^{-1}>1/2$. Markov's inequality and a union bound over polynomially many coordinates and interval endpoints give, simultaneously,
+\[
+             \sum_i\mu_i\le 2\rho^{-1}\sum_iX_i+h/10 .
+ \tag{6}
+\]
+A loss or gain batch contributes at most once to each endpoint per token, so its marginal count is Poisson as required. Apply (6) to the receipts since the vertex's most recent reset, once for each counter. If $l_u\le h$, the true incident variation at $u$ since its own refresh is at most $3h$, using the $1\pm\theta$ accuracy. If $a_u\le32B$, the sum of incoming star means since that refresh is at most $65B$. A separate conditional Poisson tail bound makes the total weight of each fresh star or loss draw at most $2B$ and makes every own-star anchor accurate to $2h$ for its degree at the instant of its refresh. These events hold for adaptively chosen refreshes by conditioning before each draw.
+
+\emph{The reference adjacency.}
+Let $A^*$ store for each pair its exact conductance at its last endpoint refresh, with zero until the pair is first exposed. The mandatory birth refresh ensures every new pair is exposed. An old pair only loses mass until its next refresh. Hence, for each active row with $l_u\le h$,
+\[
+ 0\le \sum_j(A^*_{uj}-A_{uj})\le 3h .
+ \tag{7}
+\]
+In fact every loss counted on the left happened since $u$'s last refresh. Let $\bar A$ instead store the corresponding sampling means. Entrywise $|\bar A-A^*|\le\theta A^*$. Thus at a counter-clean state $\norm{\bar A-A}\le 4h$ by the maximum absolute row sum, and $d^{\bar A}_u\le B+4h$. Also $|b^\circ_u-d^A_u|\le5h$ there, by the anchor event and true variation. At termination this gives $|\wh d_u-d^A_u|\le25h$ for every vertex.
+
+\emph{The matrix martingale.}
+Track $E=\wh A-\bar A$. Clearing an entire star sends $E$ to $P_u E P_u$, $P_u=I-e_ue_u^\top$. Inserting an independently centered token count for pair $uj$ gives mean-zero noise in direction $K_{uj}=e_ue_j^\top+e_je_u^\top$, with $K_{uj}^2=e_ue_u^\top+e_je_j^\top$. Conditional variance from a star with mean $\mu_{uj}$ is $\mu_{uj}/\rho$ on each of these two diagonal coordinates. The contraction clears the variance at $u$. The diagonal predictable variance at $u$ is therefore bounded by its own last star mean plus all incoming means since then, divided by $\rho$. Equation (6) bounds this by $66B/\rho$ whenever the variance counters are clean.
+
+For precision in applying bounded-increment Freedman, split each conceptual $\Pois(\rho\mu_{uj})$ into $Q$ independent Poissons of mean $\rho\mu_{uj}/Q$. Replace each by its indicator of being nonzero in a coupled analysis. For polynomially large $Q$, the chance of any discrepancy before the cap is at most the number of pairs processed times $(\rho B)^2/Q$, as small as desired. In the indicator process each centered increment has norm at most $1/\rho$, its variance is at most the preceding bound, and each pair mean changes by relative $O(\rho B/Q)$. This changes the reference operator by $o(h)$ at counter-clean times by (7). The conceptual microsteps need no implementation. Equivalently couple the two processes refresh by refresh using the same past until their first discrepancy. Extra already observed implementation bits can be included in the history at completed refreshes.
+
+Use Lemma 4.4 of \cite{adapt}, with these predictable contractions and diagonal variances. The probability of an error larger than $h$ (up to the negligible mean adjustment) at a state with clean counters is at most
+\[
+ 2\,|C|\,(N_{\rm micro}+1)
+ \exp\!\left(-\frac{h^2}{2(66B/\rho+h/(3\rho))}\right).
+\]
+The number of conceptual microsteps is polynomial under the cap, so (4) suffices. The inequality controls the error at a time when the current contracted variance is small, even if some earlier repair states had larger variance. Combining the adjacency error, (7) and the degree estimate gives (5).
+
+\emph{Counting repairs.}
+Each promotion supplies at most $8B$ total weight to loss/gain counters on the above good events. Hence there are $O(DB/h)$ repairs charged to $l$. Each refresh supplies at most $2B$ to the $a$ counters, so at most one sixteenth of all refreshes can be charged to $a$. It remains to bound the degree repairs. We give the argument because conditional independence of an old star after the adversary selects it would be incorrect.
+
+Fix a transcript specifying all promoted and refreshed vertex names and operation types in this frozen group. The true group adjacency and the ideal means at every step of this transcript are deterministic given preprocessing. Promotions outside $C$ cannot affect an admissible path in $C$. For an interior target the entire star proposal has the same fixed numerical scaling from (3), and for a ground target its mean is exact. On the good events, just before a degree repair at $u$ both counters are clean everywhere. The degree test and (7) imply
+\[
+       |\wh d_u-d^{\bar A}_u|>10h,\qquad d^{\bar A}_u\le B+4h .
+\]
+Replay the fixed transcript with independent pair tapes, whether or not its decisions would actually be taken. In this replay the test is a deviation of a sum of independent Poisson counts for the currently installed pairs at $u$. Consider only transcripts for which the deterministic upper bound on the tested means holds. Each deviation has probability at most $N^{-c_1}$, for arbitrarily large $c_1$, by (4). The sets of Poisson variables witnessing distinct degree repairs are disjoint. A degree test uses the current versions of the incident pairs, and its ensuing refresh replaces all those versions. Counts at different pairs produced by a common star refresh are independent by Poisson splitting. These facts give probability at most $N^{-c_1 b}$ for a fixed transcript with $b$ such deviations, without conditioning on the choices in the actual run.
+
+A transcript of length $r$ has $N^{O(r)}$ possibilities, allowing a separate promotion marker when needed. Consequently, with high probability no prefix longer than a fixed constant has even a quarter of its events witnessed by degree repairs (choose $c_1$ larger than the alphabet constant times four). Smaller prefixes cost $O(1)$. Forced refreshes and promotion markers account for $O(D)$ events. Combining the three repair counts yields $r=O(1+D(1+B/h))$. This also excludes hitting a larger polynomial cap while accounting for the last unfinished repair. Union bounds over groups and epochs apply. A refresh installs $O(\rho B)$ tokens with high probability. Deleting tokens costs at most their insertion work amortized. This proves the total work bound.
+\end{proof}
+
+\section{Converting additive error to a relative Schur guarantee}\label{sec:epochs}
+
+\head{Protecting against edge deletions}Treat an epoch as a frozen weighted graph followed by edits. On the first alteration of a frozen edge retire that copy forever in this epoch. Promote the endpoints of every edited edge. All live post-freeze edges are kept exactly between terminals. Also keep every surviving length-one frozen terminal edge exactly, inserting it when its second endpoint becomes a terminal. Nontrivial terminal excursions are those of the frozen graph on the enlarged $S$. They cannot traverse a retired edge, whose two endpoints are now terminals. All interior degrees and transition probabilities along such excursions still equal the frozen ones. This observation identifies the exact target, but its current energy can be much smaller than its frozen energy.
+
+For every threshold cluster run unweighted expander pruning on the deletion of its retired threshold edges. One may add a permanent unit loop at every vertex of a nontrivial cluster for the pruning calculation. This costs at most a factor two in starting conductance, ensures degrees at least one, and leaves all quadratic forms unchanged. Theorem 1.3 of \cite{sw} gives a growing pruned set $Z$ of volume $O(t/\phi)$ after $t$ deletions and residual conductance $\Omega(\phi)$, with self-loops for the removed boundary. If the pruning deletion budget is exhausted, take the entire cluster as $Z$. Its initial volume then costs $O(t/\phi)$. Over all thresholds there is only a logarithmic repetition of each retirement.
+
+Promote each vertex of $Z$ and all its original neighbors inside this threshold cluster. These are original adjacency neighbors in $J_w[C]$. Then explicitly refresh the group row at every newly pruned vertex once these promotions are done. Its row is identically zero since any admissible first step from it already reaches a terminal. Consequently \emph{both} the true group and its sampled graph have zero rows and columns on $Z$ at publication. Forced refreshes need only be issued once per newly pruned vertex per group. All these promotions can be made internally before publishing the edge update. Growth of $Z$ by $O(t/\phi)$ vertices costs at most $O(kt/\phi)$ terminal names including neighbors, by the support-degree bound. The same count, up to logarithms, bounds the forced promotions over all groups. This procedure needs only the unweighted pruning guarantee.
+
+\head{Energy comparison}Write $R=C\setminus Z$ and let $J'$ be its surviving threshold cluster with pruning loops. Its spectral gap and degrees of at least one imply for every real vector $x$ on the split vertex set
+\[
+ \min_{a\in\R}\sum_{i\in R}(x_i-a)^2
+ \ \le\ O(\phi^{-2})\, x_R^\top L_{J'}x_R . \tag{8}
+\]
+For example, with input conductance at least $\phi/2$ and output conductance at least $\phi/12$, Cheeger's inequality gives constant $288$. A singleton residual has zero left side. Denote the group Laplacian error, in original units, by $E_{w,C}$. It has zero row sums and support on $S\cap R$. By (5) and (8),
+\[
+ |x^\top E_{w,C}x|\le 40h w\min_a\sum_{i\in R}(x_i-a)^2
+ \le 11520\,h\phi^{-2}w\,x_R^\top L_{J'}x_R .
+\]
+For a surviving frozen edge of weight $c$, the sum of all thresholds $w\le c$ is at most $2c$. Thus the sum of the right sides is at most $23040 h\phi^{-2}$ times the energy of the surviving frozen graph. This is at most $(\eps/4)$ times the current energy by (4). The bound holds for \emph{every extension} of any terminal vector, also when pruned components have disconnected. Minimizing current energy over the interior gives
+\[
+           |y^\top(\wh S-S_{\rm exact})y|
+               \le (\eps/4)\,y^\top S_{\rm exact}y .
+\]
+In this formula $\wh S$ is the Laplacian of the nonnegative union of the sampled groups and exact edges. Identifying split terminal copies is the congruence that assigns every copy its original vertex potential. It commutes with the interior minimization. Parallel edges may be summed and any loops discarded. Small components, which were computed exactly, add zero error.
+
+\head{Epoch length and active size}Run the adaptive edge sparsifier of Theorem 1.1 of \cite{adapt} on the input with accuracy $\eps/8$. Its explicit changes form the input stream to the frozen-graph algorithm. A weight change can be charged as one deletion and one insertion. Let $s=\min(n,2m)$, taking $s\ge1$ in the nonempty case. There are $\Ot_\eps(s)$ support edges in a snapshot and $\Ot_\eps(m+U)$ support edits in total, including any amortization credit from initialization. This latter bound follows simply by charging an actual edit to the time needed to emit it. For an explicit range bound, discard outer sparsifier weights below $\eps/(100\max(1,m))$. Each discarded pair is an original unit edge, so its squared potential difference is at most the original energy. The total loss is at most $\eps/100$ times that energy. Every retained weight is $O(n)$ by the outer spectral upper bound tested at its endpoint. The cutoff adds at most constant recourse per outer edit. To apply the integer-capacity hitting-set lemma, at each freeze round the snapshot weights to a common grid of width at most $\eps c_{\min}/100$, with $c_{\min}$ its minimum positive weight. Scaling by the grid width gives polynomial-size integers. Keep these rounded copies until their first edit. At every time their union with the exact live replacements approximates the outer graph to relative error at most $\eps/100$, edge by edge. Scanning sparse snapshots and representing inactive names lazily suffices.
+
+For $k^3\le s$, rebuild the inner structure every $q=\max(1,\lfloor s/k^3\rfloor)$ support edits or public operations, counted together. A partially processed outer batch can be split at this boundary, and only its final state must be published. Store prescribed terminal requests separately across rebuilds. In one epoch there are
+\[
+ |P_t|+\Ot_\eps\big(s/k+q+kq/\phi\big)=\Ot_\eps(n/k)
+\]
+distinct original terminal names. The bound includes all threshold boundaries, deletions, temporary update endpoints and split originals. Initial terminal copies can be much more numerous inside the estimator. Summed over all scales, the number of incident vertex copies in all groups is $\Ot_\eps(s)$. All mandatory promotions and refreshes, including pruning and initialization, take $\Ot_\eps(s)$ events per epoch, up to the logarithmic repetition across scales. Lemma~\ref{lem:refresh}, the sampler preprocessing, direct small components and pruning therefore cost $\Ot(s\poly(k,\eps^{-1}))$ per epoch. Multiplying by $O(1+\Ot_\eps(m+U)/q)$ gives the total in Theorem~\ref{th:main}.
+
+When $k^3>s$, one can recompute the Schur complement of the outer sparsifier at each public operation. Even dense elimination on its active vertices takes $O(s^3)=O(k^9)$ arithmetic operations; alternatively use a static approximate Schur routine with fresh randomness. The same integer grid and determinant bounds, or the usual polynomial-precision Laplacian routines, suffice. In this regime one can use just the required terminals, or include additional original vertices within the stated size. Isolated terminal names need no matrix operations. The empty-graph case is immediate.
+
+For completeness, dense elimination in small components can give tiny positive fill weights. Before passing these to an edge sparsifier, round the fill weights down on a grid of width $\eps c_{\min}/(100(p+1)^4)$ in original units, with $p$ the number of incident split vertices in the snapshot and $c_{\min}$ the minimum positive rounded frozen edge weight. Every positive fill joins its ends by a surviving frozen path of at most $p$ edges. Thus for any extension $x$, its squared endpoint difference is at most $(p/c_{\min})$ times current energy. There are at most $p^2$ such pairs. The total rounding error is at most $\eps/100$ times current energy, including after deletions. This same rule applies when recomputing a whole small active graph. Local rational elimination after integer rescaling uses $\poly(k,\log n,\log(1/\eps))$ bit operations per affected small component by determinant bounds. Sampled group weights are multiples of $w/\rho$ and already have polynomial range for inverse-polynomial accuracy.
+
+Finally apply a second instance of \cite{adapt} at accuracy $\eps/8$ to the explicit nonnegative output edge edits, after identifying terminal copies. Give this instance a compact index set for the terminals in the epoch, assigning slots as original names arrive. Its size and total edit-processing time give the edge bound and preserve the total time. Epoch reinitialization can be paid for by streaming the epoch's sampled edges. If the prescribed set contains many isolated names, keep just its incident part in that instance. In the large-$k$ regime use a fresh static edge sparsifier after recomputation. The input and output $\eps/8$ errors, the $\eps/4$ excursion error and the three $\eps/100$ cutoff or rounding errors compose within $1\pm\eps$, since Schur complementation preserves spectral order by energy minimization. All invocations use fresh randomness conditional on the entire past. This proves Theorem~\ref{th:main}.
+
+\section*{Scope of the bound}
+The construction pays a polynomial in $k$ for both internal work and recourse. The uniform hitting congestion of \cite{inc} bounds the cost of fresh reverse-walk proposals. The stronger constant expected leverage-degree augmentation is unnecessary at this time scale. The algorithm can expose the entire maintained weighted graph after each update. If the interface additionally requires both endpoints of every historical edit to stay terminals permanently, the desired size is impossible on dense simple graphs. For example, delete a matching of size $\lfloor n/2\rfloor$ from $K_n$ with $k=\lfloor\sqrt n\rfloor$. This is within the update horizon and requires $\Omega(n)$ permanent names.
+
+\begin{thebibliography}{9}
+\bibitem{dggp} D. Durfee, Y. Gao, G. Goranci and R. Peng. \emph{Fully Dynamic Spectral Vertex Sparsifiers and Applications}. STOC 2019. Section 4 and Appendix B. \href{https://arxiv.org/abs/1906.10530}{arXiv:1906.10530}.
+\bibitem{adapt} M. Probst Gutenberg, Y.-C. Yeh and G. Z\"ocklein. \emph{Adaptive Sparsifier Revisited: $(1\pm\epsilon)$-Approximate, Fast, and Simple}. Supplied manuscript, Theorem 1.1, Lemma 4.4 and Section 4.
+\bibitem{inc} G. Goranci, R. Kyng, M. Probst Gutenberg, Y. Zhao and G. Z\"ocklein. \emph{Incremental All-Pairs Effective Resistance in Almost-Linear Time}. Supplied manuscript, 3 November 2026. Definition 3.9, Lemma 3.11, Sections 5.2--5.4 and Lemma A.1.
+\bibitem{sw} T. Saranurak and D. Wang. \emph{Expander Decomposition and Pruning: Faster, Stronger, and Simpler}. SODA 2019. Theorems 1.2 and 1.3. \href{https://arxiv.org/abs/1812.08958}{arXiv:1812.08958}.
+\end{thebibliography}
+\end{document}

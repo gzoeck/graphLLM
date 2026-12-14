@@ -1,0 +1,224 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{BvdBPG{\etalchar{+}}22}
+
+\bibitem[BBST24]{bernstein2024maximum}
+Aaron Bernstein, Joakim Blikstad, Thatchaphol Saranurak, and Ta-Wei Tu.
+\newblock Maximum flow by augmenting paths in $ n^{2+ o (1)}$ time.
+\newblock {\em to appear at FOCS'24}, 2024.
+
+\bibitem[BGS20]{bernstein2020deterministic}
+Aaron Bernstein, Maximilian~Probst Gutenberg, and Thatchaphol Saranurak.
+\newblock Deterministic decremental reachability, scc, and shortest paths via directed expanders and congestion balancing.
+\newblock In {\em 2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)}, pages 1123--1134. IEEE, 2020.
+
+\bibitem[BGS22]{bernstein2022deterministic}
+Aaron Bernstein, Maximilian~Probst Gutenberg, and Thatchaphol Saranurak.
+\newblock Deterministic decremental sssp and approximate min-cost flow in almost-linear time.
+\newblock In {\em 2021 IEEE 62nd Annual Symposium on Foundations of Computer Science (FOCS)}, pages 1000--1008. IEEE, 2022.
+
+\bibitem[BGWN20]{bernstein2020near}
+Aaron Bernstein, Maximilian~Probst Gutenberg, and Christian Wulff-Nilsen.
+\newblock Near-optimal decremental sssp in dense weighted digraphs.
+\newblock In {\em 2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)}, pages 1112--1122. IEEE, 2020.
+
+\bibitem[BNWN22]{bernstein2022negative}
+Aaron Bernstein, Danupon Nanongkai, and Christian Wulff-Nilsen.
+\newblock Negative-weight single-source shortest paths in near-linear time.
+\newblock In {\em 2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS)}, pages 600--611. IEEE, 2022.
+
+\bibitem[BPWN19]{bernstein2019decremental}
+Aaron Bernstein, Maximilian Probst, and Christian Wulff-Nilsen.
+\newblock Decremental strongly-connected components and single-source reachability in near-linear time.
+\newblock In {\em Proceedings of the 51st Annual ACM SIGACT Symposium on theory of computing}, pages 365--376, 2019.
+
+\bibitem[BvdBPG{\etalchar{+}}22]{bernstein2020fully}
+Aaron Bernstein, Jan van~den Brand, Maximilian Probst~Gutenberg, Danupon Nanongkai, Thatchaphol Saranurak, Aaron Sidford, and He~Sun.
+\newblock Fully-dynamic graph sparsifiers against an adaptive adversary.
+\newblock In {\em 49th International Colloquium on Automata, Languages, and Programming (ICALP 2022)}. Schloss Dagstuhl-Leibniz-Zentrum f{\"u}r Informatik, 2022.
+
+\bibitem[CDK{\etalchar{+}}21]{chalermsook2021vertex}
+Parinya Chalermsook, Syamantak Das, Yunbum Kook, Bundit Laekhanukit, Yang~P Liu, Richard Peng, Mark Sellke, and Daniel Vaz.
+\newblock Vertex sparsification for edge connectivity.
+\newblock In {\em Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 1206--1225. SIAM, 2021.
+
+\bibitem[CGL{\etalchar{+}}20]{chuzhoy2020deterministic}
+Julia Chuzhoy, Yu~Gao, Jason Li, Danupon Nanongkai, Richard Peng, and Thatchaphol Saranurak.
+\newblock A deterministic algorithm for balanced cut with applications to dynamic connectivity, flows, and beyond.
+\newblock In {\em 2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)}, pages 1158--1167. IEEE, 2020.
+
+\bibitem[CGP{\etalchar{+}}20]{chu2020graph}
+Timothy Chu, Yu~Gao, Richard Peng, Sushant Sachdeva, Saurabh Sawlani, and Junxing Wang.
+\newblock Graph sparsification, spectral sketches, and faster resistance computation via short cycle decompositions.
+\newblock {\em SIAM Journal on Computing}, (0):FOCS18--85, 2020.
+
+\bibitem[Chu21]{chuzhoy2021decremental}
+Julia Chuzhoy.
+\newblock Decremental all-pairs shortest paths in deterministic near-linear time.
+\newblock In {\em Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing}, pages 626--639, 2021.
+
+\bibitem[CK19]{chuzhoy2019new}
+Julia Chuzhoy and Sanjeev Khanna.
+\newblock A new algorithm for decremental single-source shortest paths with applications to vertex-capacitated flow and cut problems.
+\newblock In {\em Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing}, pages 389--400, 2019.
+
+\bibitem[CK24a]{chuzhoy2024faster}
+Julia Chuzhoy and Sanjeev Khanna.
+\newblock A faster combinatorial algorithm for maximum bipartite matching.
+\newblock In {\em Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 2185--2235. SIAM, 2024.
+
+\bibitem[CK24b]{chuzhoy2024maximum}
+Julia Chuzhoy and Sanjeev Khanna.
+\newblock Maximum bipartite matching in $ n^{2+ o (1)}$ time via a combinatorial algorithm.
+\newblock {\em to appear at STOC'24}, 2024.
+
+\bibitem[CKL{\etalchar{+}}22]{chen2022maximum}
+Li~Chen, Rasmus Kyng, Yang~P Liu, Richard Peng, Maximilian~Probst Gutenberg, and Sushant Sachdeva.
+\newblock Maximum flow and minimum-cost flow in almost-linear time.
+\newblock In {\em 2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS)}, pages 612--623. IEEE, 2022.
+
+\bibitem[CKL{\etalchar{+}}24]{chen2023almost}
+Li~Chen, Rasmus Kyng, Yang~P Liu, Simon Meierhans, and Maximilian~Probst Gutenberg.
+\newblock Almost-linear time algorithms for incremental graphs: Cycle detection, sccs, $ s $-$ t $ shortest path, and minimum-cost flow.
+\newblock {\em to appear at STOC'24}, 2024.
+
+\bibitem[CS21]{chuzhoy2021deterministic}
+Julia Chuzhoy and Thatchaphol Saranurak.
+\newblock Deterministic algorithms for decremental shortest paths via layered core decomposition.
+\newblock In {\em Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 2478--2496. SIAM, 2021.
+
+\bibitem[GRST21]{goranci2021expander}
+Gramoz Goranci, Harald R{\"a}cke, Thatchaphol Saranurak, and Zihan Tan.
+\newblock The expander hierarchy and its applications to dynamic graph algorithms.
+\newblock In {\em Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 2212--2228. SIAM, 2021.
+
+\bibitem[GT88]{goldberg1988new}
+Andrew~V Goldberg and Robert~E Tarjan.
+\newblock A new approach to the maximum-flow problem.
+\newblock {\em Journal of the ACM (JACM)}, 35(4):921--940, 1988.
+
+\bibitem[HKGW23]{hua2023maintaining}
+Yiding Hua, Rasmus Kyng, Maximilian~Probst Gutenberg, and Zihang Wu.
+\newblock Maintaining expander decompositions via sparse cuts.
+\newblock In {\em Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 48--69. SIAM, 2023.
+
+\bibitem[Hoc08]{hochbaum2008pseudoflow}
+Dorit~S Hochbaum.
+\newblock The pseudoflow algorithm: A new algorithm for the maximum-flow problem.
+\newblock {\em Operations research}, 56(4):992--1009, 2008.
+
+\bibitem[HRW20]{henzinger2020local}
+Monika Henzinger, Satish Rao, and Di~Wang.
+\newblock Local flow partitioning for faster edge connectivity.
+\newblock {\em SIAM Journal on Computing}, 49(1):1--36, 2020.
+
+\bibitem[JS22]{jin2022fully}
+Wenyu Jin and Xiaorui Sun.
+\newblock Fully dynamic st edge connectivity in subpolynomial time.
+\newblock In {\em 2021 IEEE 62nd Annual Symposium on Foundations of Computer Science (FOCS)}, pages 861--872. IEEE, 2022.
+
+\bibitem[JST24]{jin2024fully}
+Wenyu Jin, Xiaorui Sun, and Mikkel Thorup.
+\newblock Fully dynamic min-cut of superconstant size in subpolynomial time.
+\newblock In {\em Proceedings of the 2024 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)}, pages 2999--3026. SIAM, 2024.
+
+\bibitem[KLOS14]{kelner2014almost}
+Jonathan~A Kelner, Yin~Tat Lee, Lorenzo Orecchia, and Aaron Sidford.
+\newblock An almost-linear-time algorithm for approximate max flow in undirected graphs, and its multicommodity generalizations.
+\newblock In {\em Proceedings of the twenty-fifth annual ACM-SIAM symposium on Discrete algorithms}, pages 217--226. SIAM, 2014.
+
+\bibitem[KMG24]{kyng2023dynamic}
+Rasmus Kyng, Simon Meierhans, and Maximilian~Probst Gutenberg.
+\newblock A dynamic shortest paths toolbox: Low-congestion vertex sparsifiers and their applications.
+\newblock {\em to appear at STOC'24}, 2024.
+
+\bibitem[KMP22]{kyng2022derandomizing}
+Rasmus Kyng, Simon Meierhans, and Maximilian Probst.
+\newblock Derandomizing directed random walks in almost-linear time.
+\newblock In {\em 2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS)}, pages 407--418. IEEE, 2022.
+
+\bibitem[KRV09]{khandekar2009graph}
+Rohit Khandekar, Satish Rao, and Umesh Vazirani.
+\newblock Graph partitioning using single commodity flows.
+\newblock {\em Journal of the ACM (JACM)}, 56(4):1--15, 2009.
+
+\bibitem[KT18]{kawarabayashi2018deterministic}
+Ken-ichi Kawarabayashi and Mikkel Thorup.
+\newblock Deterministic edge connectivity in near-linear time.
+\newblock {\em Journal of the ACM (JACM)}, 66(1):1--50, 2018.
+
+\bibitem[Li21]{li2021deterministic}
+Jason Li.
+\newblock Deterministic mincut in almost-linear time.
+\newblock In {\em Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing}, pages 384--395, 2021.
+
+\bibitem[Liu23]{liu2020vertex}
+Yang~P Liu.
+\newblock Vertex sparsification for edge connectivity in polynomial time.
+\newblock In {\em 14th Innovations in Theoretical Computer Science Conference (ITCS 2023)}. Schloss Dagstuhl-Leibniz-Zentrum f{\"u}r Informatik, 2023.
+
+\bibitem[Lou10]{louis2010cut}
+Anand Louis.
+\newblock Cut-matching games on directed graphs.
+\newblock {\em arXiv preprint arXiv:1010.1047}, 2010.
+
+\bibitem[LSY19]{liu2019short}
+Yang~P Liu, Sushant Sachdeva, and Zejun Yu.
+\newblock Short cycles via low-diameter decompositions.
+\newblock In {\em Proceedings of the Thirtieth Annual ACM-SIAM Symposium on Discrete Algorithms}, pages 2602--2615. SIAM, 2019.
+
+\bibitem[NS17]{nanongkai2017dynamic}
+Danupon Nanongkai and Thatchaphol Saranurak.
+\newblock Dynamic spanning forest with worst-case update time: adaptive, las vegas, and o (n1/2-$\varepsilon$)-time.
+\newblock In {\em Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Computing}, pages 1122--1129, 2017.
+
+\bibitem[NSWN17]{nanongkai2017dynamicMinimum}
+Danupon Nanongkai, Thatchaphol Saranurak, and Christian Wulff-Nilsen.
+\newblock Dynamic minimum spanning forest with subpolynomial worst-case update time.
+\newblock In {\em 2017 IEEE 58th Annual Symposium on Foundations of Computer Science (FOCS)}, pages 950--961. IEEE, 2017.
+
+\bibitem[PY19]{parter2019optimal}
+Merav Parter and Eylon Yogev.
+\newblock Optimal short cycle decomposition in almost linear time.
+\newblock In {\em 46th International Colloquium on Automata, Languages, and Programming (ICALP 2019)}. Schloss Dagstuhl-Leibniz-Zentrum fuer Informatik, 2019.
+
+\bibitem[Sar21]{saranurak2021simple}
+Thatchaphol Saranurak.
+\newblock A simple deterministic algorithm for edge connectivity.
+\newblock In {\em Symposium on Simplicity in Algorithms (SOSA)}, pages 80--85. SIAM, 2021.
+
+\bibitem[ST04]{spielman2004nearly}
+Daniel~A Spielman and Shang-Hua Teng.
+\newblock Nearly-linear time algorithms for graph partitioning, graph sparsification, and solving linear systems.
+\newblock In {\em Proceedings of the thirty-sixth annual ACM symposium on Theory of computing}, pages 81--90, 2004.
+
+\bibitem[SW19]{saranurak2019expander}
+Thatchaphol Saranurak and Di~Wang.
+\newblock Expander decomposition and pruning: Faster, stronger, and simpler.
+\newblock In {\em Proceedings of the Thirtieth Annual ACM-SIAM Symposium on Discrete Algorithms}, pages 2616--2635. SIAM, 2019.
+
+\bibitem[VDBCK{\etalchar{+}}24]{vdB2024decrMincost}
+Jan Van Den~Brand, Li~Chen, Rasmus Kyng, Yang~P Liu, Simon Meierhans, Maximilian~Probst Gutenberg, and Sushant Sachdeva.
+\newblock Almost-linear time algorithms for decremental graphs: Min-cost flow and more via duality.
+\newblock {\em to appear at FOCS'24}, 2024.
+
+\bibitem[VDBCP{\etalchar{+}}23]{van2023deterministic}
+Jan Van Den~Brand, Li~Chen, Richard Peng, Rasmus Kyng, Yang~P Liu, Maximilian~Probst Gutenberg, Sushant Sachdeva, and Aaron Sidford.
+\newblock A deterministic almost-linear time algorithm for minimum-cost flow.
+\newblock In {\em 2023 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS)}, pages 503--514. IEEE, 2023.
+
+\bibitem[VDBLL{\etalchar{+}}21]{van2021minimum}
+Jan Van Den~Brand, Yin~Tat Lee, Yang~P Liu, Thatchaphol Saranurak, Aaron Sidford, Zhao Song, and Di~Wang.
+\newblock Minimum cost flows, mdps, and l1-regression in nearly linear time for dense instances.
+\newblock In {\em Proceedings of the 53rd Annual ACM SIGACT Symposium on Theory of Computing}, pages 859--869, 2021.
+
+\bibitem[vdBLN{\etalchar{+}}20]{van2020bipartite}
+Jan van~den Brand, Yin-Tat Lee, Danupon Nanongkai, Richard Peng, Thatchaphol Saranurak, Aaron Sidford, Zhao Song, and Di~Wang.
+\newblock Bipartite matching in nearly-linear time on moderately dense graphs.
+\newblock In {\em 2020 IEEE 61st Annual Symposium on Foundations of Computer Science (FOCS)}, pages 919--930. IEEE, 2020.
+
+\bibitem[WN17]{wulff2017fully}
+Christian Wulff-Nilsen.
+\newblock Fully-dynamic minimum spanning forest with improved worst-case update time.
+\newblock In {\em Proceedings of the 49th Annual ACM SIGACT Symposium on Theory of Computing}, pages 1130--1143, 2017.
+
+\end{thebibliography}

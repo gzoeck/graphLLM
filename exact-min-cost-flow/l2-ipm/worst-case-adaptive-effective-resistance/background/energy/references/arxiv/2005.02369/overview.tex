@@ -1,0 +1,507 @@
+
+\section{Technical Overview}
+
+\label{sec:overview}This overview is divided into two parts. In \Cref{sec:overview_capture} we show that an expander hierarchy is itself a tree flow sparsifier and faithfully captures the cut/flow structure of a graph. 
+In \Cref{sec:overview_robust} we show how to maintain an expander hierarchy under dynamic edge updates. 
+Below, we will write \emph{$(\alpha,\phi)$-decomposition}
+as a shorthand for $(\alpha,\phi)$-boundary-linked expander decomposition.
+
+\subsection{Tree Flow Sparsifiers}
+\label{sec:overview_capture} 
+We start by showing how to construct a tree flow sparsifier for an expander, a very special case. 
+Along the way to generalize the idea to general graphs, we will see
+how expander hierarchies arise naturally. We will also explain why
+the approaches based on the standard expander decomposition or even
+the slightly stronger decomposition from \cite{SaranurakW19expander}
+fail.
+
+Tree flow sparsifiers can be informally defined as follows. Let $G=(V,E)$
+be an $n$-vertex $m$-edge graph. Let $D:V\times V\rightarrow\mathbb{R}_{\ge0}$
+be a demand (for multi-commodity flow) between pairs of vertices in $G$.
+We say that $D$ can be routed with congestion $\eta$ in $G$ if
+there is a multi-commodity flow that routes $D$ with congestion $\eta$.
+If $\eta=1$, we say that $D$ is \emph{routable} in $G$. A tree $T$ is
+a \emph{tree flow sparsifier of $G$ with quality $q$}, iff (i) any
+routable demand in $G$ is routable in $T$, and (ii) any routable
+demand in $T$ can be routed with congestion $q$ in $G$. 
+
+\paragraph{Special Case: Expanders.}
+Suppose $G$ is a $\phi$-expander. We can construct a very simple
+tree flow sparsifier $T$ with quality $q_{1}=O(\log (m)/\phi)$ as
+follows. Let $T$ be a star with a root $r$ that connects to each vertex $v\in V$ with an edge $(r,v)$ of capacity $\deg_{G}(v)$.
+Observe that any routable demand in $G$ is routable in $T$ because
+of the way we set the capacities of edges in $T$. On the other hand,
+if a demand $D$ is routable in $T$, then the total demand on each
+vertex $v$ is at most $\deg(v)$. But it is well-known from the multi-commodity
+max-flow/min-cut theorem \cite{LeightonR99} that, on $\phi$-expanders,
+any demand $D$ with such a property can be routed with congestion $O(\log (m)/\phi)$.
+
+\paragraph{Intermediate Case: Two Levels of Expanders.}
+Next, we suppose that $G$ satisfies the following: there is a partition
+$\uset=(U_{1},\dots U_{k})$ of $V$ such that $G[U_{i}]^{1}$ is
+a $\phi$-expander for each $U_{i}\in\uset$ and the contracted graph
+$G_{\uset}$ is also a $\phi$-expander. We write $V(G_{\uset})=\{u_{1},\dots,u_{k}\}$.
+We can naturally construct a tree $T$ corresponding to the partition
+$\uset$ as follows. The set of level-$0$ vertices of $T$ is $V_{0}(T)=V(G)$.
+The set of level-$1$ vertices is $V_{1}(T)=V(G_{\uset})$. The level-$2$
+contains only the root $r$ of $T$. For each pair $v\in V_0(T)$ and $u_i\in V_1(T)$ such that $v\in U_{i}$, we add an edge $(v,u_{i})$ with capacity $\deg_{G}(v)$. And each $u_{i}\in V_1(T)$, we add an edge $(u_{i},r)$ with capacity $\deg_{G_{\uset}}(u_{i})=|E(U_{i},V\setminus U_{i})|$.
+We claim that $T$ has quality $q_{2}=O((\log(m)/\phi)^{2})$. 
+
+By the choice of edge capacity in $T$, any routable demand in $G$
+is routable in $T$. For the other direction, suppose that a demand
+$D$ is routable in $T$, then we will show a multi-commodity flow
+that route $D$ in $G$ with congestion $O((\log(m)/\phi)^{2})$. The
+idea is to first consider the \emph{projected demand} $D_{\uset}$
+where $D_{\uset}(u_{i},u_{j}):=\sum_{x\in U_{i},y\in U_{j}}D(x,y)$.
+Using the argument from the first case, there is a multi-commodity
+flow $F_{\uset}$ that routes $D_{\uset}$ in $G_{\uset}$ with congestion
+$q_{1}$. Our goal is to extend this flow $F_{\uset}$ to another
+flow that routes $D$ in $G$ with congestion $O((\log(m)/\phi)^{2}).$
+
+For each vertex $u_{i}\in V(G_{\uset})$, consider the flow paths
+in $F_{\uset}$ going through $u_{i}$ in $G_{\uset}$. Observe that
+these paths corresponds to a demand $D_{U_{i}}$ between \emph{boundary
+	edges} of $U_{i}$ (i.e.~$E(U_{i},V\setminus U_{i})$). Our main
+task now is to route $D_{U_{i}}$ within $G[U_{i}]$. Once we have
+obtain the flow $F_{i}$ within $G[U_{i}]$ that routes $D_{U_{i}}$
+for all $U_{i}$, this would extend $F_{\uset}$ to a flow in $G$
+as desired, and we are essentially done (some details are omitted here).
+
+As $G[U_{i}]^{1}$ is a $\phi$-expander, the max-flow/min-cut theorem
+implies that any demand $D'$ between the boundary edges of $U_{i}$
+can be routed \emph{within} $G[U_{i}]$ with congestion $O(\log(m)/\phi)$
+as long as the total demand of $D'$ on each edge is at most $1$.
+However, the total demand of $D_{i}$ on each boundary edge of $U_{i}$
+can be as large as $q_{1}$ (since the flow $F_{\uset}$ causes congestion $q_{1}$).
+Therefore, $D_{i}$ can be routed in $G[U_{i}]$ with congestion $q_{1}\cdot O(\log(m)/\phi)=O((\log(m)/\phi)^{2})$.
+As this holds for all $U_{i}$, the tree $T$ has quality $O((\log(m)/\phi)^{2})$.
+Note that we crucially exploit the conductance bound on $G[U_{i}]^{1}$
+and not just on $G[U_{i}]$. From the above discussion, the standard expander decomposition cannot give the partition $\uset$ as we need. 
+
+An important observation is that, this quality can be improved if
+we are further promised that, for each $U_{i}\in\uset$, $G[U_{i}]^{w}$
+is a $\phi$-expander, for some $w>1$. This promise implies that we
+could route a demand $D'$ between the boundary edges of $U_{i}$
+within $G[U_{i}]$ with congestion $O(\log(m)/\phi)$ as long as the
+total demand of $D'$ on each edge is at most $w$ (instead of $1$),
+so the demand $D_{i}$ can be routed in $G[U_{i}]$ with congestion
+$q_{1}\cdot O(\frac{\log(m)/\phi}{w})$. Therefore, if $\uset$ is
+an $(\alpha,\phi)$-decomposition which guarantees that $G[U_{i}]^{\alpha/\phi}$
+is a $\phi$-expander, the quality of $T$ will be $q_{1}\cdot O(\frac{\log(m)}{\alpha})$.\footnote{Actually, we have a guarantee that $G[U_{i}]^{\alpha/\phi_{i}}$ is
+	a $\phi_{i}$-expander for some $\phi_{i}\ge\phi$. This implies the
+	same bound of $q_{1}\cdot\frac{O(\log m/\phi_{i})}{w}=q_{1}\cdot O(\frac{\log(m)}{\alpha}).$} That is, we lose only a factor of $O(\log(m)/\alpha)$ per level,
+instead of $O(\log(m)/\phi)$. 
+
+\paragraph{General Case.}
+Now, we are ready to consider an arbitrary graph $G$. Let $(G^{0},\dots,G^{t})$
+be such that (i) $G^{0}=G$; (ii) $E(G^{t})=\emptyset$; and (iii) $G^{i+1}=G_{\uset_{i}}^{i}$
+for some $(\alpha,\phi)$-decomposition $\uset_{i}$ of $G^i$. Observe that
+if we define a tree from $(G^{0},\dots,G^{t})$ using the same idea
+as above, we would exactly obtain an $(\alpha,\phi)$-expander hierarchy
+$T$ of $G$. %
+\begin{comment}
+That is, let $(G^{0},\dots,G^{t})$ be a sequence where $G^{0}=G$,
+$G^{t}$ has no edges, and for each $i\ge0$, there is an $(\alpha,\phi)$-boundary-linked
+expander decomposition $\uset_{i}$ where $G^{i+1}=G_{\uset_{i}}^{i}$.
+Then, the set of vertices at level $i$ of $T$ corresponds to vertices
+of $G^{i}$ (i.e.~$V_{i}(T)=V(G^{i})$) and if a vertex $u_{i}\in V(G^{i})$
+is contracted to a super-vertex $u_{i+1}\in V(G^{i+1})$, then we
+add an edge $(u_{i},u_{i+1})\in T$ with weight $\deg_{G^{i}}(u_{i})$.
+\end{comment}
+{} Let $t$ be the depth of $T$. We can argue inductively that $T$
+is a tree flow sparsifier of $G$ with quality $O(\frac{\log m}{\phi})\cdot O(\frac{\log m}{\alpha})^{t-1}$. 
+
+Note that that $t=O(\log_{1/\phi}m)$ by Property \ref{enu:boundary}
+of the $(\alpha,\phi)$-decomposition. From \Cref{thm:decomp}, we can compute an
+$(\alpha,\phi)$-expander hierarchy where $\alpha=1/\polylog(n)$
+and $\phi=2^{-O(\log^{1/2}m)}$, this implies that $T$ has quality
+$O(\frac{\log m}{\phi})\cdot O(\frac{\log m}{\alpha})^{t-1} = 2^{O(\log^{1/2}m\log\log m)}=n^{o(1)}$. Note that we need $\phi\ll\alpha$
+to obtain the quality of $n^{o(1)}$. For example, if $\alpha=\phi$,
+the quality we obtain would be $(\frac{\log m}{\phi})^{t}=\Omega(m)$.
+This is the reason why we cannot use the expander decomposition algorithm
+by \cite{SaranurakW19expander}, because their algorithm only returns
+a (weaker version of) $(\phi,\phi)$-decomposition.
+
+In the dynamic setting, our algorithm from \Cref{thm:main} maintains
+an $(\alpha,\phi)$-expander hierarchy $T$ that has small slack $s$
+where $\alpha=1/\polylog(n)$, $\phi=1/2^{O(\log^{3/4}m)}$ and $s=2^{O(\log^{1/2}m)}$.
+Following the same analysis, the final quality of $T$ degrades slightly
+to $O(\frac{s\log m}{\alpha})^{t-1}\cdot O(\frac{s\log m}{\phi})=2^{O(\log^{3/4}m)}=n^{o(1)}$.
+
+\begin{comment}
+So far, we did not exploit Property \ref{enu:sparse cut} of the $(\alpha,\phi)$-decomposition.
+We need Property \ref{enu:boundary} for bounding the depth $t$ of
+$T$ and we crucially need a consequence of Property \ref{enu:linked}.
+In the next section, we will exploit all of the three properties.
+\end{comment}
+
+\begin{comment}
+expander decomposition The e
+
+If we use the expander decomposition by \cite{SaranurakW19expander}
+which guarantees that each $G[U_{i}]^{1}$ is a $\phi$-expander 
+
+. From Property 1 of $(\alpha,\phi)$-boundary-linked expander decomposition 
+
+Note that if $\alpha=\phi$. This 
+\begin{itemize}
+\item The standard is not enough (we need $G[U_{i}]^{1}$)
+\item {[}SW{]} is good with number of levels is bounded. 
+\item But $t$ can be large in general graph $(\log(m)/\phi)^{t}=\Omega(m)$. 
+\item Now, for any general graph, 
+\end{itemize}
+It is well-known from multi-commodity max-flow/min-cut theorem that,
+any demand 
+
+with a root $r$ and leaves are vertices in $V$ 
+
+where $V(T)$
+
+if there is a multi-commodity flow that route $D$ with no congestion
+in $G$ then there is a 
+
+Given a graph 
+
+Let $G=(V,E)$ be an $n$-vertex $m$-edge graph and $T$ be an $(\alpha,\phi)$-expander
+hierarchy of $G$ with depth $\dep(T)=t$. Recall that the hierarchy
+$T$ corresponds to a sequence $(G^{0},\dots,G^{t})$ where $G^{0}=G$,
+$G^{t}$ has no edges, and for each $i\ge0$, there is an $(\alpha,\phi)$-boundary-linked
+expander decomposition $\uset_{i}$ where $G^{i+1}=G_{\uset_{i}}^{i}$. 
+\begin{itemize}
+\item If expander then everything is fine by a star. (tree cut sparsifier?)
+\item Then argue about 2 levels
+\end{itemize}
+We show that $T$ is a tree flow sparsifier of $G$ with good quality
+inductively. Let $T_{\ge1}$ be obtained from $T$ by excluding all
+vertices at level $0$. Observe that $T^{\ge1}$ is an $(\alpha,\phi)$-expander
+hierarchy of the graph $G^{1}=G_{\uset_{0}}$. Now, suppose that $T^{\ge1}$
+is a tree flow sparsifier of $G^{1}$ with quality $q$. Our main
+task is to show that $T$ is a tree flow sparsifier of $G$ with equality
+$O((\frac{q}{\alpha}+\frac{1}{\phi})\log m)$. The formal proof (shown
+in REF) highly exploits that fact, for each cluster $U_{i}\in\uset_{0}$,
+we have $G[U_{i}]^{\alpha/\phi_{i}}$ is a $\phi_{i}$-expander where
+$\phi_{i}\ge\phi$. 
+
+The term $1/\phi$ use the fact that, for each cluster $U\in\uset_{0}$,
+$G[U]^{1}$ is a $\phi$-expander. The term $q/\alpha$ comes 
+
+For each $S\subset U$, $|E(S,U\setminus S)|\ge\alpha|E(S,V\setminus U)|$
+
+The bound follows by exploiting that, for each cluster $U\in\uset_{0}$,
+(1) $G[U]^{1}$ is a $\phi$-expander (this corresponds to the term
+$1/\phi$)
+
+Given this bound, it is easy to argue inductively that $T$ has quality
+$O(\log m)^{t}\cdot O(\frac{1}{\alpha^{t}\phi})$. From \ref{thm:main},
+we can maintain $T$ where $\alpha=2^{-O(\log^{1/2}n)}$ and $\phi=2^{-O(\log^{3/4}n)}$
+and so $t=O(\log_{1/\phi}n)=O(\log^{1/4}n)$, so $T$ has quality
+$2^{O(\log^{3/4}n)}=n^{o(1)}$ as desired. 
+
+We can see that $\alpha$ plays an important role in this bound. 
+
+Although the proof needs several notions related to multi-commodity
+flow, the intuition is as follows. We need to argue that multi-commodity
+flow between vertices in $V$ that is routable in $T$ is also routable
+in $G$ with low \emph{congestion} and vice versa. This congestion
+is the quality of $T$.
+
+A flow routable in $G$ is routable in $T$ because 
+\begin{itemize}
+\item demand from each boundary edge is at most $q$ send flow between boundary.
+\item demand within cluster which is 1 restricted 
+\end{itemize}
+Recall that $G^{1}=G_{\uset_{0}}$ is obtained from $G$ by contracting
+each cluster in $\uset_{0}$ in $G$. 
+
+The term $\frac{1}{\phi}$ comes from 
+
+the \emph{congestion} for sending flow from any vertex $v$ in some
+cluster $U\in\uset_{0}$ to the boundary edges of $U$. 
+
+We just mention 
+
+Given this bound, it is easy to argue inductively that $T$ has quality
+$O(\log m)^{t}\cdot O(\frac{1}{\alpha^{t}\phi})$.
+
+Note that the depth of $T$ is $\log_{(1/\tilde{O}(\phi))}m$
+
+asdf
+
+We first sketch why $T$ is a tree flow sparsifier of $G$ with good
+quality, and why the attempt based on the stand expander decomposition
+fails. 
+
+To do this, we need to informally introduce notions related to multi-commodity
+flow. 
+
+For any set $S$, let $D:S\times S\rightarrow\mathbb{R}_{\ge0}$ denote
+a demand between pairs of vertices in $S$. Let $\eta(G,D)$ be the
+smallest congestion required for routing a multi-commodity flow in
+$G$ that satisfies the demand $D$. asdf
+
+Given any demand $D$ on $V(G)$, we can route $D$ in both $T$ and
+$G$ with approximately the same congestion. 
+
+Let $T$ be an $(\alpha,\phi)$-expander hierarchy of $G$. We say
+that $T$ is a tree flow sparsifier of $G$ if, given any damend 
+\end{comment}
+
+\subsection{Robustness Against Updates}
+
+\label{sec:overview_robust}
+
+\begin{comment}
+An expander hierarchy does not only faithfully capture cut/flow structure
+of graphs, but it is also very robust against updates. 
+\end{comment}
+In this section, we show how an $(\alpha,\phi)$-expander hierarchy
+$T$ with small slack $s$ can be maintained in $n^{o(1)}$ update
+time, where $\alpha=1/\polylog(n)$, $\phi=2^{-O(\log^{3/4}n)}$,
+and $s=2^{O(\log^{1/2}n)}$. Recall from above that $T$ is a tree
+flow sparsifier with quality $2^{O(\log^{3/4}m)}$. 
+
+Our goal is to illustrate that, because of the right kind of guarantees from the $(\alpha,\phi)$-decomposition, the algorithm for maintaining the expander hierarchy can be obtained quite naturally, especially for people familiar with standard techniques in dynamic algorithms. 
+
+\paragraph{Reduction to One Level.}
+An $(\alpha,\phi)$-expander hierarchy $T$ corresponds to an $(\alpha,\phi)$-expander
+decomposition sequence $(G^{0},\dots,G^{t})$. In particular, for
+each $i\ge0$, $G^{i+1}=G_{\uset_{i}}^{i}$ is obtained from $G^{i}$
+by contracting each cluster of an $(\alpha,\phi)$-decomposition $\uset_{i}$.
+Therefore, the problem of maintaining an expander hierarchy reduces
+to maintaining an $(\alpha,\phi)$-decomposition $\uset$ and $G_{\uset}$
+on a dynamic graph $G$. There are two important measures:
+\begin{itemize}
+	\item \textbf{Update Time:} The time for computing the updated $\uset$
+	and $G_{\uset}$.
+	\item \textbf{Recourse:} The number of edge updates\emph{ }to $G_{\uset}$. 
+\end{itemize}
+Suppose that there is an algorithm with $\tau$ (amortized) update
+time and $\rho$ (amortized) recourse. This would imply an algorithm
+for maintaining an $(\alpha,\phi)$-expander decomposition sequence
+$(G^{0},\dots,G^{t})$ with $O(\rho^{t}\cdot\tau)$ (amortized) update
+time, because the number of updates can be multiplied by $\rho$ per
+level. We note that the depth $t=O(\log_{1/\phi}m)$ so we need $\rho=(1/\phi)^{o(1)}$
+and $\tau=n^{o(1)}$ to conclude that the final update time is $n^{o(1)}$. 
+
+\paragraph{Two Key Tools.}
+From now, we focus on a dynamic graph $G$ and how to maintain an
+$(\alpha,\phi)$-decomposition $\uset$ of $G$ with small slack.
+To do this, we need two algorithmic tools. First, \Cref{thm:decomp} gives
+a static algorithm for computing an $(\alpha,\phi)$-decomposition
+$\uset$ of a graph $G$ with \emph{no slack} in time $\tilde{O}(m/\phi)$.
+This algorithm strengthens the previous expander decomposition by Saranurak and Wang~\cite{SaranurakW19expander}.% but does not lose any factor in the running time.\thatchaphol{Check if we really have this running time.}
+
+Our second tool is the new expander pruning algorithm from \Cref{thm:dynamic_expander_pruning} with
+the following guarantee. Suppose $G[U]^{w}$ is a $\phi$-expander
+where $w\le1/(10\phi)$. Suppose there is a sequence of $k\le\phi\vol(U)/2000$
+edge updates to $U$ (i.e.~these edges have at least one endpoint
+in $U$). Then, the algorithm maintains a small set $P\subseteq U$
+such that $G[U\setminus P]^{w}$ is still a $(\phi/38)$-expander in total
+time $\tilde{O}(k/\phi^{2})$. More precisely, after the $i$-th update
+to $U$, we have $\vol_{G}(P)=O(i/\phi)$ and $|E_{G}(P,U\setminus P)|=O(i)$.
+\Cref{thm:dynamic_expander_pruning} generalizes the previous expander pruning algorithm by \cite{SaranurakW19expander}
+that works only when $w=1$.
+
+\paragraph{A Simple Algorithm with Too Large Recourse.}
+Both tools above suggest the following simple approach. First, we compute
+an $(\alpha,\phi)$-decomposition $\uset=\{U_{1},\dots,U_{k}\}$ of
+$G$ with no slack where each $G[U_{i}]^{\alpha/\phi_{i}}$ is a $\phi_{i}$-expander.
+Next, given an edge update to $U_{i}$, we maintain a pruned set $P_{i}\subseteq U_{i}$
+so that $G[U_{i}\setminus P_{i}]^{\alpha/\phi_{i}}$ is a $(\phi_{i}/38)$-expander.
+We update $\uset$ by adding the singleton sets $\{\{u\}\}_{u\in P_{i}}$
+and replacing $U_{i}$ by $U_{i}\setminus P_{i}$. 
+
+For simplicity, we assume that all edge updates
+have at least one endpoint in the cluster $U_{1}\in\uset$. Furthermore,
+assume that there are less than $k_{1}\ll\phi^{2}\vol_G(U_{1})$ updates
+to $U_{1}$. With this assumption, the updated $\uset$ is an $(\alpha,\phi)$-decomposition
+of the updated $G$ with slack $38$. To see this, observe that the number of new
+inter-cluster edges is at most $\vol_G(P_{1})$, and so the total number
+of inter-cluster edges becomes $\tilde{O}(\phi m)+\vol_G(P_{1})=\tilde{O}(\phi m)$
+satisfying Property \ref{enu:boundary}. Let $U_{1}'=U_{1}\setminus P_{1}$.
+We have that $G[U'_{1}]^{\alpha/\phi_{1}}$ is a $(\phi_{i}/38)$-expander
+by the expander pruning algorithm. This satisfies Property \ref{enu:linked}.
+For Property \ref{enu:sparse cut}, observe that $|E_G(U'_{1},V\setminus U'_{1})|\le|E_G(U{}_{1},V\setminus U{}_{1})|+|E_{G}(P_{1},U_{1}\setminus P_{1})|=\tilde{O}(\phi_{i}\vol_G(U_{1}))$
+because $|E_{G}(P_{1},U_{1}\setminus P_{1})|\le O(k_{1})$. Note that
+all singleton clusters $\{\{u\}\}_{u\in P_{1}}$ satisfies Properties
+\ref{enu:boundary} and \ref{enu:sparse cut} vacuously. Lastly,
+the recourse on $G_{\uset}$ is $O(\vol_G(P_{1}))=O(k_{1}/\phi_{1})$.
+
+Therefore, we have that the amortized recourse and update time are
+$O(1/\phi)$ and $\tilde{O}(1/\phi^{2})$ respectively. While both
+of them seem small for maintaining a one-level decomposition, the
+recourse is in fact too large if the expander hierarchy has many levels. 
+After composing the algorithm for $t$ levels
+using the reduction in the beginning of this section, the update time
+is at least $\Omega(1/\phi)^{t}=m^{\Omega(1)}$, which is too large
+for us.
+
+Previous dynamic algorithms with hierarchical structure have faced
+the same issue. This is why the dynamic low-stretch spanning trees
+algorithm of \cite{ForsterG19} has $O(\sqrt{n})$ update time. Chechik
+and Zhang \cite{ChechikZ20} fixed this issue and improved the update
+time of \cite{ForsterG19} to $n^{o(1)}$. However, they only require
+each cluster $U\in\uset$ to have a small diameter of $\tilde{O}(1/\phi)$,
+which is a much weaker guarantee than being a $\Omega(\phi)$-expander.
+Unfortunately, their technique is specific to this weaker guarantee
+(and is also inherently amortized). In the dynamic minimum spanning
+forests algorithm by Nanongkai et al.~\cite{NanongkaiSW17}, they
+require each cluster to be an expander like us, and can only guarantee
+$\Omega(1/\phi)$ recourse per update. As we mentioned in \Cref{sec:related},
+they fix the issue using an ad-hoc and complicated tool tailored to (minimum) spanning forests. Below, we will see how the $(\alpha,\phi)$-decomposition
+allows us to bound the recourse in a simple way.
+
+\begin{comment}
+The expander pruning algorithm suggests a natural approach for maintaining
+$(\alpha,\phi)$-decomposition with slack $38$. Let $\uset=\{U_{1},\dots,U_{k}\}$
+be an $(\alpha,\phi)$-decomposition where $G[U_{i}]^{\alpha/\phi_{i}}$
+is a $\phi_{i}$-expander. Given an edge update to $U_{i}$, we maintain
+a pruned set $P_{i}\subset U_{i}$ so that $G[U_{i}-P_{i}]^{\alpha/\phi_{i}}$
+is a $(\phi_{i}/38)$-expander, and add a set of singletons $\{u\mid u\in P_{i}\}$
+into the partition $\uset$. 
+
+If the total number of updates is $O(\phi^{2}\vol(G))$, then we have
+that $\sum_{i=1}^{k}\vol_G(P_{i})=O(\phi\vol(G))$. It is ea 
+
+with the following guarantee. 
+
+Suppose that $G[U]^{w}$ is a $\phi$-expander for some $w=\Omega(1/\phi)$.
+Suppose that there is a
+
+there are $k$ edges updates to the underlying graph $G$ where all
+these edges have at least one endpoint in $U$. Then, the algorithm
+outputs the set $P$ where $\vol_{G}(P)=O(k/\phi)$ and $E_{G}(P,U\setminus P)=O(k)$.
+Most importantly, 
+
+As $t=\Omega(\log_{1/\phi}m)$, we must have $\rho=(1/\phi)^{o(1)}$
+otherwise the update time is $m^{\Omega(1)}$.
+\end{comment}
+
+\paragraph{One-batch Updates.}
+First, let us simplify the situation even more by assuming that all
+$k_{1}$ updates are simultaneously given to $U_{1}$ in \emph{one
+	batch}. We will also need a slight generalization of $(\alpha,\phi)$-decomposition
+defined on a subset of vertices here, instead of the whole graph.
+For a set $P\subseteq V$, an \emph{$(\alpha,\phi)$-decomposition
+	of $P$ in $G$ }is a partition $\uset'=\{U'_{1},\dots,U'_{k}\}$
+of $P$ that satisfies the properties of the $(\alpha,\phi)$-decomposition,
+except that Property \ref{enu:boundary} is now $\sum_{i=1}^{k}|E(U'_{i},V\setminus U'_{i})|\le O(|E(P,V\setminus P)|)+\tilde{O}(\phi\vol_G(P))$.
+Note that the term $\tilde{O}(\phi\vol_G(P))=\tilde{O}(\phi m)$ as
+before when $P=V$ and the term $O(|E(P,V\setminus P)|)$ is unavoidable. 
+
+Now, we describe the algorithm. Given the batch of $k_{1}$ updates,
+we compute the pruned set $P_{1}\subseteq U_{1}$. Then, we compute
+an $(\alpha,\phi)$-decomposition of $P_{1}$ in $G$ and obtain a
+partition $\uset'=\{U'_{1},\dots,U'_{k'}\}$ of $P_{1}$. Finally,
+we replace $U_{1}$ in $\uset$ with $\{U_{1}\setminus P_{1},U'_{1},\dots,U'_{k'}\}$.
+It follows from the description that the updated $\uset$ is an $(\alpha,\phi)$-decomposition
+of $G$ with slack at most $38$.
+
+The key step is to bound the total recourse, which is at most 
+\[
+\sum_{i=1}^{k}|E(U'_{i},V\setminus U'_{i})|\le O(|E(P_{1},V\setminus P_{1})|)+\tilde{O}(\phi\vol_G(P_{1})).
+\]
+Recall that, by the pruning algorithm, $\vol_G(P_{1})\le O(k_{1}/\phi)$
+and $|E_G(P_{1},U\setminus P_{1})|\le O(k_{1})$. So it remains to bound
+$|E_G(P_{1},V\setminus U_{1})|$. This is where we exploit Property
+\ref{enu:linked} of the $(\alpha,\phi)$-decomposition. Before any
+update, observe that 
+\[
+|E_G(P_{1},U_{1}\setminus P_{1})|\ge\phi_{1}\vol_{G^{\alpha/\phi_{1}}[U_{1}]}(P_{1})\ge\phi_{1}\cdot\frac{\alpha}{\phi_{1}}|E_G(P_{1},V\setminus U_{1})|
+\]
+where the first inequality is because $G[U_{1}]^{\alpha/\phi_{1}}$
+was a $\phi_{1}$-expander and we assume $\vol_{G[U_{1}]^{\alpha/\phi_{1}}}(P_{1})\le\vol_{G[U_{1}]^{\alpha/\phi_{1}}}(U_{1}\setminus P_{1})$
+(as $k_{1}$ is small enough), and the second inequality is by the
+definition of $G[U_{1}]^{\alpha/\phi_{1}}$. So we have $|E_G(P_{1},V\setminus U_{1})|\le O(k_{1}/\alpha)$
+after the updates, because $|E_G(P_{1},U\setminus P_{1})|\le O(k_{1})$
+and there are $k_{1}$ updates. This implies that the total recourse
+is $O(k_{1}/\alpha)+\tilde{O}(k_{1})$, which is $\tilde{O}(1/\alpha)$
+amortized. 
+
+\Cref{thm:decomp} shows that the decomposition $\uset'$ of $P_{1}$ can be computed
+in $\tilde{O}(|E_G(P_{1},V\setminus P_{1})|/\phi^{2}+\vol_G(P)/\phi)=\tilde{O}(k_{1}/(\alpha\phi^{2}))$
+time. Also, the total time for pruning is $\tilde{O}(\vol_G(P)/\phi)=\tilde{O}(k_{1}/\phi^{2})$.
+So the amortized update time is $\tilde{O}(1/(\alpha\phi^{2}))$.
+Plugging these bounds into the reduction, the update time for maintaining
+an $(\alpha,\phi)$-expander hierarchy is $\tilde{O}(1/\alpha)^{t}\cdot\tilde{O}(1/(\alpha\phi^{2}))=n^{o(1)}$.
+
+\paragraph{Removing Assumptions.}
+In fact, in the analysis above, we did not require a strong upper
+bound on $k_{1}\ll\phi^{2}\vol_G(U_{1})$, but we did require $k_{1}\le\phi_{1}\vol_G(U_{1})/2000$
+because the expander pruning algorithm can handle that many updates
+and we also need $\vol_{G[U_{1}]^{\alpha/\phi_{1}}}(P_{1})\le\vol_{G[U_{1}]^{\alpha/\phi_{1}}}(U_{1}\setminus P_{1})$.
+This requirement can be removed as follows. If $k_{1}>\phi_{1}\vol_G(U_{1})/2000$,
+then we just ``reset'' the cluster $U_{1}$ by computing an $(\alpha,\phi)$-decomposition
+$\uset'$ of $U_{1}$ in $G$. Then, we remove $U_{1}$ from $\uset$
+and add the new clusters in $\uset'$ to $\uset$. The key point is
+again to bound the recourse which is $\sum_{i=1}^{k}|E_G(U'_{i},V\setminus U'_{i})|\le O(|E_G(U_{1},V\setminus U_{1})|)+\tilde{O}(\phi\vol_G(U_{1}))=\tilde{O}(k_{1})$.
+This is where we exploit Property \ref{enu:sparse cut} of the $(\alpha,\phi)$-decomposition,
+which says $|E_G(U_{1},V\setminus U_{1})|=\tilde{O}(\phi_{1}\vol_G(U_{1}))=\tilde{O}(k_{1})$.
+So the amortized recourse is $\tilde{O}(1)$ in this case.
+
+To remove the assumption that all updates have an endpoint in $U_{1}$,
+we simply perform the same algorithm on each cluster $U_{i}\in\uset$.
+If the number of updates is larger than $\phi\vol(G)$, we just compute
+the $(\alpha,\phi)$-decomposition of the updated graph in $\tilde{O}(\vol(G)/\phi)$
+time so that Property \ref{enu:boundary} of the $(\alpha,\phi)$-decomposition
+is satisfied. In this case, the amortized recourse and update time
+is $\frac{O(\phi\vol(G))}{\phi\vol(G)}=\tilde{O}(1)$ and $\frac{\tilde{O}(\vol(G)/\phi)}{\phi\vol(G)}=\tilde{O}(1/\phi^{2})$
+respectively. 
+
+From all cases above, we conclude that, given an $(\alpha,\phi)$-decomposition
+$\uset$ of $G$ with no slack and one batch of updates, we obtain
+an $(\alpha,\phi)$-decomposition $\uset$ of $G$ with slack $38$
+with $\rho=\tilde{O}(1/\alpha)$ amortized recourse and $\tau=\tilde{O}(1/(\alpha\phi^{2}))$
+amortized update time. This implies an algorithm for an $(\alpha,\phi)$-expander
+hierarchy with slack $38$ and $O(\rho^{t}\tau)=2^{O(\log^{3/4}m)}$
+amortized update time.
+
+\paragraph{Sequence of Updates.}
+Lastly, we remove the final assumption that the updates are given
+in one batch. The main issue arises from the expander pruning algorithms.
+Recall that, to bound the recourse, it was enough to bound $O(|E_G(P,V\setminus P)|)+\tilde{O}(\phi\vol_G(P))$
+where $P$ is the pruned set of some cluster. However, given a sequence
+of updates to \Cref{thm:dynamic_expander_pruning}, the set $P$ is a dynamic set that changes through
+time. Although we can bound $O(|E_G(P,V\setminus P)|)+\tilde{O}(\phi\vol_G(P))$
+at any point of time, the total recourse throughout the algorithm can become much larger. To
+fix this, we use the known trick from \cite{NanongkaiSW17} (Section
+5.2.1) so that the resulting pruned set changes in a much more controlled
+way. 
+
+At a very high level, let $\psi=2^{O(\log^{1/2}m)}$ and $h=\log_{\psi}m=O(\log^{1/2}m)$.
+Our algorithm, called $\mlp$ from \Cref{sec:dynamic_expander_decomposition}, will partition $P=P_{h-1}\cup\dots\cup P_{0}$
+into $h$ parts such that, for each $i$, $\vol_G(P_{i})\le\vol_G(P_{i+1})/\psi$
+and $P_{i}$ can change only every $\psi^{i}$ updates. In words,
+the bigger the part, the less often it changes. At the end, $\mlp$
+has the amortized recourse $\rho=O(2^{O(\log^{1/2}m)}/\alpha)$ and
+update time $\tau=O(2^{O(\log^{1/2}m)}/\alpha\phi^{2})$. This bound
+still implies a dynamic $(\alpha,\phi)$-expander hierarchy with update
+time $O(\rho^{t}\tau)=2^{O(\log^{3/4}m)}$. However, with this technique,
+the slack of the maintained $(\alpha,\phi)$-decomposition become
+$s=38^{h}=2^{O(\log^{1/2}m)}$, which gives \Cref{thm:main}.
+
+\paragraph{Derandomization \& Deamortization.}
+The only randomized component in this paper is the cut-matching game
+\cite{khandekar2009graph,RackeST14} that is used in our static algorithm
+for computing an $(\alpha,\phi)$-decomposition. By plugging in the
+new deterministic balanced cut algorithm by Chuzhoy et al.~\cite{ChuzhoyGLNPS19det}
+into our framework, this immediately derandomizes the whole algorithm.
+
+We can also make our update time to be worst-case using the standard
+``building in the background'' technique (although this technique
+prevents us from explicitly maintaining the expander hierarchy). The
+reason we are allowed to do this is as follows. The only component
+that is inherently amortized is the expander pruning algorithm from
+\Cref{thm:dynamic_expander_pruning}. However,
+\Cref{thm:dynamic_expander_pruning} is only called by $\mlp$, and we can apply
+the ``building
+in the background'' technique to each level of the algorithm, so
+that the input to \Cref{thm:dynamic_expander_pruning} is always in one-batch (not a sequence of updates) and so the running time is worst-case. For other parts of the
+algorithms, it is clear when the algorithm needs to spend a lot of
+time to reset or re-preprocess the graph, so we can apply ``building
+in the background'' in a straight-forward manner.
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "main_RaeckeTree.tex"
+%%% End:

@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+
+\input{header.tex}
+
+
+\title{Fully-Dynamic Graph Sparsifiers Against an Adaptive Adversary}
+
+
+\usepackage{authblk}
+\makeatletter
+\renewcommand\AB@affilsepx{, \protect\Affilfont}
+\makeatother
+
+
+\author[1]{Aaron Bernstein}
+\author[2]{Jan van den Brand}
+\author[3]{Maximilian Probst Gutenberg}
+\author[2]{Danupon Nanongkai}
+\author[4]{Thatchaphol Saranurak\thanks{Work partially done while at KTH}}
+\author[5]{Aaron Sidford}
+\author[6]{He Sun}
+
+\affil[1]{Rutgers University}
+\affil[2]{KTH Royal Institute of Technology}
+\affil[3]{University of Copenhagen}
+\affil[4]{TTIC}
+\affil[5]{Stanford University}
+\affil[6]{University of Edinburgh}
+
+
+\date{}
+
+
+
+
+
+
+\begin{document}
+
+\begin{titlepage}
+	\maketitle
+	\pagenumbering{gobble}
+	\ifdefined\ShowComment
+	\begin{center}
+		{\centering\huge\textcolor{red}{DEBUG VERSION}}
+	\end{center}
+	\fi
+	\input{abstract}
+
+	
+	\newpage 
+	
+	\setcounter{tocdepth}{2}
+	\tableofcontents
+	
+\end{titlepage}
+\pagenumbering{arabic}
+
+\part{Background}
+\input{Introduction.tex}
+\input{organization}
+\input{overview.tex}
+\input{preliminaries.tex}
+\part{Reduction to Expanders \label{part:reduction}}
+\input{part2outline.tex}
+
+\input{amortizedblackbox.tex}
+\input{uniformdegreeblackbox.tex}
+
+\input{pruning.tex}
+\input{eppstein.tex}
+\input{blackbox.tex}
+
+\part{Dynamic Sparsifiers\label{part:algorithm}}
+
+\input{adaptiveSparsifiers.tex}
+
+\input{spectral.tex}
+
+\part{Applications\label{part:application}}
+\input{shortest_path.tex}
+\input{effective_resistance.tex}
+\input{multiflow.tex}
+
+\section*{Acknowledgement}
+We thank Julia Chuzhoy and Gramoz Goranci for discussions. 
+
+This project has received funding from the European Research Council (ERC) under the European
+Unions Horizon 2020 research and innovation programme under grant agreement No 715672. Danupon
+Nanongkai was also partially supported by the Swedish Research Council (Reg. No. 2015-04659 and 2019-05622). He Sun is supported by EPSRC Early Career Fellowship~(EP/T00729X/1). Aaron Bernstein is supported by NSF Award 1942010 and the Simon's Group for Algorithms \& Geometry. Maximilian Probst Gutenberg is supported by Basic Algorithms Research Copenhagen (BARC), supported by Thorup's Investigator Grant from the Villum Foundation under Grant No. 16582.
+
+
+
+\newpage
+\part{Appendices}
+\appendix
+
+\input{appendix.tex}
+\input{spectral_sideresult.tex}
+\input{multiflow_proof.tex}
+\input{table.tex}
+
+\bibliographystyle{alpha}
+\bibliography{bibliography}
+
+\end{document}

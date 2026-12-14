@@ -1,0 +1,55 @@
+\section{Preliminaries}
+
+\paragraph{Vectors and matrices. } We denote vectors as bold lowercase letters $\xx$. For $\xx \in \R^n$ and $S \subseteq [n]$ we let $\xx(S)$ denote the sum of the entries of $\xx$ in the coordinates of $S$, i.e. $\xx(S) = \sum_{i \in S} \xx(i)$, and we let $\xx[S] \in \R^n$ denote $\xx$ restricted to $S$, i.e. $\xx[S](i) = \xx(i)$ if $i \in S$ and $\xx[S](i) = 0$ otherwise. We use $\mathbf{0}$ and $\mathbf{1}$ to denote the all-$0$ and the all-$1$ vectors respectively. We use $\mathbf{1}_u$ to denote the indicator vector which is zero everywhere but for coordinate $u$ where it is equal $1$. We use $\supp(\xx)$ to denote the set of coordinates of $\xx$ whose value is non-zero.
+
+\paragraph{Graphs.} In this article, we work with both undirected and directed graphs, uncapacitated and capacitated. An undirected capacitated graph $G=(V,E,\cc)$ consists of a vertex set $V$, an edge set $E$ where each edge is represented as a two-element set, i.e. if there is an undirected edge between $u$ and $v$ in $G$, then $\{u,v\} \in E$, and finally we have capacities $\cc \in \R^{|E|}_{\geq 0}$. We let $\mathbf{deg}_G$ denote the degree vector of graph $G$ where for each vertex $v \in V$, we have $\mathbf{deg}_G(v)$ equal to the number of edges incident to $v$. We denote by $\vol_G(S)$ for any $S \subseteq V$, the sum of degrees of vertices in $S$. We denote by $E(A, B)$ for any $A, B \subseteq V$ the set of edges in $E$ with one endpoint in $A$ and another in $B$. Further, we let $\partial_G(S)$ be the set of edges between $S$ and $V \setminus S$ in $G$. 
+
+For a directed graph $\dir{G} = (\dir{V}, \dir{E}, \dir{\cc})$, we have $\dir{V}$ again being the vertex set, and $\dir{E}$ be a set of two-tuples, where $(u,v) \in \dir{E}$ if and only if there is an edge directed from $u$ to $v$. We write $\dir{G} \gets \textsc{Directify}(G)$ to denote a transformation of an undirected graph $G$ into a directed (eulerian) graph where $\dir{V} = V$, $\dir{E} = \{ (u,v) | \{u,v\} \in E\}$ and each such tuple $(u,v)$ receives capacity $ \dir{\cc}(u,v) = \cc(\{u,v\})$. We let $\deg^{\text{out}}_{\dir{G}}$ be the out-degree vector of $\dir{G}$, i.e. the for vertex $v$, $\mathbf{deg^{out}}_{\dir{G}}(v)$ is the number of edges in $\dir{E}$ with tail $v$. We denote by $\dir{E}(A, B)$ for any $A, B \subseteq V$ the set of edges in $E$ with tail in $A$ and head in $B$. Given any set $S \subseteq V$, we let $\dir{G}[S]$ denote the graph induced by the vertex set $S$.
+
+For convenience, we extend the capacity functions $\cc$/ $\dir{\cc}$ to all two-element sets $\{u,v\} \subseteq V$/ tuples $(u,v) \in V^2$ to be zero everywhere where it is not defined. 
+
+
+
+\paragraph{Expanders. } We call a graph a $\phi$-expander (with respect to conductance) if, for every non-empty set $S \subset V$ where $\vol_G(S) \leq \vol_G(V \setminus S)$, we have $E(S, V \setminus S) \geq \phi \vol_G(S)$. We define expansion with respect to the starting volume for decremental graphs, which will be the suitable measure throughout this article. 
+
+
+\begin{definition}[Decremental Expander Graph]
+    \label{def:pruned_exp}
+    We call a graph $G = (V, E)$ possibly undergoing a sequence of edge and vertex deletions, a $\phi$-expander, if for all $S \subset V$ so that $\vol_{G^{(0)}}(S) \leq \vol_{G^{(0)}}(S \setminus V)$ we have $|E(S, V \setminus S)| \geq \phi \vol_{G^{(0)}}(S)$ where $G^{(0)}$ denotes the initial graph $G$ before any deletions happened.
+\end{definition}
+
+Notice that measuring with respect to the starting volume implies that a decremental expander graph $G$ is also an expander with respect to conductance because the starting volume of a set is an over-estimate of the current volume of said set. 
+
+\paragraph{Flows.} For flows, we only consider directed, capacitated graphs $\dir{G} = (\dir{V}, \dir{E}, \dir{\cc})$. We call a (pre-)flow $\ff \in \R^{\dir{E}}$ feasible if $\mathbf{0} \leq \ff \leq \dir{\cc}$. We let $\dd \in \R^{V}$ denote a demand vector, where positive entries correspond to sources and negative entries to sinks. We consider demands with non-positive sum, i.e. where we have at least as much sink capacity as source capacity. 
+
+We let $\BB_{\dir{G}} \in \R^{V \times \dir{E}}$ be the edge-vertex incidence matrix 
+\begin{align*}
+    \BB_{\dir{G}}(v, e) = \begin{cases} 
+        -1 & \text{if } e = (u,v) \\
+        1 & \text{if } e = (v,u) \\
+        0 & \text{otherwise}
+    \end{cases}
+\end{align*}
+Observe that $(\BB_{G} \ff)(v)$ is precisely the net flow going out of $v$.
+Let $\ss \in \R^V$ be a \emph{source function} which indicates, for each vertex $v$, the amount of flow initialized at $v$. 
+Let $\tt \in \R^V_{\ge 0}$ be a \emph{sink function} which indicates, for each vertex $v$, the sink capacity that $v$ can absorb. 
+Given a flow $\ff$ in $G$, we define the \emph{excess} $\xx_{\ss, \tt, G, \ff} = \max(\ss - \tt - \BB_{G} \ff, \veczero) \in \R^V$. 
+Intuitively, $\xx_{\ss, \tt, G, \ff}(v)$ measures the total amount of flow at $v$ that is not absorbed. 
+We omit some parameters in the subscript whenever it does not cause confusion.
+If $\xx_{\ss, \tt, G, \ff} = \veczero$, then we say that \emph{$\ff$ routes source $\ss$ to sink $\tt$}.
+
+For a subset $S$ of the vertices, we let the amount of source in $S$ refer to $\ss(S)$, i.e. the sum of the source values on vertices in $S$. 
+
+We define the residual graph to be $\dir{G}_{\ff} = (\dir{V}, \dir{E}_{\ff}, \dir{\cc}_{\ff})$ where we have $\cc_{\ff}(u,v) = \max\{0, \cc(u,v) - \ff(u,v) + \ff(v,u)\}$ for all $(u,v) \in V^2$, and $(u,v)$ in $\dir{E}_{\ff}$ if and only if $\cc_{\ff}(u,v) > 0$.
+
+\paragraph{Dinitz's Algorithm.} The blocking flow algorithm by Dinitz yields the following guarantee for our specific setting, which was first observed in \cite{orecchia2014flow}.
+
+\begin{fact}[Local Blocking Flow, See \cite{orecchia2014flow}]
+    \label{fct:dinitz}
+    Given a graph $\dir{G} = (\dir{V}, \dir{E}, \dir{\cc})$, demands $\ss - \tt = \dd \in \R^{V}$ with $\sum_i \dd(i) \leq 0$ for $\ss \in \R^V, \tt \in \R^V_{\geq 0}$, and a parameter $h \in \mathbb{N}_{> 0}$. Then, running Dinitz Algorithm for $h$ rounds yields a feasible pre-flow $\ff$ such that no path consisting of less than $h$ edges exists from any vertex $u$ with $\xx_{\ff}(u) > 0$ to any vertex $v$ with $\dd(v) + [\BB \ff](v) < 0$ in the residual graph $\dir{G}_{\ff}$.  
+    If $\tt \geq \deg_G/\lambda$ for some $\lambda \geq 1$, then Dinitz algorithm can be implemented in time $O(\lambda \cdot h \cdot \norm{\ss}_1)$.
+\end{fact}
+\begin{proof}
+    We say a vertex is explored if the blocking flow sends flow to at least one of its out edges. Whenever a vertex $v$ is explored (which can happen up to $h$ times) it absorbs at least $\deg_G(v)/\lambda$ flow, which can pay for these explorations. 
+\end{proof}
+

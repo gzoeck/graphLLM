@@ -1,0 +1,210 @@
+\section{Some Related Work}
+\label{sec:related}
+
+%One of the main idea for achieving these improvements is originated from multigrid methods.
+%These methods use a hierarchy of discretizations to precondition the Laplacian systems.
+%On ``smooth'' continuous domains, they have provable linear work and logarithmic depth guarantee.
+%For general SDD matrices, there is an algebraic multigrid method by Artem and Yvan~\cite{notay2012aggregation} that guranteed has constant convergence rate, however, no gurantee on the work per iteration.
+%Our algorithm uses the same idea of multigrid, reducing the Laplacian systems into a smaller but similar systems 
+%and shows how to obtain provable gurantee using the language of block-Cholesky factorization.
+%We note that the call structure of our algorithm has much in common with incomplete
+%elimination based solvers~\cite{krishnan2013efficient} and our convergence analysis is initially motivated by the F-smoothing in algebraic multigrid literature ~\cite[Sec A.5]{trottenberg2000multigrid}. 
+%We are hopeful that these connections suggest the practical value of our algorithm and 
+%indicate that there are much hidden overlaps between algorithmic graph theory and scientific computing to be explored.
+%
+%%
+%%Vaidya \cite{Vaidya} first demonstrated how to find a good preconditioner for Laplacian matrices. 
+%%Building on this, Spielman and Teng \cite{SpielmanTengLinsolve} discovered that through
+%%  the use of two constructions in graph theory---spectral sparsifiers and low stretch spanning trees---one
+%%  could design algorithms for solving such linear equations that run
+%%  in nearly-linear time.
+%%After one decade of research, Cohen \textit{et. al.} \cite{CohenKMPPRX} have recently designed algorithms that find $\epsilon$-approximate solutions to such
+%%  systems of equations in time $O (m \log^{1/2} n \log \epsilon^{-1})$.
+%%Peng and Spielman \cite{PengS14}
+%%  recently discovered the first parallel algorithms that require only poly-logarithmic time and nearly-linear work.
+
+
+Gaussian elimination solves systems of equations in a matrix $\AA$ by computing
+  lower and upper triangular matrices $\LL$ and $\UU$ so that $\AA = \LL \UU$.
+Equations in $\AA$ may then be solved by solving equations in $\LL$ and $\UU$,
+  which takes time proportional to the number of nonzero entries in those matrices.
+This becomes slow if $\LL$ or $\UU$ has many nonzero entries, with is often the case.
+
+Cholesky factorization is the natural symmetrization of this process: it writes symmetric
+  matrices $\AA$ as a product $\LL \LL^{T}$.
+Incomplete Cholesky factorizations \cite{ICC} instead approximate $\AA$ by a product of sparse matrices
+  $\LL \LL^{T}$ by strategically dropping some entries in the computation of Cholesky factors.
+One can then use these approximations as preconditioners to compute highly accurate solutions to systems in $\AA$.
+While this is a commonly used heuristic, there have been few general theoretical analyses of the performance of the resulting algorithms.
+Interestingly, Meijerink and van der Vorst \cite{ICC} analyze the performance of this algorithm on SDD matrices
+  whose underlying graph is a regular grid. 
+
+SDD linear systems have been extensively studied in scientific computing
+  as they arise when solving elliptic partial differential equations.
+% The close connection between these problems was shown by Boman et al.~\cite{BomanHV04}.
+Multigrid methods have proved very effective at solving the resulting systems.
+Fedorenko~\cite{fedorenko1964speed} gave the first multigrid method for SDD systems
+  on regular square grids and  proved that it is an nearly-linear time algorithm.
+Multigrid methods have since been used to solve many types of linear systems
+  \cite{brandt1977multi,hackbusch1985multi},
+  and have been shown to solve special systems in 
+  linear work and logarithmic depth \cite{nicolaides1978multigrid,hackbusch1982multi} under some smoothness assumptions.
+Recently, Artem and Yvan~\cite{napov2012algebraic} gave the first algebraic multigrid method
+  with a guranteed convergence rate.
+However, to the best of our knowledge, a worst-case nearly-linear work bound
+  has not been proved for any of these algorithms.
+
+Our algorithm is motivated both by multigrid methods and incomplete Choleksy factorizations.
+Both exploit the fact that elimination operations in SDD matrices result in SDD matrices.
+That is, Schur complements of SDD matrices result in SDD matrices with fewer vertices.
+However, where multigrid methods eliminate a large fraction of vertices at each level,
+  our algorithms eliminate a small but constant fraction.
+The main novelty of our approach is that we sparsify the resulting Schur complement.
+A heuristic approach to doing this was recently studied by 
+  Krishnan, Fattal, and Szeliski \cite{krishnan2013efficient}.
+
+
+\dan{I cut a lot from this.}
+
+% A notion that exists in both of these settings is the Schur complement when
+% we remove a block of vertices.
+% This idea allow us to solve a large SDD systems by another SDD systems
+% with fewer variables (and possibly more non zero elements).
+% Our result is built on the application of Schur complements, and as
+% a result is closely connected to both block Cholesky factorization and multigrid methods.
+% From this perspectively, our key new idea is one developed
+% during the study of SDD linear system solvers: spectral sparsification~\cite{SpielmanT11,SpielmanS08:journal}.
+% This idea allows us to approximate a dense SDD systems by another SDD systems with
+% same number of variables and fewer non-zero elements.
+% It also has wide ranges of applications in randomized numerical
+%  algorithms~\cite{DrineasMM06}.
+%%
+%%In this paper, we combine both spectral sparsification and approximate schur complement and prove that linear work and nearly-logarithmic depth solvers \yintat{log or log2?} exist for these linear systems. Also, we show how to find solvers that are almost as good in poly-logarithmic time and nearly-linear work.
+%%
+
+
+
+%%
+
+% As our algorithm revolves around Schur complements, it has natural
+% interpretations as both an incomplete Cholesky factorization algorithm,
+% and as a multigrid algorithm.
+% %. On the practical aspect, our algorithm looks similar to the multigrid methods (excluding the construction algorithm). 
+% We showed how to create a hierarchy of graphs that is similar to the multi-grids
+% used in the multigrid methods 
+% and showed how to compute a spectral sparsification of schur complement of graph Laplacians in nearly linear work and poly-logarithmic depth. These components may be of independent interest.
+% Since both of these methods are usually very efficient and suitable to very large scale purpose,
+% we are hopeful that this connection suggest the practical value of our algorithm.
+
+% As Schur complements are more immediate in from the perspective of partial
+% Cholesky factorizations, we will take this view throughout the rest of this paper,
+% and give a higher level discussion of the connection to multigrid algorithms in
+% the rest of this section.
+% \todo{say more about multigrid}
+%%
+%%\section{Introduction (I am trying to rewrite intro)}
+%%
+%%
+%%A matrix $A$ is diagonally dominant if each of its diagonal entries is
+%%  at least the sum of the absolute values of the off-diagonal entries in
+%%  its row. 
+%%The most famous symmetric, diagonally dominant matrices
+%%  are the Laplacian matrices of graphs: those with non-positive off-diagonal
+%%  such that every diagonal is exactly equal to the sum of the absolute values
+%%  of the off-diagonal entries in its row.
+%%Laplacian and SDD matrices arise in many applications, including the solution
+%%  of optimization problems such as maximum flow \cite{ChristianoEtAl,KelnerMillerPeng,LeeRS13,Madry13},
+%%  minimium cost flow \cite{daitch2008faster,lsMaxflow},
+%%  semi-supervised learning \cite{Zhu03},
+%%  and the solution of elliptic PDEs \cite{BomanHV04}.
+%%There have been incredible advances in the design of algorithms for 
+%%  solving systems of linear equations in Laplacian and symmetric, diagonally dominant (SDD) matrices 
+%%  in both theoretical computer science and scientific computing.
+%%========= I didn't change the thing afterward ============
+%%
+%%
+%%We begin this paper by proving that every SDD matrix $A$ has a sparse approximate inverse.
+%%That is, $A$ can be approximated by a product of the form $\UU^T \DD \UU$ where $\UU$
+%%an upper-triangular matrix with $O (n)$ nonzero entries \yintat{why O(n)?} and $D$ is a
+%%  block-diagonal matrix whose inverse has $O (n)$ nonzeros, where $n$
+%%  is the dimension of $A$.
+%%We produce this factorization by sparsifying
+%%  block-Cholesky factorizations.
+%%This leads to
+%%  an algorithm that finds $\epsilon$-approximate solutions to
+%%  equations in $A$ in time $O (m \log \epsilon^{-1})$, where $m$ is
+%%  the number of non-zero entries in $A$.
+%%This algorithm can be implemented in parallel in depth $O (\log^{1+\alpha} n \log \epsilon^{-1})$,
+%%  for any constant $\alpha > 0$, without increasing the work.
+%%While we can construct these algorithms in polynomial time for a given
+%%  $A$, we do not yet have an efficient parallel algorithm to do so.
+%%
+%%%The call structure of our algorithm has much in common with incomplete
+%%%elimination based solvers~\cite{krishnan2013efficient}.
+%%%Our convergence analysis is initially motivated by the F-smoothing in algebraic multigrid literature ~\cite[Sec A.5]{trottenberg2000multigrid}. 
+%%%also similar to those of
+%%%multigrid algorithms~\cite{notay2012aggregation}.
+%%%However, we are able to keep all graphs sparse in a provable
+%%%manner through the use of spectral sparsifiers.
+%%
+%%
+%%We then proceed to show variants of this solver that
+%%can be computed efficiently in parallel.
+%%In Section~\ref{sec:efficientSubset}, we show that the subset that we
+%%remove can be chosen using a randomized algorithm, at the cost
+%%of a constant factor increase in the number of steps.
+%%In section~\ref{sec:vertexSparsify}, we given an efficient algorithm for
+%%approximating a sparse approximation of the graph after eliminating
+%%a block of vertices.
+%%These two components gives a nearly-linear work parallel algorithm
+%%when combined with efficient parallel spectral sparsification algorithms.
+%%We describe this routine in~\ref{sec:algo}, and also show a recursive
+%%framework that invokes the solver on a smaller graph to sparsify a larger one.
+%%
+%%
+%%The recursive routine leads to the current most efficient stand-alone
+%%algorithm.\todo{refer to chart?}
+%%The approach of recursing on solvers to sparsify matrices of the same
+%%class may also be of independent interest.
+%%The performances of these algorithms can all be improved when combined
+%%with subgraph preconditioners built using trees.
+%%We omit these tradeoffs in anticipation of further improvements in the near
+%%future.
+%%\richard{Is this a reasonable thing to say?}
+%%
+%%
+%% then show that similar solvers can be constructed effi solvers that we can construct efficiently in
+%%
+%%\richard{The later bounds can be improved by chaining
+%%with sequential solvers.
+%%We need to somehow say that these
+%%are the best obtainable as stand-alone algorithms.}
+%%
+%%
+%%\begin{figure}[h]
+%%\begin{centering}
+%%\begin{tabular}{|c|c|c|c|c|}
+%%\hline 
+%%\multirow{1}{*}{Theorem} & Sparsifier size &  & \multicolumn{1}{c|}{Preprocess} & \multicolumn{1}{c|}{Solve}\tabularnewline
+%%\hline 
+%%\multirow{2}{*}{\ref{thm:result_BSS}} & \multirow{2}{*}{$O(n)$} & Work & \multirow{2}{*}{$O(\poly(m))$} & $O(m)$\tabularnewline
+%%\cline{3-3} \cline{5-5} 
+%% &  & Depth &  & $O(\log^{2}n\log\log n)$\tabularnewline
+%%\hline 
+%%\multirow{2}{*}{\ref{thm:spanner_result}} & \multirow{2}{*}{$O(n\log n)$} & Work & $O(\cdots)$ & $O(m+n\log n)$\tabularnewline
+%%\cline{3-5} 
+%% &  & Depth & $O(\cdots)$ & $O(\log^{2}n\log\log n)$\tabularnewline
+%%\hline 
+%%\multirow{2}{*}{\ref{thm:non_combin_result}} & \multirow{2}{*}{$O(n\log^{1+o(1)}n)$} & Work & $O(m\log n+n\log^{2+o(1)}n)$ & $O(m+n\log^{1+o(1)}n)$\tabularnewline
+%%\cline{3-5} 
+%% &  & Depth & $O(n^{o(1)})$ & $O(\log^{2}n\log\log n)$\tabularnewline
+%%\hline 
+%%\end{tabular}
+%%\par\end{centering}
+%%
+%%
+%%\protect\caption{Our main results. 
+%%There is a $\log \epsilon^{-1}$ term for the depth and work of solve.
+%%\label{fig:main_result}}
+%%\end{figure}
+%%

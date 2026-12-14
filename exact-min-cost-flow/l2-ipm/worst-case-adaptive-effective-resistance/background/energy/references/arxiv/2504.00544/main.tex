@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+\input{defs}
+\usepackage{fullpage}
+\newcommand{\paper}[2]{\href{file://refs/#1.pdf}{#1: #2}}
+\newcommand{\papershort}[1]{\href{file://refs/#1.pdf}{#1}}
+
+\newcommand{\todo}[1]{{\bf \color{red} TODO: #1}}
+\newcommand{\todolow}[1]{{\bf \color{o range} TODOLOW: #1}}
+
+\newcommand{\thatchaphol}[1]{{\bf \color{DarkRed} Thatchaphol: #1}}
+\def\tfootnote#1{\marginpar{$\leftarrow$\fbox{TS}}\footnote{$\Rightarrow$~{\sf\textcolor{purple}{#1 --Thatchaphol}}}}
+\newcommand{\mprobst}[1]{{\bf \color{Red} Max: #1}}
+\newcommand{\simon}[1]{{\bf \color{olive} Simon: #1}}
+\renewcommand{\tfootnote}[1]{{\bf \color{olive} Thatchaphol: #1}}
+
+\renewcommand{\thatchaphol}[1]{}
+\renewcommand{\tfootnote}[1]{}
+\renewcommand{\mprobst}[1]{}
+\renewcommand{\simon}[1]{}
+
+
+\DeclareMathOperator{\dirlap}{dirlap}
+\DeclareMathOperator{\outdef}{outdef}
+\DeclareMathOperator{\outexc}{outex}
+\DeclareMathOperator{\cost}{cost}
+\DeclareMathOperator{\polylog}{polylog}
+
+\DeclareMathOperator{\cutval}{cut\_val}
+\DeclareMathOperator{\mincut}{mincut}
+\DeclareMathOperator{\vol}{\mathbf{vol}}
+\DeclareMathOperator{\dist}{dist}
+
+\DeclareMathOperator{\supp}{supp}
+
+\newcommand\dir{\overrightarrow}
+\newcommand*\samethanks[1][\value{footnote}]{\footnotemark[#1]}
+
+
+
+\title{Expander Pruning with Polylogarithmic Worst-Case Recourse and Update Time}
+\author{Simon Meierhans\thanks{The research leading to these results has received funding from grant no. 200021 204787 of the Swiss National Science Foundation. Simon Meierhans is supported by a Google PhD Fellowship.} \\
+ETH Zurich \\
+mesimon@inf.ethz.ch 
+\and  
+Maximilian Probst Gutenberg\samethanks[1] \\
+ETH Zurich \\
+maximilian.probst@inf.ethz.ch
+\and
+Thatchaphol Saranurak\thanks{
+       Supported by NSF Grant CCF-2238138. 
+        Part of this work was done while at INSAIT, Sofia University ``St. Kliment Ohridski'', Bulgaria. This work was partially funded from the Ministry of Education and Science of Bulgaria (support for INSAIT, part of the Bulgarian National Roadmap for Research Infrastructure).}\\
+University of Michigan\\
+thsa@umich.edu
+}
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Expander graphs are known to be robust to edge deletions in the following sense: for any online sequence of edge deletions $e_1, e_2, \ldots, e_k$ to an $m$-edge graph $G$ that is initially a $\phi$-expander, the algorithm can grow a set $P \subseteq V$ such that at any time $t$, $G[V \setminus P]$ is an expander of the same quality as the initial graph $G$ up to a constant factor and the set $P$ has volume at most $O(t/\phi)$. However, currently, there is no algorithm to grow $P$ with low \emph{worst-case} recourse that achieves any non-trivial guarantee.
+
+In this work, we present an algorithm that achieves near-optimal guarantees: we give an algorithm that grows $P$ only by $\tilde{O}(1/\phi^2)$ vertices per time step and ensures that $G[V \setminus P]$ remains $\tilde{\Omega}(\phi)$-expander at any time.\footnote{In this article, $\tilde{O}(\cdot)$ and $\tilde{\Omega}(\cdot)$ hide poly-logarithmic factors in the number of edges $m$.} Even more excitingly, our algorithm is extremely efficient: it can process each update in near-optimal \emph{worst-case} update time $\tilde{O}(1/\phi^2)$. This affirmatively answers the main open question posed in \cite{saranurak2021expander} whether such an algorithm exists.
+
+By combining our results with recent techniques in \cite{bernstein2022fully}, we obtain the first adaptive algorithms to maintain spanners, cut and spectral sparsifiers with $\tilde{O}(n)$ edges and polylogarithmic approximation guarantees, \emph{worst-case} update time and recourse. More generally, we believe that worst-case pruning is an essential tool for obtaining worst-case guarantees in dynamic graph algorithms and online algorithms.
+\end{abstract}
+
+
+\newpage
+
+\tableofcontents
+\pagebreak
+
+\input{introduction}
+\input{overview}
+\input{preliminaries}
+\input{framework}
+\input{low_recourse_pruning}
+\input{fast_low_recourse_pruning}
+
+\newpage
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}

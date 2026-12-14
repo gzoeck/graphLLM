@@ -1,0 +1,54 @@
+# Fully dynamic effective resistance and electrical energy
+
+[Main proof, 8 pages](worst-case-adaptive-effective-resistance.pdf) · [TeX](worst-case-adaptive-effective-resistance.tex) · [Proof guide](PROOF-GUIDE.md) · [Supporting manuscripts](MANUSCRIPTS.md)
+
+**Each edge insertion, deletion and query takes $n^{o(1)}$ worst-case time.** The data structure gives a $(1+\varepsilon)$ approximation against an adaptive adversary that can choose the next operation after seeing every previous answer. Theorem 1.1 treats effective resistance. The final paragraph of Section 4 extends the same bounds to electrical energy for sparse demands.
+
+## Problem
+
+Let $G=(V,E)$ be an undirected multigraph on $n$ named vertices with positive conductances $w_e$. Orient the edges arbitrarily, let $B$ be the vertex-by-edge incidence matrix and define
+
+$$
+\mathcal E_G(d)=\min_{Bf=d}\sum_{e\in E}\frac{f_e^2}{w_e},
+\qquad R_G(s,t)=\mathcal E_G(\mathbf e_s-\mathbf e_t).
+$$
+
+An infeasible demand has energy $+\infty$. In particular, $R_G(s,t)=+\infty$ for disconnected vertices and $R_G(s,s)=0$. Updates insert an edge with a word-sized identifier or delete a live edge by its identifier. Components may split and rejoin.
+
+## Theorem 1.1 · Worst-case time under adaptive updates
+
+Fix constants $a,b,c>0$ and $0<\beta<1/10$. Set $x=\log(2n)$. Let $m_0$ count the initial edges and $q$ count all subsequent updates and queries. Assume $m_0+q\le(2n)^a$, positive rational conductances encoded in $O(x^b)$ bits, and $x^{-\beta}\le\varepsilon\le1$.
+
+There is a randomized online data structure using $\Theta(x)$-bit words, charging for multiword arithmetic, with the following bounds.
+
+| Operation | Word operations |
+| --- | --- |
+| Initialization | $(m_0+n)n^{o(1)}$ |
+| Each insertion or deletion | $\exp(O(x^{3/4}))=n^{o(1)}$ worst case |
+| Each resistance or sparse energy query | $\exp(O(x^{3/4}))=n^{o(1)}$ worst case |
+
+For every adversary using the history of answers, with probability at least $1-(2n)^{-c}$, **all answers are correct simultaneously**. For every finite resistance, the answer satisfies
+
+$$
+\frac{R_G(s,t)}{1+\varepsilon}
+\le\widehat R(s,t)\le(1+\varepsilon)R_G(s,t).
+$$
+
+Disconnected queries return $+\infty$. Deterministic time limits may be imposed on each operation, counting any overrun as a failure.
+
+## Extension · Sparse electrical-energy queries
+
+Under the same hypotheses, let each query specify a rational demand $d$ with $x^{O(1)}$ nonzero entries, each of $x^{O(1)}$ bits. The same preprocessing, worst-case operation and simultaneous probability bounds apply. The answer is $+\infty$ if some connected component has nonzero total demand. Otherwise,
+
+$$
+\frac{\mathcal E_G(d)}{1+\varepsilon}
+\le\widehat{\mathcal E}(d)\le(1+\varepsilon)\mathcal E_G(d).
+$$
+
+## Connection to the ℓ₂ IPM
+
+This is a separate result from the work on adaptive electrical data structures for the [ℓ₂ IPM](../README.md). The flow proof uses [scheduled current and voltage updates](../currents-and-voltages/README.md) backed by [adaptive Schur complements](../adaptive-graph-algorithms/README.md). The oracle here supports an online sequence of arbitrary edge insertions, deletions and scalar queries.
+
+The reduction uses [Theorem 119 in Section 30 of the Schur manuscript](manuscripts/adaptive-schur-arbitrary-k.pdf) and its [source](manuscripts/adaptive-schur-arbitrary-k.tex). Each level forwards only polylogarithmically many edits per operation. A replacement is built and brought up to date while its predecessor continues to serve queries. This schedule gives the worst-case bound. The [earlier adaptive energy proof](background/energy/README.md) gives a total-work bound.
+
+[Graph algorithms overview](../../../README.md)

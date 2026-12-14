@@ -1,0 +1,1072 @@
+\section{Weighted Expander Constructions}
+\label{sec:weightedExp}
+
+\def\edg#1{\pmb{\boldsymbol{[}} #1 \pmb{\boldsymbol{]}}}
+\def\edgu#1{\pmb{\boldsymbol{(}} #1 \pmb{\boldsymbol{)}}}
+
+
+In this section, we give a linear time algorithm for computing linear
+  sized spectral sparsifiers of complete and bipartite
+  product demand graphs.
+Recall that the \textit{product demand graph} with vertex set $V$ and demands $\dd : V \rightarrow \mathbb{R}_{> 0}$
+  is the complete graph
+  in which the weight of edge $(u,v)$ is the product $d_{u} d_{v}$.
+Similarly, the \textit{bipartite demand graph} with vertex set $U \union V$
+  and demands $\dd : U \union V \rightarrow \mathbb{R}_{> 0}$ is the
+  complete bipartite graph on which the weight of the edge $(u,v)$ is the product $d_{u} d_{v}$.
+Our routines are based on reductions to the unweighted, uniform case.
+In particular, we
+\begin{itemize}
+\item [1.] Split all of the high demand vertices into many vertices that all have the same demand.
+  This demand will still be the highest.
+
+\item [2.] Given a graph in which almost all of the vertices have the same highest demand,
+  we \begin{itemize}
+\item [a.] drop all of the edges between vertices of lower demand,
+\item [b.] replace the complete graph between the vertices of highest demand with an expander, and
+\item [c.] replace the bipartite graph between the high and low demand vertices with
+  a union of stars.
+\end{itemize}
+\item [3.] To finish, we merge back together the vertices that split off from each original vertex.
+\end{itemize}
+
+We start by showing how to construct the expanders that we need for step (2b).
+We state formally and analyze the rest of the algorithm for the
+  complete case in the following two sections.
+We explain how to handle the bipartite case in Section \ref{subsec:bipartite}.
+
+Expanders give good approximations to unweighted complete graphs,
+  and our constructions will use the spectrally best expanders---Ramanunan graphs.
+These are defined in terms of the eigenvalues of their adjacency matrices.
+We recall that the adjacency matrix of every $d$-regular graph has eigenvalue $d$
+  with multiplicity $1$ corresponding to the constant eigenvector.
+If the graph is bipartite, then it also has an eigenvalue of $-d$ corresponding
+  to an eigenvector that takes value $1$ on one side of the bipartition and $-1$
+  on the other side.
+These are called the \textit{trivial} eigenvalues. 
+A $d$-regular graph is called a Ramanujan graph if all of its non-trivial eigenvalues
+  have absolute value at most $2 \sqrt{d-1}$.
+Ramanujan graphs were constructed independently by Margulis~\cite{Margulis88}
+  and Lubotzky, Phillips, and Sarnak~\cite{LPS}.
+The following theorem and proposition summarizes part of their results.
+
+\begin{theorem}\label{thm:LPS}
+Let $p$ and $q$ be unequal primes congruent to $1$ modulo 4.
+If $p$ is a quadratic residue modulo $q$, then there is a non-bipartite
+  Ramanujan graph of degree $p+1$ with $q^{2} (q-1)/2$ vertices.
+If $p$ is not a quadratic residue modulo $q$, then there is a bipartite
+  Ramanujan graph of degree $p+1$ with $q^{2} (q-1)$ vertices.
+\end{theorem}
+
+The construction is  explicit.
+
+\begin{proposition}\label{pro:LPS}
+If $p < q$, then
+  the graph guaranteed to exist by Theorem~\ref{thm:LPS} can be constructed in
+  parallel depth $O (\log n)$ and work $O (n)$, where $n$ is its number of vertices.
+\end{proposition}
+\begin{proof}[Sketch of proof.]
+When $p$ is a quadratic residue modulo $q$, the graph is a Cayley graph of
+  $PSL (2,Z/qZ)$.
+In the other case, it is a Cayley graph of $PGL (2,Z/qZ)$.
+In both cases, the generators are determined by the $p+1$ solutions
+  to the equation $p = a_{0}^{2} + a_{1}^{2} + a_{2}^{2} + a_{3}^{2}$
+  where $a_{0} > 0$ is odd and $a_{1}, a_{2}$, and $a_{3}$ are even.
+Clearly, all of the numbers $a_{0}$, $a_{1}$, $a_{2}$ and $a_{3}$
+  must be at most $\sqrt{p}$.
+So, we can compute a list of all sums $a_{0}^{2} + a_{1}^{2}$
+  and all of the sums $a_{2}^{2} + a_{3}^{2}$
+  with work $O (p)$, and thus a list of all $p+1$
+  solutions with work $O (p^{2}) < O (n)$.
+
+As the construction requires arithmetic modulo $q$, it is convenient
+  to compute the entire multiplication table modulo $q$.
+This takes time $O (q^{2}) < O (n)$.
+The construction also requires the computation of a square root of $-1$
+  modulo $q$, which may be computed from the multiplication table.
+Given this data, the list of edges attached to each vertex of the graph
+  may be produced using linear work and logarathmic depth.
+\end{proof}
+
+For our purposes, there are three obstacles to using these graphs:
+\begin{itemize}
+\item [1.] They do not come in every degree.
+\item [2.] They do not come in every number of vertices.
+\item [3.] Some are bipartite and some are not.
+\end{itemize}
+We handle the first two issues by observing that the primes
+  congruent to 1 modulo 4 are sufficiently dense.
+To address the third issue, we give a procedure to convert a non-bipartite expander into a bipartite expander, and \textit{vice versa}.
+
+An upper bound on the gaps between consecutive primes congruent to 1 modulo 4 can
+  be obtained from the following theorem of Tchudakoff.
+
+\begin{theorem}[\cite{Tchudakoff}]
+For two integers $a$ and $b$, let
+ $p_{i}$ be the $i$th prime congruent to $a$ modulo $b$.
+For every $\epsilon > 0$,
+\[
+p_{i+1} - p_{i} \leq O (p_{i}^{3/4 + \epsilon }).
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:tchudakoff}
+There exists an $n_{0}$ so that for all $n \geq  n_{0}$
+  there is a prime congruent to 1 modulo 4 between $n$ and $2 n$.
+\end{corollary}
+
+
+
+We now explain how we convert between bipartite and non-bipartite expander graphs.
+To convert a non-bipartite expander into a bipartite expander, we take its double-cover.
+We recall that if $G = (V,E)$ is a graph with adjacency matrix $\AA$, then its double-cover
+  is the graph with adjacency matrix
+\[
+  \begin{pmatrix}
+0 & \AA \\
+\AA^{T} & 0
+\end{pmatrix}.
+\]
+It is immediate from this construction that the eigenvalues of the adjacency matrix
+  of the double-cover
+  are the union of the eigenvalues of $\AA$ with the eigenvalues of $-\AA$.
+\begin{proposition}\label{pro:doubleCover}
+Let $G$ be a connected, $d$-regular graph in which all matrix eigenvalues
+  other than $d$ are bounded in absolute value by $\lambda$.
+Then, all non-trivial adjacency matrix eigenvalues of the double-cover of $G$
+  are also bounded in absolute value by $\lambda$.
+\end{proposition}
+
+To convert a bipartite expander into a non-bipartite expander, we will simply
+  collapse the two vertex sets onto one another.
+If $G = (U \union V, E)$ is a bipartite graph, 
+  we specify how the vertices of $V$ are mapped onto $U$ by a permutation $\pi : V \rightarrow U$.
+We then define the \textit{collapse} of $G$ induced by $\pi$ 
+  to be the graph with vertex set $U$ 
+  and edge set
+\[
+  \setof{  (u, \pi (v)) : (u,v) \in E }.
+\]
+Note that the collapse will have self-loops at vertices $u$ for which $(u,v) \in E$
+  and $u = \pi (v)$.
+We assign a weight of $2$ to every self loop.
+When a double-edge would be created, that is when $(\pi (v), \pi^{-1} (u))$ is also an edge in the graph,
+  we give the edge a weight of $2$.
+Thus, the collapse can be a weighted graph.
+
+\begin{proposition}\label{pro:collapse}
+Let $G$ be a $d$-regular bipartite graph with all non-trivial adjacency matrix eigenvalues
+  bounded by $\lambda$, and let $H$ be a collapse of $G$.
+Then, every vertex in $H$ has weighted degree $2d$ 
+   and all adjacency matrix eigenvalues of $H$ other than $d$ are bounded in absolute value by $2 \lambda$.
+\end{proposition}
+\begin{proof}
+To prove the bound on the eigenvalues, let $G$ have adjacency matrix
+\[
+\begin{pmatrix}
+0 & \AA \\
+\AA^{T} & 0
+\end{pmatrix}.
+\]
+After possibly rearranging rows and columns, we may assume that
+  the adjacency matrix of the collapse is given by
+\[
+  \AA + \AA^{T}.
+\]
+Note that the self-loops, if they exist, correspond to diagonal entries of value $2$.
+Now, let $\xx$ be a unit vector orthogonal to the all-1s vector.
+We have
+\[
+  \xx^{T} (\AA + \AA^{T}) \xx
+=
+\begin{pmatrix}
+\xx
+\\
+\xx 
+\end{pmatrix}^{T}
+\begin{pmatrix}
+0 & \AA \\
+\AA^{T} & 0
+\end{pmatrix}
+\begin{pmatrix}
+\xx
+\\
+\xx 
+\end{pmatrix}
+\leq 
+\lambda \norm{
+\begin{pmatrix}
+\xx
+\\
+\xx 
+\end{pmatrix}
+}^{2}
+\leq
+2 \lambda ,
+\]
+as the vector $[\xx ;\xx]$ is orthogonal to the eigenvectors of the trivial
+  eigenvalues of the adjacency matrix of $G$.
+\end{proof}
+
+
+We now state how bounds on the eigenvalues of the adjacency matrices of graphs
+  lead to approximations of complete graphs and complete bipartite graphs.
+
+\begin{proposition}\label{pro:expanderApprox}
+Let $G$ be a graph with $n$ vertices, possibly with self-loops and weighted edges,
+  such that every vertex of $G$  has weighted degree $d$ and
+  such that all non-trivial eigenvalues of the adjacency matrix of $G$
+  have absolute value at most $\lambda \leq d/2$.
+If $G$ is not bipartite, then
+  $(n/d) \LL_{G}$ is an $\epsilon$-approximation of $K_{n}$ for $\epsilon = (2 \ln 2) (\lambda)/d$.
+If $G$ is bipartite, then
+  $(n/d) \LL_{G}$ is an $\epsilon$-approximation of $K_{n,n }$ for $\epsilon = (2 \ln 2) (\lambda)/d$.
+\end{proposition}
+\begin{proof}
+Let $\AA$ be the adjacency matrix of $G$.
+Then,
+\[
+  \LL_{G} = d \II  - \AA .
+\]
+
+In the non-bipartite case, we observe that all of the non-zero eigenvalues
+  of $\LL_{K_{n}}$ are $n$,
+  so for all vectors $x$ orthogonal to the constant vector,
+\[
+  x^{T}  \LL_{K_{n}} x = n x^{T}x.
+\]
+As all of the non-zero eigenvalues of $\LL_{G}$
+  are between $d - \lambda$ and $d + \lambda$,
+for all vectors $x$ orthogonal to the constant vector
+\[
+  n \left(1-\frac{\lambda }{d} \right)  x^{T} x 
+\leq   x^{T}  (n/d)\LL_{G} x
+\leq 
+  n \left(1+\frac{\lambda }{d} \right)  x^{T} x.
+\]
+Thus,
+\begin{equation*}
+ \left(1-\frac{\lambda }{d} \right) \LL_{K_{n}} 
+\pleq \LL_{G} \pleq 
+ \left(1+\frac{\lambda }{d} \right) \LL_{K_{n}} .
+\end{equation*}
+
+In the bipartite case, we naturally assume that the bipartition is the same in both $G$ and $K_{n,n}$.
+Now, let $\xx$ be any vector on the vertex set of $G$.
+Both the graphs $K_{n,n}$ and $(n/d) G$ have Laplacian matrix eigenvalue
+  $0$ with the constant eigenvector, and eigenvalue $2 n$ with eigenvector
+  $[\bvec{1};-\bvec{1}]$.
+The other eigenvalues of the Laplacian of $K_{n,n}$ are $n$, while the
+  other eigenvalues of the Laplacian of $(n/d) G$ are between
+\[
+  n \left(1 - \frac{\lambda}{d} \right)
+\quad \text{and} \quad 
+  n \left(1 + \frac{\lambda}{d} \right).
+\]
+Thus,
+\[
+ \left(1-\frac{\lambda }{d} \right) \LL_{K_{n,n}} 
+\pleq \LL_{G} \pleq 
+ \left(1+\frac{\lambda }{d} \right) \LL_{K_{n,n}} .
+\]
+
+The proposition now follows from our choice of $\epsilon$, which guarantees that
+\[
+  e^{-\epsilon} \leq 1 - \lambda /d
+\quad \text{and} \quad 1 + \lambda /d
+\leq e^{\epsilon},
+\]
+provided that $\lambda /d \leq  1/2$.
+\end{proof}
+
+
+
+\begin{lemma}
+\label{lem:explicitExpanders}
+There are algorithms that on input $n$ and $\epsilon > n^{-1/6}$
+   produce a graph having $O (n/\epsilon^{2})$ edges that is an
+  $O (\epsilon)$ approximation of $K_{n'}$ or $K_{n',n'}$
+  for some $n \leq n' \leq 8n$.
+These algorithms run in $O (\log n)$ depth and $O (n / \epsilon^{2})$ work.
+\end{lemma}
+\begin{proof}
+We first consider the problem of constructing an approximation of $K_{n', n'}$.
+By Corollary~\ref{cor:tchudakoff} there
+  is a constant $n_{0}$ so that if $n > n_{0}$, then
+  there is a prime $q$ that is equivalent to
+  $1$ modulo $4$ so that $q^{2} (q-1)$ is between   and $n$ and $8 n$.
+Let $q$ be such a prime and let $n' = q^{2} (q-1)$.
+Similarly, for $\epsilon$ sufficiently small, there is a prime $p$
+  equivalent to $1$ modulo $4$ that is between
+  $\epsilon^{-2}/2$ and $\epsilon^{-2}$.
+Our algorithm should construct the corresponding Ramanujan graph, as described
+  in Theorem~\ref{thm:LPS} and Proposition~\ref{pro:LPS}.
+If the graph is bipartite, then Proposition~\ref{pro:expanderApprox} tells us
+  that it provides the desired approximation of $K_{n',n'}$.
+If the graph is not biparite, then we form its double cover to obtain
+   a bipartite graph and use Proposition~\ref{pro:doubleCover} 
+  and Proposition~\ref{pro:expanderApprox} to see that it provides the desired
+  approximation of $K_{n',n'}$.
+
+The non-bipartite case is similar, except that we require a prime $q$
+  so that $q^{2} (q-1)/2$ is between $n$ and $8 n$, and we use
+  a collapse to convert a bipartite expander to a non-bipartite one,
+  as analyzed in Proposition~\ref{pro:collapse}.
+\end{proof}
+
+
+In Section \ref{sec:depth}, we just need to know that there exist
+  graphs of low degree that are good approximations of 
+  complete graphs.
+We may obtain them from the recent theorem of Marcus, Spielman and Srivastava
+  that there exist bipartite Ramanujan graphs of every degree and number of vertices
+  \cite{IF4}.
+
+\begin{lemma}
+\label{lem:existExpanders}
+For every integer $n$ and even integer $d$, 
+  there is a weighted graph on $n$ vertices of degree at most
+  $d$  that is a $4 / \sqrt{d} $ approximation
+  of $K_{n}$.
+\end{lemma}
+\begin{proof}
+The main theorem of \cite{IF4} tells us that there is a bipartite Ramanujan
+  graph on $2n$ vertices of degree $k$ for every $k \leq n$.
+By Propositions \ref{pro:collapse} and \ref{pro:expanderApprox},
+  a collapse of this graph
+  is a weighted graph of degree at most $2k$
+  that is a $(4 \ln 2)/\sqrt{k}$ approximation of $K_{n,n}$.
+The result now follows by setting $d = 2k$.
+\end{proof}
+
+   
+
+\subsection{Sparsifying Complete Product Demand Graphs}
+\label{subsec:complete}
+
+
+Our algorithm for sparsifying complete product demand graphs begins by
+  splitting the vertices of highest demands into many vertices.
+By \textit{splitting} a vertex, we mean replacing it by many
+  vertices whose demands sum to its original demand.
+In this way, we obtain a larger product demand graph.
+We observe that we can obtain a sparsifier of the original graph by
+  sparsifying the larger graph, and then collapsing back together
+  the vertices that were split.
+
+\begin{proposition}\label{pro:splitProduct}
+Let $G$ be a product demand graph with vertex set 
+  $\setof{1, \dots ,n}$ 
+  and demands $\dd$,
+  and let $\Ghat = (\Vhat, \Ehat )$ be a product demand graph with
+  demands $\ddhat$.
+If there is a partition of $\Vhat$ into sets $S_{1}, \dots , S_{n}$  
+  so that for all $i \in V$, $\sum_{j \in S_{i}} \hat{d}_{j} = d_{i}$,
+  then $\Ghat$ is a \textit{splitting} of $G$ and there is a matrix
+  $\MM$ so that
+\[
+  \LL_{G} = \MM \LL_{\Ghat} \MM^{T}.
+\]
+\end{proposition}
+\begin{proof}
+The $(i,j)$ entry of matrix $\MM$ is $1$ if and only if $j \in S_{i}$.
+Otherwise, it is zero.
+\end{proof}
+
+We now show that we can sparsify $G$ by sparsifying $\Ghat$.
+ 
+\begin{proposition}
+\label{pro:collapseLoewner}
+Let $\Ghat_{1}$ and $\Ghat_{2}$ be graphs on the same vertex set $\Vhat$ such
+  that $\Ghat _{1}\approx_{\epsilon}\Ghat _{2}$ for some $\epsilon$.
+Let $S_{1}, \dots , S_{n}$ be a partition of $\Vhat$, and let $G_{1}$
+  and $G_{2}$ be the graphs obtained by collapsing together all the
+  vertices in each set $S_{i}$ and eliminating any self loops that are
+  created.
+Then
+\[
+G_{1}\approx_{\epsilon}G_{2}.
+\]
+\end{proposition}
+\begin{proof}
+Let $\MM$ be the matrix introduced in Proposition \ref{pro:splitProduct}.
+Then,
+\[
+  \LL_{G_{1}} = \MM \LL_{\Ghat_{1}} \MM^{T} \quad \text{and} \quad 
+  \LL_{G_{2}} = \MM \LL_{\Ghat_{2}} \MM^{T}.
+\]
+The proof now follows from   Fact \ref{fact:orderCAC}.
+\end{proof}
+
+
+
+
+For distinct vertices $i$ and $j$, we let $\edgu{i,j}$ denote the graph with an edge of weight $1$ between vertex $i$ and vertex $j$.
+If $i = j$, we let $\edgu{i,j}$ be the empty graph.
+With this notation, we can express the product demand graph 
+  as
+\[
+  \sum_{i < j} d_{i} d_{j} \edgu{i,j}
+=
+  \frac{1}{2} \sum_{i,j \in V} d_{i} d_{j}\edgu{i,j}.
+\]
+
+This notation also allows us to precisely express our algorithm for sparsifying
+  product demand graphs.
+
+
+
+\begin{algbox}
+$G'=\textsc{WeightedExpander}(\dd,\epsilon)$ 
+\begin{enumerate}
+
+\item Let $\nhat$ be the least integer greater than
+  $2 n / \epsilon^{2}$ such that the algorithm described in Lemma \ref{lem:explicitExpanders}
+  produces an $\epsilon$-approximation of $K_{\nhat}$.
+  %I changed Gtil to tildeK because in step 6, the rescaling make "Gtil"_HH is not equals to "Gtil_HH", so creates notation inconsistence
+
+%%\item Let $t$ be the largest number such that
+%%  $\sum_{i} \floor{d_{i}/t} \geq \nhat$. \yintat{change that to $\frac{\sum_{k}d_{k}}{2 \nhat}$?}
+\item Let $t = \frac{\sum_{k}d_{k}}{\nhat}$.
+
+\item Create a new product demand graph $\Ghat$ with demand vector $\hat{\dd}$
+ by 
+splitting each vertex $i$ into a set of $\ceil{d_{i}/t}$ vertices, $S_i$:
+\begin{enumerate}
+\item $\floor{d_{i}/t}$ vertices with demand $t$.
+\item one vertex with demand $d_{i} - t \floor{d_{i}/t}$.
+\end{enumerate} 
+
+\item Let $H$ be a set of $\nhat$ vertices in $\Ghat$ with demand $t$,
+  and let $L$ contain the other vertices.  Set $k = \sizeof{L}$.
+%  and renumber the vertices so that $L = \setof{1, \dots , k}$.
+
+
+%%
+%%\begin{enumerate}
+%%  \item For each $i$ with $d_{i} \geq t$, create $\ceil{d_{i}/t}$
+%%  vertices: $\floor{d_{i}/t}$ with demand $t$
+%%  and, if $t$ does not divide $d_{i}$, one with demand $d_{i} - t \floor{d_{i}/t}$.
+%%  Call this new set of vertices $S_{i}$.
+%%  
+%%  \item Also include every vertex of $G$ with $d_{i} < t$ with its original demand.
+%%
+%%\end{enumerate}
+%%
+%%\item 
+
+%%Renumber the vertices so that $L = \setof{1, \dots , k}$ for some $k$.
+
+
+\item 
+Partition $H$ arbitrarily into sets $V_{1}, \dots , V_{k}$, so that
+  $\sizeof{V_{i}} \geq \floor{\nhat / k}$ for all $1 \leq i \leq k$.
+  
+\item 
+Use the algorithm described in Lemma \ref{lem:explicitExpanders} to
+  produce $\tilde{K}_{HH}$, an $\epsilon$-approximation of the complete graph on $H$.
+Set 
+\[
+\Gtil = t^2 \tilde{K}_{HH} + \sum_{l \in L} 
+  \frac{\sizeof{H}}{\sizeof{V_{l}}} \sum_{h \in V_{l}} 
+     \dhat_{l} \dhat_{h} \edgu{l,h}.
+\]
+
+\item Let $G'$ be the graph obtained by collapsing together all vertices
+  in each set $S_{i}$.
+\end{enumerate}
+\end{algbox}
+
+%\protect\caption{Pseudocode for splitting vertices to reduce the construction to one
+%for the special case handled in the pseudocode in Figure~\ref{fig:weightedExpSpecial}.}
+
+%\label{alg:weightedExpFull}
+%\end{figure}
+
+This section and the next are devoted to the analysis of this algorithm.
+Given Proposition~\ref{pro:collapseLoewner}, we just need to show that 
+  $\Gtil$ is a good approximation to $\Ghat$.
+
+\begin{proposition}\label{pro:numVertsAfterSplit}
+The number of vertices in $\Ghat$ is at most $n + \nhat$.
+\end{proposition}
+\begin{proof}
+The number of vertices in $\Ghat$ is
+\[
+  \sum_{i \in V} \ceil{d_{i} / t}
+\leq
+  n +   \sum_{i \in V} d_{i} / t
+=
+  n + \nhat .
+\]
+\end{proof}
+
+So, $k \leq n$ and $\nhat \geq 2 k / \epsilon^{2}$.
+That is, $\sizeof{H} \geq 2 \sizeof{L} / \epsilon^{2}$.
+In the next section, we prove the lemmas that show that for these special product demand graphs  $\Ghat $ in which
+  almost all weights are the maximum,
+  our algorithm produces a graph $\Gtil$ that is a good approximation of $\Ghat$.
+
+
+\begin{theorem}
+\label{thm:expanderFull}
+Let $0 < \epsilon < 1$ and 
+  let $G$ be a product demand graph with $n$ vertices and demand vector $\dd$.
+Given $\dd$ and $\epsilon$ as input, \textsc{WeightedExpander} produces
+  a graph $G'$ with $O (n / \epsilon^{4})$ edges that is 
+  an $O (\epsilon)$ approximation of $G$.
+Moreover, \textsc{WeightedExpander} runs in $O (\log n)$ depth
+  and $O (n / \epsilon^{4})$ work.
+\end{theorem} 
+\begin{proof}
+The number of vertices in the graph $\Ghat$ will be between
+  $n + 2 n / \epsilon^{2}$ and $n + 16 n / \epsilon^{2}$.
+So, the algorithm described in Lemma \ref{lem:explicitExpanders}  will take
+  $O (\log n)$ depth and $O (n / \epsilon^{4})$ work to produce an
+  $\epsilon$ approximation of the complete graph on $\nhat$ vertices.
+This dominates the computational cost of the algorithm.
+
+Proposition
+  \ref{pro:collapseLoewner} tells us that
+  $G'$ approximates $G$ at least as well as $\Gtil$ approximates
+  $\Ghat$.
+To bound how well $\Gtil$ approximates $\Ghat$,
+  we use two lemmas that are stated in the next section.
+% Those lemma statement is invariant under $t$...
+%To apply those statements, we merely need to drop hats, and multiply
+%  all the statements by $t$.
+Lemma \ref{lemma:light_vertex_not_important} shows
+  that
+\[
+  \Ghat_{HH} + \Ghat_{LH} \approx_{O(\epsilon^{2})} \Ghat .
+\]
+Lemma \ref{lem:replaceLH} shows that 
+\[
+ \Ghat_{HH} + \Ghat_{LH}
+\approx_{4 \epsilon}
+\Ghat_{HH} + \sum_{l \in L} 
+  \frac{\sizeof{H}}{\sizeof{V_{l}}} \sum_{h \in V_{l}} 
+     \dhat_{l} \dhat_{h} \edgu{l,h}.
+\]
+And, we already know that $t^2 \tilde{K}$ is an $\epsilon$-approximation of
+  $\Ghat_{HH}$.
+Fact \ref{frac:orderComposition} says that we can combine these three approximations to conclude that
+  $\Gtil$ is an $O (\epsilon)$-approximation of $\Ghat$.
+
+\end{proof} 
+
+
+  
+\subsection{Product demand graphs with most weights maximal}
+In this section, we consider product demand graphs in which almost all weights are the maximum.
+For simplicity, we make a slight change of notation from the previous section.
+We drop the hats, we let $n$ be the number of vertices in the product demand graph,
+  and we order the demands so that
+\[
+  d_{1} \leq d_{2} \leq \dots \leq d_{k} \leq d_{k+1} = \dots = d_{n} = 1.
+\]
+
+
+We let $L = \setof{1, \dots , k}$ and $H = \setof{k+1, \dots , n}$
+  be the set of low and high demand vertices, respectively.
+Let $G$ be the product demand graph corresponding to $\dd$, and let
+  $G_{LL}$, $G_{HH}$ and $G_{LH}$ be the subgraphs containing the
+  low-low, high-high and low-high edges repsectively.
+We now show that little is lost by dropping the edges in $G_{LL}$
+  when $k$ is small.
+
+
+
+Our analysis will make frequent use of the
+following Poincare inequality: 
+\begin{lemma} \label{lemma:poincare}Let
+$c \edgu{u,v}$ be an edge of weight $c$ and let $P$ be a path from
+from $u$ to $v$ 
+  consisting of edges of weights $c_{1},c_{2},\cdots,c_{k}$.
+Then 
+\[
+c \edgu{u,v} \preceq c\left(\sum c_{i}^{-1}\right)P.
+\]
+\end{lemma}
+
+
+As the weights of the edges we consider in this section are determined
+  by the demands of their vertices,
+  we introduce the notation
+\[
+  \edg{i,j} = d_{i} d_{j} \edgu{i,j}.
+\]
+With this notation, we can express the product demand graph 
+  as
+\[
+  \sum_{i < j} \edg{i,j}
+=
+  \frac{1}{2} \sum_{i,j \in V} \edg{i,j}.
+\]
+
+
+\begin{lemma} \label{lemma:light_vertex_not_important}
+If $\left|L\right|\leq\left|H\right|$,
+then 
+\[
+G_{HH}+G_{LH}\approx_{3\frac{\left|L\right|}{\left|H\right|}} G.
+\]
+\end{lemma} 
+\begin{proof}
+The lower bound $G_{HH}+G_{LH}\preceq G_{HH}+G_{LH}+G_{LL}$
+follows from $G_{LL}\succeq0$.
+
+Using lemma \ref{lemma:poincare} and the assumptions $d_{l} \leq 1$
+  for $l \in L$ and and $d_{h} = 1$ for $h\in H$, we derive for every $l_{1}, l_{2} \in L$,
+\begin{align*}
+\edg{l_{1}, l_{2}}
+& =  \frac{1}{\left|H\right|^{2}}\sum_{h_{1},h_{2}\in H} \edg{l_{1}, l_{2}}\\
+\intertext{\text{(by Lemma \ref{lemma:poincare})}}
+& \preceq  \frac{1}{\left|H\right|^{2}}
+  \sum_{h_{1},h_{2}\in H}d_{l_{1}}d_{l_{2}}
+  \left(\frac{1}{d_{l_{1}}d_{h_{1}}}+\frac{1}{d_{h_{1}}d_{h_{2}}}+\frac{1}{d_{h_{2}}d_{l_{2}}}\right)
+ \left(\edg{l_{1},h_{1}}+\edg{h_{1},h_{2}}+\edg{h_{2},l_{2}}\right)\\
+ & \preceq 
+ \frac{3}{\left|H\right|^{2}} \sum_{h_{1},h_{2}\in H}  \left(\edg{l_{1},h_{1}}+\edg{h_{1},h_{2}}+\edg{h_{2},l_{2}}\right)\\
+ & = 
+ \frac{3}{\left|H\right|}\sum_{h\in H} \left(\edg{l_{1},h}+\edg{l_{2},h}\right)+\frac{6}{\left|H\right|^{2}}G_{HH}.
+\end{align*}
+So,
+\begin{align*}
+G_{LL} & =
+  \frac{1}{2} \sum_{l_{1}, l_{2} \in L} \edg{l_{1}, l_{2}}
+\\
+ & \preceq  \frac{1}{2}
+  \sum_{l_{1},l_{2}}\left(\frac{3}{\left|H\right|}\sum_{h\in H}
+  \left(\edg{l_{1},h}+\edg{l_{2},h}\right)+\frac{6}{\left|H\right|^{2}}G_{HH}\right)\\
+ & =  \frac{3\left|L\right|}{\left|H\right|}G_{LH}+\frac{3\left|L\right|^{2}}{\left|H\right|^{2}}G_{HH}.
+\end{align*}
+The assumption $\sizeof{L} \leq \sizeof{H}$ then allows us to conclude
+\[
+G_{HH}+G_{LH}+G_{LL}\preceq\left(1+3\frac{\left|L\right|}{\left|H\right|}\right)\left(G_{HH}+G_{LH}\right).
+\]
+\end{proof} 
+
+Using a similar technique, we will show that the edges between $L$ and $H$
+  can be replaced by the union of a small number of stars.
+In particular, we will partition the vertices of $H$ into $k$ sets,
+  and for each of these sets we will create one star connecting
+  the vertices in that set to a corresponding vertex in $L$.
+
+We employ the following consequence of the Poincare inequality in Lemma \ref{lemma:poincare}.
+
+\begin{lemma} \label{lemma:light_can_be_merge}
+For any $\epsilon \leq 1$, $l \in L$ and $h_{1}, h_{2} \in H$,
+\[
+\epsilon \edg{h_{1},l}+ (1/2)\edg{h_{1},h_{2}}
+\approx_{4 \sqrt{\epsilon}}
+\epsilon \edg{h_{2},l}+ (1/2)\edg{h_{1},h_{2}}.
+\]
+\end{lemma} \begin{proof} 
+By applying Lemma \ref{lemma:poincare} and
+  recalling that $d_{h_{1}} = d_{h_{2}} = 1$ and $d_{l} \leq 1$, we compute
+\begin{align*}
+\edg{h_{1}, l}
+ & \preceq   d_{h_{1}} d_{l} 
+  \left(\frac{\sqrt{\epsilon}}{ d_{h_{1}} d_{h_{2}}}+\frac{1}{ d_{h_{2}} d_{l} }\right)
+  \left(\frac{1}{\sqrt{\epsilon}}\edg{h_{1},h_{2}}+\edg{h_{2},l}\right)\\
+ & \preceq  \frac{1+\sqrt{\epsilon}}{\sqrt{\epsilon}}\edg{h_{1},h_{2}}
+    + (1+\sqrt{\epsilon})\edg{h_{2},l}
+\\
+ & \preceq  (1+\sqrt{\epsilon})\edg{h_{2},l}+\frac{2}{\sqrt{\epsilon}}\edg{h_{1},h_{2}}.
+\end{align*}
+Multiplying both sides by $\epsilon$ and adding $(1/2) \edg{h_{1}, h_{2}}$ then gives
+\begin{align*}
+\epsilon \edg{h_{1}, l} + (1/2) \edg{h_{1}, h_{2}}
+& \pleq 
+(1+\sqrt{\epsilon}) \epsilon \edg{h_{2}, l}
++
+(2 \sqrt{\epsilon} + 1/2) \edg{h_{1},h_{2}}
+\\
+& \pleq
+(1 + 4 \sqrt{\epsilon}) \left( \epsilon \edg{h_{2},l}+ (1/2)\edg{h_{1},h_{2}}  \right)
+\\
+& \pleq
+e^{4 \sqrt{\epsilon }} \left( \epsilon \edg{h_{2},l}+ (1/2)\edg{h_{1},h_{2}}  \right).
+\end{align*}
+By symmetry, we also have
+\[
+\epsilon \edg{h_{2}, l} + (1/2) \edg{h_{1}, h_{2}}
+\pleq 
+e^{4 \sqrt{\epsilon }} \left( \epsilon \edg{h_{1},l}+ (1/2)\edg{h_{1},h_{2}}  \right).
+\]
+\end{proof} 
+
+
+\begin{lemma}\label{lem:replaceLH}
+Recall that $L = \setof{1,\dots ,k}$ and let
+  $V_{1}, \dots , V_{k}$ be a partition of $H = \setof{k+1, \dots , n}$
+  so that $\sizeof{V_{l}} \geq s$ for all $l$.
+Then,
+\[
+G_{HH} + G_{LH} 
+\approx_{4 / \sqrt{s}}
+G_{HH} + \sum_{l \in L} \frac{\sizeof{H}}{\sizeof{V_{l}}} \sum_{h \in V_{l}} \edg{l,h}.
+\]
+\end{lemma}
+\begin{proof}
+Observe that 
+\[
+G_{LH} = \sum_{l \in L} \sum_{h \in H} \edg{l,h}.
+\]
+For each $l \in L$, $h_{1} \in H$ and $h_{2} \in V_{l}$ we apply
+  Lemma \ref{lemma:light_can_be_merge} to show that
+\[
+  \frac{1}{\sizeof{V_{l}}} \edg{l, h_{1}}
++ \frac{1}{2} \edg{h_{1}, h_{2}}
+\approx_{4 / \sqrt{s}}
+  \frac{1}{\sizeof{V_{l}}} \edg{l, h_{2}}
+  + \frac{1}{2} \edg{h_{1}, h_{2}}.
+\]
+Summing this approximation over all $h_{2} \in V_{l}$
+  gives
+\[
+ \edg{l, h_{1}}
++   \sum_{h_{2} \in V_{l}}
+  \frac{1}{2} \edg{h_{1}, h_{2}}
+\approx_{4 / \sqrt{s}}
+  \sum_{h_{2} \in V_{l}}
+\left(  \frac{1}{\sizeof{V_{l}}}
+   \edg{l, h_{2}}
+  + \frac{1}{2} \edg{h_{1}, h_{2}} \right)
+.
+\]
+Summing the left-hand side of this this approximation
+  over all $l \in L$ and $h_{1} \in H$ gives
+\[
+  \sum_{l \in L, h_{1} \in H}  \edg{l, h_{1}}
++ 
+   \sum_{h_{2} \in V_{l}}
+  \frac{1}{2} \edg{h_{1}, h_{2}}
+=
+  \sum_{l \in L, h_{1} \in H}  \edg{l, h_{1}}
++
+  \frac{1}{2}
+  \sum_{h_{1} \in H, l \in L}  
+   \sum_{h_{2} \in V_{l}} \edg{h_{1}, h_{2}}
+=
+  G_{LH} + G_{HH}.
+\]
+On the other hand, the sum of the right-hand terms gives
+\[
+G_{HH} + 
+  \sum_{l \in L, h_{1} \in H}
+  \sum_{h_{2} \in V_{l}}
+ \frac{1}{\sizeof{V_{l}}}
+   \edg{l, h_{2}}
+=
+G_{HH} + 
+  \sum_{l \in L}
+  \sum_{h_{2} \in V_{l}}
+ \frac{\sizeof{H}}{\sizeof{V_{l}}}
+   \edg{l, h_{2}}.
+\]
+\end{proof}
+
+
+\subsection{Weighted Bipartite Expanders}
+\label{subsec:bipartite}
+
+This construction extends analogously to bipartite product graphs.
+The bipartite product demand graph of vectors $(\dd^{A},\dd^{B})$
+is a complete bipartite graph whose weight between vertices $i\in A$
+and $j\in B$ is given by $w_{ij}=d_{i}^{A}d_{j}^{B}$. Without
+loss of generality, we will assume $d_{1}^{A}\geq d_{2}^{A}\geq\cdots\geq d_{n^{A}}^{A}$
+and $ d_{1}^{B}\geq d_{2}^{B}\geq\cdots\geq d_{n^{B}}^{B}$.
+
+As the weights of the edges we consider in this section are determined
+  by the demands of their vertices,
+  we introduce the notation
+\[
+  \edg{i,j} = d^{A}_{i} d^{B}_{j} \edgu{i,j}.
+\]
+
+Our construction is based on a similar observation that if most vertices
+on $A$ side have $d_{i}^{A}$ equaling to $d_{1}^{A}$ and most
+vertices on $B$ side have $d_{i}^{B}$ equaling to $d_{1}^{B}$,
+then the uniform demand graph on these vertices dominates the graph.
+%Pseudocode for handling this case is below in Figure~\ref{fig:weightedBiExpSpecial}.
+
+\begin{algbox}
+$G'=\textsc{WeightedBipartiteExpander}(\dd^{A},\dd^{B},\epsilon)$ 
+\begin{enumerate}
+
+\item Let $n'=\max(n^{A},n^{B})$ and $\nhat$ be the least integer greater than
+  $2 n' / \epsilon^{2}$ such that the algorithm described in
+  Lemma \ref{lem:explicitExpanders} produces an $\epsilon$-approximation of $K_{\nhat ,\nhat}$.
+
+\item Let $t^{A}=\frac{\sum_{k}d_{k}^{A}}{\nhat}$ and  $t^{B}=\frac{\sum_{k}d_{k}^{B}}{\nhat}$.
+%\item Let $t$ be the largest number such that
+%  $\sum_{i} \floor{d_{i}/t} \geq \nhat$.
+
+\item Create a new bipartite demand graph $\Ghat$ with demands
+$\ddhat^{A}$ and $\ddhat^{B}$ follows:
+\begin{enumerate}
+  \item On the side $A$ of the graph, for each vertex $i$, create a subset $S_i$ consisting of $\ceil{d^{A}_{i}/t^A}$ vertices:
+  \begin{enumerate}
+  \item   $\floor{d^{A}_{i}/t^A}$ with demand $t^A$.
+    \item  one vertex with demand $d^{A}_{i} - t^A \floor{d^{A}_{i}/t^A}$.
+  \end{enumerate} 
+
+\item Let $H^{A}$ contain $\hat{n}$ vertices of $A$ of with demand $t^{A}$, and let
+   $L^{A}$ contain the rest.
+Set $k^{A} = \sizeof{L^{A}}$.
+% and renumber the vertices of $A$ so that $L^{A} = \setof{1, \ldots ,k^{A}}$.
+
+\item Create the side $B$ of the graph with partition $H^{B}, L^{B}$
+and demand vector $\ddhat^{B}$ similarly.
+  \end{enumerate}
+  
+
+\item Partition $H^{A}$ into sets of size
+$\sizeof{V^{A}_{i}} \geq \floor{\nhat / k^{A}}$, one corresponding
+to each vertex $l \in L^{A}$.
+% Denote these sets using $V^{A}_{l}$.
+Partition $V_{B}$ similarly.
+
+\item 
+Let $\tilde{K}_{H^{A} H^{B}} $ be a bipartite expander produced
+by Lemma~\ref{lem:explicitExpanders} that $\epsilon$-approximates $K_{\hat{n}  \hat{n}}$, identified with the vertices $H^{A}$ and $H^{B}$.
+  
+ Set 
+\[
+\Gtil = t^{A} t^{B} \tilde{K} + \sum_{l \in L^{A}} 
+  \frac{\sizeof{H^{B}}}{\sizeof{V^{B}_{l}}} \sum_{h \in V^{B}_{l}} 
+     \dhat^{A}_{l} \dhat^{B}_{h} \edgu{l,h}
++ \sum_{l \in L^{B}} 
+  \frac{\sizeof{H^{A}}}{\sizeof{V^{A}_{l}}} \sum_{h \in V^{A}_{l}} 
+     \dhat^{B}_{l} \dhat^{A}_{h} \edgu{l,h}.
+\]
+
+\item Let $G'$ be the graph obtained by collapsing together all vertices 
+  in each set $S^{A}_{i}$ and $S^{B}_{i}$.
+\end{enumerate}
+\end{algbox}
+
+Similarly to the nonbipartite case, the Poincare inequality show that
+the edges between low demand vertices can be completely omitted if
+there are many high demand vertices which allows the demand routes
+through high demand vertices.
+
+\begin{lemma} \label{lemma:light_vertex_not_important2}Let $G$
+be the bipartite product demand graph of the demand $(\dd_{i}^{A},\dd_{j}^{B})$.
+Let $H^{A}$ a subset of vertices on $A$ side with demand higher
+than the set of remaining vertices $L^{A}$ on $A$ side.
+Define $H^{B},L^{B}$ similarly. Assume that $\sizeof{L^{A}}\leq\sizeof{H^{A}}$
+and $\sizeof{L^{B}}\leq\sizeof{H^{B}}$, then 
+\[
+G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}\approx_{3\max\left(\frac{\sizeof{L^{A}}}{\sizeof{H^{A}}},\frac{\sizeof{L^{B}}}{\sizeof{H^{B}}}\right)}G.
+\]
+\end{lemma} \begin{proof} 
+The proof is analogous to Lemma~\ref{lemma:light_vertex_not_important},
+but with the upper bound modified for bipartite graphs.
+
+For every edge $l_A, l_B$, we embed it evenly into paths of
+the form $l_A, h_B, h_A, l_B$ over all choices of $h_A$ and $h_B$.
+The support of this embedding can be calculated using
+Lemma~\ref{lemma:poincare}, and the overall accounting
+follows in the same manner as Lemma~\ref{lemma:light_vertex_not_important}.
+%%
+%%The lower bound $G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}\preceq G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}+G_{L^{A}L^{B}}$
+%%follows from $G_{L^{A}L^{B}}\succeq0$.
+%%
+
+%%
+%%For every $v_{1},v_{2}\in V$, let $[v_{1},v_{2}]$ be the weighted
+%%edge from $v_{1}$ to $v_{2}$ with weight $\dd_{1}^{A}\dd_{2}^{B}$.
+%%
+%%Using lemma \ref{lemma:poincare} and the assumption $\dd_{l}\leq1$
+%%and $\dd_{h}\geq1$ for all $l\in L$ and $h\in H$, we have 
+%%\begin{align*}
+%% &   \left|H^{A}\right|\left|H^{B}\right|[l_{A},l_{B}]\\
+%% & =  \sum_{h_{A}\in H^{A},h_{B}\in H^{B}}[l_{A},l_{B}]\\
+%%\text{(Lemma \ref{lemma:poincare})} & \preceq  \sum_{h_{A}\in H^{A},h_{B}\in H^{B}}\left(\frac{\dd_{l_{A}}^{A}\dd_{l_{B}}^{B}}{\dd_{l_{A}}^{A}\dd_{h_{B}}^{B}}+\frac{\dd_{l_{A}}^{A}\dd_{l_{B}}^{B}}{\dd_{h_{B}}^{B}\dd_{h_{A}}^{A}}+\frac{\dd_{l_{A}}^{A}\dd_{l_{B}}^{B}}{\dd_{h_{A}}^{A}\dd_{l_{B}}^{B}}\right)\left([l_{A},h_{B}]+[h_{A},h_{B}]+[h_{A},l_{B}]\right)\\
+%% & \preceq  3\sum_{h_{A}\in H^{A},h_{B}\in H^{B}}\left([l_{A},h_{B}]+[h_{A},h_{B}]+[h_{A},l_{B}]\right)\\
+%% & \preceq  3\left|H^{A}\right|\sum_{h_{B}\in H^{B}}[l_{A},h_{B}]+3\left|H^{B}\right|\sum_{h_{A}\in H^{A}}[h_{A},l_{B}]+3G_{H^{A}H^{B}}.
+%%\end{align*}
+%%Using $\left|L^{A}\right|\leq\left|H^{A}\right|$ and $\left|L^{B}\right|\leq\left|H^{B}\right|$,
+%%we have 
+%%\begin{align*}
+%%G_{L^{A}L^{B}} & \preceq  \sum_{l_{A}\in L^{A},l_{B}\in L^{B}}\left(\frac{3}{\left|H^{B}\right|}\sum_{h_{B}\in H^{B}}[l_{A},h_{B}]+\frac{3}{\left|H^{A}\right|}\sum_{h_{A}\in H^{A}}[h_{A},l_{B}]+\frac{3}{\left|H^{A}\right|\left|H^{B}\right|}G_{H^{A}H^{B}}\right)\\
+%% & \preceq  \frac{3\left|L^{B}\right|}{\left|H^{B}\right|}G_{H^{B}L^{A}}+\frac{3\left|L^{A}\right|}{\left|H^{A}\right|}G_{H^{A}L^{B}}+\frac{3\left|L^{A}\right|\left|L^{B}\right|}{\left|H^{A}\right|\left|H^{B}\right|}G_{H^{A}H^{B}}.
+%%\end{align*}
+%%Thus, we have 
+%%\[
+%%G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}+G_{L^{A}L^{B}}\preceq\left(1+3\max\left(\frac{\left|L^{A}\right|}{\left|H^{A}\right|},\frac{\left|L^{B}\right|}{\left|H^{B}\right|}\right)\right)\left(G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}\right).
+%%\]
+\end{proof}
+
+It remains to show that the edges between low demand and high demand
+vertices can be compressed into a few edges.
+The proof here is also analogous to Lemma~\ref{lemma:light_can_be_merge}:
+we use the Poincare inequality to show that all
+demands can routes through high demand vertices.
+The structure of the bipartite graph makes it helpful
+to further abstract these inequalities via the following
+Lemma for four edges.
+
+\begin{lemma} \label{lem:light_can_be_merge_2}Let
+$G$ be the bipartite product demand graph of the demand $(\dd_{i}^{A},\dd_{j}^{B})$.
+Given $h_{A},l_{A}\in A$ and $h_{B,1},h_{B,2}\in B$. Assume that
+$d_{h_{A}}^{A}=d_{h_{B,1}}^{B}=d_{h_{B,2}}^{B}\geq d_{l_{A}}^{A}$.
+For any $\epsilon<1$ , we have 
+\[
+\epsilon\edg{l_{A},h_{B,1}}+\edg{h_{A},h_{B,2}}+\edg{h_{A},h_{B,1}}\approx_{3\sqrt{\epsilon}}\epsilon \edg{l_{A},h_{B,2}}+\edg{h_{A},h_{B,2}}+\edg{h_{A},h_{B,1}}.
+\]
+\end{lemma} \begin{proof} 
+Using Lemma $\ref{lemma:poincare}$ and
+$d_{h_{A}}^{A}=d_{h_{B,1}}^{B}=d_{h_{B,2}}^{B}\geq d_{l_{A}}^{A}$,
+we have 
+\begin{align*}
+ &  \edg{l_{A},h_{B,1}} \\
+& \preceq  d_{l_{A}}^{A} d_{h_{B,1}}^{B}\left(\frac{1}{ d_{l_{A}}^{A} d_{h_{B,2}}^{B}}+\frac{\sqrt{\epsilon}}{d_{h_{A}}^{A} d_{h_{B,2}}^{B}}+\frac{\sqrt{\epsilon}}{ d_{h_{A}}^{A} d_{h_{B,1}}^{B}}\right)\left(\edg{l_{A},h_{B,2}}+\frac{1}{\sqrt{\epsilon}}\edg{h_{A},h_{B,2}}+\frac{1}{\sqrt{\epsilon}}\edg{h_{A},h_{B,1}}\right)\\
+ & \preceq  (1+2\sqrt{\epsilon})\edg{l_{A},h_{B,2}}+\frac{1+2\sqrt{\epsilon}}{\sqrt{\epsilon}}\edg{h_{A},h_{B,2}}+\frac{1+2\sqrt{\epsilon}}{\sqrt{\epsilon}}\edg{h_{A},h_{B,1}}.
+\end{align*}
+Therefore,
+\begin{align*}
+ &   \epsilon\edg{l_{A},h_{B,1}}+\edg{h_{A},h_{B,2}}+\edg{h_{A},h_{B,1}} \preceq  (1+3\sqrt{\epsilon})\left(\epsilon\edg{l_{A},h_{B,2}}+\edg{h_{A},h_{B,2}}+\edg{h_{A},h_{B,1}}\right).
+\end{align*}
+The other side is similar due to the symmetry.\end{proof} 
+%\begin{lemma}
+%\label{lemma:sparsify2_bi}Let $G$ be the bipartite product demand
+%graph of the demand $(\dd_{i}^{A},\dd_{j}^{B})$. Assume that $\epsilon<1/6$, $n^{A}=n^{B}$,$1=\dd_{1}^{A}=\dd_{2}^{A}=\cdots=\dd_{J}^{A}\geq\dd_{J+1}^{A}\geq\cdots\geq\dd_{n}^{A}$,
+%$1=\dd_{1}^{B}=\dd_{2}^{B}=\cdots=\dd_{J}^{B}\geq\dd_{J+1}^{B}\geq\cdots\geq\dd_{n}^{B}$, and $J\geq (1 - \epsilon^{2})n$.
+%Then, with probability $1-p$, $\textsc{WeightedBipartiteSpecial}$ returns a a graph $G'$
+%with $O(n/\epsilon^{2})$ edges such that $G'\approx_{11\epsilon}G$
+%in $O(\log(n) \log(1/p))$ depth and $O(n\log(1/p)/\epsilon^{2})$ work.\end{lemma}
+%\begin{proof}
+%Using Lemma \ref{lemma:light_can_be_merge_2} and a proof analogous to Lemma \ref{lemma:sparsify2}, we can show that
+%\[ 
+%  G'  \approx_{10\epsilon} G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}.
+%\]
+%Then, we can use Lemma \ref{lemma:light_vertex_not_important2} and the fact that $n-J \leq \epsilon^{2} n \leq 2\epsilon^{2}J$ to show that
+%\[ 
+%  G'  \approx_{10\epsilon+ 6 \epsilon^{2}} G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}+G_{L^{A}L^{B}}.
+%\]
+
+%Using that $K$ is an bipartite expander, we have 
+%\begin{align}
+%G' & =  K+\sum_{l>J}\frac{J}{\left|V_{l}^{B}\right|}\sum_{v_{h_{1}}^{B}\in V_{l}^{B}}[v_{l}^{A},v_{h_{1}}^{B}]+\sum_{l>J}\frac{J}{\left|V_{l}^{A}\right|}\sum_{v_{h_{1}}^{A}\in V_{l}^{A}}[v_{h_{1}}^{A},v_{l}^{B}]\nonumber \\
+% & \approx_{\epsilon} G_{H^{A}H^{B}}+\sum_{l>J}\frac{J}{\left|V_{l}^{B}\right|}\sum_{v_{h_{1}}^{B}\in V_{l}^{B}}[v_{l}^{A},v_{h_{1}}^{B}]+\sum_{l>J}\frac{J}{\left|V_{l}^{A}\right|}\sum_{v_{h_{1}}^{A}\in V_{l}^{A}}[v_{h_{1}}^{A},v_{l}^{B}].\nonumber \\
+% & =  \frac{1}{2}G_{H^{A}H^{B}}+\sum_{l>J}\frac{J}{\left|V_{l}^{B}\right|}\sum_{v_{h_{1}}^{B}\in V_{l}^{B}}[v_{l}^{A},v_{h_{1}}^{B}]\label{eq:line_1_biexpander_spical}\\
+% &   +\frac{1}{2}G_{H^{A}H^{B}}+\sum_{l>J}\frac{J}{\left|V_{l}^{A}\right|}\sum_{v_{h_{1}}^{A}\in V_{l}^{A}}[v_{h_{1}}^{A},v_{l}^{B}].\label{eq:line_2_biexpander_spical}
+%\end{align}
+%We first bound the line \eqref{eq:line_1_biexpander_spical} as follows
+%\begin{align*}
+% &   \frac{1}{2}G_{H^{A}H^{B}}+\sum_{l>J}\frac{J}{\left|V_{l}^{B}\right|}\sum_{v_{h_{1}}^{B}\in V_{l}^{B}}[v_{l}^{A},v_{h_{1}}^{B}]\\
+% & =  \frac{1}{2}\sum_{l_{1},l_{2}>J}\sum_{v_{h_{2}}^{A}\in V_{l_{2}}^{A}}\sum_{v_{h_{1}}^{B}\in V_{l_{1}}^{B}}[v_{h_{2}}^{A},v_{h_{1}}^{B}]  +\sum_{l_{1},l_{2}>J}\sum_{v_{h_{2}}^{A}\in V_{l_{2}}^{A}}\sum_{v_{h_{1}}^{B}\in V_{l_{1}}^{B}}\frac{1}{\left|V_{l_{1}}^{B}\right|}[v_{l_{1}}^{A},v_{h_{1}}^{B}]\\
+% & =  \frac{1}{J}\sum_{l_{1},l_{2},l_{3}>J}\sum_{v_{h_{1}}^{B}\in V_{l_{1}}^{B}}\sum_{v_{h_{2}}^{A}\in V_{l_{2}}^{A}}\sum_{v_{h_{3}}^{B}\in V_{l_{3}}^{B}}\left[\frac{1}{4}[v_{h_{2}}^{A},v_{h_{1}}^{B}]+\frac{1}{4}[v_{h_{2}}^{A},v_{h_{3}}^{B}]+\frac{1}{\left|V_{l_{1}}^{B}\right|}[v_{l_{1}}^{A},v_{h_{1}}^{B}]\right]
+%\end{align*}
+%Since $\left|V_{l}^{A}\right|\geq\frac{1}{2\epsilon^{2}}$ and
+%$\left|V_{l}^{B}\right|\geq\frac{1}{2\epsilon^{2}}$, Lemma \ref{lemma:light_can_be_merge_2}
+%shows that
+%\begin{align*}
+% &   \frac{1}{4}[v_{h_{2}}^{A},v_{h_{1}}^{B}]+\frac{1}{4}[v_{h_{2}}^{A},v_{h_{3}}^{B}]+\frac{1}{\left|V_{l_{1}}^{B}\right|}[v_{l_{1}}^{A},v_{h_{1}}^{B}] \approx_{3\sqrt{8}\epsilon} \frac{1}{4}[v_{h_{2}}^{A},v_{h_{1}}^{B}]+\frac{1}{4}[v_{h_{2}}^{A},v_{h_{3}}^{B}]+\frac{1}{\left|V_{l_{1}}^{B}\right|}[v_{l_{1}}^{A},v_{h_{3}}^{B}].
+%\end{align*}
+%Hence, we have
+%\begin{align*}
+% &   \frac{1}{2}G_{H^{A}H^{B}}+\sum_{l>J}\frac{J}{\left|V_{l}^{B}\right|}\sum_{v_{h_{1}}^{B}\in V_{l}^{B}}[v_{l}^{A},v_{h_{1}}^{B}]\\
+% & \approx_{3\sqrt{8}\epsilon} \frac{1}{J}\sum_{l_{1},l_{2},l_{3}>J}\sum_{v_{h_{1}}^{B}\in V_{l_{1}}^{B}}\sum_{v_{h_{2}}^{A}\in V_{l_{2}}^{A}}\sum_{v_{h_{3}}^{B}\in V_{l_{3}}^{B}}\left[\frac{1}{4}[v_{h_{2}}^{A},v_{h_{1}}^{B}]+\frac{1}{4}[v_{h_{2}}^{A},v_{h_{3}}^{B}]+\frac{1}{\left|V_{l_{1}}^{B}\right|}[v_{l_{1}}^{A},v_{h_{3}}^{B}]\right]\\
+% & =  \frac{1}{2}G_{HH}+\sum_{h_{3}\leq J}\sum_{l_{1}>J}[v_{l_{1}}^{A},v_{h_{3}}^{B}]\\
+% & =  \frac{1}{2}G_{HH}+G_{L^{A}H^{B}}.
+%\end{align*}
+%
+%
+%We can estimate the line \eqref{eq:line_2_biexpander_spical} similarly
+%and get
+%\begin{align*}
+% &   \frac{1}{2}G_{H^{A}H^{B}}+\sum_{l>J}\frac{J}{\left|V_{l}^{A}\right|}\sum_{v_{h_{1}}^{A}\in V_{l}^{A}}[v_{h_{1}}^{A},v_{l}^{B}] \approx_{3\sqrt{8}\epsilon} \frac{1}{2}G_{H^{A}H^{B}}+G_{H^{A}L^{B}}
+%\end{align*}
+%Combining \eqref{eq:line_1_biexpander_spical} and \eqref{eq:line_2_biexpander_spical},
+%we have
+%\[ 
+%  G'  \approx_{10\epsilon} G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}.
+%\]
+%Using Lemma \ref{lemma:light_vertex_not_important} and the fact that $n-J \leq \epsilon^{2} n \leq 2\epsilon^{2}J$, 
+%we have 
+%\[ 
+%  G'  \approx_{10\epsilon+ 6 \epsilon^{2}} G_{H^{A}H^{B}}+G_{H^{A}L^{B}}+G_{L^{A}H^{B}}+G_{L^{A}L^{B}}.
+%\]
+%\end{proof}
+
+%It remains to reduce the problem to the special case by
+%splitting all high demand vertices into a set with vertices with same
+%equally high degree. Pseudocode for this reduction is given in Figure~\ref{alg:weightedExpFull2}.
+
+%\begin{figure}
+%\begin{algbox}
+%
+%$G'=\textsc{WeightedBipartiteExpander}(\dd^{A},\dd^{B},\epsilon)$ 
+%\begin{enumerate}
+%\item Let $n'=\max(n^{A},n^{B})$, $x^{A}=\frac{\epsilon^{2}\sum_{k}\dd_{k}^{A}}{122n}$
+%and $x^{B}=\frac{\epsilon^{2}\sum_{k}\dd_{k}^{B}}{122n}$.
+%\item Scale down all $\dd_{i}^{A}$ by a factor of $x^{A}$,
+%and all $\dd_{i}^{B}$ by $x^{B}$.
+%\item Creating another demand vector $\hat{\dd}^{A}$ by splitting the $\dd_{i}^{A}$
+%into $V_{i}$ that contains $\left\lfloor \dd_{i}^{A}\right\rfloor $
+%vertices with demand $1$ and one vertex with demand $\dd_{i}^{A}-\left\lfloor \dd_{i}^{A}\right\rfloor $. 
+%\item Creating $\hat{\dd}^{B}$ similarly.
+%\item Set $J$ to be the minimum number of $1$s in $\hat{\dd}^{A}$ and $\hat{\dd}^{B}$.
+%\item Compute $\hat{G}'=\textsc{WeightedBipartiteExpanderSpecial}(\hat{\dd}^{A},\hat{\dd}^{B},\epsilon/11)$
+%and scale the weight in $\hat{G}'$ up by $x$.
+%\item Construct $G'$ by from $\hat{G}'$ by rescaling all edge weights up by a factor of $x^{A} \cdot x^{B}$,
+%and contracting all vertices correpsonding to original vertices
+%\end{enumerate}
+%\end{algbox}
+%
+%\protect\caption{Pseudocode for splitting vertices to reduce the construction to one
+%for the special case handled in the pseudocode in Figure~\ref{fig:weightedBiExpSpecial}.}
+%
+%
+%\label{alg:weightedExpFull2}
+%\end{figure}
+
+
+\begin{theorem}
+\label{lem:BiExpanderFull}
+Let $0 < \epsilon < 1$ and 
+  let $G$ be a bipartite demand graph with $n$ vertices and demand vector $(\dd^{A},\dd^{B})$.
+ \textsc{WeightedBipartiteExpander} produces
+  a graph $G'$ with $O (n / \epsilon^{4})$ edges that is 
+  an $O (\epsilon)$ approximation of $G$.
+Moreover, \textsc{WeightedBipartiteExpander} runs in $O (\log n)$ depth
+  and $O (n / \epsilon^{4})$ work.
+\end{theorem} 
+
+\begin{proof}
+The proof is analogous to Theorem~\ref{thm:expanderFull}.
+After the splitting, the demands in $H^{A}$ are higher than the demands in $L^{A}$ and so is $H^{B}$ to $L^{B}$.
+Therefore, Lemma \ref{lemma:light_vertex_not_important2} shows that
+  that
+
+\[
+\Ghat_{H^{A}H^{B}}+\Ghat_{H^{A}L^{B}}+\Ghat_{L^{A}H^{B}} \approx_{3 \epsilon^{2}/2} \Ghat .
+\]
+By a proof analogous to Lemma \ref{lem:replaceLH}, one can use Lemma \ref{lem:light_can_be_merge_2} to show that 
+\[
+ \Ghat_{H^{A}H^{B}}+\Ghat_{H^{A}L^{B}}+\Ghat_{L^{A}H^{B}}
+\approx_{O(\epsilon)}
+\Ghat_{H^{A}H^{B}} + \frac{\sizeof{H^{B}}}{\sizeof{V^{B}_{l}}} \sum_{h \in V^{B}_{l}} 
+     \dhat^{A}_{l} \dhat^{B}_{h} \edgu{l,h}
++ \sum_{l \in L^{B}} 
+  \frac{\sizeof{H^{A}}}{\sizeof{V^{A}_{l}}} \sum_{h \in V^{A}_{l}} 
+     \dhat^{B}_{l} \dhat^{A}_{h} \edgu{l,h}.
+\]
+And, we already know that $t^A t^B \tilde{K}$ is an $\epsilon$-approximation of
+  $\Ghat_{H^{A}H^{B}}$.
+Fact \ref{frac:orderComposition} says that we can combine these three approximations to conclude that
+  $\Gtil$ is an $O (\epsilon)$-approximation of $\Ghat$.
+%%the number of vertices $J$ is at least $(1 - \epsilon^2)$
+%%of the sizes of both sides.
+%
+%Therefore, the modified demand graphs satisfies the condition
+%of Lemma \ref{lemma:light_vertex_not_important2} with $\epsilon/11$.
+%Since we scaled the demands uniformly, rescaling them back
+%and combining vertices then gives a sparsifer for the original graph.
+%The number of edges in $G'$ also follows from the size of $\hat{G}'$ analogously.
+ \end{proof} 

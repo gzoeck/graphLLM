@@ -1,0 +1,110 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Local centering and conductance-independent recourse}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\R}{\mathbb R}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\suppv}{\operatorname{supp}_V}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.38em}
+\title{\vspace{-2.3em}Local centering and conductance-independent recourse}
+\author{}\date{}
+\begin{document}
+\maketitle\vspace{-3.4em}
+
+Consider an unweighted, undirected, loopless graph with $m$ initial edges and $n$ vertices. Every deletion may depend on all previously published sparsifiers. Recourse counts edge insertions, removals and weight changes between successive published graphs. Write $F[x]=x^\top L_Fx$. Logarithmic factors below depend on $m+2$. Throughout $0<\eps\le 1/2$.
+
+\begin{theorem}\label{th:part}
+Suppose a fixed vertex partition $V_1,\ldots,V_r$ is supplied. At every time assume that every potential $x$ satisfies
+\begin{equation}
+ \min_{a_1,\ldots,a_r\in\R}
+ \sum_i\sum_{v\in V_i}d_G(v)(x_v-a_i)^2 \ \le\ K\,G[x].
+ \label{eq:cluster}
+\end{equation}
+Let $F_{ij}$ consist of the edges with endpoint parts $i,j$ for $i\le j$, including internal edges for $i=j$. Put $N_{\mathcal P}=\sum_{i\le j}|\suppv F_{ij}(0)|$, counting endpoints of nonempty groups. For any supplied upper bound $K$ in \eqref{eq:cluster}, there is an explicit $(1\pm\eps)$-spectral sparsifier with
+\[
+ \begin{aligned}
+ \text{worst-case work and worst-case recourse per deletion}
+       &\ \le\ \Oh\big((1+K)^2\eps^{-2}\big),\\
+ \text{number of published edges}
+       &\ \le\ N_{\mathcal P}\,\Oh\big((1+K)^2\eps^{-2}\big).
+ \end{aligned}
+\]
+Initialization takes $\Oh(m)$ work on nonisolated vertices. The guarantees hold simultaneously with probability at least $1-m^{-c}$ for any fixed $c>0$. There is no effective-resistance oracle.
+\end{theorem}
+
+\textbf{Two parts.}
+Suppose both induced graphs retain internal conductance at least $\theta$ and $d_G(v)\le C d_{\rm int}(v)$ for every live vertex. Internal Cheeger gives \eqref{eq:cluster} with $K=2C/\theta^2$ by using the internal degree-weighted means. Also $N_{\mathcal P}\le 2n$. With constant $C,\theta$ this gives $\Oh(\eps^{-2})$ worst-case work and recourse, and $\Oh(n\eps^{-2})$ edges. The crossing graph may be disconnected and may have arbitrary degrees. The number of crossing edges can be an arbitrarily small fraction of the volume.
+
+\textbf{The additive primitive.}
+Use the immediate-refresh algorithm of \emph{Worst-case update work for adaptive expander sparsification}, Sections 1--3 and 5. On any decremental graph $F$ it gives an explicit $J\subseteq F$ with
+\begin{equation}
+ \big|J[x]-F[x]\big|\le \delta\min_{a\in\R}\sum_v d_F(v)(x_v-a)^2 .
+ \label{eq:add}
+\end{equation}
+Its worst-case work and recourse are $\Oh(\delta^{-2})$, and its size is $|\suppv F|\,\Oh(\delta^{-2})$. To see exactly which part of that result is used, give each degree-$s$ incidence block additive operator tolerance $\delta s/9$. On identifying block copies the sum of their capacities at any original vertex $v$ is at most $9d_F(v)$. Apply the additive bound to $x-a\mathbf 1$ for every $a$. The degree tagging and packing produce $O(1)$ block-graph edits per input deletion. Each edit triggers at most three star redraws of $\Oh(\delta^{-2})$ sampled edges. This uses the additive estimate before any conversion using the conductance of $F$. The adjacency argument in that primitive uses the contractive martingale of Probst Gutenberg, Yeh and Z\"ocklein, \emph{Adaptive Sparsifier Revisited}, Section 4.
+
+\newpage
+\section*{Why centering at each pair of parts suffices}
+
+\begin{proof}[Proof of Theorem~\ref{th:part}]
+Maintain an independent instance of \eqref{eq:add} on every nonempty $F_{ij}$ and publish their union. Every original edge belongs to exactly one instance. Use $\delta=\eps/(1+K)$. For a fixed current graph and potential $x$, take minimizers $a_i$ in \eqref{eq:cluster} and put $y_v=x_v-a_i$ on $V_i$. For group $ij$ choose the single center $c_{ij}=(a_i+a_j)/2$. For every edge $uv$ of this group,
+\[
+ \begin{aligned}
+ (x_u-c_{ij})^2+(x_v-c_{ij})^2
+ &=\tfrac12(x_u-x_v)^2+\tfrac12(y_u+y_v)^2\\
+ &\le \tfrac12(x_u-x_v)^2+y_u^2+y_v^2 .
+ \end{aligned}
+\]
+This identity includes internal edges. Sum the inequality over all live edges to obtain
+\[
+ \sum_{i\le j}\sum_v d_{F_{ij}}(v)(x_v-c_{ij})^2
+ \le \tfrac12G[x]+\sum_v d_G(v)y_v^2
+ \le (\tfrac12+K)G[x].
+\]
+The triangle inequality and \eqref{eq:add} now give the required relative error. A deletion changes just its own group. Summing the per-group size bounds gives the claimed sparsity. Each invocation uses fresh private randomness after its update is selected. The adaptive estimates from the additive primitive apply with the global history, and there are at most $m$ nonempty instances. Set their failure exponents using the original $m$ and take a union bound. Initial edge grouping takes $\Oh(m)$ time using an edge-ID dictionary.
+\end{proof}
+
+\textbf{What the partition contributes.}
+For $x$ constant on two sides with different values and $c_{12}$ their midpoint, the right-hand side of \eqref{eq:add} for the crossing group is at most $\delta G[x]/2$. Only crossing edges pay for that direction. The internal groups have zero error on it. This is how the estimate avoids the inverse global conductance for a bottleneck of known location. More generally $N_{\mathcal P}\le bn$ whenever each vertex is incident to at most $b$ different groups. The hypothesis that the whole graph has conductance $\phi$ alone gives $K\le 2/\phi^2$ for the single-part partition. Taking singleton parts gives $K=0$ and can give $N_{\mathcal P}$ of order $m$. Theorem~\ref{th:part} requires control of both quantities.
+
+\section*{A voltage band can pay for its own redraw}
+
+There is also an accounting rule that needs no supplied partition. Suppose each nonsaturated currently live edge has sampling probability $0<p_e<1$ and published weight $X_e/p_e$ for a bit $X_e$. Fix a potential $z$ normalized by $G[z]=1$ and assume $H[z]\le C_0$. Define the sampled energy $s_e=(z_u-z_v)^2/p_e$. Use a deleted edge's stored probability and bit at the time it was removed. Let $B$ be the band $h<s_e\le2h$ for $h>0$. An outstanding deletion $f$ in this band has signed old sampling error $(X_f-p_f)s_f$, of absolute value at most $2h$.
+
+If the outstanding deletions in $B$ have absolute net error at least $\xi>0$, there are at least $\xi/(2h)$ of them. The number of existing sampled live edges in $B$ is at most $C_0/h$, since each contributes more than $h$ to $H[z]$. An independent redraw of the live band has expected size
+\[
+ \sum_{e\in B\text{ live}}p_e
+ \le \frac{1}{h}\sum_{e\in B\text{ live}}(z_u-z_v)^2 \le \frac1h .
+\]
+Thus a refresh costs $O((1+C_0)/h)$ expected public edits. If every such operation retires its charged deletions, the expected edit charge for a fixed alarm conditional on its past is at most $2(1+C_0)/\xi$ times the number it retires. Conditional Chernoff gives the same prefix accounting with an additive $O(\log m)$ per alarm, with high probability over polynomially many alarms. This proves a bound for those redraws. Selecting bands fast enough and controlling the signed error of the surviving bits after partial refreshes are additional requirements for an algorithm on unrestricted expanders.
+
+\newpage
+\section*{A matching obstruction for the buffered star rule}
+
+We show that the $1/\phi^2$ dependence in the amortized analysis of the earlier buffered algorithm is incurred by its actual published graphs. In its notation $\Delta=D$ is a degree class, $p=k/D<1$ is its Bernoulli rate, and its load threshold is $\beta D$, where $\beta=\Theta(\eps\phi^2/\log(2m))$. Deleting a sampled edge charges $1+1/p$ to both endpoints. A mandatory refresh redraws the whole star at the overloaded endpoint. It is followed by at most two auxiliary star redraws. This proposition concerns that specific rule.
+
+\begin{proposition}\label{prop:lower}
+There are simple, initially $D$-regular graphs and adaptive deletion prefixes throughout which the conductance is $\Theta(\phi)$, on which this rule incurs $\Omega(1/\beta)$ amortized public edits with high probability. One deletion in the prefix causes $\Omega(k)$ net insertions. This applies for $\phi=\log^{-A}(2m)$ with any fixed $A>0$, for sufficiently large $D$ at fixed $\eps$.
+\end{proposition}
+\begin{proof}
+Take $D$ a power of two, $D\gg k$, $q=\lceil4\phi D\rceil\le D/4$. In each of two blocks start with $K_{D,D}$. Pick $q$ disjoint perfect matchings in that bipartite graph. For each selected edge position $uv$, replace the two same-block edges by $u_1v_2$ and $u_2v_1$. Each vertex has $D-q$ internal and $q$ crossing edges. The graph has $4D$ vertices and $m=2D^2$ edges. The stated parameters of the buffered rule give $k\gg\log m$ and $1\ll\beta k\ll k\ll D$ in this regime.
+
+Here is a conductance check. Consider a nonempty set $S$ with $|S|\le2D$. Let $s_i$ be its size in block $i$, and put $\ell=\sum_i\min(s_i,2D-s_i)$. The internal boundary is at least $(D/2-q)\ell$. Indeed $K_{D,D}$ has boundary at least $(D/2)\min(s_i,2D-s_i)$, and removing $q$ matchings costs at most $q\min(s_i,2D-s_i)$. If both $s_i\le D$, this gives conductance at least $1/4$. Otherwise $S$ is $\ell$ vertex moves from a whole block. For $\ell\le D$ its crossing boundary is at least $2Dq-q\ell\ge Dq$. For $\ell>D$ the internal boundary is at least $D^2/4$. In all cases the initial conductance is at least $q/(2D)$, and a whole block realizes $q/D$. Every nontrivial cut initially has at least $D/4$ edges (use the internal bound for a split block). Deleting $o(D)$ edges leaves at least half of every initial boundary while volumes only fall. The block cut's smaller volume remains $(2-o(1))D^2$, so the conductance throughout this prefix is between $q/(4D)$ and $(1+o(1))q/D$.
+
+Choose a vertex $u$ and repeatedly delete a currently published sampled edge at $u$. The initial public degree in edge count is between $k/2$ and $2k$ except with probability $\exp(-\Omega(k))$. Initially there is one degree class and one block per vertex. All tags remain $D$ during the prefix and moving an incidence within its only block leaves its endpoints intact. No other vertex is charged more than once because the graph is simple. Thus the first refresh occurs at $u$ on deletion
+\[
+ t_*=\left\lfloor\frac{\beta D}{1+1/p}\right\rfloor+1=\Theta(\beta k).
+\]
+There are enough visible edges for every choice. Just before that update at least $D-t_*-2k$ still-live edges at $u$ were absent from the publication. At every fresh draw of $u$ in the update at least $k/2$ of that fixed set are selected except with conditional probability $\exp(-\Omega(k))$, by the binomial lower tail. This holds for all at most three draws at $u$. After its last draw, each auxiliary redraw at a different center can affect at most one of these edges since the graph is simple. The final publication therefore has $\Omega(k)$ new edges, giving $\Omega(k/t_*)=\Omega(1/\beta)$ amortized edits on this prefix.
+\end{proof}
+
+On this same prefix the displayed two blocks satisfy Theorem~\ref{th:part} with absolute $C$ and $\theta$. The example separates the two choices of refresh sets on the same input. The general question is to obtain the simultaneous bounds when only the global expander promise is supplied.
+\end{document}

@@ -1,0 +1,527 @@
+\section{Details of \emph{Unit-Flow}}
+
+\label{app:unit-flow} 
+
+In this section, we describe our adaptation of the $\uf$ algorithm from \cite{HenzingerRW17},
+which in turn is based on the Push-Relabel framework by Goldberg and Tarjan \cite{GT88}.
+The way we apply $\uf$ is different from the way used in \cite{HenzingerRW17} in two aspects.
+First, in \cite{HenzingerRW17}, each node has initial mass
+at most twice its degree. Here, we may each node $u$ might have $(2/\phi)\cdot\deg(u)$
+units of initial mass. 
+Second, and more importantly, we need to analyze the running time of $\uf$ over many calls where the underlying graph is dynamically updated.
+However, the analysis extends seamlessly. We show the algorithm and analysis for completeness here.
+
+\paragraph{Preflow.}
+
+Recall the definitions about flow from \ref{sec:flow_prelim}. Given
+a flow problem $\Pi=(\Delta,T,c)$, a \emph{pre-flow} $f$ is a feasible
+routing for $\Pi$ except the condition $\forall v:f(v)\leq T(v)$.
+As pre-flow may not obey sink capacity on nodes, we define the \emph{absorbed}
+mass on a node $v$ as $\ab_{f}(v)=\min(f(v),T(v))$. We have $\ab_{f}(v)=T(v)$
+iff $v$'s sink is saturated. The \emph{excess} on $v$ is $\ex_{f}(v)=f(v)-\ab_{f}(v)$.
+From the definition, when there is no excess, $\forall v:\ex_{f}(v)=0$,
+then $f$ is a feasible flow for $\Pi$. We omit the subscript whenever
+it is clear. From now, we always consider flow problems where $\forall v:T(v)=\deg(v)$
+and $\forall e:c(e)=2/\phi$ so we leave them implicit. 
+
+\paragraph{Push-Relabel framework.}
+
+In the generic Push-Relabel framework, each node $v$ has a non-negative
+integer label $l(v)$, which starts at $0$ and only increases throughout
+the algorithm, and we say a node $v$ is at level $i$ if $l(v)=i$.
+The standard residual network is also maintained, where each undirected
+edge $\{u,v\}$ corresponds to two directed arcs $(u,v),(v,u)$, and
+the residual capacity of an arc $(u,v)$ is $r_{f}(u,v)=c(\{u,v\})-f(u,v)$.
+The label is maintained such that if $r_{f}(u,v)>0$, then $l(u)\le l(v)+1$.
+An arc $(u,v)$ is \emph{eligible} if $r_{f}(u,v)>0$ and $l(u)=l(v)+1$. 
+
+Push-Relabel-based algorithm works as follows. Initially, $l(v)=0$
+for all $v$ and $f(u,v)=0$ for all $u,v$. Then, the generic algorithm
+picks any node $u$ with excess mass (i.e. $\ex(u)>0$), and tries
+to push the excess mass away from $u$ along eligible arcs while respecting
+the residual capacity. If there is no eligible arcs adjacent to $u$
+to push the excess, the algorithm raises $l(u)$ by $1$. The algorithm
+keeps doing this until there is no excess on any node. 
+
+\paragraph{$\protect\uf$.}
+
+Given a graph $G=(V,E)$, a parameter $h$, and a source function
+$\Delta$ as inputs, the $\uf$ algorithm follows the Push-Relabel
+framework with two adaptations. First, the algorithm stops trying
+to push the excess mass from $u$ once the node $u$ is raised to level
+$h$ where $h$ is a given parameter. Formally, a node $v$ is \emph{active}
+if $\ex(v)>0$ and $l(v)<h$, and we maintain a queue $Q$ of active
+nodes. The algorithm only pushes from active nodes. Second, the algorithm
+enforces the excess on each node $u$ to be at most \emph{$\deg(u)$
+	unless} that excess is initially placed at $u$. Formally, a unit
+of excess on a node $u$ is called an\emph{ initial excess} if the
+excess is initially placed on $u$ by $\Delta(\cdot)$ and is never
+moved by our algorithm (it is helpful to think of mass as distinct
+discrete tokens). We will enforce that if any excess on a node $u$
+is not initial excess, then $ex(u)\leq\deg(u)$. See \ref{alg:unit-flow}
+for the formal description of the algorithm. 
+
+
+\begin{algorithm}
+	\caption{Unit Flow}
+	\label{alg:unit-flow}
+	\fbox{
+		\parbox{0.97\columnwidth}{
+			{\em Unit-Flow}($G$,$h$,$(\Delta,f,l)$) \\ 
+			%\tab {\bf Initialization:}\\
+			%\tab \tab $\forall \{v,u\}\in E$, $f(u,v)=f(v,u)=0$.\\
+			%\tab \tab $Q=\{v|\Delta(v)>\deg(v)\}$, $\forall v$, $l(v)=0$.\\
+			\tab {\bf Assertion}: $(\Delta,f,l)$ is $G$-valid.\\
+			\tab {\bf While} $\exists v$ where $l(v)<h$ and $\ex(v)>0$\\
+			\tab \tab Let $v$ be such vertex with smallest $l(v)$.\\
+			\tab \tab {\em Push/Relabel}$(v)$. \\
+			\tab {\bf End While}}}
+	\fbox{
+		\parbox{0.97\columnwidth}{
+			{\em Push/Relabel}$(v)$ \\
+			\tab {\bf If} $\exists$ arc $(v,u)$ such that $r_f(v,u)>0$, $l(v)=l(u)+1$\\
+			\tab \tab {\em Push}$(v,u)$.\\
+			\tab {\bf Else} {\em Relabel}$(v)$.\\
+			\tab {\bf End If}
+	}}
+	\fbox{
+		\parbox{0.97\columnwidth}{
+			{\em Push}$(v,u)$\\
+			\tab {\bf Assertion}: $\ex(u)=0$.\\
+			\tab $\psi = \min\left(\ex(v),r_f(v,u),\deg(u)-\ex(u)\right)$\\
+			\tab Send $\psi$ units of supply from $v$ to $u$:\\
+			\phantom{\tab} $f(v,u)\leftarrow f(v,u)+\psi, f(u,v)\leftarrow f(u,v)-\psi$.
+	}}
+	\fbox{
+		\parbox{0.97\columnwidth}{
+			{\em Relabel}$(v)$\\
+			\tab {\bf Assertion}: $v$ is active, and $\forall u\in V$\\
+			\phantom{\tab {\bf Assertion}:} $r_f(v,u)>0\implies l(v)\leq l(u)$.\\
+			\tab $l(v)\leftarrow l(v)+1$.
+	}}
+\end{algorithm}
+
+To implement \ref{alg:unit-flow}, we need to specify how we maintain
+the list $Q$ of active vertices. We keep all active vertices in non-decreasing
+order with respect to their labels (breaking ties arbitrarily). Thus,
+when we access the first vertex $v$ in $Q$, $v$ is the active node
+with smallest label, and if Push$(v,u)$ is called, the assertion
+$\ex(u)=0$ must be satisfied, as otherwise $u$ will have excess
+on it (i.e. active) and has smaller label. It is easy to see that
+adding a node to $Q$, removing a node from $Q$, or moving the position
+of a node in $Q$ due to relabel can all be carries out in $O(1)$
+time using one linked list for each label value. 
+
+In \cite{HenzingerRW17}, we initialize $l(v)=0$ for all $v$ and
+$f(u,v)=0$ for all $u,v$ as standard. The lemma below explicitly
+states the properties of $f$ and $l$ maintained by $\uf$.
+\begin{lemma}
+	\label{lem:invariant unitflow}During the execution, $\uf$ maintains
+	a pre-flow $f$ and labels on nodes $l:V\rightarrow\{0,\dots,h\}$
+	so that $\ensuremath{(\Delta,f,l)}$ is \emph{$G$-valid}, given that
+	$\ensuremath{(\Delta,f,l)}$ was $G$-valid at the beginning. That
+	is, the following invariants are maintained: 
+	\begin{enumerate}
+		\item If $l(u)>l(v)+1$ where $(u,v)$ is an edge, then $(u,v)$ is saturated
+		in the direction from $u$ to $v$, i.e. $f(u,v)=2/\phi$. 
+		\item If $l(u)\ge1$, then $u$'s sink is saturated, i.e. $\ab_{f}(v)=\deg(u)$. 
+	\end{enumerate}
+	At termination of $\uf$, $\ensuremath{(\Delta,f,l)}$ a \emph{$G$-valid
+		solution.} That is, if $l(u)<h$, then there is no excess mass at
+	$u$, i.e. $f(u)=\Delta(u)+\sum_{v}f(v,u)\le\deg(u)$. 
+\end{lemma}
+
+\begin{proof}
+	The first invariant follows from the standard proerty of a standard
+	property of the push-relabel framework, where $r_{f}(u,v)>0$ implies
+	$l(u)\leq l(v)+1$. For the second property, observe that the amount
+	of absorbed mass at $v$, $\ab_{f}(v)$, is maintained by $\uf$ so
+	that it is non-decreasing. Thus any time after the point that $v$
+	first becomes active, the sink at $v$ is saturated. At termination,
+	there is no excess at $u$ unless $l(u)=h$. Hence, the last statement
+	follows. 
+\end{proof}
+
+Now, we are ready to prove several lemmas which are deferred from the main body of the paper.
+\subsection{Proof of \ref{lem:key}}
+Let $f'$ and $l'$ be the pre-flow and labels at termination of $\uf$.
+We use the labels at the end of $\uf$ to divide the vertices into
+groups 
+\[
+B_{i}=\{v|l'(v)=i\}
+\]
+If $B_{h}=\emptyset$, no vertex has positive excess, and we end up
+with case $(1)$.
+
+As $|\Delta(\cdot)|\leq3m/2$, we only have enough mass to saturate
+a region of volume $3m/2$, thus $\vol(B_{0})>m/2$. We consider level
+cuts as follows: Let $S_{i}=\cup_{j=i}^{h}B_{j}$ be the set of vertices
+with labels at least $i$. For any $i$, an edge $\{v,u\}$ across
+the cut $S_{i}$, with $u\in S_{i},v\in V\setminus S_{i}$, must be
+one of the two types: 
+\begin{enumerate}
+	\item $l'(u)=i,l'(v)=i-1$. 
+	\item $l'(u)-l'(v)>1$. Note that, by the first invariant of \ref{lem:invariant unitflow},
+	all edges of this type must be saturated in the down-hill direction,
+	i.e. $f'(u,v)=2/\phi$. 
+\end{enumerate}
+Suppose thesre are $z_{1}(i)$ edges of the first type, we sweep from
+$h$ to $1$, and there must be some $i^{*}\in[1,h]$ such that 
+\begin{equation}
+z_{1}(i^{*})\leq\frac{5\vol(S_{i^{*}})\ln m}{h}.\label{eq:eligible}
+\end{equation}
+We let $S$ be $S_{i^{*}}$, and as $S$ is a level cut, $S$ clearly
+satisfies all the properties in case $(2)$ of the lemma. We only
+need to argue its existence. By the following region growing argument,
+we can show there must exist such $i^{*}\geq1$. We start the region
+growing argument from $i=h$ down to $1$. By contradiction, suppose
+$z_{1}(i)\geq\frac{5\vol(S_{i})\ln m}{h}$ for all $i\in[1,h]$, which
+implies $\vol(S_{i})\geq\vol(S_{i+1})(1+\frac{5\ln m}{h})$ for all
+$hi\in[1,h)$. Since $\vol(S_{h})=\vol(B_{h})\geq1$, we will have
+$\vol(S_{1})\geq(1+\frac{5\ln m}{h})^{h}\gg2m$, which contradicts
+$\vol(S_{1})\leq3m/2$.
+
+If we need to compute a level cut $S$, the sweep cut procedure takes
+$O(\vol(S))$ since we stop as soon as we find a satisfiable $S$. 
+
+\subsection{Warm-up proof of \ref{lemma:totaltime}}
+
+Before proving \ref{lemma:totaltime} which is about the total running
+time of $\uf$ over many calls to the algorithm, we first look at
+the simplified case where we run $\uf$ only once with initial mass
+given by $\Delta(\cdot)$ and label bound $h$. The proof is almost
+identical to the one in \cite{HenzingerRW17} except that, here, the amount of initial mass on $v$ can exceed $2\deg(v)$, i.e.,
+possibly $\Delta(v)>2\deg(v)$.
+\begin{lemma}
+	\label{lemma:unitflow-runtime} The running time of $\uf$ is $O(|\Delta(\cdot)|h)$. 
+\end{lemma}
+
+\begin{proof}
+	We initialize the list of active vertices $Q$ in time linear in $|\Delta(\cdot)|$.
+	For the work carried out by $\uf$, we will first charge the operations
+	in each iteration of $\uf$ to either a push or a relabel. Then we
+	will in turn charge the work of pushes and relabels to the mass we
+	have, so that each unit of mass gets charged $O(h)$ work. This will
+	prove the result, as there are $|\Delta(\cdot)|$ units of mass in
+	total.
+	
+	In each iteration of {\em Unit-Flow}, we look at the first element
+	$v$ of $Q$, suppose $l(v)=i$ at that point. If the call to {\em
+		Push/Relabel}$(v)$ ends with a push of $\psi$ units of mass, the
+	iteration takes $O(\psi)$ total work. Note we must have $\psi\geq1$
+	by the assertion of Push$(v,u)$. We charge the work of the iteration
+	to that push. Otherwise, the call to {\em Push/Relabel}$(v)$ doesn't
+	push and, hence, relabels $v$. We observe that if we cannot push
+	along an arc $(v,u)$ at some point, we won't be able to push along
+	the arc until the label of $u$ raises. Thus, for any fixed label
+	value of $v$, we read the arc $(v,u)$ without doing push only once.
+	Therefore, we can change $O(\deg(v))$ to each relabel of $v$.
+	
+	So far we have charged all the work to pushes and relabels, such that
+	a push of $\psi$ units of mass takes $O(\psi)$, and each relabel
+	of $v$ takes $O(\deg(v))$. We now charge the work of pushes and
+	relabels to the mass. %
+	\begin{comment}
+	We consider the absorbed mass at $v$ as the first up to $\deg(v)$
+	units of mass started at or pushed into $v$, and these units never
+	leave $v$. Recall that we call a unit of excess on $u$ initial excess
+	if it started at $u$ as source mass and never moved.
+	\end{comment}
+	By \ref{lem:invariant unitflow}, each time we relabel $v$, we have
+	$ex_{f}(v)>0$. So $\ab_{f}(v)=\deg(v)$ and each absorbed unit gets
+	charged $O(1)$. A vertex $v$ is relabeled at most $h$ times, so
+	each unit of mass, as absorbed mass, is charged with $O(h)$ in total
+	by all the relabels.
+	
+	For the pushes, we consider the potential function 
+	\[
+	\Lambda=\sum_{v}\ex(v)l(v)
+	\]
+	Each push operation of $\psi$ units of mass decreases $\Lambda$
+	by exactly $\psi$, since $\psi$ units of excess mass is pushed from
+	a vertex with label $i$ to a vertex with label $i-1$. $\Lambda$
+	is always non-negative, and it only increases when we relabel some
+	vertex $v$ with $\ex(v)>0$. When we relabel $v$, $\Lambda$ is
+	increased by $\ex(v)$. If $\ex(v)>\deg(v)$, all the excess on $v$
+	must be initial excess of $v$. In this case, we charge $O(1)$ to
+	each unit of excess on $v$, and in total each unit of mass, as initial
+	excess, can be charged $O(h)$. If $\ex(v)\leq\deg(v)$, we can charge
+	the increase of $\Lambda$ to the $\deg(v)$ absorbed mass at $v$,
+	and each unit gets charged with $O(1)$. In total we can charge all
+	pushes (via $\Lambda$) to the mass we have, and each unit of mass
+	is charged with $O(h)$ in total as absorbed mass or initial excess. 
+\end{proof}
+
+\subsection{Proof of \ref{lemma:totaltime}}
+
+Now we prove the running time when we run {\em Unit-Flow} over
+rounds in the trimming step (\ref{lemma:totaltime}). %\totaltime*
+
+\begin{proof}
+	The proof is very similar to the proof of \ref{lemma:unitflow-runtime},
+	and we only point out how to change the argument in proof of \ref{lemma:unitflow-runtime}
+	to accommodate the mass added between rounds.
+	
+	We can still charge all operations to pushes and relabels, and then
+	charge the pushes to the increment of the potential function 
+	\[
+	\Lambda=\sum_{v}\ex(v)l(v)
+	\]
+	The only part that differs from \ref{lemma:unitflow-runtime} is that
+	apart from relabels, we may also increase $\Lambda$ when we add initial
+	mass to nodes between rounds. In this case, $\Lambda$ can be increased
+	by at most the amount of new mass added multiplied by the label of
+	the node where we add the mass to, thus we can charge each unit of
+	added mass at most $O(h)$ for the increment of $\Lambda$. Each unit
+	of mass is only charged once this way when it is added.
+	
+	Same as in the proof of \ref{lemma:unitflow-runtime}, we can then
+	charge all the work to mass, such that each unit of mass is charged
+	with $O(h)$. Recall the definition of $|\Delta_{total}(\cdot)|$, the total amount of mass we create across all rounds, defined in \Cref{sec:dynamic unitflow}.
+	The total running time is then $O(|\Delta_{total}(\cdot)|h)$. The
+	time to compute the cut $S$ by sweep cut between rounds takes $O(\vol(S))$,
+	and because the total volume of all the cuts we remove is bounded
+	by $|\Delta_{total}(\cdot)|$ by \ref{lemma:totalmass}, so the total
+	running time for computing such cuts is $O(|\Delta_{total}(\cdot)|)$.
+\end{proof}
+
+
+\subsection{Proof of \Cref{thm:pruning}: expander pruning}
+
+Expander pruning is a simple extension of an algorithm for the trimming
+step. So similarly, we first prove a proposition analogous to \ref{prop:certify}.
+\begin{prop}
+	\label{prop:certify pruning}Let $G=(V,E)$ be a graph where $\Phi_{G}\ge\phi$.
+	Let $D\subseteq E$ be a subset of edges and $G'=G-D$. For any $A\subseteq V$,
+	if $G'\{A\}$ is not a $\phi/6$ expander, then the following flow
+	problem in $G\{A\}$ is not feasible: 
+	\begin{itemize}
+		\item each node $v$ is a sink of capacity equal to its degree $\deg(v)$, 
+		\item edges all have capacity $2/\phi$,
+		\item each edge in $E(A,V-A)$ is a source of $2/\phi$ units. For each
+		end point $u$ of edges in $D$, add an initial mass of $4/\phi$
+		units at $u$.
+	\end{itemize}
+\end{prop}
+
+\begin{proof}
+	If $G'\{A\}$ is not a $\phi/6$ expander, then there is an $S\subset A$
+	where $\vol(S)\le\vol(A)/2$ such that $\frac{|E_{G'}(S,A-S)|}{\vol_{G'}(S)}\le\phi/6$.
+	For any $u$, let $\deg_{D}(u)=|\{(u,v)\in D\}|$ and $\vol_{D}(S)=\sum_{u\in S}\deg_{D}(S)$.
+	So we have 
+	
+	\[
+	\frac{|E(S,A-S)|-\vol_{D}(S)}{\vol(S)}\le\phi/6.
+	\]
+	On the other hand, as $\Phi_{G}\ge\phi$, we have 
+	\[
+	\frac{|E(S,V-S)|}{\vol(S)}\ge\phi.
+	\]
+	So $6(|E(S,A-S)|-\vol_{D}(S))\le|E(S,V-S)|=|E(S,A-S)|+|E(S,V-A)|$.
+	So 
+	\[
+	5|E(S,A-S)|\le|E(S,V-A)|+6\vol_{D}(S)
+	\]
+	and we have
+	
+	\begin{align*}
+	\vol(S) & \le\frac{|E(S,V-S)|}{\phi}\\
+	& =\frac{|E(S,A-S)|+|E(S,V-A)|}{\phi}\\
+	& =\frac{\frac{6}{5}|E(S,V-A)|+\frac{6}{5}\vol_{D}(S)}{\phi}
+	\end{align*}
+	Now, observe that the total amount of source in $S$ in the flow problem
+	is $\frac{2}{\phi}|E(S,V-A)|+\frac{4}{\phi}\vol_{D}(S)$. But the
+	total capacity of flow that can absorb or goes out of $S$ is at most
+	\begin{align*}
+	\vol(S)+\frac{2}{\phi}E(S,A-S) & \le\frac{\frac{6}{5}|E(S,V-A)|+\frac{6}{5}\vol_{D}(S)}{\phi}+\frac{\frac{2}{5}|E(S,V-A)|+\frac{2\cdot6}{5}\vol_{D}(S)}{\phi}\\
+	& =\frac{\frac{8}{5}|E(S,V-A)|+\frac{18}{5}\vol_{D}(S)}{\phi}\\
+	& <\frac{2}{\phi}|E(S,V-A)|+\frac{4}{\phi}\vol_{D}(S).
+	\end{align*}
+	So we conclude that this flow problem is not feasible.
+\end{proof}
+
+\paragraph{The algorithm.}
+
+This motivates the following algorithm. Given an initial graph $G$
+where $\Phi_{G}\ge\phi$, we assign each node $v$ as a sink of capacity
+equal to its degree $\deg(v)$ and edges all have capacity $2/\phi$.
+We will maintain a set $A\subset V$ and a $G\{A\}$-valid $(\Delta,f,l)$
+where $\Delta$ is a source function, $f$ is a preflow, and $l$
+is a level function. Initially, $\Delta(u),f(u,v),l(u)=0$ for all
+$u,v$. 
+
+Given an edge $e=(u,v)$ to be deleted, set $\Delta(u)\gets\Delta(u)+4/\phi$
+and $\Delta(v)\gets\Delta(v)+4/\phi$. Observe that $(\Delta,f,l)$
+is still $G\{A\}$-valid given that it was before. Then, we run $\uf$
+on $G\{A\}$ with the $G\{A\}$-valid tuple $(\Delta,f,l)$. As in
+the trimming step, we will for many rounds execute $\uf$ and adjust
+$(\Delta,f,l)$ until we obtain $A'\subseteq A$ and $(\Delta',f',l')$
+which is $G\{A'\}$-valid and $f'$ is feasible flow for the source
+function $\Delta'$. Note that the source function $\Delta'$ is as
+described in \ref{prop:certify pruning} where $D$ is the set of
+all deleted edge so far. Hence, we have that $G'\{A'\}$ a $\phi/6$
+expander where $G'=G-D$.
+
+The answer of the expander pruning algorithm is the set $P=V-A'$.
+We update $A\gets A'$, $f\gets f'$, and $l\gets l'$. Then do the
+same given the next update. Note that the algorithm works on the graph
+$G\{A\}$ and not $G'\{A\}$ whose edges are deleted. We only update
+the source function according to the deleted edges. 
+%
+This lemma below concludes the proof of \ref{thm:pruning}.
+\begin{lem}
+	We have the following:
+	\begin{enumerate}
+		\item At any time, $|\Delta_{total}(\cdot)|\le8|D|/\phi$. 
+		\item $\vol(P)\le|\Delta_{total}(\cdot)|\le8|D|/\phi$.
+		\item $E(P,V-P)\le\frac{\phi}{2}|\Delta_{total}(\cdot)|\le4|D|$.
+		\item The total running time is at most $O(|\Delta_{total}(\cdot)|h)=O(|D|\log n/\phi^{2})$.
+	\end{enumerate}
+\end{lem}
+
+\begin{proof}
+	For (1), the total amount of mass added by the edge deletions is clearly
+	$4|D|/\phi$. By the same analysis as in \Cref{lemma:totalmass}, the
+	total amount of mass added between each round of the executing of
+	$\uf$ is at most $4|D|/\phi$. For (2)-(4), these follow using the
+	same analysis as in the proof of \Cref{lemma:totalmass}, \Cref{thm:trimming} and \Cref{lemma:totaltime}, respectively.
+\end{proof}
+
+\endinput
+
+\section{Details of {\em Unit-Flow}}
+
+\label{app:unit-flow}
+Our trimming step exploits the {\em Unit-Flow} algorithm in \cite{HenzingerRW17}, which is a specific adaptation of the generic Push-Relabel framework in the seminal work of Goldberg and Tarjan (\cite{GT88}). For completeness, we briefly discuss the {\em Unit-Flow} algorithm in this section for unweighted graphs. The pseudo-code (\ref{alg:unit-flow}) and some of the results are directly from \cite{HenzingerRW17}. We refer reader to \cite{HenzingerRW17} for more details. We also sketch the proof of \ref{lem:key} and \ref{lemma:totaltime}.
+
+\begin{algorithm}
+\caption{Unit Flow}
+\label{alg:unit-flow}
+\fbox{
+\parbox{0.97\columnwidth}{
+{\em Unit-Flow}($G$,$h$,$(\Delta,f,l)$) \\ 
+%\tab {\bf Initialization:}\\
+%\tab \tab $\forall \{v,u\}\in E$, $f(u,v)=f(v,u)=0$.\\
+%\tab \tab $Q=\{v|\Delta(v)>\deg(v)\}$, $\forall v$, $l(v)=0$.\\
+\tab {\bf Assertion}: $(\Delta,f,l)$ is $G$-valid.\\
+\tab {\bf While} $\exists v$ where $l(v)<h$ and $\ex(v)>0$\\
+\tab \tab Let $v$ be such vertex with smallest $l(v)$.\\
+\tab \tab {\em Push/Relabel}$(v)$. \\
+\tab {\bf End While}}}
+\fbox{
+\parbox{0.97\columnwidth}{
+{\em Push/Relabel}$(v)$ \\
+\tab {\bf If} $\exists$ arc $(v,u)$ such that $r_f(v,u)>0$, $l(v)=l(u)+1$\\
+\tab \tab {\em Push}$(v,u)$.\\
+\tab {\bf Else} {\em Relabel}$(v)$.\\
+\tab {\bf End If}
+}}
+\fbox{
+\parbox{0.97\columnwidth}{
+{\em Push}$(v,u)$\\
+\tab {\bf Assertion}: $\ex(u)=0$.\\
+\tab $\psi = \min\left(\ex(v),r_f(v,u),\deg(u)-\ex(u)\right)$\\
+\tab Send $\psi$ units of supply from $v$ to $u$:\\
+\phantom{\tab} $f(v,u)\leftarrow f(v,u)+\psi, f(u,v)\leftarrow f(u,v)-\psi$.
+}}
+\fbox{
+\parbox{0.97\columnwidth}{
+{\em Relabel}$(v)$\\
+\tab {\bf Assertion}: $v$ is active, and $\forall u\in V$\\
+\phantom{\tab {\bf Assertion}:} $r_f(v,u)>0\implies l(v)\leq l(u)$.\\
+\tab $l(v)\leftarrow l(v)+1$.
+}}
+\end{algorithm}
+For efficiency, we make two adaptations to the generic Push-Relabel. First, the labels of nodes cannot become larger than the input parameter $h$. If $l(v)$ is raised to $h$ and we still have $\ex(v)>0$, we simply leave the excess on $v$. Formally, a node $v$ is {\em active} if $\ex(v)>0$ and $l(v)<h$, and we maintain a queue $Q$ of active nodes. Moreover, at any point of our algorithm, we consider a unit of excess on a node $u$ as {\em initial excess} if the excess is initially placed on $u$ by $\Delta(\cdot)$ and is never moved by our algorithm (it is helpful to think of mass as distinct discrete tokens). The second adaptation is that through the execution of our algorithm, we will maintain the property that if any excess on a node $u$ is not initial excess, then $f(u)\leq 2\deg(u)$. Note the property holds at the beginning as all excess are initial excess, and we explicitly enforce that our algorithm never pushes excess to a node $u$ if that would result in $f(u)>2\deg(u)$. 
+
+Same as in generic Push-Relabel, at any point through the execution of {\em Unit-Flow}, an arc $(u,v)$ with positive residual capacity\footnote{Recall the residual capacity of an arc $(u,v)$ is $r_f(u,v)=c(u,v)-f(u,v)$ where in our trimming step $c(u,v)=2/\phi$ for all edges.} must have $l(u)\leq l(v)+1$. 
+
+We also need to specify how we maintain the list of active vertices $Q$. We keep all active vertices in non-decreasing order with respect to their labels (breaking ties arbitrarily). Thus, when we access the first vertex $v$ in $Q$, $v$ is the active node with smallest label, and if Push$(v,u)$ is called, the assertion $f(u)<2\deg(u)$ must be satisfied, as otherwise $u$ will have excess on it (i.e. active) and has smaller label. It is easy to see that adding a node to $Q$, removing a node from $Q$, or moving the position of a node in $Q$ due to relabel can all be carries out in $O(1)$ time using one linked list for each label value. 
+%{\bf Implementation of {\em Add,Remove,Shift} in $O(1)$ time}: The subroutines {\em Add,Remove,Shift}, which change the list $Q$, need to maintain the property that $Q$ has all active vertices in non-decreasing order with respect to their labels, and active vertices with the same label are in FIFO order. We can implement {\em Add, Remove, Shift} to take $O(1)$ work. Specifically, we keep $Q$ as a linked list, and for each label $i=0,\ldots,h-1$ we keep two pointers $\first(i),\last(i)$ to the first vertex and the last vertex with label $i$ in $Q$ (null if no such vertex). Note that whenever we call {\em Add}$(u,Q)$, it is due to a push along arc $(v,u)$ such that $v$ is the current head of $Q$, and $l(u)=l(v)-1$, so we add $u$ to the front of $Q$, and set $\first(l(u)),\last(l(u))$ to point at $u$. When we call {\em Remove}$(v,Q)$, we just remove $v$ from the linked list, and update $\first(l(v)),\last(l(v))$ accordingly. Whenever we call {\em Shift}$(v,Q)$, it is due to a increment of $l(v)$ from some $i$ to $i+1$, so we remove $v$ from the linked list, and insert it at the position after $\last(i+1)$, and update $\first(i),\first(i+1),\last(i),\last(i+1)$ accordingly.
+
+We make the following observations about the {\em Unit-Flow} algorithm.
+\begin{observation} 
+\label{obs:unit-flow}
+
+{\em Unit-Flow} is based on the simple idea that if the underlying graph has large conductance, it will be abundant in disjoint short paths, so flow computation using Push-Relabel will be very efficient as we don't need to raise the vertices' labels very high. In our setting, either the underlying graph indeed has large conductance, so {\em Unit-Flow} finds a feasible routing very efficiently, or it fails and returns only a pre-flow, but in the latter case we can find an approximate tight cut. Note in our trimming step, we may add $(2/\phi)\cdot\deg(u)$ units of initial mass on nodes $u$, which is different from the setting in \cite{HenzingerRW17}, where each node has initial mass at most twice its degree. 
+During the execution of {\em Unit-Flow}, we have
+\begin{enumerate}[label={(\arabic*)}]
+\item If $v$ is active at any point, the final label of $v$ cannot be $0$. The reason is that $v$ will remain active until either $l(v)$ is increased to $h$, or its excess is pushed out of $v$, which is possible only when $l(v)>0$ at the time of the push.
+\item Each vertex $v$ is a sink that can absorb up to $\deg(v)$ units of mass, so we call the $\min(f(v),\deg(v))$ units of mass at $v$ the {\em absorbed} mass. The amount of absorbed mass at $v$ is between $[0,\deg(v)]$, and is non-decreasing. Thus any time after the point that $v$ first becomes active, the sink at $v$ is saturated. In particular any time the algorithm relabels $v$, there must be $\deg(v)$ units of absorbed mass in the sink at $v$.
+\item $f(v)\leq \max(2,\omega)\cdot\deg(v)$, where $\omega=\max_v \Delta(v)/\deg(v)$. This is explicitly maintained.
+\end{enumerate}
+ Upon termination of {\em Unit-Flow}, we have
+\begin{enumerate}[label={(\arabic*)}]
+\setcounter{enumi}{3}
+\item For any edge $\{v,u\}\in E$, if the labels of the two endpoints differ by more than $1$, say $l(v)-l(u)>1$, then arc $(v,u)$ is saturated. This follows directly from a standard property of the push-relabel framework, where $r_f(v,u)>0$ implies $l(v)\leq l(u)+1$. 
+\end{enumerate}
+\end{observation}
+Although {\em Unit-Flow} may terminate with $\ex(v)>0$ for some $v$, we know all such vertices must be on level $h$, as the algorithm only stops trying to route $v$'s excess to sinks when $v$ reaches level $h$. Thus we have the following lemma which should be clear from the above observations.
+\begin{lemma}
+\label{lemma:excess}
+Upon termination of {\em Unit-Flow} with input $(G,\Delta,U,h)$, assuming $\Delta(v)\leq \omega\deg(v)$ for all $v$, the pre-flow and labels satisfy
+\begin{enumerate}[label={(\alph*)}]
+\item If $l(v)=h$, then $\max(2,\omega)\cdot\deg(v)\geq f(v)\geq \deg(v)$; 
+\item If $h-1\geq l(v)\geq 1$, then $f(v)=\deg(v)$; 
+\item If $l(v)=0$, then $f(v)\leq \deg(v)$.
+\end{enumerate}
+\end{lemma}
+Now we prove \ref{lem:key}
+%{\bf Proof of Theorem~\ref{thm:unit-flow}}
+\begin{proof}
+We use the labels at the end of {\em Unit-Flow} to divide the vertices into groups
+\[
+B_i=\{v|l'(v)=i\}
+\]
+If $B_h=\emptyset$, no vertex has positive excess, and we end up with case $(1)$.
+
+As $|\Delta(\cdot)|\leq 3m/2$, we only have enough mass to saturate a region of volume $3m/2$, thus $\vol(B_0)>m/2$. We consider level cuts as follows: Let $S_i=\cup_{j=i}^h B_j$ be the set of vertices with labels at least $i$. For any $i$, an edge $\{v,u\}$ across the cut $S_i$, with $v\in S_i,u\in V\setminus S_i$, must be one of the two types:
+\begin{enumerate}
+\item $l(v)=i,l(u)=i-1$.
+\item $l(v)-l(u)>1$. All edge of this type must be saturated in the down-hill direction. That is, $U$ units of mass are routed from $S_i$ to $V\setminus S_i$ along each such edge.
+\end{enumerate}
+Suppose there are $z_1(i)$ edges of the first type, we sweep from $h$ to $1$, and there must be some $i^*\in [1,h]$ such that 
+\begin{equation}\label{eq:eligible}
+z_1(i^*)\leq \frac{5\vol(S_{i^*})\ln m}{h}.
+\end{equation}
+We let $S$ be $S_{i^*}$, and as $S$ is a level cut, $S$ clearly satisfies all the properties in case $(2)$ of the lemma. We only need to argue its existence.
+ By the following region growing argument, we can show there must exist such $i^*\geq 1$.
+We start the region growing argument from $i=h$ down to $1$. By contradiction, suppose $z_1(i)\geq \frac{5\vol(S_i)\ln m}{h}$ for all $i\in[1,h]$, which implies $\vol(S_i)\geq \vol(S_{i+1})(1+\frac{5\ln m}{h})$ for all $hi\in [1,h)$. Since $\vol(S_h)=\vol(B_h)\geq 1$, we will have $\vol(S_1)\geq(1+\frac{5\ln m}{h})^{h}\gg 2m$, which contradicts $\vol(S_1)\leq 3m/2$. 
+
+If we need to compute a level cut $S$, the sweep cut procedure takes $O(\vol(S))$ since we stop as soon as we find a satisfiable $S$.
+\end{proof}
+Before proving \ref{lemma:totaltime}, we first look at the simplified case where we run {\em Unit-Flow} for one flow problem with initial mass given by $\Delta(\cdot)$ and label bound $h$. 
+\begin{lem}
+	\label{lemma:unitflow-runtime}
+	The running time of {\em Unit-Flow} is $O(|\Delta(\cdot)|h)$.
+\end{lem}
+\begin{proof}
+The initialization of $f(v)$'s and $Q$ takes time linear in $|\Delta(\cdot)|$. For the work carried out by {\em Unit-Flow}, we will first charge the operations in each iteration of {\em Unit-Flow} to either a push or a relabel. Then we will in turn charge the work of pushes and relabels to the mass we have, so that each unit of mass gets charged $O(h)$ work. This will prove the result, as there are $|\Delta(\cdot)|$ units of mass in total.
+
+In each iteration of {\em Unit-Flow}, we look at the first element $v$ of $Q$, suppose $l(v)=i$ at that point. If the call to {\em Push/Relabel}$(v)$ ends with a push of $\psi$ units of mass, the iteration takes $O(\psi)$ total work. Note we must have $\psi\geq 1$ by the assertion of Push$(v,u)$. We charge the work of the iteration to that push. If the call to {\em Push/Relabel}$(v)$ doesn't push, we charge the $O(1)$ work of the iteration to the relabel of $l(v)$ to $i+1$. If there is no such relabel, i.e. $i$ is the final value of $l(v)$, we know $i\neq 0$ by \ref{obs:unit-flow}$(1)$, then we charge the work to the final relabel of $v$. Note if we cannot push along an arc $(v,u)$ at some point, we won't be able to push along the arc until the label of $u$ raises. Thus, for any fixed label value of $v$, we only need to go through its list of incident edges once. Consequently, a relabel of $v$ must be incurred when $\deg(v)$ consecutive calls to {\em Push/Relabel}$(v)$ end with non-push, so each relabel of $v$ gets charged $O(\deg(v))$ by our charging scheme above.
+
+So far we have charged all the work to pushes and relabels, such that a push of $\psi$ units of mass takes $O(\psi)$, and each relabel of $v$ takes $O(\deg(v))$. We now charge the work of pushes and relabels to the mass. We consider the absorbed mass at $v$ as the first up to $\deg(v)$ units of mass started at or pushed into $v$, and these units never leave $v$. We call a unit of excess on $u$ initial excess if it started at $u$ as source mass and never moved. 
+
+By \ref{obs:unit-flow}$(2)$, each time we relabel $v$, there are $\deg(v)$ units of absorbed mass at $v$, so we charge the $O(\deg(v))$ work of the relabel to the absorbed mass, and each unit gets charged $O(1)$. A vertex $v$ is relabeled at most $h$ times, so each unit of mass, as absorbed mass, is charged with $O(h)$ in total by all the relabels.
+
+For the pushes, we consider the potential function 
+\[
+\Lambda=\sum_v \ex(v)l(v)
+\]
+Each push operation of $\psi$ units of mass decreases $\Lambda$ by exactly $\psi$, since $\psi$ units of excess mass is pushed from a vertex with label $i$ to a vertex with label $i-1$. $\Lambda$ is always non-negative, and it only increases when we relabel some vertex $v$ with $\ex(v)>0$. When we relabel $v$, $\Lambda$ is increased by $\ex(v)$. If $\ex(v)>\deg(v)$, all the excess on $v$ must be initial excess of $v$, as we won't allow $f(v)>2\deg(v)$ when we push mass to $v$. In this case, we charge $O(1)$ to each unit of excess on $v$, and in total each unit of mass, as initial excess, can be charged $O(h)$. If $\ex(v)\leq \deg(v)$, we can charge the increase of $\Lambda$ to the $\deg(v)$ absorbed mass at $v$, and each unit gets charged with $O(1)$. In total we can charge all pushes (via $\Lambda$) to the mass we have, and each unit of mass is charged with $O(h)$ in total as absorbed mass or initial excess. 
+\end{proof}
+Now we prove the running time when we run {\em Unit-Flow} over rounds in the trimming step (\ref{lemma:totaltime}).
+%\totaltime*
+\begin{proof}
+The proof is very similar to the proof of \ref{lemma:unitflow-runtime}, and we only point out how to change the argument in proof of \ref{lemma:unitflow-runtime} to accommodate the mass added between rounds.
+
+We can still charge all operations to pushes and relabels, and then charge the pushes to the increment of the potential function 
+\[
+\Lambda=\sum_v \ex(v)l(v)
+\]
+The only part that differs from \ref{lemma:unitflow-runtime} is that apart from relabels, we may also increase $\Lambda$ when we add initial mass to nodes between rounds. In this case, $\Lambda$ can be increased by at most the amount of new mass added multiplied by the label of the node where we add the mass to, thus we can charge each unit of added mass at most $O(h)$ for the increment of $\Lambda$. Each unit of mass is only charged once this way when it is added.
+
+Same as in the proof of \ref{lemma:unitflow-runtime}, we can then charge all the work to mass, such that each unit of mass is charged with $O(h)$. As the total amount of mass we create across all rounds is $O(|E(A,R)|/\phi)$, the total running time of {\em Unit-Flow} over all rounds is $O(|E(A,R)|\log m/\phi^2)$ as we use $h=10\log m/\phi$.
+
+The time to compute the cut $S$ by sweep cut between rounds takes $O(\vol(S))$, and because the total volume of all the cuts we remove is bounded by $|E(A,V-A)|/\phi$, the running time of all the additional operations between {\em Unit-Flow} computations is $O(|E(A,V-A)|/\phi)$.
+\end{proof}

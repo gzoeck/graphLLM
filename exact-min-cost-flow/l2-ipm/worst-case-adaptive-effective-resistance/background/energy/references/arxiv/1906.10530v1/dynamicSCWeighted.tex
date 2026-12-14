@@ -1,0 +1,412 @@
+%*****************************
+%weighted case begins here
+%*****************************
+
+In this section we present an extension of Lemma~\ref{lem:Dynamic} to weighted graphs while slightly increasing the running time guarantees. Concretely, we prove the following lemma. 
+
+\begin{restatable}{lemma}{WeightedDynamic}
+\label{lem:WeightedDynamic}
+Given an error threshold $\epsilon>0$, a weighted, undirected multi-graph $G=(V,E,\ww)$ with $n$ vertices, $m$ edges, a subset of terminal vertices $T'$ and a parameter $\beta \in (0,1)$ such that $|T'|=O(\beta m)$, there is a data-structure \textsc{WeightedDynamicSC}$(G,T', \beta)$ for maintaining a graph $\tilde{H}$ with $\tilde{H}\approx_\epsilon \SC(G, T)$ for some $T$ with $T'\subseteq T$, $|T|=O(\beta m)$, while supporting $O(\beta m)$ operations in the following running times:
+\begin{itemize}
+\setlength{\itemsep}{0em}
+\item \textsc{Initialize}$(G, T', \beta)$: Initialize the data-structure in $\Otil(m \beta^{-4}\epsilon^{-4})$ expected amortized time.
+\label{case:w_initialize}
+\item \textsc{Insert$(u,v,w)$}: Insert the edge $(u,v)$ with weight $w$ to $G$ in $\tilde{O}(1)$ amortized time. 
+\label{case:w_Insert}
+\item \textsc{Delete$(u,v)$}: Delete the existing edge $(uf,v)$ from $G$ in $\tilde{O}(1)$ amortized time.
+\label{case:w_Delete}
+\item \textsc{AddTerminal$(u)$}: Add $u$ to $T'$ in $\tilde{O}(1)$ amortized time.
+\label{case:w_AddTerminal}
+\end{itemize}
+\end{restatable}
+
+
+While the extension of our data-structure to weighted graphs builds upon the ideas we used in the unweighted case, there are a few obstacles that force us to introduce new components in our algorithm in order to make such an extension feasible. To illustrate, consider the weighted graph shown in Figure~\ref{fig:Snake} and recall that the running time our data-structure depends on the speed at which random walks visit distinct edges in a graph. Due to the structure of the edge weights, a random walk in this graph is expected to take $\Theta(n^{10})$ steps before hitting four different edges. This shows that the naive generation of random walks in weighted graphs may be computationally prohibitive for our purposes. 
+%On a weighted graph, it may take much longer time (which depends on the weights of the edges) for a random walk to hit $\tilde{O}(\beta)$ edges. For example, in Figure~\ref{fig:Snake}, a random walk is expected to take $\Theta(n^{10})$ steps before hitting $4$ different edges. 
+
+\begin{figure}[t!]
+
+\begin{center}
+
+\tikzstyle{vertex}=[circle,fill=black,minimum size=8pt,inner sep=0pt]
+
+\begin{tikzpicture}[scale = 0.7]
+    \foreach \i in {0, ..., 11} {
+        \node[vertex] (\i) at ({\i*2}, {0}) {};
+    }
+    \foreach \i in {0, ..., 5} {
+        \draw[line width = 0.1mm] ({4*\i}, {0}) -- ({4*\i+2}, {0}) node [midway, above] {1};
+    }
+    \foreach \i in {0, ..., 4} {
+        \draw[line width = 1.5mm] ({4*\i+2}, {0}) -- ({4*\i+4}, {0}) node	 [pos=0.7, above] {\text{$n^{10}$}};
+    }
+
+\end{tikzpicture}
+
+\end{center}
+
+\caption{A weighted graph on which a random walk takes a long time to hit new edges}
+\label{fig:Snake}
+
+\end{figure}
+
+%But one observation is that we do not need the information for every single step of a random walk. 
+
+\paragraph*{Fast Generation of Random Walks in Weighted Graphs.} 
+
+
+To rectify the above issue, we make the important observation that it is not necessary to keep information for every single step of a random walk. Instead, it would suffice if we could efficiently determine the step at which the walk meets a new vertex along with the corresponding weight associated with the walk, which defines the edge weight that is added to the sparsifier. This high-level idea allows us to generate random walks much faster, and we next make this more precise.
+
+Following the notation we used in the unweighted case, for an arbitrary vertex $v \in V$, a set of terminals $T \subseteq V$ and a parameter $\beta \in (0,1)$, a \emph{$\beta$-shorted walk} with respect to $v$ and $T$ is a random walk that starts at a given vertex $v \in V$ and halts whenever $\Omega(\beta^{-1} \log n)$ \emph{different} vertices have been hit, it reaches a vertex in $T$, or it has hit every edge in the connected component containing $v$. The main contribution of this section is summarized in the following lemma.
+
+\begin{lemma}
+\label{lem: generateSingleWalk}
+Let $G=(V,E,\ww)$ be an undirected, weighted graph with $\ww_e = [1,n^{c}]$ for each $e \in E$, where $c$ is a positive constant. Let $T \subseteq V$ be a set of terminals and $v \in V$ be an arbitrary vertex. Then there is an algorithm that generates a $\beta$-shorted random walk with respect to $v$ and $T$ and approximates its corresponding weight up to a $\pm \epsilon$ relative error in $\tilde{O}(\beta^{-4} \epsilon^{-2})$ time. 
+\end{lemma}
+
+We first give an intuition behind the algorithm in the above lemma and also describe how this algorithm interacts with other parts of our dynamic data-structure. Let $w=(w_0,\ldots,w_t)$ be a random walk that starts at an endpoint of an edge, and define 
+\begin{equation} \label{eq: weightWalk}
+s(w) := \sum_{i=1}^t \frac{1}{\ww_{w_{i-1}w_i}}, 
+\end{equation}
+to be its corresponding weight. Recall that before adding the walk $w$ to $H$, we must scale it proportionally to $1/s(w)$~(Theorem \ref{thm:SparsifySchur}). Observe that throughout our dynamic algorithm, the only modification we might do to $w$ is to truncate it at the first location it meets a new vertex $u$ that is being declared a terminal. Moreover, after this modification, note that the old value of $s(w)$ is no longer valid and we need to extract $s(w)$ that corresponds to the new walk. To allow efficient access to such information, we can view the walk $w$ as being split into sub-walk segments by the first locations $w$ meets new vertices and store the weights of each such sub-walks. As we will next see, this bookkeeping alone allows us to proceed with the same algorithm as in the unweighted case.
+
+%We can split $w$ into segments by the first locations of the vertices and store the sum of  of each segment. These are all the information we need for the purpose of an algorithm similar to the unweighted case.
+
+We next give the three main components for implementing the algorithm stated in Lemma~\ref{lem: generateSingleWalk}. 
+\begin{enumerate}[(A)]
+\itemsep0em 
+\item Sample the number of steps needed for a random walk $w$ to visit a new vertex.\label{comp: 1}
+\item Sample a new \emph{distinct} vertex that $w$ hits, and its corresponding edge. \label{comp: 2}
+\item Sample the (approximate) weight of a random walk between two given vertices. \label{comp: 3}
+\end{enumerate}
+After describing each of them, we will see that their combination naturally leads to our desired result. 
+
+Let us first discuss \ref{comp: 1}. For any $t \geq 0$, consider a $t$ step random walk $w$ and let $U=\{w_0,\ldots,w_t\}$ be the set of \emph{distinct} vertices that $w$ has visited up to step $t$. Define $u := w_t \in U$ to be the \emph{current} vertex of the walk $w$. Our goal to to efficiently sample the number of steps the walk $w$ needs to visit a vertex not in $U$. 
+%After having computed this quantity, it is fairly straightforward to sample the new distinct vertex, and the corresponding distinct edge. 
+%Suppose, when sampling $w$, we already generated $w^{(0)}$ to $w^{(t)}$ and $K=\{w^{(0)}, \ldots, w^{(t)}\}$ is the set of distinct vertices $w$ has hit. Now we are at a vertex $v=w^{(t)}\in K$. 
+%First, we want to know when will $w$ meet a new vertex. 
+To this end, we start by introducing some useful notation. For any $i \geq 0$, let $\pnew(i)$ be the probability that $w$ meets a new vertex that is not in $U$ in $w_{t+1},\ldots,w_{t+i}$. For $v \in U$, let $\pp_i(v)$ be the probability that $w^{(t+i)}=v$, conditioned on $w$ not having met any new vertex in $w_{t+1},\ldots,w_{t+i-1}$. Then it can be easily verified that both $\pnew(i)$ and $\pp_{i}(v)$ are just linear combinations of $\pnew(i)$ and $\pp_{i-1}(v)$
+\begin{align}
+\label{eq: p} \pp_i(v) & =\sum_{u \in U} \left( \pp_{i-1}(u) \cdot \frac{\ww_{uv}}{\dd_u} \right), \quad \forall v \in U.\\
+\label{eq: pnew} \pnew(i) & =\pnew(i-1)+\sum_{u \in V \setminus U} \sum_{v \in U} \left( \pp_{i-1}(v)\cdot \frac{\ww_{vu}}{\dd_v} \right). 
+\end{align}
+
+Next, using the linearity of the recurrences in~(\ref{eq: pnew}) and~(\ref{eq: p}) we can find a matrix $\WW$ of dimension $(k+1) \times (k+1)$, where $k = |U|$, satisfying the following equality
+
+\begin{equation} \label{eq: poweringW}
+\left[ \begin{array}{l} \pp_{i} \\ \pnew(i) \end{array} \right] = \WW \cdot \left[ \begin{array}{l} \pp_{i-1} \\ \pnew(i-1) \end{array} \right], \quad \forall i \geq 1.
+\end{equation}
+
+%The existence of such a matrix can be shown using an inductive argument. 
+The main advantage introducing such a matrix is that it allows us to efficiently compute $\pnew(i)$ and $\pp_i$ using fast exponentiation via repeated squaring. Specifically, let $\pp_0$ be a unit vector of dimension $k$, where for the current vertex $u$ of the walk $w$ we have that $\pp_0(u) = 1$, and $0$ otherwise. Let $\hat{\pp}_0 = \left[ \pp_0 \quad \pnew(0)\right]^{\top}$ be the extended $k+1$ dimension vector, where $\pnew(0) = 0$. For any $i \geq 1$, repeatedly applying Equation~(\ref{eq: poweringW}) and letting $\hat{\pp}_i := \WW^{i} \hat{\pp}_0$ yields 
+
+\begin{equation} \label{eq: powerEquiv} 
+\hat{\pp}_i(v) = \pp_i(v),~\forall v \in U \quad \text{and} \quad \hat{\pp}_i(k+1) = \pnew(i). 
+\end{equation}
+
+Using the above relation, we can use fast exponentiation via repeated squaring to compute $\pnew(i)$ in $O(k^3 \log (i))$ time. This follows directly from the following well-known lemma, which we will exploit in a few other places throughout this work. 
+
+\begin{lemma} \label{lem: binaryExponentation}
+Let $A$ be a matrix of dimension $n \times n$, and $A^i$ denote the $i$-th power of $A$, for any $i \geq 1$. Then there is an algorithm that computes $A^{i}$ in $O(n^{3} \log (i))$ time. 
+\end{lemma}
+
+We now have all the tools to describe the sampling procedure for computing the number of steps that the walk needs to visit a vertex that is distinct from the vertices in $U$. We accomplish this using a ``binary search''-inspired subroutine, which works as follows. As an input, our algorithm is given a $(k+1) \times (k+1)$ matrix $\WW$~(as defined in Equation~(\ref{eq: poweringW})), the vector $\hat{\pp}_0$, and an integer $M$, which is an upper-bound on the cover time of $G$. The algorithm also maintains variables $\ell, r, \ell p, rp$ with the following initialization $\ell \gets 0$, $r \gets M$, $\ell p \gets 0$ and $rp \gets 1$. As long as $(\ell \neq r)$, it defines the average $\eta = \lfloor (\ell + r)/2 \rfloor$ and then proceeds to compute $\hat{\pp}_{\eta} = W^{\eta} \hat{\pp}_0$ using Lemma~\ref{lem: binaryExponentation}. Note that $\pnew(\eta) = \hat{\pp}_{\eta}(k+1)$ by Equation~(\ref{eq: powerEquiv}). Finally, the algorithm uses $\pnew(\eta)$ to randomly decide whether $w$ meets a new vertex in the next $\eta$ steps or not. In other words, it updates the maintained variables using the rule below:
+\begin{enumerate}
+\itemsep0em 
+\item with probability $(\pnew(\eta)-\ell p)/(rp - \ell p)$, set $r \gets \eta $, and $rp = \pnew(\eta)$,
+\item otherwise, with probability $(rp - \pnew(\eta)) / (rp - \ell p)$, set $\ell \gets \eta + 1$, $\ell p = \pnew(\eta)$.
+\end{enumerate}
+If $(\ell = r)$, then the algorithm returns $\ell$. This procedure is summarized in Algorithm~\ref{alg:binary_search}.
+ 
+\begin{algorithm2e}[t]
+\caption{\textsc{BinarySearch}$(\WW, \hat{\pp}_0, M)$}
+\label{alg:binary_search}
+\Input{A $(k+1) \times (k+1)$ matrix $\WW$, a $(k+1)$ dimensional vector $\hat{\pp}_0$, and an integer $M$}
+\Output{An integer}
+Set $\ell \gets 0$, $r \gets M$, $\ell p \gets 0$ and $rp \gets 1$ \;
+\While{$(\ell \neq r)$}
+{
+\label{part:mideqlr} Set $\eta \leftarrow \lfloor (\ell+r)/2 \rfloor$ \;
+Compute $\hat{\pp}_\eta =\WW^{\eta}\hat{\pp}_0$ using Lemma~\label{line: exactProb} \ref{lem: binaryExponentation} \;
+Set $\pnew(\eta) = \hat{\pp}_\eta(k+1)$\;
+\label{line: updateVariables} With probability $(\pnew(\eta)-\ell p)/(rp - \ell p)$, set $r \gets \eta $, and $rp = \pnew(\eta)$,
+otherwise, with probability $(rp - \pnew(\eta)) / (rp - \ell p)$, set $\ell \gets \eta + 1$, $\ell p = \pnew(\eta)$ \;
+}
+\Return $\ell$
+\end{algorithm2e}    
+
+We next show the correctness of the above procedure. To do so, we first need the following notation. For a $t$-step random walk $w$ and a current vertex $u = w_t \in U$, let $\escape$ be the smallest number of steps of steps needed for $w$ to visit a vertex not in $U$, i.e., $X(u,U) = \min\{i \mid i \geq 1,~ w_{t+i} \not \in U \}$. Note that $\escape$ is a random variable, and $\escape \leq M$ by definition of $M$.
+
+\begin{lemma} \label{lem: binarySearch}
+Let $w$ be a $t$-step random walk and $U$, $u = w_{t} \in U$, and $k = |U|$ be the number of distinct vertices $w$ has visited so far. For $\WW$, $\hat{\pp}_0$, and $M$ defined as above, \textsc{BinarySearch$(\WW, \hat{\pp}_0, M)$} correctly samples $\escape$, i.e., the number of steps $w$ needs to visit a vertex not in $U$, in $O(k^{3}\log^2 M)$ time. 
+\end{lemma}
+\begin{proof}
+By Equation~(\ref{eq: powerEquiv}) and Line~\ref{line: exactProb} in Algorithm~\ref{alg:binary_search}, note that $\pnew(\eta)$ is the probability that $w$ meets a new vertex in the fist $\eta$ steps. The correctness of \textsc{BinarySearch} can be proven using an inductive argument on the number of iterations of the while loop. Here, we just show the crucial parts for being able to apply such an argument. First, observe that right after Line~\ref{part:mideqlr} in the while loop, we have that \[ (rp - \ell p) = \prob{\escape}{\ell \leq \escape \leq r}. \] 
+The latter holds because $\ell p = \prob{\escape}{\escape \leq \ell}$ and $rp = \prob{\escape}{\escape \leq r}$, which in turn can be verified for each assignment of $\ell$ and $r$. Next, we prove that conditioning on $\ell \leq \escape \leq r$ right after Line~\ref{part:mideqlr} in the while loop, Algorithm~\ref{alg:binary_search} samples $\escape$ from the correct distribution. This is true when $(\ell=r)$, since the condition of the while loop is no longer satisfied and the algorithm returns $\ell$. If, however $(\ell \neq r)$, then we need to compute the following probabilities: (1) $\prob{\escape}{\escape \le \eta \mid \ell \le \escape \le r}$ and (2) $\prob{\escape}{\escape > \eta \mid \ell \le \escape \le r}$. To determine (1), we get that
+\begin{align*}
+\prob{\escape}{\escape\le \eta \mid \ell \le \escape \le r} & =\frac{\prob{\escape}{(\escape\le \eta) \wedge (\ell \le \escape\le r)}}{\prob{\escape}{\ell \le \escape \le r}} \\[0.1cm]
+& = \frac{\prob{\escape}{\ell \le \escape \le \eta}}{\prob{\escape}{\ell \le \escape \le r}} \\[0.1cm] 
+& = \frac{(\pnew(\eta)- \ell p)}{(rp- \ell p)}.
+\end{align*} 
+The probability from case (2) can be shown similarly. Since Line~\ref{line: updateVariables} in Algorithm~\ref{alg:binary_search} updates the search boundaries $\ell$ and $r$ and their corresponding values $\ell p$ and $rp$ using probabilities (1) and (2), the correctness of the algorithm follows. 
+
+For the running time, observe that the number of iterations until the condition of the while loop is no longer satisfied is bounded by $O(\log M)$. Moreover, the running time of one iteration is dominated by the time needed to compute $\WW^{\eta}\hat{\pp}_0$. Since $\WW$ is a $(k+1) \times (k+1)$ dimensional matrix and $\eta \leq M$, Lemma~\ref{lem: binaryExponentation} implies that the matrix powering step can be computed in $O(k^{3} \log M)$. Thus, it follows that Algorithm~\ref{alg:binary_search} can be implemented in $O(k^{3} \log^{2} M)$ time.
+\end{proof}
+
+We next explain how to sample a new distinct vertex, and its corresponding edge of a $t$-step random walk $w$, i.e., we discuss component~\ref{comp: 2}. Let $\escape$ be the index computed by \textsc{BinarySearch} routine. We first compute the probability dsitribution $\qq$ over vertices in $U$ after performing the next $(\escape-1)$ steps of the random walk $w$, conditioning on $w$ not leaving $U$. Next, we proceed to computing the probability distribution $\rr$ over the edges in in $(U, V \setminus U)$ conditioning on $w_0,\ldots,w_t$ and $w_{t+\escape}$ being the first vertex not in $U$. Formally, for $v \in U$, $z \in V \setminus U$, we have
+\begin{equation} \label{eq: distributionR}
+	\rr(v,z) = \frac{\qq(v)\ww_{vz}}{R}, \text{ where } R := \sum_{v \in U,z \in V \setminus U} \qq(v) \ww_{vz}.
+\end{equation}
+Finally, we sample $(w_{t+\escape-1},w_{t+\escape})$ according to $\rr$, where $w_{t+\escape}$ is the first vertex not in $U$. The lemma below shows that we can efficiently sample from $\rr$.
+
+\begin{lemma} \label{lem: sampleNewVertex}
+Let $w$ be a $t$-step random walk and let $U$ with $k = |U|$ be the set of distinct vertices $w$ has visited so far. Given the number of steps $\escape$ needed for $w$ to visit a vertex not in $U$, there exists an algorithm that samples an edge leaving $U$, and the first vertex not in $U$ in $O(k^{3} \log M)$ time. 
+\end{lemma}
+\begin{proof}
+We start by showing how to compute the distribution $\qq$. To this end, recall that $\pp_i(v)$ is the probability that $w_{t+i} = v$, conditioned on $w$ not having met any vertex different from $U$ in $w_{t+1}, \ldots, w_{t+i-1}$. Thus, by Equation~(\ref{eq: poweringW}),  we can use the fast exponentiation routine~(Lemma~\ref{lem: binaryExponentation}) to compute the vector $\hat{\pp}_{\escape-1} = \WW^{\escape-1} \hat{\pp}_0$. Since by Equation~(\ref{eq: powerEquiv}) we have that $\hat{\pp}_{\escape-1}(v) = \pp_{\escape-1}(v)$ for each $v \in U$, it follows that $\qq(v)$  is exactly $\pp_{\escape-1}(v)$. Note that the running time for implementing this step is $O(k^{3} \log M)$ as $\escape \leq M$.
+
+We next describe how to efficiently sample from the distribution $\rr$. First, it will be helpful to to sample a vertex $v \in U$ conditioning on the on $w_{t+\escape}$ being the first vertex not in $U$. Specifically, we are interested in sampling a vertex $v \in U$ with probability 
+\begin{equation} \label{eq: auxiliaryDistr}
+\frac{\qq(v)\cdot \ww(v,V \setminus U)}{R}, \text{ where } \ww(v,V \setminus U) := \sum_{z \in V \setminus U} \ww_{vz}.
+\end{equation}
+
+For being able to efficiently sample from this distribution, we need to compute $\ww(v,V \setminus U)$, which in turn may require examining up to $\Omega(n)$ edges incident to $v$. However, this is not sufficient for our purposes as our ultimate goal is to sample from $\rr$ in time only proportional to $k$. To  alleviate this, observe that $\ww(v,V \setminus U) = (\dd(v) - \sum_{z \in U} w_{v,z})$. Thus, maintaining \emph{weighted} degree $\dd(v)$ for each $v \in V$, allows us to compute $\ww(v,V \setminus U)$ in $O(k)$ time. Similarly, rearranging the sums in the definition of $R$ we get  
+\[ R = \sum_{v \in U,~z \in V \setminus U} \qq(v) \ww_{v,z} = \sum_{v \in U} \left( \qq(v) \cdot \ww(v, V \setminus U) \right),
+\]
+which in turn implies that $R$ can be computed in $O(k^2)$ time. The latter gives that the distribution defined in Euqation~(\ref{eq: auxiliaryDistr}) can be computed in $O(k^{2})$ time. For sampling a vertex $v \in U$ from this distribution we simply generate a uniformly-random value $x \in [0,1]$, and then perform binary search on the prefix sum array of the probability distribution. Since computing the prefix sum array and performing binary search can be done in $O(k)$ and $O(\log n)$ time, respectively, we get that sampling $v \in U$ according to distribution defined in Equation~(\ref{eq: auxiliaryDistr}) can be performed in $O(k^{2})$ time. 
+
+We next explain how to sample an edge $(v,z)$, where $z \in V \setminus U$ and $v \in U$ is the vertex we sampled from above. The probability distribution from which $(v,z)$ is sampled is as follows
+\begin{equation} \label{eq: lastProb}
+ \frac{\ww_{v,z}}{\ww(v, V \setminus U)}.
+\end{equation}
+
+To see the idea behind this choice, note that Equation~(\ref{eq: lastProb}) combined with Equation~(\ref{eq: auxiliaryDistr}) yields the distribution $\rr$ as defined in Equation~(\ref{eq: distributionR}), which ensures that the edge is sampled correctly. However, one complication we face with is that $v$ may be incident to $\Omega(n)$ edges. Remember that for sampling an edge one needs access to the prefix sum array, which is expensive for our purposes. A natural attempt is to compute such an array during preprocessing. Nevertheless, this alone does not suffice as the set $U$ will change over the course of our algorithm. Instead, for every vertex $v \in V$, we maintain an augmented Balanced Binary Tree~(BBT) on the edge weights incident to $v$. Augmented BBT is a data-structure that supports operations such as (1) computing prefix sums and (2) updating the edge weights incident to $v$, both in $O(\log n)$ time.
+
+We employ the augmented BBT data-structure as follows. First, for each vertex $U$ and the sampled vertex $v \in U$, we update the weights of the edges from $v$ to $U$ to $0$ in the augmented BBT of $v$. We then sample a uniformly-random value $x \in [0,W]$, and use the prefix sums computation in the tree to determine the range in which $x$ lies together with the corresponding edge $(w_{t+\escape-1},w_{t+\escape})$, where $w_{t+\escape}$ is the first vertex not in $U$. After having sampled the edge, we undo all the changes we performed in the augmented BBT of $v$.  It follows that sampling an edge according to Equation~(\ref{eq: lastProb}) can be implemented in $O(k \log n)$. Putting together the above running times, we conclude that sampling an edge leaving $U$ as well as the first vertex not in $U$ can be implemented in $O(k^{3} \log M)$ time. 
+\end{proof}
+
+
+The last ingredient we need is an efficient way to sample the sum of weights in the random walk starting at $w_{t}$ and ending at $w_{t+\escape}$, where $\escape$ is the number of steps needed for the walk to leave the vertex set $U$~(Component~\ref{comp: 3}). In other words, we need to sample the following sum
+\[
+	\sum_{i=t+1}^{t+\escape} \frac{1}{\ww_{w_{i-1}w_i}}.
+\]
+We accomplish this task by employing a doubling technique. To illustrate, for any pair of vertices $u,v \in V$ and $s(w)$ as defined in Equation~(\ref{eq: weightWalk}), let
+\begin{equation} \label{eq: pmf}
+\pmf{\ell}{u}{v}
+\end{equation}
+be the probability mass function of $s(w)$ conditioning on (1) $w$ being a random walk that starts at $u$ and ends at $v$, i.e., $w \sim w_{u,v}$ and (2) length of the walk $\ell(w)$ is $\ell$ in $G$. Then it can be shown that
+\[
+\pmf{\ell}{u}{v} = \sum_{y \in V} \left( \pmf{\ell/2}{u}{y} * \pmf{\ell/2}{y}{v} \right),
+\]
+where $*$ denotes the convolution between two probability mass functions. Equivalently, the convolution is the probability mass function of the sum of the two corresponding random variables. The above relation suggests that if (1) we have some \emph{approximate} representation of the probability mass functions $\pmf{\ell/2}{u}{v}$ for all $u,v\in V$, and (2) we are able to compute the convolution of the two mass functions under such representation, we can produce approximations for $\pmf{\ell}{u}{v}$, where $u,v \in V$. This idea is formalized in the following lemma.
+
+\begin{restatable}{lemma}{approxsample}
+\label{lem:approx_sample}
+Let $G=(V,E,\ww)$ be a undirected, weighted graph with $\ww_e = [1,n^c]$ for each $e \in E$, where $c$ is a positive constant. For any finite random walk $w$ of length $\ell$ with $\ell \leq n^{d}$, where $d$ is a positive constant, let $s(w)$ be the sum of the inverse of its edge weights, i.e.,
+\[
+    s(w) = \sum_{i=1}^{\ell} \frac{1}{\ww_{w_{i-1}w_i}}.
+\] 
+Moreover, for any $u,v \in V$, let
+\[
+\pmf{\ell}{u}{v}
+\] 
+be the probability mass function of $s(w)$ conditioning on \emph{(1)} $w$ being a random walk that starts at $u$ and ends at $v$, and \emph{(2)} length of the walk $\ell(w)$ is $\ell$ in $G$.  Then, for any pair $u,v \in V$, there exists an algorithm that that samples from $\pmf{\ell}{u}{v}$ and outputs a sampled $s(w)$ up to $\pm \epsilon$ relative error in $\tilde{O}(n^{3} \epsilon^{-2})$ time.
+\end{restatable}
+
+% --- this should go to Appendix ---
+
+%The idea of this approximate sampling is to bucket $s(w)$ by intervals like $[a, (1+\epsilon)a]$. Since we only need to output an $1\pm \epsilon$ approximation of the sampled value, it is enough to store, for each interval $A=[a, (1+\epsilon)a]$, the sum $\sum_{s\in A}\psi_G(v,u,l)(s)$. We defer the algorithm to Appendix \ref{sec:approx_sample}.\\
+
+
+
+We finally describe a procedure that generates a $\beta$-shorted walk with respect to some vertex $v$ and set of terminals $T$. Concretely, the algorithm  maintains (1) a set $U$, initialized to $\{v\}$, of the distinct vertices visited so far by a random walk $w$ starting at $v$, (2) the number of steps $t$ the walk $w$ has performed so far and (3) two lists $L_w$ and $L_s$, initially set to empty, containing the first occurrences of distinct vertices of $w$ and the weightes of the sub-walks induced by the distinct vertices, respectively. Next, as long as $w$ does not hit a vertex in $T$ or there are vertices in the component containing $v$ that are still not visited by $w$, for the next $\Theta(\beta^{-1} \log n)$ steps, the algorithm repeatedly generates a new vertex not in the current $U$ by using components~\ref{comp: 1},~\ref{comp: 2} and~\ref{comp: 3}. In each iteration, the maintained quantities $U$, $t$, $L_w$ and $L_s$ are updated accordingly. Note that this procedure indeed outputs all necessary information we need from a $\beta$-shorted walk. A detailed implementation of the algorithm is summarized in Figure~\ref{alg:GenSingleWalkWeighted}.
+
+\begin{algorithm2e}
+\caption{\textsc{GenerateSingleWalk}$(G,K,v)$}
+\label{alg:GenSingleWalkWeighted}
+\Input{Weighted graph $G=(V,E,\ww)$ with $\ww_e = [1,n^{c}]$ for each $e \in E$ and $c > 0$, a set of vertices $K \subseteq V$, a vertex $v\in V$ such that the component containing $v$ contains at least one vertex in $K$}
+\Output{Two lists $L_w$ and $L_s$ containing the first occurrences of distinct vertices of a random walk $w$ starting at $v$ and the weights of the sub-walks induced by the distinct vertices, respectively}
+
+Set $U \gets \{v\}$, $k \gets |U|$, and let $u \gets v$ be the current vertex \;
+Let $t \gets 0$ be the index of current step of random walk $w$, i.e., $w_{t}=u$ \;
+Let $L_w$ and $L_s$ be two lists, initially set to empty \;
+\For{each $i = 1,\ldots, \Theta(\beta^{-1}\log n)$}
+{
+Let $\WW$ be a matrix of dimension $(k+1) \times (k+1)$ as defined in  Equation~(\ref{eq: poweringW}) \;
+Set $\hat{\pp}_0 = \left[ \pp_0 \quad 0\right]^{\top}$, where $\pp_0(u) \gets 1$, and $\pp_0(\hat{u}) \gets 0$ for every $\hat{u} \in U \setminus u$ \;
+
+Set $\escape \gets \textsc{BinarySearch}(\WW, \hat{\pp}_0, O(m^{3}))$ \; 
+
+Compute the probability distribution $\qq$ over vertices in $U$ after $(\escape-1)$ steps of the random walk $w$, conditioning on $w$ not leaving $U$ \;
+
+Compute the probability distribution $\rr$ over the the edges in $(U, V \setminus U)$ conditioning on $w_0,\ldots,w_t$ and $w_{t+\escape}$ being the first vertex not in $U$. Concretely, for $v \in U$, $z \in V \setminus U$,
+\[
+	\rr(v,z) = \frac{\qq(v)\ww_{v,z}}{R}, \text{ where } R \gets  \left(\sum_{v \in U,~z \in V \setminus U} \qq(v) \ww_{v,z} \right).
+\]
+
+Sample $(w_{t+\escape-1}, w_{t+\escape})$ according to $\rrvec(w_{t+\escape-1},w_{t+\escape})$ \; 
+Set $e^{\textrm{new}} \gets (w_{t+\escape-1}, w_{t+\escape})$ \; 
+
+Invoke Lemma~\ref{lem:approx_sample} in the inducted graph $G[U]$ to sample 
+
+\[s = \sum_{j= t+1}^{t+\escape-1} \frac{1}{\ww_{w_{j-1},w_{j}}} . \]
+
+Append $w_{t+\escape}$ to $L_w$ and $(s+1/\ww(e^{\textrm{new}}))$ to $L_s$ \;
+
+\eIf{$w_{t+\escape} \in K$}{Go to Line~\ref{line: Return}}
+{
+Set $t \gets (t+\escape)$, $u \gets w_{t+\escape}$, $U \gets U \cup \{u\}$, and $k \gets (k + 1)$ \;
+
+If $U$ covers the entire component, go to Line~\ref{line: Return}. Otherwise, $i\leftarrow (i+1)$ \; 
+}
+}
+\Return lists $L_w$ and $L_s$. \label{line: Return}
+\end{algorithm2e}
+
+We now have all the necessary tools to prove Lemma~\ref{lem: generateSingleWalk}.
+
+
+
+
+%We can use fast matrix powering to calculate $new^{(i)}$ and randomly decide whether $w$ meets a new vertex in the next $i$ steps or not, according to $new^{(i)}$. Let the random variable $\escape$ be the smallest $i\ge 1$ such that $w^{(t+i)}\not\in K$. By a ``binary search'' process, in $O(\log n)$ steps, we are able to sample such $\escape$. Then, conditioning on $\escape$, decide the $(t+\escape)$-th step of $w$. 
+
+
+%First we prove that $\textsc{BinarySearch}$ samples the number of steps before meeting a new vertex correctly, with high probability. Assume the number of steps is bounded by $O(m^3)$ for now so that the $M=m^3$ passed to \textsc{BinarySearch} is enough.
+%
+%It can be verified that $(\WW^j\pp)_{|U|+1}=new^{(j)}$ and $(\WW^j\pp)_{i}=\pp_{v_i}^{(j)}$ by construction of $\WW$. So $\pp_k^{(mid)}$ in the loop of $\textsc{BinarySearch}$ is equal to $new^{(mid)}$, the probability of meeting a new vertex in the first $mid$ steps. Thus, by a induction on $r-l$, we can prove that $\textsc{BinarySearch}$ draw the number of steps before meeting a new vertex from the correct distribution. Formally, let the number of steps for the random walk described in Algorithm~\ref{alg:GenSingleWalkWeighted} to meet a new vertex be a random variable $\escape$. We first prove that on Line \ref{part:mideqlr} of  Algorithm~\ref{alg:binary_search}, $rp-lp$ is always $\prob{\escape}{l\le \escape\le r}$. This is because $lp=\prob{\escape}{\escape<l}$ and $rp=\prob{\escape}{\escape\le r}$, which can be verified for each assignment of $l$ and $r$. We next prove that conditioning on $l\le \escape\le r$ on Line \ref{part:mideqlr} of  Algorithm~\ref{alg:binary_search}, Algorithm~\ref{alg:binary_search} samples $\escape$ from the correct distribution. This is true when $l=r$, since the loop breaks and the algorithm returns $l$. If $l\neq r$, 
+%\begin{align*}
+%&\prob{\escape}{\escape\le mid|l\le \escape\le r}\\
+%=&\prob{\escape}{\escape\le mid \wedge l\le \escape\le r}/\prob{\escape}{l\le \escape\le r}\\
+%=&\prob{\escape}{l\le \escape\le mid}/\prob{\escape}{l\le \escape\le r}\\
+%=&(\pp_k^{(mid)}-lp)/(rp-lp).
+%\end{align*} The case where $\escape>mid$ is similar.
+%
+%After binary search, it can be verified that the algorithm correctly choose the next step, condition on $w$ meets a new vertex at $w^{()}$.
+%
+%Next, by Lemma~\ref{lem:approx_sample}, the sampled value for each $i$ has relative error at most $\pm\epsilon$. Summing the sampled values for each $i$, we get $s(w)$ with relative error no more than $\pm\epsilon$.
+
+
+\begin{proof}[Proof of Lemma~\ref{lem: generateSingleWalk}]
+We first show correctness. By Lemma~\ref{lem: binarySearch} it follows that~$\textsc{BinarySearch}$ correctly samples the number of steps before a walk meets a new vertex. Next, Lemma~\ref{lem: sampleNewVertex} implies that the we can sample the new distinct vertex and its corresponding edge. Finally, by Lemma~\ref{lem:approx_sample} we know that the weight of each sub-walk of a $\beta$-shorted walk is approximated within a $(1 + \epsilon)$ relative error. Bringing these approximation together we get that the weight of the $\beta$-shorted walk itself is approximated within the same relative error.
+
+We now analyse the running time of procedure \textsc{GenerateSingleWalk}. We start by bounding the cover time of $G$, which in turn bounds the number of steps for a random walk to meet a new vertex. To this end, note that it takes expected $O(m^2)$ time to meet a vertex in the same component~(\cite{ALLRK79}). Thus, if we perform a random walk of length $O(m^3)$ we are guaranteed that it covers ever vertex in the component containing the starting vertex, with high probability. 
+
+Next, we analyze the running time for the steps executed within one iteration of the for loop. Observe that $k = |U| = O(\beta^{-1} \log n)$ at any point of time throughout our algorithm. The latter together with Lemma~\ref{lem: binarySearch} give that it takes $O(k^{3} \log ^{2} M) = \tilde{O}(\beta^{-3})$ time to sample the minimum number of steps for a random walk to visit a vertex not in $U$, where $M = O(m^{3})$ by the discussion above. Furthermore, by Lemma~\ref{lem: sampleNewVertex} we can sample the new vertex not in $U$, and its corresponding edge in $\tilde{O}(\beta^{-3})$ time. Finally, Lemma~\ref{lem:approx_sample} implies that the weight $s(w)$ of the random sub-walk between the current vertex and the new generated vertex can be approximately sampled in $\tilde{O}(\beta^{-3} \epsilon^{-2})$ time. The latter holds because Lemma~\ref{lem:approx_sample} is invoked on top of the graph $G[U]$ for which $|V(G[U])| = O(\beta^{-1} \log n)$. Combining the above running times, we get that one iteration can be implemented in $\tilde{O}(\beta^{-3} \epsilon^{-2})$ time. Since there are $O(\beta^{-1} \log n)$ iterations, we conclude that the overall running time of our procedure is $\tilde{O}(\beta^{-4} \epsilon^{-2})$.%Conditioning on the random walk covers its component in $m^3$ steps, the analysis above holds.
+\end{proof}
+
+We now present the procedure for generating a Schur complement on weighted graphs. The idea behind this algorithm is the same as in the unweighted setting, except that now we use \textsc{GenerateSingleWalk} to extract the information needed to simulate $\beta$-shorted walks. For the sake of completeness we summarize the details of this modified procedure in Algorithm~\ref{alg:Initialize_Weighted}.
+
+\begin{lemma} \label{lem: preprocessingWeighted}
+Algorithm~\ref{alg:Initialize_Weighted} runs in $\Otil(m\beta^{-4}\epsilon^{-4})$ time and outputs a graph $H$ satisfying $\LL_H\approx_\epsilon \SC(G,T)$, with high probability. 
+\end{lemma}
+\begin{proof}
+We first bound the running time of Algorithm~\ref{alg:Initialize_Weighted}.  By Lemma~\ref{lem: generateSingleWalk}, the time needed to generate a $\beta$-shorted walk is $\tilde{O}(\beta^{-4} \epsilon^{-2})$. Combining this with the fact that the algorithm generates $\rho m = \tilde{O}(m \epsilon^{-2})$ walks, it follows that the running time of the algorithms is dominated by $\tilde{O}(m \beta^{-4} \epsilon^{-4})$.
+
+We next show the correctness of our procedure. First, note that procedure \textsc{GenerateSingleWalk} generates a valid $\beta$-shorted walk with its weight being approximated up to a $(1 + \epsilon)$ relative error~(Lemma~\ref{lem: generateSingleWalk}). Assume for now that there is an oracle that fixes this approximate weight of a walk to its original exact weight. Then the collection of generated walks from Algorithm~\ref{alg:Initialize_Weighted} forms the set $W$ of $\beta$-shorted walks, and let $\hat{H}$ be the corresponding output graph. By Theorem~\ref{thm:RandomWalkProperties},  with high probability, each of the walks that starts at a component containing a vertex in $T$ hits $T$. Conditioning on the latter, Theorem~\ref{thm:SparsifySchur} gives that with high probability, $\LL_{\hat{H}}\approx_\epsilon \SC(G,T)$. 
+
+Finally, let $H$ be the graph where the edge weights are correct up to a $(\pm \epsilon)$ relative error. In other words, the weight of each edge $e$ in $H$ differs from the corresponding weight $\ww_{\hat{H}}(e)$ in $\hat{H}$ by $\epsilon \ww_{\hat{H}}(e)$. Summing over all the edges we get that $\LL_H \approx_{\epsilon} \LL_{\hat{H}}$. Since $\LL_{\hat{H}} \approx_{\varepsilon} \SC(G,T)$ by the discussion above, we get that $\LL_H \approx_{O(\epsilon)} \SC(G,T)$. Scaling $\epsilon$ appropriately completes the correctness. 
+\end{proof}
+
+\begin{algorithm2e}[t]
+\label{alg:Initialize_Weighted}
+\caption{$\textsc{InitializeWeighted}(G, K', \beta)$}
+\Input{Weighted graph $G=(V,E,\ww)$ with $\ww_e = [1, n^{c}]$ for each $e \in E$ and $c>0$, set of vertices $K' \subseteq V$ such that $|K'| \le O(\beta m)$, and $\beta\in (0, 1)$ }
+\Output{Approximate Schur Complement $H$ and union of $\beta$-shorted walks $W$}
+Set $K \gets K'$, $H \gets (V,\emptyset)$ and $W \gets \emptyset$ \;
+For each edge $e=(u,v)$ in $G$, let $K \gets K \cup \{u,v\}$ with probability $\beta$ \;
+Let $\rho \gets O(\log n \epsilon^{-2})$ be the sampling overhead according to Theorem~\ref{thm:SparsifySchur} \;
+\For{each edge $e=(u,v) \in E$ and each $i=1,\ldots,\rho$}
+{
+Using Algorithm \ref{alg:GenSingleWalkWeighted}, generate a random walk $w_1(e,i)$ from $u$ until $\Theta(\beta^{-1} \log n)$ different vertices have been hit, it reaches $K$, or it has hit every edge in its component \;
+Using Algorithm \ref{alg:GenSingleWalkWeighted}, generate a random walk $w_2(e,i)$ from $v$ until $\Theta(\beta^{-1}\log n)$ different vertices have been hit, it reaches $K$, or it hast hit every edge in its component \;
+\If{both walks reach $K$ at $t_1$ and $t_2$ respectively}
+{
+  Connect $w_1(e,i)$, $e$ and $w_2(e,i)$ to form a walk $w(e,i)$ between $t_1$ and $t_2$ \;
+Let $s \gets s(w_1(e,i))+s(w_2(e_i))+ 1/\ww_e$ \;
+Add an edge $(t_1,t_2)$ with weight $1/(\rho s)$ to $H$ \;
+Add $w(e,i)$ to $W$ \;
+}
+}
+\Return $H$ and $W$
+\end{algorithm2e}
+
+
+
+
+
+
+
+
+%*****************************
+%weighted case ends here
+%*****************************
+
+
+We now have all the necessary tools to present our dynamic algorithm for maintaining the collection of walks $W$~(equivalently, the approximate Schur complement $H$), on weighted graphs.
+
+%We start by analyzing the update operations. Upon insertion or deletion of an edge $e$ in the current graph $G$, the main idea is to regenerate all the walks that utilized $e$. This ensures that the collection of walks $W$ that we maintain produces a valid approximate Schur Complement $H$. Since we know that the length of these walks is $\tilde{O}(\beta^{-2})$~(Definition~\ref{def:Walk}), and
+%Theorem~\ref{thm:RandomWalkProperties} Part~\ref{part:EdgeLoad}
+%also limits the load per edge, using a rejection sampling technique,
+%we can regenerate these walks in $\Otil(\beta^{-4}\epsilon^{-2})$ time.
+
+
+\begin{proof}[Proof of Lemma~\ref{lem:WeightedDynamic}]
+Similarly to the unweighted case, we give a two-level data-structure for dynamically maintaining Schur complements on weighted graphs. Specifically, we keep the terminal set $T$ of size $\Theta(m\beta)$. This entails maintaining
+\begin{tight_enumerate}
+\item an approximate Schur complement $H$ of $G$ with respect to $T$~(Theorem~\ref{thm:SparsifySchur}),
+\item a dynamic spectral sparsifier $\tilde{H}$ of $H$~(Lemma~\ref{lem:DynamicSpectralSparsifier}).
+\end{tight_enumerate}
+We implement the procedure $\textsc{Initialize}$ by running Algorithm~\ref{alg:Initialize_Weighted}, which produces a graph $H$ and then computing a spectral sparsifier $\tilde{H}$ of $H$ using Lemma~\ref{lem:DynamicSpectralSparsifier}. Note that by construction of our data-structure, every update in $H$ will be handled by the black-box dynamic sparsifier $\tilde{H}$.
+
+Similarly to the unweighted case, operations $\textsc{Insert}$ and $\textsc{Delete}$ are reduced to adding terminals to the set $T$ and we refer the reader to the previous section for details on this reduction. Thus, the bulk of our effort is devoted to implementing the procedure $\textsc{AddTerminal}$. Let $u$ be a non-terminal vertex that we want to append to $T$. We set $T \gets T \cup \{u\}$, and then shorten all the walks at the first location they meet $u$. This shortening of walks induces in turn edge insertions and deletions to $H$, which are then processed by $\tilde{H}$. To quickly locate the first appearances of $u$ in the random walks from $W$, we maintain a linked list $W_u$ for each $u \in V$. This linked list contains the first appearances of $w$ in the collections of random walks $W$. Note that constructing such lists can be performed at no additional costs during preprocessing phase, since Algorithm~\ref{alg:GenSingleWalkWeighted} directly gives the first appearances of vertices in every walk belonging to $W$. After locating the first appearances of $u$, we cut the walks in these locations, delete the corresponding affected walks (together with their weight from $H$), and insert the new shorter walks to $H$. Note that we can simply use arrays to represent each random walk in $W$.
+
+We next analyze the performance of our data-structure. Let us start with the preprocessing time. First, by Lemma~\ref{lem: preprocessingWeighted} we get that the cost for constructing $H$ on a graph with $m$ edges is bounded by $\Otil(m \beta^{-4} \epsilon^{-4})$. Next, since $H$ has $\Otil(m \epsilon^{-2})$ edges, constructing $\tilde{H}$ takes $\Otil(m \epsilon^{-4})$ time. Thus, the amortized time of \textsc{Initialize} operation is bounded by $\Otil(m\beta^{-4} \epsilon^{-4})$. 
+
+We now analyze the update operations. By the above discussion, note that it suffices to bound the time for adding a vertex to $T$, which in turn (asymptotically) bounds the update time for edge insertions and deletions. The main observation we make is that adding a vertex to $T$ only shortens the existing walks, and by the above discussion we can find such walks in time proportional to the amount of edges deleted from the walk. Since the walk needed to be generated in the \textsc{Initialize} operation, the deletion of these edges take equivalent time to generating them. Moreover, we note that (1) handling the updates in $\tilde{H}$ induced by $H$ introduces additional $O(\poly(\log n)\epsilon^{-2})$ overheads, and (2) adding or deleting $\rho$ edges until the next rebuild costs $\tilde{O}(\beta m \epsilon^{-2})$, since we process only up to $\beta m$ operations. These together imply that the amortized cost for adding a terminal can be charged against the preprocessing time, which is bounded by $\Otil(m\beta^{-4} \epsilon^{-4})$, up to poly-logarithmic factors. Thus it follows that the operations \textsc{AddTerminal}, \textsc{Insert} and \textsc{Delete} can be implemented in $\tilde{O}(1)$ amortized update time.
+\end{proof}
+
+%\todo{this belongs to the next chapter:}
+
+\subsection{Dynamic All-Pair Effective Resistance on Weighted Graphs}
+
+Following exactly the same arguments as in the proof of Theorem~\ref{thm:UnweightedER}, we can use the above data-structure to efficiently maintain effective resistances on weighted, undirected dynamic graphs.
+
+\begin{theorem}\label{thm:WeightedER}
+For any given error threshold $\epsilon > 0$,
+there is a data-structure for maintaining an weighted, undirected multi-graph $G=(V,E,\ww)$ with up to $m$ edges that supports the following operations
+in $\tilde{O}(m^{5/6}\epsilon^{-4})$ expected amortized time:
+\begin{itemize}
+\itemsep0em 
+	\item \textsc{Insert}$(u,v, w)$: Insert the edge $(u,v)$ with resistance $1/w$ in $G$.
+	\item \textsc{Delete}$(u,v)$: Delete the edge $(u,v)$ from $G$.
+	\item \textsc{EffectiveResistance}$(s,t)$: Return a $(1 \pm \epsilon)$-approximation to the effective resistance between $s$ and $t$ in the current graph $G$. 
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{D}(\tilde{H})$ denote the data structure that maintains a dynamic (sparse) Schur complement $\tilde{H}$ of $G$~(Lemma~\ref{lem:WeightedDynamic}). Since $\mathcal{D}(\tilde{H})$ supports only up to $\beta m$ operations, we rebuild $\mathcal{D}(\tilde{H})$ on the current graph $G$ after such many operations. Note that the operations \textsc{Insert} and \textsc{Delete} on $G$ are simply passed to $\mathcal{D}(\tilde{H})$. For processing the query operation $\textsc{EffectiveResistance}(s,t)$, we declare $s$ and $t$ terminals (using the operation \textsc{AddTerminal} of $\mathcal{D}(\tilde{H})$), which ensures that they are both now contained in $\tilde{H}$. Finally, we compute the (approximate) effective resistance between $s$ and $t$ in $\tilde{H}$ using Lemma~\ref{lemm:efficientEffectiveResistance}. 
+
+
+We now analyze the performance of our data-structure. Recall that the insertion or deletion of an edge in $G$ can be supported in $\tilde{O}(1)$ expected amortized time by $\mathcal{D}(\tilde{H})$. Since our data-structure is rebuilt every $\beta m$ operations, and rebuilding $\mathcal{D}(\tilde{H})$ can be implemented in $\tilde{O}(m\beta^{-4} \epsilon^{-4})$,  it follows that the amortized cost per edge insertion or deletion is 
+\[
+	\frac{\tilde{O}(m\beta^{-4} \epsilon^{-4})}{\beta m} = \tilde{O}(\beta^{-5} \epsilon^{-4}).
+\]
+
+The cost of any $(s,t)$ query is dominated by (1) the cost of declaring $s$ and $t$ terminals and (2) the cost of computing the $(s,t)$ effective resistance to $\epsilon$ accuracy on the graph $\tilde{H}$. Since (1) can be performed in $\tilde{O}(1)$ time, we only need to analyze (2). We do so by first giving a bound on the size of $T$. To this end, note that each of the $m$ edges in the current graph adds two vertices to $T$ with probability $\beta$ independently. By a Chernoff bound, the number of random augmentations added to $T$ is at most $2\beta m$ with high probability.
+In addition, since $\mathcal{D}(\tilde{H})$ is rebuilt every $\beta m$ operations, the size of $T$ never exceeds $4\beta m$
+with high probability. The latter also bounds the size of $\Htil$ by $\Otil(\beta m\epsilon^{-2})$
+and gives that the query cost is $\tilde{O}(\beta m \epsilon^{-2})$.
+
+Combining the above bounds on the update and query time, we obtain the following trade-off \[ \tilde{O}\left((\beta m + \beta^{-5})\epsilon^{-4}\right),\]
+which is minimized when $\beta = m^{-1/6}$, thus giving an expected amortized update and query time of \[ \tilde{O}(m^{5/6}\epsilon^{-4}). \qedhere \]
+\end{proof}
+
+
+%The cost of this depends on both the length of a walk,
+%as well as the maximum number of walks that passes
+%through a vertex $u$ (which we will refer to as the \emph{load} of $u$).
+%For $T$ picked arbitrarily, e.g., the leftmost $n / 2$ vertices
+%of a length $n$ path, both of these parameters can be large:
+%a walk needs about $n^2$ steps to move across the path,
+%and the load at the middle vertices is $\Theta(n)$.\\
+%, and only a small number of such walks pass through each vertex $u$, i.e., the expected load of $u$ with respect to $W$ is small.

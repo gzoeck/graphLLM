@@ -1,0 +1,176 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.89in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\hypersetup{pdftitle={Conductance-uniform work for adaptive expander refreshes}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\op}{\mathrm{op}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.4em}
+\title{\vspace{-2.4em}Separating conductance from the cost of\\ adaptive expander refreshes}
+\author{}\date{}
+\begin{document}
+\maketitle\vspace{-3.25em}
+
+\begin{theorem}\label{thm}
+Let an unweighted undirected loopless multigraph have $m\ge2$ initial edges and $n$ vertices. After each deletion the positive-degree graph has conductance at least a supplied $0<\phi\le1$. Assume $0<\eps\le1/2$ and $\eps^{-1}\le\log^A(2m)$ for a fixed $A$. Put
+\[
+ h=2+\lceil\log_2(2m)\rceil,\qquad H=2+h+\eps^{-1},\qquad \gamma=\phi^2/2 .
+\]
+Against an adversary observing every published sparsifier, there is a direct algorithm with $m(\gamma^{-1}H)^{O(1)}$ initialization and the following worst-case bounds per deletion:
+\[
+ \text{work}\ \le\ \gamma^{-O(1)}
+       \exp\!\bigl(O_A(h^{1/3}\log h)\bigr),\qquad
+ \text{public edits}\ \le\ \Oh(\eps^{-3}).
+\]
+With probability at least $1-m^{-c}$, for any prescribed fixed $c$, all published weighted subgraphs are $(1\pm\eps)$ spectral sparsifiers with $\Oh(n\eps^{-3}\phi^{-2})$ edges. Insertions, removals and reweightings each count as an edit. The exponential factor is $m^{o(1)}$ uniformly in $\phi$. The algorithm uses adjacency access.
+\end{theorem}
+
+This result strengthens the conductance dependence in \emph{Worst-case recourse for electrical refreshes on a decremental expander} (the preceding proof). A constant-accuracy preliminary repair caps the raw sample in the current graph's energy norm. Terminal coordinates are then normalized in the same energy norm before high moments are formed. These two steps prove the first requested bound with exponent $O(\sqrt h(\log H)^2)$. Section~\ref{sec:earlier} improves the exponent by using different ancestors for the edit budget and the spectral comparison.
+
+\section{The existing batch interface}
+
+We use the scheduling and clipping lemmas in Sections 1--3 of the preceding proof. Here are their assumptions and the quantities used below. Each incidence has a dyadic tag in $[d(v),4d(v)]$ and an edge uses the smaller tag $q$. There are at most $h$ classes and $O(1)$ ID reclassifications per deletion. Put $\xi=\eps/(C h^2)$ and $\alpha=C_c\xi^{-2}\log(2m)$. A class edge has sampling probability $p=\min(1,8\alpha/(\gamma q))$ and sample weight $1/p$. Rate-one classes are exact. In the other classes $R_G(e)/p\le1/\alpha$, since normalized Poincar\'e gives $R_G(uv)\le\gamma^{-1}(1/d_u+1/d_v)$. If all classes have rate one, keep the graph exactly. In particular, since $q\le 2m$, the nontrivial regime satisfies $\gamma^{-1}\le m$. All job counts below are polynomial in $m$ for the inverse-polylogarithmic accuracy of the theorem.
+
+Fix a class and snapshots $s<t$ with $L=t-s\ge1$. Let $G=G_t$, $F$ be the current class, and $J_-,F_-$ the parent sample and class. Its certificate is $| (J_--F_-)[x]|\le\rho G_s[x]$, with $\rho=O(h\xi)\le1$. Remove obsolete bits and trim the current raw sample $J^0\subseteq J_-$ to $d_{J^0}(v)\le2d_G(v)$. This costs $O(L)$ edits. Including true class changes, the sum of absolute changes in signed coefficients from the parent is at most $d/p$, with $d=O(L)$. For a signed pair of positive voltage tests of total $G$-energy at most one, clipping at $u=\theta p/(L+d)$ gives probabilities $r_e$ whose mean $\mu=J^0(1-r)+F(r)$ obeys
+\[
+ \text{signed mean score}\le \rho+4\theta,\qquad
+ \sum_e(p+\mathbf1_{\{e\in J^0\}})r_e=O((L+d)/\theta).
+ \tag{1}
+\]
+This holds for each pair even conditional on an arbitrary certified parent. The same inequalities apply after more old bits have been removed, with their count added to $d$. The proof uses the squared Euclidean distance transform $f(a)=u(1-e^{-a/u})$ on the two tests, taking $1-r_e$ equal to the divided difference of $f$ at the two squared edge distances.
+
+The schedule needs a new class sample of signed error $(\rho+O(\xi))G$ and $O((L+\log m)\,\xi^{-1}\operatorname{polylog}(2m))$ edits. If the work for every such class batch is $LP$, the worst-case public work is $P\,H^{O(1)}$. The published graph averages $O(h/\eps)$ copies, with at most one ongoing switch at each dyadic scale across all copies. The two sides of an ongoing switch both have complete descendants on the current graph. Their positivity bounds the spectral error of any intermediate edge assignment. Changed-ID lists of length $\Oh(L/\eps)$ are switched gradually. All scheduling and public recourse bounds in Sections 2--3 of the preceding proof have constants and logarithmic exponents independent of $\gamma$.
+
+\clearpage
+\section{A constant-width starting sample}\label{sec:cap}
+
+Use quotient energy coordinates of the current $G$. With $D=\operatorname{diag}(d_G)$, $N=D^{-1/2}L_GD^{-1/2}$, write $[S]=N^{\dagger/2}D^{-1/2}L_SD^{-1/2}N^{\dagger/2}$. Thus $[G]=I$ on the quotient. Let $E=[J^0-F]$. The degree trim gives $\|E\|\le W=2+4/\gamma$. Let $T_0$ be the active endpoints of input deletions and raw signed-coefficient edits. Let $P$ project onto electrical vectors for zero-sum demands supported on $T_0$. A quotient vector perpendicular to these demands has potential constant on $T_0$. Extend the same value to newly isolated vertices. All changed edge energies vanish on this potential, so
+\[
+ C=(I-P)E(I-P)\quad\text{satisfies}\quad \|C\|\le\rho .
+\]
+
+\begin{lemma}\label{cap}
+In $L(\gamma^{-1}H)^{O(1)}$ private work one can discard $O_c(L+\log m)$ bits from $J^0$ and obtain $J^1$ with $[J^1]\preceq c_0 I$ for an absolute $c_0$. The conclusion holds with high probability for each frozen batch.
+\end{lemma}
+\begin{proof}
+Play a two-block trace-exponential game with losses $Z_{j,a}=a(E_j-C)$ for $a=\pm1$. For the moment take $E_j=[\mu_j-F]$. A physical trace-one dual has signed score on $E_j$ at most $\rho+4\theta$ by (1), with fixed $\theta=1/64$. Subtracting $aC$ increases that score by at most $\rho$. The losses have width $O(W)$ and $O(W^2\log(2m))$ private rounds suffice for constant additive regret. Thus the averaged loss has maximum eigenvalue at most $2\rho+O(1)$, and the average of the physical errors has norm at most $3\rho+O(1)$. The two uses of the parent radius here are harmless for an absolute upper cap.
+
+In the actual game represent a trial by retaining $J^0(1-r)$ exactly and replacing $F(r)$ by a fresh $p$-sample with weights $r_e/p$. Its difference from the true mean has norm $O(\xi)$ by conditional matrix Bernstein, since $F(r)\preceq G$ and each normalized summand has norm at most $1/\alpha$. The loss is still of width $O(W)$ and its score changes by $O(\xi)$. Average the probabilities, and draw independent final bits from this mean to obtain $\widehat J$. Bernstein with the now bounded mean shows $[\widehat J]\preceq c_0 I$. By (1) and scalar Chernoff, $O_c(L+\log m)$ bits differ from $J^0$. Take $J^1=J^0\cap\widehat J$ at the original weight $1/p$. This proves the cap and keeps $J^1\subseteq J_-$.
+
+\textit{Implementation.} The cumulative losses have a constant-degree terminal representation. For the current set $T$ of initial and trial-edit endpoints let $\Pi_T$ project off $(\sqrt{d_v})_{v\in T}$, let $I_T$ include terminal vectors, and write $B=N^{\dagger/2}I_T\Pi_T$. The trial changes have the form $BA_iB^\top$ with $A_i$ applied from their sparse edge lists. Also $E-C=PE+EP-PEP$ and $P=B_0(B_0^\top B_0)^\dagger B_0^\top$ for $B_0=B_{T_0}$. Thus the column factor for all previous losses is $(B,EB)$. Its Gram and middle factors require only $B^\top E^j B$ for $0\le j\le2$. There is no inverse involving $C$ in this game.
+
+For clarity, interpolate $(I+zE/W)^{-1}$ at nonnegative real nodes in $[0,1/32]$ to obtain its first two derivatives at zero, or use constant-order forward differences. As $\|E/W\|\le1$, the necessary steps, sample precisions and coefficients are polynomial in $\gamma^{-1},H$ and their inverses. The queried graph is $G+(z/W)(J^0-F)$, a positive network of comparable degrees and gap $\Omega(\gamma)$. Its terminal Gram matrices and sparse-demand voltage lists are obtained by the positive walk procedures of Sections 5 and 9 of the preceding proof. A Gram estimate with a small positive ridge permits Gaussian sampling of the compressed Gibbs dual. Zero padding makes the identity density on the complement cost arbitrarily small constant score, as in Section 8 there. All factor norms and required inverse precisions are polynomial in $\gamma^{-1},H$ since the column degree is two. The clipping response can be rounded down on the resulting voltage lists with additive probability error $O(1/W)$, costing constant signed score and preserving (1)'s edit bound. The degree trim, voltage energy bound and geometric skips enumerate the old bits and the new private candidates in $L(\gamma^{-1}H)^{O(1)}$ work, summed over the polynomially many rounds. The walk and concentration estimates are conditional on the actual current dual. This proves the asserted batch time.
+\end{proof}
+
+\clearpage
+\section{Electrical normalization of the fine game}\label{sec:whiten}
+
+Restart the fine repair from $J^1$. Include endpoints of the extra removals in $T_0$. We now have $d=O_c(L+\log m)$, $E=[J^1-F]$ of norm at most $w=c_0+1$, and $\|C\|\le\rho$ by the same parent argument. Every true response mean has norm at most $c_0+1$ in these coordinates and every sampled trial does too, up to $O(\xi)$. The fine game uses (1) at $\theta=\xi$. Its coefficient budget is $O_c((L+\log m)/\xi)$, independent of $\gamma$.
+
+Here is the normalization that prevents an inverse power of $\gamma$ for every factor in a word. Work on each terminal's projected coordinate space and put
+\[
+ \Omega_T=B_T^\top B_T,\qquad V_T=B_T\Omega_T^{-1/2}.
+\]
+The spectrum of $\Omega_T$ on this space lies in $[1/2,1/\gamma]$, and $V_T$ is an isometry. The inclusion $J:V_{T_0}\to V_T$ in these coordinates has norm one when $T_0$ is nontrivial. More explicitly $V_{T_0}=V_TJ$ with $J=\Omega_T^{1/2}I_{0T}\Omega_{T_0}^{-1/2}$ using the natural inclusion $I_{0T}$ for supported normalized demands. Thus $P=V_T JJ^\top V_T^\top$. For each trial,
+\[
+ E_i-E=V_T A_i' V_T^\top,\qquad
+ A_i'=\Omega_T^{1/2} A_i\Omega_T^{1/2},\qquad
+ \|A_i'\|=\|E_i-E\|=O(1).
+\]
+In the statement about $J$, both spaces are identified with their terminal coefficient spaces. If a terminal space has rank zero its columns are omitted.
+
+Every individual conversion, including $J$ and $A_i'$, is a fixed-length product. Approximating each raw operand to $\gamma^{C_1}v^{C_2}$ suffices for operator accuracy $v$ in the converted factor for suitable absolute exponents. For example apply the positive terminal inverse oracle for $\Omega_T$, project off the known kernel, and evaluate its square root or inverse square root by deterministic polynomial iteration on $[1/3,2/\gamma]$. The square root and inverse square root are operator Lipschitz on this interval with an absolute constant, by the integral representation and the lower eigenvalue bound. Internal products may cost a fixed power of $\gamma^{-1}$. Once converted, each inclusion has norm one and each change factor norm $O(1)$. Each application takes $(|T|+\#\text{trial entries})\,\gamma^{-O(1)}v^{-O(1)}H^{O(1)}$ operations or fewer, with only logarithmic extra cost for arithmetic on a frozen approximate matrix. One never expands a product of many converted factors into constituent raw matrices to estimate its rounding error.
+
+\textbf{Fine accuracy.} Take $\sigma=\rho+c_*\xi$ and $Q_a=\sigma I-aC$ for $a=\pm1$. The fine losses are $Q_a^{-1/2}a(E_j-C)Q_a^{-1/2}$, with width $O(1/\xi)$. For duals $X_a$ let $Y_a=Q_a^{-1/2}X_a Q_a^{-1/2}$ and $t=\sum_a\tr Y_a$. Apply (1) to $Y_a/t$ if $t$ is appreciable. Including rounding and trial error, its physical signed score is at most $(\rho+c'\xi)t$. With $c_*>c'$ the transformed score is at most one since $\sum_a\tr(Q_a Y_a)=\sum_a\tr X_a\le1$. An idle response suffices for negligible $t$. Taking regret and numerical score error $O(\delta)$ with $\delta=c\xi/(\rho+c_*\xi)$ gives
+\[
+ a\,\overline{E_j}\preceq \sigma I+O(\delta)Q_a
+       \preceq (\rho+O(\xi))I.
+\]
+There are $H^{O(1)}$ rounds. Publishing once from the average of the true means adds $O(\xi)$ spectral error and satisfies the asserted edit bound by conditional Bernstein and Chernoff.
+
+\textit{Compressed dual.}
+For $V=V_T$ the column factor of the untransformed cumulative loss is $U_0=(V,EV)$. The middle factor is a sum of the $A_i'$ and the three terms of $PE+EP-PEP$, with factors $JJ^\top$ and $V^\top EV$. These all have norm $O(w+1)$. Its cumulative norm is $H^{O(1)}$. The signed transformed column factors are $Q_a^{-1/2}U_0$. The ridge, trace-exponential step, number of Gaussian probes, physical trace cutoff, and relative clipping tolerances in Sections 7--8 of the preceding proof can all be chosen with inverse precision $H^{O(1)}$. Indeed their bounds use the transformed width $O(1/\xi)$, the number of rounds, the factor norms, and $\log(2m)$. The ridge makes the final terminal coefficient norm at most $H^{O(1)}$ with high probability. The actual voltage tolerance on an eligible vertex also contains $\sqrt u$, as accounted for separately below.
+
+\clearpage
+\section{Factoring the private work}
+
+\textit{Powers and words.}
+To approximate $Q_a^{-1}U_0$ to $H^{-C}$, approximate the inverse by a Chebyshev polynomial of degree
+\[
+ k=O\bigl(\sqrt{1+\rho/\xi}\,\log H\bigr)=O(\sqrt h\,\log H).
+\]
+Its ordinary coefficients have total magnitude $H^{O(k+1)}$. In words from $C^j=((I-P)E(I-P))^j$ and from the two Gram forms $U_0^\top g(C)Q_a^b g(C)U_0$ for $b=0,1$, insert $P=V JJ^\top V^\top$. Each word now has $O(k+1)$ factors. All terminal insertions have bounded norm and the norm of any run of $i$ powers of $E$ is bounded by $w^i$, with absolute $w$. The sum of these powers per word is $O(k+1)$. The number of words is $2^{O(k+1)}$. The telescoping product inequality therefore allows moment accuracy $v=H^{-C'(k+1)}$, independently of $\gamma$. This step uses the output norms of the electrically normalized factors.
+
+\textit{Walk inputs.}
+The required moments $V^\top E^jV$ and voltage columns $E^jV$ have $j\le 2k+O(1)$. Interpolate $(I+zE/w)^{-1}$ at Chebyshev nodes on $[0,1/32]$. In this interval the resolvents use positive graphs. The Taylor coefficient of $z^j$ is $(-E/w)^j$. On $|z|\le1/2$ the function is uniformly bounded by two. Chebyshev interpolation of degree $O((k+1)\log H)$ has error $O(2^{-d_*})$ on the ellipse of parameter four in the variable $64z-1$, using the containing ellipse of parameter eight and interpolation degree $d_*$. The inner ellipse contains $|z|\le1/128$. Cauchy's estimate and the cosine coefficient formula give moment error $O((128w)^j2^{-d_*})$ and total absolute interpolation weight $(128w)^j4^{d_*}\operatorname{poly}(d_*+1)$. Thus node accuracy $H^{-O(k+1)}$ suffices in the isometric frame. Raw terminal sandwiches can instead be sampled at $\gamma^{O(1)}H^{-O(k+1)}$ for the fixed coordinate conversions above. All high-degree coefficient growth is independent of $\gamma$.
+
+For completeness, terminal walks at accuracy $v'$ cost $|T|\,\gamma^{-O(1)}(v')^{-O(1)}H^{O(1)}$. This uses walks from each terminal in the positive graph $G+(z/w)(J^1-F)$ with a killing hub, giving a sparse relative approximation to its terminal Schur complement. The gap is $\Omega(\gamma)$ as the graph dominates a constant times $G$ and its degrees are comparable by the degree trim. Normalized terminal spectra off constants are between $\Omega(\gamma)$ and $O(1)$, so inversion after sampling needs polynomially many iterations in $1/\gamma$ and only logarithmic dependence on additional numerical precision. A normalized voltage column at a node has terminal demand coefficients $\Omega_T^{-1/2}x$ of norm at most $\sqrt2\|x\|$. After all word and interpolation weights, the sum of demand norms of one probe is $H^{O(k+1)}$. Equivalently one can use the explicit surrogate with these exterior positive solves, approximating its two Gram forms by the polynomial moments, as in the preceding proof.
+
+For sparse-demand voltage queries, the walk estimator returns a dictionary to pointwise voltage precision $b$ on degree-$\ge q/4$ vertices in $\gamma^{-O(1)}H^{O(1)}(|T|+\|x\|^2/(q b^2))$ work for normalized demand $x$. This follows by the endpoint estimator for the truncated lazy-walk Green series and coordinatewise median of means. Center each result on the eligible vertices to remove its additive constant. Splitting the needed tolerance among the positive solves costs $H^{O(k+1)}$ in sample count. The final embedding needs precision $b=H^{-O(1)}\sqrt u$. Since $1/(qu)=(L+d)/(\xi p q)$ and $pq=8\alpha/\gamma$ for a nonsaturated class, this costs $(|T|+L)\gamma^{-O(1)}H^{O(k+1)}$. Large-voltage stars have total degree $H^{O(1)}/(\gamma u)$ by Poincar\'e. Their old entries and new $p$-proposals number at most $L\gamma^{-O(1)}H^{O(1)}$ with high probability. Thus the union of trial endpoints still has $|T|\le L\gamma^{-O(1)}H^{O(1)}$. The count is based on actual probe energy. It does not inherit the large coefficients used to calculate voltages.
+
+Multiplying these costs by the number of words, rounds and classes gives batch work $L\gamma^{-O(1)}H^{O(k+1)}$. Successive applications of a word's linear factors add their work. The few nested polynomial matrix functions add only fixed powers of $\gamma^{-1}$ and $H^{O(k+1)}$. The coarse repair, initialization, and worst-case publication schedule contribute their preceding polynomial overheads. Cap each job and edit list before publication. A cap failure can leave the previous sample in place apart from the requested deletion. All walk and trial good events have conditional polynomial failure bounds, and all private calls number $m^{O(1)}$ in the nontrivial regime. This proves the conductance-uniform $m^{o(1)}\operatorname{poly}(1/\phi)$ bound without changing the hierarchy.
+
+\clearpage
+\section{Using a more distant ancestor for the spectral comparison}\label{sec:earlier}
+
+Retain the same immediate parent for all raw changes, the coarse cap, and the clipping response (1). In the fine game enlarge $T_0$ by the active endpoints of all input deletions and all signed-coefficient changes on the path to an ancestor $\ell$ levels back from the child, stopping at the root. The parent-to-child sample differences and true class changes are stored by ID. On potentials constant on these enlarged terminals, both the current raw discrepancy and the current input energy agree with that older snapshot. Thus $\|C\|$ is bounded by the \emph{older} certificate. Enlarging the terminals contributes no public edges and does not change $d$ in (1).
+
+For exact parameters take $d_*=h+1$ as an upper bound on path depth, and prescribe the class radius at depth $j$ as
+\[
+ r_j=\frac{\eps}{64h^2}\,h^{j/d_*},\qquad 0\le j\le d_* .
+\]
+Use the same small clipping accuracy $\xi'=\eps/(C'h^3)$ at every level and choose $\alpha=C_c(\xi')^{-2}\log(2m)$. This increases the sparsity and edit bounds only by logarithms. Independent initialization meets $r_0$. At depth $j\ge1$ take $\sigma_j=(r_{j-1}+r_j)/2$. Since $r_j-r_{j-1}\ge c\eps\log h/h^3$, the two margins $\sigma_j-r_{j-1}$ and $r_j-\sigma_j$ each exceed any fixed required multiple of $\xi'$ by choosing $C'$ large enough. In the fine game the score proof from (1) uses $r_{j-1}$. Choose the regret tolerance below $c\,\xi'/(\sigma_j+\|C\|)$, using the known upper bound on $\|C\|$. Then (2) of the preceding proof and the fresh draw give class error at most $r_j$. Summing over the classes at every leaf costs at most $\eps/64$. All iteration counts outside the inverse polynomial degree are still $H^{O(1)}$.
+
+Write $b=\max(0,j-\ell)$. The fine barrier has condition number at most $(\sigma_j+r_b)/(\sigma_j-r_b)$. If $j\ge\ell$ and $\ell\ge2$ then $r_b/r_{j-1}=\exp(-(\ell-1)\log h/d_*)$, so this condition number is
+\[
+ O\bigl(1+h/(\ell\log h)\bigr).
+\]
+For $j<\ell$, use the sharper root certificate $\xi'$ on the terminal complement, which holds for the same original independent sample. Since $\sigma_j\ge r_0\gg\xi'$, the condition number is $O(1)$. The case $j=\ell$ also permits this sharper root bound. This proves that it suffices to use $k=O(\sqrt{1+h/(\ell\log h)}\log H)$ uniformly.
+
+Let $D$ denote the child's scheduling scale, and take $D=M$ for an online bottom leaf, with $M=O(h/\eps)$ as in the preceding proof. The elapsed time back to the older snapshot is $O(2^\ell D)$ by the anchor age bound at its own scale (or by the length of the stream for a top root). Telescoping the stored edit lists on this path and reading the input interval costs $2^{O(\ell)}D H^{O(1)}$. They give at most this many additional terminals. They are already available when the immediate-parent batch begins. The work per job is now
+\[
+ D\,\gamma^{-O(1)}\exp\!\left(O\!\left(\ell+
+       \sqrt{1+\frac{h}{\ell\log h}}\,(\log H)^2\right)\right).
+\]
+This estimate is in terms of the service scale $D$ even if the most recent two anchor times are close. Background jobs have $D$ steps allocated by the preceding schedule. The online bottom jobs have $D=H^{O(1)}$. The number of active jobs per scale and the costs of the public cursors are still polynomial in $H$. Choose $\ell$ of order $(h/\log h)^{1/3}(\log H)^{4/3}$, truncated to $[2,d_*]$. For the stated accuracy this is $O_A(h^{1/3}\log h)$, and the displayed exponent is of that order. This proves Theorem~\ref{thm}. In particular the requested polynomial-in-$1/\phi$ work follows whenever $\log(1/\phi)\ge h^{1/3}\log h$. A guarantee uniform over the intermediate conductances requires another argument.
+
+\clearpage
+\section{What the positive-resolvent data can distinguish}\label{sec:lim}
+
+The first bound leaves a superpolylogarithmic factor even at the level of the underlying matrix calculation. The following example quantifies the issue for any procedure that receives approximate positive terminal resolvent values. The algorithmic graph problem gives more information than this oracle.
+
+\begin{proposition}\label{prop:obstruct}
+For $h\ge4$, $0<\rho\le1/4$, $\xi=\rho/h$ and $\sigma=\rho+\xi$, there exist two real symmetric matrices of norm at most $\rho$ with unit test vectors that have the following properties. All scalar values $b^\top(I+zC)^{-1}b$ for $0\le z\le1$ differ between the two instances by $O(\rho^{\lceil\sqrt h\rceil})$. Their values of $b^\top(\sigma I-C)^{-1}b$ differ by a fixed positive fraction of their average, uniformly in $h$.
+\end{proposition}
+\begin{proof}
+Set $d=\lceil\sqrt h\rceil$, $N_*=8d$, $\theta_j=2\pi j/N_*$, and $C=\operatorname{diag}(\rho\cos\theta_j)_{j=0}^{N_*-1}$. Use squared test-vector entries $(1\pm\frac12\cos(d\theta_j))/N_*$. Each distribution has mass one and both are nonnegative. Their cosine orthogonality implies identical scalar moments of orders $0,\ldots,d-1$. The Neumann series then bounds the difference of positive queries by $2\rho^d/(1-\rho)$.
+
+Put $a=\sigma/\rho=1+1/h$, $q=a-\sqrt{a^2-1}$. The Poisson kernel identity gives
+\[
+ \frac1{\sigma-\rho\cos\theta}
+ =\frac{1}{\rho\sqrt{a^2-1}}
+     \left(1+2\sum_{\ell\ge1}q^\ell\cos(\ell\theta)\right).
+\]
+All surviving discrete Fourier terms for the difference are nonnegative, and $\ell=d$ contributes $q^d/(\rho\sqrt{a^2-1})$. The average of the two answers equals $(1+q^{N_*})/((1-q^{N_*})\rho\sqrt{a^2-1})$. Since $-\log q=\operatorname{arcosh}(1+1/h)=\Theta(1/\sqrt h)$, $q^d$ is bounded away from zero and $q^{N_*}$ stays bounded away from one. This proves the claim.
+\end{proof}
+
+Taking $\rho=1/h$ shows that even all real queries on this positive interval at inverse-polylogarithmic additive precision cannot certify the needed inverse in this matrix oracle model.
+
+\textbf{A graph realization with one terminal pair.}
+A slightly weaker separation holds for valid graph samples in the degree-class scheme itself. Take a cycle of $2r$ vertices, every segment consisting of $D$ parallel edges. Take $D=2^s$, $d=\lfloor\frac12\log_2 s\rfloor$ and $r=2^{d-1}$ as $s\to\infty$. Then $m=2rD$, $h=\Theta(s)$, $r=\Theta(\sqrt h)$, and the true conductance is $1/r$. All edge tags are $q=2D$. With $B=\lceil16\alpha r^2\rceil$ choose the supplied $\gamma=4\alpha/B$, so that $\phi=\sqrt{2\gamma}\le 1/r$, $\phi^{-1}=\Theta(r)$, and $p=B/D<1$. Fix an integer $b=\lfloor B/(hd)\rfloor$ and set $\rho=bd/B=\Theta(1/h)$. At type $j$, $0\le j\le d$, keep $B+b(2j-d)$ original IDs at weight $1/p$. The total sampled weight on this segment is $D(1+x_j)$ with $x_j=\rho(2j/d-1)$. Both full graphs of bits constructed below satisfy the class certificate $-\rho G\preceq J-G\preceq\rho G$ and the degree trim.
+
+Take the terminals antipodal and use identical multisets on both terminal-to-terminal arcs. In one sample use $\binom dj$ segments of type $j$ for every even $j$, in the other do the same for odd $j$. Both arcs have length $r$. Dividing terminal effective resistance by its value in $G$, the positive query on $G+z(J-G)$ is precisely the parity-specific average of $(1+zx_j)^{-1}$ by the series and parallel laws. These distributions match moments through degree $d-1$ because the $d$th alternating finite difference kills every polynomial of smaller degree. Thus all $0\le z\le1$ answers differ by at most $2\rho^d/(1-\rho)=\exp(-\Omega((\log h)^2))$.
+
+For $\sigma=\rho(1+1/h)$ the corresponding signed inverse query on $\sigma G-(J-G)$ is the parity-specific average of $(\sigma-x_j)^{-1}$. The parity containing $j=d$ has value at least $h/(r\rho)$. The other value is at most $d/(2\rho)$ since all its $x_j\le\rho(1-2/d)$. Their ratio diverges. Parallel IDs have been combined only to compute these terminal quantities. The two samples are still on original IDs.
+
+This obstruction concerns a computation given approximate positive values for the specified terminal pair. In particular, the two samples can be distinguished by inspecting their segment counts, and the example asserts no trajectory probability for a sampling algorithm. The original graph problem also permits new terminals, adjacency access, coupled samples and different repair rules. A batch repair using those resources in $L(\gamma^{-1}H)^{O(1)}$ work would give the desired worst-case work by Section 1. The uniform polynomial bound for arbitrary conductance is unresolved here.
+\end{document}

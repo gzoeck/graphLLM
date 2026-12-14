@@ -1,0 +1,220 @@
+\section{The Cut-Matching Step}
+\label{section:cut-matching}
+
+The goal of this section is to prove \ref{thm:cut-matching}. We will work on the \emph{subdivision graph}\footnote{The reason we work on this graph is that, technically, the cut-matching
+	framework is for certifying that a graph high \emph{expansion} or
+	finding a cut with low expansion. Expansion is slightly different
+	from conductance. An expansion of a cut $S$ in a graph $G=(V,E)$
+	is $h(S)=\delta(S)/\min\{|S|,|V-S|\}$. An expansion of a graph $G$
+	is $h_{G}=\min_{\emptyset\neq S\subset V}h(S)$.} of $G=(V,E)$ defined as follows:
+\begin{definition}[Subdivision Graph]\label{def:subdivision}
+	Given a graph $G=(V,E)$, its subdivision graph $G_E=(V',E')$ is the graph where we put a split node $x_e$ on each edge $e\in E$ (including the self-loops). Formally, $V'=V\cup X_E$ where $X_E=\{x_e|e\in E\}$, and $E'=\{\{u,x_e\},\{v,x_e\}|e=\{u,v\}\in E\}$. We will call nodes in $X_E$ the split nodes, and the other nodes in $V'$ the regular nodes.
+\end{definition}
+Let us define \emph{$X_{E}$-commodity flow} as a multi-commodity
+flow on $G_{E}$ such that there are $|X_{E}|$ flow commodities
+and every split note $x_{e}\in X_{E}$ is a source of quantity $1$
+of its distinct flow commodity. Only for analysis, we consider an
+$m\times m$ \emph{flow-matrix} $F\in\mathbb{R}_{\ge0}^{E\times E}$
+which encodes information about an $X_{E}$-commodity flow. For
+any two split nodes $x_{e}$ and $x_{h}$, $F(x_{e},x_{h})$ indicates
+how much $x_{h}$ receives the flow commodity from $x_{e}$. 
+%
+We say that $F$ is \emph{routable with congestion $c$}, if
+there exists a $X_{E}$-commodity flow $f$ is such that, simultaneously for
+every $x_{e}$ and $x_{h}$, we have that $x_{e}$ can send $F(x_{e},x_{h}$) flow
+commodity to $x_{h}$, and the amount of flow on each edge is at most
+$c$.
+
+
+\begin{algorithm}
+	\caption{Cut Matching}
+	\label{alg:cut-matching}
+	\fbox{
+		\parbox{0.97\columnwidth}{
+			{\em Cut-Matching}($G$,$\phi$) \\ 
+			\tab Construct subdivision graph $G_E$\\
+			\tab $A=V\cup X_E,R=\emptyset,T=\Theta(\log^2 m)$,\\
+			\phantom{\tab} $t=1,c=1/(\phi T)$.\\
+			\tab Implicitly set $F$ as the identity matrix of size $m\times m$.\\
+			\tab {\bf While} $\vol(R)\leq m/10T$ and $t\leq T$\\
+			\tab \tab $t = t+1$\\
+			\tab \tab Implicitly update $F$ so that $F$\\
+			\phantom{\tab \tab} is still routable with congestion $ct$.\\
+			\tab \tab This update operation might return $S\subset A$\\
+			\phantom{\tab \tab} where $\Phi_{G_E\{A\}}(S) \le 1/c$.\\
+			\tab \tab {\bf If} $S$ is returned\\
+			\tab \tab \tab $R=R\cup S, A=A-S$
+	}}
+\end{algorithm}
+
+Our algorithm is described in \ref{alg:cut-matching}. We are given $G=(V,E)$ with $m$ edges and $\phi$. We assume $\phi<1/(\log^2 m)$, otherwise the theorem is trivial. Initially,
+we set $A=V\cup X_{E},R=\emptyset,T=\Theta(\log^{2}m)$ and $c=1/(\phi T)$. Only for analysis, we implicitly set $F$ as the identity matrix corresponding to the $X_{E}$-the commodity flow where each split node $x_{e}$ has 1 unit of its own commodity. Trivially, $F$ is routable with zero congestion.
+Then, we proceed in for at most $T$ rounds and stop as soon as $\vol(R)>m/10T=\Omega(m/\log^{2}m)$.
+For each round $t$, 
+we will {\em implicitly} update $F$ such that it is routable with congestion at most $ct$.
+The operation for updating $F$ will be described explicitly later in \Cref{section:cut-matching-proof}. 
+If such operation returns a cut $S\subset A$ where $\Phi_{G_{E}\{A\}}(S)\le1/c$,
+then we ``move'' $S$ from $A$ to $R$, i.e., $\ensuremath{R=R\cup S}$
+and $A=A-S$. 
+\begin{rem}
+	\label{remark:subdivision}
+	We make several remarks for our following discussion.
+	\begin{enumerate}
+		\item We only consider subsets of vertices $S$ in the subdivision graph with the following property. $S$ contains the split vertex $x_e$ for any edge $e$ whose endpoints are both in $S$; since otherwise we can move $x_e$ into $S$ and make $\Phi_{G_E}(S)$ smaller. This property also holds for $A$ and $R$.
+		\item For any subset of nodes $U$ in $G_E$ satisfying the property in the previous remark, there is a corresponding subset $U\cap V$ in $G$. Up to a constant factor of $2$, the volume, cut-size and conductance of $U$ in $G_E$ are the same as the volume, cut-size and conductance of $U\cap V$ in $G$ respectively.
+	\end{enumerate}
+\end{rem}
+By the above remarks, although the following discussion is in $G_{E}$,
+everything translates easily to $G$.
+%
+Now, we analyze the algorithm. Let $A_{t},R_{t},F_{t}$ denote
+$A,R,F$ at round $t$ respectively. For each split node $x_{e}$,
+let $F_{t}(x_{e})\in R_{\ge0}^{E}$ be the $x_{e}$-row of $F_t$. We
+call $F_{t}(x_{e})$ a \emph{flow-vector} of $x_{e}$. We define a
+potential function 
+\[
+\psi(t)=\sum_{x_{e}\in A_{t}}||F_{t}(x_{e})-\mu_{t}||_{2}^{2}
+\]
+where $\mu_{t}=\sum_{x_{e}\in A_{t}}F_{t}(x_{e})/|X_{E}\cap A_{t}|$
+is the average flow vector of split nodes remaining in $A_{t}$.
+\begin{lem}
+	\label{prop:mixing}For any $t\le T$, if $\psi(t)\le1/16m^{2}$,
+	then $A_{t}$ is a $\phi$ nearly expander. \end{lem}
+\begin{proof}
+	Here we omit the subscript for readability. Let $S$ be any subset of $A$ where $\vol(S)\leq\vol(A)/2$.
+	For each $x_{e}\in S$, if $\sum_{x_{h}\in A}F(x_{h},x_{e})\ge1/2$,
+	i.e.~the total flow that $x_{e}$ receives from commodities in $A$ is at least $1/2$, then the
+	$x_{e}$-coordinate of $\mu_{t}(x_{e})$$\ge1/2m$. As $\psi(t)\le1/16m^{2}$,
+	we have that for every $x_{h}\in A-S$, $F(x_{h},x_{e})\ge1/4m$.
+	Since $\vol(R)$ is small, and $\vol(S)\leq\vol(A)/2$, we know $\vol(A-S)$
+	is $\Omega(m)$, so $x_{e}$ receives a constant fraction at least $\Omega(m)/4m = \Omega(1)$ unit of flow from outside $S$. In the another case, if $\sum_{x_{h}\in A}F(x_{h},x_{e})<1/2$,
+	then $x_{e}$ must receive $\Omega(1)$ unit of flow from commodities from $R$. Summing over all $x_{e}\in S$, the multi-commodity
+	flow $f$ sends a total amount of at least $\Omega(\vol(S))$ out
+	of $S$. Since the congestion of $f$ is at most $ct=t/\phi T\le1/\phi$,
+	we have $|E_{G_{E}}(S,V-S)|\geq\Omega(\vol(S)\phi)$. With proper
+	adjustment on constants in our parameters, we get $A$ is a nearly
+	$\phi$ expander.
+\end{proof}
+
+For readers who are familiar with the cut-matching frame-work, the update operation in \ref{alg:cut-matching} just implements (a variant of) one round the cut-matching frame-work with the below guarantee. The proof is shown in \Cref{section:cut-matching-proof}.
+\begin{lem}\label{lem:time potential}
+	The operation for updating $F$ is each round takes $O(m/(\phi\log m))$ time.
+	After $T$ rounds, it holds that $\psi(t)\le1/16m^{2}$ w.h.p. 
+\end{lem}
+
+\paragraph{Proof of \ref{thm:cut-matching}.}
+Observe first that any round $t$, we have $\Phi_{G_{E}}(R_{t})\le1/c=O(\phi\log^{2}m)$.
+This is because $R_{t}=\cup_{1\le t'\le t}$$S_{t}$ and $\Phi_{G_{E}\{A_{t}\}}(S)\le1/c$.
+%
+If \ref{alg:cut-matching} terminates because $\vol(R_{t})>m/10T=\Omega(m/\log^{2}m)$,
+then $(A_{t},R_{t})$ is a balanced cut where $\Phi_{G_{E}}(R_{t})=O(\phi\log^{2}m)$
+and we obtain the second case of \ref{thm:cut-matching}. Otherwise,
+\ref{alg:cut-matching} terminates at round $T$ and we apply \Cref{prop:mixing,lem:time potential}.
+If $R=\emptyset$, then we obtain the first case
+because the whole node set $V\cup X_{E}$ is a nearly $\phi$ expander,
+which means that $G_{E}$ is a $\phi$ expander. In the last case,
+we write $T=c_{0}\log^{2}m$ for some constant $c_{0}$. We have $\Phi_{G_{E}}(R_{t})\le1/c=c_{0}\phi\log^{2}m$
+and $\vol(R_{t})\le m/10T=m/(10c_{0}\log^{2}m)$. Moreover, $A_{T}$
+is a nearly $\phi$ expander. 
+
+Again, all these three cases translate to the three cases in \ref{thm:cut-matching}
+by \ref{remark:subdivision}.
+By \ref{lem:time potential}, the total running time is $T\times O(m/(\phi\log m)) = O(m\log m/\phi)$. This completes the proof of \ref{thm:cut-matching}.
+
+
+\subsection{Implicitly Updating Multi-commodity Flows}
+\label{section:cut-matching-proof}
+To prove \Cref{lem:time potential}, we need to describe how to implicitly update $F$. This corresponds to one round in the cut-matching game from \cite{KhandekarRV09,RackeST14}.
+In each round $t$, we first find a ``cut'' in $G\{A\}$ using \Cref{lemma:proj,lemma:bisection}. More precisely, we actually find two disjoint sets $A^l,A^r\subset A$ and not a cut.
+Then, we run a flow algorithm which tries to routes mass from $A^l$ to $A^r$. The returned flow defines a ``matching'' $M$ between nodes $A^l$ and $A^r$.  
+Finally, $M$ indicates how to implicitly update $F$ so that it is still routable with congestion $ct$, and, once $t=T$, $F$ certifies that the remaining $A$ is a nearly $\phi$ expander as  \Cref{lem:time potential} needs.
+ 
+
+
+
+
+
+
+\endinput
+
+
+
+
+
+
+
+%In this section we discuss how to use the cut-matching framework by Khandekar, Rao and Vazirani (KRV) \cite{KhandekarRV09} in our cut-matching step, and get the following result.
+%\begin{thm}
+%[Cut-Matching]\label{thm:cut-matching_old}
+%Given $G=(V,E)$ with $|E|=m$, the cut-matching step takes $O(m\log m/\phi)$ time and must end with one of the three cases
+%\begin{enumerate}
+%\item We certify $G$ is a $\phi$ expander, i.e. $\Phi_G\geq \phi$,
+%\item or we find a cut $(A,R)$ in $G$ of conductance at most $\phi\log^2 m$, and $\min(\vol(A),\vol(R))$ is $\Omega(m/\log^2 m)$,
+%\item or we find a cut $(A,R)$ in $G$ of conductance at most $\phi\log^2 m$, and $\vol(R)\leq m/(10\log^2 m)$, and $A$ is a {\em nearly $\phi$ expander} (See \ref{defn:nearlyexp}).
+%\end{enumerate}
+%\end{thm}
+%%In this section we discuss how to use the cut-matching framework from \cite{KhandekarRV09} in our cut-matching step. We adopt the view of cut-matching game given by Racke et al. in \cite{RackeST14}. We only give an outline here, with details and proofs in \ref{app:cut-matching}.
+%The cut-matching framework is designed to either certify a graph having high conductance\footnote{Technically the cut-matching framework certifies high expansion, which is slightly different from conductance. This is why we work in the subdivision graph where expansion and conductance are the same up to constant factor, and there is no need to define expansion in this work.}, or find a low conductance cut in the graph. As discussed earlier, the main issue is that we may find a very unbalanced cut and cannot afford to just recurse on both sides. It turns out that the cut-matching framework is fairly robust in that when it finds a very unbalanced cut, we can remove the smaller side, and continue the effort to certify the larger side has certain well-connected property. This is similar to how R\"{a}cke, Shah and T\"{a}ubig (RST) \cite{RackeST14} apply the cut-matching framework in the context of oblivious routing, although in our context the adaptation is much simpler. 
+%There are different ways to formulate the well-connected property of the larger side, and we characterize the property as $A$ being a nearly $\phi$ expander in $G$. We consider our view advantageous since it gives insight into where low conductance cut in $G\{A\}$ should be (if any exists) as discussed in the trimming step.
+%
+%To see how we get the nearly $\phi$ expander guarantee, we need to look a little bit into how KRV works. 
+The goal of this section is to prove \Cref{thm:cut-matching}.
+We first consider the cut-matching step in the {\em subdivision graph} $G_E$ of $G=(V,E)$
+\begin{definition}[Subdivision Graph]
+Given a graph $G=(V,E)$, its subdivision graph $G_E=(V',E')$ is the graph where we put a split node $x_e$ on each edge $e\in E$ (including the self-loops). Formally, $V'=V\cup X_E$ where $X_E=\{x_e|e\in E\}$, and $E'=\{\{u,x_e\},\{v,x_e\}|e=\{u,v\}\in E\}$. We will call nodes in $X_E$ the split nodes, and the other nodes in $V'$ the regular nodes.
+\end{definition}
+%We work with the subdivision graph since the cut-matching framework is designed to either find a cut of small {\em expansion} or certify none exists. 
+%\begin{definition}
+%Given a graph $G=(V,E)$, the expansion of a cut $S\subsetneq V$ is defined as
+%\[
+%h_G(S)=\frac{|E(S,V-S)|}{\min(|S|,|V-S|)}
+%\]
+%The expansion of the graph $G$ is $h(G)=\min_{S\subsetneq V}h_G(S)$.
+%\end{definition}
+%We try to construct a graph $H$ over the split nodes $X_E$, such that $h(H)$ is $\Omega(1)$, and $H$ is embeddable into $G_E$ with congestion $O(1/\phi)$. If we can successfully construct such a graph $H$, $\Phi(G_E)$ and $\Phi(G)$ will be $\Omega(\phi)$. 
+%Otherwise we will find a cut $(A,R)$ in $G$ with conductance $O(\phi\log^2 m)$ such that either the two sides are relatively balanced (i.e., $\vol(A),\vol(R)$ are $\Omega(m/\log^2 m)$), or the larger side $A$ is a {\em nearly $\phi$ expander}.
+%\begin{definition}
+%\label{defn:nearlyexp}
+%Given graph $G=(V,E)$, we call a induced subgraph $A$ a nearly $\phi$ expander if 
+%\[
+%\forall S\subseteq A, \vol(S)\leq \vol(A)/2 : |E(S,V\setminus S)| \geq \phi\vol(S)
+%\]
+%Note if the left hand side of the inequality is $|E(S,A\setminus S)|$, $A$ would be a $\phi$ expander.    
+%\end{definition}
+Similar to \cite{RackeST14}, we view the cut-matching framework as trying to construct a roughly uniform multi-commodity flow that can be routed in $G_E$ with congestion $O(1/\phi)$. There will be $|X_E|$ flow commodities such that every split node $x_e\in X_E$ is a source of quantity $1$ of its distinct flow commodity. The cut-matching step takes $O(\log^2 m)$ iterations, and for each split node $x_e$, we consider (only for analysis) a $m$-dimensional \emph{flow vector} $f_t(x_e) \in \mathbb{R}_{\geq 0}^{E}$, which contains the quantity of each flow commodity the split node $x_e$ has after $t$ iterations. Formally, the multi-commodity flow we construct after $t$ iterations is that each node $x_e$ sends out quantity $1$ of its own flow commodity, and its flow vector $f_t(x_e)$ specifies the amount of each flow commodity it receives. In iteration $t$, the cut-matching framework aims to route (an incremental) multi-commodity flow between split nodes so that the flow vectors $f_t(x_e)$'s become more uniform, i.e. closer to $\vec{1}/m$. 
+
+%\begin{algorithm}
+%\caption{Cut Matching}
+%\label{alg:cut-matching}
+%\fbox{
+%\parbox{0.97\textwidth}{
+%{\em Cut-Matching}($G$,$\phi$) \\ 
+%\tab Construct subdivision graph $G_E$\\
+%\tab $A=G_E,R=\emptyset,T=O(\log^2 m),t=1$\\
+%\tab {\bf While} $\vol_G(R)\leq m/\log^2 m$ and $t\leq T$\\
+%\tab \tab Route an incremental multi-commodity flow in $A$ with congestion $O\left(1/(\phi\log^2 m)\right)$.\\
+%\tab \tab {\bf If} find a low conductance $S$ in $A$\\
+%\tab \tab \tab $R=R\cup S, A=A-S$
+%}}
+%\end{algorithm}
+
+
+To guarantee the multi-commodity flow after $O(\log^2 m)$ iterations can be routed in $G_E$ with congestion $O(1/\phi)$, we need the incremental flow in each iteration to be routable with congestion $O\left(1/(\phi\log^2 m)\right)$. However, this is not always possible since $G_E$ may have cuts of low conductance, so we may find such a cut instead. As discussed previously, if one side of the cut has really small volume, we will continue the cut-matching step on the larger side of the cut. Formally we maintain a partition of the subdivision graph $G_E=A\uplus R$, where the cut-matching step continues on the induced subgraph of $A$ (initially $A=G_E$), and $R$ is the disjoint union of all the low conductance cuts we find in previous iterations. In each iteration where we find a low conductance cut in $A$, we move the smaller side of the cut from $A$ to $R$. %It is easy to see that the cut $R$, which is a disjoint union of low conductance cuts, will also have low conductance. 
+If at any point, $\vol(R)$ becomes $\Omega(m/\log^2 m)$, we stop the cut-matching step, and recurse on the induced subgraphs $G\{A\}$ and $G\{R\}$ (case $(2)$ of \ref{thm:cut-matching})\footnote{Technically $A$ and $R$ are in $G_E$ instead of $G$, but there is a fairly straightforward translation. See \ref{remark:subdivision}.}. 
+
+If the cut-matching step is not terminated due to $R$ getting large enough, then in $T=O(\log^2 m)$ iterations, with high probability (w.h.p.) we will have the following guarantee of the multi-commodity flow we construct
+\begin{itemize}
+\item $\psi(T)=\sum_{x_e\in A} \norm{f_T(x_e)-\mu_T}_2^2\leq \frac{1}{16m^2}$, where $\mu_T = \sum_{x_e\in A}f_T(x_e)/|X_E\cap A|$ is the average flow vector of split nodes remaining in $A$ after $T$ iterations.
+\item The multi-commodity flow after $T$ iterations is routable in $G_E$ with congestion $O(1/\phi)$. 
+\end{itemize}
+\begin{rem}
+\label{remark:subdivision_old}
+We make several remarks for our following discussion.
+\begin{enumerate}
+\item We only consider subsets of vertices $S$ in the subdivision graph with the following property. $S$ contains the split vertex $x_e$ for any edge $e$ whose endpoints are both in $S$; since otherwise we can move $x_e$ into $S$ and make $\Phi_{G_E}(S)$ smaller. This property also holds for $A$ and $R$.
+\item For any subset of nodes $U$ in $G_E$ satisfying the property in the previous remark, there is a corresponding subset $U\cap V$ in $G$. Up to a constant factor of $2$, the volume, cut-size and conductance of $U$ in $G_E$ are the same as the volume, cut-size and conductance of $U\cap V$ in $G$ respectively.
+\end{enumerate}
+\end{rem}
+By the above remarks, although the following discussion is in $G_E$, everything translates easily to $G$. To see why $A$ is a nearly $\phi$ expander, consider any subset $S$ in $A$ where $\vol(S)\leq \vol(A)/2$. For any split node $x_h$ in $S$, if the flow vectors $\sum_{x_e\in A}f_T(x_e)$ altogether have more than $1/2$ of the flow commodity started at $x_h$, then we know $\mu_T$ at the coordinate of $x_h$'s flow commodity is at least $1/(2m)$, and the upper-bound of $1/(16m^2)$ on $\psi(T)$ guarantees that each split node in $A-S$ has at least $1/(4m)$ of $x_h$'s flow commodity. Since $\vol(R)$ is small, and $\vol(S)\leq \vol(A)/2$, we know $\vol(A-S)$ is $\Omega(m)$, so $x_h$ sends out a constant fraction of its flow commodity out of  $S$. In the other case, if the flow vectors of split nodes remaining in $A$ altogether have less than $1/2$ of $x_h$'s flow commodity, we also know $x_h$ sends out a constant fraction of its source flow commodity out of $S$ into $R$. Summing over all $x_h\in S$, we know after $T$ rounds the multi-commodity flow sends a total amount of at least $\Omega(\vol(S))$ out of $S$. Since the multi-commodity flow is routable in $G_E$ with congestion $O(1/\phi)$, we must have $|E(S,V-S)|\geq \Omega(\vol(S)\phi)$. With proper constants in our parameters, we get case $(3)$ of \ref{thm:cut-matching} where $A$ is a nearly $\phi$ expander, or case $(1)$ if $A=G_E, R=\emptyset$.
+
+The rest of the details in the cut-matching step are fairly simple adaptations of KRV, and should follow easily for readers familiar with KRV (or RST). For completeness, we include the full discussion in \ref{section:cut-matching}. 

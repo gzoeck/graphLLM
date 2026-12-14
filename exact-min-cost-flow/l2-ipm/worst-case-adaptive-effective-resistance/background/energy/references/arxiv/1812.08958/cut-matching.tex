@@ -1,0 +1,320 @@
+Now, we describe the algorithm in details.
+Suppose we are now at round $t$. We will update $F_t$ to be $F_{t+1}$. 
+%It suffices to show that this takes time $O(m/(\phi \log m))$ and $\phi(t+1) \le \phi(t)(1-1/\Omega(\log m))$.
+Let $A^l$ and $A^r$ be constructed by the two lemmas below. 
+
+\begin{lem}[Lemma 3.4 \cite{KhandekarRV09}]
+	\label{lemma:proj}
+	Let $u_e=\left\langle F_t(x_e),r \right\rangle$ be the projection of $x_e$'s flow-vector to a random unit vector $r$ orthogonal to the all-ones vector. We have $\E[(u_e-u_h)^2]=\norm{F_t(x_e)-F_t(x_h)}_2^2/m$ for all pairs $x_e,x_h$, and 
+	\[
+	(u_e-u_h)^2\leq \frac{C\log m}{m}\norm{F_t(x_e)-F_t(x_h)}_2^2
+	\]
+	hold for all pairs with high probability for some constant $C$.
+\end{lem} 
+Note that $F$ is not explicitly maintained. Despite this fact, \Cref{lemma:proj_time} shows that all $u_e$'s can be computed in $O(m\log^2 m)$.
+
+\begin{lem}[Lemma $3.3$ in \cite{RackeST14}]
+	\label{lemma:bisection}
+	Given $u_e$'s for all $x_e\in A \cap X_E$, we can find in time $O(|A|\log |A|)$ a set of source split nodes $A^l\subset A$, and a set of target split nodes $A^r\subset A$, and a separation value $\eta$ such that
+	\begin{enumerate}
+		\item $\eta$ separates the sets $A^l,A^r$, i.e., either $\max_{x_e\in A^l} u_e\leq \eta\leq \min_{x_h\in A^r} u_h$ or $\min_{x_e\in A^l} u_e\geq \eta\geq \max_{x_h\in A^r} u_h$,
+		\item $|A^r|\geq |A\cap X_E|/2$, $|A^l|\leq |A\cap X_E|/8$,
+		\item $\forall x_e\in A^l: (u_e-\eta)^2\geq \frac{1}{9}(u_e-\bar{\mu})^2$, where $\bar{\mu}=\left\langle \mu_t,r \right\rangle$ is the projection of average flow vector $\mu_t$ on the random direction,
+		\item $\sum_{x_e\in A^l}(u_e-\bar{\mu})^2\geq \frac{1}{80}\sum_{x_e\in A}(u_e-\bar{\mu})^2$
+	\end{enumerate}
+\end{lem}
+ 
+Given $A^l$ and $A^r$, consider a flow problem on $G\{A\}$ where each split nodes in $A^l$ is a source of $1$ unit of mass and each split nodes in $A^r$ is a sink with capacity $1$ unit. Every edge has the same capacity $U = 1/(\phi \log^2 m)$. This flow problem can be easily solved by push-relabel algorithms or blocking-flow algorithms whose labels are bounded by the parameter $h = 1/(\phi \log m)$ (e.g. {\em Unit-Flow} \cite{HenzingerRW17} or the block-flow algorithm in \cite{OrecchiaZ14}). 
+\begin{lem}
+	\label{lemma:flow-for-matching}
+	In time $O(mh) = O(m/(\phi\log m))$, we can either find
+	\begin{enumerate}
+		\item A feasible flow $f$ for the above flow problem, or
+		\item A cut $S$ where $\Phi_{G\{A\}}(S)=O(\phi\log^{2}m)$ and a feasible flow for the above flow problem when only split nodes in $A^l-S$ are sources of 1 unit.
+	\end{enumerate}
+\end{lem} 
+
+Let $M_t$ be a (non-perfect) matching from nodes in $A^l$ to nodes in $A^r$. If a unit of mass from $x_e \in A^l$ is routed through $f$ to $x_h \in A^r$, then $M_t$ contains an edge $(x_e,x_h)$. We can construct $M_t$ from $f$ using, for example, a dynamic tree \cite{SleatorT83} in $O(m\log m)$ time.
+%From $f$, we can 
+%We perform the flow path decomposition $f$ into $O(m)$ paths in $O(m\log m)$ time \cite{KangP15}.
+%This defines a partial matching from $A^l$ to $A^r$. 
+%
+From the matching $M_t$, we update $F_t$ to $F_{t+1}$ as follows:
+for each $(x_e,x_h) \in M_t$ 
+\[
+F_{t+1}(x_e)=F_{t}(x_e)/2 + F_{t}(x_h)/2.
+\]
+Next, we list properties of $F_{t+1}$.
+\begin{lem}
+	$F_{t+1}$ is routable with congestion $c(t+1)$.\end{lem}
+\begin{proof}
+	By induction $F_{t}$ is routable with congestion $ct$. As $f$ is
+	feasible for the flow problem whose edge capacity is $c$, it has
+	congestion $c$. By using the flow path of $f$ to average the commodities,
+	we know that $F_{t+1}$ is routable with congestion $ct+c=c(t+1)$.
+\end{proof}
+
+
+%As $F_{t+1}$ can be obtained from $F_t$ in the above simple way, we have:
+
+\begin{lem}
+	\label{lemma:proj_time}
+	For any $m$-dimensional vector $r$, all $u_e =\left\langle F_t(x_e),r \right\rangle$ can be computed in $O(mt)$ time.
+\end{lem} 
+\begin{proof}
+	Treat $M_t$ has an $m\times m$ adjacency matrix of itself.
+	Observe that $F_t = (\frac{I+M_t}{2})\times \cdots \times (\frac{I+M_1}{2})$.
+	So $u_e$ is just the $x_e$-th entry of this vector: $F_t r $, which can be computed in $O(mt)$ time because $M_i$ has only $O(m)$ non-zeros for each $i$.
+\end{proof}
+
+
+%This lemma shows that this update reduces the potential:
+\begin{lem}[Lemma $3.3$ in \cite{KhandekarRV09}]% or Lemma $3.4$ in \cite{RackeST14} 
+	\label{lemma:matching}
+	Before removing $S$ from $A$, the potential function $\psi(t)$ is reduced by at least $\frac{1}{2}\sum_{(x_e,x_h)\in M_t} \norm{F_t(x_e)-F_t(x_h)}_2^2$.
+\end{lem}
+
+\begin{lem}
+	\label{lemma:potential}
+	$\psi(t+1)$ is reduced by a $(1-\Omega(1/\log m))$ factor comparing to $\psi(t)$ with high probability.
+\end{lem}
+\begin{proof}
+	Let us first define the following quantities for tracking the change
+	of potential in a more fine-grained way:
+	\begin{itemize}
+		\item $\psi(t)=\sum_{x_{e}\in A_{t}}\|F_{t}(x_{e})-\mu_{t}\|_{2}^{2}$ is
+		the potential at the beginning of round $t$.
+		\item $\psi_{match}(t)=\sum_{x_{e}\in A_{t}}\|F_{t+1}(x_{e})-\mu_{t}\|_{2}^{2}$
+		is the potential after updating the flow vectors via the matching
+		$M_{t}$.
+		\item $\psi_{delete}(t)=\sum_{x_{e}\in A_{t+1}}\|F_{t+1}(x_{e})-\mu_{t}\|_{2}^{2}$
+		is the potential after deleting the flow vectors on $S$. Note that
+		we sum over $x_{e}\in A_{t+1}$ because $A_{t+1}=A_{t}-S$.
+		\item $\psi(t+1)=\sum_{x_{e}\in A_{t+1}}\|F_{t+1}(x_{e})-\mu_{t+1}\|_{2}^{2}$
+		is the potential at the beginning of round $t+1$. That is, we replace
+		$\mu_{t}$ with $\mu_{t+1}$ in $\psi_{delete}(t)$.
+	\end{itemize}
+	First, we have the following:
+	
+	\begin{align*}
+		& \psi(t)-\psi(t+1)\\
+		& =\left(\psi(t)-\psi_{match}(t)\right)+\left(\psi_{match}(t)-\psi_{delete}(t)\right)+\left(\psi_{delete}(t)-\psi(t+1)\right)\\
+		& =\underset{\text{\ref{lemma:matching}}}{\underbrace{\left(\frac{1}{2}\sum_{(x_{e},x_{h})\in M_{t}}\|F_{t}(x_{e})-F_{t}(x_{h})\|_{2}^{2}\right)}}+\underset{\text{Note: }F_{t+1}(x_{e})=F_{t}(x_{e})\forall x_{e}\notin M_{t}}{\underbrace{\left(\sum_{x_{e}\in S}\|F_{t+1}(x_{e})-\mu_{t}\|_{2}^{2}\right)}}\\
+		& +\underset{\ge0}{\underbrace{\left(\sum_{x_{e}\in A_{t+1}}\|F_{t+1}(x_{e})-\mu_{t}\|_{2}^{2}-\sum_{x_{e}\in A_{t+1}}\|F_{t+1}(x_{e})-\mu_{t+1}\|_{2}^{2}\right)}}\\
+		& \ge\frac{1}{2}\sum_{(x_{e},x_{h})\in M_{t}}\|F_{t}(x_{e})-F_{t}(x_{h})\|_{2}^{2}+\sum_{x_{e}\in S}\|F_{t}(x_{e})-\mu_{t}\|_{2}^{2}
+	\end{align*}
+	Note that $\sum_{x_{e}\in A_{t+1}}\|F_{t+1}(x_{e})-\mu_{t}\|_{2}^{2}\ge\sum_{x_{e}\in A_{t+1}}\|F_{t+1}(x_{e})-\mu_{t+1}\|_{2}^{2}$
+	because $\mu_{t+1}$ is the \emph{mean} of $F_{t+1}(x_{e})$ overall
+	$x_{e}\in A_{t+1}$, which is when we exploit the geometric property
+	of the mean. Now, we can conclude
+%	Recall that $\psi(t)=\sum_{x_{e}\in A}||F_{t}(x_{e})-\mu_{t}||_{2}^{2}$. 
+	\begin{align*}
+	& \psi(t)-\psi(t+1)\\ 
+	\geq & \sum_{x_{e}\in S}\norm{F_{t}(x_{e})-\mu_{t}}_{2}^{2}+\frac{1}{2}\sum_{(x_{e},x_{h})\in M_{t}}\norm{F_{t}(x_{e})-F_{t}(x_{h})}_{2}^{2}\\
+	\ge & \frac{m}{C\log m}\sum_{x_{e}\in A^{l}\cap S}(u_{e}-\bar{\mu})^{2}+\frac{m}{2C\log m}\sum_{(x_{e},x_{h})\in M_{t}}(u_{e}-u_{h})^{2}\\
+	\geq & \frac{m}{C\log m}\sum_{x_{e}\in A^{l}\cap S}(u_{e}-\bar{\mu})^{2}+\frac{m}{2C\log m}\sum_{x_{e}\in A^{l}\cap(A-S)}(u_{e}-\eta)^{2}\\
+	\geq & \frac{m}{C\log m}\sum_{x_{e}\in A^{l}\cap S}(u_{e}-\bar{\mu})^{2}+\frac{m}{18C\log m}\sum_{x_{e}\in A^{l}\cap(A-S)}(u_{e}-\bar{\mu})^{2}\\
+	\geq& \sum_{x_{e}\in A^{l}}\frac{m}{18C\log m}(u_{e}-\bar{\mu})^{2}\\
+	\geq& \sum_{x_{e}\in A}\frac{m}{1440C\log m}(u_{e}-\bar{\mu})^{2}
+	\end{align*}
+	
+%	In the first inequality, the first term is from removing $S$ from $A$ in round $t+1$ and the second term is by \ref{lemma:matching}. 
+	The second inequality follows from \ref{lemma:proj}. The third inequality follows by \ref{lemma:bisection}$(1)$. The fourth and the last inequalities follow \ref{lemma:bisection}$(3)$ and $(4)$ respectively. The above bound hold with high probability. Now use \ref{lemma:proj} again, we know the expectation of the potential drop is
+	\begin{align*}
+	\E[\sum_{x_e\in A}\frac{m}{1440C\log m}(u_e-\bar{\mu})^2] & =\sum_{x_e\in A}\frac{\norm{f_t(x_e)-\mu_t}_2^2}{1440C\log m} \\
+	& = \Omega(\psi(t)/\log m)
+	\end{align*}
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\endinput
+
+\paragraph{Running Time.}
+
+
+
+=========================================================================
+
+\section{The Cut-Matching Step}
+%In this section we discuss how to use the cut-matching framework from \cite{KhandekarRV09} in our cut-matching step, and get the following result. Some details and proofs are deferred to \ref{app:cut-matching}.
+%\begin{thm}
+%\label{thm:cut-matching}
+%Given $G=(V,E)$ with $|E|=m$, the cut-matching step takes $O(m\log m/\phi)$ time and must end with one of the three cases
+%\begin{enumerate}
+%\item We certify $G$ is a $\phi$ expander, i.e. $\Phi_G\geq \phi$,
+%\item or we find a cut $(A,R)$ in $G$ of conductance at most $\phi\log^2 m$, and $\min(\vol(A),\vol(R))$ is $\Omega(m/\log^2 m)$,
+%\item or we find a cut $(A,R)$ in $G$ of conductance at most $\phi\log^2 m$, and $\vol(R)\leq m/(10\log^2 m)$, and $A$ is a {\em nearly $\phi$ expander}.
+%\end{enumerate}
+%\end{thm}
+%In case $(3)$ of the above theorem, we use the following definition.
+%\begin{definition}
+%\label{defn:nearlyexp}
+%Given graph $G=(V,E)$, we call an induced subgraph $A$ a {\em nearly $\phi$ expander} if 
+%\[
+%\forall S\subseteq A, \vol(S)\leq \vol(A)/2 : |E(S,V\setminus S)| \geq \phi\vol(S)
+%\]
+%Note if the left hand side of the inequality is $|E(S,A\setminus S)|$, $A$ would be a $\phi$ expander.    
+%\end{definition}
+%%In this section we discuss how to use the cut-matching framework from \cite{KhandekarRV09} in our cut-matching step. We adopt the view of cut-matching game given by Racke et al. in \cite{RackeST14}. We only give an outline here, with details and proofs in \ref{app:cut-matching}.
+%We will consider the cut-matching step in the {\em subdivision graph} $G_E$ of $G=(V,E)$
+%\begin{definition}
+%Given a graph $G=(V,E)$, its subdivision graph $G_E=(V',E')$ is the graph where we put a split node $x_e$ on each edge $e\in E$. Formally, $V'=V\cup X_E$ where $X_E=\{x_e|e\in E\}$, and $E'=\{\{u,x_e\},\{v,x_e\}|e=\{u,v\}\in E\}$. We will call nodes in $X_E$ the split nodes, and the other nodes in $V'$ the regular nodes.
+%\end{definition}
+%The cut $S$ in $G_E$ we consider will satisfy that if $e=\{u,v\}\in E$, and $u,v\in S$, then the split node $x_e$ will also be in $S$, since otherwise we can move $x_e$ into $S$ and make %$h_{G_E}(S)$,
+%$\Phi_{G_E}(S)$ smaller. For any such cut $S$ of $G_E$, there is a corresponding cut $V\cap S$ in $G$, and up to a constant factor %$h_{G_E}(S)$,
+%$\Phi_{G_E}(S),\Phi_{G}(V\cap S)$ are the same, so we sometimes refer to a cut in $G_E$ also as its corresponding cut in $G$. Moreover, it is clear that $\Phi_{G_E},\Phi_G$ are within a constant factor of each other. 
+%
+%%We work with the subdivision graph since the cut-matching framework is designed to either find a cut of small {\em expansion} or certify none exists. 
+%%\begin{definition}
+%%Given a graph $G=(V,E)$, the expansion of a cut $S\subsetneq V$ is defined as
+%%\[
+%%h_G(S)=\frac{|E(S,V-S)|}{\min(|S|,|V-S|)}
+%%\]
+%%The expansion of the graph $G$ is $h(G)=\min_{S\subsetneq V}h_G(S)$.
+%%\end{definition}
+%%We try to construct a graph $H$ over the split nodes $X_E$, such that $h(H)$ is $\Omega(1)$, and $H$ is embeddable into $G_E$ with congestion $O(1/\phi)$. If we can successfully construct such a graph $H$, $\Phi(G_E)$ and $\Phi(G)$ will be $\Omega(\phi)$. 
+%%Otherwise we will find a cut $(A,R)$ in $G$ with conductance $O(\phi\log^2 m)$ such that either the two sides are relatively balanced (i.e., $\vol(A),\vol(R)$ are $\Omega(m/\log^2 m)$), or the larger side $A$ is a {\em nearly $\phi$ expander}.
+%%\begin{definition}
+%%\label{defn:nearlyexp}
+%%Given graph $G=(V,E)$, we call a induced subgraph $A$ a nearly $\phi$ expander if 
+%%\[
+%%\forall S\subseteq A, \vol(S)\leq \vol(A)/2 : |E(S,V\setminus S)| \geq \phi\vol(S)
+%%\]
+%%Note if the left hand side of the inequality is $|E(S,A\setminus S)|$, $A$ would be a $\phi$ expander.    
+%%\end{definition}
+The main ideas of our cut-matching step are already outlined in \ref{sxn:overview-cm}. In this section, we fill in the rest of the details. Mostly, we discuss how to choose the incremental multi-commodity flow we route in each iteration, and how to route it. Moreover, we discuss the potential function used to track the progress of the overall scheme.
+
+Recall that we view the cut-matching framework as trying to construct a roughly uniform multi-commodity flow that can be routed in $G_E$ with congestion $O(1/\phi)$. There will be $|X_E|$ flow commodities such that every split node $x_e\in X_E$ is a source of quantity $1$ of its distinct flow commodity. The cut-matching step takes $O(\log^2 m)$ iterations, and for each split node $x_e$, we consider (only for analysis) a $m$-dimensional \emph{flow vector} $f_t(x_e) \in \mathbb{R}_{\geq 0}^{E}$, which contains the quantity of each flow commodity the split node $x_e$ has after $t$ iterations. 
+
+In iteration $t$, we will find a partial matching $M_t$ over the split nodes. By partial matching we mean a weighted graph such that $\forall x_e: \sum_{x_h}w_{eh}\leq 1$ where $w_{eh}$ is the weight of the edge between $x_e,x_h$ in the matching. Given the partial matching, the incremental multi-commodity flow in iteration $t$ sends $w_{eh}/2$ of the flow vector of $x_e$ to $x_h$ and vice versa. More formally, for any $x_e$
+\[
+f_t(x_e)=\left(1-\sum_{x_h}w_{eh}\right)f_{t-1}(x_e)+\sum_{x_h}\frac{w_{eh}}{2}\left(f_{t-1}(x_h)-f_{t-1}(x_e)\right)
+\]
+The overall multi-commodity flow after $t$ iterations is that each node $x_e$ sends out quantity $1$ of its own flow commodity, and its flow vector $f_t(x_e)$ specifies the amount of each flow commodity it receives. To guarantee the multi-commodity flow after $O(\log^2 m)$ iterations can be routed in $G_E$ with congestion $O(1/\phi)$, we need the partial matching in each iteration to be routable with congestion $O\left(1/(\phi\log^2 m)\right)$. However, this is not always possible since $G_E$ may have cuts of low conductance, so we may find such a cut instead. Recall that we maintain a partition of the subdivision graph $G_E=A\uplus R$, where the cut-matching step continues on the $G\{A\}$ (initially $A=G_E$), and $R$ is the disjoint union of all the low conductance cuts we find in previous iterations. Each iteration we try to route (inside $G\{A\}$) a matching between split nodes remaining in $A$, and if we find a low conductance cut in $A$, we move the smaller side of the cut from $A$ to $R$. %It is easy to see that the cut $R$, which is a disjoint union of low conductance cuts, will also have low conductance. 
+If at any point, $\vol(R)$ becomes $\Omega(m/\log^2 m)$, we stop the cut-matching step, and recurse on the induced subgraphs $G\{A\}$ and $G\{R\}$ (case $(2)$ of \ref{thm:cut-matching}). 
+
+Since we want to construct a multi-commodity flow where each split node sends its flow commodity roughly uniformly to all split nodes, we consider the following potential function as the measure of progress after $t$ iterations 
+\[
+\psi(t)=\sum_{x_e\in A} \norm{f_t(x_e)-\mu_t}_2^2,
+\]
+where $\mu_t = \sum_{x_e\in A}f_t(x_e)/|X_E\cap A|$ is the average flow vector of split nodes remaining in $A$ after $t$ iterations. At the beginning of the cut-matching step, $A=G_E$, and $f_0(x_e)$ only has $1$ of its own flow commodity, i.e. $(f_0(x_e))_e=1$ and $(f_0(x_e))_h=0$ $\forall h\neq e$. So $\psi(0)=m-1$. In each iteration, we aim to reduce the potential function by a factor of $(1-\Omega(1/\log m))$ with high probability (w.h.p.), so in $O(\log^2 m)$ iterations, the potential function is at most $1/(16m^2)$ w.h.p. 
+
+If the partial matching $M_t$ at iteration $t$ has $w_{eh}$ as the weight of the matching edge between $x_e$ and $x_h$, the potential function will be reduced by at least $\sum_{x_e,x_h} w_{eh}\cdot\norm{f_t(x_e)-f_t(x_h)}_2^2$. 
+\begin{lemma}
+\label{lemma:matching_old}
+If the partial matching has weight $w_{eh}$ between $x_e$ and $x_h$, applying the partial matching where $x_e$ sends $w_{eh}/2$ of its flow vector to $x_h$ and vice versa will reduce the potential function by at least
+\[
+\frac{1}{2}\sum_{x_e\in A_S}\sum_{x_h\in A_T}w_{eh}\norm{f_t(x_e)-f_t(x_h)}_2^2
+\]
+\end{lemma}
+The lemma follows from a fairly straightforward calculation of the potential function difference, and we omit the proof here (see Lemma $3.4$ in \cite{RackeST14} or Lemma $3.1$ in \cite{KhandekarRV09}).
+
+Thus, we want a partial matching $M_t$ that matches up split nodes whose flow vectors are far from each other, so exchanging flow between matched nodes makes the flow vectors more uniform. To achieve this, we project the flow vectors onto a random direction $r$, which should with high probability preserve the $\ell_2^2$ distances between all pairs with some multiplicative error (\ref{lemma:proj}).
+%\begin{restatable}{lemma}{projection}
+%\label{lemma:proj}
+%Let $u_e=<f_t(x_e),r>$ be the projection of $x_e$'s flow vector to a random unit vector $r$. We have $\E[(u_e-u_h)^2]=\norm{f_t(x_e)-f_t(x_h)}_2^2/m$ for all pairs $x_e,x_h$, and 
+%\[
+%(u_e-u_h)^2\leq \frac{C\log m}{m}\norm{f_t(x_e)-f_t(x_h)}_2^2
+%\]
+%hold for all pairs with high probability for some constant $C$. $u_e$'s for all $x_e$ can be computed in time $O(m\log^2 m)$.
+%\end{restatable} 
+\begin{lem}
+\label{lemma:proj_old }
+Let $u_e=\left\langle f_t(x_e),r \right\rangle$ be the projection of $x_e$'s flow vector to a random unit vector $r$. We have $\E[(u_e-u_h)^2]=\norm{f_t(x_e)-f_t(x_h)}_2^2/m$ for all pairs $x_e,x_h$, and 
+\[
+(u_e-u_h)^2\leq \frac{C\log m}{m}\norm{f_t(x_e)-f_t(x_h)}_2^2
+\]
+hold for all pairs with high probability for some constant $C$. $u_e$'s for all $x_e$ can be computed in time $O(m\log^2 m)$.
+\end{lem} 
+\begin{proof}
+The distance properties are fairly standard results for the Gaussian behavior of random projections (e.x. Lemma $3.4$ in~\cite{KhandekarRV09}). In the real algorithm, we don't explicitly keep the low vectors $f_t(x_e)$, as the total size of the flow vectors are quadratic. Instead, we can compute the random projections $u_e$'s using the partial matchings over the previous iterations, since random projection is a linear operator, and $f_t(x_e)$ can be derived from a standard basis vector and applying the partial matchings in order. More specifically, $f_t(x_e)$ for all $x_e$ are the rows of $(\frac{I+M_t}{2})\cdots(\frac{I+M_1}{2})$ where $M_i$ is the $|X_E|\times |X_E|$ matrix whose $(e,h)-th$ entry is the weight between $x_e,x_h$ in the partial matching of round $i$, and with its diagonal padded so row sums of $M_i$ are all $1$. We will show later that the partial matching in each iteration as a weighted graph will have $O(m)$ edges, so at each iteration $t$, we only need to multiply a random unit vector $r$ through $O(\log^2 m)$ matrices each having $O(m)$ non-zeros from previous iteration for a total time $O(m\log^2 m)$ to compute the $u_e$'s.
+\end{proof}
+
+We pick two large disjoint sets $A_S,A_T$ of split nodes in $A$, whose flow vectors are projected to opposite ends of the random direction, i.e., sort the $u_e$'s of $x_e\in A$ and choose the split nodes with smallest and largest $u_e$'s. We specify the properties of the sets $A_S$ and $A_T$ in the following lemma, which is basically Lemma $3.3$ in \cite{RackeST14} with the same proof, and we omit the proof. 
+\begin{lemma}
+\label{lemma:bisection_old}
+Given $u_e$'s for all $x_e\in A$, we can find in time $O(|A|\log |A|)$ a set of source split nodes $A_S\subset A$, and a set of target split nodes $A_T\subset A$, and a separation value $\eta$ such that
+\begin{enumerate}
+\item $\eta$ separates the sets $A_S,A_T$, i.e., either $\max_{x_e\in A_S} u_e\leq \eta\leq \min_{x_h\in A_T} u_h$ or $\min_{x_e\in A_S} u_e\geq \eta\geq \max_{x_h\in A_T} u_h$,
+\item $|A_T|\geq |A\cap X_E|/2$, $|A_S|\leq |A\cap X_E|/8$,
+\item $\forall x_e\in A_S: (u_e-\eta)^2\geq \frac{1}{9}(u_e-\bar{\mu})^2$, where $\bar{\mu}=\left\langle \mu_t,r \right\rangle$ is the projection of average flow vector $\mu_t$ on the random direction,
+\item $\sum_{x_e\in A_S}(u_e-\bar{\mu})^2\geq \frac{1}{80}\sum_{x_e\in A}(u_e-\bar{\mu})^2$
+\end{enumerate}
+\end{lemma}
+We will route a bipartite matching between $A_S$ and $A_T$. Intuitively \ref{lemma:bisection} suggests that if we can {\em fully} match any node $x_e\in A_S$ to nodes in $x_h\in A_T$, the value of $x_e$'s term in the potential function will drop significantly, where by {\em fully} match we mean in the matching $\sum_{x_h\in A_T}w_{eh}=1$ for $x_e$. Furthermore, the split nodes in $A_S$ altogether contribute a constant fraction of the total potential function value. 
+
+Routing a bipartite matching between $A_S,A_T$ in $G\{A\}$ can be formulated as a (single-commodity) flow problem. As {\em Unit-Flow} treat each node as a sink of capacity equal to its degree, we put source mass of amount equal to $\deg(v)$ on every $v$ not in $A_S\cup A_T$. Each split node in $A_S$ has degree $2$, and we put $4$ units of source mass on each of them, so each of them need to route $2$ units of excess. We put $0$ source mass on any node in $A_T$, so these are the only nodes whose sinks are not saturated by source mass, so all the excess on nodes in $A_S$ must be routed to nodes in $A_T$. By property $(2)$ in \ref{lemma:bisection}, the total amount of mass is less than $\vol(A)$, and we run {\em Unit-Flow} with $h=1/(\phi\log m)$ and $U=1/(\phi\log^2 m)$. By \ref{thm:unit-flow}, we have a cut $(S,A-S)$, where $S$ is empty if we get case $(1)$ of the theorem. Moreover, by the theorem, we know the conductance of the cut is $O(\phi\log^2 m)$ since $\omega=\max_v \frac{\Delta(v)}{\deg(v)}=2$, and all nodes in $S$ have saturated sinks. If $S$ is the larger side of the cut $(S,A-S)$, since the total amount of excess started on $A_S$ can saturate at most $|A_S|$ sinks in $A_T$, so we know at most $3/4$ fraction of split nodes in $A_T$ must be on the smaller side $A-S$. In this case, we know $\vol(S),\vol(A-S)$ are both $\Omega(m)$, so we will stop the cut-matching step since we have a relatively balanced cut. 
+
+For the case where $S$ is the smaller side, we also know all excess on nodes in $A-S$ are routed to sinks in $A-S$ by \ref{thm:unit-flow}. We can decompose our flow routing to get a partial matching where all split nodes in $A_S\cap (A-S)$ are fully matched to split nodes in $A_T\cap (A-S)$, that is
+\[
+\forall x_e\in A_S\cap (A-S), \sum_{h:x_h\in A_T\cap (A-S)}w_{eh}=1
+\]  
+where $w_{eh}$ are the weights of the matching. Note the partial matching as a weighted graph has edges of weights either $1/2$ or $1$ (as each source has 2 units of excess), so there are at most $2|A_S|\leq m$ edges in the matching, which is what we need in the proof of \ref{lemma:proj}. 
+
+For the split nodes in $S$, since we will move $S$ from $A$ to $R$, their terms are not counted any more in the potential function, so we have a reduction of $\sum_{x_e\in S}\norm{f_t(x_e)-\mu_t}_2^2$. Now we are ready to compute the total potential reduction from both nodes removal and applying partial matching. 
+\begin{lemma}
+\label{lemma:potential_old}
+$\psi(t+1)$ is reduced by a $(1-\Omega(1/\log m))$ factor comparing to $\psi(t)$ with high probability.
+\end{lemma}
+\begin{proof}
+\begin{align*}
+\psi(t)-\psi(t+1) &\geq \sum_{x_e\in S}\norm{f_t(x_e)-\mu_t}_2^2 + \frac{1}{2}\sum_{x_e\in A_S}\sum_{x_h\in A_T}w_{eh}\norm{f_t(x_e)-f_t(x_h)}_2^2\\
+&\geq \frac{m}{C\log m}\sum_{x_e\in A_S\cap S}(u_e-\bar{\mu})^2 + \frac{m}{2C\log m}\sum_{x_e\in A_S}\sum_{x_h\in A_T}w_{eh}(u_e-u_h)^2\\
+&\geq \frac{m}{C\log m}\sum_{x_e\in A_S\cap S}(u_e-\bar{\mu})^2 + \frac{m}{2C\log m}\sum_{x_e\in A_S\cap (A-S)}(u_e-\eta)^2\\
+&\geq \frac{m}{C\log m}\sum_{x_e\in A_S\cap S}(u_e-\bar{\mu})^2 + \frac{m}{18C\log m}\sum_{x_e\in A_S\cap (A-S)}(u_e-\bar{\mu})^2\\
+&\geq \sum_{x_e\in A_S}\frac{m}{18C\log m}(u_e-\bar{\mu})^2\\
+&\geq \sum_{x_e\in A}\frac{m}{1440C\log m}(u_e-\bar{\mu})^2\\
+\end{align*}
+The first inequality follows \ref{lemma:matching}. The second inequality follows \ref{lemma:proj}. The third inequality follows since each split node $x_e\in A_S\cap (A-S)$ is fully matched to split nodes in $A_T\cap (A-S)$, i.e. $\sum_{x_h\in A_T} w_{eh}=1$, and \ref{lemma:bisection}$(1)$. The fourth and the last inequalities follow \ref{lemma:bisection}$(3)(4)$. The above bound hold with high probability. Now use \ref{lemma:proj} again, we know the expectation of the potential drop is
+\[
+\E[\sum_{x_e\in A}\frac{m}{1440C\log m}(u_e-\bar{\mu})^2]=\sum_{x_e\in A}\frac{\norm{f_t(x_e)-\mu_t}_2^2}{1440C\log m}= \Omega(\psi(t)/\log m)
+\]
+Technically, we used $\mu_t$ in the above calculation, but in the formulation of the potential function $\psi(t+1)$ we need to use $\mu_{t+1}$, which can be different from $\mu_t$ as we remove nodes from $A$. However, it is easy to show that using the true average flow vector $\mu_{t+1}$ can only make the potential function value smaller. 
+\end{proof}
+If the cut-matching step is not terminated due to $R$ getting large enough, then in $T=O(\log^2 m)$ iterations, we will have w.h.p. 
+\begin{equation}
+\label{eq:potential}
+\psi(T)=\sum_{x_e\in A} \norm{f_T(x_e)-\mu_T}_2^2\leq \frac{1}{16m^2}
+\end{equation}
+As we use edge capacity $U=1/(\phi\log^2 m)$ to route the matching in each iteration, the total congestion of routing the multi-commodity flow in $G_E$ is $O(1/\phi)$. The running time of one iteration of the cut-matching step is $O(m/(\phi\log m))$ since the main work is routing the flow where we use {\em Unit-Flow} with $h=O(1/(\phi\log m))$ (\ref{lemma:unitflow-runtime}). The total running time is $O((m\log m)/\phi)$ as there are $O(\log^2 m)$ iterations in total.
+
+
+%Consider any subset $S$ in $A$ where $\vol(S)\leq \vol(A)/2$. For any split node $x_h$ in $S$, if the flow vectors $\sum_{x_e\in A}f_t(x_e)$ altogether still have more than $1/2$ of the flow commodity started at $x_h$, then we know $\mu_t$ at the coordinate of $x_h$'s flow commodity is at least $1/(2m)$, and \ref{eq:potential} guarantees that each split node in $A-S$ has at least $1/(4m)$ of $x_h$'s flow commodity. Since $\vol(R)$ is small, and $\vol(S)\leq \vol(A)/2$, we know $\vol(A-S)$ is $\Omega(m)$, so $x_h$ sends out a constant fraction of its flow commodity out of  $S$. In the other case, if the flow vectors of split nodes remaining in $A$ altogether have less than $1/2$ of $x_h$'s flow commodity, we also know $x_h$ sends out a constant fraction of its initial flow commodity out of $S$ into $R$. Summing over all $x_h\in S$, we know the multi-commodity flow sends a total amount of at least $\Omega(\vol(S))$ out of $S$. Since the flow is routable in $G_E$ with congestion $1/\phi$, we know $|E(S,V-S)|$ is $\Omega(\vol(S)\phi)$. With proper constants in our parameters, we get case $(3)$ of \ref{thm:cut-matching} where $A$ is a nearly $\phi$ expander, or case $(1)$ if $A=G_E, R=\emptyset$.
+%\begin{thm}
+%\label{thm:cut-matching}
+%Given $G=(V,E)$ with $|E|=m$, in $O(m\log m/\phi)$ time we must have one of the following three cases
+%\begin{enumerate}
+%\item We certify $G$ is a $\phi$ expander,
+%\item or we find a cut $(A,R)$ of $G$ of conductance at most $\phi\log^2 m$, and $\min(\vol(A),\vol(R))$ is $\Omega(m/\log^2 m)$,
+%\item or we find a cut $(A,R)$ of $G$ of conductance at most $\phi\log^2 m$, and $\vol(R)\leq m/(10\log^2 m)$, and $A$ is a nearly $\phi$ expander.
+%\end{enumerate}
+%\end{thm}
+%The cut-matching step takes $O(\log^2 m)$ iterations where every iteration we try to find a partial matching between split nodes, and $H$ will be the union of these partial matchings. In each iteration, intuitively we want to find two large disjoint subsets of split nodes that are not well-connected in $H$ so far, and add a partial matching between the two subsets to $H$, so $H$ gets more connected. To make sure $H$ is embeddable into $G_E$ with congestion $O(1/\phi)$, we need to route each matching in $G_E$ with congestion $O(1/(\phi\log^2 m))$. This is not always possible since $G_E$ may have cuts of low conductance, so we may find such a cut instead, which gives a low conductance cut in $G$. %We cannot afford to recurse on the two sides of the cut, as one side may have really small volume, and the recursion may go deep, which makes the total running time quadratic.
+%
+%
+%To measure the progress over iterations, we consider a potential function $\psi(t)$ evolving over iterations indexed by $t$. Similar to \cite{RackeST14}, we take the following view of the cut-matching game analysis. We associate each split node $x_e$ with a distinct flow commodity of quantity $1$, which is initially on the node $x_e$. In each iteration, split nodes will send (multi-commodity) flow to each other. For each split node $x_e$, we keep (only for analysis) a $m$-dimensional flow vector $f_t(x_e)$, which contains the flow quantity of each commodity on $x_e$ after $t$ iterations. More specifically, if we have an edge of weight $w_{eh}$ between $x_e$ and $x_h$ in the partial matching at iteration $t$, then $w_{eh}/2$ of the flow vector of $x_e$ is sent to $x_h$ and vice versa. The potential function is
+%
+%
+%The potential function can be reduced by matching split nodes. If at iteration $t$, we have a partial matching between split nodes in $A$, such that $w_{eh}$ is the weight between $x_e$ and $x_h$ in the matching, and split nodes exchange flow vectors accordingly, the potential funcion will be reduced by at least $\sum_{x_e,x_h} w_{eh}\cdot\norm{f_t(x_e)-f_t(x_h)}_2^2$ (\ref{lemma:matching}). To find a matching which gives a large potential drop, 
+%%, which is sparse since (as a property of our algorithm) the partial matching (as a weighted graph) has $O(m)$ edges, so $H$ is of size $O(m\log^2 m)$. 
+%Using the $u_e$'s, we can pick $A_S,A_T$, which are two large disjoint sets of split nodes in $A$, whose flow vectors are projected to opposite ends of the random direction. 

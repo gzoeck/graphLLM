@@ -1,0 +1,245 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,enumitem}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\hypersetup{pdftitle={Certifying adaptive electrical refreshes in nearly linear total work}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Sc}{\operatorname{Sc}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\price}{\mathcal K}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\Llog}{\mathcal L}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\setlist{leftmargin=*,nosep}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.37em}
+\title{\vspace{-2.2em}Certifying adaptive electrical refreshes in nearly linear total work}
+\author{}\date{}
+\begin{document}
+\maketitle\vspace{-3.4em}
+
+\begin{theorem}\label{th:main}
+Let an unweighted undirected multigraph with initially $m\ge2$ edges undergo deletions chosen from the history of its explicit published sparsifiers. Suppose its positive-degree graph stays connected with conductance at least $\phi$. Write $\gamma=\phi^2/2$, $0<\eps\le1/2$, and $\Llog=1+\eps^{-1}\log(2m)$. For any constant $c$, a direct randomized algorithm achieves all of the following simultaneously with probability $1-m^{-c}$:
+\[
+ (1-\eps)L_G\preceq L_H\preceq(1+\eps)L_G,\qquad
+ |H|\le n\gamma^{-1}\Llog^{O(1)},\qquad
+ \mathrm{edits}(1{:}t)\le t\,\Llog^{O(1)}
+\]
+for every nonempty deletion prefix. Its total work is $O(m\,\gamma^{-O(1)}\Llog^{O(1)})$. An edit is an insertion, removal or reweighting of a published edge. The work bound includes initialization. There is no resistance oracle or expander decomposition. Isolated vertices can be omitted from all computations. The bounds are arithmetic operation bounds; all numerical subroutines below can use polynomially many bits in $\log m,\log(1/\gamma),1/\eps$ and the polynomial iteration parameters. One may assume $\gamma^{-1},\eps^{-1}\le m^{O(1)}$, as holds in the question.
+\end{theorem}
+
+\textbf{The change in the certification algorithm.} A check returning a cheap voltage witness can cost the size of a long interval. Repeating it for every repair gives no bound on the number of passes through that interval. Instead make a bounded number of speculative sparsifiers per trial budget. Run matrix multiplicative weights on the \emph{difference of squared errors} of a speculative output and a fixed interior comparator. This difference has low rank even when the comparator has full rank. The square of the comparator is positive semidefinite, so driving down the squared error on the current dual distribution suffices. A rejected budget yields a genuine bad test of price at least the budget divided by $\Llog^{O(1)}$. Double the budget and retire all bits of that test. Only the last trial's mixture is published.
+
+\textbf{Algorithm for one deletion.}
+\begin{enumerate}
+\item Apply the deletion and degree reclassifications. Freeze the resulting $H^0$. Collect the terminals for the interval since the dyadic parent. Set the trial budget to one and the forced set to empty.
+\item Start a matrix game. In each round, compute Gaussian voltage probes for the current dual and use them to specify a refresh mask. Include the entire forced set. Make a private trial from $H^0$ on that mask and validate it with independent probes.
+\item On rejection, find the scalar witness of Lemma~\ref{lem:code}. Add its support to the forced set, raise the budget, discard the speculative game and return to step 2.
+\item After all rounds pass, choose a round independently for each edge. Redraw that edge if it lies in the chosen round's mask. Publish the resulting single graph.
+\end{enumerate}
+
+\section{Sampling and normalization}\label{sec:setup}
+Maintain a degree anchor at each vertex, initialized to its degree and reset to its current degree when that degree reaches at most half its anchor. Let $s(e)$ be the greatest power of two below or equal to the smaller endpoint anchor. Set
+\[
+ r_s=4/(\gamma s),\qquad p_s=\min(1,\alpha r_s),
+ \qquad \alpha=\Llog^{C}
+\]
+with a sufficiently large absolute exponent and a multiplier depending on $c$. A present bit $X_e$ contributes $X_e/p_s$ to $H$. Sample independently initially. At a deletion remove its bit, reclassify surviving incidences at resetting endpoints, and redraw changed classes independently. Resets scan at most $2t$ incidences over a prefix since each scan charges deletions since that endpoint's last reset. All other public draws are described below.
+
+Work at a fixed postdeletion graph. Put $D=\diag(d_v)$, $N=D^{-1/2}L_GD^{-1/2}$ and $\cH=(D^{1/2}\one)^\perp$. On $\cH$ the eigenvalues of $N$ are in $[\gamma,2]$. For a graph $P$ write $[P]=N^{\dagger/2}D^{-1/2}L_PD^{-1/2}N^{\dagger/2}$, so $[G]=I$. A vector $x\in\cH$ corresponds to the potential $z=D^{-1/2}N^{\dagger/2}x$ with $G[z]=\|x\|^2$. For an edge incidence vector $b_e$ define
+\[
+ v_e=N^{\dagger/2}D^{-1/2}b_e/\sqrt{r_s},\qquad
+ t_e(x)=v_e^\top x=(z_u-z_v)/\sqrt{r_s}.
+\]
+Both endpoint degrees exceed $s/2$ and the smaller degree is below $2s$. Thus $R_e\le\gamma^{-1}(1/d_u+1/d_v)\le r_s$, $\|v_e\|\le1$, and $\sum r_s v_ev_e^\top=I$. A fresh sample on any specified subset has centered norm at most $h$ with failure $m^{-c'}$ if $\alpha\ge C_{c'}h^{-2}\log m$. This is matrix Bernstein with maximum random summand $1/\alpha$ and variance at most $I/\alpha$. This assertion applies to a subset selected from the past before its fresh draws. Throughout take $h$ a sufficiently small constant times $\Delta/\log(2m)$, where $\Delta=c_0\eps^2/(1+\log_2 m)$ and $c_0$ is small. All auxiliary failure exponents can be increased by constants.
+
+\begin{lemma}[Width at the start of a deletion]\label{lem:width}
+If the previous output is $\eps$-accurate, the postdeletion, post-reclassification sample $H^0$ satisfies $[H^0]\preceq 5I$ with high probability, uniformly in $\gamma$.
+\end{lemma}
+\begin{proof}
+Let $S$ be the endpoints of all previously unsaturated edges. Each still has degree at least $\alpha/\gamma$ after one deletion. The old signed error is supported on $S$. For any potential on $S$, extend it harmonically in the new graph. The voltage range squared is at most $2G[z]/\alpha$ because every pair in $S$ has resistance at most $2/\alpha\,$ and the harmonic extension obeys the maximum principle. Give an isolated former vertex a value in this range. The old graph had just one extra edge $f$, and its energy on this extension is at most $(1+2/\alpha)G[z]$. Hence the old error on any potential is bounded by $\eps(1+2/\alpha)$ times its current energy, using energy minimization for the extension. If $S$ is empty the error is zero. Removing a sampled $f$ cannot increase signed upper error. Removing an unsampled $f$ adds $b_fb_f^\top$ to it, with current relative norm at most $2/\alpha$ since its endpoints lie in $S$. Drop the old weights on all reclassified edges, then insert their fresh sample. Its upper bound is $(1+h)I$ by subset concentration. These estimates imply the stated width. A bridge leaving an isolated vertex causes no exception.
+\end{proof}
+
+\section{One block and its matrix game}\label{sec:game}
+At deletion index $i$ use the certified parent $b=i-2^{\nu_2(i)}$, with $0$ the initialization. Let $T_0$ include both endpoints of every changed input or output edge from $b$ through the raw state $(G,H^0)$, omitting current isolates. Write $E=[H^0]-I$. Let $P_0$ be orthogonal projection onto electrical vectors for zero-sum demands supported on $T_0$, and set
+\[
+ C=(I-P_0)E(I-P_0).
+\]
+If the parent has relative error $\rho$, then $\|C\|\le\rho$. A vector orthogonal to $\im P_0$ gives a potential constant on $T_0$, which can be extended by that constant to recently isolated vertices. All changed edges have zero energy on this potential and both the true energy and the signed error agree with the parent. The empty-terminal cases have the same interpretation.
+
+Each speculative $H_j$ starts afresh from the \emph{same} $H^0$. It redraws a specified set $U_j$ of nonsaturated bits. Put $E_j=[H_j]-I$, $Z_j=E_j^2-C^2$. Subset concentration and Lemma~\ref{lem:width} give $\|Z_j\|\le W$ for a fixed constant, say $W=64$. Introduce zero padding to dimension $N_*= \lceil 1000 W(2m+1)/\Delta\rceil$ (increase the constant freely). Isolated vertices have been removed, so the actual dimension is at most $2m$. A game starts with $S_0=0$. At round $j$ use the density proportional to $\exp(\eta S_{j-1})$ on the padded space, with $\eta=c_1\Delta/W^2$; set $S_j=S_{j-1}+Z_j$. Section~\ref{sec:oracle} constructs a compressed dual, and Section~\ref{sec:response} produces a response obeying
+\begin{equation}
+ \tr(e^{\eta S_{j-1}} Z_j)/\tr(e^{\eta S_{j-1}})\le O(\Delta),
+ \tag{A}\label{eq:trace}
+\end{equation}
+or returns a priced failure and restarts the game. After $R=\lceil C_1W^2\log(N_*)/\Delta^2\rceil$ successful rounds,
+\[
+ \lambda_{\max}\left(\frac1R\sum_j Z_j\right)\le O(\Delta),\qquad
+ \left\|\frac1R\sum_j E_j\right\|^2
+ \le\left\|\frac1R\sum_jE_j^2\right\|\le\rho^2+O(\Delta).
+ \tag{1}
+\]
+Indeed Golden--Thompson and $e^{\eta Z}\preceq I+\eta Z+O(\eta^2W^2)I$ bound the log trace growth by $O(\eta\Delta+\eta^2W^2)$ per round. The second inequality follows by expanding the sum of $(E_j-\overline E)^2$. The number of rounds has no power of $\gamma^{-1}$.
+
+\textbf{Publishing a single bit per edge.} Independently for each edge choose a uniform round index. If its mask contains the edge, redraw the bit freshly with probability $p_s$ of inclusion. Otherwise keep the raw bit. Conditional on the masks and raw state, the mean is the average of $\mu_j=H^0|_{\bar U_j}+G|_{U_j}$ (with saturated edges kept throughout). Each speculative graph is within $hI$ of its own conditional mean. At publication the bits are conditionally independent. Each random normalized edge has norm at most $1/\alpha$ and the variance sum is at most $[\bar\mu]/\alpha=O(I/\alpha)$. Matrix Bernstein changes (1) by $O(h)$ in norm, hence by $O(\Delta)$ in squared norm. A bit in every mask is certainly redrawn. A dyadic parent chain has at most $1+\log_2 m$ links. Starting from error at most $\eps/4$ and choosing $c_0$ small proves the desired accuracy inductively.
+\section{Computing the dual using the touched terminals}\label{sec:oracle}
+\textbf{Representation.} In this section $T$ includes $T_0$ and the endpoints of every sampled edge changed in the accepted speculative responses of the current game so far. The set can grow. For $d_T=(d_v)_{v\in T}$, let $\Pi_T$ project onto the perpendicular of $(\sqrt{d_v})_{v\in T}$. Let $I_T$ embed terminal vectors in the full vertex space and put $B=N^{\dagger/2} I_T\Pi_T$. Its nonzero squared singular values lie in $[1/2,1/\gamma]$. The projector $P_0$ is $B_0(B_0^\top B_0)^\dagger B_0^\top$ with $B_0$ the analogous matrix on $T_0$. The columns of $B_0$ are terminal-coordinate combinations of $B$ of norm at most one as a map. If a response differs from the raw graph by a sparse signed edge list,
+\[
+ E_j=E+B A_j B^\top,\qquad A_j=D_T^{-1/2}(L_{H_j}-L_{H^0})_{TT}D_T^{-1/2}.
+\]
+The $A_j$ kill the degree-normalized constant and have bounded norm since both graphs are bounded above by a constant times $G$. Matrix-vector products use the change lists.
+
+For the following matrix of columns and each partial round sum there is a symmetric coefficient operator $M$ with
+\begin{equation}
+ V=[B,\ EB,\ E^2B],\qquad S_{j-1}=V M V^\top,\qquad
+ \|M\|\le R\,\poly(1/\gamma).
+ \tag{B}\label{eq:factor}
+\end{equation}
+Here and below $M$ is applied implicitly. To see the factorization write $K=C-E=-P_0E-EP_0+P_0EP_0$, $D_j=B A_j B^\top$. The loss expands as
+\[
+ E D_j+D_j E+D_j^2-EK-KE-K^2 .
+\]
+Products between columns use terminal moments $B^\top E^a B$, $0\le a\le4$. All coefficient operations consist of a constant number of additions, multiplications of these bounded operators, $A_j$, embeddings and the inverse of $B_0^\top B_0$ on its known image. The latter has norm at most two. Summing at most $R$ such expressions proves the bound and gives a matrix-vector circuit. In particular the cost is linear in $|T|$ and the total length of the change lists times $\poly(\gamma^{-1},\Llog)$. It is legitimate to rebuild the circuit on a larger $T$ between rounds.
+
+\textbf{Terminal moments from positive graphs.} For $0\le\lambda\le1/2$, let $P_\lambda=(1-\lambda)G+\lambda H^0$. Its degrees are comparable to $D$, and the Poincar\'e inequality gives gap $\Omega(\gamma)$. We can apply approximations to
+\[
+ K_\lambda=B^\top(I+\lambda E)^{-1}B
+\]
+within additive operator accuracy $\upsilon$ for work $|T|\poly(\gamma^{-1},\upsilon^{-1},\log m)$ including preprocessing. For zero-sum terminal demands this is the inverse terminal Schur form of $P_\lambda$ with the degree factors from $B$. An explicit fresh-walk construction is given in Section~\ref{sec:walks}. Constant-order forward differences at $0$ approximate $B^\top E^a B$ to any such accuracy. In fact the $a$th derivative of the inverse at zero is $(-1)^a a! E^a$. For step $u$, truncation costs $O_a(\gamma^{-1}u)$ since $\|E\|=O(1)$, and numerical error is $O_a(u^{-a}\max_\lambda\|\widehat K_\lambda-K_\lambda\|)$. We use only bounded $a$ (at most six also suffices for the checks below). All parameters for these calls are inverse polynomials in $\gamma,\Delta,1/R,1/\log(2m)$, independent of $|T|$ and the voltage threshold.
+
+\textbf{Sampling the density without an orthonormal basis.} We give implementation details since an additive error in every entry of a dense terminal matrix would be insufficient. Fix $\nu>0$ a sufficiently small inverse polynomial in $R,W,1/\gamma,1/\Delta,\log(2m)$. Use finite differences of $(I+\lambda E)^{-1}B$ in the full space to define an exact surrogate $V'$ for $V$ with $\|V'-V\|\le\nu$; the step is a fixed sufficiently small polynomial in $\gamma,\nu$. Its columns are implicitly specified positive-graph potential solves. By the moment bounds, form symmetric operators $\widehat M$ and $K_+$, in terminal coordinates, satisfying
+\[
+ \|\widehat M-M\|\le\nu,\qquad
+ \nu I\preceq K_+-V'^\top V'\preceq C\nu I .
+\]
+For example choose the surrogate error smaller than $\nu/(20(1+\|V\|))$, approximate $V^\top V$ to $\nu/10$, and add $2\nu I$. In the coefficient circuit make every moment approximation sufficiently accurate that errors after the constant number of bounded products and the sum of $R$ terms are at most $\nu$. Approximate the known positive inverse for $T_0$ on its projected coordinates, and symmetrize the circuit.
+
+For analysis embed $V'$ isometrically as a column factor in padded space by stacking $V'$ over $(K_+-V'^\top V')^{1/2}$ and zero rows. Call the result $V_+$. The real-space component of $V_+a$ is exactly $V'a$. Its distance as an operator from the zero-padded $V$ is $O(\sqrt\nu)$. Thus the padded symmetric $\widehat S=V_+\widehat M V_+^\top$ approximates $S_{j-1}$ in operator norm to $O(\sqrt\nu)R\,\poly(1/\gamma)$, which we make smaller than $c\Delta/(\eta W)$. Within the column space use the isometry $V_+K_+^{-1/2}$ and the coordinate matrix $A=K_+^{1/2}\widehat M K_+^{1/2}$.
+
+Let $\Xi$ be the real-space principal block of the trace-one Gibbs density on this column space. Its trace is at most one. Sampling a Gaussian of covariance $\Xi$ amounts to applying
+\[
+ V' K_+^{-1/2}\frac{\exp(\eta A/2)}{\sqrt{\tr\exp(\eta A)}}
+ \tag{2}
+\]
+to an ordinary Gaussian in $3|T|$ dimensions. The output is stored as coefficients for $V'$. Empty spaces have zero dual. If $\tr(\Xi E_j^2)\le c_2\Delta$, then (\ref{eq:trace}) follows. Within the column space $-C^2$ only helps. The contribution to the padded trace from its orthogonal complement, where the exponential equals identity, is at most $2m W/(N_*-3|T|)=O(\Delta)$ after normalization. Replacing $\widehat S$ by $S_{j-1}$ costs $O(\Delta)$ in the normalized loss. Indeed Duhamel's formula and Schatten H\"older give
+\[
+ \|e^A-e^{A'}\|_1
+ \le \|A-A'\|\,e^{\|A-A'\|}\tr e^A
+\]
+for symmetric matrices; the same perturbation bounds the change of normalization. This is dimension independent.
+
+For clarity about the numerical cost in (2), the noisy Schur complements and the moment circuits just defined are now \emph{fixed} linear maps. Deterministic polynomial iterations on these maps can use additional precision without generating walks. On $[\nu,C/\gamma]$ approximate $K_+^{\pm1/2}$ by polynomials; inverse square root, for example, has a geometrically convergent binomial series after rescaling this interval. The same applies to inverses of the normalized positive Schur graphs on their known constant-free space. The exponential on $[-O(\eta RW),O(\eta RW)]$ uses a Taylor polynomial of degree $O(\eta RW+\log(1/\xi))$ up to a constant increase in the degree for relative precision $\xi$. Scalar rescaling of the exponential is immaterial. Use independent pilot Gaussians to estimate its squared Frobenius norm up to a constant factor (block medians of squared norms). Using this common normalization rescales the actual probe covariance by a known-to-be-bounded constant; use fixed slack in all acceptance thresholds. With high probability the realized coefficients in (2) have norm $O(\sqrt{\log m/\nu})$ because $K_+\succeq\nu I$. Polynomial evaluations can have error $m^{-C'}$ times the smallest exponential and a fixed inverse polynomial in the iteration parameters, with only polynomial-logarithmic bit length and polynomially many matvecs. Equivalently, use the polynomial sampler itself as the Gaussian law, with arbitrarily small relative operator error for the exponential on its interval. These numerical operations preserve the trace guarantee with the indicated slack. Operator accuracy of the \emph{walk-based} matrices is only the inverse polynomial $\nu^{O(1)}\gamma^{O(1)}\Delta^{O(1)}$, never $1/\poly(m)$.
+
+\textbf{Applying the candidate to a probe.} A stored probe $x=V'a$ has a potential which is a constant-size linear combination of $P_\lambda$-solves with zero-sum terminal demands. To test a speculative $H_j$, enlarge the terminal set by both endpoints of its actual changes. We can compute $\|E_jx\|$ to additive accuracy much smaller than $\sqrt{\Delta}$ and give an implicit bounded-energy direction approximating $E_jx$ to that accuracy. Indeed
+\[
+ E_jx=E V'a+B A_j B^\top V'a .
+\]
+Replace $V'$ by $V$ here with error $O(\nu\|a\|)$ in norm (or use the sharper surrogate error above). The first term uses columns through $E^3B$, approximated by constant-order differences of positive solves. The second uses bounded moments for its coordinates. Evaluate the squared norm of the resulting columns with moments through order six, choosing their \emph{validation} accuracy smaller than the desired squared error divided by a polynomial bound on the coefficient norm. This is a fixed polynomial precision since $\|a\|\le O(\sqrt{\log m/\nu})$. These instructions also give a positive-solve representation for a constant-accuracy normalized $E_jx$ whenever its norm exceeds the rejection threshold. All scalar comparisons use gaps. The actual implicit potentials used for coding are the positive-solve surrogates, so finer voltage thresholds do not demand higher-order moment accuracy.
+\section{A response or a failure which pays for the budget}\label{sec:response}
+A budget is a power of two $K_b\ge1$ with $\theta=1/K_b$. Keep a set $\cF$ of edges forced to be redrawn in this deletion. It starts empty and persists across budget doublings. At a fixed budget try a fresh game of at most $R$ rounds. All speculative outputs use $H^0$, including after restarts.
+
+\textbf{The proposed mask.} From the compressed dual draw $C'\log m$ independent Gaussian probes. Write $\sigma_e^2=\EE[t_e(x)^2]$ for their actual common covariance conditional on the pilot and the dual. In each class encode rounded vertex potentials of every probe at voltage resolution $c\sqrt{\theta r_s}$, as specified in Section~\ref{sec:walks}. Include an edge if at least one rounded endpoint difference divided by $\sqrt{r_s}$ exceeds $\sqrt\theta$ in absolute value. The proposed mask $U$ is this set union $\cF$, restricted to nonsaturated bits. With high probability:
+\begin{itemize}
+\item Outside $U$, every nonsaturated edge has $\sigma_e^2\le C\theta$. A Gaussian with a larger variance has constant probability of exceeding the rounded threshold by a fixed margin.
+\item Every included edge outside $\cF$ has $|t_e(x)|\ge c'\sqrt{\theta}$ for a probe of norm at most $C\sqrt{\log m}$. The expected number of fresh sampled edges on this part is at most $\alpha K_b\Llog^{O(1)}$, by the energy identity in Section~\ref{sec:setup}. Its number of old sampled edges satisfies the same bound since $[H^0]\preceq5I$.
+\end{itemize}
+The successful high-probability conditions hold simultaneously for all edges by a union bound. Draw $H_j$ on $U$ with fresh bits. Independently of the mask probes and of these bits, use $C'\log m$ new Gaussian probes of the same covariance for validation. Accept this response if all their computed $\|E_jx\|$ are below a fixed small constant times $\sqrt\Delta$, with numerical error a small fraction of this threshold. If $\tr(\Xi E_j^2)$ exceeds a sufficiently large constant times $\Delta$, the Gaussian second-moment formula and Paley--Zygmund give constant detection probability for each independent validator. This proves (\ref{eq:trace}) for accepted responses, with arbitrarily small polynomial failure probability. The zero compressed dual can be accepted directly.
+
+\textbf{What rejection certifies.} Write $E_A=\sum_{e\in A}(X_e/p_s-1)r_s v_ev_e^\top$ for the \emph{raw} error restricted to $A$. All restricted errors have norm at most $6$ because $[H^0]+I\preceq6I$. On the good events the candidate differs from $E_{\bar U}$ in norm by at most $h$. From a rejecting validator and its approximate image, take a vector $x'$ obtained by dividing the validator by a fixed $C\sqrt{\log m}$, and $y$ a positive-solve surrogate in the direction of its image, scaled to norm at most one. Here and below fixed constants in the numerical accuracy may be tightened polynomially. We have
+\[
+ \|x'\|,\|y\|\le1,\qquad |y^\top E_{\bar U}x'|>\omega,\qquad
+ |t_e(x')|\le C\sqrt{\theta\log m}\quad(e\notin U,\ p_s<1),
+ \tag{3}
+\]
+where $\omega=c\sqrt{\Delta}/\sqrt{\log(2m)}$ for a sufficiently small $c$. For the last inequality apply a Gaussian tail bound to the validator on every edge of variance $O(\theta)$; only the nonsaturated edges matter. The approximate image can be chosen to have cosine at least $9/10$ with $E_jx$ at a rejection. The change from $E_j$ to $E_{\bar U}$ costs at most $h\|x\|$ before scaling. Thus the constants in (3) follow.
+
+Remove from $\bar U$ an additional coded mask $Y$ for $|t_e(y)|$ larger than $\Lambda=C_2\sqrt{\theta\log m}/\omega$. Use rounding at $c\Lambda$ in normalized voltage so all removed edges have $|t_e(y)|\ge\Lambda/2$ and the rest have $|t_e(y)|\le2\Lambda$. If $\Lambda\ge1$, omit $Y$. By (3),
+\[
+ \left|\sum_{e\in\bar U\cap Y}(X_e/p_s-1)r_s t_e(x')t_e(y)\right|
+ \le \frac{2C\sqrt{\theta\log m}}{\Lambda}
+       y^\top([H^0]+I)y \le \omega/2 .
+\]
+On the remaining domain $A=\bar U\setminus Y$ (ignoring saturated bits), polarization gives $z=(x'+y)/2$ or $(x'-y)/2$ with
+\begin{equation}
+ |z^\top E_A z|\ge\omega/4,\qquad
+ \|z\|\le1,\qquad |t_e(z)|\le C_3\sqrt{\theta\log m}/\omega\quad(e\in A).
+ \tag{C}\label{eq:low}
+\end{equation}
+Both signs can be tried. The essential property is that the scalar violation has survived on edges of \emph{small} voltage. This forces its description price to be large.
+
+\begin{lemma}[Coded scalar test]\label{lem:code}
+Under (\ref{eq:low}), one can identify a class, a finitely coded edge function $g$ restricted to $A$ in that class, and a price $k$ such that
+\begin{align*}
+ &\left|\sum (X_e/p_s-1)r_s g_e\right|>a,\qquad
+ k=(\beta^2 u)^{-1}\ge K_b/\Llog^{O(1)},\\
+ &\|g\|_\infty=O(\beta u),\qquad
+ \sum_{g_e\ne0}r_s=O(1/u),\qquad a^{-1}=\Llog^{O(1)},\quad a\le\beta .
+\end{align*}
+In addition to the descriptions of $U,Y$, it uses $O(k\log(m/\omega))$ bits. The work is $\poly(1/\gamma,\Llog)(|T|+K_b+k+\sum_{\mathrm{earlier\ forced}} k')$. Its nonzero support can be made a forced mask at cost at most $O(\alpha k)$ in expected new sampled edges and old sampled edges.
+\end{lemma}
+\begin{proof}
+Use the functions $h_u(q)=\min(u,(q^2-u)_+)$ for dyadic $u$ from $1/2$ down to $c\omega/m$. For each $u$ round the vertex potential of $z$ at spacings $\beta\sqrt{u r_s}$ with dyadic $\beta$ from $1/64$ down to $c\omega/\log^2(2m/\omega)$. Use bounded-error rounding as in Section~\ref{sec:walks}. The base test is the clipped squared rounded voltage; subsequent tests are differences of the clipped values at consecutive resolutions. Multiply each by the indicator of $A$ and of its class. Lipschitzness of $h_u$ gives the displayed supremum bound. Nonzero support requires $|t_e(z)|\ge c'\sqrt u$. Summing $r_s t_e(z)^2$ gives the mass bound. The true squared voltages telescope across $u$, losing at most $2m u_{\min}$ in signed error. At final resolution the replacement error per scale is bounded by $O(\beta_{\min})z^\top([H^0]+I)z$, summed over classes by disjointness. Telescoping the rounded functions in $\beta$ now proves that some test exceeds $2a$ for $a=c\omega/\log^3(2m/\omega)$, shrinking constants. Since it is nonzero on $A$, (\ref{eq:low}) forces $u\le C\theta\log(m)/\omega^2$. This proves the budget lower bound.
+
+Try the tests in increasing price, reusing each list for consecutive differences at a fixed scale. Evaluate the raw sampled term by scanning the old class samples incident to the rounded lists. Estimate the input term by a separate fresh $p_s$-sample of those stars, testing $g$ and the restriction $A$ exactly on candidates. Its variance is $O(\beta^2u/\alpha)$ and maximum centered term $O(\beta u/\alpha)$. Scalar Bernstein gives accuracy $a/4$ at all calls. A threshold of $3a/2$ suffices. The size and work for lists follow from Section~\ref{sec:walks}. To enforce $A$, test the already encoded predicates, including earlier forced masks, on individual edge IDs. The masks may be nested through complements. Store their descriptions as a directed acyclic list: first compute all earlier round predicates required for this edge, once in chronological order, then the new predicate. Only $O(R\log m)$ mask and scale groups per deletion are needed, each with polylogarithmically many dictionary queries per edge. The energy bound for $H^0$ controls its sampled support as well. The maximum possible price is $m\Llog^{O(1)}$.
+\end{proof}
+
+On rejection add \emph{all} nonsaturated bits in $\supp g$ to $\cF$. Replace $K_b$ by the least power of two at least $\max(2K_b,k)$ and start the game again with the same $H^0,C$. This new budget is at most $\Llog^{O(1)}k$ by Lemma~\ref{lem:code}. At a successful budget $\cF$ is in every mask. The number of budget increases is $O(\log(m/\eps))$: once the budget exceeds the maximum price times the loss in the lower bound, another rejection contradicts the lemma. Polynomial stopping caps, with a failure declaration outside the stated good events, give a fixed finite horizon for all internal union bounds.
+\section{Adaptivity, edits and total work}\label{sec:cost}
+\textbf{Why a budget increase is rare.} Give each edge a tape of independent Bernoulli draws with the parameter of the class at the time of each public redraw. Use separate randomness for the final per-edge choices of a round, all speculative samples, and numerical queries. Condition in advance on the tape of final mask selectors only. Fix a transcript of deletion IDs, coded forced tests with their masking predicates, and the successful games' coded masks. On its prescribed trajectory the active public bit indices, their parameters and the sets read by its tests are deterministic. A fictitious run that follows the transcript regardless of test outcomes uses independent active bits in each one test. For a test of Lemma~\ref{lem:code} the same scalar variance and maximum-summand bounds give
+\[
+ \Pr\!\left(\left|\sum_e(X_e/p_s-1)r_sg_e\right|>a\right)
+ \le 2\exp(-c_3\alpha a^2 k).
+ \tag{4}
+\]
+Only count transcripts satisfying the deterministic size, supremum and mass bounds for their tests. Charged tests within the same deletion read disjoint bits because each subsequent test excludes $\cF$. Across deletions those bits have all been redrawn at publication or removed by an input update. Thus the probabilities (4) multiply on the fixed trajectory. No such independence is assumed conditional on the observed public history.
+
+Put $Q=\sum k$ over all forced tests. For $t\ge1$ deletions and total price $Q$, at most
+\[
+ (2m)^{\,\Llog^{O(1)}(t+Q)}
+ \tag{5}
+\]
+transcripts are needed. A rounded class list for budget $K_b$ uses $K_b\Llog^{O(1)}$ symbols of $O(\log(m/\eps))$ bits. This includes all mask probes, the high-$y$ filter and the at most $R$ rounds of an attempt. The charged scalar tests use $O(k)$ entries in addition. Each noninitial budget is bounded by $\Llog^{O(1)}$ times the preceding charged price. Include class and scale indices, interleavings, and the deletion IDs. Events only used to choose masks need not be encoded beyond the resultant predicates. In particular, neither the private speculative edge lists nor any $\gamma^{-O(1)}$-sized numerical work enters (5). The exponent implicit in (5) is independent of $\alpha$ and $\gamma^{-1}$: it uses bounded-energy voltage lists, $R$, and accuracy thresholds prescribed before $\alpha$ was chosen. Choose $\alpha$ to dominate this exponent, $a^{-2}$ and the desired failure exponent. Summing (4) against (5) proves $Q=O(t)$ simultaneously for all realized prefixes, with high probability. The fresh numerical good events may be intersected afterwards.
+
+\textbf{Public updates.} The final union of masks has total nonsaturated sampling mass $\alpha\Llog^{O(1)}(K_b+\sum_{\rm forced}k)$. Its old sampled edge count obeys the same bound deterministically on the good events. Both facts follow by testing the true potentials defining the coded supports against $I$ and $[H^0]$. The independent new successes on the union obey the bound with high probability (including an additive $O(\log m)$). The selectors may discard some of these successes. All reclassifications and true removals account for $O(t)$ more edge visits. Hence $\mathrm{edits}(1{:}t)\le \Llog^{O(1)}t$. In particular the dense averages used in the proof are never published. At a published state $d_H\le(1+\eps)d_G$. Assign each sampled edge to its lower-current-degree endpoint $v$; $p_s\le 8\alpha/(\gamma d_v)$. Sum $p_s(1/p_s)$ over these assignments to get $|H|\le 8(1+\eps)\alpha n/\gamma$.
+
+\textbf{Work of one deletion and its sum.} In each class a coded mask is supported on stars of the vertices in its lists. Combine and deduplicate their centers. Use geometric skips at rate $p_s$ on their incidence arrays for $G$, ignoring the second copy of an edge by a canonical endpoint rule. Check the coded predicate only on candidates. Scan the corresponding class incidence arrays of $H^0$ for old samples. The volume bounds of Section~\ref{sec:walks} give $\poly(\gamma^{-1},\Llog)(K_b+\sum_{\rm forced}k)$ work per round besides the terminal computations. Geometric-sampling tails give the same order with high probability with logarithmic slack. To publish, generate a uniform selector for each old or newly proposed candidate that needs it, consistently on repeated lookups. This realizes the independent per-edge law specified in Section~\ref{sec:game}.
+
+Each trial graph differs from $H^0$ on at most $\alpha\Llog^{O(1)}(K_b+\sum_{\rm forced}k)$ edges with high probability. Maintain $H^0$ unchanged during an attempt, and keep its trial change lists. Even if all lists have disjoint endpoints, $|T|$ in Section~\ref{sec:oracle} is at most $|T_0|$ plus $R$ times this bound. There are at most $R\cdot O(\log(m/\eps))$ rounds per external deletion. Thus, including the price of the search yielding each failure, work at index $i$ is
+\[
+ \poly(\gamma^{-1},\Llog)\big(1+|T_0(i)|+
+                       \sum_{\text{forced at }i}k\big).
+ \tag{6}
+\]
+Every logged input or published edge edit belongs to at most one dyadic interval $(i-2^a,i]$ of each length $2^a$. Construct the terminal lists by visiting the logs in those intervals. Thus $\sum_i|T_0(i)|$ is bounded by $O(\log m)$ times the total number of such edits and raw reclassification visits. Initialization takes $O(m\poly(\gamma^{-1},\Llog))$ work. Combining (4)--(6) proves Theorem~\ref{th:main}. The coefficient of a large $|T_0|$ in (6) is a fixed polynomial in the logarithmic and conditioning parameters, independent of how many disjoint small violations a graph contains.
+
+\section{Positive walk oracles and voltage codes}\label{sec:walks}
+These implementations need only current edge arrays, maintained degrees and weighted-neighbor sampling. For $P_\lambda$ sample from its two constituent weighted graphs using their degree weights. Maintain weighted-neighbor trees and class incidence arrays under actual published edits. Each speculative positive solve in Section~\ref{sec:oracle} uses the same $G,H^0$ mixture; a trial's sparse difference enters algebraically.
+
+\textbf{Terminal matrix.} For a positive graph $P$ of gap $\gamma_P=\Omega(\gamma)$, augment it with a hub $o$ and edges $vo$ of weight $\ell d_P(v)$, $\ell=c\gamma_P\xi$. Eliminating the hub adds at most $c\xi L_P$ by Poincar\'e. In the trace onto $T\cup\{o\}$ with $o$ grounded the matrix dominates $\ell D_{P,T}$. From each terminal $u$ start $N_s=C\log m/(\ell\xi^2)$ independent non-lazy augmented walks, stopping at their next visit to $T\cup\{o\}$. The killing probability is $\ell/(1+\ell)$ per step. For a hit of another terminal retain the edge only from its smaller-$d_P$ endpoint, with deterministic tie breaking. Retain all hub hits and discard self returns. Give a retained edge weight $(1+\ell)d_P(u)/N_s$. By harmonic extension, the trace conductance from $u$ to another boundary vertex is $(1+\ell)d_P(u)$ times that exit probability. The grounded matrix estimator is unbiased. Each summand has relative norm at most $2(1+\ell)/(N_s\ell)$ by the orientation and the grounded diagonal lower bound. Matrix Chernoff and subsequent elimination of the hub give a relative $O(\xi)$ terminal approximation. Its rank-one clique term is implicit. The cost is $\Oh(|T|\gamma_P^{-2}\xi^{-4})$ with logarithmic walk caps. Minimizing the Poincar\'e inequality over extensions gives a lower bound $c\gamma(D_T-d_Td_T^\top/\vol(T))$ on the terminal form for $P_\lambda$, and the zero extension gives upper bound $C D_T$. Its normalized inverse on $\im\Pi_T$ can therefore be applied at arbitrary additional numerical precision by polynomial iterations on the fixed sampled matrix. Use the elementary terminal inverse identity for supported zero-sum demands to obtain $K_\lambda$.
+
+\textbf{Sparse-demand potential.} For $L_Pz=b$ set $q=D_P^{-1/2}b$ and let $M=I-D_P^{-1/2}L_PD_P^{-1/2}/2$. The centered normalized voltage equals $\frac12\sum_{j\ge0}M^j q$. With $J=\Oh(1/\gamma_P)$ the tail can be made smaller than any prescribed inverse polynomial in the parameters and $m$. Draw $i$ with $\pi_i=q_i^2/\|q\|^2$, take a uniform $0\le j<J$, and walk $j$ lazy steps from $i$ to $v$. The one-entry estimator
+\[
+ \frac J2(q_i/\pi_i)\sqrt{d_P(i)/d_P(v)}\,\one_v
+\]
+has the truncated mean. Conditional on $j$, each coordinate has second moment at most $J^2\|q\|^2/4$ since $\sum_{i\in\supp q}P_{\rm rw}^j(i,v)d_P(i)/d_P(v)\le1$ by reversibility. Coordinatewise medians of independent block means give a sparse dictionary of normalized voltages with simultaneous additive error $\eta_0$ in $\Oh(|\supp b|+J+J^3\|q\|^2/\eta_0^2)$ work. Missing dictionary entries denote zero. For a finite linear combination of resolvent columns the number of terms, total normalized demand norms, and coefficients are bounded by $\poly(\gamma^{-1},\Llog)$ as established in Section~\ref{sec:oracle}. Split the requisite precision among those terms. This costs $\poly(\gamma^{-1},\Llog)(|T|+k)$ at voltage spacing $b_0=\sqrt{r_s/k}$ on vertices of degree at least $s/2$, by using normalized accuracy $c b_0\sqrt s$ with the appropriate polynomial factor.
+
+\textbf{Coding independently of conditioning.} For each class center the computed potentials by their $d_G$-weighted mean on the eligible vertices $d_G(v)\ge s/2$. This removes arbitrary different constant offsets of the auxiliary solves. The centering increases pointwise estimation error by at most a factor of two on these vertices. Maintain total eligible volumes by degree buckets. Round on a grid of spacing $b_0$, with a zero dead zone so error is at most $2b_0$ and a nonzero recorded value implies true centered magnitude at least $b_0/2$. If the true energy vector has norm $L$, its degree-weighted eligible variance is at most $L^2/\gamma$. The nonzero list has total original degree $O(L^2sk)$, length $O(L^2k)$ and integer coefficients of magnitude $O(1+L\sqrt k)$. This cancellation of $\gamma$ against $r_s$ holds even when the coefficient representation of the vector is poorly conditioned. If centering makes the default dictionary value nonzero after rounding, enumerate the eligible vertices; their number is then at most the number seen in the sparse dictionaries plus $O(L^2 k)$. Otherwise visit just the dictionaries. This accounts for enumeration time as well as code length.
+
+All private walk and validation calls made on a data-dependent graph, terminal set, demand, or mask use fresh randomness after those inputs are fixed. Conditional concentration followed by a union bound suffices on the polynomially capped execution. The exception is a walk sketch intentionally frozen as a numerical matrix: all later matvecs on it use its one simultaneous \emph{operator} guarantee.
+
+\smallskip
+\textbf{References.} The disjoint-draw transcript argument extends Lemma 4.2 of M. Probst Gutenberg, Y.-C. Yeh and G. Z\"ocklein, \emph{Adaptive Sparsifier Revisited}. The matrix-game potential is the usual matrix multiplicative weights argument; see S. Arora and S. Kale, \href{https://doi.org/10.1145/2837020}{\emph{A Combinatorial, Primal-Dual Approach to Semidefinite Programs}}. For the concentration inequalities see J. Tropp, \href{https://doi.org/10.1007/s10208-011-9099-z}{\emph{User-Friendly Tail Bounds for Sums of Random Matrices}}.
+\end{document}

@@ -1,0 +1,56 @@
+\section{Preliminaries}
+
+\paragraph{Graphs. }
+
+A graph $G = (V, E)$ is a tuple consisting of a vertex set $V$ and edge set $E \subseteq V \times V$. We sometimes use $n$ and $m$ to refer to the number of vertices and edges, respectively. We let $\deg_G(v)$ denote the combinatorial degree of vertex $v \in G$, i.e., the total number of edges adjacent to $v$. 
+
+\paragraph{Cuts and Subgraphs.} We let $E(A, B) \coloneq \{uv \in E \mid u \in A \text{ and } v \in B\}$ for $A, B \subseteq V$. For notational convenience, we extend this notation to collections of vertex sets $\mathcal{X} = X_1, \ldots, X_k$ as 
+\begin{align*}
+    E(\mathcal{X}) = \bigcup_{1 \leq i < j \leq k} E(X_i, X_j).
+\end{align*}
+Furthermore, for $A \subseteq V$, we let $G[A] = (A, E(A, A))$ denote the induced subgraph of $G = (V, E)$ on $A$.  For notational convenience, we sometimes write $G \cup E'$ and $G \setminus E'$ instead of $(V, E \cup E')$ and $(V, E \setminus E')$, respectively.
+
+\paragraph{Connected Components and Minimum Spanning Forests.}
+
+We call a vertex set $A \subseteq V$ connected in $G$ if $E(B, A \setminus B) \neq \emptyset$ for all $B$ such that $\emptyset \subsetneq B \subsetneq A$. If $A$ is additionally maximal, i.e., there is no vertex $v \in V \setminus A$ such that $A \cup \{ v \}$ is connected, then $A$ is a connected component of $G$.
+
+We call a graph a tree if it is connected and contains $|V| - 1$ edges. A forest is a disjoint collection of trees. We call a graph $F$ a maximal spanning forest of another graph $G$ if it is a subgraph and contains $|V| - (\text{\#connected components})$ edges. 
+
+For the minimum spanning tree problem, we additionally associate a weight vector $\ww \in \R^{E}_{\geq 0}$ with $G$, such that the weight of each edge $e$ is $\ww(e)$. We assume that edge weights are unique without loss of generality. Then, the minimum spanning forest is the unique maximal spanning forest with minimum total edge weight.
+
+\paragraph{Dynamic Graphs. } 
+
+In this article, we focus on graphs whose edge sets change over time. If there are only edge insertions or only edge deletions, we call the graph incremental or decremental, respectively. We sometimes use superscripts $G^{(t)}$ to refer to the graph $G$ after the $t$-th update. 
+
+\paragraph{Expanders. }
+
+For $A \subseteq V$, we let $\vol_G(A) = \sum_{a \in A} \deg_G(a)$ denote the volume of $A$. We call a graph $G = (V, E)$ a $\phi$-expander if for any $\emptyset \subsetneq S \subsetneq V$ with $\min\{\vol_G(S), \vol_G(V \setminus S)\} > 0$,
+\[
+    \frac{|E(S, V \setminus S)|}{\min\{\vol_G(S), \vol_G(V \setminus S)\}} \geq \phi.
+\]
+In particular, adding singleton vertices to an expander maintains its expanding property. 
+
+\paragraph{Expander decompositions.}
+
+Expanders are particularly useful for maintaining connectivity information, as they are highly connected and stable under edge deletions. Specifically, most edges in an expander are not bridges, and we only need to explicitly check whether a small number of edges are bridges. We will use the following two algorithms.
+
+\begin{definition}[Expander decomposition]
+    Given a graph $G = (V, E)$, we call a partition $\mathcal{X} = \{X_1, \ldots X_k\}$ of the vertex set a $\phi$-expander decomposition of quality $q$ if $|E(\mathcal{X})| \leq q \cdot \phi \cdot |E|$ and $G[X_i]$ is a $\phi$-expander for every $i \in [k]$. 
+\end{definition}
+
+\begin{lemma}[Expander decomposition algorithm {\cite[Theorem 1.2]{SW19}}]
+    \label{lem:expander_decomp}
+    Given a parameter $\phi$, we can compute a $\phi$-expander decomposition of quality $q = O(\log^3 m)$ in $O\left(\frac{m \log^4 m}{\phi}\right)$ time. The algorithm succeeds with high probability.
+\end{lemma}
+
+The following lemma is obtained from Theorem 1.3 in \cite{meierhans2025expanderpruningpolylogarithmicworstcase} under the graph reduction proposed in Appendix A of \cite{chen23simple}.
+
+\begin{lemma}[Expander pruning]
+    \label{lem:expander_pruning}
+    Let $G = (V, E)$ be a $\phi$-expander undergoing at most $\frac{\phi m}{\gamma}$ edge deletions where $\gamma = \tilde{O}(1)$. We can maintain a set $P \subseteq E$ such that
+    \begin{itemize}
+        \item $G \setminus P$ is a $\frac{\phi}{\gamma}$-expander;
+        \item each deletion can be processed in $\frac{\gamma}{\phi^2}$ time;
+        \item each deletion increases $P$ by at most $\frac{\gamma}{\phi^2}$ edges.
+    \end{itemize}
+\end{lemma}

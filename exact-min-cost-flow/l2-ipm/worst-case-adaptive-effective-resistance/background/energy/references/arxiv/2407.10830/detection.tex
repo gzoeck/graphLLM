@@ -1,0 +1,277 @@
+\subsection{Detection of Large Potential Changes Across Edges}
+\label{sec:detection}
+
+\paragraph{Overview. } In this section, we describe our algorithm for detecting significant potential difference changes across edges. To do so, we ignore cancellations between updates. Concretely, if for an edge $(u, v)$ the potential $\yy(u)$ first changes by adding $+\delta$, and then the \emph{next} update changes $\yy(v)$ by adding $+\delta$, we treat this as a possible potential difference change of $2\delta$, although the real change is $0$. On the other hand, if the same update adds $\delta$ to both $u$ and $v$, we typically consider this as a change of $0$. Since our tree cut sparsifier sometimes over-reports the edges in a cut, there are exceptions where we also count potential changes to such edges. 
+
+We first recall the definition of a directed layer graph as introduced in \Cref{def:directed_layer_graph} and the two lemmas about its maintenance in the randomized and deterministic setting. 
+
+\DirectedLayerGraphDef*
+
+\DirectedLayerGraphRand*
+
+\DirectedLayerGraphDet*
+
+We then state the definition of the detection algorithm and the corresponding theorem we prove in this section. 
+
+\DetectionDef*
+% \begin{restatable}[Detection Algorithm]{definition}{DetectionDef}
+%     \label{def:detection_alg}
+%     Given a tree cut sparsifier $T$ and a directed layer graph $L$ as in \Cref{thm:mainTreeSparsifier} and \Cref{rem:directed_layer_graph} respectively, and an edge significance function $s: E \mapsto \R_{> 0}$, a $\gamma$-approximate detection algorithm supports the following operations. 
+%     \begin{itemize}
+%         \item $\textsc{AddDelta}(e_T, \delta)$: Given an edge $e_T \in E(T)$ and a value $\delta \in \R_{> 0}$, it adds $\delta$ to the accumulated change of each edge $e$ in $E_{e_T}$, i.e. to each edge reachable from $v_{e_T}$ in $L$. Then, it reports a set $E'$ of edges such that 
+%         \begin{itemize}
+%             \item Every reported edge $e \in E$ has accumulated a change of at least $s(e)/\gamma$.
+%             \item Every edge $e$ that has accumulated a change of at least $s(e)$ is in $E'$.
+%         \end{itemize}
+%         Then the accumulated change of the edges in $E'$ is re-set to $0$.
+%         \item $\textsc{Reset}(e)$: Resets the accumulated change of edge $e$ to $0$.
+%     \end{itemize}
+%     Furthermore, we refer to the total number of detected edges throughout the course of the algorithm as $D$, to the amount of changes of $L$ as $C$, and we let $R$ be the total amount of calls to $\textsc{Reset}()$.
+% \end{restatable}
+
+Recall that to maintain stable lengths, we set $s(e) \approx \epsilon/\uu(e)$ when using the detection algorithm as part of our min-ratio cycle data structure. In the rest of this section, we prove the previously stated main theorem about detection algorithms. 
+
+\DetectionThm*
+% \begin{restatable}{theorem}{DetectionThm}
+%     \label{thm:detection_alg}
+%     There exists a $\gamma$-approximate detection algorithm (\Cref{def:detection_alg}) for $\gamma = d^k = 2^{\sqrt{\log m} (\log \log m)^2}$ with total update time  $2^{\sqrt{\log m} (\log \log m)^2} (D + R + C)$. 
+% \end{restatable}
+
+\subsubsection{Reduction to Trees}
+
+We first reduce the detection of changes from a direct layer graph to a collection of $n^{o(1)}$ trees. Recall that directed layer graphs change in terms of edge insertions/deletions, and isolated vertex insertions. The directed layer trees described in this section receive the same update types. We emphasise that edges in $G$ are represented as leaf nodes in directed layer graphs $H$. We will refer to them as $G$-edges in the remainder of this section to disambiguate them from edges in the directed layer graph $H$. 
+
+\begin{definition}[Directed Layer Tree]
+    We call a directed layer graph a directed layer tree if it is a sub-graph of a directed layer graph that has in-degree at most one.
+\end{definition}
+
+\begin{lemma}[DAG to Tree]
+    \label{lem:dag_to_tree}
+    Assume a $1$-approximate detection algorithm (See \Cref{def:detection_alg}) for a tree-cut sparsifier $T$ with a directed layer tree $H_T$ with total runtime $\tilde{O}(R + D + C)$, then there is a $\gamma$-approximate detection algorithm for $\gamma = d^k$ with total runtime $\tilde{O}(d^k \cdot (R + D + C))$.
+\end{lemma}
+\begin{proof}
+    We reduce from directed layer graphs to several directed layer trees. We first define a collection $\mathcal{C}$ of trees, and will then run one detection algorithm for each such tree.
+
+    For every $\dd \in [d]^k$, we let $H_{\dd}$ denote the sub-tree of $H$ for which every vertex in $V_i$ only picks its $\dd(i)$-th in edge. The collection $\mathcal{C}$ consists of all such trees $H_{\dd}$. Notice that every path from a leaf to the root in $H$ is contained in one of the trees by selecting the corresponding in-edge at every level in the vector $\dd$. We then run one detection algorithm for each tree, where we use the sensitivity function $s': E \mapsto \R_{>}$ where $s'(e) := s(e)/d^k$. Whenever the $\textsc{Reset}$ operation is called, we simply call it for all of these algorithm and whenever the $\textsc{AddDelta}()$ operation is called, we also forward it to all the data structures. 
+
+    Whenever a $G$-edge $e$ is reported by one of the tree data structures, it is reported, and we call $\textsc{Reset}(e)$ on all tree data structures. 
+
+    We first show that whenever an edge is reported, it accumulated $s(e)/d^k = s(e)/\gamma$ change. This is evidently the case since it accumulated this amount of change in one of the trees, and  the trees are sub-graphs of $H$ and thus strictly under-estimate the amount of change. 
+    
+    We then show that every $G$-edge $e$ (corresponding to a leaf node in $H$) that accumulated $s(e)$ change is reported. Every time the $G$-edge $e$ is in $E_{e_T}$ for a call of $\textsc{AddDelta}(e_T, \delta)$ there is a path from $v_{e_T}$ to the edge in $H$, and therefore there is such a path is in at least one of the trees $H_{\dd}$, the tree that always picks the in edge of said path. Therefore, at least on of the tree data structures experiences the $\delta$ change. But if there are $d^k$ data strucutres and we distribute $s(e)$ total change among them, at least one of them has to experience $s(e)/d^k$ change by the pigeonhole principle. Therefore the algorithm is correct. 
+
+    The runtime guarantee directly follows since we run $d^k$ copies of the tree data structure. 
+\end{proof}
+
+\subsubsection{Detection on Trees}
+
+In this section, we describe the exact detection algorithm on directed layer trees experiencing edge insertions/deletions, and isolated vertex insertions. Via the reduction presented in the previous section, this suffices to arrive at a full detection algorithm. 
+
+In this section, we prove the following theorem. We remark that we strongly believe that all the required operations can be implemented in a standard way using top-trees \cite{05alstrup_top_tree}. Indeed, detection can be solved with a data structure that can maintain a (significance) function $s: V(T) \to \R$ on the vertices of a tree $T$, that supports the following operations in deterministic $\O(1)$ time:
+\begin{itemize}
+    \item Change the tree $T$ via edge insertions and deletions.
+    \item Update $s(v) \gets s(v) + \delta$ for all vertices $s$ in a subtree of $T$.
+    \item Return $\max_{s \in V(T)} s(v)$.
+    \item Update the value of a vertex $v$: $s(v) \gets C$.
+\end{itemize}
+
+However, we can give a more self-contained proof of the following statement, by leveraging that the directed layer graphs has low depth (at most $O(\log^{1/4} m)$).
+\begin{theorem}
+    \label{thm:tree_detection}
+    Given a tree cut sparsifier $T$ with directed layer tree $H$ there is a $1$-approximate detection algorithm with total runtime $\tilde{O}(R + C + D)$.
+\end{theorem}
+
+Our data structure is a standard lazy heap construction. We first state a simple heap theorem that we will use in our data structure. 
+
+\begin{theorem}[Heap]
+    \label{thm:heap}
+    There is a data structure $\textsc{Heap}()$ that stores an initially empty collection $\mathcal{C}$ of comparable elements from some universe and supports the following operations:
+    \begin{itemize}
+        \item $\textsc{Insert}(e, \val(e))$: Adds $e$ to $\mathcal{C}$.
+        \item $\textsc{Delete}(e)$: Removes $e$ from $\mathcal{C}$.
+        \item $\textsc{Min}()$: Returns an element $e$  such that $e \leq e'$ for all $e' \in \mathcal{C}$. 
+        \item $\textsc{RemoveMin}()$: Removes and returns an element $e$ such that $e \leq e'$ for all $e' \in \mathcal{C}$.
+    \end{itemize}
+    All the above operations take worst-case update time $O(\log |\mathcal{C}|)$. 
+\end{theorem}
+\begin{proof}
+    Directly follows from a self-balancing binary search tree. 
+\end{proof}
+
+
+
+\paragraph{Terminology for Recording Changes. } Before we describe our algorithm, we lay out the terminology used in the remainder of this section. 
+\begin{itemize}
+    \item \underline{Total change:} We say that whenever $\textsc{AddDelta}(e_T, \delta)$ is called, the total change  all vertices in the directed layer tree that are currently children of the node corresponding to $e_T$ received (See \Cref{def:directed_layer_graph}) is increased by $\delta$. This quantity is therefore monotonically increasing. 
+    \item \underline{Experienced change:} Since our data structure is lazy, not all the change is pushed down the tree at once. Therefore, we refer say that the change a node has experienced is given by the amount that has been pushed down to said node so far. This quantity is upper bounded by the total change of the node. We refer to the experienced change of node $v$ as $c(v)$. 
+    \item \underline{Passed change:} Every edge $e = (u, v)$ records some passed change $p(e) \leq c(u)$. Intuitively this corresponds to the amount of change node $u$ pushed to node $v$, but whenever an edge $(u,v)$ is inserted $p(e)$ is initialized to the total change of $u$ encoding that this change should not be passed to $v$ since it was issued before the edge $e$ existed. We refer to $c(u) - p(u, v)$ as the amount of change accumulated at vertex $u$ with respect to child $v$.
+    \item \underline{Stored change:} We say that the change stored for a node $v$ is equal to the amount of change it would experience if all the nodes on the path to its root would push all their experienced change down. Our data structure makes sure that the change stored for a node $v$ is equal to the total change it received. 
+    \item \underline{Difference since last Reported:} For leaf nodes, we sometimes additionally refer to the difference of the above quantities measured against the last time the $G$-edge got reported. In particular, we let $r(l)$ store the amount of experienced change of leaf $l$ at the time it was last reported. Our algorithm will ensure that this coincides with the total change at that point in time. 
+    \item \underline{Significance Threshold:} Every vertex $v \in V(H)$ stores a sensitivity threshold $t(v)$, which encodes the magnitude of stored change it would like to be notified about
+    \item \underline{Significance Function:} For leaf vertices $l$ we denote with $s'(l)$ the value $s'(e)$ where $e$ is the $G$-edge associated with $l$ and $s'(e) = s(e)/d^k$ is the scaled significance function and thus an input to the algorithm.
+\end{itemize}
+
+We first define the tree path of each leaf. 
+
+\begin{definition}
+    For every node $v$, we let the path $P_v$ denote the maximum length directed path ending at $v$ in $H$.
+\end{definition}
+
+We then describe our tree detection algorithm $\textsc{TreeDetection}()$. See \Cref{alg:tree_detection_heap} for pseudocode and \Cref{fig:alg_example} for a small example of two updates. We first describe the routines separately, and start with the internal routine $\textsc{FlushVertex}(v)$ which is used internally by all other routines. 
+\begin{itemize}
+    \item \underline{$\textsc{FlushVertex}(v)$:} First determines the path $P_v$ from $v$ to its root. It then considers one edge $(u, u')$ at a time, going from the root down to $v$.  It then sets $c(u') \gets c(u') + c(u) - p(u, u')$ and $p(u, u') \gets c(u')$. It then traverses the path a second time, this time from $v$ to the root, and for every edge $(u, u')$ updates the significance threshold $t(u) \gets -c(u) + \min_{w:(u, w) \in E(H)} t(w) + p(u, w)$. This pushes all the updates stored above $v$ to vertex $v$ and updates the thresholds accordingly. Thereafter, $c(v)$ contains the sum of all the updates vertex $v$ has received so far and therefore the stored change is equal to the experienced change for vertex $v$ (and every vertex in $P_v$). 
+    \item \underline{$\textsc{InsertEdge}(u, v)$:} Calls $\textsc{FlushVertex}(u)$ such that vertex $u$  contains all the change it has received so far, then inserts the edge $(u, v)$ and sets $p(u, v) = c(u)$ encoding that these $c(u)$ flow were inserted before and therefore not destined to go across edge $(u,v)$. Finally, calls $\textsc{FlushVertex}(v)$ to update all the affected 
+    thresholds $t(\cdot)$ in the path from $v$ to the root. 
+    \item \underline{$\textsc{DeleteEdge}(u, v)$:} Calls $\textsc{FlushVertex}(v)$ to propagate all experienced change on the path from $v$ to its root to vertex $v$ before removing the edge. Then removes the edge, and calls $\textsc{FlushVertex}(u)$ to update all the affected thresholds $t(\cdot)$ in the path from $u$ to the root.
+    \item \underline{$\textsc{AddDelta}(v, \delta)$:} Adds $\delta$ to $c(v)$. Then it updates $t(v) = \min_{(v, w)} p(v,w) + t(w) - c(v)$, and if $t(v) < 0$ it follows the path of edges that minimize $p(u,v) + t(v)$ until it finds a leaf $l$. Then it calls $\textsc{FlushVertex}(l)$, to propagate all additional changes to that leaf, and returns the leaf and re-sets its values $r(l) \gets c(l)$ and $t(l) \gets s'(l)$. This ensures that whenever a leaf is returned, it has $0$ stored change since the last reporting thereafter. Finally, it calls $\textsc{FlushVertex}(l)$ to update significance thresholds. If there is another node $v'$ for which $t(v') < 0$, the algorithm repeats the above with $v \gets v'$ without adding $\delta$. 
+\end{itemize}
+This concludes the description of our algorithm. We remark that the threshold function $t(\cdot)$ is monotonically decreasing along paths from leaves to roots, and that they encode the magnitude of an update that needs to reach a node to trigger it to propagate to at least one of its children. The threshold for a node is then  given by the minimum threshold among its children after subtracting the amount of flow the vertex has yet to send to said children. In particular, this ensures that for a tree edge $(u,v)$ we have $t(u) \leq t(v) - c(u) + p(u,v)$, where we recall that $c(u) - p(u,v)$ is the change accumulated at $u$ with respect to $v$. 
+
+\begin{algorithm}
+\SetKwProg{myalg}{Procedure}{}{}
+\myalg{$\textsc{Init}(d)$}{
+    $V \gets \emptyset$; 
+    $E \gets \emptyset$
+}
+\myalg{$\textsc{InsertEdge}(u, v)$}{
+    \tcp{If $u$ or $v$ not in $V$, add them with $c(u) = 0$ or $c(v) = 0$ respectively. If $v$ leaf either set $t(v) = s'(v)$, or $t(v) = \infty$ if $v$ not associated with $G$-edge.}
+    $\textsc{FlushVertex}(u)$ \\
+    $E \gets E \cup (u, v)$; 
+    $p(u, v) \gets c(u)$; \\
+    $\mathcal{D}_u.\textsc{Insert}((u,v), t(v) + p(u, v))$; \\
+    $\textsc{FlushVertex}(v)$
+}
+
+\myalg{$\textsc{DeleteEdge}(u, v)$}{
+    $\textsc{FlushVertex}(v)$ \\
+    $E \gets E \setminus (u, v)$; $\mathcal{D}_u.Delete(u, v)$; $t(u) \gets \mathcal{D}_u.\textsc{Min}() - c(u)$ \\
+    $\textsc{FlushVertex}(u)$;
+}
+\myalg{$\textsc{AddDelta}(v, \delta)$}{
+    $c(v) \gets c(v) + \delta$; 
+    $t(v) \gets  \mathcal{D}_v.\textsc{Min}() - c(v)$;
+    $R \gets \emptyset$ \\
+    \While{There exists a vertex $u$ with $t(u) \leq 0$}{
+        $w \gets u$ \\
+        \While{$w$ not a leaf}{
+            $(w, \cdot) \gets \mathcal{D}_w.\textsc{Min}()$
+        }
+        $R \gets R \cup w$ \\
+        $\textsc{FlushVertex}(w)$ \\
+        $r(w) \gets c(w)$; 
+        $t(w) \gets s'(w) - r(w)$ \\
+        $\textsc{FlushVertex}(w)$ \\
+    }
+    \Return{$R$}
+}
+\myalg{$\textsc{FlushVertex}(v)$}{
+    \tcp{Initiates an exact recompute for the path $P_v$}
+    For all $j$, let $\mathcal{S}^X_j$ be the subset of $\mathcal{S}_j$ that contains all vertices $Y \in \mathcal{S}_j$ such that there is a path from $Y$ to $X$. Let $E^X$ be the set of edges $(Y, Z)$ such that $Y \in {\mathcal{S}^X_j}$ and $Z \in {\mathcal{S}^X_k}$ for some $j$ and $k$. \\
+    % \For{$j = d, \ldots, i + 1$}{
+    %     \ForAll{$(Y, Z) \in E^X$ s.t. $Y \in \mathcal{S}_j$}{ 
+    %         $v(Z) \gets v(Z) + v(Y) - p(Y, Z)$ \\
+    %         $p(Y, Z) \gets v(Y)$ \tcp*{This edge received all flow from vertex $Y$}
+    %     }
+    % }
+    \For{$(w,w') \in P_v$ in order of the path direction}{
+        $c(w') \gets c(w') + c(w) - p(w, w')$ \\
+        $p(w, w') = c(w)$
+    }
+    \For{$(w, w') \in P_v$ in reverse order of the path direction}{
+        $\mathcal{D}_w.\textsc{Delete}((w,w'))$ \\
+        $\mathcal{D}_w.\textsc{Insert}((w,w'), t(w') + p(w, w'))$ \\
+        $t(w) \gets \mathcal{D}_w.\textsc{Min}() - c(w)$;
+    }
+}
+\caption{$\textsc{TreeDetection}()$}
+\label{alg:tree_detection_heap}
+\end{algorithm}
+
+\begin{figure}
+    \centering
+    \includegraphics[width = 16.5cm]{figures/tree_detection_vert.pdf}
+    \caption{This figure displays a static directed layered tree experiencing two updates $\textsc{AddDelta}(v_6, \delta)$. Edges $(v_i, v_j)$ with $p(v_i, v_j) = 0$ are not labeled. Each update returns one leaf depicted in red, and causes the significance thresholds to be updated. Notice that for leaf vertices $v$ the threshold $t(v)$ is always $s'(v) + r(v) - c(v)$ where $r(v)$ is the value of $c(v)$ when $v$ was last returned. For internal nodes, $t(v) = \min_{(v, u)} t(u) + p(v, u) - c(v)$ at all times. Every internal vertex has a bold outgoing arrow, which points to the child that has the lowest value in its heap and therefore gives rise to its significance threshold. 
+    } 
+    \label{fig:alg_example}
+\end{figure}
+
+Our algorithm then maintains the following invariant. 
+
+\begin{definition}[Algorithm Invariant]
+    \label{def:alg_inv}
+    The following are invariant in our algorithm. 
+    \begin{enumerate}
+        \item \underline{Path stores change:}
+        For every leaf node $v$ corresponding to an edge $e$ we have that the total change since it last got reset/reported is \begin{align*}
+            \left(\sum_{v' \in P_v} c(v')\right) - \left(\sum_{e \in P_v} p(e)\right) - r(v).
+        \end{align*}
+        \item \underline{Significance thresholds are positive:} The signifcance thresholds $t(\cdot)$ are $t(v) = s'(v) + r(v) - c(v)$  for $v$ being a leaf, and 
+        \begin{align*}
+            t(v) = - c(v) + \min_{(v, u) \in E(H)} t(u) + p(u).
+        \end{align*}
+        We have $t(v) > 0$ for all $v$.
+    \end{enumerate}
+\end{definition}
+
+\begin{lemma}
+    \label{lem:inv_maint}
+    The tree detection algorithm $\textsc{TreeDetection}()$ (\Cref{alg:tree_detection_heap}) maintains the Algorithm Invariant (\Cref{def:alg_inv}). 
+\end{lemma}
+\begin{proof}
+    Initially, the invariant holds since the graph is empty. Next, we argue that each operation preserves the invariant. 
+    \begin{itemize}
+        \item \underline{$\textsc{FlushVertex}(v)$:} This operation does not change the sum in invariant $1$ for every vertex $v'$ by the definition of the algorithm, and therefore preserves it. The significance thresholds all become strictly smaller, but no smaller than the topmost one. Therefore they stay positive. After a call to flush vertex, it is the case that for all edges $(u, u')$ on the path to the root $P_v$ we have $p(u, u') = c(u)$, and therefore vertex $v$ has received all the previous updates and stored them in $c(v)$. Therefore, this operation pushes all the accumulated change on vertices on the path from $v$ to its root to $v$, and does not change the magnitude of the stored change. 
+        \item \underline{$\textsc{InsertEdge}(u, v)$:} Since the vertex $u$ is flushed first all the accumulated change on the path is pushed to vertex $u$. Then the edge is added with $p(u,v) = c(u)$ thereafter and it correctly stores that it has not received any updates going across it yet. Finally, $\textsc{FlushVertex}(v)$ triggers a re-compute of all significance thresholds $t(\cdot)$ that might have changed. This also preserves invariant $2$, since the significance threshold only decreases to the significance threshold of the root. 
+        \item \underline{$\textsc{DeleteEdge}(u, v)$:} Since vertex $v$ is flushed first, all the updates that needed to pass through edge $(u, v)$ get handed to $v$. Thereafter, no more updates to $v$ are stored on the path to its root. Therefore, the edge can safely be deleted and the call to $\textsc{FlushVertex}(u)$ ensures that significance thresholds $t(\cdot)$ are updated accordingly. This again preserves invariant $2$, since the significance threshold only decreases to the significance threshold of the root. 
+        \item \underline{$\textsc{AddDelta}(v, \delta)$:} The algorithm first increases $c(v)$ by $\delta$ for vertex $v$, and it then updates $t(v) \gets \min_{(v, u)} p(v, u) + t(u) - c(v)$ for non-leaf vertices and $t(l) \gets c(l) - r(l)$ leaf vertices. This may lead to a violation of item $2$ of the algorithm invariant, i.e. $t(v) < 0$. If so, then the algorithm follows the edge that minimizes $p(u, u') + t(u')$ until it finds a leaf. Then, it flushes this vertex, which ensures that $p(u, u') = c(u)$ for all edges on said path, and therefore the path does not contain any accumulated change. Then it returns the vertex (and the corresponding $G$-edge) and sets $t(l) = 0$ where $l$ is the found leaf. These two points ensure that the leaf has no more accumulated change, and can therefore not be returned anymore. To re-compute all the significance thresholds $t(\cdot)$, the algorithm calls $\textsc{FlushVertex}(l)$ again. If there is another violation where $t(v') \leq 0$ for some vertex, it repeats the above procedure.
+    \end{itemize}
+\end{proof}
+
+\begin{lemma}
+    \label{lem:changed_reported}
+    An algorithm that maintains the invariant in \Cref{def:alg_inv} reports every $G$-edge $e$ that has accumulated more than $s'(e)$ change. 
+\end{lemma}
+\begin{proof}
+    We aim to show that the stored change for a leaf node $v$ is strictly bounded by $s'(v)$. This is equivalent to showing 
+    \begin{align}
+        \label{eq:item1}
+        \left(\sum_{v' \in P_v} c(v')\right) - \left(\sum_{e \in P_v} p(e)\right) - r(v) < s'(v)
+    \end{align}
+    by item 1 of \Cref{def:alg_inv}. 
+    
+    We denote the sub-path of $P_v$ from $v$ to $u$ as $P_v^u$. We show that \begin{align*}
+        t(u) \leq s'(v) - \left(\left(\sum_{v' \in P_v^u} c(v')\right) - \left(\sum_{e \in P_v^u} p(e)\right) - r(v)\right).
+    \end{align*}
+    For $u = v$, we have $t(v) = s'(v) - r(v)$ by definition of $t(v)$. Therefore the base case of the induction holds. 
+
+    We then assume the claim to be shown for the path $P_v^u$, and show it for $P_v^w$ where $(w, u)$ is in $P_v$. We conclude 
+    \begin{align*}
+        t(w) &= - c(w) + \min_{(w, w') \in E(H)} t(w') + p(w, w') \\ &\leq -c(w) + t(u) + p(w, u) \\
+        &\leq -c(w) + p(w, u) + s'(v) - \left(\left(\sum_{v' \in P_v^u} c(v')\right) - \left(\sum_{e \in P_v^u} p(e)\right) - r(v)\right) \\
+        &= s'(v) - \left(\left(\sum_{v' \in P_v^w} c(v')\right) - \left(\sum_{e \in P_v^w} p(e)\right) - r(v)\right).
+    \end{align*}
+    We conclude that
+    \begin{align*}
+        0 < s'(v) - \left(\left(\sum_{v' \in P_v} c(v')\right) - \left(\sum_{e \in P_v} p(e)\right) - r(v)\right)
+    \end{align*}
+    by item 2 of \Cref{def:alg_inv} which establishes the lemma. 
+\end{proof}
+
+\begin{lemma}
+    \label{lem:reported_changed}
+    Whenever a vertex is returned by $\textsc{TreeDetection}()$ after a call to $\textsc{AddDelta}(v, \delta)$, it has accumulated a change of at least $s'(v)$. 
+\end{lemma}
+\begin{proof}
+   By the first item in \Cref{def:alg_inv} the path stores the change. Then, an item is only returned when the change exceeds the $s'(v)$ by the definition of our algorithm. 
+\end{proof}
+
+The proofs of \Cref{thm:tree_detection} and \Cref{thm:detection_alg} follow directly. 
+
+\begin{proof}[Proof of \Cref{thm:tree_detection}]
+    The correctness follows from \Cref{lem:inv_maint}, \Cref{lem:reported_changed} and \Cref{lem:changed_reported}. The runtime follows from \Cref{lem:inv_maint}, \Cref{thm:heap} and the description of our algorithm.  
+\end{proof}
+
+
+\begin{proof}[Proof of \Cref{thm:detection_alg}]
+    Follows directly from \Cref{thm:tree_detection} and \Cref{lem:dag_to_tree}.
+\end{proof}

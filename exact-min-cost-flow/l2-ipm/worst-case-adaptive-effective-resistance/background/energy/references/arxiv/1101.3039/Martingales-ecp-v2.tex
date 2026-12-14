@@ -1,0 +1,1606 @@
+\documentclass[11pt,letterpaper,twoside,reqno]{amsart}
+
+%%%%% Packages
+
+\input{macro-file}
+
+%\usepackage{pdfsync}
+\usepackage{subfigure}
+\usepackage{wasysym}
+
+%%%%% Page setup
+
+\evensidemargin=0in
+\oddsidemargin=0in
+\textwidth=6.5in
+\topmargin=-0.33in
+\headheight=0.25in
+%\headsep=0.25in
+\textheight=9in
+
+%\DeclareMathOperator*{\max}{max}
+\DeclareMathOperator*{\polylog}{polylog}
+
+\newtheorem{claim}[thm]{Claim}
+
+%\theoremstyle{remark}
+%\newtheorem*{remark}{Remark}
+%\def \remarks {\noindent {\bf Remarks.}\ \ }
+
+
+
+\newcommand{\Sh}{\mathsf{S}}
+\newcommand{\R}{\mathsf{R}}
+\newcommand{\DFT}{\coll{F}}
+
+%%%%%%%%%%
+
+\begin{document}
+%\bibliographystyle{plain}
+\title[The Matrix Freedman Inequality]
+{Freedman's Inequality for Matrix Martingales}
+
+\author{Joel A.~Tropp}
+
+\keywords{Discrete-time martingale, large deviation, probability inequality, random matrix, sum of independent random variables}
+
+\thanks{2010 {\it Mathematics Subject Classification}.
+Primary:
+60B20. %(probabilistic aspects of random matrices).
+Secondary:
+60F10, %(large deviations)
+60G50, %(sums of independent random variables)
+60G42%%%(discrete martingales) 
+}
+
+\thanks{JAT is with Computing \& Mathematical Sciences, MC 305-16, California Inst.~Technology, Pasadena, CA 91125.
+E-mail: \url{jtropp@acm.caltech.edu}.
+Research supported by ONR award N00014-08-1-0883, DARPA award N66001-08-1-2065, and AFOSR award FA9550-09-1-0643.}
+
+\date{15 June 2010.  Revised 14 November 2010 and 15 January 2011.}
+
+
+\begin{abstract}
+Freedman's inequality is a martingale counterpart to Bernstein's inequality.  This result shows that the large-deviation behavior of a martingale is controlled by the predictable quadratic variation and a uniform upper bound for the martingale difference sequence.  Oliveira has recently established a natural extension of Freedman's inequality that provides tail bounds for the maximum singular value of a matrix-valued martingale.  This note describes a different proof of the matrix Freedman inequality that depends on a deep theorem of Lieb from matrix analysis.  This argument delivers sharp constants in the matrix Freedman inequality, and it also yields tail bounds for other types of matrix martingales.  The new techniques are adapted from recent work~\cite{Tro10:User-Friendly-arxiv} by the present author.
+\end{abstract}
+
+%The main argument begins with a matrix extension of the Laplace transform method due to Ahlswede and Winter.  This paper develops a powerful new framework for controlling the matrix moment generating function by invoking a deep theorem of Lieb.  This technique replaces earlier methods based on the Golden--Thompson inequality that lead to fundamentally weaker results.  The martingale theory depends on Oliveira's extension of Freedman's techniques, but Lieb's theorem again yields substantial improvements over previous work.
+
+%  The central new idea is that a deep inequality of Lieb provides superior bounds for the matrix moment generating function.  This technique replaces earlier methods based on the Golden--Thompson inequality that produce fundamentally weaker results.  
+
+
+\maketitle
+
+\section{An Introduction to Freedman's Inequality} \label{sec:freedman}
+
+The Freedman inequality~\cite[Thm.~(1.6)]{Fre75:Tail-Probabilities}
+is a martingale extension of the Bernstein inequality.  This result demonstrates that a martingale exhibits normal-type concentration near its mean value on a scale determined by the predictable quadratic variation, and the upper tail has Poisson-type decay on a scale determined by a uniform bound on the difference sequence.
+
+Oliveira~\cite[Thm.~1.2]{Oli10:Concentration-Adjacency} proves that Freedman's inequality extends, in a certain form, to the matrix setting.  The purpose of this note is to demonstrate that the methods from the author's paper~\cite{Tro10:User-Friendly-arxiv} can be used to establish a sharper version of the matrix Freedman inequality.  Furthermore, this approach offers a transparent way to obtain other probability inequalities for adapted sequences.
+
+Let us introduce some notation and background on martingales so that we can state Freedman's original result rigorously.  Afterward, we continue with a statement of our main results and a presentation of the methods that we need to prove the matrix generalization.
+
+\subsection{Martingales}
+
+Let $(\Omega, \coll{F}, \mathbb{P})$ be a probability space, and let $\coll{F}_0 \subset \coll{F}_1 \subset \coll{F}_2 \subset \dots \subset \coll{F}$ be a filtration of the master sigma algebra.  We write $\Expect_k$ for the expectation conditioned on $\coll{F}_k$.  A \term{martingale} is a (real-valued) random process $\{ Y_k : k = 0, 1, 2, \dots \}$ that is adapted to the filtration and that satisfies two properties:
+$$
+\Expect_{k-1} Y_k = Y_{k-1}
+\quad\text{and}\quad
+\Expect \abs{Y_k} < + \infty
+\quad\text{for $k = 1, 2, 3, \dots$.}
+$$
+For simplicity, we assume that the initial value of a martingale is null: $Y_0 = 0$.  The \term{difference sequence} is the random process defined by
+$$
+X_k = Y_k - Y_{k-1}
+\quad\text{for $k = 1, 2, 3, \dots$.}
+$$
+Roughly, the present value of a martingale depends only on the past values, and the martingale has the status quo property: today, on average, is the same as yesterday.
+
+\subsection{Freedman's Inequality}
+
+Freedman uses a powerful stopping-time argument to establish the following theorem for scalar martingales~\cite[Thm.~(1.6)]{Fre75:Tail-Probabilities}.
+
+\begin{thm}[Freedman] \label{thm:freedman}
+Consider a real-valued martingale $\{ Y_k : k = 0, 1, 2, \dots \}$ with difference sequence $\{ X_k : k = 1, 2, 3, \dots \}$.  Assume that the difference sequence is uniformly bounded:
+$$
+X_k \leq R
+\quad\text{almost surely}
+\quad\text{for $k = 1, 2, 3, \dots$.}
+$$
+Define the predictable quadratic variation process of the martingale:
+$$
+W_k := \sum\nolimits_{j=1}^k \Expect_{j-1} \big(X_j^2\big)
+\quad\text{for $k = 1, 2, 3, \dots$.}
+$$
+Then, for all $t \geq 0$ and $\sigma^2 > 0$,
+$$
+\Prob{ \exists k \geq 0 : Y_k \geq t \ \text{ and }\ 
+	W_k \leq \sigma^2 }
+	\leq \exp \left\{ - \frac{ -t^2/2 }{\sigma^2 + Rt/3} \right\}.
+$$
+\end{thm}
+
+When the difference sequence $\{ X_k \}$ consists of independent random variables, the predictable quadratic variation is no longer random.  In this case, Freedman's inequality reduces to the usual Bernstein inequality~\cite[Thm.~6]{Lug09:Concentration-Measure}.
+
+
+\subsection{Matrix Martingales}
+
+Matrix martingales are defined in much the same manner as scalar martingales.  Consider a random process $\{ \mtx{Y}_k : k = 0, 1, 2, \dots \}$ whose values are matrices of finite dimension.  We say that the process is a \term{matrix martingale} when
+$$
+\Expect_{k-1} \mtx{Y}_k = \mtx{Y}_{k-1}
+\quad\text{and}\quad
+\Expect \norm{\mtx{Y}_k} < + \infty
+\quad\text{for $k = 1, 2, 3, \dots$.}
+$$
+We write $\norm{\cdot}$ for the \term{spectral norm}, which coincides with the operator norm between Hilbert spaces.  As before, we assume that $\mtx{Y}_0 = \mtx{0}$, and we define the difference sequence $\{ \mtx{X}_k : k = 1, 2, 3, \dots \}$ via the relation
+$$
+\mtx{X}_k = \mtx{Y}_k - \mtx{Y}_{k-1}
+\quad\text{for $k = 1, 2, 3, \dots$.}
+$$
+A matrix-valued random process is a martingale if and only if we obtain a scalar martingale when we track each fixed coordinate in time.
+
+\subsection{Freedman's Inequality for Matrices}
+
+In the elegant paper~\cite{Oli10:Concentration-Adjacency}, Oliveira establishes that it is possible to extend Freedman's inequality to the matrix setting.  He studies martingales that take self-adjoint matrix values, and he shows that the \emph{maximum eigenvalue} of the martingale satisfies a result very similar to Freedman's inequality.  The uniform bound $R$ and the predictable quadratic variation $\{W_k\}$ are replaced by natural noncommutative extensions.  As a consequence, these results have powerful applications in random matrix theory.
+
+In this note, we establish a sharper version of Oliveira's theorem~\cite[Thm.~1.2]{Oli10:Concentration-Adjacency}.
+
+\begin{thm}[Matrix Freedman] \label{thm:matrix-freedman}
+Consider a matrix martingale $\{ \mtx{Y}_k : k = 0, 1, 2, \dots \}$ whose values are self-adjoint matrices with dimension $d$, and let $\{ \mtx{X}_k : k = 1, 2, 3, \dots \}$ be the difference sequence.  Assume that the difference sequence is uniformly bounded in the sense that
+$$
+\lambda_{\max}( \mtx{X}_k ) \leq R
+\quad\text{almost surely}
+\quad\text{for $k = 1, 2, 3, \dots$}.
+$$
+Define the predictable quadratic variation process of the martingale:
+$$
+\mtx{W}_k := \sum\nolimits_{j=1}^k \Expect_{j-1} \big(\mtx{X}_j^2\big).
+\quad\text{for $k = 1, 2, 3, \dots$}.
+$$
+Then, for all $t \geq 0$ and $\sigma^2 > 0$,
+$$
+\Prob{ \exists k \geq 0 : \lambda_{\max}(\mtx{Y}_k) \geq t \ \text{ and }\ 
+	\norm{\mtx{W}_k} \leq \sigma^2 }
+	\leq d \cdot \exp \left\{ - \frac{ -t^2/2 }{\sigma^2 + Rt/3} \right\}.
+$$
+\end{thm}
+
+Here and elsewhere, $\lambda_{\max}$ denotes the algebraically largest eigenvalue of a self-adjoint matrix, and $\norm{\cdot}$ denotes the spectral norm, which returns the largest singular value of a matrix.
+
+Theorem~\ref{thm:matrix-freedman} offers several concrete improvements over Oliveira's original work.  His theorem~\cite[Thm.~1.2]{Oli10:Concentration-Adjacency} requires a stronger uniform bound of the form $\norm{ \mtx{X}_k } \leq R$, and the constants in his inequality are somewhat larger (but still very reasonable).
+
+We prove Theorem~\ref{thm:matrix-freedman} in Section~\ref{sec:freedman} as a consequence of a stronger probability inequality that follows from a general result for adapted sequences of matrices.  These tail bounds cannot be sharpened without changing their structure; see~\cite[\S4 and \S6]{Tro10:User-Friendly-arxiv} for a more detailed discussion.
+
+As an immediate corollary of Theorem~\ref{thm:matrix-freedman}, we obtain a result for rectangular matrices.
+
+\begin{cor}[Rectangular Matrix Freedman]
+Consider a matrix martingale $\{ \mtx{Y}_k : k = 0, 1, 2, \dots \}$ whose values are matrices with dimension $d_1 \times d_2$, and let $\{ \mtx{X}_k : k = 1, 2, 3, \dots \}$ be the difference sequence.  Assume that the difference sequence is uniformly bounded:
+$$
+\norm{ \mtx{X}_k } \leq R
+\quad\text{almost surely}
+\quad\text{for $k = 1, 2, 3, \dots$}.
+$$
+Define two predictable quadratic variation processes for this martingale:
+\begin{align*}
+\mtx{W}_{{\rm col}, \, k} &:= \sum\nolimits_{j=1}^k \Expect_{j-1} \big(\mtx{X}_j \mtx{X}_j^\adj \big) \quad\text{and} \\
+\mtx{W}_{{\rm row}, \, k} &:= \sum\nolimits_{j=1}^k \Expect_{j-1} \big(\mtx{X}_j^\adj \mtx{X}_j \big)
+\quad\text{for $k = 1, 2, 3, \dots$}.
+\end{align*}
+Then, for all $t \geq 0$ and $\sigma^2 > 0$,
+$$
+\Prob{ \exists k \geq 0 : \norm{ \mtx{Y}_k } \geq t \ \text{ and }\ 
+	\max\{ \norm{ \mtx{W}_{{\rm col}, \, k} }, \norm{\mtx{W}_{{\rm row}, \, k}} \} \leq \sigma^2 }
+	\leq (d_1 + d_2) \cdot \exp \left\{ - \frac{ -t^2/2 }{\sigma^2 + Rt/3} \right\}.
+$$
+\end{cor}
+
+\begin{proof}[Proof Sketch]
+Define a self-adjoint matrix martingale $\{\mtx{Z}_k\}$ with dimension $d = d_1 + d_2$ via
+$$
+\mtx{Z}_k = \begin{bmatrix} \mtx{0} & \mtx{Y}_k \\ \mtx{Y}_k^\adj & \mtx{0} \end{bmatrix}.
+$$
+Apply Theorem~\ref{thm:matrix-freedman} to this martingale.  See~\cite[\S2.6 and \S4.2]{Tro10:User-Friendly-arxiv} for some additional details about this type of argument.
+\end{proof}
+
+
+
+\subsection{Tools and Techniques}
+
+In his paper~\cite{Oli10:Concentration-Adjacency}, Oliveira describes a way to transport Freedman's stopping-time argument to the matrix setting.  The main technical obstacle is to control the evolution of the moment generating function (mgf) of the matrix martingale.  Oliveira accomplishes this task using an insightful variation on a idea due to Ahlswede and Winter~\cite[App.]{AW02:Strong-Converse}.  This method, however, does not result in the sharpest bounds on the matrix mgf.
+
+This note demonstrates that the ideas from~\cite{Tro10:User-Friendly-arxiv} allow us to obtain the sharp estimates for the mgf with minimal effort.  Our main tool is a deep theorem~\cite[Thm.~6]{Lie73:Convex-Trace} of Lieb.
+
+\begin{thm}[Lieb, 1973] \label{thm:lieb}
+Fix a self-adjoint~matrix $\mtx{H}$.  The function
+$$
+\mtx{A} \longmapsto \trace \exp( \mtx{H} + \log(\mtx{A}))
+$$
+is concave on the positive-definite~cone.
+\end{thm}
+
+\noindent
+See~\cite[\S3.3]{Tro10:User-Friendly-arxiv} and~\cite{Tro10:Joint-Convexity} for some additional discussion of this result.  We apply Theorem~\ref{thm:lieb} through the following simple corollary~\cite[Cor. 3.2]{Tro10:User-Friendly-arxiv}.  We include a proof for completeness.
+
+%This observation seems to be new. %, which seems to be novel.
+
+\begin{cor}[Tropp, 2010] %[The Cumulant Inequality]
+\label{cor:cum-ineq}
+Let $\mtx{H}$ be a fixed self-adjoint matrix, and let $\mtx{X}$ be a random self-adjoint matrix.  Then
+$$
+\Expect \trace \exp( \mtx{H} + \mtx{X} )
+	\leq \trace \exp( \mtx{H} + \log( \Expect \econst^{\mtx{X}} ) ).
+$$
+\end{cor}
+
+\begin{proof}
+Define the random matrix $\mtx{Y} = \econst^{\mtx{X}}$, and calculate that
+$$
+\Expect \trace \exp(\mtx{H} + \mtx{X})
+	= \Expect \trace \exp( \mtx{H} + \log( \mtx{Y} ) )
+	\leq \trace \exp( \mtx{H} + \log( \Expect \mtx{Y} ) )
+	= \trace \exp( \mtx{H} + \log( \Expect \econst^{\mtx{X}} ) ).
+$$
+The first identity follows because the logarithm can be defined as the functional inverse of the matrix exponential.  Lieb's result, Theorem~\ref{thm:lieb}, establishes that the trace function is concave in $\mtx{Y}$, so we may invoke Jensen's inequality to draw the expectation inside the logarithm.
+\end{proof}
+
+A significant advantage of our point of view is that the proof extends in a transparent way to yield other types of probability inequalities for adapted sequence of random matrices.  We have dilated on this observation in a preliminary version of this work that is now available as a technical report~\cite{Tro10:User-Friendly-Martingale-TR}.  Here, for brevity, we focus on proving Freedman's inequality.
+
+
+%\section{Mathematical Preliminaries} \label{sec:prelim}
+
+%\notate{Index all power series and moments with $p$!  New letter for scalar upper bound!} 
+
+%This section provides a short introduction to the background material we use in our proofs. The proofs contain detailed cross-references to this material, so the reader may wish to proceed directly to the main thread of argument in~\S\ref{sec:martingale}.
+
+%\notate{NEED REFERENCES FOR THIS MATERIAL!}
+
+%\notate{blah blah blah}
+
+%\subsection{Matrix Theory} \label{sec:matrix-background}
+
+%Most of these results can be located in Bhatia's books on matrix analysis~\cite{Bha97:Matrix-Analysis,Bha07:Positive-Definite}.  The works of Horn and Johnson~\cite{HJ85:Matrix-Analysis,HJ94:Topics-Matrix} also serve as good general references.  Higham's book~\cite{Hig08:Functions-Matrices} is an excellent source for information about matrix functions.  %For brevity, we omit specific citations.
+
+%\notate{Add Higham's book}
+
+%\subsection{Conventions}
+%
+%A \term{matrix} is a finite, two-dimensional array of complex numbers.  Most of the discussion does not depend on the size of a matrix, so we rarely specify dimensions.
+%
+%Several abbreviations are ubiquitous.  Instead of self-adjoint, we often write s.a.  Positive semidefinite becomes psd, and positive definite shrinks to pd.
+%
+%We write $\mtx{0}$ for the zero matrix and $\Id$ for the identity matrix.
+%%; we may subscript these matrices to indicate their dimension.  %The matrix ${\bf E }_{ij}$ has a unit entry in the $(i,j)$ position and zeros elsewhere.  The symbol $\mtx{Q}$ is reserved for a unitary matrix.
+%Bold capital letters symmetric about the vertical axis ($\mtx{A}, \dots, \mtx{Y}$ and $\mtx{\Delta}, \dots, \mtx{\Omega}$) refer to s.a.~matrices.  The letters $\mtx{V}, \mtx{W}, \mtx{X}, \mtx{Y}$ refer to random s.a.~matrices.
+%
+%The symbol~$\norm{\cdot}$ always refers to the $\ell_2$ vector norm or the associated operator norm, which is called the \term{spectral norm} because it returns the maximum singular value of its argument.
+
+%\notate{Add abbreviations: s.a., psd, pd.  Maybe add basic matrices?  Notational conventions (Q = unitary; s.a. = symmetric letter)}
+
+
+%We use the term \term{conformal} loosely to mean that dimensions match where they need to.
+%\notate{Maybe remove all mention of rectangular matrices until the final section of the paper.}
+%\notate{Maybe want a couple letters for rectangular matrices...}
+
+%\subsubsection{Basic Matrices}
+
+%We write $\mtx{0}$ for the zero matrix and $\Id$ for the identity matrix.  Occasionally, we add a subscript to specify the dimension, e.g., $\Id_d$ is the $d \times d$ identity.
+
+%A matrix that satisfies $\mtx{QQ}^\adj = \Id =  \mtx{Q}^\adj \mtx{Q}$ is called \term{unitary}.  We reserve the symbol $\mtx{Q}$ for a unitary matrix.  The symbol ${}^\adj$ denotes the conjugate transpose.
+
+%\subsubsection{Self-Adjoint Matrices and Eigenvalues}
+
+%A square matrix that satisfies $\mtx{A} = \mtx{A}^\adj$ is called \term{self-adjoint} (briefly, \term{s.a.}).  We adopt Parlett's convention that letters symmetric around the vertical axis ($\mtx{A}$, $\mtx{H}$, \dots, $\mtx{Y}$) represent s.a.~matrices unless otherwise noted.
+
+%Each s.a.~matrix $\mtx{A}$ has an \term{eigenvalue decomposition}
+%$$
+%\mtx{A} = \mtx{Q \Lambda Q}^\adj
+%\quad\text{with $\mtx{Q}$ unitary and $\mtx{\Lambda}$ real diagonal}.
+%$$
+%The diagonal entries of $\mtx{\Lambda}$ are called the \term{eigenvalues} of $\mtx{A}$.  The algebraic maximum and minimum eigenvalues of $\mtx{A}$ are denoted by $\lambda_{\max}(\mtx{A})$ and $\lambda_{\min}(\mtx{A})$.  
+
+
+
+%The eigenvalues are specified up to permutation, but we do not assume the matrix $\mtx{\Lambda}$ lists the eigenvalues in any particular order.  
+
+%The map $\mtx{A} \mapsto \mtx{\Lambda}$ is continuous.
+
+  %Note that $\mtx{Q}$ is never uniquely determined.
+
+%\notate{Need to define set of s.a.~matrices?}
+
+%\notate{continuity; triangle inequality; homogeneity of max eigenvalue map.  Other properties?}
+
+%\subsubsection{Trace}
+
+%\notate{Do we use any of this?}
+
+%The \term{trace} of a matrix, denoted by $\trace$, is the sum of its diagonal entries.  The trace of a matrix equals the sum of its eigenvalues.  The trace admits a Cauchy--Schwarz inequality:
+%\begin{equation} \label{eqn:trace-cauchy-schwarz}
+%\trace( \mtx{AH} ) \leq
+%	\left[ \trace \bigl(\mtx{A}^2 \bigr) \right]^{1/2}
+%	\left[ \trace \bigl(\mtx{H}^2 \bigr) \right]^{1/2}
+%\quad\text{for s.a.~$\mtx{A},\mtx{H}$.}
+%\end{equation}
+
+
+%The trace is unitarily invariant:
+%$$
+%\trace \mtx{B} = \trace( \mtx{Q}^\adj \mtx{B} \mtx{Q} )
+%\quad\text{for each matrix $\mtx{B}$ and each unitary $\mtx{Q}$.}
+%$$
+%In particular, the eigenvalue decomposition shows that the trace of an s.a.~matrix equals the sum of its eigenvalues.
+%This is also true without the s.a.~assumption.  %Of course, this fact holds for every matrix.
+
+
+%\subsubsection{Commutativity}
+%
+%The \term{commutator} of two matrices is the matrix
+%$$
+%[ \mtx{B}, \mtx{C} ] = \mtx{BC} - \mtx{CB}.
+%$$
+%We say that $\mtx{B}$ and $\mtx{C}$ \term{commute} when $[\mtx{B}, \mtx{C}] = \mtx{0}$.  Diagonal matrices always commute.  More generally, two s.a.~matrices $\mtx{A}$ and $\mtx{H}$ that commute are diagonalizable by the same unitary matrix:
+%\begin{equation} \label{eqn:simultaneous-diag}
+%[\mtx{A}, \mtx{H}] = \mtx{0}
+%\quad\Longleftrightarrow\quad
+%\mtx{A} = \mtx{Q\Lambda Q}^\adj
+%\quad\text{and}\quad
+%\mtx{H} = \mtx{Q\Xi Q}^\adj.
+%\end{equation}
+%Here, both $\mtx{\Lambda}$ and $\mtx{\Xi}$ are real and diagonal.
+
+
+%\subsubsection{The Semidefinite Order} \label{sec:psd-order}
+%
+%An s.a.~matrix $\mtx{A}$ with nonnegative eigenvalues is called \term{positive semidefinite} (briefly, \term{psd}).  When the eigenvalues are strictly positive, we say the matrix is \term{positive definite} (briefly, \term{pd}).  An easy consequence of the definition is that
+%\begin{equation}\label{eqn:maxeig-trace}
+%\lambda_{\max}(\mtx{A}) \leq \trace \mtx{A}
+%\quad\text{when $\mtx{A}$ is psd}
+%\end{equation}
+%because the trace is the sum of the eigenvalues.
+%
+%The set of all psd~matrices with fixed dimension forms a closed, convex cone.  Therefore, we may define the \term{semidefinite partial order} on s.a.~matrices of the same size by the rule
+%$$
+%\mtx{A} \psdle \mtx{H}
+%\quad\Longleftrightarrow\quad
+%\text{$\mtx{H} - \mtx{A}$ is psd.}
+%$$
+%In particular, we may write $\mtx{A} \psdge \mtx{0}$ to indicate that $\mtx{A}$ is psd and $\mtx{A} \psdgt \mtx{0}$ to indicate that $\mtx{A}$ is pd.  For a diagonal matrix, $\mtx{\Lambda} \psdge \mtx{0}$ means that each entry  of $\mtx{\Lambda}$ is nonnegative.
+%
+%%We say that a sequence $\{\mtx{X}_k\}$ is \term{weakly increasing} with respect to the semidefinite order when $\mtx{X}_1 \psdle \mtx{X}_2 \psdle \mtx{X}_3 \psdle \cdots$.
+%
+%The semidefinite order is preserved by conjugation:
+%\begin{equation} \label{eqn:conjugation-rule}
+%\mtx{A} \psdle \mtx{H}
+%\quad\Longrightarrow\quad
+%\mtx{B}^\adj \mtx{A} \mtx{B} \psdle \mtx{B}^\adj \mtx{H} \mtx{B}
+%\quad\text{for each matrix $\mtx{B}$.}
+%\end{equation}
+%We refer to~\eqref{eqn:conjugation-rule} as the \term{conjugation rule}.  A more general result is Sylvester's \term{inertia theorem}, which states that an s.a.~matrix $\mtx{A}$ and its conjugate $\mtx{B}^\adj \mtx{AB}$ have the same number of negative eigenvalues, provided that $\mtx{B}$ is nonsingular~\cite[Thm.~4.5.8]{HJ85:Matrix-Analysis}.
+
+%\notate{add sylvester's theorem}.
+
+%Another useful fact is that $\lambda_{\max}(\mtx{A}) \leq \trace(\mtx{A})$ for every psd matrix $\mtx{A}$.
+
+%\subsubsection{Matrix Functions}
+
+%Let us describe the most direct method for lifting functions on the reals to functions on s.a.~matrices.
+%Consider a function $f : \mathbb{R} \to \mathbb{R}$.
+%We can extend $f$ to a map on diagonal matrices by applying the function to each diagonal entry.
+%$$
+%\left( f(\mtx{\Lambda}) \right)_{jj} := f( \mtx{\Lambda}_{jj} )
+%\quad\text{for each index $j$}.
+%$$
+%We then define $f$ for an s.a.~matrix argument by way of the eigenvalue decomposition.  Given the factorization $\mtx{A} = \mtx{Q\Lambda Q}^\adj$, we set
+%\begin{equation} \label{eqn:matrix-fn}
+%f(\mtx{A}) %= f(\mtx{Q\Lambda Q}^\adj)
+%	:= \mtx{Q} \cdot f(\mtx{\Lambda}) \cdot \mtx{Q}^\adj.
+%\end{equation}
+%The \term{spectral mapping theorem} states that each eigenvalue of $f(\mtx{A})$ is equal to $f(\lambda)$ for some eigenvalue $\lambda$ of $\mtx{A}$.  This point is obvious from our definition.
+
+%The \term{spectral mapping theorem} states that each eigenvalue of a matrix function evaluated at a specific matrix argument is obtained by applying the function to an eigenvalue of the argument, which is obvious from this definition.
+%Another immediate consequence is that a function of a matrix commutes with the matrix:
+%$$
+%[\mtx{A}, f(\mtx{A})] = \mtx{0}.
+%$$
+
+%Standard inequalities for real functions typically \emph{do not} have parallel versions that hold for the semidefinite ordering.  Nevertheless, there is one type of relation for real functions that always extends to the semidefinite setting.
+%\begin{equation} \label{eqn:scalar-matrix}
+%f(a) \leq g(a)
+%\quad\text{for $a \in I$}
+%\quad\Longrightarrow\quad
+%f(\mtx{A}) \psdle g(\mtx{A})
+%\quad\text{when the eigenvalues of $\mtx{A}$ lie in $I$.}
+%\end{equation}
+%Indeed, let us decompose $\mtx{A} = \mtx{Q\Lambda Q}^\adj$.  It is immediate that $f(\mtx{\Lambda}) \psdle g(\mtx{\Lambda})$.  Conjugate by $\mtx{Q}$, as justified by~\eqref{eqn:conjugation-rule}, and invoke the definition of a matrix function. 
+%We sometimes refer to~\eqref{eqn:scalar-matrix} as the \term{transfer rule}.
+
+%\notate{Add warning?}
+
+%Semidefinite inequalities involving two matrices often require commutativity assumptions.
+
+%When a real function has a convergent power series expansion, we can also define an s.a.~matrix function via the same power series expansion:
+%$$
+%f(a) = c_0 + \sum\nolimits_{j=1}^\infty c_j a^j
+%\quad\Longrightarrow\quad
+%f(\mtx{A}) := c_0 \Id + \sum\nolimits_{j=1}^\infty c_j \mtx{A}^j.
+%$$
+%In this case, the two definitions of a matrix function coincide.  %Both are extremely useful.
+
+%{\bf Beware:} One must never take for granted that a standard property of a real function generalizes to the associated matrix function.
+
+
+%\subsubsection{Square and Square Root} 
+%
+%Consider an s.a.~matrix $\mtx{A}$ with eigenvalue decomposition $\mtx{A} = \mtx{Q\Lambda Q}^\adj$.  The matrix square is, perhaps, the simplest matrix function:
+%$$
+%\mtx{A}^2 := \mtx{Q} \mtx{\Lambda}^2 \mtx{Q}^\adj
+%%\quad\text{when $\mtx{A} = \mtx{Q\Lambda Q}^\adj$}.
+%$$
+%The square of an s.a.~matrix is always psd.
+%%The matrix square is \emph{matrix convex}, which means that
+%%\begin{equation} \label{eqn:square-matrix-convex}
+%%\left( \half \mtx{A} + \half \mtx{H} \right)^2 \psdle \half \mtx{A}^2 + \half %\mtx{H}^2.
+%%\end{equation}
+%%On the other hand, the matrix square \emph{does not} preserve the semidefinite order.
+%Each psd~matrix has a unique psd~square root:
+%$$
+%\mtx{A}^{1/2} := \mtx{Q} \mtx{\Lambda}^{1/2} \mtx{Q}^\adj
+%\quad\text{when %$\mtx{A} = \mtx{Q\Lambda Q}^\adj$ and
+%$\mtx{A}$ is psd.}
+%$$
+%It is understood that we always extract the positive square root of a positive number.
+
+%\subsubsection{Modulus and Operator Norm}
+%
+%We define the modulus of an s.a.~matrix $\mtx{A} = \mtx{Q\Lambda Q}^\adj$ as
+%$$
+%\abs{\mtx{A}} := (\mtx{A}^2)^{1/2} = \mtx{Q} \abs{\mtx{\Lambda}} \mtx{Q}^\adj
+%$$
+%%The eigenvalues of $\abs{\mtx{A}}$ evidently equal the magnitudes of the eigenvalues of $\mtx{A}$.
+%For each rectangular matrix $\mtx{B}$, the square matrices $\mtx{BB}^\adj$ and $\mtx{B}^\adj \mtx{B}$ are always psd.  As a result, we may define the column and row moduli of a rectangular matrix as
+%\begin{equation} \label{eqn:left-right-moduli}
+%\abs{ \mtx{B} }_{\rm col} := (\mtx{BB}^\adj)^{1/2}
+%\quad\text{and}\quad
+%\abs{ \mtx{B} }_{\rm row} := (\mtx{B}^\adj \mtx{B})^{1/2}.
+%\end{equation}
+%For s.a.~matrices, all three moduli are equal.
+%
+%The \term{operator norm} of an s.a.~matrix $\mtx{A}$ is defined by the relations
+%$$
+%\norm{\mtx{A}} := \lambda_{\max}(\abs{\mtx{A}}) = \max\left\{ \lambda_{\max}(\mtx{A}), - \lambda_{\min}(\mtx{A}) \right\}.
+%$$
+%For a general matrix $\mtx{B}$, the operator norm satisfies
+%$$
+%\norm{ \mtx{B} } := \lambda_{\max}( \abs{\mtx{B}}_{\rm row} ) = \lambda_{\max}( \abs{\mtx{B}}_{\rm col} ).
+%$$
+
+%There is a important inequality linking the operator norm and the trace:
+%\begin{equation} \label{eqn:trace-norm-inequality}
+%\trace( \mtx{AB} ) \leq \trace(\mtx{A}) \norm{ \mtx{B} }
+%\quad\text{when $\mtx{A}$ is psd}
+%\end{equation}
+
+
+%\subsection{Some Matrix Functions} \label{sec:mat-fun}
+%
+%The exponential of an s.a.~matrix $\mtx{A}$ can be defined through the power series expansion
+%$$
+%\econst^{\mtx{A}} := %\econst^{\mtx{A}} :=
+%	\Id + \sum\nolimits_{p=1}^\infty \frac{\mtx{A}^p}{p!}.
+%$$
+%We often work with the trace of the matrix exponential,
+%$\trace \exp : \mtx{A} \mapsto \trace \econst^{\mtx{A}}$.
+%The trace exponential is monotone with respect to the semidefinite order~\cite[Sec.~2]{Pet94:Survey-Certain}:
+%\begin{equation} \label{eqn:exp-trace-monotone}
+%\mtx{A} \psdle \mtx{H}
+%\quad\Longrightarrow\quad
+%\trace \econst^{\mtx{A}} \leq \trace \econst^{\mtx{H}}.
+%%\quad\text{for each s.a.~$\mtx{A}$ and psd~$\mtx{H}$}.
+%\end{equation}
+%We define the matrix logarithm on the pd cone as the functional inverse of the matrix exponential:
+%\begin{equation} \label{eqn:log-defn}
+%\log( \econst^{\mtx{A}} ) := \mtx{A}
+%\quad\text{for each s.a.~matrix $\mtx{A}$}.
+%\end{equation}
+%The logarithm has the property
+%\begin{equation} \label{eqn:log-monotone}
+%%\text{When $\mtx{A},\mtx{H}$ are pd,} \qquad
+%\mtx{0} \psdlt \mtx{A} \psdle \mtx{H}
+%\quad\Longrightarrow\quad
+%\log(\mtx{A}) \psdle \log(\mtx{H}).
+%\end{equation}
+%In words, the logarithm is operator monotone~\cite[Exer.~4.2.5]{Bha07:Positive-Definite}.
+
+%The logarithm is also operator concave:
+%\begin{equation} \label{eqn:log-concave}
+%\tau \log(\mtx{A}) + (1-\tau) \log(\mtx{H})
+%	\psdle \log( \tau \mtx{A} + (1-\tau) \mtx{H} )
+%\quad\text{for all pd $\mtx{A}, \mtx{H}$ and $\tau \in [0,1]$}.
+%\end{equation}
+
+%{\bf Caveat lector:} Operator monotone functions and operator convex functions are depressingly rare~\cite[Ch.~V]{Bha97:Matrix-Analysis}.  In particular, the matrix exponential does not belong to either class.
+
+
+
+%\subsubsection{Dilations} \label{sec:dilation}
+%
+%An extraordinarily fruitful idea from operator theory is to embed matrices within larger block matrices, called \term{dilations}~\cite{Pau86:Completely-Bounded}.  %Dilations have an almost magical power.
+%%We use dilations to extend our results from s.a.~matrices to general rectangular matrices.
+%The \term{s.a.~dilation} of a rectangular matrix $\mtx{B}$ is
+%\begin{equation} \label{eqn:sa-dilation}
+%\coll{S}(\mtx{B}) := \begin{bmatrix} \mtx{0} & \mtx{B} \\ \mtx{B}^\adj & \mtx{0} \end{bmatrix}.
+%\end{equation}
+%Evidently, $\coll{S}(\mtx{B})$ is always s.a.  % The s.a.~dilation is a linear map.  
+%%At the same time, the dilation retains all the information about the modulus:
+%A short calculation yields the important identity
+%\begin{equation} \label{eqn:sa-modulus}
+%\coll{S}( \mtx{B} )^2
+%	= \begin{bmatrix} \mtx{BB}^\adj & \mtx{0} \\
+%	\mtx{0} & \mtx{B}^\adj \mtx{B} \end{bmatrix}.
+%\end{equation}
+%It can also be verified that the s.a.~dilation preserves spectral information:
+%\begin{equation} \label{eqn:sa-norm}
+%\lambda_{\max}(\coll{S}(\mtx{B})) = \norm{ \coll{S}(\mtx{B}) } = \norm{ \mtx{B} }.
+%\end{equation}
+
+%The conditions for s.a.~dilations to commute are slightly complicated:
+%$$
+%[\coll{S}(\mtx{B}), \coll{S}(\mtx{C})] = \mtx{0}
+%\quad\Longleftrightarrow\quad
+%\begin{cases}
+%\mtx{BC}^\adj = \mtx{CB}^\adj \\
+%\mtx{B}^\adj \mtx{C} = \mtx{C}^\adj \mtx{B}.
+%\end{cases}
+%$$
+%Finally, we note that the s.a.~dilation is a linear map.
+
+%\notate{Need to justify that $\lambda_{\max}(\mtx{\coll{S}}(\mtx{B})) = \norm{ \mtx{B} })$.}
+
+%\subsection{Probability with Matrices} \label{sec:probability-background}
+
+%We continue with some material from probability, focusing on connections with matrices.  Rogers and Williams~\cite{RW00:Diffusions-Markov-I} is our main source for information about martingales.  %The matrix definitions are transcribed from the scalar case with appropriate modifications.
+
+%\subsubsection{Conventions}
+%
+%We prefer to avoid abstraction and unnecessary technical detail, so we frame the standing assumption that all random variables are sufficiently regular that we are justified in computing expectations, interchanging limits, and so forth.  Furthermore, we often state that a random variable satisfies some relation and omit the qualification ``almost surely.''
+%
+%
+
+%\notate{Letters for random s.a. matrices?}
+
+%\subsubsection{Random Matrices}
+%
+%Let $(\Omega, \coll{F}, \mathbb{P})$ be a probability space, and let $\mathbb{M}_{d_1 \times d_2}$ be the set of $d_1 \times d_2$ complex matrices.  A \term{random matrix} is a measurable map
+%$$
+%\mtx{Z} : \Omega \longrightarrow \mathbb{M}_{d_1 \times d_2}.
+%$$
+%It is more natural to think of the entries of $\mtx{Z}$ as complex random variables that may or may nor be correlated with each other.  We reserve the letters $\mtx{V}, \mtx{W}, \mtx{X}, \mtx{Y}$ for random s.a.~matrices.
+%
+%A finite sequence $\{ \mtx{Z}_k \}$ of random matrices is \term{independent} when
+%$$
+%\Prob{ \mtx{Z}_k \in E_k \ \text{for each $k$} }
+%	= \prod\nolimits_k \Prob{ \mtx{Z}_k \in E_k }
+%$$
+%for any collection of events $\{ E_k \}$. 
+
+%%%%
+%%%% The foregoing paragraph might need attention!
+%%%%
+
+%\subsubsection{Expectation}
+%
+%The \term{expectation} of a random matrix $\mtx{Z} = [ Z_{jk} ]$ is simply the matrix formed by taking the componentwise expectation.  That is,
+%$$
+%[\Expect \mtx{Z}]_{jk} = \Expect Z_{jk} .
+%$$
+%Under mild assumptions, expectation commutes with linear maps.  In particular,
+
+%$$
+%\Expect(\mtx{SZ}) = (\Expect \mtx{S} )(\Expect \mtx{Z})
+%\quad\text{when $\mtx{S}, \mtx{Z}$ are independent.}
+%$$
+%Expectation commutes with multiplication by a fixed matrix:
+%$$
+%\Expect(\mtx{BZ}) = \mtx{B} (\Expect \mtx{Z})
+%\quad\text{and}\quad
+%\Expect(\mtx{ZB}) =  (\Expect \mtx{Z}) \mtx{B}.
+%$$
+%Expectation commutes with trace:
+%$$
+%\Expect \trace(\mtx{Z}) = \trace( \Expect \mtx{Z} ).
+%$$
+
+%expectation commutes with the s.a.~dilation:
+%$$
+%\Expect \coll{S}(\mtx{Z}) = \coll{S}(\Expect \mtx{Z}).
+%$$
+
+%\subsubsection{Inequalities for Expectation}
+
+%Markov's inequality states that a nonnegative (real) random variable $X$ obeys the probability estimate
+%\begin{equation} \label{eqn:markov}
+%\Prob{ X \geq t } \leq \frac{\Expect X}{t}.
+%\end{equation}
+%The Cauchy--Schwarz inequality for real random variables $X$ and $Y$ states that
+%\begin{equation} \label{eqn:rv-cauchy-schwarz}
+%\Expect(XY) \leq
+%	\left[\Expect \bigl(X^2 \bigr)\right]^{1/2}
+%	\left[\Expect \bigl(Y^2 \bigr)\right]^{1/2}.
+%\end{equation}
+%%\notate{Add operator extension}
+%Jensen's inequality describes how averaging interacts with convexity.  Let $\mtx{Z}$ be a random matrix, and let $f$ be a real-valued function on matrices.  Then
+%\begin{equation} \label{eqn:jensen}
+%\begin{array}{l}
+%\Expect f(\mtx{Z}) \leq f(\Expect \mtx{Z}) \quad\text{when $f$ is concave, and} \\
+%f(\Expect \mtx{Z}) \leq \Expect f(\mtx{Z}) \quad\text{when $f$ is convex.}
+%\end{array}
+%\end{equation}
+
+
+
+%\subsection{Expectation and the Semidefinite Order}
+%
+%Since the expectation of a random matrix can be viewed as a convex combination and the psd~cone is convex, expectation preserves the semidefinite order:
+%\begin{equation} \label{eqn:expect-psd}
+%\mtx{X} \psdle \mtx{Y}
+%\quad\text{almost surely}
+%\quad\Longrightarrow\quad
+%\Expect \mtx{X} \psdle \Expect \mtx{Y}.
+%\end{equation}
+
+%\notate{Rewrite this discussion again}
+
+%The logarithm is also matrix concave so it satisfies a semidefinite version of Jensen's inequality.
+%\begin{equation} \label{eqn:log-jensen}
+%\Expect \log \mtx{X}
+%	\psdle \log( \Expect \mtx{X} ).
+%\end{equation}
+
+%Every operator convex function admits an operator Jensen's inequality~\cite{HP03:Jensens-Operator}.  In particular, the matrix square is operator convex, which implies that
+%\begin{equation} \label{eqn:jensen-matrix-square}
+%(\Expect \mtx{X})^2 \psdle \Expect \bigl(\mtx{X}^2 \bigr).
+%\end{equation}
+%We can replace the expectation in~\eqref{eqn:jensen-matrix-square} by any positive, normalized linear map, which leads to a relation called Kadison's inequality~\cite[Thm.~2.3.2]{Bha07:Positive-Definite}.  Ando has established some general results with a similar flavor, such as~\cite[Thm.~4]{And79:Concavity-Certain}.
+
+%
+%The latter relation is a particular instance of Kadison's inequality~\cite[Thm.~2.3.2]{Bha07:Positive-Definite}, which states that~\eqref{eqn:jensen-matrix-square} remains in force when we replace the expectation by a positive, unital linear map.
+%Another type of extension emerges when we recall that the matrix square is operator convex~\cite[Ex.~V.1.3]{Bha97:Matrix-Analysis}.  Indeed, semidefinite bounds like~\eqref{eqn:jensen-matrix-square} hold for the entire class of operator convex functions.  This class, however, is depressingly small~\cite[Chap.~V]{Bha97:Matrix-Analysis}.
+
+%\notate{Fix me!}
+
+%\begin{rem}
+%Establishing the relations~\eqref{eqn:expect-psd} and~\eqref{eqn:jensen-matrix-square} for general distributions requires a standard approximation argument.  We omit the details.
+%\end{rem}
+
+%Semidefinite bounds of the form~\eqref{eqn:jensen-matrix-square} hold for relatively few matrix functions because the class of matrix convex functions is quite small.  Kadison's inequality~\cite[Thm.~2.3.2]{Bha07:Positive-Definite} provides another important generalization of~\eqref{eqn:jensen-matrix-square}.
+
+
+%  Kadison's inequality~\cite[Thm.~2.3.2]{Bha07:Positive-Definite} provides one way to generalize~\eqref{eqn:jensen-matrix-square}.
+
+
+
+%Finally, let us emphasize that each of these bounds holds when we replace the expectation $\Expect$ by the conditional expectation $\Expect_k$.
+
+
+%\subsection{Classical Moments and Cumulants}
+%
+%% a classical method for studying the probability that a sum of independent random variables is substantially larger than its mean.  This well-known approach provides a framework for extending classical tail bounds to the matrix setting.
+%
+%Let us begin with a short review of the classical ideas so we can see where they break down in the matrix setting.
+%%We define two functions that capture information about how quickly the tail of a random variable decays.
+%Suppose $X$ is a real random variable that has moments of all orders.  The \term{moment generating function} (mgf) packages the moments into a single object:
+%%%The mgf is a function of a positive parameter $\theta$:
+%$$
+%M_X(\theta) := \Expect \econst^{\theta X}
+%	= 1 + \sum\nolimits_{p=1}^\infty \frac{\theta^p \Expect(X^p)}{p!}
+%\quad\text{for $\theta \in \mathbb{R}$.}
+%$$
+%The power series is formal; it may not converge for all values of $\theta$.  The \term{cumulant generating function} (cgf) is the logarithm of the mgf:
+%$$
+%\Xi_X(\theta) := \log \Expect \econst^{\theta X}
+%	= \sum\nolimits_{p=1}^\infty \frac{\theta^p \kappa_p}{p!}
+%\quad\text{for $\theta \in \mathbb{R}$.}
+%$$
+%Each \term{cumulant} $\kappa_p$ has a formal expression as a polynomial function of the moments up to order $p$.  In particular, the first cumulant is the mean and the second is the variance:
+%$$
+%\kappa_1 = \Expect X
+%\quad\text{and}\quad
+%\kappa_2 = \Expect \bigl(X^2 \bigr) - (\Expect X)^2.
+%$$
+%The cgf can be interpreted as an \term{exponential mean}, a weighted average of a random variable that emphasizes large (positive) deviations.
+%
+%%Each cumulant $\kappa_j$ can be expressed as a polynomial function of the moments up to order $j$.  In particular, the first cumulant is the mean and the second is the variance:
+%%$$
+%%\kappa_1 = \Expect X
+%%\quad\text{and}\quad
+%%\kappa_2 = \Expect \bigl(X^2 \bigr) - (\Expect X)^2.
+%%$$
+%%Higher-order cumulants tend to be harder to interpret.
+%
+%The mgf and cgf are extremely useful for studying sums of independent random variables because they decompose nicely.  Indeed, suppose that $\{X_k\}$ is an independent family of random variables that have moments of all orders.  Then the mgf of the sum satisfies
+%\begin{equation} \label{eqn:mgf-mult}
+%M_{(\sum\nolimits_k X_k)}(\theta)
+%	= \Expect \exp\left(\sum\nolimits_k \theta X_k \right)
+%	= \Expect \prod\nolimits_k \econst^{\theta X_k}
+%	= \prod\nolimits_k \Expect \econst^{\theta X_k}
+%	= \prod\nolimits_k M_{X_k}(\theta).
+%\end{equation}
+%{\em This calculation relies on the fact that the scalar exponential function converts sums to products, a property the matrix exponential does not share.}  An immediate consequence of~\eqref{eqn:mgf-mult} is that the cgf is additive:
+%\begin{equation} \label{eqn:cgf-add}
+%\Xi_{(\sum\nolimits_k X_k)}(\theta) = \sum\nolimits_k \Xi_{X_k}(\theta).
+%\end{equation}
+%\notate{Expand a bit}
+%We argue that the latter property has a companion in the matrix setting.
+%The cgf plays a central role in the classical theory of large deviations.  The famous argument of Bernstein shows that, for each $\theta > 0$,
+%$$
+%\Prob{ Y \geq t }
+%%	= \Prob{ \theta Y > \theta t }
+%	= \Prob{ \econst^{\theta Y} \geq \econst^{\theta t} }
+%	\leq \econst^{-\theta t} \cdot \Expect \econst^{\theta Y}
+%	= \econst^{-\theta t + C_Y(\theta)},
+%$$
+%where the second relation is Markov's inequality~\eqref{eqn:markov}.  When $Y$ is a sum of independent variables, the cgf decomposes, as in~\eqref{eqn:cgf-add}.  Finally, we optimize the right-hand side with respect to $\theta$ to achieve
+%\begin{equation} \label{eqn:classical-laplace}
+%\Prob{ Y \geq t } \leq \inf_{\theta > 0} \left\{\exp\left(  -\theta t + \sum\nolimits_k C_{X_k}(\theta) \right)  \right\}.
+%\end{equation}
+%%The exponent is the Legendre transform of the cgf, which is also known as the \term{rate function}.
+%
+%Most of the classical large deviation results follow from the formula~\eqref{eqn:classical-laplace} once we construct appropriate upper bounds for the cgfs. %that lead to a simple Legendre transform.
+%The simplest example is Bernstein's bound on the sum of independent random signs.  Suppose that $X_k = \eps_k$, where $\{ \eps_k \}$ is a sequence of independent Rademacher variables.  Then
+%$$
+%C_{X_k}( \theta ) = \log \Expect \econst^{\theta \eps_k}
+%	= \log \cosh( \theta ) \leq \theta^2 / 2.
+%$$
+%The formula~\eqref{eqn:classical-laplace} results in the bound
+%$$
+%\Prob{ \sum\nolimits_{k=1}^n \eps_k \geq nt }
+%	\leq \inf_{\theta > 0} \left\{ \econst^{ -n\theta t + n \theta^2/2 }  \right\}
+%	= \econst^{- nt^2/2}.
+%$$
+%The cgf plays a central role in the classical theory of large deviations.  Define the \term{rate function}
+%$$
+%R_Y(t) = \sup_{\theta > 0} \left\{ \theta t - C_Y(\theta) \right\}.
+%$$
+%In words, the rate function is the Legendre transform of the cgf.  In particular, the rate function is always convex.  The famous argument of Bernstein shows how the rate function controls large deviations.
+%$$
+%\Prob{ Y \geq t }
+%%	= \Prob{ \theta Y > \theta t }
+%	= \Prob{ \econst^{\theta Y} \geq \econst^{-\theta t} }
+%	\leq \econst^{-\theta t} \cdot \Expect \econst^{\theta Y}
+%	= \econst^{-\theta t + C_Y(\theta)}.
+%$$
+%The second relation is Markov's inequality.  Finally, we optimize the right-hand side with respect to $\theta$ to achieve
+%$$
+%\Prob{ Y \geq t } \leq \econst^{-R_Y(t)}.
+%$$
+%In particular, suppose that $Y$ is a sum of independent and identically distributed variables: $Y = \sum\nolimits_{k=1}^n X_k$ where each $X_k \sim X$.  Then
+%$$
+%C_Y(\theta) = n C_X(\theta)
+%\quad\text{and}\quad
+%R_Y(nt) = n R_X(t).
+%$$
+%It follows that
+%$$
+%\Prob{ Y \geq nt } \leq \econst^{-n R_X(t)}.
+%$$
+%In this case, there is a matching (asymptotic) bound due to Cram{\'e}r.
+
+
+
+%The mgf is a measure of the variability of the random matrix.
+
+%In analogy with the classical definitions for scalar random variables, we construct the matrix mgf and cgf.
+%\begin{equation} \label{eqn:mgf-cgf}
+%\mtx{M}_{\mtx{X}}(\theta) := \Expect \econst^{\theta \mtx{X}}
+%\quad\text{and}\quad
+%\mtx{\Xi}_{\mtx{X}}(\theta) := \log \Expect \econst^{\theta \mtx{X}}
+%\quad\text{for $\theta \in \mathbb{R}$.}
+%\end{equation}
+%The mgf has a formal power series expansion that displays the raw moments of the random matrix:
+%$$
+%\mtx{M}_{\mtx{X}}(\theta) = \Id + \sum\nolimits_{j=1}^\infty
+%	\frac{\theta^j }{ j! } \cdot\Expect( \mtx{X}^j ).
+%$$
+%We regard the mgf as a measure of the variability of a random matrix.
+
+%For a real parameter $\theta$, we define the matrix-valued functions
+%$$
+%\mtx{M}_{\mtx{X}}(\theta) = \Expect \econst^{\theta \mtx{X}}
+%\quad\text{and}\quad
+%\mtx{\Xi}_{\mtx{X}}(\theta) = \log \Expect \econst^{\theta \mtx{X}}.
+%$$
+%Unfortunately, these functions are difficult to work with directly because they lack most of the favorable properties of their scalar counterparts.
+
+%The matrix cgf admits a power series expansion, but the coefficients are somewhat harder to interpret.  
+
+%The scalar cgf offers an elegant way to study sums of independent real random variables because the cgf of an independent sum equals the sum of the cgfs.  When we try to extend this classical idea to the matrix setting, we encounter immediate obstacles because the matrix exponential (usually) does not convert sums into products.  As a result, the matrix cgf does not admit the same additivity property as the scalar cgf.
+
+%\noindent
+%This work proceeds from the insight that Lieb's result, Theorem~\ref{thm:lieb}, offers a completely satisfactory way to generalize the additivity rule~\eqref{eqn:cgf-add} for cgfs to the matrix setting. Consider a finite sequence $\{\mtx{X}_k\}$ of independent, random s.a.~matrices.  In the next section, we demonstrate that \notate{IS THIS RIGHT????}
+%\begin{equation} \label{eqn:matrix-cgf-add}
+%\trace \exp\left( \mtx{\Xi}_{(\sum\nolimits_k \mtx{X}_k)}(\theta) \right)
+%	\leq \trace \exp\left( \sum\nolimits_k \mtx{\Xi}_{\mtx{X}_k}(\theta) \right).
+%\end{equation}
+%We propose that the formula~\eqref{eqn:matrix-cgf-add} is the appropriate extension of~\eqref{eqn:cgf-add} to the matrix setting.
+
+%$$
+%\trace \mtx{M}_{\mtx{Y}}(\theta)
+%= \trace \exp\left( \mtx{C}_{\mtx{Y}}(\theta) \right)
+%\leq \trace \exp \left( \sum\nolimits_k \mtx{\Xi}_{\mtx{X}_k}(\theta) \right).
+%$$
+
+
+%\subsection{Matrix Moments and Cumulants}
+%
+%Consider a random s.a.~matrix $\mtx{X}$ that has moments of all orders.  In analogy with the classical definitions for scalar random variables, we construct the matrix \term{moment generating function} (mgf) and \term{cumulant generating function} (cgf).
+%\begin{equation} \label{eqn:mgf-cgf}
+%\mtx{M}_{\mtx{X}}(\theta) := \Expect \econst^{\theta \mtx{X}}
+%\quad\text{and}\quad
+%\mtx{\Xi}_{\mtx{X}}(\theta) := \log \Expect \econst^{\theta \mtx{X}}
+%\quad\text{for $\theta \in \mathbb{R}$.}
+%\end{equation}
+%The mgf has a formal power series expansion that displays the raw moments of the random matrix:
+%$$
+%\mtx{M}_{\mtx{X}}(\theta) = \Id + \sum\nolimits_{j=1}^\infty
+%	\frac{\theta^j }{ j! } \cdot\Expect( \mtx{X}^j ).
+%$$
+%In the scalar setting, the cgf can be interpreted as an \term{exponential mean}, a weighted average of a random variable that emphasizes large (positive) deviations.  The matrix cgf admits a similar intuition, and we treat it as a measure of the variability of a random matrix.
+%
+%
+%%The matrix cgf admits a power series expansion, but the coefficients are somewhat harder to interpret.  
+%
+%The scalar cgf offers an elegant way to study sums of independent real random variables because the cgf of an independent sum equals the sum of the cgfs.  When we try to extend this classical idea to the matrix setting, we encounter immediate obstacles because the matrix exponential (usually) does not convert sums into products.  As a result, the matrix cgf does not admit the same additivity property as the scalar cgf.
+%
+%Happily, the \term{trace exponential} allows us to circumvent the difficulties that we have just described.  Consider a finite sequence $\{\mtx{X}_k\}$ of independent, random s.a.~matrices.  A short argument using Lieb's result, Theorem~\ref{thm:lieb}, and Jensen's inequality~\eqref{eqn:jensen} demonstrates that
+%\begin{equation} \label{eqn:cgf-add}
+%\trace \exp\left( \mtx{\Xi}_{(\sum\nolimits_k \mtx{X}_k)}(\theta) \right)
+%	\leq \trace \exp\left( \sum\nolimits_k \mtx{\Xi}_{\mtx{X}_k}(\theta) \right).
+%\end{equation}
+%We propose that the formula~\eqref{eqn:cgf-add} provides the natural way to extend the additivity property of the scalar cgf.  The technical report~\cite{Tro10:User-Friendly-TR} develops this intuition in detail.
+
+
+
+%\subsection{Matrix Moments and Cumulants} \label{sec:mom-cum}
+%
+%Consider a random s.a.~matrix $\mtx{X}$ that has moments of all orders.
+%By analogy with the classical scalar definitions, we may construct matrix extensions of the moment generating function (mgf) and the cumulant generating function (cgf):
+%\begin{equation} \label{eqn:matrix-mgf-cgf}
+%\mtx{M}_{\mtx{X}}(\theta) := \Expect \econst^{\theta \mtx{X}}
+%\quad\text{and}\quad
+%\mtx{\Xi}_{\mtx{X}}(\theta) := \log \Expect \econst^{\theta \mtx{X}}
+%\quad\text{for $\theta \in \mathbb{R}$.}
+%\end{equation}
+%We admit the possibility that these expectations do not exist for all values of $\theta$.  The matrix cgf can be viewed as an \term{exponential mean}, a weighted average that emphasizes large deviations (with the same sign as $\theta$).
+%The matrix mgf and cgf have formal power series expansions:
+%$$
+%\mtx{M}_{\mtx{X}}(\theta) = \Id + \sum\nolimits_{p=1}^\infty
+%	\frac{\theta^p }{ p! } \cdot\Expect( \mtx{X}^p )
+%\quad\text{and}\quad
+%\mtx{\Xi}_{\mtx{X}}(\theta) = \sum\nolimits_{p=1}^\infty \frac{\theta^p}{p!} \cdot \mtx{\Psi}_p.
+%$$
+%The coefficients $\Expect (\mtx{X}^p)$ are called \term{matrix moments}, and we refer to $\mtx{\Psi}_p$ as a \term{matrix cumulant}.  The matrix cumulant $\mtx{\Psi}_p$ has a formal expression as a (noncommutative) polynomial in the matrix moments up to order $p$.  In particular, the first cumulant is the mean and the second cumulant is the variance:
+%$$
+%\mtx{\Psi}_1 = \Expect \mtx{X}
+%\quad\text{and}\quad
+%\mtx{\Psi}_2 = \Expect (\mtx{X}^2) - (\Expect \mtx{X})^2.
+%$$
+%Higher-order cumulants are harder to write down and interpret.
+
+%\notate{These come up in free probability, don't they?}
+
+
+
+
+\section{Tail Bounds via Martingale Methods} \label{sec:martingale}
+
+In this section, we show that Freedman's techniques extend to the matrix setting with minor (but profound) changes.  The key idea is to use Corollary~\ref{cor:cum-ineq} to control the evolution of a matrix version of the moment generating function.  This argument culminates in a rather general theorem on the large deviation behavior of an adapted sequence of random matrices.  In \S\ref{sec:freedman}, we specialize this result to obtain Freedman's inequality.
+
+\subsection{Additional Terminology}
+
+We say that a sequence $\{ \mtx{X}_k \}$ of random matrices is \emph{adapted} to the filtration when each $\mtx{X}_k$ is measurable with respect to $\coll{F}_k$.  Loosely speaking, an adapted sequence is one where the present depends only upon the past.
+We say that a sequence $\{ \mtx{V}_k \}$ of random matrices is \emph{previsible} when each $\mtx{V}_k$ is measurable with respect to $\coll{F}_{k-1}$.  In particular, the sequence $\{ \Expect_{k-1} \mtx{X}_k \}$ of conditional expectations of an adapted sequence $\{ \mtx{X}_k \}$ is previsible.
+A \term{stopping time} is a random variable $\kappa : \Omega \to \mathbb{N}_0 \cup \{ \infty\}$ that satisfies
+$$
+\{ \kappa \leq k \} \subset \coll{F}_k
+\quad\text{for $k = 0, 1, 2, \dots, \infty$.}
+$$
+In words, we can determine if the stopping time has arrived from current and past experience.
+
+\subsection{The Large Deviation Supermartingale} \label{sec:supermartingale}
+
+Consider an adapted random process $\{ \mtx{X}_k : k = 1, 2, 3, \dots \}$ and a previsible random process $\{\mtx{V}_k : k = 1, 2, 3, \dots \}$ whose values are self-adjoing~matrices with dimension $d$.  Suppose that the two processes are connected through a relation of the form
+\begin{equation} \label{eqn:cgf-bound}
+\log \Expect_{k-1} \econst^{\theta \mtx{X}_k}
+	\psdle g(\theta) \cdot \mtx{V}_{k}
+\quad\text{for $\theta > 0$,}
+%\quad\text{almost surely for $\theta \in \Theta$.}
+\end{equation}
+%The function $g : \Theta \to \mathbb{R}_{+}$ where $\Theta$ is a set of positive numbers
+where the function $g : (0,\infty) \to [0, \infty]$.
+%, and---for simplicity---we do not allow this function to depend on the index $k$.
+The left-hand side should be interpreted as a conditional cumulant generating function (cgf); see~\cite[Sec.~3.1]{Tro10:User-Friendly-arxiv}.
+It is convenient to introduce the partial sums of the original process and the partial sums of the conditional cgf bounds:
+\begin{align*}
+\mtx{Y}_0 := \mtx{0}
+&\quad\text{and}\quad
+\mtx{Y}_k := \sum\nolimits_{j=1}^k \mtx{X}_j. \\
+\mtx{W}_{0} := \mtx{0}
+&\quad\text{and}\quad
+\mtx{W}_{k} := \sum\nolimits_{j=1}^{k} \mtx{V}_j.
+\end{align*}
+The random matrix $\mtx{W}_k$ can be viewed as a measure of the total variability of the process $\{\mtx{X}_k\}$ up to time $k$.    The partial sum $\mtx{Y}_k$ is unlikely to be large unless $\mtx{W}_k$ is also large.  
+
+%In almost all our examples, $\{ \mtx{V}_k \}$ is a sequence of psd matrices, and so $\{\mtx{W}_k\}$ increases with respect to the semidefinite order.
+
+%In the scalar setting, Freedman~\cite[p.~101]{Fre75:Tail-Probabilities} provides the intuition that $k$ is a nominal measure of time while $\mtx{W}_k$ is an intrinsic measure of time.
+
+%We may suppress the parameter $\theta$ when it is not relevant to the calculations.
+
+%\notate{Probably need to add some intuition...}
+
+To continue, we fix the function $g$ and a positive number $\theta$.  Define a real-valued function with two self-adjoint~matrix arguments:
+$$
+G_{\theta}( \mtx{Y}, \mtx{W} )
+	:= \trace \exp\big( \theta \mtx{Y} - g(\theta) \cdot \mtx{W} \big).
+$$
+We use the function $G_{\theta}$ to construct a real-valued random process.
+\begin{equation} \label{eqn:Sk-general}
+S_k := S_k(\theta) = G_{\theta}(\mtx{Y}_k, \mtx{W}_{k} )
+%= \trace \exp\big( \theta \mtx{Y}_k - \mtx{V}_{k-1}(\theta) \big)
+\quad\text{for $k = 0, 1, 2, \dots$.}
+\end{equation}
+This process is an evolving measure of the discrepancy between the partial sum process $\{\mtx{Y}_k\}$ and the cumulant sum process $\{\mtx{W}_k\}$.  The following lemma describes the key properties of this random sequence.  In particular, the average discrepancy decreases with time.  %Once again, the proof relies on Lieb's result, Theorem~\ref{thm:lieb}.
+
+%  Note that $F_{\theta}$ has monotonicity properties with respect to both arguments:
+%\begin{equation} \label{eqn:F-monotone}
+%\mtx{A} \psdle \mtx{A}_1
+%\quad\text{and}\quad \mtx{H}(\theta) \psdge \mtx{H}_1(\theta)
+%\quad\Longrightarrow\quad
+%F_{\theta}(\mtx{A}, \mtx{H}) \leq F_{\theta}(\mtx{A}_1, \mtx{H}_1)
+%\end{equation}
+
+
+\begin{lemma} \label{lem:Sk-supermartingale}
+For each fixed $\theta > 0$, the random process $\{S_k(\theta) : k = 0,1, 2, \dots \}$ defined in~\eqref{eqn:Sk-general} is a positive supermartingale %(i.e., adapted process with decreasing expectation)
+whose initial value $S_0 = d$.
+\end{lemma}
+
+\begin{proof}
+It is easily seen that $S_k$ is positive because the exponential of a self-adjoint~matrix is positive definite, and the trace of a positive-definite matrix is positive.  We obtain the initial value from a short calculation:
+$$
+S_0 = \trace\exp\left(\theta \mtx{Y}_0 - g(\theta) \cdot \mtx{W}_{0} \right)
+	= \trace \exp( \mtx{0} )
+	= \trace \Id
+	= d.
+$$
+To prove that the process is a supermartingale, we ascend a short chain of inequalities.
+\begin{align*}
+\Expect_{k-1} S_k
+	&= \Expect_{k-1} \trace \exp\left(\theta \mtx{Y}_{k-1} - g(\theta) \cdot \mtx{W}_{k} + \theta \mtx{X}_k \right) \\
+	&\leq \trace \exp\left(\theta \mtx{Y}_{k-1} - g(\theta) \cdot \mtx{W}_{k} + \log \Expect_{k-1} \econst^{\theta\mtx{X}_k} \right) \\
+	&\leq \trace\exp\left(\theta \mtx{Y}_{k-1} - g(\theta) \cdot \mtx{W}_{k}		+ g(\theta) \cdot \mtx{V}_{k} \right) \\
+	&= \trace\exp\left(\theta \mtx{Y}_{k-1} - g(\theta) \cdot \mtx{W}_{k-1} \right) \\
+	&= S_{k-1}.	
+\end{align*}
+In the second line, we invoke Corollary~\ref{cor:cum-ineq}, conditional on $\coll{F}_{k-1}$.  This act is legal because $\mtx{Y}_{k-1}$ and $\mtx{W}_{k}$ are both measurable with respect to $\coll{F}_{k-1}$.  The next inequality depends on the assumption~\eqref{eqn:cgf-bound} together with the fact that the trace exponential is monotone with respect to the semidefinite order~\cite[\S2.2]{Pet94:Survey-Certain}.  The last step follows because $\{ \mtx{W}_{k} \}$ is the sequence of partial sums of $\{\mtx{V}_k\}$.
+\end{proof}
+
+%A critical consequence of the last lemma is the following corollary.
+%
+%\begin{cor} \label{cor:supermartingale}
+%Let $\kappa$ be a stopping time that is finite almost surely.  Then $\Expect S_{\kappa} \leq d$.
+%\end{cor}
+%
+%\begin{proof}
+%This claim follows immediately from Doob's optional stopping theorem because $\{ S_k \}$ is a nonnegative supermartingale.  (See, for example,~\cite[Thm.~(57.4)]{RW00:Diffusions-Markov-I}.) % \notate{VERIFY!}
+%\end{proof}
+
+Finally, we present a simple inequality for the function $G_{\theta}$ that holds when we have control on the eigenvalues of its arguments.
+
+
+%One imagines that stricter assumptions might lead to stronger estimates.
+
+\begin{lemma} \label{lem:G-monotone}
+Suppose that $\lambda_{\max}(\mtx{Y}) \geq t$ and that $\lambda_{\max}(\mtx{W}) \leq w$.  For each $\theta > 0$,
+$$
+G_{\theta}( \mtx{Y}, \mtx{W} )
+	\geq \econst^{\theta t - g(\theta) \cdot w}.
+$$
+\end{lemma}
+
+\begin{proof}
+Recall that $g(\theta) \geq 0$.  The bound results from a straightforward calculation:
+$$
+G_{\theta}(\mtx{Y}, \mtx{W})
+	= \trace \econst^{ \theta \mtx{Y} - g(\theta) \cdot \mtx{W} }
+	\geq \trace \econst^{\theta\mtx{Y} - g(\theta) \cdot w \Id }
+	\geq \lambda_{\max}\left( \econst^{ \theta \mtx{Y} - g(\theta) \cdot w \Id }\right)
+	= \econst^{ \theta \lambda_{\max}( \mtx{Y} ) - g(\theta) \cdot w }
+	\geq \econst^{ \theta t - g(\theta) \cdot w}.
+$$
+The first inequality depends on the semidefinite relation $\mtx{W} \psdle w \Id$ and the monotonicity of the trace exponential with respect to the semidefinite order~\cite[\S2.2]{Pet94:Survey-Certain}.  The second inequality relies on the fact that the trace of a psd matrix is at least as large as its maximum eigenvalue.  The third identity follows from the spectral mapping theorem and elementary properties of the maximum eigenvalue map.
+\end{proof}
+
+
+%\begin{rem}[Previous Work]
+%Oliveira has shown that Freedman's method can be extended to the matrix setting~\cite{Oli10:Concentration-Adjacency} using the ideas of Ahlswede and Winter.  This work constructs a random process closely related to $G_\theta$, and it uses the Golden--Thompson inequality~\eqref{eqn:golden-thompson} to verify that the random process is a supermartingale.
+%\end{rem}
+
+
+% Another proof, possibly flawed.
+%
+%The bound results from a straightforward calculation:
+%\begin{multline*}
+%G_{\theta}(\mtx{Y}, \mtx{W})
+%	= \trace \econst^{ \theta \mtx{Y} - g(\theta) \cdot \mtx{W} }
+%	\geq \lambda_{\max}\left( \econst^{\theta\mtx{Y} - g(\theta) \cdot \mtx{W} } \right) \\
+%	= \econst^{ \lambda_{\max}(\theta \mtx{Y} - g(\theta) \cdot \mtx{W}) }
+%	\geq \econst^{ \theta \lambda_{\max}( \mtx{Y} ) - g(\theta) \lambda_{\max}(\mtx{W}) }
+%	\geq \econst^{ \theta y - g(\theta) w}.
+%\end{multline*}
+%The first inequality relies on the property~\eqref{eqn:maxeig-trace} that the trace of a psd matrix is at least as large as its maximum eigenvalue.  The second identity is the spectral mapping theorem.  The third inequality follows from the fact that the maximum eigenvalue map satisfies the triangle inequality and is homogeneous.
+
+
+
+\subsection{A Tail Bound for Adapted Sequences}
+
+Our key theorem for adapted sequences provides a bound on the probability that the partial sum of a matrix-valued random process is large.  In the next section, we apply this result to establish a stronger version of Theorem~\ref{thm:matrix-freedman}.  This result also allows us to develop other types of probability inequalities for adapted sequences of random matrices; see the technical report~\cite{Tro10:User-Friendly-Martingale-TR} for additional details.
+
+%  In the sequel, we invoke this result repeatedly to obtain a collection of probability inequalities for sums of random matrices.
+
+
+\begin{thm}[Master Tail Bound for Adapted Sequences] \label{thm:main-result-adapted}
+Consider an adapted sequence $\{ \mtx{X}_k \}$ and a previsible sequence $\{ \mtx{V}_k \}$ of self-adjoint matrices with dimension $d$.  Assume these sequences satisfy the relations
+\begin{equation} \label{eqn:cgf-hyp-adapted}
+\log \Expect_{k-1} \econst^{\theta \mtx{X}_k}
+	\psdle g(\theta) \cdot \mtx{V}_{k}
+\quad \text{almost surely for each $\theta > 0$},
+\end{equation}
+where the function $g : (0, \infty) \to [0, \infty]$.  In particular, the hypothesis~\eqref{eqn:cgf-hyp-adapted} holds when
+\begin{equation} \label{eqn:mgf-hyp-adapted}
+\Expect_{k-1} \econst^{\theta \mtx{X}_k}
+	\psdle \econst^{g(\theta) \cdot \mtx{V}_{k}}
+	\quad\text{almost surely for each $\theta > 0$.}
+\end{equation}
+Define the partial sum processes
+$$
+\mtx{Y}_k := \sum\nolimits_{j=1}^k \mtx{X}_j
+\quad\text{and}\quad
+\mtx{W}_{k} := \sum\nolimits_{j=1}^{k} \mtx{V}_j.
+$$
+Then, for all $t, w \in \mathbb{R}$,
+$$
+\Prob{ \exists k \geq 0 : \lambda_{\max}( \mtx{Y}_k ) \geq t \ \text{ and }\
+\lambda_{\max}( \mtx{W}_{k} ) \leq w }
+	\leq d \cdot \inf_{\theta > 0} \econst^{-\theta t + g(\theta) \cdot w }.
+$$
+%In particular,
+%$$
+%\Prob{ \lambda_{\max}( \mtx{Y}_n ) \geq t \quad\text{and}\quad
+%\lambda_{\max}( \mtx{V}_{n-1} ) \leq v }
+%	\leq d \cdot \inf_{\theta > 0} \econst^{-\theta t + g(\theta) v }.
+%$$
+\end{thm}
+
+\begin{proof}
+To begin, note that the cgf hypothesis~\eqref{eqn:cgf-hyp-adapted} holds in the presence of~\eqref{eqn:mgf-hyp-adapted} because the logarithm is an operator monotone function~\cite[Ch.~V]{Bha97:Matrix-Analysis}.
+
+The overall proof strategy is identical with the stopping-time technique used by Freedman~\cite{Fre75:Tail-Probabilities}.  
+Fix a positive parameter $\theta$, which we will optimize later.  Following the discussion in~\S\ref{sec:supermartingale}, we introduce the random process $S_k := G_{\theta}(\mtx{Y}_k, \mtx{W}_{k})$.  Lemma~\ref{lem:Sk-supermartingale} implies that $\{ S_k \}$ is a positive supermartingale with initial value $d$.  These simple properties of the auxiliary random process distill all the essential information from the hypotheses of the theorem.
+
+Define a stopping time $\kappa$ by finding the first time instant $k$ when the maximum eigenvalue of the partial sum process reaches the level $t$ even though the sum of cgf bounds has maximum eigenvalue no larger than $w$.
+$$
+\kappa := \inf\{ k \geq 0 : \lambda_{\max}( \mtx{Y}_k ) \geq t 
+	\ \text{ and }\ \lambda_{\max}(\mtx{W}_{k}) \leq w\}.
+$$
+When the infimum is empty, the stopping time $\kappa = \infty$.  Consider a system of exceptional events:
+$$
+E_k := \{ \lambda_{\max}(\mtx{Y}_k) \geq t \ \text{ and }\ 
+	\lambda_{\max}(\mtx{W}_{k}) \leq w \}
+	\quad\text{for $k = 0, 1, 2, \dots$.}
+$$
+Construct the event $E := \bigcup\nolimits_{k=0}^\infty E_k$ that one or more of these exceptional situations takes place.  The intuition behind this definition is that the partial sum $\mtx{Y}_k$ is typically not large unless the process $\{\mtx{X}_k\}$ has varied substantially, a situation that the bound on $\mtx{W}_k$ disallows.  As a result, the event $E$ is rather unlikely.
+
+%We put $\kappa = n$ when the set is empty.  Observe that the stopping time $\kappa \leq n$ on the event $E$.
+
+%Next, we must control the minimum value of the stopped process $S_\kappa$ on the event $E$.  %Conditional on $E$,
+% it holds that
+%$$
+%\lambda_{\max}(\mtx{Y}_\kappa) \geq t
+%\quad\text{and}\quad
+%\lambda_{\max}(\mtx{W}_{\kappa}) \leq w.
+%$$
+%Therefore,
+
+%Lemma~\ref{lem:supermartingale} demonstrates that the process $S_k = F_{\theta}(\mtx{Y}_k, \mtx{V}_{k-1})$ is a bounded, nonnegative supermartingale.  
+
+We are prepared to estimate the probability of the exceptional event.  First, note that $\kappa < \infty$ on the event $E$.  Therefore, Lemma~\ref{lem:G-monotone} provides a conditional lower bound for the process $\{S_k\}$ at the stopping time $\kappa$:
+$$
+S_{\kappa} = G_{\theta}(\mtx{Y}_{\kappa}, \mtx{W}_{\kappa})
+	\geq \econst^{ \theta t - g(\theta) \cdot w }
+\quad\text{on the event $E$.}
+$$
+Since $\Expect S_k \leq d$ for each (finite) index $k$,
+\begin{multline*}
+d \geq\sum\nolimits_{k=1}^\infty \Expect[ S_\kappa \, | \, \kappa = k ]
+		\cdot \Prob{ \kappa = k }
+	= \Expect[ S_{\kappa} \, | \, \kappa < \infty ]
+	\geq \int_{\{ \kappa < \infty\}} S_{\kappa} \idiff{\mathbb{P}} \\
+	\geq \int_{E} S_{\kappa} \idiff{\mathbb{P}}
+	\geq \Probe{E} \cdot \inf\nolimits_{E} S_\kappa
+	\geq \Probe{E} \cdot \econst^{\theta t - g(\theta)\cdot w}.
+\end{multline*}
+We require the fact that $S_{\kappa}$ is positive to justify these inequalities.  Rearrange the relation to obtain
+$$
+\Probe{E} \leq d \cdot \econst^{-\theta t + g(\theta)\cdot w}.
+$$
+Minimize the right-hand side with respect to $\theta$ to complete the main part of the argument.
+\end{proof}
+
+%We often prefer to use a corollary of Theorem~\ref{thm:main-result} that describes the sum of a finite process.  This focus allows us to avoid distracting details about the convergence of infinite series.
+%
+%\begin{cor} \label{cor:main-martingale}
+%Suppose the hypotheses of Theorem~\ref{thm:main-result} are in force, and suppose the random processes are finite.  Define
+%$$
+%\mtx{Y} := \sum\nolimits_k \mtx{X}_k
+%\quad\text{and}\quad
+%\mtx{W} := \sum\nolimits_k \mtx{V}_k.
+%$$
+%For all $t, w \in \mathbb{R}$,
+%$$
+%\Prob{ \lambda_{\max}( \mtx{Y} ) \geq t \quad\text{and}\quad
+%\lambda_{\max}( \mtx{W} ) \leq w }
+%	\leq d \cdot \inf_{\theta > 0} \econst^{-\theta t + g(\theta) w }.
+%$$
+%\end{cor}
+
+%%In many cases, the existence of the limits will follow by a simple modification of standard theory.
+%
+%\begin{proof}
+%Since the maximum eigenvalue map is continuous, it holds that
+%$$
+%\lambda_{\max}(\mtx{Y}) = \lim_{k \to \infty} \lambda_{\max}(\mtx{Y}_k)
+%\quad\text{and}\quad
+%\lambda_{\max}(\mtx{W}) = \lim_{k \to \infty} \lambda_{\max}(\mtx{W}_k).
+%$$
+%Both limits exist by assumption, whereby
+%$$
+%\lambda_{\max}(\mtx{Y}) > t
+%\quad\Longrightarrow\quad
+%\exists K : \lambda_{\max}(\mtx{Y}_k) > t
+%\quad\text{for all $k \geq K$.}
+%$$
+%Since $\{\mtx{W}_k\}$ is weakly increasing, $\lambda_{\max}(\mtx{W}) \leq w$ implies that $\lambda_{\max}(\mtx{W}_k) \leq w$ for each index $k$.  Therefore, we have the inclusion of events
+%$$
+%\{ \lambda_{\max}(\mtx{Y}) > t
+%\quad\text{and}\quad \lambda_{\max}(\mtx{W}) \leq w \}
+%\ \subset \
+%\{ \exists k : \lambda_{\max}(\mtx{Y}_k) \geq t
+%\quad\text{and}\quad \lambda_{\max}(\mtx{W}_k) \leq w \}.
+%$$
+%Apply Theorem~\ref{thm:main-result} to complete the argument.
+%\end{proof}
+%
+%
+%\begin{rem}
+%In most cases, we can establish the existence of the limits in the statement of Corollary~\ref{cor:main-result} by adapting standard martingale arguments.  At this level of generality, however, we should include the limits among the hypotheses.
+%\end{rem}
+
+
+%\notate{Say something about centering sequences?
+
+
+\section{Proof of Freedman's Inequality} \label{sec:freedman}
+
+In this section, we use the general martingale deviation bound, Theorem~\ref{thm:main-result-adapted}, to prove a stronger version of Theorem~\ref{thm:matrix-freedman}.
+
+\begin{thm} \label{thm:adapted-bennett}
+Consider an adapted sequence $\{ \mtx{X}_k \}$ of self-adjoint matrices with dimension $d$ that satisfy the relations
+$$
+\Expect_{k-1} \mtx{X}_k = \mtx{0}
+\quad\text{and}\quad
+\lambda_{\max}( \mtx{X}_k ) \leq R
+\quad\text{almost surely}
+\quad\text{for $k = 1, 2, 3, \dots$.}
+$$
+Define the partial sums
+$$
+\mtx{Y}_k := \sum\nolimits_{j=1}^k \mtx{X}_j
+\quad\text{and}\quad
+\mtx{W}_k := \sum\nolimits_{j=1}^k \Expect_{j-1} \big(\mtx{X}_j^2\big)
+\quad\text{for $k = 0, 1, 2, \dots$}.
+$$
+Then, for all $t \geq 0$ and $\sigma^2 > 0$,
+$$
+\Prob{ \exists k \geq 0 : \lambda_{\max}(\mtx{Y}_k) \geq t \ \text{ and }\ 
+	\norm{\mtx{W}_k} \leq \sigma^2 }
+	\leq d \cdot \exp \left\{ - \frac{\sigma^2}{R^2} \cdot h\!\left( \frac{Rt}{\sigma^2} \right) \right\}.
+$$
+The function $h(u) := (1+u)\log(1+u) - u$ for $u \geq 0$.
+\end{thm}
+
+Theorem~\ref{thm:matrix-freedman} follows easily from this result.
+
+\begin{proof}[Proof of Theorem~\ref{thm:matrix-freedman} from Theorem~\ref{thm:adapted-bennett}]
+To derive Theorem~\ref{thm:matrix-freedman}, we note that the difference sequence of $\{\mtx{X}_k\}$ a matrix martingale $\{\mtx{Y}_k\}$ satisfies the conditions of Theorem~\ref{thm:adapted-bennett} and the martingale can be expressed using partial sums of the difference sequence.  Finally, we apply the numerical inequality
+$$
+h(u) \geq \frac{u^2/2}{1 + u/3}
+\quad\text{for $u \geq 0$},
+$$
+which we obtain by comparing derivatives.
+\end{proof}
+
+\subsection{Demonstration of Theorem~\ref{thm:adapted-bennett}}
+
+We conclude with the proof of Theorem~\ref{thm:adapted-bennett}.  The argument depends on the following estimate for the moment generating function of a zero-mean random matrix whose eigenvalues are uniformly bounded.  See~\cite[Lem.~6.7]{Tro10:User-Friendly-arxiv} for the proof.
+
+\begin{lemma}[Freedman mgf] \label{lem:bernstein-bdd-mgf}
+Suppose that $\mtx{X}$ is a random self-adjoint matrix that satisfies
+$$
+\Expect \mtx{X} = \mtx{0}
+\quad\text{and}\quad
+\lambda_{\max}(\mtx{X}) \leq 1.
+%\quad\text{almost surely}.
+$$
+Then
+$$
+\Expect \econst^{\theta \mtx{X}}
+	\psdle \exp\left( (\econst^{\theta} - \theta - 1)
+	\cdot \Expect(\mtx{X}^2) \right)
+\quad\text{for $\theta > 0$.}
+$$
+\end{lemma}
+
+The main result follows quickly from this lemma.
+
+\begin{proof}[Proof of Theorem~\ref{thm:adapted-bennett}]
+We assume that $R = 1$; the general result follows by re-scaling since $\mtx{Y}_k$ is 1-homogeneous and $\mtx{W}_k$ is 2-homogeneous.  Invoke Lemma~\ref{lem:bernstein-bdd-mgf} conditionally to see that
+$$
+\Expect_{k-1} \econst^{\theta \mtx{X}_k}
+	\psdle \exp\left( g(\theta) \cdot \Expect_{k-1} \big(\mtx{X}_k^2 \big) \right)
+\quad\text{where $g(\theta) := \econst^{\theta} - \theta - 1$}.
+$$
+Theorem~\ref{thm:main-result-adapted} now implies that
+$$
+\Prob{ \exists k \geq 0 : \lambda_{\max}(\mtx{Y}_k) \geq t \ \text{ and }\ 
+	\lambda_{\max}(\mtx{W}_k) \leq \sigma^2 }
+	\leq d \cdot \inf_{\theta > 0} \econst^{-\theta t + g(\theta) \cdot \sigma^2}.
+$$
+The infimum is achieved when $\theta = \log(1 + t/\sigma^2)$.  Finally, note that the norm of a positive-semidefinite matrix, such as $\mtx{W}_k$, equals its largest eigenvalue.
+%Substitute and simplify to establish the result.
+\end{proof} 
+
+
+%\notate{Prove the rectangular version.}
+
+\section*{Acknowledgments}
+
+Roberto Oliveira introduced me to Freedman's inequality and encouraged me to apply the methods from~\cite{Tro10:User-Friendly-arxiv} to study the matrix extension of Freedman's result.  I would also like to thank Yao-Liang Yu, who pointed out an inconsistency in the proof of Theorem~\ref{thm:main-result-adapted} and who proposed the argument in Lemma~\ref{lem:bernstein-bdd-mgf}.  Richard Chen and Alex Gittens have helped me root out (numerous) typographic errors.
+
+
+\bibliographystyle{alpha}
+\bibliography{user-friendly}
+
+\end{document}
+
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+%%%%%%
+
+%%%%%% Shrapnel
+
+
+\begin{thm} \label{thm:mgf-indep}
+Let $\{ \mtx{X}_j \}$ be a finite sequence of independent s.a.~matrices.  Then
+$$
+\Expect \trace \exp\left( \sum\nolimits_j \mtx{X}_j \right)
+	\leq \trace \exp\left( \sum\nolimits_j \log\left( \Expect \econst^{\mtx{X}_j} \right) \right).
+$$
+\end{thm}
+
+\begin{proof}
+This critical result is an easy consequence of Lieb's theorem.
+Let $\Expect_j$ denote expectation with respect to the $j$th matrix.  Then
+\begin{align*}
+\Expect \trace \exp\left( \sum\nolimits_{j=1}^k \mtx{X}_j \right)
+	&= \Expect_1 \cdots \Expect_{k} \trace \exp\left( \sum\nolimits_{j=1}^{k-1} \mtx{X}_j
+		+ \log\left(\econst^{\mtx{X}_k}\right) \right) \\
+	&\leq \Expect_1 \cdots \Expect_{k-1} \trace \exp\left( \sum\nolimits_{j=1}^{k-1} \mtx{X}_j
+		+ \log\left( \Expect_k \econst^{\mtx{X}_k} \right) \right).
+\end{align*}
+The second relation is Jensen's inequality applied to the concave function
+$$
+\mtx{Y}_k \longmapsto
+	\trace \exp\left( \sum\nolimits_{j=1}^{k-1} \mtx{X}_j + \log( \mtx{Y}_k ) \right)
+$$
+where we have abbreviated $\mtx{Y}_k = \econst^{\mtx{X}_k}$ and averaged with respect to $\mtx{X}_k$ only.  %Note that we have conditioned on the choice of $\mtx{X}_1, \dots, \mtx{X}_{k-1}$ and averaged with respect to $\mtx{X}_k$ only.
+
+Since $\mtx{X}_k$ is independent from $\mtx{X}_1, \dots, \mtx{X}_{k-1}$, the matrix $\Expect \log( \econst^{\mtx{X}_k} )$ is determined.  As a result, we may iterate the argument to reach
+$$
+\Expect \trace \exp\left( \sum\nolimits_{j=1}^k \mtx{X}_j \right)
+	\leq \trace \exp\left( \sum\nolimits_{j=1}^k \log\left( \Expect_j \econst^{\mtx{X}_j} \right) \right).
+$$
+This is the advertised conclusion.
+\end{proof}
+
+In practice, we do not have explicit formulae for the noncommutative cumulant generating function.  It is usually easier to use a semidefinite bound for the cumulant generating function.
+
+\begin{cor} \label{cor:mgf-bd}
+Let $\{ \mtx{X}_j \}$ be a finite sequence of independent s.a.~matrices, and suppose that
+$$
+\log\left(\Expect \econst^{\mtx{X}_j} \right) \psdle \mtx{A}_j.
+$$
+Then
+$$
+\Expect \trace \exp\left( \sum\nolimits_j \mtx{X}_j \right)
+	\leq \trace \exp\left( \sum\nolimits_j \mtx{A}_j \right).
+$$
+\end{cor}
+
+\begin{proof}
+Define the discrepancy matrices
+$$
+\mtx{\Delta}_j = \mtx{A}_j - \log\left( \Expect \econst^{\mtx{X}_j} \right).
+$$
+By hypothesis, each $\mtx{\Delta}_j$ is psd  In particular, their sum is psd 
+Therefore,
+\begin{multline*}
+\Expect \trace \exp\left( \sum\nolimits_j \mtx{X}_j \right)
+	\leq \trace \exp\left( \sum\nolimits_j \log\left( \Expect \econst^{\mtx{X}_j} \right) \right) \\
+	= \trace \exp\left( \sum\nolimits_j \mtx{A}_j - \sum\nolimits_j \mtx{\Delta}_j
+ \right)
+ 	\leq \trace \exp\left( \sum\nolimits_j \mtx{A}_j \right).
+\end{multline*}
+The first inequality is Theorem~\ref{thm:mgf-indep}, and the second holds because of the fact~\eqref{eqn:exp-trace-monotone} that the matrix exponential is trace monotone.
+\end{proof}
+
+
+\subsection{Application: Norm of a Random Sign Matrix}
+
+\begin{thm}
+Let $\mtx{Z}$ be a random $m \times n$ matrix whose entries are independent Rademacher variables.  Then
+$$
+\Prob{ \norm{ \mtx{Z} } \geq t } \leq ???
+$$
+\end{thm}
+
+\begin{proof}
+Assume that $n \geq m$, and write $\mtx{z}_k$ for the $k$th column of $\mtx{Z}$.  As standard, we work instead with the matrix
+$$
+\mtx{ZZ}^\adj = \sum\nolimits_{k = 1}^{n} \vct{z}_k \otimes \mtx{z}_k
+	:= \sum\nolimits_{k=1}^{n} \mtx{X}_k.
+$$
+Observe that each random matrix $\mtx{X}_k$ has the following properties:
+\begin{enumerate}
+\item	The mean $\Expect \mtx{X}_k = \Id_m$.
+\item	The variance ${\rm Var}(\mtx{X}_k^2) = \Expect (\mtx{X}_k - \Id_m)^2 = (m - 1) \cdot \Id_m$.
+\item	The maximum eigenvalue $\lambda(\mtx{X}_k) = m$.
+\end{enumerate}
+As a consequence, the total variance satisfies
+$$
+\sigma^2
+= \lambda_{\max}\left( \sum\nolimits_{k=1}^n {\rm Var}(\mtx{X}_k) \right)
+\leq mn
+$$
+Now, using the matrix Bennett inequality, we compute 
+\begin{align*}
+\Prob{ \lambda_{\max}\left( \sum\nolimits_{k=1}^n \mtx{X}_k \right) \geq n + t }
+	&= \Prob{ \lambda_{\max}\left( \sum\nolimits_{k=1}^n \mtx{X}_k - n \cdot \Id_m \right) \geq t } \\
+	&= \Prob{ \lambda_{\max}\left( \sum\nolimits_{k=1}^n (\mtx{X}_k - \Id_m) \right) \geq t } \\
+	&\leq m \cdot \exp\left( -\frac{mn}{m^2} \cdot h\left(\frac{tm}{mn}\right) \right) \\
+	&= m \cdot \exp\left( -n/m (1 + t/n)\log(1+t/n) +tn/m \right).
+\end{align*}
+Need $t = m\log m$ or something?
+\end{proof}
+
+\begin{proof}
+Let $\mtx{Z}_k = \vct{z}_k \otimes \onevct_k$.  Consider the s.a.~dilation
+$$
+\mtx{X}_k = \begin{bmatrix} & \mtx{Z}_k \\ \mtx{Z}_k^\adj & \end{bmatrix}.
+$$
+Then $\sum \mtx{X}_k$ is the s.a.~dilation of $\mtx{Z}$.
+Each $\mtx{X}_k$ is mean zero.  The maximum eigenvalue is $\lambda_{\max}(\mtx{X}_k) = \norm{ \vct{z}_k } = \sqrt{m}$.  The variance is
+$$
+\Expect (\mtx{X}_k^2) = \Expect \begin{bmatrix} \vct{z}_k \otimes \vct{z}_k \\ & \enormsq{\vct{z}_k} {\bf E}_{kk} \end{bmatrix}
+	= \begin{bmatrix} \Id_m \\ & m {\bf E}_{kk} \end{bmatrix}
+$$
+The total variance is
+$$
+\sum \Expect(\mtx{X}_k^2) = \begin{bmatrix} n \Id_m \\ & m \Id_n \end{bmatrix}.
+$$
+So $\sigma^2 = \max\{m,n\} = n$.  Apply Bennett
+$$
+\Prob{ \lambda_{\max}(\sum\mtx{Z}_k) \geq t }
+	\leq (m+n) \exp\left( - \frac{n}{m} h(\frac{tn}{\sqrt{m}}) \right).
+$$
+Choose $t = \sqrt{n} + \sqrt{m}$...
+$$
+= (m+n) \exp\left( - \frac{n}{m} h( n(1 + \sqrt{n/m})) \right)
+\leq 2n \exp\left(-\frac{n}{m} h( 2n ) \right)
+$$
+$$
+= 2n \exp \left( - \frac{n}{m}(1 + 2n)\log(1+2n) - \frac{n}{m} 2n \right).
+$$
+\end{proof}
+
+
+
+
+
+
+
+First, symmetrize entire sum.  Uses trace convexity of exponential function... [Find reference!]
+$$
+\Expect \trace \exp\left(\sum\nolimits_k \mtx{X}_k \right)
+	\leq \Expect_{\mtx{X},\mtx{X}'} \Expect_{\vct{\eps}} \trace\exp\left(\sum\nolimits_k \eps_k (\mtx{X}_k - \mtx{X}_k') \right).
+$$
+Want matrix version of contraction principle... In principle, could give
+$$
+\Expect_{\vct{\eps}} \trace \exp\left( \sum\nolimits_k \eps_k (\mtx{A}_k + \mtx{H}_k) \right).
+$$
+Proof: Consider function
+$$
+f : (\mtx{X}_k) \longmapsto  \Expect_{\vct{\eps}} \trace \exp \left( \sum\nolimits_k \eps_k \mtx{X}_k \right).
+$$
+Assuming $\trace \exp( \mtx{X} + \mtx{H} )$ is convex in $\mtx{X}$ for arbitrary $\mtx{H}$, function is jointly convex in its arguments.  Therefore, it achieves its maximum at an extreme point of the constraint set
+$$
+\abs{\mtx{X}_k} \psdle \abs{\mtx{A}_k}.
+$$
+Probably consists of matrices with same eigenvectors/same magnitude eigenvalues/all choices of signs for the eigenvalues.
+
+Series mgf conditional on $\mtx{X}, \mtx{X}'$ gives
+$$
+\Expect_{\eps_k} \econst^{\eps_k \theta (\mtx{X}_k - \mtx{X}_k')}
+	\psdle \econst^{\theta^2 (\mtx{X}_k - \mtx{X}_k')^2/2}
+$$
+Incorporate into precursor to main theorem...
+$$
+\Prob{ \lambda_{\max}\left( \sum\nolimits_k \mtx{X}_k \right) \geq t }
+	\leq \inf_{\theta > 0} \left\{ \econst^{-\theta t} \cdot
+	\Expect \trace \exp\left( \frac{\theta^2}{2} \sum\nolimits_k (\mtx{X}_k - \mtx{X}_k')^2 \right) \right\}.
+$$
+Peel terms off one by one...
+$$
+\Expect \norm{ \exp\left(\frac{\theta^2}{2} \left[ (\mtx{X} - \mtx{X}')^2 - (\mtx{A} + \mtx{H})^2 \right] \right) }.
+$$
+
+Last step uses Cauchy--Schwarz for fixed matrices, followed by Cauchy--Schwarz for scalar RVs.
+$$
+\Expect \trace \econst^{ \mtx{X} }
+= \Expect \trace \econst^{ \mtx{X} - \Expect' \mtx{X}' }
+\leq \Expect \trace \econst^{ \mtx{X} - \mtx{X}' }
+= \Expect  \trace \econst^{\eps(\mtx{X} - \mtx{X}')}
+\leq \Expect \trace \econst^{\eps \mtx{X}} \econst^{-\eps\mtx{X}'}
+\leq (\Expect \trace \econst^{2\eps\mtx{X}})^{1/2}
+	(\Expect \trace \econst^{-2\eps\mtx{X}'})^{1/2}.
+$$
+Apply series bound conditional on choice of $\mtx{X},\mtx{X}'$.
+$$
+\Expect \trace \econst^{(\mtx{X} - \mtx{X}')^2}
+\not\leq \trace\econst^{(\mtx{A} + \mtx{H})^2}
+$$
+Square is NOT monotone! Exponential is norm monotone!
+
+
+%%%%%%%%%%%%%%%
+
+
+
+
+%\subsection{What About Rectangular Matrices?}
+%
+%\notate{All the results, save Chernoff, can be extended to rectangular matrices.  Here's the rectangular version for Rademacher series, which is what we use in the applications below.  Talk about the nc variance parameter.}
+%
+%With the exception of the matrix Chernoff bounds, Theorem~\ref{thm:matrix-chernoff}, the probability inequalities in this paper can all be adapted to study sums of random rectangular matrices.  The method is straightforward: we simply apply each inequality to the self-adjoint dilation~\eqref{eqn:sa-dilation} of the sum.  The statements for rectangular matrices parallel the results for self-adjoint matrices, but they involve both the row and column moduli~\eqref{eqn:left-right-moduli} of the matrices instead of the usual modulus.
+%
+%\notate{Fix me!}
+
+
+%\begin{cor}[Matrix Hoeffding: Rectangular Version] \label{cor:rect-matrix-hoeffding}
+%Consider a finite sequence $\{\mtx{Z}_k \}$ of independent, random matrices with dimension $d_1 \times d_2$.  Let $\{\mtx{A}_k\}$ and $\{\mtx{H}_k \}$ be finite sequences of fixed self-adjoint matrices.  Suppose that
+%$$
+%\Expect \mtx{Z}_k = \mtx{0}
+%\quad\text{and}\quad
+%\mtx{Z}_k \mtx{Z}_k^\adj \psdle \mtx{A}_k^2
+%\quad\text{and}\quad
+%\mtx{Z}_k^\adj \mtx{Z}_k \psdle \mtx{H}_k^2
+%\quad\text{almost surely}.
+%$$
+%Compute the norm of the sum of maximum squared ranges:
+%$$
+%\sigma^2 := \max\left\{ \norm{ \sum\nolimits_k \mtx{A}_k^2 }, \,
+%	\norm{ \sum\nolimits_k \mtx{H}_k^2 } \right\}.
+%$$
+%For all $t \geq 0$,
+%\begin{equation} \label{eqn:matrix-hoeffding}
+%\Prob{ \lambda_{\max}\left( \sum\nolimits_k \mtx{X}_k \right)
+%	\geq t } \leq d \cdot \econst^{-t^2/8\sigma^2}.
+%\end{equation}
+%\end{cor}
+
+
+%\begin{cor}[Matrix Bernstein: Rectangular Version] \label{cor:rect-matrix-bernstein}
+%Consider a finite sequence $\{ \mtx{Z}_k \}$ of independent, random, rectangular matrices with dimensions $d_1 \times d_2$ that satisfy
+%$$
+%\Expect \mtx{Z}_k = \mtx{0}
+%\quad\text{and}\quad
+%\norm{ \mtx{Z}_k } \leq R
+%\quad\text{almost surely}.
+%$$
+%Compute the norm of the total variance:
+%$$
+%\sigma^2 := \max\left\{
+%	\norm{ \sum\nolimits_k \Expect\bigl( \mtx{Z}_k \mtx{Z}_k^\adj \bigr) }, \,
+%	\norm{ \sum\nolimits_k \Expect \bigl( \mtx{Z}_k^\adj \mtx{Z}_k \bigr) }
+%	\right\}.
+%$$
+%For all $t \geq 0$, 
+%$$
+%\Prob{ \norm{ \sum\nolimits_k \mtx{Z}_k } \geq t }
+%	\leq (d_1 + d_2) \cdot \exp\!\left( \frac{-t^2/2}{\sigma^2 + Rt/3} \right).
+%$$
+%\end{cor}
+
+
+

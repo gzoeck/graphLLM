@@ -1,0 +1,605 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=0.96in,vmargin=0.90in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Fully Dynamic Effective Resistance with Subpolynomial Worst-Case Time}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\numberwithin{equation}{section}
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ot}{\widetilde O}
+\newcommand{\vc}{\mathbf e}
+\newcommand{\bb}{\mathbf b}
+\title{Fully Dynamic Effective Resistance\\with Subpolynomial Worst-Case Time}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Using the deletion and terminal-addition Schur theorem of the supplied
+manuscript, we obtain a fully dynamic $(1+\eps)$-approximate effective
+resistance oracle. Both an edge update and a query take
+$\exp(O((\log n)^{3/4}))=n^{o(1)}$ worst-case word operations.
+All answers are simultaneously correct with high probability against
+updates and queries chosen from the previous answers. Initialization
+costs $(m_0+n)n^{o(1)}$ for $m_0$ initial edges. A frozen Schur
+instance handles insertions by exposing their endpoints and buffering
+the edges. Each such version owns its entire recursive solver. Building
+the successor and replaying its inputs before switching versions makes
+the cost of a rebuild fit the worst-case budget at every level.
+\end{abstract}
+
+\section{The dynamic oracle}
+
+Let $G$ be an undirected multigraph on $n$ named vertices, with positive
+conductances and word-sized edge identifiers. An update inserts an
+edge or deletes a live ID. The graph may disconnect and reconnect.
+For $s\ne t$, $R_G(s,t)$ is the minimum flow energy of a unit demand
+from $s$ to $t$, with value $+\infty$ if the two vertices are disconnected.
+Set $R_G(s,s)=0$. Write $x=\log(2n)$. We use words of $\Theta(\log(2n))$
+bits and charge for multiword arithmetic.
+
+\begin{theorem}\label{thm:main}
+Fix constants $a,b,c>0$ and $0<\beta<1/10$. Suppose the number of
+initial edges plus the number of operations is at most $(2n)^a$.
+Each positive input conductance is a rational with at most $O(x^b)$ bits.
+For $x^{-\beta}\le\eps\le1$, there is an online oracle with preprocessing
+$(m_0+n)n^{o(1)}$ and worst-case time
+\[
+              \exp\!\bigl(O((\log(2n))^{3/4})\bigr)
+\]
+for \emph{each} update and \emph{each} query. For every adversary that
+chooses its next operation after seeing all its previous answers, with
+probability at least $1-(2n)^{-c}$, every finite answer belongs to
+$[R_G(s,t)/(1+\eps),(1+\eps)R_G(s,t)]$ and every disconnected query
+returns $+\infty$. The bounds include arbitrary initial density and
+polynomial weight ratios. They also cover the
+$\exp(O((\log n)^2))$ ratios in the preceding energy manuscript.
+The time allowances can be imposed as deterministic cutoffs, charging
+any cutoff violation to the failure event.
+\end{theorem}
+
+The proof uses Theorem 119, Section 30, of \cite{ak} as an input.
+That theorem allows any live native deletion and any new prescribed
+vertex. It supplies worst-case work polynomial in the reduction factor
+and worst-case public recourse polynomial in inverse accuracy and
+logarithms, with no power of the reduction factor in recourse. Its
+adversary observes the successive public weighted graphs and terminal
+labels. We also use its Lemma 66 for ordinary fully dynamic edge
+sparsification and the conductance split of \cite[Section 2]{energy}.
+The latter permits the use of the deletion theorem in small graphs
+far down the recursion. The source and proof of the split, including
+its adaptive hitting-set justification, are also in
+\cite[Section 2]{adaptiveenergy}.
+
+The distinction between computation and public edits determines the
+time bound. A level may spend $\poly(k)$ work on its own frozen graph,
+but it sends only $\operatorname{polylog}(n)$ edits per operation to its
+child. Each replacement has its own child and takes over after replaying
+the intervening operations. The cost of building its entire subtree is
+spread over the lifetime of the preceding version. Consequently a factor
+of $\operatorname{polylog}(n)$ per level suffices in the worst-case time
+recurrence~\eqref{eq:time}.
+
+\paragraph{Parameters.}
+Take $k=2^{\lceil x^{1/3}\rceil}$ and put
+\[
+ d_*=\left\lceil12x/\log k\right\rceil+4,\qquad
+ u=k^2,\qquad S=\left\lceil\exp(x^{3/4})\right\rceil .
+\]
+The weight tree uses hitting parameter $u$. The Schur compressor uses
+reduction factor $k$. Let $h_*=\lceil C_h\log(x+2)\rceil$ bound the
+weight-tree depth as justified below. Choose dyadic $\delta$ and integer
+$\ell$ with
+\begin{equation}\label{eq:accuracy}
+ \frac{\eps}{2C_\delta(d_*+1)}\le\delta\le
+ \frac{\eps}{C_\delta(d_*+1)},\qquad
+ \ell=\left\lceil C_\ell\sqrt{(d_*+1)(h_*+1)/\eps}\right\rceil .
+\end{equation}
+The fixed constants $C_\ell,C_\delta$ can absorb the absolute errors of
+the primitives. The quantity $x^{O(1)}$ includes fixed powers of
+$\ell,\delta^{-1}$ and the global word and confidence logarithms. All
+these powers are uniform across levels. A quantity polynomial in $k$
+will be accounted for separately. Direct solution covers bounded $n$.
+
+\section{A compression valid for a bounded number of operations}
+
+We first bound the physical weights passed from one level to the next.
+For a graph $F$ on a terminal set $T$ write $A=\SC(L_F,T)$. The
+voltage identity $y^\top Ay=\min_{z|_T=y}z^\top L_Fz$ also holds when
+components miss $T$. A spectral comparison on the terminal set
+preserves feasible demands and gives the reciprocal comparison of
+their minimum flow energies, by restriction to the common image and
+inversion there.
+
+\begin{lemma}[A fixed grid for a frozen graph]\label{lem:grid}
+Let a graph have at most $M$ initial edges with frozen conductance
+extremes $l,L$. Allow deletions and terminal changes. Suppose a
+positive published graph $H$ satisfies
+$(1-\delta)A\preceq L_H\preceq(1+\delta)A$ at a publication.
+The graph can be rounded to have positive edge weights in
+\[
+       [\delta l/(C(M+1)^3),\, C(M+1)L]
+\]
+with $O(\log(2/\delta))$ significant binary digits, at additional
+relative form error $O(\delta)$. After initialization the rounding has
+constant output edits per changed input pair. The same bounds hold if
+each frozen edge $e$ was subdivided into two edges of weight $2c_e$.
+\end{lemma}
+\begin{proof}
+Coalesce parallel output contributions by unordered pair. A positive
+pair has a surviving native path by the upper form bound and
+nonnegativity. That path has resistance at most $M/l$, also after
+subdivision. Thus $(y_i-y_j)^2\le(M/l)y^\top Ay$ on every such pair.
+There are at most $(3M)^2$ pairs because at most $3M$ native or
+subdivision labels have positive degree. A diagonal test gives
+$\deg_H(i)\le(1+\delta)A_{ii}\le(1+\delta)\deg_F(i)\le4(M+1)L$.
+Fix a power-of-two mesh $\Delta$ between $\delta l/(256(M+1)^3)$
+and $\delta l/(128(M+1)^3)$. If the publication lists parallel edges,
+choose a power of two $Q$ bounding the number of public edges throughout
+the run. Round each published coefficient down to a multiple of
+$\Delta/Q$ before summing by pair. This loses at most $\Delta$ per
+pair, and permits exact incremental integer sums on a common scale.
+For a publication already coalesced by pair, read its explicit pair
+coefficients directly. Round each pair sum down to a multiple of
+$\Delta$. Summing the preceding voltage inequality bounds the combined
+form loss by $2(3M)^2\Delta(M/l)A\preceq\delta A$. Round each remaining weight
+down with relative error at most $\delta$ to the stated significand
+length. Two-sided comparison gives the same kernel. These rules depend
+only on the frozen scale and the current pair weight. Reevaluate a
+changed pair in the coalesced dictionary and preserve its public ID if
+its rounded weight is unchanged. The finite-word output of the Schur
+primitive permits these dictionary operations in $x^{O(1)}$ word work.
+An empty real graph needs no edges or scale.
+\end{proof}
+
+\paragraph{Sparsifying the input once.}
+Partition native edge IDs by the dyadic interval $[w,2w)$ of their
+conductance. In each nonempty bucket round the normalized weights
+$c_e/w$ relatively to accuracy $\delta$ and apply the ordinary
+fully dynamic sparsifier of \cite[Lemma 66]{ak} with accuracy $\delta$.
+A previously unseen interval can start its empty instance with the
+sparse-input initialization of that lemma. To bound exported weights,
+coalesce within its bucket and round on a fixed mesh of order
+$\delta w/(n+1)^3$, with a sufficiently small absolute constant, then
+round the significands as above. Here there are at most $n^2$ pairs,
+each positive pair has a path of resistance at most $2n/w$, and its
+output weight is at most $O((m_0+q+1)w)$ through $q$ external
+operations, by the same diagonal test. Thus the root representation
+approximates the full graph within $1\pm O(\delta)$, by addition over
+buckets. This representation allows parallel IDs from different buckets.
+There are $x^{O(1)}$ intervals over the whole run since the input has
+polylogarithmic bit length. The total size is at most $n x^{O(1)}$,
+the preprocessing is $(1+n+m_0)x^{O(1)}$, and one external edge edit
+causes at most $x^{O(1)}$ work and edge edits in the worst case.
+Output-only use of the bucket sparsifiers is justified in
+Section~\ref{sec:adaptive}. Loops can be ignored.
+
+Take $M_0=\lceil n x^{C_0}\rceil$, increasing the fixed exponent or the
+leading constant to hold this root graph. For $M_i>S$ put
+\begin{equation}\label{eq:capacities}
+       M_{i+1}=\lceil M_i/\sqrt{k}\rceil,\qquad
+       J_i=\lfloor M_i/k^2\rfloor .
+\end{equation}
+Stop at the first $D$ with $M_D\le S$. For large $n$, $M_0\le (2n)^2$
+and each nonbottom capacity shrinks by at least $k^{1/3}$. Thus
+$D\le d_*$. Nonbottom capacities satisfy $M_i\gg k^2 x^A$ for every
+fixed $A$.
+
+\begin{lemma}[One frozen version]\label{lem:version}
+At capacity $M=M_i>S$, freeze a current graph with at most $M$ edges.
+A version can process $3J_i$ further insertions, deletions or
+two-vertex queries, maintaining an input graph for a \emph{single}
+child of capacity $M_{i+1}$. After pinning a query's two labels, the
+child's graph preserves its feasibility and energy within factor
+\[
+          \alpha=(1+C/\ell^2)^{h_*}\exp(C'\delta).
+\]
+The version's local initialization costs $(1+M)K$ and the local work
+per operation is at most $K$, with $K=\poly(k,\delta^{-1},\ell,x)$
+of fixed degree. Initialization supplies the child's initial graph in
+bulk. Every subsequent operation sends at most $g=x^{O(1)}$
+individual edge edits and at most one query to that child. Its live
+graph has at most $(1+M/k)x^{O(1)}\le M_{i+1}$ edges. These bounds
+hold at all relevant times on the event of successful primitive calls.
+\end{lemma}
+\begin{proof}
+Keep post-freeze insertions in an explicit buffer. Give each insertion
+a new incarnation, using its position in the input log if its external
+ID has been reused. Pin its two
+endpoints in the frozen representation before installing the edge.
+A deleted buffer ID is removed directly. A deleted frozen ID goes to
+the decremental representation. Pinning its endpoints as well costs
+two requests. Keep pins until this version retires. A query pins its
+two labels, even if they were queried in an older version. An input
+label absent from the frozen graph has a designated isolated
+occurrence. Thus an edge insertion contributes a constant number of
+requests and an exact buffer edit.
+
+\emph{The weight tree.}
+Run \cite[Lemmas 2.1 and 2.2]{energy} with the parameters $u,\ell$ on
+the frozen edges. At a split retain the joining wires and prescribe
+their endpoints in the children. The ordinary occurrence of a vertex
+in the lower child keeps its external name, and extra occurrences use
+distinct private names. The tree has at most $2^{h_*+1}=x^{O(1)}$
+nodes. It has $(1+M/u)x^{O(1)}$ initial wire and label requests.
+On its simultaneous hitting-set event it represents every later
+required-label demand within $(1+C/\ell^2)^{h_*}$. At each threshold
+the ends of a deleted high edge become anchors before it disappears.
+An interior walk therefore uses its initial transition rows up to its
+first anchor. This is why the same static success event applies to
+requests and deletions chosen from later answers.
+
+We need an individual-operation accounting for this tree. A root
+deletion reaches at most one copy of its ID per node. At that node
+its two endpoints can each acquire one wire between the two layers,
+shared across all cutoffs. A new wire endpoint or ordinary request
+has at most one copy in any given descendant. Equivalently, fix a
+descendant and follow its unique path up the tree. A request for an
+original vertex has a unique occurrence at the descendant; the new
+origins along this path are deletion endpoints. Marking a wire at an
+already visited occurrence only propagates copies of that name.
+Charging each origin to its descendants gives a polynomial in the
+node count, also if one counts repeated visits by keeping a visited
+flag per occurrence in this operation. Tables from construction store
+edge copies, initial high-graph occurrences and per-cutoff marks.
+Testing all cutoffs and installing each new wire takes
+$\poly(\ell,x)$ per visited occurrence. Degree marks and the static
+hitting sets are computed only at construction. Thus one root
+operation, including a query, causes $x^{O(1)}$ leaf operations and
+wire edits in the \emph{worst case}. Initial computation is
+$(1+M)\poly(u,\ell,x)$ by the cited lemmas. For a randomized static
+routine with expected bound $T$, cap a trial at $4T$ and retry a
+timeout independently $O(x)$ times. The probability of exhausting
+the trials is inverse polynomial with any fixed exponent. A union
+bound separately pays for any erroneous completed trial.
+
+\emph{A deletion instance in each leaf.}
+Charge every leaf to the enclosing capacity $M$. For each initial
+real edge $e=ab$ introduce a fresh vertex $z_e$ and the simple edges
+$az_e,z_eb$ of weight $2c_e$. A native deletion removes the two
+halves by two primitive operations. The series pair carries the same
+current on each half at zero demand on $z_e$, and its energy is
+exactly the original energy. Additional subdivision terminals remain
+private labels of this version's child graph.
+
+Use $\Theta(M)$ local vertex slots in each nonempty leaf. There are
+at most $3M$ initially incident real names. The initial prescribed
+names and all later leaf operations through the end of this version,
+even if requests concentrate in this one leaf, number at most
+\begin{equation}\label{eq:horizon}
+       x^{O(1)}(1+M/u+3J_i)=O(M/k).
+\end{equation}
+New external labels can therefore be assigned unused slots at first
+mention, using a dictionary fixed for this version. Add a disjoint
+matching of $M$ edges on fresh dummy vertices, with a weight in the
+leaf's normalized range. For example $12(M+1)$ total slots suffice
+for large $n$. The leaf now has $\Theta(M)$ edges and vertices,
+even when it started with few edges. Its prescribed-label and
+operation budgets in Theorem 119 with reduction $k$ both cover
+\eqref{eq:horizon}. An empty leaf simply carries requested isolates.
+
+The initial positive conductances of each leaf have ratio at most
+\begin{equation}\label{eq:leafratio}
+       B_*=\exp\!\bigl(O(\ell(\log u+\log\ell+\log(x+2)))\bigr).
+\end{equation}
+We verify below that $B_*\le M^{1/4}$ for every nonbottom $M$.
+After a common dyadic rescaling, the limited significands of the
+native split weights give integer weights of $O(\log M)$ bits,
+including the series and dummy edges. Apply Theorem 119 at accuracy
+$\delta$, using the global confidence logarithm in its bounds.
+The output and the number of its public edits are bounded respectively
+by $(1+M/k)x^{O(1)}$ and $x^{O(1)}$ per primitive operation. Its
+local work bounds are $(1+M)K$ initially and $K$ per operation,
+up to increasing a fixed polynomial. The positive output contains
+no edge between a dummy component and a real vertex by the kernel
+comparison. Restrict it to real labels. An unused isolated slot
+may be omitted until a label is requested. Apply Lemma~\ref{lem:grid}
+in original units, using this leaf's frozen real extremes.
+
+\emph{Forwarding the result.}
+The child receives the union of the compressed leaves, live wires
+and live buffer. They share precisely the designated interface
+labels. The number of leaves multiplies the two preceding bounds
+by at most $x^{O(1)}$. The buffer has at most $3J_i$ edges. This
+gives the size and the worst-case edit bound in the lemma, since
+$\sqrt{k}$ dominates every fixed power of $x$. Key a rounded leaf edge
+by its leaf and unordered pair of external labels. Give distinct keys
+to wires and buffer incarnations. Compute net changes per operation
+from the touched dictionary entries. Deliver removals before insertions, including for weight
+replacements. Intermediate edge counts fit the same capacity.
+Isolated names are represented by lookup, and a query uses the
+designated occurrences of its original support. The version finishes
+all its forwarded edge edits before forwarding the demand.
+
+For correctness, fix the flow currents on the buffer and wires and
+the divergences at all interfaces. Within each leaf the minimum
+energy on those labels is preserved to factor $\exp(O(\delta))$,
+including feasibility. Minimize the sum over the interface
+assignments. This charges the largest leaf error once. The same
+composition at each weight split yields the claimed factor
+$\alpha$. Keeping a subdivision vertex in a leaf output allows the
+minimization to set its external demand to zero. Summing the local
+construction and operation costs over the polylogarithmically many
+nodes proves the work bounds.
+\end{proof}
+
+\paragraph{Weight range on every recursive input.}
+The deamortization below builds and replays several versions at a
+given depth. Bound the conductances of \emph{all} their inputs at once.
+Let $l_i,L_i$ enclose every positive weight occurring at depth $i$
+on the prefix, omitting empty collections. The root bucket construction
+gives $\log(L_0/l_0)=O(x^{b}+x)$, increasing the constant if needed.
+In a weight tree of depth at most $h_*$, each native leaf minimum
+is at least $l_i\exp(-C h_*\log(\ell+2))$, and its maximum is at most
+$L_i$. A wire has weight between its generating node's maximum and
+$O((M_i+1)\ell^2)L_i$. The buffer copies a current input weight.
+Applying Lemma~\ref{lem:grid} to all real leaf outputs gives
+\begin{equation}\label{eq:weightgrowth}
+ \log(L_{i+1}/l_{i+1})
+  \le \log(L_i/l_i)+
+     O\bigl(\log(M_i+1)+h_*\log(\ell+2)+\log(1/\delta)\bigr)
+  \le \log(L_i/l_i)+O(x).
+\end{equation}
+These estimates enclose the outputs of \emph{different} versions with
+the same interval, including intermediate child states during replay.
+
+For a formal induction, when the input log ratio is at most
+$x^{\max(2,b)+2}$, the $3/4$ geometric shrinkage of the log ratio in
+\cite[Lemma 2.2]{energy} gives depth at most $h_*$ for a fixed
+sufficiently large $C_h$. The native leaf bound of that lemma is
+\eqref{eq:leafratio}. Since $d_*=O(x^{2/3})$ and
+$\ell=O(x^{1/3+\beta/2}\sqrt{\log(x+2)})$, it satisfies
+\[
+ \log B_*=O\bigl(x^{2/3+\beta/2}\sqrt{\log(x+2)}\bigr)
+               =o(x^{3/4}).
+\]
+Thus $B_*\le M_i^{1/4}$ whenever $M_i>S$. Finite significands
+add only $O(\log(x+2))$ bits to the common-scale integer length.
+The local weight hypothesis is established before invoking the
+Schur theorem at that level. Now \eqref{eq:weightgrowth} proves
+the input log-ratio bound at the next level, since
+$O(x^b+x+d_*x)<x^{\max(2,b)+2}$ for sufficiently large $n$.
+Absolute binary exponents through the hierarchy also have magnitude
+$x^{O(1)}$ by the same separate upper and lower bounds. Common
+power-of-two rescalings are undone when exporting a leaf.
+
+\section{Building, replaying and switching whole versions}
+
+The interface at every depth is a dynamic graph with a \emph{scalar
+query answer}. Each frozen version has a separate child oracle.
+A child receives only the graph changes from its owning version.
+This ownership makes it possible to switch to an already current
+replacement in constant time, even if its entire Schur graph differs
+from that of its predecessor.
+
+\begin{lemma}[Calendar for a bounded-lifetime solver]\label{lem:calendar}
+Suppose a version can serve $3J$ operations from its snapshot, has a
+total initialization allowance $B$ on that snapshot, and can finish
+each subsequent operation in time $V$. Its initialization includes
+all descendant initialization. With a persistent dictionary for the
+input graph it yields a continuing oracle with initialization $B$
+and worst-case time
+\[
+               3V+\lceil B/J\rceil+O(\log N)
+\]
+per operation, up to absolute constants for bookkeeping. Here $N$
+bounds the horizon and the number of allocated words polynomially.
+Randomized versions use independent private tapes.
+\end{lemma}
+\begin{proof}
+Initialize one active version at time zero. A tick is one incoming
+operation, including a query. Save the immutable input root just after
+each positive multiple $s$ of $J$ and start its successor job from
+that root. The job at $s$ follows this calendar.
+\[
+\begin{array}{c|l}
+ \text{incoming ticks} & \text{work on the version frozen at }s\\ \hline
+ s+1,\ldots,s+J       & \text{build from its snapshot in }J\text{ equal work allowances}\\
+ s+J+1,\ldots,s+2J    & \text{replay two recorded operations in order per tick}\\
+ s+2J+1,\ldots,s+3J   & \text{serve the next operations as active version.}
+\end{array}
+\]
+At tick $s+J+j$ the log is complete through $s+J+j\ge s+2j$
+for $1\le j\le J$. At $s+2J$ the version has therefore processed
+exactly the first $2J$ post-snapshot operations. Switch its handle
+after the outgoing version has answered that tick, and retire the
+outgoing handle. The first active version serves through time $3J$.
+At every subsequent tick there are at most one active operation,
+two replay operations, and one construction allowance. Log queries
+with their input pair. Discard a replay answer and use the recorded
+next input, including when the original input was chosen from a
+different version's answer.
+
+A path-copy balanced dictionary with a stored enumeration root
+supports an immutable snapshot by handle. Enumeration and construction
+are done in the job's allowance. A word-RAM computation can be suspended
+between instructions, including a recursive bulk initialization.
+No descendant of the outgoing handle is migrated to the successor.
+Retired arenas can be kept to the end of a polynomial horizon. Every
+allocated word has already been charged to work, so discarding a
+handle needs no synchronous scan or recursive destruction.
+\end{proof}
+
+Define the continuing oracle at depth $i<D$ by applying
+Lemma~\ref{lem:calendar} to Lemma~\ref{lem:version} with $J=J_i$.
+Build one continuing oracle at depth $i+1$ from the new version's
+initial child graph. It starts with a single active version of its
+own. Later its logical clock advances only on operations sent by
+this owner, including while the owner replays its log. Distinct
+versions can have unrelated child terminal sets and unrelated
+switch times. At a query, finish all edge edits sent to the child
+and then ask it the query. It pins those labels in whichever version
+is serving at that tick. The input graph of the child is current
+even if the preparatory edge edits triggered a child switch.
+
+\paragraph{Bottom level and accuracy.}
+The bottom oracle stores its input graph explicitly, ignoring unnamed
+isolates. For a query check connectivity in this graph. For a
+connected pair ground one vertex of its component and solve its
+Laplacian system for demand $\vc_s-\vc_t$. Return the energy,
+rounded to relative error at most $\delta$. For a disconnected pair
+return $+\infty$, and for $s=t$ return zero. There are at most
+$M_D\le S$ edges and $2M_D$ nonisolated vertices. Clearing the common
+dyadic weight denominator and using fraction-free elimination gives
+$\poly(M_D,x)$ bit or word work, by Hadamard's determinant bound
+and the weight bounds above. A dictionary enumeration takes time
+proportional to the present graph up to logarithmic factors. The
+bottom initialization only builds the input dictionary.
+
+Consider an actual query and follow the serving version at each depth.
+Each is current for the graph sent by its parent. The pin, update
+and query order in Lemma~\ref{lem:version} compares the \emph{same}
+demand at consecutive depths. Each original support vertex keeps its
+demand on its designated occurrence. Extend the demand by zero to
+every extra copy and subdivision name.
+The root sparsifier contributes one factor $\exp(O(\delta))$ and the
+scalar rounding contributes another. By composition, the ratio in
+either direction between the returned finite value and the true
+energy is bounded by
+\[
+           \exp\!\left(O\bigl(Dh_*/\ell^2+(D+1)\delta\bigr)\right)
+              \le 1+\eps
+\]
+using \eqref{eq:accuracy} and $\log(1+\eps)\ge\eps/2$. The feasible
+demands agree at each step. Testing connectivity at the bottom thus
+suffices for the infinite answer. The serving versus standby choice
+does not add an approximation factor, since only one version at each
+depth contributes to the answer.
+
+\section{Feedback, worst-case work and initialization}\label{sec:adaptive}
+
+\paragraph{Using an output-adaptive primitive.}
+An invocation of Theorem 119 may receive later inputs that depend on
+its earlier public weighted graphs and terminal labels. Keep every
+instance private to its owner, and use exactly these publications at
+its interface. Extract the net change from its preceding dictionary,
+in a canonical order on the affected public IDs and names. Local
+temporary edit order, private walks and guard tests are never inputs
+to another oracle. The public diff can be obtained by collecting
+the touched entries while processing a primitive operation, then
+comparing their old and final values. All subsequent choices use the
+resulting net dictionary. Fresh external names for a version's private
+copies may be allocated from counters keyed by the version and its
+public input labels. Calendar deadlines and build allowances are fixed.
+An early finish idles until its designated deadline.
+
+To check the failure probability, consider first the abstract schedule
+with atomic calls on the recorded inputs, before imposing running-time
+cutoffs. At the birth of a particular invocation, condition on its
+creation history and initial graph. Its tape is fresh. Given the coins
+of the remaining algorithm and the external strategy, independent of
+that fresh tape conditional on the history, their interaction with this
+invocation can be simulated from its successive publications. The
+simulation includes queries answered below it, their effect on future
+external choices, and any building, replaying or retiring copies.
+In particular a candidate under construction supplies no public timing
+or intermediate data that can select its next input. Conditional on
+the creation history, the probability of failure is therefore at most
+the primitive's output-adaptive failure probability. Integrate over
+the other coins. For the static weight tree the success property holds
+for all future required labels at once, conditional on its snapshot.
+Apply the same argument at the births of the ordinary edge sparsifiers.
+This argument applies to every \emph{actual} invocation and uses no
+conditioning on its final stream.
+
+Use a common confidence parameter $N=(2n)^{C_N}$ dominating the
+polynomial horizon, number of calls and global word ranges for
+names, counters and normalized single-word operands. Multiword inputs
+are handled as above. For clarity, in applying Section 30 of \cite{ak}
+the \emph{vertex count} is the $\Theta(M_i)$ local slot count. Its
+population parameter is $Z=C(1+\lceil n_{\rm loc}/k\rceil+P_*)$.
+The estimates for its reporting rates and per-tick work use a fixed
+polynomial in $\log N$ and $\delta^{-1}$, and in $k$ for work.
+Thus its confidence logarithm can be taken globally without enlarging
+the slot count or the term $n_{\rm loc}/k$. In our nonbottom calls
+$\log N=O((\log M_i)^{4/3})$ and the actual normalized native
+conductances are polynomial in $M_i$. In particular there is no
+large weight-ratio extension of Theorem 119 in this argument.
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Let $B_i$ bound a single continuing-oracle initialization at depth
+$i$, including its descendants, and $U_i$ its worst-case cost for
+one subsequent operation. With a uniform increase in $K$ to include
+dictionary work, Lemma~\ref{lem:version} gives
+\[
+       B_i\le (M_i+1)K+B_{i+1},
+       \qquad B_D\le (M_D+1)x^{O(1)} .
+\]
+The geometric decrease of $M_i$ implies $B_i=O((M_i+1)K)$.
+In particular the work quota to construct an \emph{entire} new
+version on one incoming tick is $O(k^2K)$ since
+$J_i\ge M_i/(2k^2)$.
+
+Serving one operation of a single version, including all of its
+recursion, costs at most $K+(g+1)U_{i+1}$. The active and replay
+operations in Lemma~\ref{lem:calendar} give the \emph{individual}
+operation recurrence
+\begin{equation}\label{eq:time}
+     U_i\le C k^2 K+3(g+1)U_{i+1},
+        \qquad U_D\le\poly(S,x).
+\end{equation}
+The local computation polynomial is paid as an additive term at
+each depth. Only the public edit count and the constant number of
+serving and replay operations multiply the child's cost. Iterating
+\eqref{eq:time} gives
+\[
+ \begin{aligned}
+ U_0
+  &\le (D+1)[3(g+1)]^D\,\bigl(Ck^2K+\poly(S,x)\bigr)\\
+  &\le \exp\!\left(O\!\left(x^{2/3}\log(x+2)+x^{1/3}
+                                      +x^{3/4}\right)\right)
+   = \exp(O(x^{3/4})).
+ \end{aligned}
+\]
+An external update invokes the root at most $x^{O(1)}$ times after
+the ordinary input sparsifier; a query invokes it once. This proves
+the stated worst-case bound. Root and input preprocessing together
+cost $(m_0+n+1)n^{o(1)}$. In particular $q$ operations take
+$(m_0+n+q)n^{o(1)}$ total work.
+
+Formally stop the analysis at a generous polynomial cap on calls
+and allocated records. Choose local inverse-polynomial failure
+probabilities so their sum up to this cap is at most $(2n)^{-c}$.
+The preceding bounds on the good event imply a polynomial total
+number of calls and allocated records for the prescribed horizon,
+strictly below the cap for large $n$. All constants in the exponents
+of $k$ and in the soft recourse bounds are fixed. One can first take
+the polynomial stopping exponent larger than $a+O(1)$ and then
+increase the fixed confidence constants; the displayed
+subpolynomial asymptotic is unchanged. Couple the actual
+instruction-sliced computation to the abstract schedule up to its
+first exceeded allowance. On the good event every construction and
+every operation meets its budget, so all deadlines are met. A failed
+run can enter a bounded-cost default mode. This proves the simultaneous
+time and answer guarantees.
+\end{proof}
+
+\paragraph{Sparse energy queries.}
+The same proof allows demands with $x^{O(1)}$ nonzero entries of
+$x^{O(1)}$ bits. Pin their support as one external query, finish the
+edits, and pass the unchanged demand to the child. The factors in
+\eqref{eq:horizon} and $g$ grow by fixed powers of $x$. The bottom
+tests the demand sum in each component, returning $+\infty$ if
+any sum is nonzero, and otherwise computes the grounded energy.
+The same worst-case exponent and preprocessing bound follow.
+
+\begin{thebibliography}{9}
+\bibitem{ak} \emph{Recourse for Dynamic Schur Complements Against an
+Adaptive Adversary}. Supplied manuscript,
+\nolinkurl{adaptive-schur-arbitrary-k.tex}. Lemma 66 and Theorem 119
+(Section 30, \emph{Arbitrary reduction factors and native deletions}).
+\bibitem{energy} \emph{Fully Dynamic Approximate Energy Queries in
+Almost-Linear Total Time}. Supplied manuscript,
+\nolinkurl{fully-dynamic-approximate-energy.tex}, Section 2.
+\bibitem{adaptiveenergy} \emph{Fully Dynamic Electrical Energy Queries
+Against an Adaptive Adversary}. Earlier manuscript,
+\nolinkurl{fully-dynamic-adaptive-energy.tex}. Lemmas 1.2, 2.1, 2.2 and
+4.2 and the adaptive use of the conductance split.
+\end{thebibliography}
+\end{document}

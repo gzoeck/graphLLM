@@ -1,0 +1,39 @@
+
+\section{Congestion Minimization and Multi-commodity Flow}
+
+\label{sec:multiflow}
+In this section, we show new algorithms for computing multi-commodity
+flows. To avoid confusion, we call the maximum multi-commodity flow
+problem as \emph{maximum throughput flow} problem.
+\begin{theorem}
+\label{thm:multiflow}In undirected vertex-capacitated graphs with
+$n$ vertices and $m$ edges, there are
+\begin{enumerate}
+\item a $\polylog(n)$-approximate algorithm for maximum throughput flow with
+$k$ commodities in $\tilde O(n^2)$ time, and
+\item \textup{a $\polylog(n)$}-approximate algorithm for maximum concurrent
+flow with $k$ commodities in $\tilde O((n+k)n\log C)$ time where
+$C$ is the ratio of largest finite capacity to smallest finite capacity. 
+\end{enumerate}
+\end{theorem}
+
+In fact, the algorithm above for maximum concurrent flow with $k$
+commodities gives us an explicit flow-path decomposition of the multi-commodity
+flow. Therefore, we obtain the following using standard randomized
+rounding technique (proven in \Cref{sec:multiflow_proof}).
+\begin{corollary}
+\label{cor:cong min}In undirected vertex-capacitated graphs with
+$n$ vertices and $m$ edges, there is a \textup{$\polylog(n)$}-approximate
+algorithm for congestion minimization with $k$ demand pairs in $\tilde O((n+k)n\log C)$
+time where $C$ is the ratio of largest finite capacity to smallest
+finite capacity. 
+\end{corollary}
+
+At the high-level, our algorithms are based on multiplicative weight
+update framework for computing flow problems as used previously in
+\cite{GargK07,Fleischer00,Karakostas08,Madry10}. Our approach is
+essentially the same as the approximate max flow algorithm in vertex-capacitated
+graphs by Chuzhoy and Khanna \cite{ChuzhoyK19}. We give the proof
+of \Cref{thm:multiflow} in \Cref{sec:multiflow_proof} as we just follow
+the known technique in literature. 
+

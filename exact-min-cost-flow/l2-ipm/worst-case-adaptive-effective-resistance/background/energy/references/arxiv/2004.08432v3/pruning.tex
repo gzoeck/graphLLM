@@ -1,0 +1,371 @@
+
+
+\section{Expander Pruning with Worst-case Update Time}
+\label{sec:pruning}
+
+In this section, we present an \emph{expander pruning} algorithm with
+\emph{worst-case }update time for, roughly speaking, maintaining an
+expander under edge deletions.  
+This is the crucial primitive for the blackbox reduction  in \Cref{sec:worst_case_blackbox} for algorithms with worst-case update time.
+
+Our  main result is summarised in   \Cref{thm:wc prune edge} below, which  
+is an improvement of \cite[Theorem 5.1]{NanongkaiSW17} that
+gives an algorithm for the same purpose. The improvement is twofold: first of all,  our algorithm works in arbitrary graphs and not just
+on constant degree graphs; secondly,
+  quantitatively our algorithm dominates
+\cite[Theorem 5.1]{NanongkaiSW17} in both running time and all
+quality guarantees. 
+\begin{theorem}
+[Worst-Case Expander Pruning]\label{thm:wc prune edge}
+\label{lem:expanderPruning}
+There exists a parameter $\gamma=2^{O(\sqrt{\log m})}$
+and a deterministic algorithm 
+that can preprocess a connected multi-graph $G=(V,E)$ with $m$
+edges in $O(m)$  time so that, given a sequence of $\sigma=(e_{1},\dots,e_{k})$
+of $k$ online edge deletions and a parameter $\phi\ge 1/\gamma$,
+the algorithm maintains an edge set $P\subseteq E$ with the following
+properties. Let $G_{i}$ be the graph $G$ after the edges $e_{1},\dots,e_{i}$
+have been deleted from it; let $P_{0}=\emptyset$ be the set $P$
+at the beginning of the algorithm, and for all $0<i\le k$, let $P_{i}$
+be the set $P$ after the deletion of $e_{1},\dots,e_{i}$. Then, the following statements hold
+for all $1\le i\le k$: 
+\begin{itemize}
+\item $P_{i-1}\subseteq P_{i}$,
+\item $|P_{i}|\le i\gamma$, $|P_i \setminus P_{i-1}| \le \gamma$,
+\item $P_{i}=E$ when $i\ge m/\gamma$.
+\item If $G_0$ was a $\phi$-expander, then there is a set $W_i\subseteq P_i$
+such that $G_{i}-W_i$ has only one connected component $C$ which is
+not an isolated vertex, and $C$ is a $(1/\gamma)$-expander.
+\end{itemize}
+The worst-case time for updating
+$P_{i-1}$ to $P_{i}$ is $O(\gamma)$ for each $i$.
+\end{theorem}
+
+We will prove   a variant of the theorem when
+we only maintain a set of nodes instead of edges, which is summarised in \Cref{thm:wc prune node}. But, let's first show how 
+\Cref{thm:wc prune node} could be applied to prove the main result of the section~(\Cref{thm:wc prune edge}).
+\begin{lemma}
+\label{thm:wc prune node}
+There exists a parameter $\gamma=2^{O(\sqrt{\log m})}$ and  a deterministic algorithm such that,
+given the adjacency list of a connected multi-graph $G=(V,E)$
+with $m$ nodes, a sequence of $\sigma=(e_{1},\dots,e_{k})$ of $k$
+online edge deletions, and a parameter $\phi\ge1/\gamma$
+as input, the   algorithm
+maintains a  vertex set $P\subseteq V$ with the following properties.
+Let $G_{i}$ be the graph $G$ after the edges $e_{1},\dots,e_{i}$
+have been deleted from it; let $P_{0}=\emptyset$ be the set $P$
+at the beginning of the algorithm, and for all $0<i\le k$, let $P_{i}$
+be the set $P$ after the deletion of $e_{1},\dots,e_{i}$. Then, the following holds 
+for all $1\le i\le k$:
+\begin{itemize}
+\item $P_{i-1}\subseteq P_{i}$;
+\item $\vol(P_{i})\le i\gamma$;
+\item $P_{i}=V$ when $i\ge m/\gamma$;
+\item If $G$ is a $\phi$-expander, then there is a set $Q\subseteq P$
+such that $G_{i}[V\setminus Q]$ is a $(1/\gamma)$-expander. 
+\end{itemize}
+The worst-case time for updating $P_{i-1}$ to $P_{i}$ is $O(\gamma)$
+for each $i$. 
+\end{lemma}
+
+\begin{proof}
+[Proof of \Cref{thm:wc prune edge}]Given \Cref{thm:wc prune node},
+we can prove \Cref{thm:wc prune edge} as follows. Given a graph $G=(V,E)$
+with $m$ edges, we construct in time $O(m)$ a $\Delta$-reduction
+graph $G'=(V',E')$ of $G$ where $\Delta=9$. So $G'$ is a constant
+degree graph and $|V'|=\Theta(m)$. Note that each edge $e=(u,v)\in E$
+has a corresponding edge $e'\in E'$ connecting super-nodes $X_{u}$
+and $X_{v}$ of $G'$. We make a pointer between $e$ and $e'$ for
+each $e\in E$. Then, we apply \Cref{thm:wc prune node} on $G'$ and
+maintain a set $P'\subseteq V'$ of nodes in $G'$. Let $\gamma'=2^{O(\sqrt{\log m})}$ be
+the parameter $\gamma$ in \Cref{thm:wc prune node} when the input
+is $G'$. To maintain a set $P\subseteq E$ of edges in $G$, we just let 
+$P$   contain all edges $e\in E$ such that the corresponding edge
+$e'\in E'$ is incident to $P'$. Now, we prove the correctness.
+
+Let $P_{i}$ and $P'_{i}$ be the sets $P$ and $P'$ after the $i$-th
+edge deletion. First, $P_{0}=P'_{0}=\emptyset$. Next, we have $P_{i-1}\subseteq P_{i}$
+because $P'_{i-1}\subseteq P'_{i}$. Next, we have $|P_{i}|\le\vol(P'_{i})\le i\gamma'$.
+Also, when $i\ge m/\Theta(\gamma')$, $P_{i}=E$ as $P'_{i}=V$. On
+each step, the algorithm from \Cref{thm:wc prune node} takes $O(\gamma')$
+time. Additionally, the time for updating $P_{i}$ from $P_{i-1}$
+is at most $O(1)\cdot|P'_{i} \setminus P'_{i-1}|=O(\gamma')$. This is where
+we exploit the fact that $G'$ has constant degree.
+
+It remains to prove the statement about the expansion guarantee. Suppose
+$G$ is a $\phi$-expander where $\phi\ge1/\gamma$,
+then we know that $G'$ is also an $\Omega(\phi)$-expander by \Cref{prop:delta-reduction prop}.   
+By \Cref{thm:wc prune node}, we have that there is a set $Q'\subseteq P'$
+of nodes in $G'$ such that $G'_{i}[V'-Q']$ is a $(1/\gamma')$-expander. 
+
+We let $Q$ contain all edges $e\in E$ such that the corresponding
+edge $e'\in E'$ is incident to $Q'$. Note that $Q\subseteq P$.
+Moreover, $G_{i}[V\setminus Q]$ has only one connected component $C$ which is
+not an isolated vertex. Observe that this connected component $C$
+can be obtained from $G'_{i}[V'\setminus Q']$ by contracting all nodes
+in the same super-node. As contraction never decreases conductance
+and $G'_{i}[V' \setminus Q']$ is a $(1/\gamma')$-expander, we have that $C$
+must be a $(1/\gamma')$-expander. By setting the parameter $\gamma=\Theta(\gamma')$
+appropriately, we obtain \Cref{thm:wc prune edge}.
+\end{proof}
+
+Hence, the remaining part of the section is   to prove  \Cref{thm:wc prune node}. The main idea
+is to apply \Cref{thm:amortized prune} repeatedly as already
+done in Section 5.2 of \cite{NanongkaiSW17}. However, our analysis
+is arguably cleaner.
+
+
+\paragraph{Setting up.}
+Before describing the algorithm, we start with some notations. When
+\Cref{thm:amortized prune} is given $G=(V,E)$, $\sigma$, and $\phi$
+as the input, we let $(X,P)=\prune_{\phi}(G,\sigma)$ denote the
+output where $X=G[V \setminus P]$ is an $\phi/6$-expander if $G$ initially
+is a $\phi$-expander. 
+
+Let $G$ be an input graph of \Cref{thm:wc prune node} with $m$ nodes.
+Let $\phi\ge1/2^{O(\sqrt{\log m})}$ be the conductance parameter
+from \Cref{thm:wc prune node}. Throughout the sequence $\sigma=(e_{1},\dots,e_{k})$
+of edge deletions, let $G_{\tau}$ denote the graph after the $\tau$-th
+deletion and $\sigma_{[\tau,\tau']}=(e_{\tau},\dots,e_{\tau'})$.
+Let $G_{0}$ be the graph $G$ before any deletion. Let $T=\phi m/10$,
+$\ell=\left\lceil \sqrt{\log m}\right\rceil $ and $\Delta=T^{1/\ell}$.
+For convenience, assume that $T$ is such that $\Delta$ is a integer.
+We claim that we can assume the number of edge deletions is at most
+$T$, i.e., $k\le T$. We will prove this claim at the end.
+
+In our algorithms, there will be $\ell+1$ \emph{levels.} For each
+$1\le i\le\ell+1$, let $\phi_{i}=\phi/6^{i}$. We maintain a level-$i$
+graph $X^{i}$ and a level-$i$ pruning set $P^{i}$. Let $X_{\tau}^{i}$
+and $P_{\tau}^{i}$ denote $X^{i}$ and $P^{i}$ after the $\tau$-th
+deletion. We define $X_{0}^{i}=G_{0}$ and $X_{\tau}^{0}=G_{\tau}$.
+For any time step $\tau<T$, we let $\round_{i}(\tau)=\left\lfloor \frac{\tau}{T/\Delta^{i}}\right\rfloor \cdot T/\Delta^{i}$
+be the biggest multiple of $T/\Delta^{i}$ which is at most $\tau$.
+Notice that $\round_{\ell}(\tau)=\tau$, and $\round_{0}(\tau)=0$
+as $\tau<T$. 
+
+\paragraph{The algorithm.}
+
+For each level $i\in\{1,\dots,\ell\}$, if $\tau\le T/\Delta^{i}$
+or $\tau\neq\round_{i}(\tau)$, we just define $(X_{\tau+1}^{i},P_{\tau+1}^{i})=(X_{\tau}^{i},P_{\tau}^{i})$.
+Otherwise, when $\tau=\round_{i}(\tau)$ and $\tau>T/\Delta^{i}$,
+we ensure that we have finished executing 
+\[
+(X_{\tau}^{i},P_{\tau}^{i})=\prune_{\phi_{i-1}}\left(X_{\tau}^{i-1},\sigma_{[\max\{0,\round_{i-1}(\round_{i-1}(\tau)-1)\}+1,\round_{i}(\tau-1)]}\right).
+\]
+For $i=\ell+1$, for every $\tau$, we execute
+\[
+(X_{\tau}^{\ell+1},P_{\tau}^{\ell+1})=\prune_{\phi_{\ell}}\left(X_{\tau}^{\ell},\sigma_{[\tau,\tau]}\right).
+\]
+ Let $P$ denote our output pruning set and $P_{\tau}$ be the set
+$P$ after time step $\tau$. $P$ is simply the union of all $P_{\tau}^{i}$
+for all $i$ and $\tau$ that have been computed. We ensure that when
+we finished computing $P_{\tau}^{i}$, we already include $P_{\tau}^{i}$
+into $P_{\tau}$. This completes the description of the algorithm.
+Now, we analyze the algorithm.
+
+\paragraph{Analysis.}
+
+For any $\phi$ and $\tau$, we say that $X$ is \emph{an induced
+$\phi$-expander of time $\tau$ }if $\Phi_{X}\ge\phi$ and $X=G_{\tau}[U]$
+for some $U\subseteq V$. From this definition and by \Cref{thm:amortized prune},
+we have the following fact:
+
+\begin{fact}
+\label{fact:induced expander}For any $\phi,\tau,\tau'$ where $\tau\le\tau'$,
+suppose that $X$ is an induced $\phi$-expander of time $\tau$ and
+$(X',P')=\prune_{\phi}(X,\sigma_{[\tau+1,\tau']})$. Then $X'$ is
+an induced $\phi/6$-expander of time $\tau'$. 
+\end{fact}
+
+\begin{lemma}
+Suppose $G_{0}$ is a $\phi$-expander. Then, for any $1\le\tau<T$,
+we have
+\begin{itemize}
+\item for $i\in\{1,\dots,\ell\}$, $X_{\tau}^{i}$ is an induced $\phi_{i}$-expander
+of time $\max\{0,\round_{i}(\round_{i}(\tau)-1)\}$.
+\item for $i=\ell+1$, $X_{\tau}^{i}$ is an induced $\phi_{i}$-expander
+of time $\tau$. That is, $\Phi_{G_{\tau}[V(X_{\tau}^{\ell+1})]}\ge\phi_{\ell+1}$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+We prove by induction on $\tau$ and $i$. For each $i\in\{1,\dots,\ell\}$,
+if $\tau\le T/\Delta^{i}$, then $X_{\tau}^{i}=G_{0}$ which is an
+induced $\phi$-expander of time $0$. Now, assume $\tau>T/\Delta^{i}$,
+and so $\round_{i}(\round_{i}(\tau)-1)\ge0$. When $\tau\neq\round_{i}(\tau)$,
+we have $X_{\tau}^{i}=X_{\round_{i}(\tau)}^{i}$ which is an induced
+$\phi_{i}$-expander of time $\round_{i}(\round_{i}(\tau)-1)$ by
+induction. When $\tau=\round_{i}(\tau)$, we have
+\[
+(X_{\tau}^{i},P_{\tau}^{i})=\prune_{\phi_{i-1}}\left(X_{\tau}^{i-1},\sigma_{[\max\{0,\round_{i-1}(\round_{i-1}(\tau)-1)\}+1,\round_{i}(\tau-1)]}\right).
+\]
+By induction hypothesis, $X_{\tau}^{i-1}$ is an induced $\phi_{i-1}$-expander
+of time $\max\{0,\round_{i-1}(\round_{i-1}(\tau)-1)\}$. By \Cref{fact:induced expander},
+$X_{\tau}^{i}$ is then an induced $\phi_{i}$-expander of time $\round_{i}(\tau-1)=\round_{i}(\round_{i}(\tau)-1)$
+as $\tau=\round_{i}(\tau)$. When $i=\ell+1$, as $X_{\tau}^{\ell}$
+is an induced $\phi_{\ell}$-expander of time $\max\{0,\round_{i}(\round_{i}(\tau)-1)\}=\tau-1$
+and $(X_{\tau}^{\ell+1},P_{\tau}^{\ell+1})=\prune_{\phi_{\ell}}(X_{\tau}^{\ell},\sigma_{[\tau,\tau]})$,
+so we have $X_{\tau}^{\ell+1}$ is an induced $\phi_{\ell+1}$-expander
+of time $\tau$.
+\end{proof}
+
+\begin{lemma}
+Suppose $G_{0}$ is a $\phi$-expander. For any $\tau$, there is
+$Q_{\tau}\subseteq P_{\tau}$ where $G_{\tau}[V \setminus Q_{\tau}]$ is a $2^{-O(\sqrt{\log m})}$-expander. 
+\end{lemma}
+
+\begin{proof}
+Observe that $V-V(X_{\tau}^{\ell+1})\subseteq P_{\tau}$ and $\Phi_{G_{\tau}[V(X_{\tau}^{\ell+1})]}\ge\phi_{\ell+1}=\phi/6^{\ell+1}$.
+By setting $Q_{\tau}=V \setminus V(X_{\tau}^{\ell+1})$ for each $\tau$, we
+are done.
+\end{proof}
+\begin{lemma}
+The worst-case update time is $O((\Delta\log m)/\phi_{\ell}^{2})=O((T^{1/\ell}\log m)6^{2\ell}/\phi^{2})=2^{O(\sqrt{\log m})}$.
+\end{lemma}
+
+\begin{proof}
+For $i\le\ell$, by \Cref{thm:amortized prune}, the time for executing
+$$(X_{\tau}^{i},P_{\tau}^{i})=\prune_{\phi_{i-1}}\left(X_{\tau}^{i-1},\sigma_{[\max\{0,\round_{i-1}(\round_{i-1}(\tau)-1)\}+1,\round_{i}(\tau-1)]}\right)$$
+is at most $O\left(\frac{T\log m}{\Delta^{i-1}\phi_{i-1}^{2}}\right)$ and $\vol(P_{\tau}^{i})=O\left(\frac{T}{\Delta^{i-1}\phi_{i-1}^{2}}\right)$.
+Additionally, the time for including the output $P_{\tau}^{i}$ into
+$P$ is $O(|P_{\tau}^{i}|)$, and the time for constructing $X_{\tau}^{i}=X_{\tau}^{i-1}-P_{\tau}^{i}$
+is $O(\vol(P_{\tau}^{i}))$. In total, this takes $O\left(\frac{T\log m}{\Delta^{i-1}\phi_{i-1}^{2}}\right)$.
+
+We will distribute the work above evenly into each time step between
+time $\round_{i}(\tau-1)+1$ and $\round_{i}(\tau)$. As $\round_{i}(\tau)=\tau$
+and so $\round_{i}(\tau-1)\le\tau-T/\Delta^{i}$, the work on each
+step is at most $O\left(\frac{T\log m}{\Delta^{i-1}\phi_{i-1}^{2}}\right)/(T/\Delta^{i})=O(\Delta\log m/\phi_{i-1}^{2})$
+in worst-case. For $i=\ell+1$, executing $\prune_{\phi_{\ell}}(X_{\tau}^{\ell},\sigma_{[\tau,\tau]})$,
+including $P_{\tau}^{\ell+1}$ into $P$, and constructing $X_{\tau}^{\ell+1}$
+take $O\left(\log m/\phi_{\ell}^{2}\right)$ per step. Hence, the worst-case
+update time for each time step is $\sum_{i=1}^{\ell}O(\Delta\log m/\phi_{i-1}^{2})+O(\log m/\phi_{\ell}^{2})=O(\Delta\log m/\phi_{\ell}^{2})$
+because $\sum_{i\le\ell}1/\phi_{i}^{2}=O(1/\phi_{\ell}^{2})$. 
+\end{proof}
+\begin{lemma}
+For any time $\tau$, $P_{\tau-1}\subseteq P_{\tau}$ and $\vol(P_{\tau})\le\tau2^{O(\sqrt{\log m})}$.
+\end{lemma}
+
+\begin{proof}
+It is obvious that $P_{\tau-1}\subseteq P_{\tau}$ because we never
+remove any vertex out of $P$. Next, we bound $\vol(P_{\tau})$. Fix
+$i$. Let $\tau_{a}=\round_{i-1}(\round_{i-1}(\tau)-1)$. We bound
+$\vol(\bigcup_{\tau'=1}^{\tau_{a}}P_{\tau'}^{i})$ and $\vol(\bigcup_{\tau'=\tau_{a}}^{\tau}P_{\tau'}^{i})$. 
+
+To bound $\vol(\bigcup_{\tau'=1}^{\tau_{a}}P_{\tau'}^{i})$, observe
+that if $\tau_{a}>0$, then $\tau_{a}\ge T/\Delta^{i-1}$. So we assume
+$\tau_{a}\ge T/\Delta^{i-1}$. Between $\tau'\in[1,\tau_{a}]$, the
+number of times we compute a new $P_{\tau'}^{i}$ is $O(\frac{\tau_{a}}{T/\Delta^{i}})$.
+Each such $P_{\tau}^{i}$ has volume $\vol(P_{\tau}^{i})=O((\frac{T}{\Delta^{i-1}}\log m)/\phi_{i-1}^{2})$.
+So $\vol(\bigcup_{\tau'=1}^{\tau_{a}}P_{\tau'}^{i})=O((\tau_{a}\Delta\log m)/\phi_{i-1}^{2})=\tau2^{O(\sqrt{\log m})}$
+as $\tau_{a}\le\tau$. To bound $\vol(\bigcup_{\tau'=\tau_{a}}^{\tau}P_{\tau'}^{i})$,
+the number of time steps $\tau'\in[\tau_{a},\tau]$ we compute a new
+$P_{\tau'}^{i}$ is $|\{\tau'\mid\tau'=\round_{i}(\tau')\}|=O(\Delta)$.
+Each such $P_{\tau}^{i}$ has volume $\vol(P_{\tau}^{i})=O((\tau\log m)/\phi_{i-1}^{2})$.
+So $\vol(\bigcup_{\tau'=\tau_{a}}^{\tau}P_{\tau'}^{i})=O((\tau_{a}\Delta\log m)/\phi_{i-1}^{2})=\tau2^{O(\sqrt{\log m})}$.
+Summing up over all $i$, we are done.
+\end{proof}
+It remains to prove that the assumption that $k\le T$ is without
+loss of generality.
+\begin{proposition}
+We can assume the number of edge deletions is at most $T$, i.e.,
+$k\le T$. Also $P_{\tau}=V$ when $\tau\ge m/2^{O(\sqrt{\log m})}$.
+\end{proposition}
+
+\begin{proof}
+We partition $V$ into sets $V_{1},\dots,V_{T}$ where $|V_{i}|=\gamma=2^{O(\sqrt{\log m})}$.
+After each step $\tau$, we artificially add $V_{\tau}$ into $P$.
+This does not affect the correctness of any claim above, but additionally,
+we have that once $\tau\ge m/\gamma$, then $P_{\tau}=V$. In particular,
+when $\tau\ge T\ge m/\gamma$, we can just stop our algorithm as there
+is nothing to be done further.
+\end{proof}
+
+
+
+\endinput
+
+
+\subsection{Amortized Uniform Degree Pruning}
+
+Previous subsections show how to maintain an expander under edge deletions,
+while minimizing the worst-case update time.
+Here we show that when allowing for amortized update time,
+we can not just maintain an expander 
+but we can also make sure 
+that the minimum degree of the expander does not change too much.
+
+We now show how to extend \Cref{thm:amortized prune},
+so it also guarantees that the minimum degree of the expander 
+does not decrease too much.
+The idea is to first prune out low degree nodes
+and then perform the expander pruning to maintain an expander.
+By expansion property we are able to show that the second pruning does not decrease the degree too much.
+
+\begin{lemma}[Uniform Degree Expander Pruning]
+\label{lem:uniformDegreeNodePruning}
+Let $G = (V,E)$ be a $\phi$-expander with $m$ edges and minimum degree $\Delta$.
+There is a deterministic algorithm with access to adjacency lists of $G$,
+such that given an online sequence of edge deletions in $G$,
+can maintain a \emph{pruned set} $P \subset V$
+such that the following property holds.
+Let $G_i,P_i$ be the graph and set $P$ after $i$ edge deletions
+and $\Delta$ be the minimum degree of $G_0$, i.e. the initial graph before any deletions.
+We have for all $i$
+\begin{enumerate}
+\item $P_0 = \emptyset$, $P_{i} \subset P_{i+1}$
+\item $\vol(P_i) \le 30 i/\phi$
+\item $G_i[V \setminus P_i]$ is a $\phi/6$ expander or an empty graph.
+\item $\min\deg G_i \ge \phi\Delta/18 $.
+\end{enumerate}
+The total time for updating $P_0,...,P_k$ is $O(k \phi^{-2} \log m)$.
+\end{lemma}
+
+\begin{proof}
+The algorithm works as follows.
+Let $G_i$ be the graph $G$ after the $i$th edge deletion.
+After each such edge deletion,
+we also repeatedly remove all nodes with degree less than $\Delta/3$
+until all nodes have degree at least $\Delta/3$.
+Let $G'_i$ be the resulting graph.
+We then inform the pruning algorithm \Cref{thm:amortized prune} 
+of all the deleted edges
+and obtain a set of pruned nodes $P_i$.
+Instead of $P_i$, the actual output of our algorithm will be $Q_i$, 
+which is the union of $P_i$ and all nodes that we removed because of too small degrees.
+
+For any node $v$ consider the cut when cutting $v$,
+then by expansion guarantee
+$$
+\frac{\deg_{G'_i[V \setminus P_i]}(v)}
+{\min\{\vol_{G'_i\{V \setminus P_i\}}(v), \vol_{G'_i\{V \setminus P_i\}}(V \setminus v)\}} 
+\ge 
+\phi/6.
+$$
+Here $G'_i\{V \setminus P_i\}$ is the graph $G'_i[V \setminus P_i]$, 
+except that we add self-loops to each node 
+such that $\deg_{G'_i}(v) = \deg_{G'_i\{V \setminus P_i\}}(v)$.
+Thus we have
+$\deg_{G'_i[V \setminus P_i]}(v) \ge \Delta \phi / 18$.
+
+Note that a node is only removed after at least $\frac{2}{3}\Delta$ edge deletions occured.
+And the removal of a node is equivalent to $\Delta/3$ edge deletions.
+Thus we can bound 
+$$
+\vol(Q_i) 
+\le 
+10i/\phi + 10i/\phi \sum_{k \ge 0} \left(\frac{\Delta/3}{\frac{2}{3}\Delta}\right)^k
+=
+10i/\phi + 10i/\phi \sum_{k \ge 0} \left(\frac{1}{2}\right)^k
+=
+10i/\phi + 20i/\phi
+=
+30i/\phi
+$$
+
+Finally, consider the complexity of the algorithm.
+Per real edge deletion to $G$, 
+we have on average $2$ further edge deletions because of pruning low degree nodes.
+Hence the complexity of the pruning algorithm increases only by a constant factor, 
+which is hidden in the $O(\cdot)$ notation.
+
+\end{proof}

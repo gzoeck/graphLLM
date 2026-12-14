@@ -1,0 +1,149 @@
+
+\newpage
+\section{Fully Dynamic Expander Hierarchy}
+\label{sec:dynamic_expander_decomposition}
+%{\color{red}Things remains to do: (1) update $\alpha$ and $\phi$ accordingly; (2) add reference to theorems in previous sections; (3) tune some constants and other parameters;}
+
+In this section, we will show an algorithm that maintains an expander hierarchy
+of an unweighted simple graph that undergoes edge insertions and deletions. We
+will always use $G$ to denote the current graph.
+%The dynamic graph $G$ that we will be dealing with has $n$ vertices, and we let $m$ to be an upper bound of the number of edges in $G$ at any time, and we assume that $m=\poly(n)$ holds at any time. 
+%For brevity, in this section we will refer to a \phied as a \emph{$\phi$-decomposition}, and refer to a \phiep as a \emph{$\phi$-partition}.
+Our main result in this section is the following theorem:% and its corollary.
+\begin{theorem}
+\label{thm:dynamic_R_tree}
+There is a randomized algorithm, that, given a fully dynamic unweighted graph
+$G$ on $n$ vertices (undergoing adaptive edge insertions and deletions),
+explicitly maintains, with high probability, a
+$(2^{-O({\log^{1/2}n})},2^{-O(\log^{3/4}n)})$-expander hierarchy of $G$ in
+amortized update time $2^{O(\log^{3/4} n)}$.
+\end{theorem}
+%\begin{corollary}
+%There is a randomized algorithm that, given a fully dynamic graph $G$ on $n$ vertices (undergoing adaptive edge insertions and deletions), maintains, with high probability, a tree flow sparsifier for $G$ of quality $2^{-O(\log^{3/4}n)}$ in amortized update time $2^{O(\log^{3/4} n)}$.
+%\end{corollary}
+
+\iffalse
+We first introduce the following definition that will be used
+throughout the section. Given a pair of graphs $G_1=(V_1,E_1)$ and
+$G_2=(V_2,E_2)$, we define the \emph{recourse} $\re(G_1,G_2)$ between $G_1$ and
+$G_2$ to be the number of updates that is needed\thatchaphol{wrong definition}
+to transform graph $G_1$ into $G_2$, where an update can be the insertion or
+deletion of an edge, or the insertion or deletion of an isolated vertex.
+Therefore, if the graphs $G_1$ and $G_2$ share a subgraph induced by
+$V'\subseteq V_1\cap V_2$, namely $E_{G_1}(V')=E_{G_2}(V')$, then
+$\re(G_1,G_2)\le|\Gamma_{G_1}(V')|+|E_{G_1}(V_1\setminus
+V')|+|\Gamma_{G_2}(V')|+|E_{G_2}(V_2\setminus V')|$, since we can delete all
+vertices of $V_1\setminus V'$ and all their incident edges in $G_1$, and then
+insert all vertices of $V_2\setminus V'$ and their incident edges in $G_2$.
+\fi
+
+Fix $\phi=2^{-\Theta(\log^{3/4}n)}$, $\psi=2^{\Theta(\log^{1/2} n)}$,
+$\alpha=1/\poly(\log n)$ and let $L=\log_{\psi}(n^2)=\Theta(\log ^{1/2}n)$. We
+emphasize that these parameters are fixed throughout this section. (However, we
+will use parameter $\alpha'$ and $\phi'$ as parameters that can depend on the
+cluster $U$ we are referring to.)
+
+We use the following lemma, whose proof is deferred to Section~\ref{apd:dynamic_expander_decomposition}.\thatchaphol{refer to the right sections.}
+ 
+\begin{lemma}[Fully Dynamic Expander Decomposition]
+\label{lem:fully_dynamic_expander_decomposition}
+There is a randomized algorithm that, given any unweighted graph $G$ that
+initially contains $m$ edges, undergoing a sequence of at most
+$O(\phi\vol(G)/(38^{L}\cdot\psi/\alpha))$ adaptive insertions and deletions of
+edges and isolated vertices, such that $|V(G)|\le n$ and $|E(G)|\le \poly(n)$
+always holds,
+%\thatchaphol{why do you need this? $n^{O(1)}$ ok?},
+maintains an $(\alpha/38^{L},\phi/38^{L})$-expander decomposition in amortized update time $\tilde{O}(\psi\cdot 38^{2L}/(\alpha\phi^2))$ and pre-processing time $\tilde{O}(m/\phi)$. %Moreover, after $k$ updates, the number of new boundary edges is $O(k\psi)$.
+Moreover, if we denote by $G'_t$ the contraction graph of $G$ after the $t^{th}$ update with respect to the decomposition maintained by the algorithm, then for each $k\ge 1$, $\sum_{t=1}^k\re(G'_t,G'_{t+1})\le O(k\cdot 38^{L}\cdot\psi/\alpha)$,
+%\thatchaphol{From this statement, the ``recourse'' algorithm can update $G'_i$ to $G'_{i+1}$ in a much worse way that edit distance. You need to bound the ``recourse'', not the edit distance.}
+%\thatchaphol{can handle any length of update sequence?}
+where $\re(G_1,G_2)$ is the number of updates that  to transform graph $G_1$ into $G_2$.
+\end{lemma}
+
+We now complete the proof of Theorem~\ref{thm:dynamic_R_tree} using
+Lemma~\ref{lem:fully_dynamic_expander_decomposition}. Throughout the proof, we
+denote $\rho=38^{L}\cdot(\psi/\alpha)$, so $\rho=2^{\Theta(\log^{1/2} n)}$.
+
+
+The algorithm proceeds in phases, and in each phase, we process the next
+$f=\lfloor\phi m/\rho^{O(\log^{1/4} n)}\rfloor$ updates on $G$, where $m$ is
+the volume of the current graph $G$ (that is, the graph at the end of the last
+phase). Now we describe each phase in detail. We first preprocess the current
+graph by computing an $(\alpha,\phi)$-EH $\tset$ of $G$ using the algorithm in
+Theorem~\ref{thm:decomp}, as follows. We denote $G^0=G$, and we sequentially
+compute, for each $i=0,1,2,\ldots,$ an $(\alpha,\phi)$-expander decomposition
+of $G^i$, and then denote $G^{i+1}$ as the contraction graph of $G^{i}$ with
+respect to the decomposition of $G^i$, until some graph $G^t$ contain no edges.
+We denote by $\dep(\tset)$ the depth of $\tset$. Note that $\dep(\tset)$ may
+change as $G$ undergoes updates. But since for each $0\le i\le \dep(\tset)-1$,
+$\vol(G^{i+1})\le \tilde O(\phi)\cdot \vol(G^{i})$ always holds (from the
+definition of an $(\alpha,\phi)$-expander decomposition), we know that
+$\dep(\tset)\le O(\log^{1/4}n)$ holds throughout the algorithm.
+
+We now show how to maintain $\tset$ within a phase. Upon an update on $G$, we
+first update $G^0$ accordingly so that $G^0=G$ always holds, and then, for each
+$0\le i\le \dep(\tset)-1$, we maintain an
+$(\alpha/38^{L},\phi/38^{L})$-decomposition of $G^{i}$ using the algorithm of
+Lemma~\ref{lem:fully_dynamic_expander_decomposition}, and maintain $G^{i+1}$ as
+the contracted graph with respect to the partition. We now describe how to
+maintain the $(\alpha,\phi)$-decomposition of the graphs
+$G^0,G^1,\ldots,G^{\dep(\tset)-1}$. Upon an update on $G$, the graphs are
+maintained sequentially in this order. The graph $G^0$ is maintained so that
+$G^0=G$ always holds, and we also use the algorithm in Lemma
+\ref{lem:fully_dynamic_expander_decomposition} to maintain an
+$(\alpha/38^{L},\phi/38^{L})$-decomposition $\uset^0$ of $G^{0}$. Since
+$f\le o(\phi m/\rho)$, the $(\alpha/38^{L},\phi/38^{L})$-decomposition
+$\uset^0$ of $V(G^0)$ is valid throughout this
+phase. %Put in other words, upon each update throughout this phase, we do not need to recompute $\uset^0$ from scratch.
+The graph $G^1$ is then maintained as the contraction graph of $G^0$ with
+respect to $\uset^0$. We now describe the maintenance of $G^i$, which amounts
+to the maintenance of an $(\alpha/38^{L},\phi/38^{L})$-decomposition of graph
+$G^{i-1}$. This is done in stages. In each stage, we apply the algorithm in
+Lemma \ref{lem:fully_dynamic_expander_decomposition} to handle the next
+$\lfloor\phi m'/\rho\rfloor$ updates on $G^i$, which is called the
+\emph{length} of the stage, where $m'$ is the volume of the graph $G^i$ at the
+beginning of the stage. Upon the current update on $G$, we assume that the
+decompositions $\uset^0,\uset^1,\ldots,\uset^{i-2}$ are already maintained up
+to this update.
+%We distinguish between two cases, based on whether or not the decomposition $\uset^{i-2}$ of $V(G^{i-2})$ has been recomputed from scratch upon the current update. We first assume that this is not the case. 
+We compare the new graph $G^{i-1}$ with the old one before the current update,
+and denote by $\re$ the recourse between these two graphs. If $\re$ is less
+than the length of the current stage, then we feed a sequence of $\re$ udpates
+(the updates needed transform the old $G^{i-1}$ to the new $G^{i-1}$) to the
+run of the algorithm of Lemma \ref{lem:fully_dynamic_expander_decomposition} in
+the current stage. Note that this may force the current stage of $G^i$ to be
+completed and start a new stage. If $\re$ is at least the length of the current
+stage, then we terminate the current stage and start a new stage by recomputing
+$\uset^{i-1}$ from scratch.
+%We now consider the case where the decomposition $\uset^{i-2}$ of $V(G^{i-2})$ is recomputed from scratch. In this case we terminate the current stage of maintaining $\uset^{i-1}$ as well, and recompute $\uset^{i-1}$ from scratch based on the new $G^{i-1}$. Then we terminate the current stage and start a new stage by recomputing $\uset^{i-1}$ from scratch.
+%Note that, from Lemma~\ref{lem:fully_dynamic_expander_decomposition}, one update in $G_0$ may cause amortized $O(\rho)^{i}$ updates in $G^{i}$. 
+%\thatchaphol{Need much longer proof. This is seriously too sloppy. And I think it is wrong now. should be $\poly(\psi)^i$ or something like that.}
+%Therefore, it is possible that, when an update in $G^0$ comes, the number of updates caused in $G^i$ is greater than $\phi \vol(G^i)/12$. 
+%In this case, we simply terminate the current stage and recompute an $(\alpha,\phi)$-decomposition by from scratch  for $G^i$, using Theorem \ref{thm:strong_expander_decomposition}.
+We then maintain $G^i$ as the contraction graph of $G^{i-1}$ with respect to
+the decomposition $\uset^{i-1}$. This completes the description of maintaining
+$\uset^{i-1}$ and $G^i$. From
+Lemma~\ref{lem:fully_dynamic_expander_decomposition}, it is clear that at any
+time in this phase, the $(\alpha/38^{L},\phi/38^{L})$-EH that we maintain is
+valid.%\thatchaphol{need a proof.}
+
+We now proceed to bound the amortized update time. Clearly, it takes $O(1)$ time to update $G^0$.
+We first consider the amortized update time that is devoted to maintaining decomposition $\uset^0$ (and $G^1$).
+At the beginning of each phase, from Theorem~\ref{thm:decomp} the time needed for recomputing the expander hierarchy is $\tilde O(m/\phi)$. We charge this uniformly to all updates handled in this phase (recall that there are a total of $f=\Omega(\phi m/\rho^{O(\log^{1/4}n)})$ of them), so each update is charged $\rho^{O(\log^{1/4} n)}/\phi^2=2^{O(\log^{3/4} n)}$.
+On the other hand, from Lemma \ref{lem:fully_dynamic_expander_decomposition}, the amortized update time for maintaining the decomposition $\uset^0$ is $\tilde{O}(\psi\cdot 38^{2L}/(\alpha\phi^2))=2^{O(\log^{3/4} n)}$.
+For each $1\le i\le \dep(\tset)$, the analysis for the amortized update time for maintaining $\uset^i$ and $G^{i+1}$ is similar to the analysis for $\uset^0$ and $G^{1}$. 
+%Recall that we are guaranteed that, for each $1\le i\le \dep(\tset)$, $\vol(G^i)\le \tilde{O}(\phi/\alpha)\vol(G^{i-1})$. Therefore, $\vol(G^i)\le \tilde O(\phi/\alpha)^i\cdot m$.
+Consider a stage for maintaining $\uset^i$, and let $m'$ be the volume of $G^i$ at the beginning of this stage.
+We first assume for simplicity that we have not terminate the stage in the middle and recompute $\uset^i$ from scratch. 
+Then at the beginning, the time for recomputing the decomposition $\uset^i$ is at most $\tilde O(m'/\phi)$. We charge this uniformly to the updates (on $G^{i}$) handled in this stage (recall that there are a total of $\Omega(\phi m')$ of them), so each update is charged $\tilde O(1/\phi^2)=2^{O(\log^{3/4} n)}$. From Lemma~\ref{lem:fully_dynamic_expander_decomposition}, the amortized update time (with respect to the updates on $G^i$) for maintaining $\uset^i$ is $\tilde{O}(\psi\cdot 38^{2L}/(\alpha\phi^2))=2^{O(\log^{3/4} n)}$. Therefore, the total amortized update time (with respect to the updates on $G^i$) within a stage is $2^{O(\log^{3/4} n)}$.
+Note that, from Lemma~\ref{lem:fully_dynamic_expander_decomposition}, one update in $G^0$ may cause amortized $O(\rho)^{i}$ updates in $G^{i}$. 
+Therefore, the amortized update time with respect to update on $G$ is $2^{O(\log^{3/4} n)}\cdot O(\rho)^{i}=2^{O(\log^{3/4} n)}$.
+We now consider the case where a stage is terminated in the middle, and the decomposition $\uset^i$ is recomputed from scratch. Note that this is caused by large recourse between the graph $G^{i-1}$ before and after an update. We transfer the charge on the updates in the terminated stage to the amount of recourse (which is also the update needed on $G^i$), and since the recourse is larger than the length of the current stage, each unit of recourse is charged at most $O(1/\phi^2)=2^{O(\log^{3/4} n)}$. On the other hand, the time for recomputing $\uset^{i}$ is also uniformly charged to the amount of recourse, so each unit of recourse is again charged at most $2^{O(\log^{3/4} n)}$.
+Therefore, from the charging scheme, and since one update in $G^0$ may cause $O(\rho)^{i}$ recourse in $G^i$, we conclude that the amortized update time for maintaining $\uset^i$ is $2^{O(\log^{3/4} n)}$.
+%say that a new sub-phase is saturated if upon an update on $G$, the process for maintaining $G^i$ is forced to start an new phase and another one after it is completed. Recall that in this case we abort the current sub-phase and simply recompute an $(\alpha,\phi)$-decomposition.
+%Therefore, if no new sub-phase is saturated, then one update in $G^0$ creates at most $O(\psi)^i$ updates in $G^i$, and the total update time is $\tilde O(\psi^{i}\cdot \psi \cdot6^{2L}/\alpha)=2^{O(\log^{3/4} n)}$ from Lemma~\ref{lem:fully_dynamic_expander_decomposition}.
+%If a new phase is saturated (which means $\phi m'/12\le O(\psi)^i$), then recomputing its $(\alpha,\phi)$-decomposition takes time $O(\phi m'/\alpha)=O(\phi \cdot(\psi^{i}/\phi)/\alpha)=O(\psi^{i}/\alpha)$.
+%Note that $O(\psi)^{\dep(\tset)}=2^{O(\log^{3/4} n)}$ always holds, so after $f$ updates to $G$, each graph in $\{G^i\}_{1\le i\le \dep(\tset)-1}$ may encounter at most $f\cdot O(\psi)^{\dep(\tset)}\le o(\phi m)$ updates in total.
+Altogether, since $\dep(\tset)=O(\log^{1/4}n)$ throughout, we conclude that the amortized update time for maintaining the $(\alpha/38^L,\phi/38^L)$-EH is $2^{O(\log^{3/4} n)}$.
+
+It remains to prove \Cref{lem:fully_dynamic_expander_decomposition}. We first describe useful subroutines that we need in \Cref{apd:dynamic_expander_decomposition} and then describe the algorithm for \Cref{lem:fully_dynamic_expander_decomposition} and prove its correctness in \Cref{sec:dyn decomp proof}.

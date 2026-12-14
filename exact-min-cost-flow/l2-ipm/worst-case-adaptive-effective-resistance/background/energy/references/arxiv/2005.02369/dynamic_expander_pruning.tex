@@ -1,0 +1,396 @@
+
+%\newpage
+\section{Fully Dynamic Expander Pruning}
+\label{sec:dynamic_expander_pruning}
+
+In this section we prove the following theorem, which generalizes Theorem 1.3 in~\cite{SaranurakW19expander}. 
+
+
+% $\phi \leq \alpha \leq 1/4$
+
+\begin{theorem}[Fully Dynamic Expander Pruning]
+\label{thm:dynamic_expander_pruning} Let $0 \leq \alpha, \phi \leq 1$ and $\alpha/\phi \leq w \leq 3/(5\phi)$. There is a deterministic algorithm that given a graph $G = (V,E)$, a cluster $U \subseteq V$ such that $G[U]^{w}$ is an $\phi$-expander, and an online sequence of $k \le \phi \vol_{G[U]^{w}}(U)/120$ edge updates, where each update is an edge insertion or deletion for which at least one of the endpoints is contained in $U$, maintains a pruned set $P \subseteq U$ of vertices such that the following property holds. For each $1\le i\le k$,  let $G_i=(V,E_i)$ be the graph after the $i$th update, and denote by $P_i$ the set $P$ after the $i$-th update. We have 
+	\begin{enumerate}
+		\item $P_0=\emptyset$, and $P_i\subseteq P_{i+1}$.
+		\item $\vol_{G[U]^w}(P_i)\le 32i/\phi$, and $|E_{G}(P_i, U \setminus P_i )| \leq 16 i$.
+		%\item the cluster $V\setminus P_i$ is $(1/4)$-boundary-linked in $G_0$; and
+		\item $|E_G(P_i, V \setminus U)| \leq 16i/\alpha.$
+		\item The graph $G_i[U \setminus P_i]^{w}$ is an $(\phi/38)$-expander. 
+		%\item for any partition $(A,B)$ of $V\setminus P_i$ such that $\vol_{G_0}(A)\le \vol_{G_0}(B)$, we have $|E_{G_0}(A,B)|-|E^-_i(A,B)|\ge (\phi/6)\cdot(\vol_{G_0}(A)+|E^+_i(A,B)|)$; as a corollary, the graph $G^-_i\{V\!\setminus\! P_i\}$ is an $(\phi/6)$-expander, where $G^-_i=(V,E\setminus E^-_i)$.
+	\end{enumerate}
+	Moreover, the total running time for updating $P_1,\ldots,P_k$ is $O(k \log m/\phi^2)$.
+\end{theorem}
+
+
+While the proof of Theorem~\ref{thm:dynamic_expander_pruning} is similar to the proof of Theorem 1.3 in~\cite{SaranurakW19expander}, there are subtle differences as we need to work with a cluster in a graph and not the whole graph, and more importantly, we need to show that a stronger notion of a graph defined on a cluster remains an expander. 
+
+%Before we prove the lemma, we first introduce some useful notation on flows that will be used throughout the section.
+%
+
+
+%%%%%%% ---- Details of Unit Flow Algorithm that should move to Appendix ----- %%%
+
+%We will also use the \emph{Unit-Flow} algorithm introduced in~\cite{henzinger2017local} as a subroutine. We only briefly introduce the Unit-Flow algorithm here. For a more detailed description, we refer the readers to the original paper~\cite{henzinger2017local} or the appendix of~\cite{SaranurakW19expander}. In this section we will only consider flow problems $\Pi=(\Delta, T, \capacity)$ where $T(v)=\deg_G(v)$ for all $v\in V$ and $\capacity(e)=2/\phi$ for all $e\in E$.
+%Given a flow problem $\Pi=(\Delta, T, \capacity)$, a \emph{pre-flow} $f$ is a feasible routing of $\Pi$ except that the conditions $\{f(v)\le T(v)\}_{v\in V}$ are not necessarily all satisfied. We say that a node $v$ has \emph{excess} in a pre-flow $f$ of $\Pi$ if $f(v)>T(v)$.
+%
+%Given a graph $G = (V,E)$, an integer $h$, and a source function $\Delta$, the Unit-Flow algorithm maintains a pre-flow $f$ and a labeling $l: V\to\{0,\ldots,h\}$ on vertices of $G$, with the following invariants:
+%\begin{enumerate}
+%\item If $l(u)>l(v) + 1$ for some edge $(u,v)\in E$, then the edge $(u,v)$ is saturated in the direction from $u$ to $v$, i.e., $f(u,v) = 2/\phi$.
+%\item If $l(u)\ge 1$, then the sink capacity of vertex $u$ is saturated, i.e., 
+%$f(u)=\Delta(u)+\sum_{u}f(v,u)\ge\deg(u)$.
+%\end{enumerate}
+%We say that a tuple $(\Delta, f, l)$ is a \emph{G-valid state} if it satisfies the above invariants. One propety of the Unit-Flow algorithm is that an intermediate state in the execution of the Unit-Flow algorithm has to be a \emph{G-valid state}. Furthermore, we say that $(\Delta, f, l)$ is a \emph{G-valid solution} if it satisfies the following additional condition.
+%\begin{enumerate}[resume]
+%\item If $l(u)<h$, then there is no excess mass at $u$, i.e., $f(u)=\Delta(u)+\sum_u f(v,u)\le \deg(u)$.
+%\end{enumerate}
+%Another propety of the Unit-Flow algorithm is that the terminating state has to be a G-valid solution. Note that from the last two invariants, we know that, in a G-valid solution, $1\le l(u)<h$ implies that $f(u) = \deg(u)$.
+%
+%We will use the following lemma in~\cite{SaranurakW19expander}.
+%\begin{lemma}[Lemma 3.4 in~\cite{SaranurakW19expander}]
+%\label{lem:unit_flow}
+%Given a graph $G = (V,E)$ where $m = |E|$, a parameter $h$ and a G-valid state $(\Delta, f, l)$ where $\sum_{u\in V}\Delta(u)\le 3m/2$, \emph{Unit-Flow} outputs a G-valid solution $(\Delta, f', l')$ and a set $S\subseteq V$ such that one of the following two cases happens:
+%\begin{enumerate}
+%\item $S=\emptyset$, and $f'$ is a feasible flow for $(\Delta,T,\capacity)$; or
+%\item $S\ne\emptyset$ is a level cut, i.e., $S=\{u\in V \mid l'(u)\ge k\}$ for some $k\ge 1$. Moreover, the number of edges $(u,v)\in E(S,V\setminus S)$ such that $-2/\phi\le  f'(u,v)<2/\phi$ is at most $\frac{5\vol(S)\cdot \ln2m}{h}$. Note
+%these edges include all the edges across the cut except the edges that are saturated in the direction from the endpoint in $S$ to the endpoint in $V\setminus S$.
+%\end{enumerate}
+%\end{lemma}
+
+
+%%%%% ------------ end of Unit Flow material to move to appendix ------------
+
+
+Our algorithmic construction behind Theorem~\ref{thm:dynamic_expander_pruning} uses Incremental Flow algorithm from Lemma~\ref{lem: incrementalFlow} as a subroutine. Concretely, let $G=(V,E)$ be a graph and let $U \subseteq V$  be a cluster that is $G[U]^{w}$ is an $\phi$-expander. Let $\Pi = (\Delta,T,c)$ be a flow problem defined on $G[U]^{w}$ with $\Delta(v) = 0$ for all $v \in U$, $T(v) = \deg_{G[U]^{w}}(v)$ for all $v \in U$ and $c(e) = 2/\phi$ for all $e \in E(G[U]^{w})$. We give $G[U]^{w}$ and $\Pi$ as inputs to the Incremental Flow algorithm of Lemma~\ref{lem: incrementalFlow}. 
+
+We next show how to handle updates in $G$. Consider the insertion or deletion of an edge $e=(u,v)$ in $G$ for which at least one of the endpoints is contained in $U$. For each endpoint $w \in \{u,v\}$ of $e$ such that $w \in U$, we add $8/\phi$ unit of source mass at $w$, i.e., we set $\Delta(w) = \Delta(w) + 8/\phi$, and pass these source injecting operations to Incremental Flow. This completes the description of an iteration and the algorithm.
+
+
+%In the following we will define a sequence of flow problems $\Pi_i=(\Delta_i,T,\capacity)$ that share the same sink function and the same edge capacities. Specifically, for each vertex $v\in V$, $T(v)=\deg(v)$, and for each edge $e\in E$, $\capacity(e)=2/\phi$. The algorithm proceeds in iterations. At the beginning of the $i$th iteration, we are given a subset $P_{i-1}\subseteq V$ of vertices and a $G\{V\!\setminus\!P_{i-1}\}$-valid state $(\Delta_{i-1}, f_{i-1}, l_{i-1})$. In the $i$th iteration we handle the $i$th update by computing a new subset $P_{i}\subseteq V$ that will be proved to satisfy all conditions in Lemma~\ref{pro:dynamic_flow}, together with a $G\{V\!\setminus\!P_{i}\}$-valid state $(\Delta_i, f_i, l_i)$ for future iterations.
+%Initially, we set $P_0=\emptyset$, $\Delta_{0}(v)=0$ and $l_0(v)=0$ for all $v\in V$, and $f_0(u,v)=0$ for all $(u,v)\in E$.
+
+%We now describe the $i$th iteration of the algorithm. At the beginning we are given a set $P_{i-1}\subseteq V$ of vertices and a $G\{V\!\setminus\!P_{i-1}\}$-valid state $(\Delta_{i-1}, f_{i-1}, l_{i-1})$. Assume that the update is the insertion or the deletion of an edge $e=(u,u')$. We add $8/\phi$ unit of demand to both $u$ and $u'$, namely we set $\Delta_{i}(u)=\Delta_{i-1}(u)+8/\phi$ and  $\Delta_{i}(u')=\Delta_{i-1}(u')+8/\phi$. For all other vertices $v\in V$, we set $\Delta_{i}(v)=\Delta_{i-1}(v)$.
+%We then run the Unit-Flow algorithm on $G\{V\setminus P_{i-1}\}$ with the tuple $(\Delta_{i}, f_{i-1}, l_{i-1})$. From Lemma~\ref{lem:unit_flow}, we obtain a subset $Q_i\subseteq (V\setminus P_{i-1})$, a $G\{V\!\setminus\! (P_{i-1}\cup Q_i)\}$-valid state $(\Delta_i,f_{i},l_i)$, and a feasible flow $f_i$ for the source function $\Delta_i$. We then set $P_i=P_{i-1}\cup Q_i$. This completes the description of an iteration, and also completes the description of the algorithm.
+
+We next verify that the above algorithm satisfies the properties of Theorem~\ref{thm:dynamic_expander_pruning}. To prove the first property, note that from the Incremental Flow, it is clear that the maintained incremental set $P$ satisfies $P_0=\emptyset$, and $P_i\subseteq P_{i+1}$ for all $1\le i\le k$ and thus $P \subseteq U$ serves as a pruned set in Theorem~\ref{thm:dynamic_expander_pruning}. Next, observing that (i) $\sum_{v \in V} \Delta(v) \leq 16i/\phi$ after $i$ edge updates and (ii) $\min_e \{c_e\} = 2/\phi$, and using the second guarantee of Incremental Flow in Lemma~\ref{lem: incrementalFlow}, we get that $\vol_{G[U]^w}(P_i) \leq 32 i / \phi$ and $|E_G(P_i, U \setminus P_i)| = |E_{G[U]^w}(P_i, U \setminus P_i)| \leq 16 i$, thus proving the second property of Theorem~\ref{thm:dynamic_expander_pruning}. 
+
+The third property, i.e., the bound on the connectivity between the pruned set $P_i$ and $V \setminus U$, is proved in the lemma below. Throughout, recall that $k \leq \phi \vol_{G[U]^w} (U)/120$ from Theorem~\ref{thm:dynamic_expander_pruning}.
+
+\begin{lemma}
+Let $P_i$ be the pruned set. Then $|E_G(P_i, V \setminus U)| \leq 16i/\alpha$. 
+\end{lemma}
+\begin{proof}
+By the second guarantee of Incremental Flow in Lemma~\ref{lem: incrementalFlow}, we have that 
+\begin{equation} 
+\label{eq:volPrunBound}
+	\vol_{G[U]^w} (P_i) \leq 2 \cdot 16k/\phi \leq \vol_{G[U]^{w}}(U)/2,
+\end{equation}
+and
+\begin{equation} 
+\label{eq:boundaryPrunBound}
+	|E_G(P_i, U \setminus P_i)| = |E_{G[U]^{w}}(P_i, U \setminus P_i)| \leq 2 \cdot 16/\phi \cdot \phi/2 = 16i.
+\end{equation} 
+
+As $G[U]^{w}$ is an $\phi$-expander, it follows that $\vol_{G[U]^{w}}(P_i) \leq 1/\phi \cdot |E_G(P_i, U \setminus P_i)|$, and thus $\vol_{G[U]^{w}}(P_i) \leq 16i/\phi$. Moreover, $\vol_{G[U]^{w}}(P_i) \geq w \cdot |E_G(P_i, V \setminus U|)$ by definition of $G[U]^{w}$. Combining these two bounds and since $w \geq \alpha/\phi$, it follows that $|E_G(P_i, V \setminus U)|  \leq 16i/(\phi w) \leq 16i/\alpha$. \qedhere
+\end{proof}
+
+It remains to show the fourth property, i.e., the graph $G_i[U \setminus P_i]^{w}$ is an $(\phi/38)$-expander for all $1 \leq i \leq k$.
+
+\begin{lemma}
+\label{lem:expansionPruning}
+	Let $\alpha/\phi \leq w \leq 3/(5\phi)$. The graph $G_i[U \setminus P_i]^{w}$ is an $(\phi/38)$-expander.
+\end{lemma}
+
+We will prove the above lemma through several steps. We start by bounding the total amount of mass injected in any subset of the cluster $U \setminus P_i$. To this end, let $A := U \setminus P_i$ be the cluster after pruning
+the set $P_{i}$. The Incremental Flow subroutine guarantees that the flow
+problem $(\Delta',T',c')$ is feasible on $G{[U]^w}[A]^1$\footnote{To explain the notation, let $H = G{[U]^w}$. We have $G{[U]^w}[A]^1 = H[A]^1$.} where $\Delta'(v)=\Delta(v)+2/\phi\cdot|\{e\in E_G(P_{i},A)\mid v\in e\}|$
+(it is crucial to note here that the flow problem is defined on $G{[U]^w}[A]^1$ and not on $G_i{[U]^w}[A]^1$), and $T'(v)=\deg_{G[U]^{w}}(v)$ for all $v\in A$ and $c'(e)=2/\phi$ for all $e\in E(G{[U]^w}[A]^1)$. Let $\Delta'(S) := \sum_{u\in S}\Delta'(u)$ be the total amount of source mass in $S$. We next prove a proposition, which will be instrumental in proving Lemma~\ref{lem:expansionPruning}.
+
+\begin{prop}
+	\label{prop:flow in out}
+	For any set $S\subseteq A$, $\Delta'(S)\le\vol_{G[U]^w}(S)+\frac{2}{\phi}|E_{G}(S,A\setminus S)|$.
+\end{prop}
+
+\begin{proof}
+	Consider a feasible flow $f$ for the flow problem $(\Delta',T',c')$ defined on $G{[U]^w}[A]^1$. Recall that $f(v)=\Delta'(v)+\sum_{u}f(u,v)$ and $f(u,v) = - f(v,u)$. It follows that 
+\begin{align*}
+	\Delta'(S) & =\sum_{v\in S} \Big[f(v)+\sum_{u}f(v,u)\Big]\\
+	& \le\sum_{v\in S}T'(v)+\sum_{e\in E_{G[U]^{w}}(S,A\setminus S)}c(e)\\
+	& =\vol_{G[U]^w}(S) +\tfrac{2}{\phi}|E_{G}(S,A \setminus S)|. \qedhere
+	\end{align*}
+\end{proof}
+
+
+
+In order to leverage the $\phi$-expansion of the graph $G[U]^{w}$, the following lemma shows how to relate the volume of a subset defined on $G_i[A]^{w}$ with the volume of that subset defined on $G[U]^w$. 
+
+\global\long\def\cluster#1#2#3{#1[#2]^{#3}}
+\begin{lem}
+\label{lem:stable prune} Let $S\subset A\subset U$. If $\vol_{\cluster{G_i}Aw}(S)\le\frac{1}{2}\vol_{\cluster{G_i}Aw}(A)$,
+then $\vol_{\cluster GUw}(S)\le\frac{3}{5}\vol_{\cluster GUw}(A)$. 
+\end{lem}
+
+\begin{proof}
+From Equation~(\ref{eq:volPrunBound}), note that $\vol_{\cluster GUw}(A) = \vol_{\cluster GUw}(U) - \vol_{\cluster GUw}(P_i)\ge\vol_{\cluster GUw}(U)/2$, which in turn implies that  $k\le\phi\vol_{\cluster GUw}(A)/60$.
+We also have that $|E_{G_i}(P_i,A)|\le|E_{G}(P_i,A)|+k \le 17k$ by Equation~(\ref{eq:boundaryPrunBound}). It follows that
+\begin{align*}
+\vol_{\cluster GUw}(S) & \le\vol_{\cluster{G_i}Uw}(S)+wk && (|\vol_{\cluster GUw}(S) -  \vol_{\cluster{G_i}Uw}(S)| \leq wk )\\
+ & \le\vol_{\cluster{G_i}Aw}(S)+wk && (\text{since } A \subset U )\\
+ & \le\tfrac{1}{2}\vol_{\cluster{G_i}Aw}(A)+wk && (\text{by assumption of the lemma}) \\
+ & \le\tfrac{1}{2}(\vol_{\cluster{G_i}Uw}(A)+w|E_{G_i}(P_i,A)|)+wk && (\text{by definition of } \cluster{G_i}Aw) \\
+ & \le\tfrac{1}{2}(\vol_{\cluster GUw}(A)+wk+17wk)+wk &&  (|\vol_{\cluster{G_i}Uw}(A) - \vol_{\cluster GUw}(A)| \leq wk)\\
+ & \le\tfrac{1}{2}\vol_{\cluster GUw}(A)+10wk &&  \\
+ & \le\tfrac{1}{2}\vol_{\cluster GUw}(A)+\tfrac{1}{10}\vol_{\cluster GUw}(A) && (k\le\phi\vol_{\cluster GUw}(A)/60   \text{ and } w \leq 3/(5\phi))\\
+ & \le\tfrac{3}{5}\vol_{\cluster GUw}(A) && \qedhere
+\end{align*}
+\end{proof}
+
+
+Before proceeding to the proof of Lemma~\ref{lem:expansionPruning}, we introduce some useful notation. Fix an arbitrary subset $S\subseteq A$. Let $a:=|E_{G}(S,P_{i})|$ and  $c:=|E_{G}(S,A\setminus S)|$ be the number boundary edges of $S$ that cross different parts in the original graph $G$.
+Similarly, let $a':=|E_{G_{i}}(S,P_{i})|$ and $c':=|E_{G_{i}}(S,A\setminus S)|$ be the boundary edges of $S$ that cross different parts in the current graph $G_i$. Let $v_a:=\vol_{G[A]^w}(S) , v_u:=\vol_{G[U]^w}(S)$ and $v'_a:=\vol_{G_i[A]^w}(S) , v'_u:=\vol_{G_i[U]^w}(S)$. Note that by Proposition~\ref{prop:flow in out}, we have that $\Delta'(S)\le v_u + \frac{2}{\phi}c$.
+
+\begin{proof}[Proof of Lemma~\ref{lem:expansionPruning}]
+Recall that $A = U \setminus P_i$ and consider any $S \subset A$ such that $\vol_{G_i[A]^w}(S) \leq \vol_{G_i[A]^w}(A)/2$. To prove that $G_i[A]^w$ is an $(\phi/38)$-expander, we need to show that $|E_{G_i}(S,A \setminus S)| \geq (\phi/38) \cdot \vol_{G_i[A]^w}(S)$, i.e., $c' \geq (\phi/38) \cdot v'_a$.
+
+To this end, we first show a useful relation using the $\phi$-expansion of $G[U]^{w}$. As $\vol_{G_i[A]^w}(S) \leq \vol_{G_i[A]^w}(A)/2$ holds, by Lemma~\ref{lem:stable prune} we have that $\vol_{\cluster GUw}(S)\le\frac{3}{5}\vol_{\cluster GUw}(A)$. From the latter we get $\vol_{\cluster GUw} (A \setminus S) = \vol_{\cluster GUw} (A) - \vol_{\cluster GUw}(S) \geq \frac{5}{3} \vol_{\cluster GUw}(S) - \vol_{\cluster GUw}(S) \geq \frac{2}{3}\vol_{\cluster GUw}(S)$.
+
+ Therefore,
+\begin{align*}
+	 |E_G(S, P_i)| + |E_G(S, A \setminus S)| & = | E_{G[U]^{w}}(S, U \setminus S)| \\
+	& \geq \phi \cdot \min\{\vol_{\cluster GUw}(S), \vol_{\cluster GUw}(U \setminus S)\} \\
+	& \geq \phi \cdot \min\{\vol_{\cluster GUw}(S), \vol_{\cluster GUw}(A \setminus S)\} \\
+	& \geq \tfrac{2}{3} \phi \cdot \vol_{\cluster GUw}(S),
+\end{align*} 
+or $\frac{3}{2\phi}a + \frac{3}{2\phi}c \geq v_u$. The latter, together with Proposition~\ref{prop:flow in out}, implies that the total amount of source mass in $S$ is bounded by 
+\begin{equation}
+\label{eq:flowOut}
+\Delta'(S) \leq v_u + \tfrac{2}{\phi}c \leq \tfrac{3}{2\phi}a + \tfrac{7}{2\phi}c.
+\end{equation}
+
+Now, by construction, recall that our algorithm increases the source mass of the endpoints in $U$ from the inserted and deleted edges by $8/\phi$. Moreover, by the first property of Lemma~\ref{lem: incrementalFlow}, the flow problem $(\Delta',T',c')$ on $G[U]^w[A]^1$ is feasible. These together imply that $\Delta'(S) \geq \frac{2}{\phi} a + \frac{8}{\phi}|v_u'-v_u|$, $\Delta'(S) \geq \frac{2}{\phi} a + \frac{8}{\phi}|a'-a|$, and $\Delta'(S) \geq \frac{2}{\phi} a + \frac{8}{\phi}|c'-c|$. We claim that
+\begin{equation}
+\label{eq: absoluteValueBound}
+	|v_u'-v_u|, |a'-a|, |c'-c| \leq c/2,
+\end{equation}
+for otherwise $\Delta'(S) \geq \frac{2}{\phi} a + \frac{8}{\phi} (c/2) = \frac{2}{\phi}a + \frac{4}{\phi}c$, which contradicts Equation~(\ref{eq:flowOut}). Since $\frac{2}{\phi} a \leq \Delta'(S) \leq \frac{1}{\phi} a + \frac{3}{\phi} c$, we get that $a \leq 3c$. It follows that
+\begin{align*}
+	v'_a = \vol_{G_i[A]^{w}}(S) & \leq \vol_{G_i[U]^{w}}(S) + w \cdot |E_{G_{i}}(S,P_{i})| &&  (\text{by definition of } G_i[A]^{w})\\
+	& = v'_u + w a' && \\
+	& \leq v_u + \tfrac{c}{2} + w\left(a + \tfrac{c}{2}\right) &&  (\text{Equation~(\ref{eq: absoluteValueBound})})\\
+	& \leq \left( \tfrac{3}{2\phi} a + \tfrac{7}{2\phi}c \right) + \tfrac{1}{\phi}\tfrac{c}{2} + \tfrac{3}{5\phi}\left(a + \tfrac{c}{2}\right) && (v_u \leq \tfrac{3}{2\phi}a + \tfrac{7}{2\phi}c \text{ and } w \leq 3/(5\phi)) \\
+	& \leq \tfrac{19}{\phi}  c && (a \leq 7c) \\
+	& \leq \tfrac{38}{\phi} c', && (\text{Equation~(\ref{eq: absoluteValueBound})})
+\end{align*}
+what we wanted to show.
+\end{proof}
+
+%\begin{lem} $G_{i}\{A'\}$ is a $(\phi/8)$-expander.
+%\label{lem: expansionPruning}
+%\end{lem}
+%
+%\begin{proof}
+%Consider an arbitrary set $S\subseteq A'$. We need to show that $|E_{G_{i}}(S,A'\setminus S)|\ge \frac{\phi}{8} \cdot \min\{\vol_{G_{i}}(S),\vol_{G_{i}}(A'\setminus S)\}$. Since $S$ and $A'\setminus S$ are both contained in $A$, we may assume that $\vol_{G}(S)\le\vol_{G}(A)/2$ without loss of generality. 
+%It suffices to show that $|E_{G_{i}}(S,A'\setminus S)|\ge \frac{\phi}{8} \cdot \vol_{G_i}(S),$ i.e., $c' \geq \frac{\phi}{8} v'$ as $v' \geq \min\{v',\vol_{G_{i}}(A'\setminus S)\}$.
+%
+%
+%
+% %It suffices to show the following two steps: (1) $|E_{G_{i}}(S,A'\setminus S)|\ge\frac{\phi}{8}\cdot\vol_{G_{i}}(S)$,
+%	%i.e.~$c'\ge\frac{\phi}{8}v'$, and (2) $\vol_{G_{i}}(S)\le\frac{2}{3}\vol_{G_{i}}(A')$. 
+%	
+%	To this end, since $G\{A\}$ is an $\phi$-expander,
+%	we have that $v\le\frac{1}{\phi}(a+c)$. By Proposition~\ref{prop:flow in out}, the total amount of source mass in $S$ is bounded by 
+%	\begin{equation}
+%	\label{eq:flow out}
+%	\Delta'(S)\le v+\frac{2}{\phi}c\le\frac{1}{\phi}a+\frac{3}{\phi}c.
+%	\end{equation}
+%	Let $u=v'-v$ be the volume difference in $S$ incurred by the edge updates. By construction, recall that that our algorithm increases the source mass of the endpoints in $A$ from the inserted and deleted edges by $8/\phi$. Moreover, by the first property of Lemma~\ref{lem: incrementalFlow}, the flow problem $(\Delta',T',c')$ on $G\{A'\}$ is feasible. These together imply that $\Delta'(S) \geq \frac{2}{\phi} a + \frac{8}{\phi} |u|$. The latter, combined with Equation~(\ref{eq:flow out}), yields 
+%\begin{equation}
+%\label{eq: expansionHelpful}
+%a+8|u|\le3c. 
+%\end{equation}	
+%We next show that (1) $c \geq \frac{\phi}{4} v'$ and (2) $c' \geq c/2$, which combined give that $c' \geq \frac{\phi}{8} v'$, thus proving our lemma. To show (1), note that 
+%\[
+%	\phi v' = \phi v + \phi u \leq (a+c) + \phi u \leq a + 8|u| + c \leq 4c,  ~\text{ or }~ c \geq \frac{\phi}{4} v',
+%\]  	
+%where the penultimate inequality in the first part follows from Equation~(\ref{eq: expansionHelpful}). To show (2), assume towards a contradiction that $c' < c/2$. Then there are more than $c/2$ updates in $S$ and similarly to above, $\Delta'(S) \geq \frac{2}{\phi}a+\frac{8}{\phi}(c/2)=\frac{2}{\phi}a+\frac{4}{\phi}c$, which contradicts Equation~(\ref{eq:flow out}). \qedhere
+%\end{proof}
+%
+%\begin{lem}
+%	$A'$ is $(\alpha/96, \gamma')$-boundary-linked in $G_{i}$, where $\gamma' = \gamma - \phi/6$.
+%\end{lem}
+%
+%\begin{proof}
+%	Consider a set $S\subseteq A'$ with $\vol_{G_{i}}(S)\le \gamma' \vol_{G_{i}}(A')$, where $\gamma' = \gamma - \phi/6$ and $1/2 \leq \gamma < 1$. Recall that $P_i, A'$ and $R$ partition the set of vertices in $G$. We need to show that 
+%	 $|E_{G_{i}}(S,A'\setminus S)|\ge\frac{\alpha}{96}\cdot|E_{G_{i}}(S,P_{i}\cup R)|$, i.e., $c'\ge\frac{\alpha}{96}(a'+b')$.
+%	
+%	To be able to exploit some useful properties of $S$ in the original graph $G$, we first need to show that $\vol_{G}(S)\le \gamma \cdot\vol_{G}(A)$. Recall that $k$ is the upper-bound on the number of updates. By construction, note that $|\vol_{G}(S) - \vol_{G_i}(S)| \leq 2k$ and $|\vol_{G}(A') - \vol_{G_i}(A')| \leq 2k$. Using these inequalities we have
+%\begin{align*}
+%	\vol_G(S) & \leq \vol_{G_i}(S) + 2k \\ 
+%	          & \leq \gamma' \vol_{G_i}(A') + 2k \\
+%	          & \leq \gamma' \vol_{G}(A') + 4k \\
+%	          & \leq \gamma' \vol_{G}(A) + (\phi/6) \cdot \vol_G(A) \\
+%	          & \leq \gamma \vol_{G}(A),
+%\end{align*}
+%where the penultimate inequality uses $k \leq (\phi m)/12$.
+%
+%We next show that $c ' \geq \frac{\alpha}{96} (a' + b')$. We make two assumptions, namely that (i) $c' \geq c/2$ and (ii) $(a+b) \geq (1/2)(a' + b')$. To show (i), similarly to the proof of Lemma~\ref{lem: expansionPruning}, we use Proposition~\ref{prop:flow in out} to bound the total amount of source mass in $S$, i.e., $\Delta'(S) \leq v + \frac{2}{\phi} c$. Since $G\{A\}$ is an $\phi$-expander and $v \leq \gamma \vol_G(A)$, we have that $v \leq \frac{1}{\phi}\left(\frac{\gamma}{1-\gamma}\right)(a+c)$. It follows that
+%\begin{equation}
+%\label{eq: helpfulBoundary}
+%    \Delta'(S) \leq \frac{\gamma}{1 - \gamma}\left(\frac{1}{\phi} a + \frac{3}{\phi}c \right)
+%\end{equation}
+%Assume towards a contradiction that $c' < c/2$. Then there are more than $c/2$ updates in $S$ and $\Delta'(S) \geq \frac{2}{\phi} a + \frac{8}{\phi}(c/2) = \frac{2}{\phi}a + \frac{4}{\phi}c$, which contradicts Equation~(\ref{eq: helpfulBoundary}) as long as $\gamma/(1-\gamma) < 4/3$.
+%
+%To show that assumption (ii) is valid, assume to the contrary that $(a+b) < (1/2)(a' + b')$. We have that
+%\[
+%	\Delta'(S)\ge \frac{2}{\phi}a + \frac{8}{\phi}\left[a'+b'-(a+b)\right] \ge \frac{2}{\phi}a + \frac{8}{\phi}\left(\frac{a'+b'}{2}\right)=\frac{2}{\phi}a + \frac{4}{\phi}\left(a'+b'\right).
+%\]
+%The latter, combined with Equation~(\ref{eq: helpfulBoundary}), gives 
+%\[
+%	\frac{\gamma}{1-\gamma}\left(\frac{1}{\phi}a + \frac{3}{\phi}c \right) \geq \frac{2}{\phi}a + \frac{4}{\phi}\left(a' + b'\right) ~\text{ or }~ \left(a' + b' \right) \leq c \leq 2 c',  
+%\]
+%which in turn implies that $c' \geq \frac{1}{2} (a'+b') \geq \frac{\alpha}{96} (a'+b')$. Thus, from now on we can assume (ii).
+%
+%We distinguish two cases. First, assume that $a \leq \frac{\alpha}{2}b$. Since $\vol_G(S) \leq \gamma \vol_G(A)$, by the $\alpha$-boundary-linkedness of $A$ in $G$, we have $(a+c) \geq \alpha b$. The latter, combined with our assumption, gives $c \geq \alpha b - a \geq \frac{\alpha}{4}(a+b)$. Second, suppose that $a > \frac{\alpha}{2}b$. Since $G\{A\}$ is an $\phi$-expander and $v \leq \gamma \vol_G(A)$, we have that $v \geq \frac{1}{\phi}\left(\frac{\gamma}{1-\gamma}\right)(a+c)$. It follows that 
+%\[ \frac{2}{\phi}a \leq \Delta'(S) \leq \frac{\gamma}{1-\gamma} \left( \frac{1}{\phi} a + \frac{3}{\phi} c \right) ~\text{ or }~ c \geq \frac{1}{6} a \geq \frac{1}{12}\left(a+ a\right) \geq \frac{\alpha}{24}\left(a+b\right). \]
+%Therefore, in any case $c \geq \frac{\alpha}{24}(a+b)$. Using the assumptions (i) and (ii), i.e., $c' \geq c/2$ and $(a+b) \geq (1/2)(a'+b')$, respectively, we get that $c' \geq \frac{\alpha}{96}(a'+b')$, what we wanted to show. \qedhere
+%	
+%\end{proof}
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+%
+
+Finally, we analyse the running time. Note that over the course of the algorithm, there are at most $k = \phi \vol_{G[U]^w} (U)/120$ iterations and thus the total amount of mass $\sum_{v \in V} \Delta(v)$ injected in the graph $G[U]^w$ is at most $16/\phi \cdot \phi \vol_{G[U]^w}(U)/120 \leq \vol_{G[U]^w}(U)/3$. The latter implies that the condition on the total mass of Lemma~\ref{lem: incrementalFlow} is met and by the same lemma we get that the running time is bounded by $O(c_{\max} \sum_{v \in V} \Delta(v) \log m) = O(k \log m /\phi^2)$. This completes the proof of Theorem~\ref{thm:dynamic_expander_pruning}.
+
+
+
+
+
+
+
+
+
+
+
+
+
+%The correctness of the second condition of Lemma~\ref{lem:dynamic_expander_pruning} and the running time is confirmed by the following lemma, whose proof is almost identical to the proof of Lemma A.4 of~\cite{SaranurakW19expander}, and is omitted here.
+
+
+
+%\begin{lemma}
+%The following properties hold throughout the algorithm.
+%\begin{enumerate}
+%\item For every $1\le i\le k$, $\sum_{v\in V}\Delta_i(v)\le 16(|E^+_i|+|E^-_i|)/\phi=O(i/\phi)$.
+%\item For every $1\le i\le k$, $\vol_{G_0}(P_i)\le \sum_{v\in V}\Delta_i(v)\le 16(|E^+_i|+|E^-_i|)/\phi=O(i/\phi)$.
+%\item For every $1\le i\le k$, $|\Gamma_{G_0}(P_i)|\le\frac{\phi}{2}\sum_{v\in V}\Delta_i(v)\le 8(|E^+_i|+|E^-_i|)=O(i)$.
+%\item The total running time is $O(h\cdot\sum_{v\in V}\Delta_i(v))=O((|E^+_k|+|E^-_k|)\log m/\phi^2)=O(k\log m/\phi^2)$.
+%\end{enumerate}
+%\end{lemma}
+
+%It remains to prove that the third condition of Lemma~\ref{lem:dynamic_expander_pruning} is also satisfied.
+%For brevity of notations we denote $V\setminus P_{i-1}$ by $Q$, and denote $V\setminus P_i$ by $Q'$ (see Figure~\ref{fig:near_expander_2} for an illustration of the layout of $G_0[Q]\cup \Gamma_{G_0}(Q)$).
+%By definition, it suffices to show that, for any subset $S\subseteq Q'$ such that $|\Gamma(S)\cap\Gamma(Q')|\le\frac{1}{2}|\Gamma(Q')|$, we have $|E(S,Q'\setminus S)|=|\Gamma(S)\cap\Gamma(Q')|/4$. We denote $E'=\Gamma(S)\cap\Gamma(Q')$ and $E''=E(S,Q'\setminus S)$.
+%\begin{figure}[h]
+%	\centering
+%	\includegraphics[scale=0.35]{near_expander_boundary_linked_2.jpg}
+%	\caption{The layout of $G_0[Q]\cup \Gamma_{G_0}(Q)$; the edges of $E'$ are shown in red; the edges of $E''$ are shown in green.}
+%	\label{fig:near_expander_2}
+%\end{figure}
+
+%We consider two cases.
+%If $\vol(S)\le \frac{1.5}{\phi}\cdot|E'|$, then from Lemma~\ref{lem:unit_flow}, we have $\frac{2}{\phi}\cdot |E''|+\vol(S)\ge \frac{2}{\phi}\cdot|E'|$. Therefore,
+%$\frac{2}{\phi}\cdot |E''|\ge  \frac{2}{\phi}\cdot|E'|-\vol(S)\ge \frac{2}{\phi}\cdot|E'|-\frac{1.5}{\phi}\cdot|E'|=\frac{0.5}{\phi}|E'|$,
+%which implies that $|E''|\ge 0.25|E'|$.
+%If $\vol(S)\ge \frac{1.5}{\phi}\cdot|E'|$, then since $Q$ is an $\phi$-expander, we have
+%$\frac{|E''|+|E'|}{\phi}\ge \vol(S)\ge \frac{1.5|E'|}{\phi}$, which implies %that 
+%$|E''|\ge 0.5|E'|$.
+%This completes the proof of the third condition of Lemma~\ref{lem:dynamic_expander_pruning}, and therefore finishes the proof of Lemma~\ref{lem:dynamic_expander_pruning}
+
+
+
+%\subsection{Proof of Proposition~\ref{pro:dynamic_flow}}
+%\label{subsec:proof_of_proposition}
+
+
+%If $G'\{A\}$ is not an $(\phi/6)$-expander, then there exists a cluster $S\subseteq A$ where $\vol_{G'}(S)\le \vol_{G'}(A)/2$ such that $|E_{G'}(S,A\setminus S)|\le (\phi/6)\cdot\vol_{G'}(S)$. Using the above notation, we have that
+%\[
+%|E(S,A\setminus S)|-|\hat{E}^{-}| + |\hat{E}^{+}| \le (\phi/6) \cdot \left(\vol_{G}(S) - \vol_{E^{-}}(S) +\vol_{E^{+}}(S)\right),
+%\]
+%which in turn implies that
+%\[
+%	|E(S,A\setminus S)|-|\hat{E}^{-}| \leq (\phi/6) \cdot \left(\vol_{G}(S) +\vol_{E^{+}}(S)\right).
+%\]
+%Since $|\hat E^{-}|\le \vol_{E^{-}}(S)$ and $\phi<1$, the last inequality yields
+%\begin{equation} \label{eq: edgeleavingS}
+%|E(S,A\setminus S)|\le (\phi/6) \cdot \vol_{G}(S)
+%+(\vol_{E^{-}}(S)+\vol_{E^{+}}(S)).
+%\end{equation}
+%On the other hand, as $G$ is an $\phi$-expander, we have $|E(S,V\setminus S)|\ge \phi\cdot\vol_{G}(S)$. Plugging the latter and the fact that $|E(S,V\setminus S)| = |E(S,A \setminus S)| + |E(S,V \setminus A)|$ in Equation~(\ref{eq: edgeleavingS}), we get that
+%\begin{equation}
+%\label{eq: part1Fb}
+%	5 |E(S,A \setminus S)| \leq |E(S, V \setminus A)| + 6 (\vol_{E^-}(S) + \vol_{E^+}(S)).
+%\end{equation}
+%We also have that
+%\begin{align}
+%\label{eq:part2Fb}
+%	\vol_G(S) & \leq \frac{E(S,V \setminus S)}{\phi} \nonumber \\
+%	          & = \frac{|E(S,A \setminus S)| + |E(S, V \setminus A)|}{\phi}  \nonumber \\
+%	          & \leq \frac{6}{5} \left(\frac{|E(S, V \setminus A)| + \vol_{E^-}(S) + \vol_{E^+}(S)}{\phi} \right), 
+%\end{align}
+%where the last inequality follows from Equation~(\ref{eq: part1Fb}).
+%
+%Now, observe that the total amount of source mass in $S$ from the flow problem defined in the proposition is $\frac{2}{\phi} |E(S, V\setminus A)| + \frac{8}{\phi} (\vol_{E^-}(S) + \vol_{E^+}(S))$. Moreover, the total mass that $S$ can absorb or route outside is at most $\vol(S) + \frac{2}{\phi} |E(S, A \setminus S)|$. Combining Equations~(\ref{eq: part1Fb}) and~(\ref{eq:part2Fb}) gives
+%\begin{align*}
+%	\vol_G(S) + \frac{2}{\phi} |E(S, A \setminus S)| & \leq \frac{8}{5\phi} |E(S, V \setminus A)| + \frac{18}{5\phi} \left(\vol_{E^-}(S) + \vol_{E^+}(S) \right) \\
+%	& < \frac{2}{\phi} |E(S, V \setminus A)| + \frac{4}{\phi} \left(\vol_{E^-}(S) + \vol_{E^+}(S) \right),
+%\end{align*}
+%which implies that the flow problem is not feasible. This completes the proof of the proposition.
+
+
+
+%\begin{split}
+%\vol_{G}(S)+\frac{2}{\phi}\cdot|E(S,A\setminus S)|
+%& \le \frac{1}{9}\cdot\vol_{G}(S)+ \frac{8}{9}\cdot\frac{1}{\phi}(|E(S,A\setminus S)|+|E(S,V\setminus A)|)+\frac{2}{\phi}\cdot|E(S,A\setminus S)|\\
+%& \le \frac{1}{9}\cdot\vol_{G}(S)+\frac{8}{9\phi}|E(S,A\setminus S)|+\frac{8}{9\phi}|E(S,V\setminus A)|+\frac{2}{\phi}\cdot|E(S,A\setminus S)|\\
+%& \le \frac{4}{9}\cdot\vol_{G}(S)+\frac{8}{9\phi}|E(S,A\setminus S)|+\frac{8}{9\phi}|E(S,V\setminus A)|+\frac{2}{\phi}\cdot(\vol_{E^{+}}(S)+\vol_{E^{-}}(S))\\
+%& \le \frac{4}{9}(\vol_{G}(S)+\frac{2}{\phi}|E(S,A\setminus S)|)+\frac{8}%{9\phi}|E(S,V\setminus A)|+\frac{2}{\phi}\cdot(\vol_{E^{+}}(S)+\vol_{E^{-}}(S)).
+%\end{split}
+%\end{equation}
+%It follows that
+%\begin{equation}
+%\begin{split}
+%\vol_{G}(S)+\frac{2}{\phi}\cdot|E(S,A\setminus S)|&\le 
+%\frac{8}{5\phi}|E(S,V\setminus A)|+\frac{18}{5\phi}(\vol_{E^{+}}(S)+\vol_{E^{-}}(S))\\
+%&< \frac{2}{\phi}|E(S,V\setminus A)|+\frac{8}{\phi}(\vol_{E^{+}}(S)+\vol_{E^{-}}(S)),
+%\end{split}
+%\end{equation}
+%so the flow problem is infeasible. This completes the proof of %Proposition~\ref{subsec:proof_of_proposition}.
+
+
+
+%\subsection{Thatchaphol's version}
+
+
+
+
+
+%\textbf{NEED: $k\le\epsilon\cdot m\phi$ for small enough constant
+	%$\epsilon>0$.}
+
+
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "main_RaeckeTree.tex"
+%%% End:

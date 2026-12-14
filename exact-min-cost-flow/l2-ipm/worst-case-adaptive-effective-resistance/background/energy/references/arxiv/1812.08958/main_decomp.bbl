@@ -1,0 +1,343 @@
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{WFH{\etalchar{+}}17}
+
+\bibitem[AALG18]{AlevALG18}
+Vedat~Levi Alev, Nima Anari, Lap~Chi Lau, and Shayan~Oveis Gharan.
+\newblock Graph clustering using effective resistance.
+\newblock In {\em {ITCS}}, volume~94 of {\em LIPIcs}, pages 41:1--41:16.
+  Schloss Dagstuhl - Leibniz-Zentrum fuer Informatik, 2018.
+
+\bibitem[ACK{\etalchar{+}}16]{AndoniCKQWZ16}
+Alexandr Andoni, Jiecao Chen, Robert Krauthgamer, Bo~Qin, David~P. Woodruff,
+  and Qin Zhang.
+\newblock On sketching quadratic forms.
+\newblock In {\em {ITCS}}, pages 311--319. {ACM}, 2016.
+
+\bibitem[ACL06]{AndersenCL06}
+Reid Andersen, Fan R.~K. Chung, and Kevin~J. Lang.
+\newblock Local graph partitioning using pagerank vectors.
+\newblock In {\em {FOCS}}, pages 475--486. {IEEE} Computer Society, 2006.
+
+\bibitem[AL08]{AndersenL08}
+Reid Andersen and Kevin~J. Lang.
+\newblock An algorithm for improving graph partitions.
+\newblock In {\em Proceedings of the Nineteenth Annual {ACM-SIAM} Symposium on
+  Discrete Algorithms, {SODA} 2008, San Francisco, California, USA, January
+  20-22, 2008}, pages 651--660, 2008.
+
+\bibitem[AP09]{AndersenP09}
+Reid Andersen and Yuval Peres.
+\newblock Finding sparse cuts locally using evolving sets.
+\newblock In {\em {STOC}}, pages 235--244. {ACM}, 2009.
+
+\bibitem[ARV09]{AroraRV09}
+Sanjeev Arora, Satish Rao, and Umesh~V. Vazirani.
+\newblock Expander flows, geometric embeddings and graph partitioning.
+\newblock {\em J. {ACM}}, 56(2), 2009.
+
+\bibitem[BGS11]{BaswanaGS11}
+Surender Baswana, Manoj Gupta, and Sandeep Sen.
+\newblock Fully dynamic maximal matching in {O} (log n) update time.
+\newblock In {\em {IEEE} 52nd Annual Symposium on Foundations of Computer
+  Science, {FOCS} 2011, Palm Springs, CA, USA, October 22-25, 2011}, pages
+  383--392, 2011.
+
+\bibitem[BKS12]{BaswanaKS12}
+Surender Baswana, Sumeet Khurana, and Soumojit Sarkar.
+\newblock Fully dynamic randomized algorithms for graph spanners.
+\newblock {\em {ACM} Trans. Algorithms}, 8(4):35, 2012.
+
+\bibitem[CGP{\etalchar{+}}18]{ChuGPSSW18}
+Timothy Chu, Yu~Gao, Richard Peng, Sushant Sachdeva, Saurabh Sawlani, and
+  Junxing Wang.
+\newblock Graph sparsification, spectral sketches, and faster resistance
+  computation, via short cycle decompositions.
+\newblock {\em CoRR}, abs/1805.12051, 2018.
+
+\bibitem[Che69]{Cheeger69}
+Jeff Cheeger.
+\newblock A lower bound for the smallest eigenvalue of the {L}aplacian.
+\newblock In {\em Proceedings of the Princeton conference in honor of Professor
+  S. Bochner}, 1969.
+
+\bibitem[CKP{\etalchar{+}}17]{CohenKPPRSV17}
+Michael~B. Cohen, Jonathan~A. Kelner, John Peebles, Richard Peng, Anup~B. Rao,
+  Aaron Sidford, and Adrian Vladu.
+\newblock Almost-linear-time algorithms for markov chains and new spectral
+  primitives for directed graphs.
+\newblock In {\em {STOC}}, pages 410--419. {ACM}, 2017.
+
+\bibitem[CPZ18]{ChangPZ18}
+Yi{-}Jun Chang, Seth Pettie, and Hengjie Zhang.
+\newblock Distributed triangle detection via expander decomposition.
+\newblock {\em CoRR}, abs/1807.06624, 2018.
+\newblock To appear in SODA'19.
+
+\bibitem[EGIN97]{EppsteinGIN97}
+David Eppstein, Zvi Galil, Giuseppe~F. Italiano, and Amnon Nissenzweig.
+\newblock Sparsification - a technique for speeding up dynamic graph
+  algorithms.
+\newblock {\em J. {ACM}}, 44(5):669--696, 1997.
+\newblock Announced at FOCS 1992.
+
+\bibitem[ES81]{EvenS81}
+Shimon Even and Yossi Shiloach.
+\newblock {An On-Line Edge-Deletion Problem}.
+\newblock {\em Journal of the ACM}, 28(1):1--4, 1981.
+
+\bibitem[For10]{FORTUNATO201075}
+Santo Fortunato.
+\newblock Community detection in graphs.
+\newblock {\em Physics Reports}, 486(3):75 -- 174, 2010.
+
+\bibitem[Fre85]{Frederickson85}
+Greg~N. Frederickson.
+\newblock Data structures for on-line updating of minimum spanning trees, with
+  applications.
+\newblock {\em {SIAM} J. Comput.}, 14(4):781--798, 1985.
+\newblock Announced at STOC'83.
+
+\bibitem[GK18]{GoranciK18}
+Gramoz Goranci and Sebastian Krinninger.
+\newblock Dynamic low-stretch trees via dynamic
+  low-diameter{\textasciitilde}decompositions.
+\newblock {\em CoRR}, abs/1804.04928, 2018.
+
+\bibitem[Gol84]{Goldberg84}
+A.~V. Goldberg.
+\newblock Finding a maximum density subgraph.
+\newblock Technical report, Berkeley, CA, USA, 1984.
+
+\bibitem[GT88]{GT88}
+Andrew~V. Goldberg and Robert~E. Tarjan.
+\newblock A new approach to the maximum-flow problem.
+\newblock {\em J. ACM}, 35(4):921--940, October 1988.
+
+\bibitem[GT12]{GharanT12}
+Shayan~Oveis Gharan and Luca Trevisan.
+\newblock Approximating the expansion profile and almost optimal local graph
+  clustering.
+\newblock In {\em {FOCS}}, pages 187--196. {IEEE} Computer Society, 2012.
+
+\bibitem[HdLT01]{HolmLT01}
+Jacob Holm, Kristian de~Lichtenberg, and Mikkel Thorup.
+\newblock Poly-logarithmic deterministic fully-dynamic algorithms for
+  connectivity, minimum spanning tree, 2-edge, and biconnectivity.
+\newblock {\em J. {ACM}}, 48(4):723--760, 2001.
+\newblock Announced at STOC 1998.
+
+\bibitem[HK99]{HenzingerK99}
+Monika~Rauch Henzinger and Valerie King.
+\newblock Randomized fully dynamic graph algorithms with polylogarithmic time
+  per operation.
+\newblock {\em J. {ACM}}, 46(4):502--516, 1999.
+\newblock Announced at STOC 1995.
+
+\bibitem[HKN14a]{HenzingerKNFOCS14}
+Monika Henzinger, Sebastian Krinninger, and Danupon Nanongkai.
+\newblock Decremental single-source shortest paths on undirected graphs in
+  near-linear total update time.
+\newblock In {\em 55th Annual {IEEE} Symposium on Foundations of Computer
+  Science, {FOCS} 2010, October 18-21, 2014, Philadelphia, PA, {USA}}, pages
+  146--155, 2014.
+
+\bibitem[HKN14b]{HenzingerKNstoc14}
+Monika Henzinger, Sebastian Krinninger, and Danupon Nanongkai.
+\newblock Sublinear-time decremental algorithms for single-source reachability
+  and shortest paths on directed graphs.
+\newblock In {\em STOC}, pages 674--683, 2014.
+
+\bibitem[HRW17]{HenzingerRW17}
+Monika Henzinger, Satish Rao, and Di~Wang.
+\newblock Local flow partitioning for faster edge connectivity.
+\newblock In {\em Proceedings of the Twenty-Eighth Annual {ACM-SIAM} Symposium
+  on Discrete Algorithms, {SODA} 2017, Barcelona, Spain, Hotel Porta Fira,
+  January 16-19}, pages 1919--1938, 2017.
+
+\bibitem[JS18]{JambulapatiS18}
+Arun Jambulapati and Aaron Sidford.
+\newblock Efficient $\tilde{O}(n/ \epsilon)$ spectral sketches for the
+  laplacian and its pseudoinverse.
+\newblock In {\em Proceedings of the Twenty-Ninth Annual {ACM-SIAM} Symposium
+  on Discrete Algorithms, {SODA} 2018, New Orleans, LA, USA, January 7-10,
+  2018}, pages 2487--2503, 2018.
+
+\bibitem[KKM13]{KapronKM13}
+Bruce~M. Kapron, Valerie King, and Ben Mountjoy.
+\newblock Dynamic graph connectivity in polylogarithmic worst case time.
+\newblock In Sanjeev Khanna, editor, {\em Proceedings of the Twenty-Fourth
+  Annual {ACM-SIAM} Symposium on Discrete Algorithms, {SODA} 2013, New Orleans,
+  Louisiana, USA, January 6-8, 2013}, pages 1131--1142. {SIAM}, 2013.
+
+\bibitem[KLOS14]{KelnerLOS14}
+Jonathan~A. Kelner, Yin~Tat Lee, Lorenzo Orecchia, and Aaron Sidford.
+\newblock An almost-linear-time algorithm for approximate max flow in
+  undirected graphs, and its multicommodity generalizations.
+\newblock In Chandra Chekuri, editor, {\em {SODA}}, pages 217--226. {SIAM},
+  2014.
+
+\bibitem[KRV09]{KhandekarRV09}
+Rohit Khandekar, Satish Rao, and Umesh~V. Vazirani.
+\newblock Graph partitioning using single commodity flows.
+\newblock {\em J. {ACM}}, 56(4), 2009.
+
+\bibitem[KVV00]{KannanVV00}
+Ravi Kannan, Santosh Vempala, and Adrian Vetta.
+\newblock On clusterings - good, bad and spectral.
+\newblock In {\em {FOCS}}, pages 367--377. {IEEE} Computer Society, 2000.
+
+\bibitem[LR04]{LangR04}
+Kevin~J. Lang and Satish Rao.
+\newblock A flow-based method for improving the expansion or conductance of
+  graph cuts.
+\newblock In {\em {IPCO}}, volume 3064 of {\em Lecture Notes in Computer
+  Science}, pages 325--337. Springer, 2004.
+
+\bibitem[LS14]{LeeS14}
+Yin~Tat Lee and Aaron Sidford.
+\newblock Path finding methods for linear programming: Solving linear programs
+  in {\~{o}}(vrank) iterations and faster algorithms for maximum flow.
+\newblock In {\em 55th {IEEE} Annual Symposium on Foundations of Computer
+  Science, {FOCS} 2014, Philadelphia, PA, USA, October 18-21, 2014}, pages
+  424--433, 2014.
+
+\bibitem[Mad16]{Madry16}
+Aleksander Madry.
+\newblock Computing maximum flow with augmenting electrical flows.
+\newblock In {\em {IEEE} 57th Annual Symposium on Foundations of Computer
+  Science, {FOCS} 2016, 9-11 October 2016, Hyatt Regency, New Brunswick, New
+  Jersey, {USA}}, pages 593--602, 2016.
+
+\bibitem[NS17]{NanongkaiS16}
+Danupon Nanongkai and Thatchaphol Saranurak.
+\newblock Dynamic spanning forest with worst-case update time: adaptive, las
+  vegas, and o(n\({}^{\mbox{1/2 - {\(\epsilon\)}}}\))-time.
+\newblock In {\em Proceedings of the 49th Annual {ACM} {SIGACT} Symposium on
+  Theory of Computing, {STOC} 2017, Montreal, QC, Canada, June 19-23, 2017},
+  pages 1122--1129, 2017.
+
+\bibitem[NSW17]{NanongkaiSW17}
+Danupon Nanongkai, Thatchaphol Saranurak, and Christian Wulff{-}Nilsen.
+\newblock Dynamic minimum spanning forest with subpolynomial worst-case update
+  time.
+\newblock In {\em {FOCS}}, pages 950--961. {IEEE} Computer Society, 2017.
+
+\bibitem[OA14]{OrecchiaZ14}
+Lorenzo Orecchia and Zeyuan {Allen Zhu}.
+\newblock Flow-based algorithms for local graph clustering.
+\newblock In {\em Proceedings of the Twenty-Fifth Annual {ACM-SIAM} Symposium
+  on Discrete Algorithms, {SODA} 2014, Portland, Oregon, USA, January 5-7,
+  2014}, pages 1267--1286, 2014.
+
+\bibitem[OSV12]{OrecchiaSV12}
+Lorenzo Orecchia, Sushant Sachdeva, and Nisheeth~K. Vishnoi.
+\newblock Approximating the exponential, the lanczos method and an
+  {\~{o}}(\emph{m})-time spectral algorithm for balanced separator.
+\newblock In {\em {STOC}}, pages 1141--1160. {ACM}, 2012.
+
+\bibitem[OSVV08]{OrecchiaSVV08}
+Lorenzo Orecchia, Leonard~J. Schulman, Umesh~V. Vazirani, and Nisheeth~K.
+  Vishnoi.
+\newblock On partitioning graphs via single commodity flows.
+\newblock In {\em {STOC}}, pages 461--470. {ACM}, 2008.
+
+\bibitem[OV11]{OrecchiaV11}
+Lorenzo Orecchia and Nisheeth~K. Vishnoi.
+\newblock Towards an sdp-based approach to spectral methods: {A}
+  nearly-linear-time algorithm for graph partitioning and decomposition.
+\newblock In {\em {SODA}}, pages 532--545. {SIAM}, 2011.
+
+\bibitem[Pen16]{Peng14}
+Richard Peng.
+\newblock Approximate undirected maximum flows in
+  \emph{O}(\emph{m}polylog(\emph{n})) time.
+\newblock In {\em {SODA}}, pages 1862--1867. {SIAM}, 2016.
+
+\bibitem[PT07]{PatrascuT07}
+Mihai Patrascu and Mikkel Thorup.
+\newblock Planning for fast connectivity updates.
+\newblock In {\em 48th Annual {IEEE} Symposium on Foundations of Computer
+  Science {(FOCS} 2007), October 20-23, 2007, Providence, RI, USA,
+  Proceedings}, pages 263--271, 2007.
+
+\bibitem[RST14]{RackeST14}
+Harald R{\"{a}}cke, Chintan Shah, and Hanjo T{\"{a}}ubig.
+\newblock Computing cut-based hierarchical decompositions in almost linear
+  time.
+\newblock In {\em {SODA}}, pages 227--238. {SIAM}, 2014.
+
+\bibitem[Sch07]{schaeffer2007graph}
+Satu~Elisa Schaeffer.
+\newblock Graph clustering.
+\newblock {\em Computer science review}, 1(1):27--64, 2007.
+
+\bibitem[She09]{Sherman09}
+Jonah Sherman.
+\newblock Breaking the multicommodity flow barrier for o(vlog n)-approximations
+  to sparsest cut.
+\newblock In {\em 50th Annual {IEEE} Symposium on Foundations of Computer
+  Science, {FOCS} 2009, October 25-27, 2009, Atlanta, Georgia, {USA}}, pages
+  363--372, 2009.
+
+\bibitem[She13]{Sherman13}
+Jonah Sherman.
+\newblock Nearly maximum flows in nearly linear time.
+\newblock In {\em 54th Annual {IEEE} Symposium on Foundations of Computer
+  Science, {FOCS} 2013, 26-29 October, 2013, Berkeley, CA, {USA}}, pages
+  263--269, 2013.
+
+\bibitem[SM00]{ShiM00}
+Jianbo Shi and Jitendra Malik.
+\newblock Normalized cuts and image segmentation.
+\newblock {\em {IEEE} Trans. Pattern Anal. Mach. Intell.}, 22(8):888--905,
+  2000.
+
+\bibitem[ST83]{SleatorT83}
+Daniel~Dominic Sleator and Robert~Endre Tarjan.
+\newblock A data structure for dynamic trees.
+\newblock {\em J. Comput. Syst. Sci.}, 26(3):362--391, 1983.
+
+\bibitem[ST04]{SpielmanT04}
+Daniel~A. Spielman and Shang{-}Hua Teng.
+\newblock Nearly-linear time algorithms for graph partitioning, graph
+  sparsification, and solving linear systems.
+\newblock In {\em {STOC}}, pages 81--90. {ACM}, 2004.
+
+\bibitem[ST11]{SpielmanT11}
+Daniel~A. Spielman and Shang{-}Hua Teng.
+\newblock Spectral sparsification of graphs.
+\newblock {\em {SIAM} J. Comput.}, 40(4):981--1025, 2011.
+
+\bibitem[ST13]{SpielmanT13}
+Daniel~A. Spielman and Shang{-}Hua Teng.
+\newblock A local clustering algorithm for massive graphs and its application
+  to nearly linear time graph partitioning.
+\newblock {\em {SIAM} J. Comput.}, 42(1):1--26, 2013.
+
+\bibitem[Tre05]{Trevisan05}
+Luca Trevisan.
+\newblock Approximation algorithms for unique games.
+\newblock In {\em {FOCS}}, pages 197--205. {IEEE} Computer Society, 2005.
+
+\bibitem[VGM16]{VeldtGM16}
+Nate Veldt, David~F. Gleich, and Michael~W. Mahoney.
+\newblock A simple and strongly-local flow-based method for cut improvement.
+\newblock In {\em {ICML}}, volume~48 of {\em {JMLR} Workshop and Conference
+  Proceedings}, pages 1938--1947. JMLR.org, 2016.
+
+\bibitem[WFH{\etalchar{+}}17]{WangFHMR17}
+Di~Wang, Kimon Fountoulakis, Monika Henzinger, Michael~W. Mahoney, and Satish
+  Rao.
+\newblock Capacity releasing diffusion for speed and locality.
+\newblock In {\em {ICML}}, volume~70 of {\em Proceedings of Machine Learning
+  Research}, pages 3598--3607. {PMLR}, 2017.
+
+\bibitem[Wul17]{Wulff-Nilsen16a}
+Christian Wulff{-}Nilsen.
+\newblock Fully-dynamic minimum spanning forest with improved worst-case update
+  time.
+\newblock In {\em Proceedings of the 49th Annual {ACM} {SIGACT} Symposium on
+  Theory of Computing, {STOC} 2017, Montreal, QC, Canada, June 19-23, 2017},
+  pages 1130--1143, 2017.
+
+\end{thebibliography}

@@ -1,0 +1,194 @@
+\section{Applications}
+\label{sec:application_dynamic}
+
+In this section we show that our dynamic expander hierarchy almost directly leads to a number of applications in dynamic graph algorithms.
+
+\subsection{Dynamic Tree Flow Sparsifier}
+We start by reviewing the notion of tree flow sparsifiers. Given a weighted graph $G=(V,E,\capacity)$ and a subset $S\subseteq V$ of
+vertices, a set $D$ of \emph{demands} on $S$ is a function
+$D:S\times S\to \mathbb{R}_{\ge 0}$, that specifies, for each pair $u,v\in S$ of vertices, a demand $D(u,v)$. Given a subset
+$S\subseteq V$ and a set $D$ of demands on $S$, a \emph{routing} of $D$ in $G$ is a flow $F$ on $G$, where for each pair $u,v\in S$, the amount of flow that $F$ sends from $u$ to $v$ is $D(u,v)$. We define the congestion $\eta(G,D)$ of a set $D$ of demands in $G$ to be the minimum congestion of a flow $F$ that is
+a routing of $D$ in $G$. We say that a tree $T$ is a \emph{tree flow sparsifier of quality $q$} for $G$ with
+respect to $S$, if $S\subseteq V(T)$, and for any set $D$ of demands on $S$,
+$\eta(T,D)\le \eta(G,D)\le q\cdot\eta(T,D)$. A tree flow sparsifier $H$ of $G$
+w.r.t.\ the subset $V(G)$ is just called a tree flow sparsifier for $G$. 
+
+We design an algorithm that explicitly maintains a tree flow sparsifier for a graph $G$ that undergoes edge insertions and deletions, which proceeds as follows: given an unweighted dynamic graph $G$ on $n$ vertices, maintain a $(2^{-\bar{O}({\log^{2/3}n})},2^{-O(\log^{5/6}n)})$-expander hierarchy with slack $2^{\bar{O}(\log^{1/2} n)}$ of $G$ using Theorem~\ref{thm:deterministic_dynamic_ED}.
+
+We immediately obtain the following result, which proves Corollary~\ref{thm:tree-flow-sparsifier} from the introduction.
+
+\begin{corollary}
+	There is a deterministic fully dynamic algorithm on a graph $G$ with $n$ vertices that explicitly maintains a tree flow sparsifier for $G$ with quality $2^{O(\log^{5/6} n)}$ and depth $O(\log^{1/6} n)$ using $2^{O(\log^{5/6} n)}$
+	amortized update time. 
+\end{corollary}
+\label{cor:dynamicTreeFlowSparsifier}
+\begin{proof}
+	To bound the quality of the tree flow sparsifier, the main observation is that an expander hierarchy of a graph $G$ is itself a tree flow sparsifier for $G$. Concretely, let $\alpha := 2^{-\bar{O}({\log^{2/3}n})}$, $\phi := 2^{-O(\log^{5/6}n)}$ and $s := 2^{\bar{O}(\log^{1/2} n)}$. By Theorem~\ref{thm:deterministic_dynamic_ED}, the depth of $(\alpha,\phi)$-expander hierarchy we maintain is $ t: = O(\log^{1/6} n)$. Using Theorem~\ref{thm:EH_gives_R_tree}, it follows that our $(\alpha,\phi)$-expander hierarchy of $G$ with slack $s$ and depth $t$ is a tree flow sparsifier for $G$ with quality $O(s\log m)^{t} \cdot O(\max\{\frac{1}{\alpha},\frac{1}{\phi}\}/\alpha^{t-1}) = 2^{O(\log^{5/6} n)}$. 
+	
+	Since we can maintain an $(\alpha,\phi)$-expander hierarchy with slack $s$ of $G$ in $2^{O(\log^{5/6} n)}$ amortized update time~(Theorem~\ref{thm:deterministic_dynamic_ED}), it follows that the amortized update time for maintaining a tree flow sparsifier for $G$ is also bounded by $2^{O(\log^{5/6} n)}$.
+\end{proof}
+
+
+\subsection{Dynamic Vertex Flow Sparsifiers, Maximum Flow, Multi-commodity Flow, Multi-Way Cut and Multicut}
+
+We show that a dynamic tree flow sparsifier can be used to maintain a tree flow sparsifier with w.r.t. a subset $S$~(also known as \emph{vertex flow sparsifiers}), an approximation to the value of the following problems (i) maximum flow/minimum cut, (ii) maximum concurrent (multi-commodity) flow, (iii) multi-way cut and (iv) multicut. 
+
+In the dynamic vertex flow sparsifier\footnote{In general, vertex sparsifiers that preserve the (multi-commodity) flow between terminal vertices are not restricted to tree instances. However, as a byproduct of our techniques, the vertex sparsifiers we consider in this paper are always trees.} problem, the graph $G$ undergoes insertions or deletions of edges and the following queries are supported: given any subset $S \subseteq V(G)$, return a tree flow sparsifier for $G$ w.r.t. $S$. The main idea behind designing an algorithm for this problem is the observation that given a tree flow sparsifier for $G$, one can easily extract a tree flow sparsifier for $G$ w.r.t. any subset $S \subseteq V(G)$. Concretely, given an unweighted dynamic graph $G$ on $n$ vertices, let $T$ be the maintained tree flow sparsifier for $G$ from Corollary~\ref{cor:dynamicTreeFlowSparsifier}. For a vertex pair $u,v$, let $T_{u,v}$ denote the (unique) path between $u$ and $v$ in $T$. Upon receiving a query associated with an arbitrary subset $S \subseteq V(G)$, we do the following:
+\begin{itemize}
+	\item Construct the subtree $T':= \bigcup_{u \in S} T_{u,r_T}$ that consists of all the paths from vertices in $S$ to the root $r_T$ of $T$.
+	\item Return $T'$.
+\end{itemize}
+
+We immediately obtain the following result, which proves the third item of Corollary~\ref{cor:cut and flow} from the introduction.
+
+\begin{corollary}
+\label{cor:dynamicVertexSparsifier}
+	There is a deterministic fully dynamic algorithm on a graph $G$ with $n$ vertices such that given a query associated with an arbitrary $S \subseteq V(G)$ outputs a tree flow sparsifier with quality $2^{O(\log^{5/6} n)}$ for $G$ w.r.t. $S$ using $2^{O(\log^{5/6} n)}$ amortized update time and $O(|S| \log^{1/6} n)$ query time. Moreover, the update time can be made worst-case while keeping the same quality and running time guarantees. 
+\end{corollary}
+\begin{proof}
+	We first show that the output tree $T'$ is a tree flow sparsifier with quality $1$ for $T$ w.r.t. $S$. Since $T$ is a tree, every demand among two leaf vertices $u,v$ in $T$ is routed according to the unique path $T_{u,v}$ between $u$ and $v$ in $T$. If $u,v \in S$, note that $T_{u,v}$ is entirely contained in the sub-tree $T' = \bigcup_{u \in S} T_{u,_rt}$. Therefore, every demand that we route in $T$ between any vertex pair $u,v$ in $S$, can also be routed in $T'$ with the same congestion. For the other reduction, by construction we have that $T' \subseteq T$, i.e., every demand that we route in $T'$ between any vertex pair in $S$ can be routed in $T$ with the same congestion. Combining the above gives that $T'$ is a tree flow sparsifier with quality $1$ for $T$ w.r.t. $S$. As $T$ is a tree flow sparsifier with quality $2^{O(\log^{5/6} n)}$ for $G$~(Corollary~\ref{cor:dynamicTreeFlowSparsifier}), by the transitivity property of flow sparsifiers, it follows that $T'$ is a tree flow sparsifier with quality $2^{O(\log^{5/6} n)}$ for $G$ w.r.t. $S$.
+	
+	We next analyze the running time. The claimed amortized update time follows directly from Corollary~\ref{cor:dynamicTreeFlowSparsifier}. For the query time, Corollary~\ref{cor:dynamicTreeFlowSparsifier} ensures that at any time the depth of $T$ is $O(\log^{1/6} n)$. The latter guarantees that the length of each path from a leaf vertex to the root in $T$ is $O(\log^{1/6} n)$, which in turn implies that the time to compute $T'$ and its size are both bounded by $O(|S| \log^{1/6} n)$.
+	
+	To achieve our worst-case update time, we replace the expander hierarchy from Theorem~\ref{thm:deterministic_dynamic_ED} with the one from Thereom~\ref{thm:derand_deamort_main}, which in turn allows us to query for any given vertex $u$, the leaf-to-root path of $u$ in the hierarchy. Since we only need such paths for the construction of $T'$, our claim follows. 
+\end{proof}
+
+The above corollary readily implies a fully-dynamic algorithm for the all-pair approximate maximum flow problem: upon receiving a query associated with an arbitrary vertex pair $u,v \in V$ we let $S=\{u,v\}$ and then compute a tree flow sparsifier $T'$ for $G$ w.r.t. $S$ using Corollary~\ref{cor:dynamicVertexSparsifier}. Finally, we compute the maximum flow from $u$ to $v$ in $T'$ and return its value as an estimate. We have the following result, which proves the first item of Corollary~\ref{cor:cut and flow} from the introduction.
+
+\begin{corollary}
+	There is a deterministic fully dynamic algorithm on a graph $G$ with $n$ vertices that maintains for every vertex pair $u,v \in V$, an estimate that approximates the maximum flow from $u$ to $v$ in $G$ up to a factor of $2^{O(\log^{5/6} n)}$ using $2^{O(\log^{5/6} n)}$ worst-case update time and $O(\log^{1/6} n)$ query time. 
+\end{corollary}
+
+We next show that the same idea extends to the maximum concurrent (multi-commodity) flow problem, which is defined as follows: given an unweighted graph $G$ and $k$ source-sink pairs $s_i,t_i$, each associated with a non-negative demand $D(i)$, compute the congestion $\eta(G,D)$, i.e., the minimum congestion a flow $F$ that is a routing of $D$ in $G$, where $D := (D(1),\ldots,D(k))$. We study a dynamic version of the problem, where $G$ undergoes edge updates and the $k$ source-sink pairs are made available only at query time. Our dynamic construction uses Corollary~\ref{cor:dynamicVertexSparsifier}, and whenever the $k$ source-sink pairs are revealed to us, we define $V_k = \cup_{i} \{s_i,t_i\}$ and then compute a tree flow sparsifier $T'$ for $G$ w.r.t. $V_k$. Finally, we compute the congestion $\eta(T,D)$ in $T$ and return this value as an estimate. The result below follows from the definition of tree flow sparsifiers and proves the third item of Corollary~\ref{cor:cut and flow} from the introduction.
+
+\begin{corollary}
+	There is a fully dynamic deterministic algorithm on a graph $G$ with $n$ vertices that maintains for every demand set $D$ defined on $k$ source-sink pairs $s_i,t_i$, an estimate that approximates $\eta(G,D)$ up to a factor of $2^{O(\log^{5/6} n)}$ using $2^{O(\log^{5/6} n)}$ worst-case update time and $O(k \log^{1/6} n)$ query time. 
+\end{corollary}
+
+We finally consider a dynamic version of the multi-way cut problem, which is defined as follows. Given an unweighted graph $G$ and $k$ distinguished vertices $s_1,\ldots,s_k$, the goal is to remove a minimum number of edges $F$ such that no pair of distinguished vertices $s_i$ and $s_j$ with $i \neq j$ belong to the same connected component after the removal of $F$ from $G$. We study a dynamic version of the problem, where $G$ undergoes edge updates and the $k$ distinguished vertices are made available only at query time. Similarly to above, we use Corollary~\ref{cor:dynamicVertexSparsifier} and whenever the $k$ distinguished vertices are revealed to us, we define $V_k =\cup_i \{s_i\}$ and then compute a tree flow sparsifier $T'$ for $G$ w.r.t. $V_k$. Finally, we compute an optimal solution to the multi-way cut problem on $T'$ with respect to the queried $k$ distinguished vertices and return this value as an esimate. The result below follows from the definition of tree flow sparsifiers and proves the third item of Corollary~\ref{cor:cut and flow} from the introduction. 
+
+\begin{corollary}
+	There is a fully dynamic deterministic algorithm on a graph $G$ with $n$ vertices that maintains for any $k$ distinguished vertices $s_1,\ldots,s_k$, an estimate that approximates an optimal solution to the multi-way cut up to a factor of $2^{O(\log^{5/6} n)}$ using $2^{O(\log^{5/6} n)}$ worst-case update time and $O(k \log^{1/6} n)$ query time. 
+\end{corollary}
+
+The dynamic multicut essentially follows the same idea and we omit it here for the sake of brevity.
+
+
+
+
+
+\subsection{Dynamic Sparsest Cut and Lowest Conductance Cut}
+We show that a dynamic tree flow sparsifier can be used to maintain sparsest cuts, multi-cuts and multi-way cuts. Throughout, we only focus on the dynamic sparsest cut problem. An almost identical idea extends to the lowest conductance cut but we omit a detailed description here for the sake of brevity.
+
+Let $G=(V,E,c)$ be a weighted graph. For any cut $(S,\bar{S})$ such that $|S| \leq |\bar{S}|$, let $c(\delta(S))$ be the sum over capacites of all edges with one endpoint in $S$ and the other in $\bar{S}$, where $\bar{S} = V \setminus S$. Let $\alpha(G,S) := c(\delta(S))/|S|$ be the sparsity of $(S,\bar{S})$. The \emph{sparsest cut} problem asks to find a cut $(S,\bar{S})$ such that $|S| \leq |\bar{S}|$  with smallest possible sparsity in $G$, which we denoted by $\alpha(G)$. We study a dynamic version of this problem, where $G$ undergoes edge updates and at query time we need to report the sparsity $\alpha(G)$ of the sparsest cut in the current graph $G$. To design a dynamic algorithm, we follow a well-known approach used to solve the static version of the problem: given a graph $G$, (1) compute a tree flow sparsifier $T$ with quality $q$ for $G$ and (2) solve the sparsest cut problem on $T$. Since a tree flow sparsifier is also a tree cut sparsifier with the same quality, it is easy to verify that $\alpha(T)$ approximates $\alpha(G)$ up to a factor of $q$. The main advantage of this approach is that computing sparsest cut on trees is much easier. 
+
+To see this, consider a (rooted) tree flow sparsifier $T=(V(T),E(T),c^T)$ with quality $q$ and depth $t$ for $G$ such that the leaf nodes of $T$ correspond to the vertices of $G$. It is known that the sparsest cut on a tree must occur at one of the edges in $T$. We can also build a data-structure such that given an internal node $x$ in $T$ (except the root), it reports the number of leaf nodes in the sub-tree rooted at $x$. Using these two observations, an algorithm for computing $\alpha(T)$ works as follows: 
+\begin{itemize}
+	\item For each edge $e=(x,p(x)) \in E(T)$~(as $T$ is rooted), where $p$ is the parent of $x$, compute the sparsity of the cut $(S,\bar{S})$ obtained by removing $(x,p(x))$ in $T$ using $c^T(e)/|S|$, where $|S|$ is precisely the number of leaf nodes in the sub-tree rooted at $x$.  
+	\item Return $\min_{e \in E(T)} c^T(e)/|S|$.
+\end{itemize}
+
+In a similar vein, using Corollary~\ref{cor:dynamicTreeFlowSparsifier} we maintain a tree flow sparsifier $T$ for an unweighted dynamic graph $G$. As $T$ undergoes changes, we additionally update the information about the number of leaf nodes at an internal node and the edge with the smallest sparsity in $T$. Since these updates can be implemented in time proportional to the time needed to maintain $T$, we obtain the following result, which proves the second item of Corollary~\ref{cor:cut and flow} from the introduction.
+
+\begin{corollary}
+	There is a deterministic fully dynamic algorithm on a graph $G$ with $n$ vertices that maintains an estimate that approximates $\alpha(G)$ up to a factor of $2^{O(\log^{5/6} n)}$ using $2^{O(\log^{5/6} n)}$ amortized update time and $O(\log^{1/6} n)$ query time.
+\end{corollary}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\endinput
+
+\subsection{Dynamic low stretch spanning forest}
+
+In this section we will show how to use the dynamic $\phi$-EH from Section~\ref{sec:AmortizedDecrementalExpander} to dynamically maintain a low-stretch spanning forest with sub-polynomial stretch and sub-polynomial update time. From now on we fix $\phi=2^{-O(\sqrt{\log n})} = n^{o(1)}$ and $t = \sqrt{\log n}$. Our result is summarized in the theorem below.
+
+\begin{theorem}\label{thm: dynamicLowStretchTree} There is a randomized algorithm that, given any unweighted graph $G$ on $n$ vertices undergoing edge insertions and deletions, maintains a low-stretch spanning forest with $n^{o(1)}$ average stretch and $n^{o(1)}$ amortized update time. Our guarantees hold against an oblivious adversary.
+\end{theorem}
+
+To prove the above theorem, we start by recalling the construction of a low-average stretch spanning tree of an unweighted graph $G$ using the ED-sequence. Given $G$ and a parameter $\phi > 0$, let $(G_0,\ldots,G_t)$ be the $\phi$-ED sequence. Recall that $G_i$ is a contraction of $G_{i-1}$ according to its $\phi$-expander decomposition. For each $0 \leq i \leq t-1$, let $\mathcal{U}^i = \{U^{i}_1,\ldots,U^{i}_{r_i}\}$, be the clusters of the $\phi$-expander decomposition of $G_i$, where $r_i  = |\mathcal{U}_i|$. For each cluster $U^{i}_{j}$, where $0 \leq i \leq t-1$ and $1 \leq j \leq r_i$,  construct a BFS tree rooted at an arbitrary vertex~(referred to as the \emph{center}) of $U^{i}_{j}$. A spanning tree $T$ of $G$ is then defined by taking the union of the spanning forests $T_0,\ldots,T_{t-1}$ of the graphs $G_0,\ldots,G_{t-1}$ together with an arbitrary spanning tree $T_t$ of $G_t$. By Theorem~\ref{thm:staticLowStretchTree}, $T$ has average stretch $n^{o(1)}$ and can be constructed in $m^{1+o(1)}$ time.
+
+To make the above construction dynamic, we first need to maintain an $\phi$-ED sequence under edge insertions and deletions to the graph $G_0=G$. In Section~\ref{sec:AmortizedDecrementalExpander} we showed how to maintain an $\phi$-EH with $2^{O(\sqrt{\log n})}$ amortized update time. This implicitly implies an algorithm for maintain an $\phi$-ED sequence with the same running time guarantees. It thus remains to consider maintaining the forests $T_0,\ldots,T_{t}$. For the tree $T_t$ of $G_t$ we can use a fully dynamic spanning forest algorithm that supports updates in poly-logarithmic amortized time. The dynamic maintainance of the forests $T_0, \ldots, T_{t-1}$ is slightly more intricate and requires the usage of the celebrated Even-Schiloach tree.
+
+\begin{lemma}[ES-tree] \label{lem: ES_Tree} Let $G=(V,E)$ be an unweighted, undirected graph undergoing edge deletions. Let $s$ be a distinguished vertex and let $D>0$ be a parameter. There is a data-structure that maintains a tree $T$ rooted at $s$ with depth $D$~(also known as Even-Schiloach(ES) tree) such that for all $v \in V$ with $\dist_G(s,v) \leq D$, $\dist_T(s,v) = \dist_G(s,v)$. The total update time for maintaining $T$ throughout an entire sequence of edge deletions is $O(mD)$. 
+\end{lemma} 
+
+Let $G$ be an unweighted graph and let $\mathcal{U} = \{U_1,\ldots,U_r\}$ be its $\phi$-expander decomposition. For each cluster $U_j \in \mathcal{U}$, where $1 \leq j \leq r$, our data-structure maintains
+\begin{itemize}
+\item a center vertex $w_j$ of $U_j$ chosen uniformly at random from $V(U_j)$,
+\item an ES-tree $F_j$ of $G\{U_j\}$ rooted at $w_j$ with depth $O(\phi^{-1} \log n)$ using Lemma~\ref{lem: ES_Tree}. 
+\end{itemize}
+Let $T := F_1 \cup \cdots \cup F_r$ denote the maintained spanning forest of $G$. The next lemma analysis the time needed to maintain $T$ as $G$ undergoes updates. 
+
+\begin{lemma} \label{lem: mainDynamicLSST}
+There is a randomized algorithm, that, given any unweighted graph $G=(V,E)$ undergoing a sequence of $k \leq \phi m/12$ updates, including vertex insertions, edge insertions and deletions, maintains a spanning forest $T$ of $G$ in $\tilde{O}(m/\phi)$ total update time. Our guarantees hold against an oblivious adversary. 
+\end{lemma}
+\begin{proof}
+Consider the data-structure for maintaining an $\phi$-ED sequence in Section~\ref{sec:AmortizedDecrementalExpander}. Note that as a by-product, this construction gives a way to maintain an $\phi$-expander decomposition for each graph in the sequence. Fix $G$ to be one of these graphs and let $\mathcal{U}$ be the maintained $\phi$-expander decomposition of $G$.  As $G$ undergoes update operations, including vertex insertions, edge insertions and deletions, the algorithm applies the EP-process on each affected expander $G\{U\}$, where $U \in \mathcal{U}$. From the perspective of a single expander $G\{U\}$, given an update that affects $G\{U\}$, the EP-Process outputs a subset $Q \subseteq U$ of vertices such that $G\{U \setminus Q\}$ remains an $O(\phi)$-expander, even if we do not take into account the edge insertions in $G\{U\}$ that come from the insertions in $G$~(see Lemma~\ref{lem:dynamic_expander_pruning} Item~4). In particular, this implies that $G\{U\}$ can be thought as a \emph{decremental} expander undergoing deletions of vertex subsets. We next show how to maintain a low-diameter tree $F$ for such decremental expander.
+
+Let $G\{U\}$ be an $\phi$-expander undergoing a sequence $Q_1,\ldots,Q_r$ of batch vertex deletions such that $r \leq \lfloor \frac{\phi \vol_G(U)}{12}\rfloor$. Each set $Q_i$ of vertex deletions in $G\{U\}$ can be simulated by deleting the edges incident to each vertex in $Q_i$ in the graph $G\{U\}$. Therefore, it suffices to maintain an Even-Schiloach tree $F$ of $G$ that supports edge deletions. Specificially, as described above, we initialize a data-structure on $G\{U\}$ that chooses a random center vertex $w$ from $V(U)$ and maintains an ES-tree $F$ of $G\{U\}$ rooted at $c$ with depth $O(\phi^{-1} \log n)$~(Lemma~\ref{lem: ES_Tree}). 
+
+Let $G\{U\}$ be the current $O(\phi)$-expander~(obtained by processing some batches of vertex deletions) together with its ES-tree $F$ rooted at $w$, and let $Q$ be the next set of vertices to be deleted from $G\{U\}$. Recall that the dynamic algorithm for maintaing an $O(\phi)$-expander decomposition $\mathcal{U}$ proceeds by replacing $G\{U\}$ with $G\{U \setminus Q\}$ and adding the vertices of $Q$ as singleton clusters to $\mathcal{U}$.  Our algorithm for maintaining $F$ proceeds as follows. If $w \in Q$, then we initialize a new data-structure on the graph $G\{U \setminus Q\}$ by picking a vertex $w$ uniformly at random from $V(G\{U \setminus Q\})$ and maintaining an ES-tree $F$ rooted at $c$ with $O(\phi^{-1} \log n)$ depth. However, if $w \in U \setminus Q$, then we define a sequence of edge deletions consisting of all the edges incident to each vertex in $Q$ in the graph $G\{U\}$ and maintainin $F$ with respect to this sequence of edge deletions. This results in a tree $F$ that spans the graph $G\{U \setminus Q\}$. The last step is crucial for our running time analysis as it avoids the initialization of a new data structure on this remaining graph component.
+
+The correctness of our algorithm for maintaining $F$ follows from (i) the fact that the pruning process $G\{U\}$ guarantees that $G\{U \setminus Q\}$ is still an $O(\phi)$-expander and (ii) Lemma~\ref{lem: ES_Tree}. We next analyze the total expected time for processing all edge deletions.
+
+Let $f(m,n)$ be an upper-bound on the total expected time of our algorithm on the worst possible $\phi$-expander graph with $m$ edges and $n$ vertices, and for the worst sequence of edge deletions. By Lemma~\ref{lem: ES_Tree}, the total time for the decremental maintainability of $F$ is $O(m \phi^{-1} \log n) = m 2^{C\sqrt{\log n}}$, where $C$ is a some large enough constant. Therefore, in the upper-bound $f(m,n)$, we charge $m 2^{C\sqrt{\log n}}$ for maintaining the ES-tree $F$ of the initial $\phi$-expander $G$.
+
+We claim that
+\[	
+	f(m,n) \leq m 2^{C \sqrt{\log n}} + f(m',n') - \frac{n' m' 2^{C \sqrt{\log n'}}}{n},
+\] 
+
+where $m' < m$ and $n' < n$.  Here, $m'$ and $n'$, respectively, denote the number of edges and vertices in the graph $G\{U \setminus Q\}$ when the expander $G\{U\}$ breaks into singletons from $Q$ and the other expander $G \{U \setminus Q\}$. 
+
+The term $m 2^{C \sqrt{\log n}}$ covers for the initialization of the ES-tree $F$ and all the future operations performed on $F$. Upon the deletion of the batch of vertices $Q$, note that the singleton clusters corresponding to $Q$ do not incur any maintainance cost in the future updates. However, if $w \in Q$, this leads to a maintainance cost of $f(m',n')$ for the remaining expander graph $G \{U \setminus Q\}$, which in turn implies the recurrence relation $f(m,n) \leq m 2^{C \sqrt{\log n}} + f(m',n')$. This obvious estimate is a crude upper-bound on $f(m,n)$ and does not take into account that $w$ was chosen uniformly at random among the vertices in $G\{U\}$. Specificially, if $w \in U \setminus Q$, the algorithm uses the ES-tree $F$ to delete the vertices in $Q$ and it does not need to pay for initializing and maintaining a new data-structure for $G\{U \setminus Q\}$. Since $w$ belongs to $ U \setminus Q$ with probability $n'/n$, we subtract the term $m' 2^{C \sqrt{\log n'}}$ from $f(m',n')$, leading to the above relation.
+
+We claim that 
+\[
+	f(m,n) \leq (1+ 2C^{-1}\sqrt{\log n}) \cdot m 2^{C \sqrt{\log n}}.
+\]
+We proceed by induction, and note that the base case is easily verifiable. For simplicity let $\alpha(n) = 2C^{-1}\sqrt{\log n}$ and $\phi(n) = 2^{C\sqrt{\log n}}$. Suppose that the claim holds for any $(m',n')$ with $m' < m$ and $n' < n$. We next show that it holds for $(m,n)$. To this end, we need to show that
+\[
+	m\phi(n) +(1 + \alpha(n)) \cdot m' \phi(n') - \frac{n' m' \phi(n')}{n} \leq (1+ \alpha(n)) \cdot  m \phi(n).
+\]
+
+Let $x = m'/m$, $y = n'/n$ and $z = \phi(n')/\phi(n)$ so that $x,y,z \geq 0$ and $x,y,z < 1$. Performing simple manipulations on the inequality above implies that we need to show that
+\[
+	(1+\alpha(n)) x z -  x y z \leq \alpha(n).
+\]
+
+In fact we show something stronger, namely that
+\[
+	(1+\alpha(n)) x z - x y z \leq   \alpha(n) x \leq \alpha(n). 
+\]
+
+This follows from the fact that
+\[
+	x\left[\alpha(n) - (1+\alpha(n)) z + y z\right] \geq 0.
+\]
+
+To see the later, let $\beta(n) \geq 0$ such that $z^{\beta(n)} = y$ and $\beta(n) = C^{-1} \left(\sqrt{\log n'} + \sqrt{\log n} \right) \leq \alpha(n)$. We now have
+\begin{align*}
+\alpha(n) - (1+\alpha(n)) z + y z & = \alpha(n)(1-z) + z(z^{\beta(n)} - 1) \\
+& = (z-1)(z(z^{\beta(n)-1} + \ldots + 1) - \alpha(n)) \\
+& \geq 0,
+\end{align*}
+which proves the inductive step and our claimed bound on $f(m,n)$.
+
+Applying such an algorithm for maintaining a low-diameter tree $F$ on each expander $G\{U\}$ of the initial $\phi$-expander hierarchy of $G$ proves gives the claimed running time in the lemma. 
+
+\end{proof}

@@ -1,0 +1,89 @@
+
+
+\section{Dynamic Effective Resistances with Worst-case Update Time}
+\label{sec:effective_resistance}
+
+
+Using the results of \cite{DurfeeGGP18-older}, 
+we can use our dynamic sparsifier to obtain a dynamic $st$-effective resistance algorithm. 
+The idea is to first run a vertex-sparsifier (Schur complement), 
+then run our edge-sparsifier (spectral sparsifier) on top of it. 
+At the end we run a Laplacian solver on the sparsified graph to compute the resistance.
+
+$\textsc{SC}(G,T)$ is the Schur-Complement of $G$ with terminals $T$. 
+If $M = \textsc{SC}(G,T)$, then for any $u,v \in T$ the effective resistance 
+between $u$ and $v$ in $M$ and in $G$ is identical.
+
+\begin{lemma}[{\cite[Lemma 6.4]{DurfeeGGP18-older}}]\label{lem:approxSC}
+Given an undirected multi-graph $G = (V,E)$ a subset of vertices $T$ and a trade-off parameter $\beta$ 
+such that $\beta n = \Omega(\log n)$, 
+we can maintain with high probability a $(1+\varepsilon)$-sparsifier of $\textsc{SC}(G,T' \cup T)$ 
+where $|T \cup T'| = \Theta(n \beta)$ and $T'$ is a random subset of $V$. 
+The algorithm supports the following updates:
+\begin{itemize}
+\item $\textsc{Initialize}(G,T,\beta)$ in $O(m \beta^{-3} \log^5 n \varepsilon^{-2})$ expected time.
+\item $\textsc{Insert}(u,v)$ in $O(\beta^{-6} \log^9 n \varepsilon^{-2})$ expected time.
+\item $\textsc{Delete}(u,v)$ in $O(\beta^{-6} \log^9 n \varepsilon^{-2})$ expected time.
+\end{itemize}
+Furthermore, each of these operations leads to a number of changes in $H$ bounded by the corresponding costs.
+\end{lemma}
+
+\begin{theorem}
+Given an undirected graph $G$ and two fixed nodes $s$ and $t$, 
+we can with high-probability maintain 
+the approximate effective resistance between $s$ and $t$ 
+supporting edge updates in $O(n^{6/7+o(1)})$ expected worst-case time, 
+if $\varepsilon = \Omega(1/\polylog n)$. 
+The pre-processing time is $\tilde{O}(mn^{3/7} + n^{6/7})$.
+\end{theorem}
+
+\begin{proof}
+We start with the high-level idea: 
+Given a graph $G$ and nodes $s,t$, 
+we set $T = \{ s, t \}$ and maintain a $(1+\varepsilon)$-sparsifier $H$ 
+of the approximate Schur-complement $\textsc{SC}(G,T' \cup T)$ via \Cref{lem:approxSC}. 
+In general, this graph $H$ is not very sparse, 
+so we sparsify $H$ with our dynamic sparsifier \Cref{thm:worst_case:spectral}
+to obtain a sparser graph $\tilde{H}$.
+We can now maintain the effective resistance between $s$ and $t$ 
+via a fast approximate Laplacian solver.
+
+\paragraph{Pre-processing}
+
+Initialize \Cref{lem:approxSC} on the graph $G$ for $T = \{s,t\}$, 
+so we obtain a $(1+\varepsilon)$-sparsifier $H$ of $\textsc{SC}(G,T' \cup T)$. 
+We then also initialize our dynamic sparsifier \Cref{thm:worst_case:spectral}
+on top of $H$ to obtain a sparser $\tilde{H}$.
+
+\paragraph{Update}
+
+Let $\beta$ be the trade-off parameter of \Cref{lem:approxSC}.
+When $G$ receives an edge update, 
+we compute the change in $H$ in $\tilde{O}(\beta^{-6})$ time. 
+The graph $H$ may change by upto $\tilde{O}(\beta^{-6})$ edges, 
+so we have to perform this many edge updates to \Cref{thm:worst_case:spectral}
+in order to maintain $\tilde{H}$. 
+Note that $H$ has $\Theta(n\beta)$ nodes, 
+so each update of \Cref{thm:worst_case:spectral} requires only $O((\beta n)^{o(1)})$ time 
+for a total of $O(\beta^{o(1)-6}n^{o(1)})$ time.
+
+Next, we must compute the effective resistance.
+The $st$-effective resistance is given by $(\vec{e}_s - \vec{e}_t)^\top L_H^\dagger (\vec{e}_s - \vec{e}_t)$, 
+where $L_G$ is the Laplacian matrix of the graph $H$, 
+$\dagger$ denotes the Moore-Penrose pseudo inverse 
+and $\vec{e}_i$ is the $i$th standard unit-vector.
+Computing this resistance is done by computing 
+$L_H^\dagger (\vec{e}_s - \vec{e}_t)$ 
+via a Laplacian solver in $\tilde{O}((\beta n)^{1+o(1)})$ time \cite{SpielmanT04}, 
+as $H$ has $O((n \beta)^{1+o(1)})$ many edges.
+
+\paragraph{Balancing the cost}
+
+We choose $\beta = n^{-1/7}$ in which case $\beta^{-6} = \beta n = n^{6/7}$, 
+so the update time requires $O(n^{6/7+o(1)})$ time.
+The preprocessing requires $\tilde{O}(m \beta^{-3} + (\beta n)^2)$ time, 
+where the first term is the preprocessing of \Cref{lem:approxSC} 
+and the second term is the preprocessing of \Cref{thm:worst_case:spectral}
+on the $\tilde{O}((\beta n)^2)$ sized graph.
+For $\beta = n^{-1/7}$ this is $\tilde{O}(mn^{3/7} + n^{6/7})$.
+\end{proof}

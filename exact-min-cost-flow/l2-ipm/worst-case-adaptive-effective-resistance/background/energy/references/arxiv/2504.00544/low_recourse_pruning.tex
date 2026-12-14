@@ -1,0 +1,293 @@
+\section{Low Worst-Case Recourse Expander Pruning}
+\label{sec:amortized_low_rec}
+
+The goal of this section is to prove the following theorem that formalizes guarantees for our low worst-case recourse expander pruning algorithm, albeit still with amortized runtime. 
+
+
+\begin{restatable}{theorem}{lowRecourseAmortTime}
+\label{thm:amortized_low_recourse}
+    There exists an algorithm that given a $\phi$-expander $G$ and a sequence of up to $\tilde{\Omega}(\phi m)$ deletions to $G$ maintains a set $S_0 \subseteq V$ such that $S_0$ grows by at most $\tilde{O}(1/\phi^2)$ vertices after every deletion and $G[V \setminus S_0]$ remains a $\Omega(\phi/\log_2^4 m)$-expander throughout.
+
+    The total processing time of $D$ deletions is $\tilde{O}(D/\phi^2)$.
+\end{restatable}
+
+
+To do so, we introduce flow certificates and describe their maintenance under edge deletions. These are crucial objects for our algorithm allowing us to slowly prune a discarded part while ensuring that the original graph remains a good expander throughout. On a high level, we run the dynamic batch pruning algorithm $\textsc{BatchPrune}()$ (\Cref{alg:batch_pruning}) with the dynamic batch update scheme introduced in \Cref{sec:batching} while slowly pruning the discarded parts $S_i$ instead of removing them all at once. If we ensure that whenever a rebuild affects layer $i$, the set $S_i$ is fully pruned, then this algorithm nicely interfaces with the batching scheme. 
+
+\subsection{Flow Certificates and their Nesting}
+
+We first define flow certificates. They certify that a discarded part can be kept around while approximately maintaining expansion.
+
+\begin{definition}[Flow certificate]
+    Given a graph $G = (V, E)$, we say a tuple $(\ff, S)$ is a $(\gamma_{\text{source}}, \gamma_{\text{sink}}, c)$-\emph{flow certificate} for $G$ where $\gamma_{\text{source}}, \gamma_{\text{sink}}, c \in \mathbb{R}^+$ with $c \geq 1$ if we have:
+    \begin{enumerate}
+        \item $S \subset V$ and
+        \item  $\ff$ is a feasible flow on the current graph $G$ that routes at least $\gamma_{\text{source}} \cdot \deg_{G}(s)$ source from every $s \in S$ to sinks $t \in V \setminus S$ of capacity at most $\gamma_{\text{sink}} \cdot \deg_{G}(t)$ with capacity $c$ on every edge.
+    \end{enumerate}
+    \label{def:flow_cert}
+\end{definition}
+
+If $G[V \setminus S]$ has good expansion, then a flow certificate ensures that the whole graph $G$ is a good expander. 
+
+\begin{lemma}
+    \label{lem:flow_cert_guarantees_exp}
+    Let $G = (V, E)$ be a graph and let $S \subseteq V$ be such that $G[V \setminus S]$ is an $\alpha$-expander. Then, a $(\gamma_{\text{source}}, \gamma_{\text{sink}}, c)$-flow certificate $(S, \ff)$ where $\gamma_{\text{source}} \geq  \gamma_{\text{sink}}/\delta \geq 1$ for $\delta \geq 1$ and $c \geq 3/\alpha$ shows that $G$ is a $\frac{1}{3(c + \delta)}$-expander.
+\end{lemma}
+\begin{proof}
+Consider any cut $C \subset V$ with $\vol_{G}(C) \leq \vol_{G}(V \setminus C)$. Let $A = C \cap S$ and $B = C \setminus S$. Let us prove the claim by case distinction.
+
+\underline{If $\vol_{G}(A) \geq (1 - \frac{1}{3\delta}) \vol_{G}(C)$:} This implies $\vol_{G}(B) < \frac{1}{2\delta} \vol_{G}(C)$ and $\vol_{G}(A) \geq \frac{2}{3}$ since $\delta \geq 1$. Thus at least $\gamma_{\text{source}} \cdot \vol_{G^{(0}}(A) - \gamma_{\text{sink}} \cdot \vol_{G}(B) \geq \gamma_{\text{source}} \cdot (\vol_{G^{(0}}(A) - \delta \vol_{G}(B)) \geq \frac{\gamma_{\text{source}}}{3} \cdot \vol_{G}(C)$ source mass on $C$ has to be routed out of $C$. But since $(\ff, S)$ is a flow certificate, we have that $\ff$ sends this amount of flow over the cut $E_{G}(C, V \setminus C)$ and since each edge can transport at most $c$ units of flow, we have that $|E_{G}(C, V \setminus C)| \geq \frac{\gamma_{\text{source}}}{3c} \cdot \vol_{G}(C) \geq \frac{1}{3c} \cdot \vol_{G}(C)$, as desired since $\delta \geq 1$.
+
+\underline{Otherwise, $\vol_{G}(A) < (1 - \frac{1}{3\delta}) \vol_{G}(C)$:} this implies $\vol_{G}(B) \geq \frac{1}{3\delta} \vol_{G}(C)$. But from \Cref{def:pruned_exp}, we have that $|E_{G \setminus S}(B, V \setminus (B \cup S))| \geq \vol_{G}(B) \geq \frac{1}{\delta 3} \vol_{G}(C)$ and since $E_{G \setminus S}(B, V \setminus (B \cup S)) \subseteq E_G(C, V \setminus C)$, the claim follows.
+\end{proof}
+
+We will make extensive use of the following simple observation that enables us to compose flow certificates by simply adding them up.  
+
+\begin{observation}
+    \label{fct:flow_cert_comp}
+    Given a $(\gamma_{\text{source}}, \gamma_{\text{sink}}, c)$ flow certificate $(S, \ff)$ for a graph $G$ and a $(\gamma_{\text{source}} + \gamma_{\text{sink}}, \gamma_{\text{sink}}', c')$ flow certificate $(S', \ff')$ for $G \setminus S$, we have that $(S \cup S', \ff + \ff')$ is a $(\gamma_{\text{source}}, \gamma_{\text{sink}} + \gamma_{\text{sink}}', c + c')$ flow certificate. 
+\end{observation}
+
+\subsection{Batch Flow Certificate Maintenance}
+
+In this section, we describe our data structure for maintaining flow certificates (\Cref{def:flow_cert}) through a sequence of edge deletions/flow removals. 
+
+\paragraph{Dynamic Trees.} We use the following classic link-cut tree data structure from \cite{ST83} that allows us to update flows on (directed) trees. 
+
+\begin{definition}
+We say a directed graph $\dir{F} = (\dir{V}, \dir{E})$ is a rooted forest if each connected component $T$ in $\dir{G}$ (where connected is in the undirected sense) consists of vertices with exactly one in-edge except for a single vertex per component, the root vertex, that has no in-edge.
+\end{definition}
+\begin{lemma}[Dynamic trees, see \cite{ST83}]
+\label{algo:LCT}
+Given a static, $m$-edge, directed graph $\dir{G} = (\dir{V}, \dir{E})$, there is a deterministic data structure $\textsc{DynTree}()$ that maintains a rooted forest $T \subseteq \dir{G} = (\dir{V}, \dir{E})$ under insertion/deletion of edges and maintains a flow $\ff \in \mathbb{R}^{\dir{E}}$:
+\begin{enumerate}
+    \item $\textsc{Initialize}(\ff_{init})$: Initializes the collection of trees to be the empty graph with no edges. And initializes the flow $\ff$ to $\ff_{init}$ via a pointer change.
+    \item $\textsc{Insert}(e)$ / $\textsc{Delete}(e)$: Insert/delete edges $e$ to/from $T$, under the condition that $T$ is always a rooted forest, i.e. each vertex has at most one in-coming edge.
+    \item $\textsc{FindRoot}(u)$: given vertex $u$, returns the root of $u$ in the tree $T$, i.e. the first vertex on the maximal path containing $u$.
+    \item $\textsc{FindMin}(u)$: Given vertex $u \in V$, returns the edge $e$ on the root-of-$u$ to $u$ path that carries minimal flow $\ff(e)$ (and if there are multiple such edges, it returns the edge $e$ closest to $u$). 
+    \item $\textsc{UpdateFlow}(u, \Delta)$: For any real $\Delta \in \mathbb{R}$, and vertex $u \in V$, adds $\Delta$ to the flow of every edge $e$ on the root-of-u to u path in $T$.
+    \item $\textsc{ReadCurrentFlow}(e)$: Returns current $\ff(e)$.
+\end{enumerate}
+The data structure requires time $\tilde{O}(1)$ for initialization. Each additional operation can be implemented in worst-case time $O(\log m)$.
+\end{lemma}
+
+\paragraph{Batch Flow Certificate. }
+
+We first state the main theorem of this section. Notice that while we do not explicitly require an upper bound on the size of the discarded sets $S'_i$ in this section, we do need to ensure that whenever a set gets replaced the previous set has been fully pruned. When we use this data structure in our full algorithm, the size of the set $S'_i$ will be roughly proportional to $\approx 2^{k - i}$. The algorithm then issues additional calls to $\textsc{RemoveEdge}()$ targeting the volume of these sets to ensure that the sets steadily get pruned. 
+
+\begin{theorem}[Batch Flow Certificate]
+    \label{thm:batch_flow_cert}
+    There is a data structure \textsc{BatchFlowCert} (\Cref{alg:flow_cert_maint}) that supports the following operations: 
+    \begin{enumerate}
+        \item $\textsc{Initialize}(G, \phi, k)$: Initializes the graph $\widehat{G}$ maintained by the data structure with $G$. Sets $S_0, \ldots S_k \gets \emptyset$. These sets remain disjoint. We let $S := \bigcup_{i = 0}^k S_i$. The algorithm ensures that $S$ is monotonically growing.
+        \item $\textsc{ReInitialize}(G, \{S'_l, \ldots S'_k \} , \phi)$: Assumes that 
+        \begin{itemize}
+            \item $l \geq 1$, 
+            \item $S_i \subseteq S_0$ for all $i = l, \ldots, k$, 
+            \item $\widehat{G}\left[V \setminus \left(\bigcup_{i = 0}^{l - 1} S_i \cup \bigcup_{i = l}^{j} S'_i \right)\right]$ is a $\phi/10$-expander for all $j = l, \ldots, k$, 
+            \item $\vol_{G}(S_j) \leq \vol_{G}\left(V \setminus \left(\bigcup_{i = 0}^{l - 1} S_i \cup \bigcup_{i = l}^{j} S'_i\right)\right)/20 k$ for all $j = l, \ldots, k$. 
+        \end{itemize}
+        Sets $S_{i} \gets S'_i$ for all $i = l, \ldots, k$. 
+        \item $\textsc{RemoveEdge}(e)$: Assumes that after removing edge $e$ from the graph $\widehat{G}$, we have that $\widehat{G}[V \setminus S]$ is a $\phi/10$-expander. Removes edge $e$ from $\widehat{G}$, adds up to $8000k^4/\phi$ vertices from the sets $\{S_1, \ldots, S_k\}$ to $S_0$.
+    \end{enumerate}
+    Then, the data structure maintains that the graph $\widehat{G}[V \setminus S_0]$ remains a $\Omega\left(\frac{\phi}{k^4}\right)$-decremental expander. The total runtime is $\tilde{O}(\vol_G(S)/\phi + k^4 D/\phi)$ where $D$ is the total number of calls to $\textsc{RemoveEdge}(e)$. Additionally, the operation $\textsc{RemoveEdge}(e)$ has worst-case runtime $\tilde{O}(k^4/\phi)$.
+    \label{thm:flow_cert_maint} 
+\end{theorem}
+
+\paragraph{Data structure description. } 
+
+We give an overview of the data structure \textsc{BatchFlowCert}() and describe its routines. We refer the reader to the pseudocode for a detailed description of the data structure (\Cref{alg:flow_cert_maint}).  
+
+The data structure maintains a collection of sets $S_0, \ldots, S_k$, subsets $\widehat{S}_1, \ldots, \widehat{S}_k$ with $\widehat{S}_i \subseteq S_i$ that are initially empty, and a decremental graph $\widehat{G}$. The sets $S_l, \ldots, S_k$ can be updated with the routine $\textsc{ReInitialize}(\{S'_l, \ldots S'_k\})$ if the sets $\widehat{S}_i = \emptyset$ for $i = l, \ldots, k$ are currently empty. At that point, $S_i \gets S'_i$ and $\widehat{S}_i \gets S'_i \setminus S_0$ for all $i = l, \ldots, k$. 
+
+
+\begin{algorithm}
+\caption{\textsc{BatchFlowCert}}
+\label{alg:flow_cert_maint}
+\SetKwFunction{algo}{\textsc{ReInitialize}}\SetKwFunction{proc}{\textsc{RemoveFlow}}
+\SetKwFunction{procinit}{\textsc{Initialize}}
+\SetKwFunction{procdel}{\textsc{RemoveEdge}}
+
+\SetKwProg{myproc}{Procedure}{}{}
+
+\myproc{\procinit{$G = (V,E), \phi, k$}}{
+    \For{$i = 1, \ldots k$}{
+        $S_i \gets \emptyset$;
+        $\ff_i \gets \veczero$;
+    }
+    $\widehat{G} = (\widehat{V}, \widehat{E}) \gets G$; $S_0 \gets \emptyset$; $\dd \gets \deg_G$ \\
+}
+
+\myproc{\algo{$\{S'_l, \ldots S'_k \}$}}{
+    \label{alg:flow_cert_maint:init}
+    \For{$i = l, \ldots k$}{
+        $S_i \gets S'_i$; $\widehat{S}_i \gets S'_i \setminus S_0$\\
+        $\ff_i \leftarrow \textsc{Dinitz}(\widehat{G}\left[V \setminus \bigcup_{j = 0}^{i - 1} S_j \right], \frac{8000 k^3}{\phi}), \ss_i = (10i \cdot k + i + 1) \cdot \dd[S_i \setminus S_0], \tt_i = (10 \cdot k - 1) \cdot \dd \left[V \setminus \bigcup_{j = 0}^{i} S_j  \right], h = \frac{200}{\phi} \log_2 n)$ \label{alg:flow_cert_maint:dinitz} \tcp{Compute Maximum Flow on Expander} 
+        Compute a path-cycle decomposition of $\ff_i$, and update $\ff_i$ by removing all cycles. \\
+        $\dir{G}_i = (\dir{V}_i = V \setminus \bigcup_{j = 0}^{i - 1} S_j, \dir{E}_i = \supp(\ff_i))$ \\
+    $\mathcal{D}_i \gets \textsc{DynTree}.\textsc{Initialize}(\ff_i)$; $\qq_j \gets \veczero_{S_j}$ \tcp*{Initialize empty tree.}  
+        
+    }
+}
+\myproc{\proc{$e = (u,v), i$}}{
+    \label{alg:flow_cert_maint:del}
+    \If{$(u,v) \in \dir{E}_i$ or $(v, u) \in \dir{E}_i$}{
+        Assume wlog that $e = (u,v) \in \dir{E}_i$. \\
+            \If{$\mathcal{D}_i.\textsc{ReadCurrentFlow}(e) > 0$}{
+                \If{$\mathcal{D}_i.\textsc{ReadCurrentFlow}(\mathcal{D}_i.\textsc{FindMin}(v)) = 0$}{
+                $e' = (x,y) \gets \mathcal{D}_i.\textsc{FindMin}(v)$ \\
+                $\mathcal{D}_i.\textsc{Delete}(e')$;
+                $\dir{E}_i \gets \dir{E}_i \setminus \{e'\}$
+                }
+                $\mathcal{D}_i.\textsc{UpdateFlow}(v, - 1)$\\
+                $r \gets \mathcal{D}_i.\textsc{FindRoot}(v)$\label{alg:flow_cert_maint:root} \\ 
+                \If{There exists $(x, r)$ in $\dir{E}_i$}{ \label{alg:flow_cert_maint:link}
+                    $\mathcal{D}_i.\textsc{Insert}(x,r)$ \\
+                    \If{$r \in S_i$}{$\qq_i(r) \gets \qq_i(r) + 1$}
+                }\ElseIf{$r \in S_i$}{
+                {
+                    \If{there exists $(x, r)$ in $\dir{E}_j$ for some $j < i$}{
+                       \If{$\mathcal{D}_j.\textsc{ReadCurrentFlow}(x,r) = 0$}{
+                            \tcp{This edge actually carries no flow}
+                            $\dir{E}_j \gets \dir{E}_j \setminus (x, r)$; 
+                            $\qq_i(r) \gets \qq_i(r) + 1$ \\
+
+                       }\Else{
+                            \proc{(x, r), j}
+                       }
+                    }\Else{
+                        $\qq_i(r) \gets \qq_i(r) + 1$ \\
+                    }
+                    \If{$\qq_i(r) > (i + 1) \dd(r)$}{
+                        $\widehat{S}_j \gets \widehat{S}_j 
+                        \setminus \{r\}$ \label{alg:flow_cert_maint:pruned};
+                        $S_0 \gets S_0 \cup \{ r \}$ 
+                    }
+                }
+                }
+            }
+
+    }
+}
+\myproc{\procdel{$e$}}{
+        \For{$i = 1, \ldots, k$ and $j = 1, \ldots, 8000 k^3/\phi$}{
+            $\proc{e, i}$
+        }
+    $\widehat{G} \gets \widehat{G} \setminus e$ \\
+}
+\end{algorithm}
+
+
+The only other updates to these sets are by the algorithm which removes vertices from sets $\widehat{S}_i$ and adds them to $S_0$. Therefore, the set $S := \bigcup_{i = 0}^k S_i$ is monotonically growing throughout the execution of the algorithm. 
+
+Assuming that $\widehat{G}[V \setminus S]$ remains a $\phi/10$ expander throughout, the data structure guarantees that $\widehat{G}[V \setminus S_0]$ remains a $\Omega(\phi/k^4)$ expander, and that $S_0$ only grows by at most $\tilde{O}(\phi^{-1})$ vertices after every edge deletion to $\widehat{G}$ (our full algorithm will issue $\tilde{O}(\phi^{-1})$ additional deletions per real edge deletion, which explains the extra $\phi^{-1}$ factor in the growth of the pruned set in \Cref{thm:amortized_low_recourse}, the main theorem of this section). To do so, it maintains a flow certificate (See \Cref{def:flow_cert}) $(\bigcup_{i = 1}^k \widehat{S}_i, \ff = \sum_{i = 1}^k \ff_i)$ composed of $k$ flow certificates $(\widehat{S}_i, \ff_i)$ each supported on a respective decremental graph $\widehat{G}_i = (\widehat{V}_i, \widehat{E}_i) := \widehat{G}\left[V \setminus \bigcup_{j = 0}^{i - 1} S_j\right]$. 
+
+
+When layer $i$ gets re-initialized, we compute a flow $\ff_i$ that routes $(10i \cdot k + i + 1)\dd[S_i]$ units of source flow to sinks of capacity $(10k - 1)\dd[\widehat{V}_i \setminus S_i]$ where $\dd := \deg_{G}$ is shorthand for the initial degree vector of the graph $G$. For computing each of these flows, we set the edge capacities to $8000k^3/\phi$.\footnote{The reader might notice that a lower source, sink and edge capacity would suffice for our amortized algorithm presented in this section. We already set these capacities higher by a poly-logarithmic factor $\poly(k) = \polylog m$ in anticipation of \Cref{sec:worst_case_low_rec}.} To facilitate backtracking, we assume that each flow $\ff_i $ is routed on a DAG and otherwise we simply remove cycles by computing a flow decomposition. Then, whenever an edge $e$ carrying flow $\ff_i$ is deleted from $\widehat{G}$, we repeatedly aim to backtrack the flow $\ff_i$ to a true source, i.e. a vertex that does not have any incoming flow and has a leaving flow path that sends flow over edge $e$. Our data structure will sometimes fail to backtrack to such a true source vertex, but every vertex $v$ is only erroneously backtracked to at most $\deg_{G}(v)$ times for each flow $\ff_i$. To achieve this behaviour, we maintain a link-cut tree per flow $\ff_i$. If edge $(u, v)$ carries flow from $u$ to $v$, we look for the edge $e'$ from $u$ to the root carrying the minimum amount of flow (break ties by taking the edge closest to $u$). If $e'$ carries $0$ flow we remove it from the tree. Then, we remove $-1$ flow from the path of $u$ to its (new) root $r$. Next, we check if $r$ has an incoming edge carrying flow in $\ff_i$. If so, we add this edge to the link cut tree (this case corresponds to erroneously backtracking) and increment a counter $\qq_i(r)$ if the vertex $r$ is in $\widehat{S}_i$.
+
+Otherwise, we have found a true source $r$ with respect to the flow $\ff_i$. If $r \in \widehat{S}_i$, we check if $r$ has incoming flow from a flow $\ff_j$ with $j < i$ by going through all the incident edges and flows in a fixed but arbitrary order (evaluating one edge and flow combination every time $r$ is found as a true source). If so, we recursively backtrack $\ff_j$. Otherwise, we increase $\qq_i(r)$ and rule out one combination of edges and flow. If $\qq_i(r) > (1 + i)\dd(r)$, the vertex $r$ gets pruned, that means it's added to $S_0$ and therefore removed from $\widehat{S}_i$. Notice that $\qq_i(r) > (1 + i)\dd(r)$ ensures that we attempted to backtrack every possible edge and flow combination for vertex $r$. 
+
+To summarize, the flow maintenance data structure consists of an initialization routine, a re-initialization routine that re-initializes the sets $S_l, \ldots, S_k$ and a routine for removing edges, which first internally removes all the flow using the procedure described above, and then deletes the edge. The pseudocode in \Cref{alg:flow_cert_maint} contains a more detailed description of the algorithm.
+
+\subsection{Analysis of Batch Flow Maintenance}
+
+In this section, we clarify some details of the flow maintenance data structure and we prove \Cref{thm:flow_cert_maint}. We first show that the call to the local blocking flow algorithm $\textsc{Dinitz}()$ computes an exact maximum flow in \Cref{alg:flow_cert_maint:dinitz} of \Cref{alg:flow_cert_maint}  because routing flow on an expander requires significantly less calls to a blocking flow routine than routing on a general graph. We remark that this routine is the only step in the algorithm presented in this section that is amortized, and we de-amortize this final ingredient in \Cref{sec:worst_case_low_rec}.  
+
+\begin{claim}
+    \label{clm:exact_max_flow}
+    Given the settings of \Cref{thm:flow_cert_maint}, the blocking flow algorithm of Dinitz in \Cref{alg:flow_cert_maint:dinitz} of \Cref{alg:flow_cert_maint} computes an exact maximum flow routing the demands in time $\tilde{O}(\vol_G(S_i)/\phi)$.
+\end{claim}
+\begin{proof}
+    Recall that the distance from every vertex in $S_i$ to a non-saturated source is at least $h$ after running blocking flow for $h$ iterations. We let $S_{\leq i}$ denote the set of vertices that are reachable with a $i$ hop path from a vertex with excess source on it. Consider the number of edges in the cut $(S_{\leq i}, V \setminus S_{\leq i})$ in the residual graph. Because of the expansion of $\widehat{G}_i$ being $\phi/10$, there are $\frac{\phi}{10} \vol_G(S_{\leq i})$ edges in this cut except for the ones that are saturated. They can be saturated for two reasons: 1) flow coming into $S_{\leq i}$ and leaving again or 2) flow emitted by sources in $S_{\leq i}$. 1) can reduce the number of edges by at most half, and since out edges are saturated 2) can reduce the amount of edges by at most their capacity divided by the total source. Since the total source is at most $(10 k^2 + k + 1)\vol(S_{\leq i})$ but the total capacity is at least $800 k^3 \vol(S_{\leq i})$ at most say $1/4$ of the out edges can be saturated for this reason. Therefore there are at least $\phi \vol_G(S_{\leq i})/24$ edges in the cut, and therefore $\vol_G(S_{\leq i + 1}) \geq (1 + \frac{\phi}{24})\vol_G(S_{\leq i})$. But this means that the volume of $S_{\leq h}$ exceeds the volume of the graph. Notice that this means that the demands are routed, by the bound on the volume of $S_i$ and thus the total amount of source. 
+
+    The runtime follows from \Cref{fct:dinitz}.
+\end{proof}
+
+We then prove the simple observation that the sinks remain bounded per flow $\ff_i$.
+
+\begin{claim}
+    \label{clm:sink_inc}
+    For $i = 1, \ldots, k$ every vertex $v \in V \setminus \bigcup_{j = 1}^i S_j$ initially absorbs $(10 \cdot k - 1) \deg_{G}(v) = (10 \cdot k - 1) \dd(v)$ flow from $\ff_i$. Then, this absorption increases by at most $\deg_{G}(v)$ until $\ff_i$ gets re-initialized. 
+\end{claim}
+\begin{proof}
+    The absorption per flow is bounded by $(10 \cdot k - 1) \cdot \deg_{G}(v)$ initally by \Cref{clm:exact_max_flow} and the parameters of the flow problem in \Cref{alg:flow_cert_maint:dinitz} of \Cref{alg:flow_cert_maint}. 
+
+    Then, by the definition of our algorithm the only way for a vertex $v$ to absorb one more flow from $\ff_i$ is if the condition in  \Cref{alg:flow_cert_maint:link} evaluates to true during a call to $\textsc{RemoveFLow}(\cdot, i)$. But this condition can evaluate to true at most once per edge incident to vertex $v$, and therefore the claim follows.
+\end{proof}
+
+We then prove that the data structure maintains flow certificates as required. 
+
+\begin{invariant}
+    \label{lem:cert_maint}
+     Given the settings of \Cref{thm:flow_cert_maint} and $\widehat{G}_i := \widehat{G}[V \setminus \bigcup_{j = 0}^{i - 1} S_j]$ the data structure \Cref{alg:flow_cert_maint} maintains that $\left(S' = \bigcup_{i = 1}^k \widehat{S}_i, \ff\right)$ remains a $(10 \cdot k, 10 \cdot k^2, 8000 k^4/\phi)$ flow certificate on $\widehat{G}_1$.
+\end{invariant}
+\begin{proof} 
+    We show congestion, sink capacity upper bounds and source capacity lower bounds separately. 
+    \begin{itemize}
+        \item \underline{Congestion:} The congestion bound of $8000 k^4/\phi$ for $\ff$ follows directly because every individual flow $\ff_i$ never congests an edge by more than $8000 k^3/\phi$. This can be seen from the fact that the initial threshold upon re-initialization is $8000 k^3/\phi$ and flows only decrease the amount they route thereafter until they get re-initialized again by the definition of our algorithm. 
+        \item \underline{Sink capacity upper bound:} Every vertex $v$ absorbs at most $10k \cdot \deg_{G}(v)$ flow from each flow $\ff_i$ throughout by \Cref{clm:sink_inc}. Therefore, the bound of $10 \cdot k^2$ on the sinks follows directly.
+        \item \underline{Source capacity lower bound: } We show that every vertex $v \in S'$ routes out at least $10k \cdot \deg_{G}$ flow in $\ff$. We proceed by induction and assume that vertices in $v$ in $\widehat{S}_1, \ldots, \widehat{S}_{j - 1}$ route out at least $10 \cdot \deg_{G}(v)$. We then consider the set $\widehat{S}_j$ directly after re-initialization. Again, by \Cref{clm:sink_inc} the vertices $u \in S_j$ absorb at most $(j - 1) 10 k \cdot \deg_{G}(u)$ flow from the flow out of the sets $\widehat{S}_1, \ldots, \widehat{S}_{j - 1}$ throughout. The flow $\ff_j$ initially routes out $(10jk + j  + 1) \cdot \deg_{G}(u)$ flow by the definition of the flow problem in \Cref{alg:flow_backtracking:dinitz} of \Cref{alg:flow_backtracking}. Therefore, every vertex in $S_j$ routes out $(10k + j + 1) \cdot \deg_{G}(u)$ flow that is not cancelled by flow certificates of lower index. 
+        We note that when the flows/sets at levels $i < j$ get re-initialized, so does level $j$ by the description of our algorithm. Therefore, all the flows $\ff_i$ for such level only decrease in support until layer $j$ gets re-built. 
+
+        We now show that whenever a vertex $v \in \widehat{S}_j$ routes out one less flow, the counter $\qq_j(v)$ is incremented. Every vertex $v \in \widehat{S}_j$ can enter the if condition at \Cref{alg:flow_cert_maint:link} at most $\deg_{G}(v)$ times, and therefore such re-links can contribute at most $\deg_{G}(v)$ to $\qq_j(v)$. Clearly, each such re-link causes the vertex to route out one less flow. Thereafter, the algorithm adds $1$ to $\qq_j(v)$ whenever $v$ is backtracked to as a true source of $\ff_j$, and no flow into $v$ coming from $\ff_i$ for $i < j$ can be removed (even though there might be some flow coming in). Notice that no flows $\ff_l$ for $l > j$ can be adjacent to $v$ since they are computed on a graph that does not include the vertices in $\widehat{S}_j$. In that case $\qq_j(v)$ also gets incremented. 
+
+        Whenever $\qq_j(v)$ has been increased by another $(j - 1) \cdot  \deg_{G}(v)$ there cannot be any edge $(x, v)$ in some $\dir{E}_i$ for $i < j$ since one such edge was removed every time $\qq_j(v)$ was increased by one, and the total number of such edges is $j \cdot \deg_{G}(v)$. Therefore, whenever a vertex is pruned due to $\qq_j(r)$ reaching $(j + 1) \cdot \deg_{G}(r)$ it is a true source of the flow $\ff$, and in fact has already lost $\deg_{G{(0)}}$ out-flow as a true source. 
+
+        Finally, since the algorithm adds $1$ to $\qq_j(v)$ whenever it routes out one less source, and it routes out at least $(10k + j + 1) \cdot \deg_{G}(u)$ flow initially, every non-pruned vertex still routes out at least $10k \cdot \deg_{G}(v)$ flow  since every vertex for which $\qq_j$ reaches $(j + 1)\cdot \deg_{G}(r)$ is pruned. 
+    \end{itemize}
+    This concludes the proof.     
+\end{proof}
+
+We finally prove the main theorem which follows rather directly. 
+
+\begin{proof}[Proof of \Cref{thm:flow_cert_maint}]
+    The expansion guarantee of $\widehat{G}[V \setminus S_0]$ follows from \Cref{lem:cert_maint} and \Cref{clm:exact_max_flow}. 
+
+    The runtime guarantee for the re-initialization follows from \Cref{clm:exact_max_flow} and the fact that a flow decomposition can be done in time proportional to the total flow weight. 
+    
+    The runtime guarantee for the edge deletions follows from \Cref{algo:LCT} and the fact that every call to $\textsc{DeleteEdge}()$ causes at most $O(k^4/\phi)$ calls to dynamic tree data structures. 
+\end{proof}
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{A Low Recourse Algorithm for Expander Pruning}
+
+In this section, we use the flow certificates developed in the previous section to show that the algorithm presented in \Cref{sec:amortized} can be turned into a low recourse pruning algorithm.  
+
+\paragraph{Overview.} We recall the batching scheme presented in \Cref{sec:batching} that turned \Cref{alg:batch_pruning} into a dynamic algorithm for expander pruning with low amortized recourse. It maintains all the edge deletions to $G$ that occurred so far in batches $B_1, B_2, \ldots, B_k$ such that batch $B_i$ either contains $2^{k - i}$, $2^{k - i - 1}$, or $0$ edges (we call such a batch full, half-empty and empty respectively).\footnote{Here we technically only describe the set of deletions $B_i$. It additionally considers some pruned sets $A_i$ to make sure that the pruned set only grows over time. We can safely ignore this technicality for the discussion in this section, but the full algorithm requires these additional deletions to ensure the monotonicity of the pruned set. Our worst-case recourse and update time algorithm again discusses this technicality in detail.} Then, whenever a new deletion $e$ occurs, the algorithm finds the empty or half-full batch with highest index, e.g. $B_i$ and lets $B_i \gets \bigcup_{j > i} B_i \cup \{e\}$. Finally, it sets $B_j \gets 0$ for $j > i$. Re-starting \Cref{alg:batch_pruning} at index $i$ then yields new sets $S_i, \ldots, S_{\lambda = k + \frac{1}{\phi} + 1}$ such that $G[V \setminus \bigcup_{i = 1}^{\lambda} S_i]$ remains a $\phi/10$-expander. 
+
+We first notice that whenever layer $i$ gets rebuilt in the amortized pruning algorithm presented in \Cref{sec:batching}, it takes another $2^{k - i}$ deletions before any layer $i' \leq i$ gets re-built. Therefore, we aim to spread out the removal of $S_i$ over these deletions. Since $\vol_G(S_i) \leq O(\lambda \cdot \log(n) \cdot 2^{k - i}/\phi)$ by \Cref{clm:source_reduction}, removing $O(\lambda \log(n)/\phi)$ vertices per deletion should suffice. The tricky part is to remove vertices such that the intermediate graphs are $\tilde{\Omega}(\phi)$ expanders too. As the reader might anticipate, this is where the batch flow certificates introduced in this section come into play.
+
+\paragraph{Delayed pruning algorithm. } Throughout the execution, our dynamic algorithm additionally maintains a batch flow certificate $\mathcal{D} \gets \textsc{BatchFlowCert}()$ (\Cref{alg:flow_cert_maint}) that gets updated whenever the algorithm presented in \Cref{sec:amortized} updates the sets $S_i, \ldots, S_k$, where for simplicity we let the set $S_k$ additionally contain all the vertices pruned by layers of larger index than $k$, i.e. the contents of the sets $S_{k + 1}, \ldots, S_{\lambda}$.
+
+Then, we let the maintained decremental pruned expander be $G[V \setminus S_0]$, i.e. the incremental set $S_0$ contains all the vertices that the algorithm decided to prune so far. 
+
+Whenever an edge deletion occurs, for every $i$ we first delete $10^6 \lambda \log_2(n)/ \phi$ arbitrary edges $e$ incident to $S_i$ in the current graph $\widehat{G}[V \setminus \cup_{j <i} S_j]$ using $\mathcal{D}$, as long as such edges still exist, i.e. we delete some volume of edges of each set $S_i$ that \Cref{alg:batch_pruning} would have already considered as pruned. \footnote{In the overview, we described removing the boundary edges instead of the full volume. It is necessary to remove the whole volume instead when using blocking flow.} Then, whenever a rebuild of \Cref{alg:batch_pruning} happens, we re-initialize all the re-built sets in $\mathcal{D}$, where we set $S'_i \gets S_i$ and $S'_k \gets \bigcup_{j \geq k} S_j$, i.e. the last set includes the extra pruning due to empty batches. Finally, we forward the actually deleted edge to $\mathcal{D}$ and remove it from the graph. 
+
+\paragraph{Proof of Correctness. }
+
+We first formalize the notion of a rebuild. 
+
+\begin{definition}[Rebuild] 
+    \label{def:rebuild}
+    We say a level $i$ is rebuilt, if the for-loop at \Cref{alg:batch_pruning:main_loop} is run with index $i$. In particular, whenever level $i$ is rebuilt, so are levels $i + 1, \ldots, k + 10$. 
+\end{definition}
+
+We prove the central theorem of this section. 
+\lowRecourseAmortTime*
+
+\begin{proof}
+    We first show that the algorithm calls the data structure $\mathcal{D}$ in a way that conforms with \Cref{thm:flow_cert_maint}. The constraints on the volume of $S$ is satisfied by the bound on the total number of deletions and  \Cref{clm:volume}. Furthermore, we have that $\vol_{\widehat{G}_i}(S_i) \leq \vol_G(S_i) \leq 2 \cdot (64 \log_2 n) 100 \cdot \lambda \cdot 2^{k - i}/\phi$ for all $i$ by \Cref{clm:source_reduction} and a geometric series for $S_k$ since we add all the vertices pruned by levels $k + 1, \ldots, \lambda$ in \Cref{sec:batching} to $S_k$. Therefore, all these edges are deleted by the time layer $i$ gets rebuilt by \Cref{clm:rebuild_timing} and the description of our algorithm. But, since $\widehat{G}$ remains an expander it certainly cannot contain isolated vertices, and therefore $S_i$ has to be fully contained in $S_0$ at that stage. This, in particular means that any vetex that is in some set $A_i$ is always contained in $S_0$. The requirement on the rebuilt sets being empty is thus satisfied as well. Finally the graph $\widehat{G}[V \setminus S]$ remains a $\phi/10$-expander by \Cref{lem:maintains_exp} since we apply exactly the same batching scheme. 
+
+    Given that the update sequence fulfills these constraints, the theorem directly follows from \Cref{thm:flow_cert_maint} and the description of our algorithm where $k = \ceil{\log_2 m}$ and $\lambda = \tilde{O}(1)$ because $G$ is connected and therefore $\phi \geq 1/m$. 
+    The amortized runtime guarantee finally follows from the fact that the meta algorithm from \Cref{sec:amortized} runs in time $\tilde{O}(D/\phi^2)$ by \Cref{clm:runtime} and the extra work introduced by the flow certificate is bounded by $\tilde{O}(D/\phi^2)$ via the bound on the volume of the pruned sets by the meta algorithm by \Cref{clm:volume}, and \Cref{thm:flow_cert_maint}. 
+\end{proof} 

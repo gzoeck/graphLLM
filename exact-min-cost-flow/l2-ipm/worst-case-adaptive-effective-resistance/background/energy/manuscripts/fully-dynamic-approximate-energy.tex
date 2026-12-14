@@ -1,0 +1,1393 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Fully Dynamic Approximate Energy Queries\\in Almost-Linear Total Time}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a randomized data structure for energy queries in an undirected
+weighted graph under online edge insertions and deletions. The data
+structure answers effective-resistance queries and, more generally, queries
+for the minimum energy of any demand with polylogarithmic support. It
+achieves approximation factor \(1+\epsilon\) and almost-linear total time
+against an oblivious sequence. The construction maintains a hierarchy of
+sampled Schur complements. A two-layer split reduces the conductance range
+with quadratic loss in the inverse number of cutoffs. A resistance-increment
+trace bound controls the changes that a leaf sends to the next level.
+\end{abstract}
+
+\section{Statement and preliminaries}
+
+A graph is an undirected multigraph on a fixed labelled vertex set.
+An edge has positive conductance and a unique identifier. A deletion
+specifies a live edge, and an insertion specifies its endpoints and
+conductance. Loops may be discarded. A query supplies its sparse support as a list of distinct vertex
+labels with nonzero rational demands. We take
+\(N\) to be the number of vertices, initial edges, and operations in
+total, or a known upper bound on that quantity, and put \(P=N+2\).
+All logarithmic factors below are in \(P\). The notation
+\(\widetilde O\) hides fixed powers of \(\log P\). A word has
+\(\Theta(\log P)\) bits. Quantities using more bits are represented
+by a sequence of words.
+
+\begin{theorem}\label{thm:main}
+Fix constants \(0<\beta<1/10\) and \(A,C>0\). Consider a sequence
+of initial edges, updates, and queries fixed independently of the
+algorithm's random bits. Every query has support of size at most
+\((\log P)^A\), and each conductance and each demand entry is a rational
+number represented in at most \((\log P)^{O(1)}\) bits. Suppose the ratio
+of the largest to the smallest positive input conductance, over the
+initial graph and all insertions, is at most
+\(\exp(O((\log P)^2))\).
+For \((\log P)^{-\beta}\le\epsilon\le1\), there is a randomized
+online data structure with total running time \(N^{1+o(1)}\)
+in the word model. With probability at least \(1-P^{-C}\), every
+query returns \(+\infty\) if its demand is infeasible, and otherwise
+an estimate \(\widehat E\) with
+\[
+\frac{\mathcal E_G(d)}{1+\epsilon}
+\ \le\ \widehat E\ \le\ (1+\epsilon)\mathcal E_G(d),
+\]
+where \(G\) is the graph at the query and
+\(\mathcal E_G(d)\) is its minimum flow energy for demand \(d\).
+In particular, the theorem gives fully dynamic
+\((1+\epsilon)\)-approximate all-pairs effective resistance.
+\end{theorem}
+
+The approximation interval includes every fixed positive
+\(\epsilon\le1\) for all sufficiently large \(P\). Constants in the
+running time may depend on the fixed exponents and on the conductance
+ratio bound. The algorithm needs only a dyadic value between
+\(\epsilon/2\) and \(\epsilon\), with a corresponding adjustment
+of constants. A query is answered before the next operation arrives.
+
+\paragraph{Energy and Schur complements.}
+Give the edges an arbitrary orientation, write \(B\) for the
+vertex-by-edge incidence matrix, and set \(L_G=B\operatorname{diag}(c_e)B^\top\).
+For a demand \(d\), define
+\[
+\mathcal E_G(d)=\min_{Bf=d}\sum_e f_e^2/c_e .
+\]
+An empty feasible set gives \(+\infty\). A demand is feasible precisely
+when it has sum zero on every component. If feasible, its energy is
+\(d^\top L_G^\dagger d\). Indeed,
+\(f=\operatorname{diag}(c_e)B^\top L_G^\dagger d\) has the prescribed
+divergence and is orthogonal to every circulation in the resistance
+inner product. For distinct \(u,v\) put \(b_{uv}=e_u-e_v\) and
+\(R_G(u,v)=\mathcal E_G(b_{uv})\). Put \(R_G(v,v)=0\).
+The leverage of an edge is \(c_eR_G(e)\), which is at most one by
+routing only on that edge. The sum of leverages is
+\(\operatorname{tr}(L_G L_G^\dagger)=\operatorname{rank}L_G\).
+The leverage degree of a vertex is the sum over its incident edges,
+with parallel edges counted separately.
+
+A network represents another network to factor \(a\ge1\) on some
+specified labels if the two agree on feasibility for all demands
+supported there and their finite energies differ by factors at most
+\(a\) and \(1/a\). An isolated named vertex is available without storing
+an edge. The Schur complement \(S(G,T)\) onto terminals \(T\) preserves
+these energies exactly. Its voltage quadratic form is the minimum
+energy of a voltage extension off \(T\), obtained by solving the
+harmonic equations in each component that meets \(T\). Equivalently,
+the optimal currents for a demand supported on \(T\) have harmonic
+interior voltage. Spectral approximation of \(S(G,T)\) on its range
+gives the reciprocal comparison of energies on \(T\).
+
+\begin{lemma}[Composition]\label{lem:composition}
+Replacing each subnetwork of a joined network by a factor-\(a\)
+approximation on all its interface and exposed labels gives a
+factor-\(a\) approximation of the whole. Joining edges may be kept
+exactly. Comparisons in successive such replacements multiply.
+\end{lemma}
+\begin{proof}
+Fix an external demand and minimize over the divergences assigned to
+each subnetwork at its interface and the currents on joining edges.
+For each assignment the energy is the sum of the minimum subnetwork
+energies and the joining-edge energy. The feasible assignments are
+identical, and the pointwise bounds persist on taking the minimum.
+\end{proof}
+
+\paragraph{Hitting sets and a static terminal primitive.}
+The next two facts concern a fixed weighted graph. Count degree
+means the number of incident edges, with multiplicity. Walks choose
+incident edges proportionally to conductance.
+
+\begin{lemma}[Hitting sets]\label{lem:hittingset}
+In a connected graph with \(a\ge1\) edges and \(2\le u\le O(a)\)
+one can find a nonempty set \(U\) of size \(\widetilde O(a/u+1)\)
+such that:
+\begin{enumerate}
+\item every nonterminal has count degree at most \(u\);
+\item from every start the expected number of distinct nonterminals
+visited before hitting \(U\) is at most \(u\);
+\item with one independently sampled walk per edge incidence
+starting at its nonterminal endpoint, the expected number of walks
+visiting a specified nonterminal before stopping is
+\(\widetilde O(u^2)\).
+\end{enumerate}
+For dyadic conductances with log ratio \(\operatorname{polylog}P\),
+the construction takes \((a+1)\operatorname{poly}(u,\log P)\)
+expected word operations and can fail with probability \(P^{-C'}\)
+for any fixed \(C'\). Enlarging \(U\) preserves the three walk bounds.
+\end{lemma}
+\begin{proof}
+These are the hitting-set properties of \cite[Definition 3.9 and
+Lemma 3.11]{incremental}. We give a construction that also handles
+large weight ratios in the word model. Mark a fixed representative,
+all vertices of count degree exceeding \(u\), and every remaining
+vertex independently with probability
+\(\min(1,C_0\log P/u)\). For any start an independent walk avoids
+these marks on its first \(\lfloor u/4\rfloor\) distinct vertices
+with inverse-polynomial probability, by conditioning on that
+initial distinct list. Markov's inequality over the marks and a union
+bound over starts yield a conditional probability at most \(1/4\)
+of such a block before stopping, simultaneously from all starts.
+The strong Markov property gives a geometric tail for the number
+of blocks. With the constants enlarged for bounded \(u\), the
+expected distinct count is at most \(u\). Chernoff bounds and the
+degree sum bound give the claimed size so far.
+
+Conditional on these marks, take \(C_1\log P\) walks per nonterminal
+incidence, stopping upon hitting a mark or after \(O(u\log P)\)
+distinct visits. The latter cutoff has arbitrarily small
+inverse-polynomial probability. Mark every vertex whose observed
+number of visiting walks exceeds a sufficiently large
+\(u^2\operatorname{polylog}P\) threshold. The total number of
+observed visits bounds the number of new marks by
+\(\widetilde O(a/u)\). Chernoff bounds (with the negligible
+truncation error restored) certify the expectation bound at every
+remaining vertex for the first set of marks. Adding the new marks
+can only shorten the walks.
+
+For the simulation, discover the next distinct vertex by solving
+the absorbing-walk exit system on the already visited nonterminals.
+It has \(O(u\log P)\) states, each with at most \(u\) incident edges.
+Each neighbor outside is an exit, including the marks. The system
+is transient since the component is connected and has a mark.
+Clear a common dyadic denominator and use exact elimination and
+rational sampling. Determinant bounds give
+\(\operatorname{poly}(u,\log P)\) bit cost per exit when the log
+ratio is polylogarithmic. This avoids dependence on the ordinary
+length of a walk in the widely weighted graph.
+\end{proof}
+
+\begin{lemma}[Static terminal maintenance {\cite[Theorem 2.1]{incremental}}]
+\label{lem:terminal}
+On a fixed connected \(a\)-edge graph, for \(Q=O(a/u)\) oblivious
+requests to retain labels permanently, a randomized terminal routine
+starts from a permanent \(u\)-hitting set and maintains a set
+containing it and all requests received so far. The terminal size
+is \(\widetilde O(a/u+1)\) throughout with high probability.
+The total number of membership changes and the total leverage
+degree of changed memberships have expectation
+\(\widetilde O(a/u+1)\). The latter is measured in the new Schur
+complement for an addition and the old one for a removal.
+The primitive takes \((a+1)\operatorname{poly}(u,\log P)\) work
+with its leverage oracle. When run below on a graph of weight ratio
+\(B_*\), its word cost is
+\((a+1)\operatorname{poly}(u,k,B_*,\log P)\).
+\end{lemma}
+
+The routine is applied only to the fixed graph at the beginning of a
+leaf, with requests independent of the routine's random bits.
+Section~\ref{sec:arithmetic} supplies the bounded-range word
+implementation for its oracle. In the proof of the leaf,
+deletion-dependent terminal sets are computed with separate
+randomness before invoking this primitive.
+
+\begin{lemma}[Stopped-walk Schur sampling]\label{lem:walk}
+Let \(T\) meet every nontrivial component of \(F\).
+For every edge take \(r\) independent copies. From its two ends run
+independent walks to \(T\), join the two hit labels, and give the new
+edge conductance \(1/(rR_{\rm path})\), where \(R_{\rm path}\) is
+the sum of the resistances along the two walks and the original
+edge, with multiplicity. Discard loops. The mean Laplacian is
+\(S(F,T)\). For \(r=O(\delta^{-2}\log P)\) with a sufficiently
+large constant and graphs of polynomial size, the result is a
+\((1\pm\delta)\) spectral approximation with probability
+\(1-P^{-C'}\).
+\end{lemma}
+\begin{proof}
+See also \cite[Theorem 6.4]{incremental}. For distinct terminals
+\(x,y\), fix an edge-labelled walk from \(x\) to \(y\) with all
+interior positions outside \(T\). Write its edge conductances
+\(c_1,\ldots,c_j\). For a choice \(i\) of originating position, the
+probability of its two pieces is
+\(\prod_{\ell\ne i}c_\ell\) divided by the product of the weighted
+degrees at the interior positions. Summing the \(r\) copies cancels
+the factor \(1/r\). Summing over \(i\) cancels the reciprocal
+path-resistance factor, because
+\(\sum_i 1/c_i=R_{\rm path}\). The remaining contribution is
+the product of all the edge conductances divided by the same
+degree product. Summed over the walks, this is the weighted
+degree at \(x\) times the probability that the first return to
+\(T\), after one step from \(x\), is at \(y\). This is the Schur
+conductance from \(x\) to \(y\) by harmonic extension.
+For each sample the path resistance upper-bounds \(R_F(x,y)\).
+The summand normalized by the exact Schur Laplacian therefore
+has norm at most \(1/r\). Apply matrix Chernoff on the range
+of that Laplacian \cite{tropp}. Spectral approximation preserves
+the kernel as well.
+\end{proof}
+
+\paragraph{Parameters used throughout.}
+Set \(k=2^{\lceil(\log_2 P)^{9/10}\rceil}\).
+Sizes and local failure probabilities use the global parameter \(P\),
+including in calls on small graphs. Local failure probabilities
+written \(P^{-C'}\) can be made arbitrarily small inverse powers
+of \(P\). All estimates apply for sufficiently large \(P\).
+A bounded set of smaller sizes can use exact elimination.
+\section{Splitting the conductance range}
+\label{sec:weight}
+
+The weight split replaces one graph by two deletion-only graphs and a set of
+edges joining their copies of selected vertices. The two children share the
+original conductance of each edge. Combining several cutoffs gives a
+near-isometry and retains a binary decomposition.
+
+\begin{lemma}[Two-layer conductance split]
+\label{lem:split}
+Let \(F\) be a deletion-only graph with at most \(M\) initial edges, and let
+\(c_{\min},c_{\max}\) be its initial positive conductance extremes.
+Fix a positive integer \(\ell\), and choose increasing power-of-two cutoffs
+\(w_1,\ldots,w_\ell\) in this range, with
+\[
+ w_{t+1}\ge 4B_0w_t,\qquad
+ B_0=\widetilde O(k^4)\ell^4
+\]
+a sufficiently large power of two. The construction below produces two
+deletion-only children and a nondecreasing set of joining edges, called wires.
+Each original edge has at most one copy in each child. At all times the split
+network \(F'\) satisfies
+\[
+ \mathcal E_F(d)\le \mathcal E_{F'}(d)
+ \le (1+C/\ell^2)\mathcal E_F(d)
+\]
+for every feasible demand \(d\) supported on the required labels, with the same
+feasibility in both networks. This holds on the hitting-set success event.
+The lower child has conductances in
+\([c_{\min}/4,B_0w_\ell]\), and the nonzero upper conductances are in
+\([\Omega(w_1/\ell^2),c_{\max}]\). There are
+\(\widetilde O(\ell M/k)\) initial wires in addition to wires for required
+labels. A new label request or deletion requires at most \(O(1)\) further wires.
+\end{lemma}
+
+\begin{proof}
+For cutoff \(t\), let \(H_t\) consist of edges of conductance greater than
+\(w_t\). Choose anchors \(A_t\) by placing a \(k\)-hitting set in each initially
+nontrivial component of \(H_t\) with at least \(k\) edges
+(Lemma~\ref{lem:hittingset}, based on \cite{incremental}).
+Also mark the vertices of \(H_t\) incident to more than \(k\) light edges
+(edges of conductance at most \(w_t\)).
+Add a required label if it has an occurrence in the initial \(H_t\), and add
+both endpoints before deleting an edge of \(H_t\). Keep every mark thereafter.
+The initial hitting sets and degree marks total \(\widetilde O(M/k)\) for
+each cutoff. Put a wire between the two copies of each vertex in
+\(A=\bigcup_t A_t\). Required labels are designated in the lower child.
+For a vertex with an upper occurrence, the first applicable request installs
+one wire, independent of the number of cutoffs that mark it.
+
+\paragraph{Flow corrections for individual cutoffs.}
+Orient all edges consistently. Fix a feasible demand on the required labels
+and let \(f\) be its minimum-energy flow in the current \(F\), with energy
+\(E=\sum_e f_e^2/c_e\). For a fixed cutoff \(t\), write \(f_t=f|_{H_t}\).
+In a current high component meeting \(A_t\), let \(u_t\) be the electrical
+flow with the same divergence as \(f_t\) off \(A_t\) and constant potential
+on \(A_t\). It is the flow to a single sink obtained by wiring together the
+anchors. In a high component without an anchor set \(u_t=f_t\), and extend
+\(u_t\) by zero off \(H_t\). The residual \(f_t-u_t\) is balanced off \(A_t\).
+In the resistance inner product on \(F\),
+\begin{equation}
+ E_t:=\sum_e \frac{u_t(e)^2}{c_e}
+   =\sum_e\frac{f_eu_t(e)}{c_e}.
+ \label{eq:split-projection}
+\end{equation}
+Indeed, in each anchored component \(u_t\) is a gradient whose potential
+is constant on the anchors, and whose inner product with the residual is
+therefore zero. In each unanchored component the residual vanishes.
+
+We also have a uniform bound
+\begin{equation}
+ \|u_t\|_2^2\le K w_t E,
+ \qquad K=\widetilde O(k^4).
+ \label{eq:split-routing}
+\end{equation}
+To see this, in an anchored component let \(D_{ev}\) be the signed current on
+edge \(e\) when routing one unit electrically from nonanchor \(v\) to the wired
+anchor set. The loop-erased walk to the anchors has the law of the path to the
+wired vertex in the weighted random spanning tree. The signed expectation of
+that path is the electrical current \cite{lyonsperes}. Thus each column has
+absolute sum at most the expected number of distinct nonanchors visited, and
+for an edge incident to a nonanchor \(z\),
+\[
+ |D_{ev}|\le \Pr_v(\tau_z<\tau_{A_t}).
+\]
+An edge between anchors has zero current. In an initially large component,
+the column sums are at most \(k\) and the row sums are
+\(\widetilde O(k^2)\), using the congestion bound of the initial hitting set
+and the fact that each nonisolated start has at least one incident edge.
+These estimates persist: before its first hit of the current anchors a walk
+never uses a deleted edge, since both endpoints of each such edge are
+anchors, so it is an initial walk stopped at an enlarged set.
+Every surviving component of an initially anchored component contains an
+anchor, since both endpoints of a separating deletion are retained.
+In an initially small anchored component, the simple path formula gives
+row and column sums \(O(k)\). Thus the squared operator norm of the block
+diagonal grounded routing matrix satisfies
+\(\|D\|_{2\to2}^2\le \|D\|_1\|D\|_\infty=\widetilde O(k^3)\).
+
+On a nonanchor of \(H_t\), the divergence of \(f_t\) is the negative of the
+light-edge divergence, as every required label in \(H_t\) is an anchor.
+Such a vertex is incident to at most \(k\) light edges. If \(d_t\) denotes
+these high-edge divergences, Cauchy--Schwarz at vertices gives
+\[
+ \|d_t\|_2^2 \le 2kw_t\sum_{e\notin H_t}\frac{f_e^2}{c_e}.
+\]
+The anchored portions of \(u_t=Dd_t\) satisfy the desired bound. In a current
+unanchored component, which comes from an initially small high component,
+the restriction of \(f\) is still an electrical gradient. Orienting every
+nonzero current in its direction produces an acyclic flow, since potentials
+strictly decrease along these arcs. By flow decomposition every current is
+at most \(\|d_t\|_1\) in that component. Its at most \(k\) edges and \(k+1\)
+vertices then give a squared norm of at most \(k(k+1)\|d_t\|_2^2\) there.
+This proves~\eqref{eq:split-routing}.
+
+\paragraph{Edge conductances and a combined flow.}
+Let
+\[
+ p_t=\frac{\min(t,\ell+1-t)}{\sum_{i=1}^{\ell}\min(i,\ell+1-i)},
+ \qquad g_t=B_0w_t.
+\]
+For an edge of conductance \(c\), define
+\[
+ a=\sum_{w_t\ge c}p_t,\qquad b=1-a,\qquad
+ \nu=\sum_{w_t<c}p_t\frac{\min(c,g_t)}{c},
+ \qquad s=a+\frac{\nu}{2}.
+\]
+The lower and upper copies receive conductances \(sc\) and \((1-s)c\),
+respectively, omitting zero copies. These choices depend only on the initial
+weights and cutoffs. Write \(\overline u=\sum_t p_tu_t\) and use lower and upper
+flows \(af+\overline u\) and \(bf-\overline u\). The upper flow is a weighted
+average of the residuals, hence is balanced off \(A\). The two flows sum to
+\(f\), so the wires can enforce the desired divergences. Before charging
+the wires or rounding conductances, the energy of the two copies is
+\begin{equation}
+ E+\sum_{e:\,0<s_e<1}
+     \frac{(\overline u_e-\nu_e f_e/2)^2}{c_e s_e(1-s_e)}.
+ \label{eq:split-increase}
+\end{equation}
+This follows by writing the layer currents as \(sf+\Delta\) and
+\((1-s)f-\Delta\) and canceling the cross terms. At \(s_e=1\) all the current
+is in the lower layer.
+
+\paragraph{Bounding the added energy.}
+For cutoff \(t\), call \(w_t<c\le g_t\) its near band, and call \(c>g_t\)
+its far edges. The bands are disjoint by construction.
+By~\eqref{eq:split-routing}, the energy of \(u_t\) on its far edges, even
+when measured at resistance \(1/g_t\), is at most \(\gamma E\), with
+\(\gamma=K/B_0=O(\ell^{-4})\). Equation~\eqref{eq:split-projection} and
+Cauchy--Schwarz separately on the band and the far edges show that
+\begin{equation}
+ E_t\le \sqrt{E_t\,E(f;\text{band }t)}+\sqrt{\gamma}\,E,
+ \qquad
+ \sum_{t=1}^{\ell}E_t\le (1+2\ell\sqrt{\gamma})E.
+ \label{eq:split-localization}
+\end{equation}
+Here \(E(f;X)=\sum_{e\in X}f_e^2/c_e\). The second inequality uses
+\(\sqrt{xy}\le(x+y)/2\) and disjointness.
+
+Take an edge with \(b>0\), and let \(j\) be the last cutoff below its
+conductance. The two inequalities \(s(1-s)\ge ab/2\) and
+\(s(1-s)\ge\nu/4\) follow from \(0<\nu\le b\): one uses
+\(s\ge a\) and \(1-s\ge b/2\), and the other uses that both factors are
+at least \(\nu/2\) and one is at least \(1/2\).
+If \(j<\ell\), the taper gives
+\[
+ \frac{p_j^2}{ab}=O(\ell^{-2}).
+\]
+Indeed, writing \(m=\min(j,\ell+1-j)\), each of the cumulative probabilities
+\(a\) and \(b\) contains at least the sum of the first, respectively last,
+\(\max(1,\lfloor m/2\rfloor)\) taper masses. This gives
+\(\min(a,b)=\Omega(m^2/\ell^2)\), whereas \(p_j=O(m/\ell^2)\).
+If the edge is near a cutoff it is near \(j\), and when \(j=\ell\) it
+has \(\nu\ge p_\ell=\Theta(\ell^{-2})\). Thus on any near edge
+\[
+ \frac{p_j^2}{s(1-s)}=O(\ell^{-2}).
+\]
+Summing near-band contributions in~\eqref{eq:split-increase} costs
+\(O(E/\ell^2)\) by~\eqref{eq:split-localization}.
+
+For the far terms, weighted Cauchy--Schwarz on every edge gives
+\[
+ \Bigl(\sum_{t:\,g_t<c_e}p_tu_t(e)\Bigr)^2
+ \le c_e\nu_e\sum_{t:\,g_t<c_e}p_t\frac{u_t(e)^2}{g_t}.
+\]
+Since \(s(1-s)\ge\nu/4\), the summed contribution is at most \(4\gamma E\).
+
+Finally \(\nu=O(p_j)\) for every edge with last cutoff \(j\), since the
+contribution from \(j-d\), for \(d\ge1\), is at most
+\(p_{j-d} B_0/(4B_0)^d\), and \(p_{j-d}\le(d+1)p_j\).
+For \(j<\ell\) the taper and \(s(1-s)\ge ab/2\) now imply
+\(\nu^2/[s(1-s)]=O(\ell^{-2})\). For \(j=\ell\) the same bound follows
+from \(s(1-s)\ge\nu/4\) and \(\nu=O(p_\ell)\).
+Consequently the \(\nu f/2\) contribution is \(O(E/\ell^2)\).
+Bounding the square of the sum of these three terms by three times the
+sum of their squares gives total excess \(O(E/\ell^2)\).
+
+\paragraph{Finite wire weights and feasibility.}
+Give every wire conductance \(C'(M+1)c_{\max}\ell^2\), rounded up to a
+power of two. The sum of squared upper divergences is at most
+\(2M c_{\max}\) times the upper flow energy, by Cauchy--Schwarz at each
+vertex. Thus these wire currents cost \(O(E/\ell^2)\). Round each nonzero
+child conductance down using \(O(\log(\ell+2))\) significant binary bits
+and relative error \(O(\ell^{-2})\), with the error also at most \(1/2\).
+The same layer flows remain feasible and incur only \(O(E/\ell^2)\)
+additional cost. Identifying all corresponding copies maps every split
+flow to a feasible original flow of no greater energy: each wire
+disappears and the parallel conductances of each original edge sum to at
+most its original conductance. The explicit construction gives the
+converse feasibility and the stated upper energy bound.
+
+Before rounding, the lower conductance is at least
+\(\min(c,g_1)/2\), since each cutoff contributes at least that quantity
+times \(p_t\). It is at most \(B_0w_\ell\), since when \(c>B_0w_\ell\)
+all terms are capped and otherwise it is at most \(c\).
+A nonzero upper conductance has \(c>w_1\) and
+\(1-s\ge b/2\ge p_1/2\). The asserted ranges follow since
+\(g_1\ge c_{\min}\) and \(p_1=\Theta(\ell^{-2})\).
+\end{proof}
+
+\begin{lemma}[Binary decomposition into bounded-weight leaves]
+\label{lem:weighttree}
+Let \(F\) be a deletion-only graph with \(M\) initial edges. Assume that its
+initial log conductance ratio is polynomial in \(\log P\) and that \(\ell\)
+is polylogarithmic in \(P\). There is an online representation by wires and
+deletion-only leaf graphs with the following properties.
+\begin{enumerate}
+\item The depth of the weight tree is \(h=O(\log\log P)\).
+Every leaf has log conductance ratio at most
+\[
+ O\bigl(\ell(\log k+\log\ell+\log\log P)\bigr).
+\]
+The aggregate initial number of leaf edges is \(\widetilde O(M)\).
+\item For \(q\) root deletions and label requests, the aggregate count of
+wire insertions, leaf-edge deletions, and leaf-label requests is
+\(\widetilde O(M/k+q+1)\). Maintaining the tree costs
+\((M+q+1)\operatorname{poly}(k,\ell,\log P)\) word operations on the good
+hitting-set event.
+\item The represented network preserves feasibility and approximates all
+required-label energies within \((1+C/\ell^2)^h\). Its native
+leaf weights are at most the largest initial root weight and at least the
+smallest root weight times \(\exp(-O(h\log(\ell+2)))\). Every wire weight is
+at most \(O((M+1)\ell^2)\) times that largest root weight.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+At a node with nonempty edge set, write
+\(b_{\mathrm{range}}=\log(c_{\max}/c_{\min})\).
+Stop if \(b_{\mathrm{range}}\le C_1\ell(\log B_0+1)\).
+Otherwise place the cutoffs of Lemma~\ref{lem:split} in the middle third
+of the initial log range. The power-of-two grid admits the prescribed
+spacing when \(C_1\) is large enough. The range bounds in the lemma give
+each child log range at most
+\[
+ \frac23 b_{\mathrm{range}}+
+ O(\log B_0+\log(\ell+2)).
+\]
+Increasing \(C_1\) makes this at most \(3b_{\mathrm{range}}/4\).
+An empty graph is a leaf, and isolated required labels can be carried
+directly. Since the root log range is polynomial in \(\log P\), the number
+of splits on a branch is \(O(\log\log P)\) and the binary tree has
+polylogarithmically many nodes. The expression for \(B_0\) gives the
+claimed stopping log range. Each edge gives at most one copy per node,
+and the multiplicative lower bound for the weights follows from the
+loss of at most \(O(\ell^2)\) per split in Lemma~\ref{lem:split}. The wire
+weight bound follows from its construction and the upper bound on native
+weights.
+
+Wires bypass the descendants of the node that creates them, and their
+two endpoints are designated labels in the respective children. A
+root request descends to the lower occurrence, with the upper occurrence
+requested when there is a wire. Creating a two-layer copy of a vertex
+gives only one occurrence of that vertex in any particular descendant.
+Thus an initial anchor, root request, or deletion endpoint generates
+at most one propagated request per descendant. Deletion of a root edge
+reaches at most one edge copy at each node, where it may generate two
+new anchor requests. These origins, together with at most
+\(\widetilde O(\ell M/k)\) initial anchors at each internal node, give the
+stated aggregate bound even after multiplying by the number of tree nodes
+to propagate requests. Each locally required wire is installed once.
+A single visit to a node can update bookkeeping at all its cutoffs in
+\(\operatorname{poly}(\ell,\log P)\) time. Construction iterates over the
+native edges at the nodes, with hitting-set computation for each cutoff
+as in Lemma~\ref{lem:hittingset}. For finite-precision child weights, form
+\(ac+\frac12\sum_{w_t<c}p_t\min(c,g_t)\) and subtract it from \(c\) for the
+upper weight before rounding. The taper has a common denominator
+\(O(\ell^2)\), and the scaled dyadic summands have polynomial bit length
+in \(\log P\). These operations fit the stated local work bound.
+
+Apply energy composition (Lemma~\ref{lem:composition}) to substitute both
+children, with their wire endpoints retained, at each node. Simultaneously
+substituting the two children charges the worse child factor. Induction on
+the remaining depth therefore yields \((1+C/\ell^2)^h\) and preserves
+feasibility.
+\end{proof}
+\section{Bounded-range decremental compression}
+\label{sec:leaf}
+
+The following lemma describes the only part of a phase that needs dynamic resistance estimates.
+We use \(\widetilde O\) to suppress powers of \(\log P\). In particular, it suppresses no
+dependence on the weight ratio or the size-reduction parameter.
+
+\begin{lemma}[Bounded-range compression]\label{lem:leaf}
+Let \(G\) be a decreasing weighted multigraph with \(a\) initial edges and conductance ratio at
+most \(B\). Its operations consist of edge deletions and requests to retain a vertex, with a
+total allowance \(Q\). Suppose \(a+Q+B+\eta^{-1}\le P^{O(1)}\), the sequence is independent of
+the lemma's random bits, and \(0<\eta\le 1/8\). The procedure maintains a graph on designated
+vertices that, simultaneously at all operation boundaries with probability at least
+\(1-P^{-C}\), preserves feasibility and compares all energies on the requested vertices within a
+factor \(1+\eta\). Its edge count at each boundary is \(\widetilde O(\eta^{-2}(a/k+Q+1))\). Its
+expected cumulative edge changes, including construction and retirement and counting a weight
+change as two changes, are \(\widetilde O(\eta^{-2}(a/k+Q+1))\). Its expected local work is
+\[
+ (a+Q+1)\operatorname{poly}(k,B,\log P,\eta^{-1}).
+\]
+Both expectations count work or changes with the success indicator. Here \(k\) is as in the main
+algorithm, and the input conductances have the word representations specified there. Constants
+may depend on the prescribed \(C\).
+\end{lemma}
+
+\subsection{Decomposition and an auxiliary connected graph}
+
+Normalize by a common power of two so that the native conductances lie in \([1,2B]\), and
+replace \(B\) by \(2B\) in the estimates. Undo the normalization in the output. Apply the
+deterministic refining decremental expander decomposition of \cite[Section~4.4,
+Theorem~4.8]{decremental} to the underlying unweighted multigraph. With the parameters used
+here, it takes \(a\operatorname{poly}(k,\log P)\) work, reports at most \(O(a/k)\) distinct
+crossing edges over the phase, and keeps unweighted conductance at least
+\(\psi=1/\operatorname{poly}(k,\log P)\) in each nontrivial induced piece. Indeed, choose its
+cut parameter to be \(1/(kc_1)\), where \(c_1\) is the exceptional-fraction factor in that
+theorem. Its expansion loss \(c_0\), the factor \(c_1\), and its subpolynomial time overhead are
+all absorbed by fixed powers of \(k\) for the chosen \(k\).
+
+If the decomposition is run in its connected-input form, start one instance per initial
+nontrivial native component. Keep a deleted native bridge in the instance whenever the deletion
+disconnects the actual native component. A dynamic connectivity structure detects this case by
+checking the endpoints after deletion \cite{connectivity}. The retained bridges form a tree on
+the current native components in each instance, since each separating deletion splits one such
+component and adds the link between the two parts. They are therefore also bridges of every
+induced piece containing them. Removing these bridges from an expander piece preserves its
+conductance guarantee within each nontrivial remaining component. For a cut of one such
+component, extend the cut to the piece by placing each attached branch on the side of its unique
+attachment. The crossing count is unchanged and each side's volume can only increase.
+
+Keep the live edges reported by the decomposition explicitly and request their endpoints. Let
+\(F_i\) denote the graph of live unreported edges at observation boundary \(i\), starting after
+the initial decomposition. Its changes are bundles of deletions, including transfers to the
+explicit graph. A nontrivial component of \(F_i\) has weighted conductance at least \(\psi/B\),
+since its cut conductance is at least its unweighted cut count and its weighted volumes are at
+most \(B\) times the unweighted volumes. The number of deleted edges over all bundles, plus all
+requests and reported-edge endpoint requests, is \(q'=O(Q+a/k+1)\). The decomposition is fixed
+independently of the sampling below.
+
+If \(F_0\) has at most one edge, forward it directly along with the explicit part and handle its
+deletion directly. Otherwise use an auxiliary graph only for the inverse estimates: identify one
+representative of each initial nontrivial component of \(F_0\) to a common vertex \(z\). A label
+of \(F_0\) that is isolated is handled directly when requested. During a deletion bundle,
+process the removals in a fixed order and retain an auxiliary copy of any removed edge whose
+removal separates its current actual component. Each such artificial bridge has two permanently
+retained ends. The resulting one-sum \(A_i\) is connected, on a fixed vertex set, and only loses
+nonbridge edges. An artificial bridge carries zero current for a demand balanced in an actual
+component, by summing the divergence on one side. Consequently the resistance within an actual
+component agrees with its resistance in \(A_i\). For any terminal set containing the artificial
+bridge endpoints and \(z\), the auxiliary Schur graph is the sum of the actual component Schur
+graphs, with the representatives identified, and the artificial bridge edges. This follows by
+minimizing the voltage energy separately in the true components. In the exported graph the
+representatives remain separate, and a walk ending at \(z\) uses the representative of its own
+initial component. An isolated requested representative can be returned by its physical label.
+
+\subsection{Maintaining resistance estimates at bundle boundaries}
+\label{sec:leaf-resistances}
+
+We first maintain tables for estimating the resistance of any pair within an actual component.
+In a nontrivial component let \(d_x\) denote the current weighted degree, \(D\) the degree
+matrix, and \(P_F=(I+D^{-1}\mathcal A)/2\) the lazy random-walk kernel, where \(\mathcal A\) is
+the weighted adjacency matrix. On distinct vertices of that component,
+\[
+ R(x,y)=\frac12\sum_{j\ge0}
+ \left(\frac{P_F^j(x,x)-P_F^j(y,x)}{d_x}
+       +\frac{P_F^j(y,y)-P_F^j(x,y)}{d_y}\right).
+\]
+Indeed \(L=2D(I-P_F)\), and the normalized dipole is orthogonal to the stationary eigenspace of
+the symmetric normalization of \(P_F\). The geometric inverse on that orthogonal space proves
+the formula. By Cheeger's inequality the spectral gap is at least \(\lambda=(\psi/B)^2/4\). The
+tail after \(J\) terms is bounded in absolute value by
+\((1-\lambda)^J(1/d_x+1/d_y)/(2\lambda)\). Also \(R(x,y)\ge\max(1/d_x,1/d_y)\), by
+Cauchy--Schwarz on a unit flow at the two endpoints.
+
+Let \(\theta<1/8\) be a sufficiently small inverse polynomial in \(k,\log P\), specified below.
+Take \(J=O(\lambda^{-1}\log(P/(\lambda\theta)))\) and estimate the truncated sum from
+\(O(J^2\theta^{-2}\log P)\) independent length-\(J\) lazy walks from each starting vertex. One
+walk's visit count to a specified destination, divided by \(J\), lies in \([0,1]\). Hence
+Hoeffding's inequality and the preceding lower bound imply relative accuracy \(\theta\)
+simultaneously at all observed states and within-component pairs, allowing a constant fraction
+of error for each source of approximation. The estimate uses only the two starting-vertex
+tables. A vertex publishes its weighted degree only when the relative decrease from the last
+published value exceeds a fixed small multiple of \(\theta/J\), or when it becomes isolated.
+Between publications, the use of the published degree in the truncated sum contributes only
+\(O(\theta)(1/d_x+1/d_y)\) to the error. Use a sufficiently fine common dyadic mesh for rounding
+the pair estimates. A mesh of size \(P^{-C_1}\), for a sufficiently large constant \(C_1\),
+suffices since the chosen parameters and \(B\) are polynomially bounded in \(P\) in all
+applications.
+
+To maintain the trajectories, index their positions by the traversed edge identifier. When an
+edge is deleted, find the earliest use of that edge in each affected trajectory, keep the
+unchanged prefix, and resample from that transition onward. At the changed transition, keep the
+decision to move and choose a surviving incident edge proportionally to its weight, or stay put
+if the vertex has become isolated. At a positive-degree vertex a surviving edge then has its
+previous probability plus its proportional share of the removed probability. Thus this coupling
+has exactly the new transition law. Generating the remaining suffix afresh shows that
+independently coupled trajectories remain independent for the fixed graph sequence.
+
+For one replicate, start walks with mass \(d_x\) at vertex \(x\) just before a deletion.
+Stationarity bounds the total expected mass of starts whose trajectory uses the deleted edge
+\(e\) by \(O(Jc_e)\). This argument uses no expansion at intermediate states. For one bundle and
+one replicate, the sum of the bundle-start degrees over distinct affected starts is at most the
+sum of the degrees at their first affected deletions plus twice the total edge conductance
+removed in the bundle. Indeed, the difference for a first affected start is at most its earlier
+incident loss, and each deleted edge contributes to at most two such losses. Take a start to be
+\emph{dirty} if some replicate is affected or its degree is published. The analogous bound
+summed over all replicates is still polynomial in \(k,B,\log P\) per deleted edge. There are
+\(O((J/\theta)\log(PB)+1)\) publications per vertex, each chargeable at its initial degree. Thus
+the sum of bundle-start weighted degrees of dirty starts, as well as the cost of refreshing
+trajectories and visit dictionaries, is at most \((a+q'+1)\operatorname{poly}(k,B,\log P)\) in
+expectation. Keep the old and new versions of dirty tables until a bundle has been applied at
+every layer of the procedure.
+
+In a bundle, scanning the native incidences of dirty starts finds every surviving native edge
+whose estimate could change. Keep endpoint estimates for such changes in lists for aligned
+dyadic intervals of complete bundles. The list for an interval is obtained by merging the lists
+of its two children by edge identifier, retaining estimates at the interval endpoints and
+information about deleted edges. A changed estimate or deletion contributes to at most
+logarithmically many lists. If only one child records a change, the estimate in the other child
+is constant, and its needed boundary value is the matching one from the first child. An edge
+never entered on a list has equal endpoint estimates on that interval. The list work is
+therefore within the same expected bound.
+
+\subsection{Bounding current leverage at changed terminals}
+\label{sec:leaf-terminals}
+
+Write \(L_i\) for the Laplacian of \(A_i\), and \(K_i=L_i^\dagger\). For an interval \(I=(l,r]\)
+of complete bundles containing \(b\) removals, define \(J_I=K_r-K_l\). On the subspace
+orthogonal to constants these are ordinary inverses. Monotonicity and the inverse difference
+identity give
+\[
+ J_I\succeq 0,\qquad
+ L_rJ_I=(L_l-L_r)K_l,\qquad
+ \operatorname{tr}(L_rJ_I)\le b.
+\]
+For the trace bound, \(K_l^{1/2}(L_l-L_r)K_l^{1/2}\) is positive semidefinite with eigenvalues
+in \([0,1]\) and rank at most \(b\), since \(L_l-L_r\) is a sum of at most \(b\) rank-one edge
+Laplacians. The rows of \(L_rJ_I\) vanish off the removal endpoints, so each vector in the range
+of \(J_I\) is harmonic there in \(A_r\).
+
+Let \(U'\) contain all removal endpoints through boundary \(r\) and \(z\). For \(v\notin U'\),
+take the Schur graph of \(A_r\) onto \(U'\cup\{v\}\). Sum \(c^S_{vy}\,b_{vy}^{\mathsf
+T}J_Ib_{vy}\) over its edges incident to \(v\), where \(c^S_{vy}\) is the Schur conductance and
+\(b_{xy}=\mathbf e_x-\mathbf e_y\). This sum equals
+\[
+ f_{U'}(v)=\sum_{x\notin U'}\Pr_x(\tau_v<\tau_{U'})\,m_x,
+ \qquad m_x=\sum_{e=xy\text{ incident to }x}c_e b_{xy}^{\mathsf T}J_Ib_{xy}.
+\]
+Use \(f_{U'}(v)=0\) on \(U'\). To verify the equality, factor \(J_I=\sum_i h_i h_i^{\mathsf
+T}\). For one \(h_i\), harmonicity means that \(h_i(v)\) is the expected value at the first hit
+of \(U'\) by the walk from \(v\). The incident Schur conductance to \(y\in U'\) is
+\(d_v^S\Pr_v(X_{\tau_{U'}}=y)\), where \(d_v^S\) is the conductance from \(v\) to the wired
+\(U'\). Thus the sum for \(h_i\) is \(d_v^S\) times the variance of its value at the hit. The
+stopped harmonic martingale expands this variance into expected one-step squared increments,
+with the visit kernel \(G\) of the walk killed at \(U'\). Reversibility and first hitting give
+\[
+ \frac{G(v,x)}{d_x}
+ =\frac{G(x,v)}{d_v}
+ =\Pr_x(\tau_v<\tau_{U'})\,\frac{G(v,v)}{d_v},
+ \qquad
+ \frac{G(v,v)}{d_v}=\frac1{d_v^S}.
+\]
+The last equality is the diagonal entry of the grounded inverse. Substitution and summation over
+\(i\) prove the displayed source formula. It follows that \(f_{U'}(v)\) can only decrease when
+\(U'\) is enlarged, and \(\sum_x m_x\le2b\) by the trace bound.
+
+Compute a preliminary hitting set \(S_*\) on \(A_0\) by Lemma~\ref{lem:hittingset}, with
+parameter \(\min(k,|E(A_0)|)\), size \(\widetilde O(a/k+1)\), and including \(z\). We
+temporarily work at a completed aligned dyadic interval \(I\). Its mandatory boundary \(U'\)
+consists of \(S_*\), \(z\), and all removal endpoints through \(r\). Every incident edge at
+\(x\notin U'\) is actual and unchanged throughout \(I\). Its contribution to \(m_x\) is
+\(c_e(R_r(e)-R_l(e))\) by the equality of auxiliary and actual pair resistances. Using the
+resistance tables, form a rounded-down lower estimate of this contribution on every surviving
+edge \(e\),
+\[
+ \underline m_e
+ =c_e\left[\frac{\widehat R_r(e)}{1+\theta}
+           -\frac{\widehat R_l(e)}{1-\theta}\right]_+,
+\]
+rounded down further on a dyadic mesh of size at most \(\theta\). On good tables this differs
+from the exact contribution by \(O(\theta)\), since \(c_e R_r(e)\le1\). Only the interval list
+is needed because equal endpoint estimates give zero. The sum of the resulting edge masses is at
+most \(b\); the procedure may declare failure if it exceeds \(b\). Assign the masses to
+incidences outside \(U'\), yielding lower vertex masses \(\underline m_x\) of total mass at most
+\(2b\).
+
+For any boundary containing \(U'\), replacing \(m_x\) by \(\underline m_x\) in the source
+formula changes the payoff by at most \(O(\theta)\widetilde O(k^2)\). To see this, use the
+\(O(\theta)\) bound per incidence and apply the count-degree congestion of \(S_*\) for the
+probability of reaching \(v\) before stopping. A walk up to this boundary has the same law as in
+\(A_0\), since every edge changed in the auxiliary graph has both ends in the boundary. Choose
+the inverse-polynomial precision \(\theta\) to make this error at most one. The same congestion
+bound gives a uniform upper bound \(W_0=\widetilde O(k^2)\) on either payoff, since \(J_I\preceq
+K_r\) and every actual edge has leverage at most one.
+
+We next find \(O(b\log P)\) extra terminals for \(I\) in time \(b\operatorname{poly}(k,B,\log
+P)\), in expectation in addition to the interval-list work. If \(b=0\), there is no extra set.
+For a distribution \(p\) on the vertices, make \(b\) independent draws from \(p\) and let \(D'\)
+be their set. On any walk from a source stopped at \(U'\), an independent test vertex drawn from
+\(p\) contributes at boundary \(U'\cup D'\) only if it is the unique earliest visit among all
+\(b+1\) sampled vertices. By exchangeability this event has probability at most \(1/(b+1)\),
+including when there are ties. Thus the expected \(p\)-average payoff for the lower masses is at
+most \(2b/(b+1)\le2\).
+
+Given \(D'\), obtain sparse random coordinate feedback by making \(b\) independent draws from
+the lower vertex masses divided by \(2b\), assigning any remaining probability to a null draw.
+From each nonnull source run a fresh stopped walk to \(U'\cup D'\) and add two to the feedback
+of each distinct nonterminal it visits. A coordinate's expectation is exactly its lower-mass
+payoff at \(U'\cup D'\). The feedback is twice a sum of independent indicators. Cap it at an
+integer \(W'=C'(W_0+\log P)\), increasing \(C'\) if necessary, so the downward bias is at most
+\(P^{-C_2}\) for an arbitrarily large fixed \(C_2\) by a Chernoff bound.
+
+Use the normalized weights of exponential weights as \(p\) in each round, starting from unit
+weights. For feedback \(X_v\in[0,W']\), multiplicative updates by \(\exp(\lambda X_v)\) give
+average regret for maximizing feedback at most
+\[
+ \frac{\log |V(A_0)|}{t\lambda}+\frac{\lambda(W')^2}{8}.
+\]
+With \(\lambda=\Theta((W')^{-2})\) and \(t=O((W')^2\log P)\), take constants so this is at most
+one. A rational update base \(1+\xi\) for a dyadic \(\xi\) with
+\(\log(1+\xi)=\Theta((W')^{-2})\) gives the same bound. A common denominator for the accumulated
+weights then has a polynomial number of bits in \(k,\log P\). Store only their excesses above
+one in a prefix-sum tree, enabling sampling from the normalization of the unit background plus
+sparse excesses and updates only at vertices with nonzero feedback.
+
+Conditional on the past, the expected \(p\)-average feedback is at most two, and the expected
+feedback at each fixed coordinate differs from its expected lower-mass payoff by at most
+\(P^{-C_2}\). Regret implies that the lower-mass payoff of the set \(D'\) from a uniformly
+random round has expectation at most \(3+P^{-C_2}\) at each fixed coordinate. Union
+independently chosen sets from \(O(\log P)\) repetitions. Monotonicity and Markov's inequality
+imply that each vertex fails to have total payoff at most ten with probability at most
+\(P^{-C_2}\) after increasing the repetition constant. Union bound over vertices and restore the
+possible additive error of one by taking the lower-mass threshold to be nine. Thus the extra set
+has the claimed property simultaneously at all vertices. The work bound follows from the
+stopped-walk bound given below and the polynomial number of rounds. The sum of the values \(b\)
+over completed dyadic intervals is \(O(q'\log P)\).
+
+Process the terminal requests for the new extra sets and all endpoints of the current bundle
+\emph{before} applying that bundle in the terminal and sampling layers. At that point the
+post-bundle tables and all newly completed intervals are already available. Hence this order is
+online. Any prefix of previously applied bundles is the disjoint union of at most \(O(\log P)\)
+completed aligned dyadic intervals. All their extra sets are retained at the current terminal
+operations.
+
+Use Lemma~\ref{lem:terminal} on the fixed graph \(A_0\), with independent randomness, feeding
+the preliminary set, \(z\), the externally requested labels and explicit edge endpoints, bundle
+endpoints, and the extra sets. Conditional on the helpers above, this is an oblivious request
+sequence. The number of requests, including multiplicities, is bounded by
+\(Q_0=(a/k+Q+1)\operatorname{polylog}(P)\) for a sufficiently large fixed power. If \(A_0\) has
+\(O(Q_0)\) edges, simply output the actual graph explicitly. Otherwise choose the static
+terminal parameter \(u\) of order \(\min(k,a_0/Q_0)\), where \(a_0\) is the edge count of
+\(A_0\), with a small constant making the request allowance sufficient. This gives a terminal
+capacity, expected number of changed memberships, and expected sum of their initial leverage
+degrees of order \(\widetilde O(a/k+Q+1)\). The leverage degree at an addition is measured in
+the new set, and at a removal in the old set.
+
+Here is the corresponding bound for the \emph{current} leverage degrees. At a changed vertex
+\(v\) let \(U\) be the relevant old or new terminal set containing \(v\) at bundle boundary
+\(i\). In the auxiliary Schur graph, its incident energy contributions to leverage are measured
+by \(K_i\). Decompose \(K_i\) into \(K_0\) and the positive increments for the disjoint dyadic
+cover of the preceding bundles. The Schur graph at any later boundary with this fixed \(U\) is
+the earlier Schur graph minus the intervening removed auxiliary edges, since every earlier
+removal endpoint lies in \(U\). In particular its incident conductances cannot exceed the
+initial ones. For each interval increment ending at \(r\le i\), they cannot exceed those at
+\(r\), either. Every earlier mandatory vertex is permanently retained, so none of the vertices
+in that interval's boundary or extra set equals \(v\). The interval contribution is therefore
+bounded by the source payoff at boundary \(U\setminus\{v\}\) at \(r\), which is at most ten. The
+actual Schur omits artificial bridges and splits the physical representatives, so its degrees
+away from \(z\) are bounded by those just analyzed. The label \(z\) remains retained and has no
+membership changes. This proves that the expected sum of current leverage degrees of all changed
+terminal memberships is \(\widetilde O(a/k+Q+1)\), including initialization terminal requests to
+the static routine. The initial Schur itself will be charged to the initial output size.
+
+\subsection{Sparse output, recourse, and local work}
+\label{sec:leaf-sampling}
+
+Let \(T\) be the current terminal set of the static routine. Use its permanent initial hitting
+set together with \(z\) as the permanent stopping set for the stored walks. Request \(z\) and
+the other initialization labels before exposing the first sampled graph. Generate
+\(r_w=O(\eta^{-2}\log P)\) independent origin copies per edge of \(F_0\), each with a pair of
+walks on \(F_0\) to that permanent set. Truncate the stored walks at their first visits to the
+current terminals. The path ending at a representative is stored with its physical label. All
+removed edges have both endpoints permanently retained before they disappear. Thus the prefixes
+for surviving origins have exactly the stopped-walk law in the current actual graph. In
+particular every actual nontrivial component has a terminal. Conditional on the helpers and the
+terminal process, the paths for different origin copies are independent. By
+Lemma~\ref{lem:walk}, the raw sample of conductance equal to the reciprocal of \(r_w\) times the
+concatenated path resistance has mean Laplacian equal to the current actual Schur graph when
+summed over origins. Its spectral approximation is within \(1\pm O(\eta)\) at all exposed states
+with high probability, with the implicit constant reduced by increasing \(r_w\). For example,
+the norm of one summand after normalization by the exact Schur Laplacian is at most \(1/r_w\)
+because any path resistance upper-bounds the pair's resistance. Loops are discarded throughout.
+
+A sample of conductance \(c\) with endpoints \(x,y\) has, at birth, a score \(h\) chosen dyadic
+in \([8\widehat R(x,y),16\widehat R(x,y)]\). Keep it until the estimate exceeds \(h/2\), then
+reset it by the same rule. A changed sample path is a new lifetime. On a fixed lifetime
+\(R(x,y)\) is nondecreasing, so at every scored state \(R(x,y)\le h\le C_3R(x,y)\) on good
+estimates, for an absolute constant \(C_3\). Independently assign a uniform seed to each origin
+copy. Keep a sample of score \(h\) with probability \(p=\min(1,\rho c h)\), where
+\(\rho=O(\eta^{-2}\log P)\), using the seed as the threshold variable throughout. Its output
+weight before rounding is \(c/p\). The seed may be reused across a sample's lifetimes because
+the terminal choices, paths, and scores are independent of it. The rounded output weight is
+rounded down to \(O(\log(1/\eta))\) significant binary digits, with the relative rounding error
+chosen as a sufficiently small part of \(\eta\).
+
+Conditional on the raw samples, terminals, and estimates at an exposed state, the second
+sampling step has mean Laplacian equal to the raw Schur approximation. Each genuinely random
+summand, normalized by that Laplacian, has norm \(O(1/\rho)\): its weight if selected is
+\(1/(\rho h)\), and the pair resistance in the raw Schur approximation is at most a constant
+times its true resistance. Deterministic summands may be split into sufficiently many
+deterministic pieces for the concentration bound. Matrix Chernoff and the final relative
+rounding give the target \(1+\eta\) energy comparison by making each spectral contribution a
+sufficiently small part of \(\eta\). The kernel is the same, so feasibility is preserved.
+
+The sum of the inclusion probabilities at a state is \(O(\rho\sum cR(x,y))\). By the first
+spectral approximation this is \(O(\rho)\) times the sum of the ranks of the exact component
+Schur Laplacians. The sum of ranks is at most \(|T|\): identifying the representatives only
+forms a one-sum, which preserves the sum of ranks, and adding the auxiliary bridges can only
+increase rank. Scalar Chernoff therefore gives the claimed bound on the number of edges
+simultaneously at every operation boundary. Isolated labels need no stored edges. Explicit edges
+reported by the decomposition have exactly their native weights and endpoints that are retained.
+Combining them with the sampled Schur preserves the comparisons by Lemma~\ref{lem:composition}.
+
+For recourse due to terminal changes, first consider an addition at fixed actual graph. When a
+raw sample changes under truncation, every affected nonloop new sample has an added terminal as
+an endpoint. All old samples that retain both of their old endpoints persist with the same path
+and conductance. Thus for any pair of old terminals the expected raw conductance lost is the old
+minus the new Schur conductance on that pair. Pair resistances agree in the Schur and the actual
+graph. By Foster's identity, the lost old--old leverage mass is at most the total new leverage
+incident to the added set: the sum of all leverages equals the rank, and that rank does not
+decrease under adding terminals. The reverse argument for removal charges the old leverage
+degrees of the removed terminals. For a combined change, pass through the intersection of the
+two terminal sets, which still contains all permanent stops. A sample birth or death has
+expected output cost at most \(O(\rho cR(x,y))\), conditional on its path and the independent
+data used to assign the score. The bound on total current leverage at changed memberships above
+therefore gives the claimed terminal-change recourse after multiplication by \(O(\rho)\).
+
+For a bundle of deletions at fixed terminals, every removed origin now has both endpoints
+retained, so its copies have total raw conductance equal to its native conductance and total
+leverage at most one. The other raw origins persist unchanged through the bundle. At a score
+reset, the threshold and good estimates imply that the true resistance has grown by a fixed
+factor since the last reset or birth. The sum of the old and new inclusion probabilities is
+bounded by \(O(\rho c)\) times this increase in true resistance. Summing over a lifetime charges
+its resets at most \(O(\rho c)\) times the sum of its resistance increases over surviving
+bundles. For a bundle \(I=(l,r]\) the expected sum of these \(c\,\Delta R\) charges, before the
+factor \(O(\rho)\), is at most
+\[
+ \operatorname{tr}\!\left(S_{\rm act}J_I\right)
+ \le \operatorname{tr}(L_rJ_I)\le b.
+\]
+Here \(S_{\rm act}\) is the exact sum of the post-bundle actual component Schur Laplacians,
+embedded in the auxiliary vertex space after the representatives are identified. The first
+expression follows from the mean law of the surviving raw origins and the auxiliary equality of
+true within-component resistances. Also \(S_{\rm act}\preceq L_r\): adding the artificial bridge
+terms yields the auxiliary Schur Laplacian, and its voltage energy is bounded by extending a
+terminal voltage by zero off the terminals. This proves the trace bound. Insertion at
+initialization and removal of the whole output at retirement are charged to the size bound.
+
+It remains to locate the changes by scanning affected paths and endpoint lists. First, any walk
+to a permanent \(u\)-hitting set has length at most \(J_0=\operatorname{poly}(k,B,\log P)\)
+except with probability \(P^{-C_4}\), uniformly in its start. To see this, stop provisionally at
+the terminal set or at discovery of \(2u+2\) distinct nonterminals. While there are \(O(u)\)
+discovered nonterminals and none is a terminal, contract their exterior to one vertex. The total
+nonloop conductance after contraction is \(O(u^2B)\), as each such vertex has count degree at
+most \(u\). There is an exit path from the start of each discovery segment of resistance
+\(O(u)\), as every edge has conductance at least one. The commute-time identity bounds the
+expected time to exit by \(O(u^3B)\); summing over the discoveries bounds the provisional
+expected time by \(O(u^4B)\). The hitting-set bound gives probability at most \(1/2\) of
+reaching the provisional discovery limit before hitting a terminal. By Markov's inequality a
+block of \(O(u^4B)\) steps succeeds with constant probability. Repeating by the strong Markov
+property gives the stated length bound. This also applies to the helper walks in the previous
+subsection, which stop at a superset of the preliminary hitting set, and to current walks to
+supersets of the final permanent set. Until hitting those stopping sets their nonterminal
+transitions are the unchanged initial transitions.
+
+Store the full paths, their prefix resistances, and reverse lists of the distinct vertices
+visited. A changed terminal outside the permanent set affects at most \(\widetilde O(r_w k^2)\)
+stored visits in expectation by the hitting congestion bound, conditional on the terminal
+process. One walk can be inspected in time polynomial in its horizon. Thus truncation and
+untruncation updates cost only \((a+q'+1)\operatorname{poly}(k,B,\log P,\eta^{-1})\) expected
+work in total, including path initialization. A deleted origin is found by its own identifier.
+
+For the scores of unchanged samples, index the current samples by both endpoints. At the fixed
+terminal set before a bundle, the number of samples incident to a physical vertex \(x\) is at
+most \(\operatorname{poly}(k,B,\log P,\eta^{-1})d_x\) with high probability, simultaneously over
+vertices and states. Conditional on the terminal process and the tables, the stopped paths have
+the correct pre-bundle law. The expected number of paths hitting \(x\) by \(J_0\) is at most the
+expected unrestricted visits up to that horizon. Walks start from each \(v\) with multiplicity
+\(r_w\) times its count degree, at most \(r_wd_v\). Stationarity thus bounds the expected number
+of visits to \(x\) by \(r_w(J_0+1)d_x\), using the nonlazy kernel here. Different origin copies
+are independent and each contributes at most two hits, so scalar concentration and the
+path-length bounds give the claim. There are no incident live samples at an isolated vertex. A
+score estimate can change only at a sample with a dirty endpoint. Scanning the reverse lists at
+dirty starts alone therefore finds all possible resets, and the work is chargeable to their
+bundle-start degree budget. The conditioning here is valid even though terminal choices depend
+on dirty starts, since both the tables and the terminal process are independent of the raw
+origin paths.
+
+In the implementation, first prepare the new tables and the extra terminals for the current
+bundle. Then apply terminal changes at the old graph using the old tables, followed by the
+bundle at fixed terminals using the new tables. Terminal-only operations use no dirty scan. In
+addition to the stated walk bounds, exact path lengths and probabilities have polynomial bit
+complexity in the local parameters: normalized inputs are dyadic, weighted draws use a common
+denominator, and a path of polynomial horizon has a sum of rational reciprocal weights with at
+most polynomially many bits. Uniform thresholds can be represented by a sufficiently long binary
+prefix, with inverse-polynomial coupling error at all polynomially many comparisons because the
+thresholds are independent of the seed at its own level. Nonzero sampled weights lie within
+polynomial factors in \(P\) of the leaf's native extremes on the path bounds. Indeed the raw
+reciprocal path-length weight is at least \(c_{\min}/P^{O(1)}\), subsampling only increases that
+weight before rounding, and a subsampled weight is at most the larger of its raw weight and
+\(1/(\rho h)\le P^{O(1)}c_{\max}\) by the endpoint degree lower bound on resistance.
+
+All probability estimates can be made \(P^{-C_4}\) for an arbitrarily large constant by the
+choices of sampling and cutoff constants. The good-run work and recourse estimates use
+nonnegative charges bounded in expectation under their independent sampling laws. Restricting
+them to successful executions only decreases those charges. Guards can discard a failed copy on
+polynomial size, horizon, or time violations. There are polynomially many local observations on
+the guarded streams, so a union bound proves Lemma~\ref{lem:leaf}.
+
+\section{Phases and the fully dynamic hierarchy}\label{sec:hierarchy}
+
+Write \(x=\log P\) and let \(s_*=\max(2,\lceil x^A\rceil)\).
+Use the edge envelopes \(M_0=2P\) and
+\[
+M_{i+1}=\left\lceil M_i/\sqrt{k}\right\rceil
+\]
+while \(M_i>k^2\). Let \(D\) be the number of compressions, so that
+\(M_D\le k^2\). For sufficiently large \(P\),
+\(D=O(x/\log k)=O(x^{1/10})\). Set \(h_*=C_h\lceil\log(x+2)\rceil\)
+with a sufficiently large constant \(C_h\). The conductance bounds
+below allow this as a simultaneous upper bound on the depth of
+every weight tree. Choose the number of cutoffs and the local
+accuracy to be
+\begin{equation}\label{eq:accuracy-parameters}
+\ell=\left\lceil C_2\sqrt{(D+1)(h_*+1)/\epsilon}\right\rceil,
+\qquad \eta=c_2\epsilon/(D+1),
+\end{equation}
+with \(C_2\) large and \(c_2\) small. One may replace \(\eta\) by a
+power of two in \([\eta/2,\eta]\). Both \(\ell\) and \(1/\eta\)
+are polynomial in \(x\). All input conductances are rounded down
+with relative error at most \(\eta\) when first read. The energy
+factor of this one rounding is at most \(1/(1-\eta)\) and
+feasibility is exact.
+
+\subsection{A phase}
+
+At envelope \(M=M_i>k^2\), one phase handles at most
+\(J_M=\lfloor M/k\rfloor\) incoming operations. Freeze the graph at
+the start of the phase as the native base. It subsequently only
+loses edges. Store edges inserted during the phase in an explicit
+buffer until they are deleted or the phase ends. On a buffer
+insertion, retain both endpoints as labels in the base network.
+On a query, retain all labels in the demand's support before
+answering it. A phase may retain these labels for its entire
+lifetime, including labels of deleted buffer edges. Every
+retention in a query batch is completed before sending the query
+downstream. The total number of requests made this way is at most
+\((s_*+2)J_M\). Labels of isolated vertices are allocated lazily.
+
+Apply Lemma~\ref{lem:weighttree} to the native base and
+Lemma~\ref{lem:leaf} to its leaves. The latter is called with an
+allowance for all the requests and deletions it can receive, which
+can be bounded uniformly by \(\widetilde O(M/k)\) in every leaf.
+The output consists of the sparse leaf graphs, the wires from the
+weight tree, and the live buffer. Use disjoint internal vertex
+names and preserve the designated label for every required
+external vertex. When a vertex is absent from the native graph,
+its designated label is isolated in the base network. Buffer
+edges incident to such vertices are handled without requests to
+nonexistent interiors. A fresh phase may choose fresh names.
+
+Suppose the weight tree has depth \(h\le h_*\). By energy
+composition, the output at each exposed state preserves all
+energies on the required labels within
+\begin{equation}\label{eq:phase-factor}
+A=(1+O(\ell^{-2}))^{h_*}(1+O(\eta)).
+\end{equation}
+The buffer is kept with exact dyadic weights and all its interfaces
+are retained. This is why the representation applies after any
+insertion as well as after a deletion. The weight-tree lemma
+bounds every leaf log ratio by
+\begin{equation}\label{eq:leaf-aspect}
+O\bigl(\ell(\log k+\log\ell+\log\log P)\bigr)
+=O\bigl(x^{19/20}\epsilon^{-1/2}\sqrt{\log(x+2)}\bigr).
+\end{equation}
+Let \(B_*\) be the exponential of such an upper bound.
+
+For the fixed stream reaching a phase, its initial output size
+and the largest exposed output size are \(\widetilde O(M/k)\)
+with high probability. Its expected number of edge changes,
+including initialization and retirement, is
+\(\widetilde O(M/k)\) on the good estimates. A change of weight is
+a removal and an insertion. Indeed, the sum of initial leaf
+sizes is \(\widetilde O(M)\), there are polylogarithmically many
+leaves, and each leaf's \(\widetilde O(M/k)\) allowance already
+covers all propagated anchors, interfaces, and deletions. The
+sample-count dependence on \(1/\eta\) is polylogarithmic, and
+the leaf recourse bound has no polynomial dependence on \(B_*\).
+The total expected local work on good estimates, including
+dictionary operations, is at most
+\begin{equation}\label{eq:phase-work}
+M\,\operatorname{poly}(k,B_*,\log P,1/\eta).
+\end{equation}
+These bounds hold for a phase ending at any prefix of its
+allowance. At a phase boundary, retire the output and initialize
+a new phase on the actual live incoming graph.
+
+\subsection{Update and query order}
+
+At each nonbottom level, send all edge changes in its phase
+output to the next level. To replace one exposed graph by
+another, send removals before insertions. Between two exposed
+states the next level is thus fed a valid mixed sequence, even
+during retirement and reinitialization. No query is evaluated
+partway through that replacement. A level can compute its update
+batch without consulting any deeper level. The next level passes
+on its own changes using the same rule. Announce a query to the
+next level only after all preceding edge changes are applied,
+using the designated labels for the entire support and leaving
+the demand values unchanged. All changes are processed before
+returning the answer to the user.
+
+For sufficiently large \(P\), the phase output size envelope
+\(\widetilde O(M_i/k)\) fits in \(M_{i+1}\). Removals before
+insertions give the same envelope during propagation, or the
+algorithm may fail a copy if its envelope is exceeded. Maintain
+the actual live graph of each level for phase initialization.
+Only its nonisolated vertices and currently requested labels need
+to be stored there.
+
+At the bottom, retain the graph explicitly and solve a grounded
+linear system in each component carrying demand. The bottom graph
+has at most \(k^2\) edges. Isolated labels are handled directly.
+The exact result can be rounded with relative error at most
+\(\eta\) when positive. Separately maintain a deterministic
+fully dynamic connectivity structure on the original graph
+\cite{connectivity}. A component identifier can be read from
+its spanning forest. Group the query's \(s_*\) or fewer labels
+by these identifiers and sum their rational demands exactly.
+If a component has nonzero total demand, return \(+\infty\).
+For the zero demand return zero. This test takes
+\(N\operatorname{polylog}(P)\) total time over the run.
+Copy failures can return arbitrary nonnegative values on the
+remaining queries.
+
+For any successful copy, energy comparisons telescope along the
+query's path through the levels. By \eqref{eq:phase-factor},
+including initial and final rounding, the factor is at most
+\[
+\exp\bigl(O(Dh_*/\ell^2+(D+1)\eta)\bigr)\le1+\epsilon.
+\]
+The last inequality follows from
+\(\log(1+\epsilon)\ge\epsilon/2\) for \(0<\epsilon\le1\) and
+the constants in \eqref{eq:accuracy-parameters}.
+
+\subsection{Conductance ranges and total work}
+
+Let the extremes of all input weights sent to an outer level
+be \(c_{\min},c_{\max}\), when there are any edges. Along a
+branch of its weight tree, native maxima do not increase and
+native minima fall by at most a factor \(\operatorname{poly}(\ell)\)
+per split. The wires bypass the weight descendants and weigh
+at most \(P^{O(1)}c_{\max}\). At a leaf, a raw walk sample is
+at most the maximum native weight. Its positive conductance is
+at least the minimum native weight divided by \(r_w(2J_0+1)\),
+where \(r_w\) is the number of origin copies and \(J_0\) is
+the guarded stopped-walk horizon. This divisor is polynomial in \(P\). Subsampling can only
+increase this weight before rounding. A genuinely resampled
+edge has conductance \(1/(\rho h_e)\), where \(h_e\ge R(e)\)
+is the retained coarse resistance score. Every unit flow has
+energy at least the reciprocal degree at an endpoint, so the
+resampled weight is at most a polynomial factor in \(P\) times
+the leaf maximum. The explicit buffer and reported interpiece
+edges obey the same extreme bounds. Consequently each outer
+level adds at most \(O(\log P)\) to the log range. Starting from
+the stated global input range, the log range stays
+\(O(x^2+D x)=O(x^2)\). This proves the inductive bound
+\(h_*=O(\log x)\) used in the choice of parameters. One can
+initialize \(h_*\) using a fixed upper bound on the constant
+in the input-range hypothesis. The same argument bounds
+changes to the absolute dyadic exponents.
+
+The leaf bound \eqref{eq:leaf-aspect} throughout the advertised
+accuracy range is
+\[
+\log B_*=O(x^{19/20+\beta/2}\sqrt{\log(x+2)})=o(x).
+\]
+Thus all local factors in \eqref{eq:phase-work} are \(P^{o(1)}\).
+Moreover, the number of updates sent onward is governed by the
+recourse bound, which grows only by polylogarithmic factors per
+level. This distinction is essential to the total time.
+
+For each level \(i\), let \(I_i\) denote its number of incoming
+operations, including queries. A stream of length \(I_i\) uses
+at most \(1+I_i/\lfloor M_i/k\rfloor\) phases. Given any fixed
+stream of polynomial length reaching that level, summing over
+phases, and writing \(G_i\) for the corresponding local good
+estimates and size bounds, gives
+\begin{align}
+\mathbb E[I_{i+1}\mathbf 1_{G_i}]
+&\le(\log P)^{O(1)}(I_i+M_i/k+1),\label{eq:recursion-recourse}\\
+\mathbb E[W_i\mathbf 1_{G_i}]
+&\le(M_i+kI_i)\operatorname{poly}(k,B_*,\log P,1/\eta),
+\label{eq:recursion-work}
+\end{align}
+where \(W_i\) is the work at that level. Work and recourse
+charges are nonnegative, and the indicator is applied after
+their unconditioned estimates. In particular, it never
+conditions an individual walk or sampling seed on its future
+success. Query batches are one operation each and have only
+the polylogarithmic terminal allowance already counted above.
+
+For this accounting, truncate streams at \(P^3\) operations
+and mark truncation as failure. It is convenient to analyze
+the generation of a next-level stream before applying this
+truncation, so its first overflow can be bounded by Markov's
+inequality. Across levels use independent randomness. Once
+the external stream and upstream randomness are fixed, the
+input to a new level is fixed independently of its own
+randomness. No update rule upstream reads downstream answers. Analyze each
+upstream generator as continuing independently of deeper failures
+or the final runtime cap. For a fixed truncated input there are polynomially many
+local observation states and calls, so the high probability
+bounds for those states hold jointly by a union bound.
+Polynomial guards suffice for the elementary samplers and
+routines before the final cap. Apply
+\eqref{eq:recursion-recourse} successively on the prefixes on
+which upstream levels have not failed. Since \(I_0=O(P)\),
+\(M_i=O(P)\), and \(D=O(x^{1/10})\), the resulting bound at
+level \(i\) is \(P(\log P)^{O(i+1)}\). This is \(P^{1+o(1)}\)
+uniformly in \(i\). The probability of a first stream
+overflow, summed over levels, is \(o(1)\). Local
+concentration and envelope failures also have probability
+\(o(1)\). The same induction with
+\eqref{eq:recursion-work} bounds the total expected work
+counted on these good runs, including the bottom solves, by
+\[
+P\,\operatorname{poly}(k,B_*,\log P,1/\eta)(\log P)^{O(D+1)}
+=P\exp\!\left(O(x^{19/20+\beta/2}\sqrt{\log(x+2)})\right).
+\]
+
+Fix \(\gamma\) strictly between \(19/20+\beta/2\) and \(1\).
+Cap a copy at \(\lceil P\exp(x^\gamma)\rceil\) word operations.
+For sufficiently large \(P\), Markov's inequality and the
+preceding failure bounds give probability at least \(3/4\)
+that one copy succeeds on the full sequence and stays within
+the cap. Run \(O(C\log P)\) independent capped copies, with a
+sufficiently large absolute multiplier, and return their
+median on each finite nonzero query. A strict majority
+succeeds on the full sequence with probability
+\(1-P^{-C}\), by a Chernoff bound. Including all copies and
+initialization, the total capped running time is
+\(N^{1+o(1)}\). This proves Theorem~\ref{thm:main}.
+
+\appendix
+\section{Word arithmetic and the static leverage oracle}
+\label{sec:arithmetic}
+
+All maintained conductances are dyadic, with
+\(O(\log(\ell+2)+\log(1/\eta))\) significant bits after the
+relative rounding in the split and in the leaf. Wires use
+dyadic powers. Clearing a common power of two gives polynomial
+bit length in \(\log P\) for the integer conductances and for
+weighted neighbor-sampling prefix sums. Uniform integer draws
+can use rejection with a polynomial guard. A sum of reciprocal
+conductances over a stored path can be computed exactly by
+rational arithmetic. Its bit length is at most the path horizon
+times a polynomial in \(\log P\), so its cost is included in
+the local polynomial in \(k,B_*,\log P,1/\eta\).
+For a uniform seed used at several different thresholds, store
+\(C_3\log P\) binary digits. There are only polynomially many
+threshold comparisons after applying the local guards, and the
+thresholds do not depend on that seed. The union of the
+ambiguity intervals has probability \(P^{-C'}\), with \(C_3\)
+sufficiently large. The thresholds are otherwise evaluated
+exactly. Reusing a seed across different times therefore
+preserves the needed law at each observation, up to the
+abovementioned coupling failure.
+
+At the bottom, clear the dyadic scale and the rational
+denominators in the query. The input denominators have
+polylogarithmic total bit length for a sparse query.
+Fraction-free elimination and determinant bounds give a
+polynomial-in-\(k,\log P\) word cost for exact grounded
+elimination and rounding. More generally, local fixed-point
+or rational arithmetic uses numbers with at most
+\(\operatorname{poly}(k,B_*,\log P,1/\eta)\) bits.
+Source-list sampling uses a common dyadic grid. The sparse
+multiplicative-weights routine in the leaf may use a rational
+base \(1+\lambda\) and integer, clipped gains. A common
+denominator has polynomial bit length because the number of
+rounds and the maximum gain are polynomially bounded in
+\(k,\log P\). The finite-precision bounds are absorbed in
+the local work and leave the number of exported changes
+unchanged.
+
+\paragraph{Leverage-degree estimates on the phase-start graph.}
+The oracle in the fixed-graph terminal maintenance
+primitive \cite[Sections 4--5]{incremental} can be implemented
+with the bounded-range walks used in the leaf. We give the
+implementation because the word cost and the independence of
+the oracle matter for the recursion.
+
+Let \(\ell_F(x)\) be the leverage degree in the fixed initial
+connected graph \(F\), and put \(q(x)=\ell_F(x)-2\). For
+\(v\in U\), with \(U\) a terminal set, the exact leverage
+degree at \(v\) in \(S(F,U)\) is
+\begin{equation}\label{eq:leverage-oracle}
+2+\sum_x q(x)\Pr_x(\tau_v<\tau_{U-\{v\}}).
+\end{equation}
+An eliminated vertex \(x\) distributes its excess \(q(x)\)
+to its current neighbors proportionally to conductance.
+To see this, let \(d_x\) be its current weighted degree.
+Elimination adds the conductance \(c_{vx}c_{xy}/d_x\)
+between each \(v,y\) neighboring \(x\). Pair resistances
+on surviving vertices are unchanged. In the graph just
+before elimination, expand
+\(b_{vy}=b_{vx}+b_{xy}\) in the resistance inner product and
+use \(\sum_y c_{xy}b_{xy}=L e_x\) to obtain
+\[
+\sum_y (c_{xy}/d_x)\bigl(R(v,y)-R(v,x)\bigr)
+=(\ell_F(x)-2)/d_x ,
+\]
+where \(\ell_F(x)\) in this one-step identity denotes the
+current leverage degree. Thus the leverage degree of \(v\)
+changes by \((c_{vx}/d_x)(\ell_F(x)-2)\).
+The hitting probability in \eqref{eq:leverage-oracle}
+is harmonic off \(U\), and its restriction remains harmonic
+after eliminating \(x\). Each redistribution preserves the
+sum of excess times this probability. At the end the sum
+is the excess at \(v\), proving the identity.
+
+Use independent initial resistance tables to compute
+\(q(x)\) to additive error \(\delta\) times its count degree,
+with \(\delta\) arbitrarily small inverse-polynomial in
+\(k,\log P\). For the initial graph with identified component
+representatives, the edge resistances equal their values in
+their own expander pieces, so the tables apply there. Uses of
+the static oracle have \(v\) outside the permanent base stops
+and those stops contained in \(U-\{v\}\). Hitting-set
+congestion bounds the error contributed by the initial
+estimates to \eqref{eq:leverage-oracle} by
+\(\delta\widetilde O(k^2)\).
+
+Let \(G'\) be the visit kernel killed at \(U-\{v\}\).
+Reversibility and first hitting give
+\[
+\sum_x q(x)\Pr_x(\tau_v<\tau_{U-\{v\}})
+ =\frac{d_v}{G'(v,v)}
+  \mathbb E_v\sum_{j<\tau_{U-\{v\}}}\frac{q(X_j)}{d_{X_j}} .
+\]
+The denominator \(G'(v,v)\), the expected number of visits
+to \(v\) before stopping, is at least one. In units with
+minimum conductance at least one, \(d_v\le kB_*\), and
+\(\lvert q(x)\rvert/d_x\) is uniformly bounded at each
+nonisolated vertex. Killed walks have the polynomial
+horizon and geometric tail used in the leaf. Independent
+walks from \(v\) and a concentration bound for bounded
+sums therefore estimate the numerator and denominator to
+arbitrary inverse-polynomial additive accuracy in
+\(\operatorname{poly}(k,B_*,\log P)\) work per oracle call.
+The lower bound one on the denominator controls the
+division. A retained vertex of a connected Schur graph
+with at least two vertices has leverage degree at least
+one, since every spanning tree has an incident edge
+there. Thus an additive margin gives the one-sided
+multiplicative accuracy required by the static routine.
+A singleton Schur graph has degree zero. All fresh walks
+for an oracle call are independent conditional on that
+call's terminal set.
+
+For completeness, the stochastic weight updates of the static
+routine can be rounded with inverse-polynomial total variation
+error per draw. In its stochastic batch step, there is one
+fresh stopped walk per selected starting vertex outside the
+round's base set. Conditional on the starting set, the
+expected number visiting a coordinate is at most
+\(\widetilde O(k^2)\) by domination by walks to the
+permanent base stops. The feedback per visitor is bounded
+by a polynomial in \(k,\log P\) in the static routine.
+Chernoff bounds make all coordinate feedback magnitudes
+polynomial in \(k,\log P\), with inverse-polynomial
+failure probability. There are polynomially many rounds
+per weight computation. Thus the logs of the exponential
+weights have polynomial magnitude in \(k,\log P\).
+Rounding feedback and evaluating these weights with
+polynomially many bits gives the claimed word cost.
+The ratio and precision factors only affect local computation.
+
+\begin{thebibliography}{9}
+\bibitem{incremental}
+G. Goranci, R. Kyng, M. Probst Gutenberg, Y. Zhao, and G. Z\"ocklein.
+\newblock Incremental all-pairs effective resistance in almost-linear time.
+\newblock Manuscript, 2026.
+\newblock \href{https://sigact-stoc.github.io/stoc2027/}{STOC 2027 submissions}, no.\ 839.
+\href{https://github.com/sigact-stoc/stoc2027/releases/download/papers-1/839.pdf}{Manuscript}.
+
+\bibitem{decremental}
+J. van den Brand, L. Chen, R. Kyng, Y. P. Liu, S. Meierhans,
+M. Probst Gutenberg, and S. Sachdeva.
+\newblock Almost-linear time algorithms for decremental graphs:
+min-cost flow and more via duality.
+\newblock In \emph{FOCS}, pages 2010--2032, 2024.
+\newblock \href{https://arxiv.org/abs/2407.10830}{arXiv:2407.10830}.
+
+\bibitem{connectivity}
+J. Holm, K. de Lichtenberg, and M. Thorup.
+\newblock Poly-logarithmic deterministic fully-dynamic algorithms for
+connectivity, minimum spanning tree, 2-edge, and biconnectivity.
+\newblock \emph{Journal of the ACM}, 48(4):723--760, 2001.
+\newblock \href{https://doi.org/10.1145/502090.502095}{doi:10.1145/502090.502095}.
+
+\bibitem{lyonsperes}
+R. Lyons and Y. Peres.
+\newblock \emph{Probability on Trees and Networks}.
+\newblock Cambridge University Press, 2016.
+\newblock \href{https://rdlyons.pages.iu.edu/prbtree/}{Book website}.
+
+\bibitem{tropp}
+J. A. Tropp.
+\newblock User-friendly tail bounds for sums of random matrices.
+\newblock \emph{Foundations of Computational Mathematics},
+12:389--434, 2012.
+\newblock \href{https://arxiv.org/abs/1004.4389}{arXiv:1004.4389}.
+\end{thebibliography}
+\end{document}

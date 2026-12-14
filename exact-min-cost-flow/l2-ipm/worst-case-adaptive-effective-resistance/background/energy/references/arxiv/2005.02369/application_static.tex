@@ -1,0 +1,575 @@
+%\section{Applications of Static Expander Hierarchy}
+
+\section{Tree Flow Sparsifier From Expander Hierarchy}
+\label{sec:flow sparsifier}
+
+In this section, we show that an expander hierarchy of a graph $G$ is itself a
+tree flow sparsifier of $G$. Usually the concept of a flow sparsifier is
+defined for weighted graph. In order to simplify the notation and keep it
+consisten throughout the paper our definitions and proofs only consider
+unweighted (multi-)graphs. However the extension to weighted graphs is
+straightforward.
+%\harry{maybe move this to prelim?}
+
+%In this section we show an immediate application of expander hierarchies. 
+%We show that, by simply assigning proper weights to the edges of the expander
+%hierarchy of a graph $G$, we obtain a tree flow sparsifier of the graph $G$.
+
+
+\paragraph{Multicommodity Flow.}
+Given an unweighted (multi-)graph $G=(V,E)$, let $\cal{P}$ be the set of all paths in
+$G$. A \emph{multicommodity flow} (that is also referred to as a \emph{flow})
+$F$ is an assignment of non-negative values $F_P$ to all paths $P\in \cal{P}$.
+Each path in $\cal{P}$ has one of its endpoints being the \emph{originating
+  vertex}, and the other endpoints being the \emph{terminating vertex}. When we
+assign the value $F_P$ to the path $P$, we are sending $F_P$ unit of flow from
+its originating vertex to its terminating vertex. For two vertices $v,v'\in V$,
+we denote by $\pset_{v,v'}\subseteq\mathcal{P}$ the set of paths that
+originate at $v$ and terminate at $v'$, and we say that the amount of flow
+that $F$ sends from $v$ to $v'$ is $\sum_{P\in \pset_{v,v'}}F_P$. The
+\emph{congestion} of the flow $F$ is defined to be
+$\text{cong}_G(F)=\max_{e\in E}\{F(e)\}$, where $F(e)$ is the
+total amount of flow sent along the edge $e$. Given a flow $F$ on $G$ and two
+subsets $A,B\subseteq V(G)$ of vertices, we define $F(A,B)$ to be the total
+amount of flow of $F$ that is sent along an edge $e\in E(A,B)$ from its
+endpoint in $A$ to its endpoint in $B$. Note that, however, for two vertices
+$v,v'\in V$ such that $(v,v')\in E$, $F(\{v\},\{v'\})$ can be smaller than the
+amount of flow that $F$ sends from $v$ to $v'$.
+%For a subset $S\subseteq V(G)$ of vertices, we denote $\out_F(S)=F(S,\overline{S})$ and denote
+%$\fin_F(S)=F(\overline{S},S)$.\thatchaphol{Remove out and in notation here? Kinda conflict with previous section.}
+
+%Given a flow $F$ on $G$ and a partition $\mathcal{U}=(U_1,\ldots,U_r)$ of vertices of $G$, we define the \emph{induced flow} $F_{\cal{U}}$ on the contracted graph $G_{\cal{U}}$ as the flow that, for each edge  $(u_i,u_j)\in E(G_{\cal{U}})$, sends $F(U_i,U_j)$ unit of flow from $u_i$ to $u_j$ and $F(U_j,U_i)$ unit of flow from $u_j$ to $u_i$.
+
+
+\paragraph{Cut and Flow Sparsifiers.}
+Given a (multi-)graph $G=(V,E)$ and a subset $S\subseteq V$ of
+vertices, let $H=(V',E')$ be a (multi-)graph with
+$S\subseteq V(H)$. We say that the graph $H$ is a \emph{cut sparsifier of
+  quality $q$} for $G$ with respect to $S$, if for each partition $(A,B)$ of
+$S$ such that both $A$ and $B$ are not empty, we have
+$\mincut_{H}(A,B)\le\mincut_{G}(A,B)\le q\cdot\mincut_{H}(A,B)$, where
+$\mincut_{H}(A,B)$ ($\mincut_{G}(A,B)$, resp.) is the capacity of a minimum cut
+that separates the subsets $A$ and $B$ of vertices in $H$ ($G$, resp.).
+If $H$ is a tree, then $H$ is called a \emph{tree cut sparsifier}.
+
+Given a (multi-)graph $G=(V,E)$ and a subset $S\subseteq V$ of
+vertices, a set $D$ of \emph{demands} on $S$ is a function
+$D:S\times S\to \mathbb{R}_{\ge 0}$, that specifies, for each pair $u,v\in V$
+of vertices, a demand $D(u,v)$. We say that the set $D$ of demands is
+\emph{$\gamma$-restricted}, iff for each vertex $v\in S$,
+$\sum_{u\in S}D(v,u)\le \gamma\out(v)$ and
+$\sum_{u\in S}D(u,v)\le \gamma\out(v)$, i.e., the demand
+entering or leaving $v$ is at most $\gamma$ times the number of edges leaving
+$v$. We call it $\gamma$-boundary
+restricted (w.r.t.\ $S$) if
+$\sum_{u\in S}D(v,u)\le \gamma\border_S(v)$ and
+$\sum_{u\in S}D(u,v)\le \gamma\border_S(v)$.
+Given a subset $S\subseteq V$ and a set $D$ of demands on $S$, a
+\emph{routing} of $D$ in $G$ is a flow $F$ on $G$, where for each pair
+$u,v\in S$, the amount of flow that $F$ sends from $u$ to $v$ is $D(u,v)$. We
+define the congestion $\eta(G,D)$ of a set $D$ of demands in $G$ to be the
+minimum congestion of a flow $F$ that is a routing of $D$ in $G$. We say that a
+set $D$ of demands is \emph{routable} on $G$ if $\eta(G,D)\le 1$.
+
+We say that a graph $H$ is a \emph{flow sparsifier of quality $q$} for $G$ with
+respect to $S$, if $S\subseteq V(H)$, and for any set $D$ of demands on $S$,
+$\eta(H,D)\le \eta(G,D)\le q\cdot\eta(H,D)$. A flow sparsifier $H$ of $G$
+w.r.t.\ subset $V(G)$ is just called a flow sparsifier for $G$. If $H$ is a
+tree we call $H$ a \emph{tree flow sparsifier}.
+
+
+%\begin{definition}[Tree Cut/Flow Sparsifier]
+%A weighted tree $T$ is said to be a \emph{tree cut (flow, resp.) sparsifier} of
+%\emph{quality} $q$ for a graph $G$ if $T$ is a cut (flow, resp.) sparsifier of
+%quality $q$ for $G$, and $L(T)=V(G)$.
+%\end{definition}
+We will use the following lemma, which is a direct consequence of approximate
+max-flow mincut ratios for multicommodity flows. The proof appears in
+Appendix~\ref{apd:restricted}.
+%\begin{lemma}
+%        \label{lem:restricted_demand}
+%        Given an unweighted $\phi$-expander $G$ with $m$ edges, let $G'$ be the
+%        unweighted graph obtained from $G$ by replacing each edge
+%        $e=(v,v')\in E(G)$ by a new node $u_e$ and two new edges $(v,u_e)$ and
+%        $(v',u_e)$. Then any $O(1)$-restricted set $D$ of demands on the set
+%        $\{u_e\mid e\in E(G)\}$ of vertices of $G'$ can be routed in $G'$ with
+%        congestion $O(\frac{\log m}{\phi})$.
+%\end{lemma}
+
+\begin{lemma}
+	\label{lem:restricted_demand}
+Given a graph $G$ together with a subset $S\subseteq
+V$ that is $(\alpha,\phi)$-linked in $G$. Then the following
+two statements hold.
+\begin{itemize}
+\item 
+We can route a $\gamma$-restricted set of demands $D$ on $S$ with congestion
+$O(\frac{\gamma}{\phi}\log m)$ inside $G[S]$. 
+\item 
+We can route a $\gamma$-boundary restricted set of demands $D$ on $S$ with congestion
+$O(\frac{\gamma}{\alpha}\log m)$ inside $G[S]$. 
+\end{itemize}
+\end{lemma}
+
+
+%        Given an unweighted $\phi$-expander $G$ with $m$ edges, let $G'$ be the
+%        unweighted graph obtained from $G$ by replacing each edge
+%        $e=(v,v')\in E(G)$ by a new node $u_e$ and two new edges $(v,u_e)$ and
+%        $(v',u_e)$. Then any $O(1)$-restricted set $D$ of demands on the set
+%        $\{u_e\mid e\in E(G)\}$ of vertices of $G'$ can be routed in $G'$ with
+%        congestion $O(\frac{\log m}{\phi})$.
+
+
+%{\color{blue}\harry{is this needed?}
+%We always assume that the initial input graph is an unweighted simple graph on
+%$n$ vertices and $m$ edges, so we have $m=O(n^2)$ and $\log m=O(\log n)$. In
+%this section we assume that the parameter $\phi$ is ``inversely
+%super-polylog'', namely $1/\phi=\Omega(\log^c n)$ for any constant $c>0$. For
+%example, $\phi$ can be $2^{-O(\sqrt{\log m})}=n^{-o(1)}$. We also set
+%$t=O(\log_{1/(\phi\log^5m)}m)=O(\log_{1/\phi}m)$.}
+
+The main theorem of this section is to show the following theorem that 
+a $(\alpha,\phi)$-EH of a graph is automatically a tree flow sparsifier. It is
+well known that flow sparsifiers are a stronger notion than cut-sparsifiers and
+that the quality of the two version may differ by a logarithmic factor.
+\begin{theorem}
+\label{thm:EH_gives_R_tree}
+The $(\alpha,\phi)$-EH of an undirected, connected graph $G$ with $m$ edges
+forms a tree flow sparsifier for $G$ with quality
+$O(s\log m)^t\cdot O(\max\{\frac{1}{\alpha},\frac{1}{\phi}\}/\alpha^{t-1})$,
+%$O(\log^{t}m\cdot1/(\min\{\alpha,\phi\}\alpha^{t-1}))$,
+%\harry{unfortunately
+%  this is wrong if $t$ is not constant; we could write $\exists$ a constant $c$
+%such that quality is $O(c^t\log^{t}m\cdot\max\{\frac{1}{\alpha},\frac{1}{\phi}\}/\alpha^{t-1})$}, 
+where $t$ denotes the depth and $s$ the slack of the hierarchy.
+%For any simple unweighted connected graph $G$ on $n$ vertices and $m$ edges,
+%its $\phi$-EH is a tree flow sparsifier for graph $G$ of quality
+%$O(\log^{6t+1} m/\phi)$, where $t$ is the depth of the $\phi$-EH.
+\end{theorem}
+
+
+If we set $\phi=2^{-\sqrt{\log m}}$ and so $t=O(\sqrt{\log m})$, then together with
+\Cref{cor:hierarchy}, we immediately obtain the following corollary:
+
+\begin{corollary}
+There is an algorithm, that, given any unweighted $m$-edge graph $G$, with high
+probability, computes a tree flow sparsifier for graph $G$ of quality
+$O(\log n)^{O(\sqrt{\log n})}$ in time $m^{1+o(1)}$.
+\end{corollary}
+
+Observe that stronger results than the above theorem are known
+because~\cite{RackeST14} gives a polylogarithmic guarantee on the quality with a
+running time of $O(m\polylog m)$. However, our approach here is simpler and
+because we are able to efficiently maintain an expander hierarchy we also
+obtain a result for dynamic graphs.
+The main tool for proving \Cref{thm:EH_gives_R_tree} is the following lemma that shows how to
+construct a flow sparsifier for a graph $G$ if one is given a flow sparsifier
+for some contraction $G_\U$ of $G$.
+
+\def\GU{G_{\mathcal{U}}}
+\def\DU{D_{\mathcal{U}}}
+\def\HU{H_{\mathcal{U}}}
+\begin{lemma}\label{lem:helper}
+Let $G$ be an unweighted graph and
+$\mathcal{U}=(U_1,\ldots,U_r)$ be an $(\alpha,\phi)$-ED of $G$ with slack $s$. Given a flow sparsifier $\HU$ for the contracted graph
+$\GU$ we can construct a flow sparsifier $H$ for $G$ as follows:
+\begin{enumerate}[itemsep=0pt]
+\item Add vertices of $V(G)$ to $V(H_{\mathcal{U}})$.
+\item Connect a newly added vertex $v\in U_i$ to the vertex $u_i\in
+V(H_{\mathcal{U}})$ with $\out_G(v)$ parallel edges.%
+\label{steptwo}%
+\end{enumerate}
+The quality $q_H$ of the resulting flow sparsifier $H$ is
+$O((\frac{q}{\alpha}+\frac{1}{\phi})s\log m)$, where $q$ denotes the quality of
+the flow sparsifier $\HU$.
+\end{lemma}
+\begin{proof}
+For a given set $D$ of demands on $V(G)$ we use $\DU$ to denote 
+the \emph{projection of $D$} to $V(\GU)$, i.e., for two nodes
+$u_i,u_j\in V(\GU)$ we define $\DU(u_i,u_j):=\sum_{x\in U_i,y\in U_j}D(x,y)$.
+
+
+\def\Dsource{D_s}
+\def\Dtarget{D_t}
+We first show that for all demands $D$ we have $\eta(H,D)\le\eta(G,D)$. Fix
+some demand $D$ and assume w.l.o.g.\ that the congestion $\eta(G,D)$ for routing
+$D$ in $G$ is $1$ (this can be obtained by scaling).
+
+For routing between two vertices $x\in U_i$ and
+$v\in U_j$ from $H$ we split their demand into three parts: $x\rightarrow u_i$,
+$u_i\rightarrow u_j$, and $u_j\rightarrow y$. Doing this for all demand-pairs
+gives us three sets of demands: 
+the \emph{source demand} $D_s$ defined by 
+$D_s(x,u_i):=\sum_{y\in V(G)}D(x,y)$ (where $x\in U_i$),
+the \emph{projected demand $\DU$}
+%with $\DU(u_i,u_j):=\sum_{x\in U_i}\sum_{y\in U_j}D(x,y)$, 
+and the \emph{target demand}
+$D_t(u_j,y):=\sum_{x\in V(G)}D(x,y)$ (where $y\in U_j$). 
+We route theses demands in $H$ as follows.
+
+
+\begin{itemize}
+\item
+The source and target demand can be routed in $H$ via the edges
+that were added in Step~\ref{steptwo}. The total traffic that
+is generated on the edge $(x,u_i)$ is the total demand that leaves
+or enters vertex $x$ in $D$. However, the latter is at most $\out_G(x)$
+as otherwise the demand could not be routed in $G$ with congestion $1$. Hence,
+the congestion caused by this step in $H$ is at most $1$.
+
+\item
+The projection demand $\DU$ can be routed only along edges belonging to $\HU$.
+Clearly, this demand can be routed in $\GU$ with congestion at most $1$, and,
+hence, it can also be routed in $\HU$ with congestion at most $1$ as $\HU$ is
+a flow sparsifier for $\GU$.
+\end{itemize}
+Observe, that the edges used for routing in the above two steps are disjoint.
+Hence, we can concurrently route demands $D_s, D_t$, and $\DU$ with congestion 
+$1$, and, hence, we can also route $D$ with this congestion.
+
+Now, we show that $\eta(G,D)\le q_H\cdot\eta(H,D)$. Fix some demand $D$ and
+assume w.l.o.g.\ that $\eta(H,D)=1$. From this it follows that we can route the
+projected demand $\DU$ in $\HU$ with congestion $1$. Since, $\HU$ is a flow
+sparsifier for $G_\U$ (with quality $q$) this implies that we can also route
+$\DU$ in $\GU$ with congestion $q$. 
+
+In the following we describe how to extend a routing $F$ for the demand $\DU$
+in $\GU$ to a routing of $D$ in $G$.
+%
+%In a first step we map the demands $\DU$
+%to demands $D'$ between vertices of $G$. This is done by the following process
+%starting with an empty demand $D'$. For every $u_i-u_j$ path $P$ used in $F$ we
+%choose vertices $x\in U_i$ and $y\in U_j$ and increase $D'(x,y)$ by $F_P$. We
+%can do this in such a way that for every vertex $v\in U_i$ the total incoming
+%(outgoing) demand in $D'$ is at most $q|\Gamma(v)|$.
+%{\color{blue} More precisely for a
+%$u_i-u_j$ flow-path (with $u_i\neq u_j$) that starts with edge $e_i$ and ends
+%with edge $e_j$ in $\tGU$ we identify the corresponding edges $e_i'=(x,u)$ and
+%$e_j'=(v,y)$ in $G$, with $x\in U_i$ and $y\in U_j$; then we increase demand
+%$D'(x,y)$. For a $u_i-u_i$ flow path we identify any vertex $x$ in $U_i$ for which
+%$\sum_yD'(x,y)$ is still at most $\sum_yD(x,y)$ (such a vertex must exist because
+%$\sum_{x\in U_i}\sum_yD(x,y)=\sum_y\DU(u_i,y))$.}\harry{do we need this?}
+%
+%
+In a first step we map the non-empty flow paths of $F$ to $G$ (note that the edges of
+the contracted multigraph $\GU$ also exist in $G$; we simply map the flow from
+edges in $\GU$ to the corresponding edge in $G$).
+Consider such a flow path
+$u_i=u_{s_1},u_{s_2},\dots,u_{s_k}=u_j$. In $G$ its edges connect subsets
+$U_{s_1},U_{s_2},\dots,U_{s_k}$ but they do not form paths. For example we
+could have an edge $e=(x_1,x_2)$ followed by an edge $e'=(x_2',x_3)$, with
+$x_1\in U_{s_1}$, $x_2,x_2'\in U_{s_2}$, and $x_3\in U_{s_3}$. In order to
+obtain \emph{paths} in $G$ we have to connect $x_2$ to $x_2'$. Performing this
+reconnection step for all routing paths from $F$ induces a flow problem for
+every cluster $U_i$. The total demand (incoming and outgoing) for a vertex
+$x\in U_i$ in this flow problem is the total value of all flow-paths that $x$
+participates in. But this can be at most $q\border_{U_i}(v)$ as each of
+these flow paths uses an edge incident to $x$ that leaves $U_i$ and the
+congestion is at most $q$. 
+Since $U_i$ is $(\alpha/s,\phi/s)$-linked and this set of demands is $q$-boundary-restricted, by \Cref{lem:restricted_demand},
+we can route such a set of demands in $G[U_i]$ with congestion $O(\frac{q}{\alpha}s\log m)$. 
+As all clusters $U_i$ are vertex-disjoint, performing all reconnections results in 
+congestion $O(\frac{q}{\alpha}s\log m)$.
+
+
+We also map the empty flow paths of $F$ to empty paths in $G$ as follows.
+A $u_i-u_i$ path in $F$ is mapped to $x-x$ paths in $G$ with $x\in U_i$ such
+that the total flow that starts at a vertex $x$ (including empty paths) is
+exactly $\sum_{y\in V(G)}D(x,y)$. This can be obtained because
+$\sum_{y\in V(G)}\DU(u_i,y)=\sum_{x\in U_i}\sum_{y\in V(G)}D(x,y)$ and because $F$ routes demands
+$\DU$.
+
+Let $D'$ denote the set of demands routed by the flow system that we have constructed so far.
+%This means we now have constructed a flow system that routes a demand $D'$ in $G$ 
+Observe that $D'$ has the same projection as our demand $D$, i.e., $\DU'=\DU$. The 
+following claim shows that one can extend a routing for $D'$ to a routing for
+$D$ with a small increase in congestion.
+
+
+
+
+\begin{claim}
+Suppose we are given $\gamma$-restricted demands $D$ and $D'$ that fulfill
+$\DU'=\DU$ and assume that $D'$ can be routed with congestion $C'$. Then we can route
+$D$ with congestion at most
+$O(C'+s\gamma/\phi\cdot\log m)$.
+\end{claim}
+\begin{proof}
+%Fix demand $D$. We construct new demands $R'$ and $R''$ such that
+%$R'=D'$ and routing $R'$ and $R''$ will result in routing $D$. We
+%start with $R'$ and $R''$ being empty. Then we perform the following:
+% 
+% 
+% 
+% 
+% 
+%%\bigskip
+%%\hrule
+
+Since, the projection of demands $D$ and $D'$ are equal we know that
+$\sum_{(x,y)\in U_i\times U_j}D(x,y)=\sum_{(x,y)\in U_i\times U_j}D'(x,y)$.
+We successively route $D$ using the flow-paths of the routing for $D'$. For
+every pair $(x,y)$ that we want to connect in $D$ we find portals
+$(x',y')\in U_i\times U_j$ that are connected in $D'$. Then we add flow paths
+from $x$ to $x'$ and from $y'$ to $y$. Formally, we use the following algorithm
+to compute a demand $R''$ such that $D'$ together with $R''$ can route $D$. 
+
+{%
+\intextsep0pt
+\begin{algorithm}
+$R\leftarrow D$\;
+$R'\leftarrow D'$\;
+\While{$\exists x\in U_i, y\in U_j$ with $R(x ,y)>0$}{
+	choose $x'\in U_i, y'\in U_j$ with $R'(x',y')>0$              \tcp*{choose pair of portals}
+	decrease $R(x,y)$ and $R'(x',y')$ by $\epsilon$            \tcp*{route flow $\epsilon$ via pair $(x,y)$}
+	increase $R''(x,x')$ and $R''(y',y)$ by $\epsilon$\;
+        \tcp{R'' stores demand for connecting to portals}
+}
+\end{algorithm}
+}
+
+\noindent
+The demands in $R''$ are just between vertex pairs inside clusters $U_i$,
+$i\in\{1,\dots, s\}$. The total demand that can enter or leave a vertex $v$ (in
+$R''$) is at most $2\gamma\out_G(v)$, because each such demand either occurs
+in $R''$ because $v$ is used as an original source/target for demand in $D$ or
+as a portal (i.e., as a source/target of a demand in $D'$). Since, both $D$ and
+$D'$ are $\gamma$-restricted we get that $R''$ is $2\gamma$-restricted.
+Therefore, we can route $R''$ with congestion $O(s\gamma/\phi\cdot\log m)$ by
+\Cref{lem:restricted_demand} using the fact that each $U_i$ is $(\alpha/s,\phi/s)$-linked.
+\end{proof}
+%\hrule
+%\bigskip
+
+%\begin{algorithm}
+%$R\leftarrow D$\;
+%\While{$\exists x\in U_i, y\in U_j$ with $R(x,y)>0$}{
+%        choose $x'\in U_i, y'\in U_j$ with $D'(x,y)>0$\;
+%        decrease $D'(x',y')$ and $R(x,y)$ by $\epsilon$\;
+%        increase $R'(x',y')$ and $R''(x,x')$ and $R''(y',y)$ by $\epsilon$\;
+%}
+%\end{algorithm}
+%The above process guarantees that at any time the demands in $R$, $R'$ and
+%$R''$ can route demand $D$. Hence, in the end $R'$ and $R''$ can route $D$
+%as $R$ is empty. The demands in $R''$ are just between vertex pairs inside
+%clusters $U_i$, $i\in\{1,\dots, s\}$. The total demand that can enter or
+%leave a vertex $v$ (in $R''$) is at most $2\gamma|\Gamma(v)|$.\thatchaphol{Explain a bit why?}
+%Therefore, we can route $R''$ with congestion $O(\gamma/\phi\cdot\log m)$ by \Cref{lem:restricted_demand}.
+
+Using the fact that demands $D$ and $D'$ are $O(1)$-restricted we can route $D$
+with congestion at most $q_H:=O((\frac{sq}{\alpha}+\frac{s}{\phi})\log m)$. This
+gives the bound on the quality of the sparsifier $H$.
+\end{proof}
+
+
+
+
+
+
+%We again split the demand into $D_s$, $D_t$,
+%and $\DU$. Now, consider a routing $F$ for demand $D$ in $H$ (with congestion
+%$1$).
+
+
+%\begin{itemize}
+%\item We can route $\DU$ in $\HU$ with congestion $1$
+%\item Of course, we cannot route $\DU$ in $G$ because the vertices $u_i$ do not
+%exist there; instead we route some demand $D'$ such that its projection is
+%equal to $DU$.
+% 
+%We take the routing in $\GU$, and look at the first and last edge of every
+%routing paths. For each path we choose a start-point and end-point from
+%$U_i$ and $U_j$, respectively.
+% 
+%We can do this in such a way that the total demand that leaves enters a vertex
+%in $D'$ is at most the congestion  $\cdot|E(v,\bar{U}_i)|$
+% 
+%Now in order to route $D'$ we have to fill up the gaps. ... So we route D'
+%with congestion $q\cdot \alpha$.
+% 
+%In order to route $D$ instead of $D'$ we have to solve a flow problem for each
+%cluster. Currently, we are routing
+% 
+%\end{itemize}
+% 
+%\bigskip
+%Fix a routing path $P$ in $H$ between two vertices $x\in U_i$ and $y\in U_j$.
+%Wlog. we can assume that only the first and the last vertex on this path are
+%from $V(G)$ and that all other vertices are from $\HU$. This holds because
+%vertices from $V(G)$ are degree-$1$ vertices inside $H$ and thus are not useful
+%as intermediate nodes on a path. Let $P'$ denote the path $P$ with the first
+%and last vertex removed. This is a path in $\HU$ connecting $u_i$ and $u_j$.
+% 
+% 
+%\bigskip
+%Every path between a node $x\in U_i$ to $y\in U_j$ will have $(x,u_i)$ as
+%its first edge and $(u_j,y)$ as its last edge. This means we can obtain a
+%routing for $D_s$ by dropping all but the first edge in every path that is used
+%in $F$. Similarly, we can obtain a routing for $D_t$ by dropping all but the
+%last edge, and a routing for $\DU$ by dropping the first and last edge for
+%every path used in $F$. This means we can route demands $D_s$, $D_t$, and $\DU$
+%\emph{concurrently} in $H$ with congestion $1$.
+% 
+%Now, we want to route these demands in $G$. 
+% 
+%We can route $\DU$ in $\HU$ with congestion at most $1$. 
+%We can route $\DU$ in $\GU$ with congestion at most $q$.
+% 
+% 
+% 
+%In the following we describe how to extend a routing of $\DU$ in $\GU$ to a
+%routing of $D$ in $G$. 
+% 
+% 
+% 
+% 
+% 
+% 
+% that the set of all first edges
+%in a routing path forms a routing for $D_s$, the set of all last edges
+% 
+% 
+% 
+% 
+% 
+% 
+% 
+% Since, in $H$ the first
+%edge on a path from $x\in U_i$ to $y\in U_j$ is $(x,u_i)$, and the last edge
+%is $(u_j,y)$, we can route demands $D_s$, $D_t$, and $\DU$ \emph{concurrently}
+%in $H$ with congestion $1$. 
+
+
+%\hrule
+%\bigskip
+% 
+%We will use the following lemma, whose proof is deferred to Section~\ref{subsec:proof_of_R_tree_recursion}. 
+%\begin{lemma}
+%\label{lem:R-tree_recursion}
+%Given an unweighted graph $G$ with $m$ edges and a boundary-linked
+%$\phi$-expander partition $\mathcal{U}=(U_1,\ldots,U_r)$ of its vertices, let
+%$T$ be a tree flow sparsifier of quality $q$ for the contracted multigraph
+%$\tilde{G}_{\cal{U}}$ (with $V(\tilde{G}_{\cal{U}})=\{u_1,\ldots,u_r\}$) such
+%that the capacity of the unique edge of $T$ incident to $u_i$ is
+%$|\Gamma_{G}(U_i)|$, then the tree $T'$, obtained from $T$ by adding the
+%vertices of $V(G)$, and adding, for each $1\le i\le r$ and for each newly-added
+%node $v\in V(G)$ that belongs to $U_i$, an edge $(v,u_i)$ with capacity
+%$|\Gamma_G(\{v\})|$, is a tree flow sparsifier of quality
+%$O(\max\{q\log^6m,\log m/\phi\})$ for $G$ (see
+%Figure~\ref{fig:augmented_racke_tree} below for an example of trees $T$ and
+%$T'$).
+%\end{lemma}
+%\begin{figure}[h]
+%        \centering
+%        \includegraphics[scale=0.5]{augmented_racke_tree.jpg}
+%        \caption{The trees $T$ and $T'$; the new nodes in $T'$ are shown in red and the new edges in $T'$ are shown in green.}
+%        \label{fig:augmented_racke_tree}
+%\end{figure}
+% 
+%We now provide the proof of Theorem~\ref{thm:EH_gives_R_tree} using Lemma~\ref{lem:R-tree_recursion}.
+% 
+% 
+%\bigskip
+%\hrule
+\paragraph{Proof of Theorem~\ref{thm:EH_gives_R_tree}:}
+Let $(G^{0},G^{1},\dots,G^{t})$ be some $(\alpha,\phi)$-expander decomposition
+sequence with slack $s$ and let $T$ denote the associated
+$(\alpha,\phi)$-expander-hierarchy. Recall that $G^{i+1}$ is the contraction of
+$G^i$ w.r.t.\ some $(\alpha/s,\phi/s)$-linked partition $\mathcal{U}_i$ of
+$G_i$, i.e., $G^{i+1}=G_{\mathcal{U}_i}^i$. $G^t$ corresponds to the root of
+the tree and consists of just a single vertex\footnote{For simplicity we assume that
+$G$ is connected; the proof easily generalizes to graphs with several connected
+components.}, while $G^0$ is identical to $G$. Let $T_{\ge i}$ denote the
+subgraph of $T$ that just contains vertices that have at least distance $i$ to
+the leaf-level, i.e., $T_{\ge t}$ is just the single root vertex and
+$T_{\ge 0}=T$. Note that the leaf vertices in $T_{\ge i}$ are the vertices on
+level $i$, which correspond to the nodes in $G^i$.
+
+
+Let $c$ denote the hidden constant in Lemma~\ref{lem:helper} and define
+$a:=\frac{cs}{\alpha}\log m$ and $b:=\frac{cs}{\phi}\log m$. This means
+$q_H\le aq+b$ in Lemma~\ref{lem:helper}. We show by induction that $T_{\ge i}$
+is a sparsifier for $G^i$ with quality $b\frac{a^{t-i}-1}{a-1}+a^{t-i}$. This
+clearly holds for $i=t$ as then both graphs are identical (just a single
+vertex) and, hence, $T_{\ge t}$ is a sparsifier of quality $1$. Now assume that
+the statement holds for $i+1>0$. We prove it for $i$. We want to show that
+$T_{\ge i}$ is a sparsifier for $G^{i}$. We know that $T_{\ge i+1}$ is a
+sparsifier for $G^{i+1}=G_{\mathcal{U}_{i}}^i$; in addition $T_{\ge i}$ is obtained
+from $T_{\ge i+1}$ by adding vertices of $V(G^i)$ and attaching each
+vertex $v\in V(G^i)$ to the leaf vertex in $T_{\ge i+1}$ that corresponds to 
+the cluster in $\mathcal{U}_i$ that contains $v$. This means we can apply
+Lemma~\ref{lem:helper} and obtain that $T_{\ge i}$ is a sparsifier for
+$G^i$ of quality
+\begin{equation*} 
+a\cdot\bigg(b\frac{a^{t-i-1}-1}{a-1}+a^{t-i-1}\bigg)+b
+=
+b\frac{a^{t-i}-1}{a-1}+a^{t-i}\enspace.
+\end{equation*}
+
+Hence, for $i=0$ we obtain that $T=T_{\ge 0}$ is a sparsifier for 
+$G^0=G$. The quality is 
+$b\frac{a^t-1}{a-1}+a^t=O(c^ts^t\log^t
+m\max\{\frac{1}{\alpha},\frac{1}{\phi}\}/\alpha^{t-1})$. This finishes
+the proof of Theorem~\ref{thm:EH_gives_R_tree}.
+\qed
+
+
+%Fix some $(\alpha,\phi)$-EH. Recall that 
+%        $(G^{0},G^{1},\dots,G^{t})$
+%}
+
+
+%\hrule
+%\bigskip
+
+%\noindent
+%\emph{Proof of Theorem~\ref{thm:EH_gives_R_tree}:} From the definition of the
+%$\phi$-EH, it is not hard to see that, for each $0\le i\le t$, each vertex of
+%$G^i$ corresponds to a cluster of $V(G)$, and these clusters form a partition
+%of $V(G)$. For each $0\le i\le t$ and for each vertex $v\in V(G_i)$, we denote
+%by $U^i_v$ the cluster of $G$ that it corresponds to, and denote by
+%$\mathcal{U}^i=\{U^i_v\mid v\in V(G_i)\}$ the partition of $V(G)$ formed by the
+%clusters. For each $0\le i\le t$, we denote by $T_{\le i}$ the subtree induced
+%by vertices of $V_{\le i}(T)$, namely the subtree induced by all vertices from
+%the $0$th level to the $i$th level, so $T_{\le t}=T$. We will show, by reverse
+%induction on $i$, that $T_{\le i}$ is a tree flow sparsifier for
+%$G^{t-i}=\tilde{G}_{\mathcal{U}^{t-i}}$ of quality $O(\log^{6i+1} m/\phi)$.
+%Note that, by applying $i=t$, this implies Theorem~\ref{thm:EH_gives_R_tree}.
+%The base case of the induction is when $i=0$. In this case both $G_t$ and
+%$T_{\le 0}$ contains only a single node, and the claim is trivially true.
+%Assume now that the claim holds for trees $T_{\le 0},\ldots,T_{\le i-1}$,
+%namely $T_{\le i-1}$ is a tree flow sparsifier for graph $G^{t-i+1}$ of quality
+%$O(\log^{6(i-1)+1}m/\phi)$. Consider the tree $T_{\le i}$. By definition,
+%$L(T_{\le i})=V_i(T)=V(G^{t-i})$. For each $v\in V_i(T)$, let $u\in V_{i-1}(T)$
+%be its parent in $T$ and let $w\in V_{i-2}(T)$ the parent of $u$ in $T$. From
+%the definition of the $\phi$-EH,
+%$\capacity_{T_{\le i}}(v)=|\Gamma_{G}(U^i_v)|=\deg_{G_i}(v)$ and
+%$\capacity_{T_{\le i}}(u,w)=|\Gamma_{G}(U^{i-1}_u)|$. From
+%Lemma~\ref{lem:R-tree_recursion}, $T_{\le i}$ is a tree flow sparsifier for
+%graph $G_{t-i}$ of quality
+%$O(\max\{\log^{6i+1}m/\phi, \log m/\phi\})=O(\log^{6i+1}m/\phi)$. This finishes
+%the proof of Theorem~\ref{thm:EH_gives_R_tree}. \qed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "main_RaeckeTree.tex"
+%%% End:

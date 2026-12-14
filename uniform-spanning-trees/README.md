@@ -1,6 +1,8 @@
 # B · Uniform spanning trees
 
-[Parallel spanning tree sampling by a periodic change of variables](ust-torus.tex) · [PDF](ust-torus.pdf) · Sections 1, 4, 11 and 13
+[Parallel spanning tree sampling by a periodic change of variables](ust-torus.tex) · [PDF](ust-torus.pdf) · Sections 1, 3, 4, 11 and 13
+
+**Essentially $\widetilde O(1)$ approximate Laplacian solves per tree.** The reduction uses $O(\log^2(2m/\varepsilon))$ applications of constant-quality Laplacian preconditioners, each to a single vector. For the exact sampler the count holds in expectation and with probability at least $1-\varepsilon$.
 
 ## Theorem · Parallel sampling
 
@@ -25,8 +27,20 @@ $$
 \text{depth}=O(K^3h^2).
 $$
 
-The algorithm uses $O(K)$ Laplacian preconditioner constructions and $O(K^2)$ single-vector applications. For fixed $\gamma>0$, if $n\ge K$ and $m\ge nK^{2+\gamma}$, the work improves to $O_\gamma(mK^2)$ with depth $O_\gamma(K^3h^2)$.
+For fixed $\gamma>0$, if $n\ge K$ and $m\ge nK^{2+\gamma}$, the work improves to $O_\gamma(mK^2)$ with depth $O_\gamma(K^3h^2)$.
 
 **Bounded-time variant.** With deterministic resource caps at the stated bounds, the output is always a spanning tree and its law has total variation distance at most $\varepsilon$ from the uniform distribution on $\mathcal T(G)$.
+
+## What counts as a solve
+
+For a weighted Laplacian $L$, each iteration applies one symmetric linear operator $V$ to a single vector. On the zero-sum subspace the required approximation is
+
+$$
+\tfrac12 L^\dagger\preceq V\preceq 2L^\dagger ,
+$$
+
+where $L^\dagger$ is the Moore–Penrose pseudoinverse. The main loop makes $4K$ observations with $32K$ iterations each, hence at most $128K^2$ applications. Including auxiliary systems, Section 11 counts $O(K)$ constructions and $O(K^2)$ applications. For fixed or inverse-polynomial $\varepsilon$, both are $\widetilde O(1)$.
+
+Section 4 removes the sampling bias by allowing rare, more expensive computations, including exact determinant evaluations. For the exact sampler, $\varepsilon$ controls the probability of exceeding the resource bounds. The output law is uniform for every admissible $\varepsilon$.
 
 [Repository overview](../README.md)

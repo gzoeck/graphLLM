@@ -1,0 +1,166 @@
+\section{Dynamic Min-Ratio Cut}
+\label{sec:min_ratio}
+
+In this section, we build a data structure that allows us to toggle along approximate min-ratio cuts in a fully dynamic graph $G = (V, E, \uu, \gg)$. Unlike the previous section, every vertex $v$ now has an extra associated value: a gradient $\gg(v) \in \R$. When we compute a tree-cut sparsifier on such a graph $G = (V, E, \uu, \gg)$ it simply ignores these vertex gradients.  We first define the min-ratio cut problem. 
+
+\begin{restatable}[Min-Ratio Cut]{definition}{minRatioCut}
+    \label{def:minRatioCut}
+    For a graph $G = (V, E, \uu, \gg)$, we refer to $\min_{\bDelta \in \R^V} \frac{\langle \gg , \bDelta  \rangle}{\norm{\UU \BB \bDelta}_1}$ as the min-ratio cut problem. 
+\end{restatable}
+
+Then, we define the main data structure this section is concerned with. Together with the interior point method in \Cref{sec:IPM}, this data structure is what enables us to solve decremental threshold min-cost flow.
+
+\begin{restatable}[Min-Ratio Cut Data Structure]{definition}{MinRatioCutDSdef}    
+    \label{def:min_ratio_cut_data_structure}
+    For a dynamic graph $G = (V, E, \uu, \gg)$ where $\uu \in \R^E$ and $\gg \in \R^V$, $\gg \perp \vecone$, such that $\uu(e) \in [1, U]$ and $\gg(v) \in [-U, U]$ for $\log U = \tilde{O}(1)$, an initial potential vector $\yy \in R^V$, and a detection threshold parameter $\epsilon$, a $\alpha$-approximate min-ratio cut data structure $\mathcal{D}$ supports the following operations.
+    \begin{itemize}
+        \item $\textsc{InsertEdge}(e), \textsc{DeleteEdge}(e)$: Inserts/deletes edge $e$ to/from $G$ with capacity $\uu(e)$.  
+        \item $\textsc{UpdateGradient}(u, v, \delta)$: Updates $\gg(u) = \gg(u) + \delta$ and $\gg(v) = \gg(v) - \delta$. 
+        \item $\textsc{InsertVertex}(v)$: Inserts isolated vertex $v$ to $G$.
+        \item $\textsc{Potential}(v)$: Returns $\yy(v)$.
+    \end{itemize}
+    After every update the data structure $\mathcal{D}$ the data structure returns a tuple $(g, u)$ where $g \in \R_{\leq 0}$ and $u \in \R_{\geq 0}$ such that for some implicit cut $\vecone_{C}$ for $C \subseteq V$ we have $\l \gg, \vecone_{C} \r = g$ and $\norm{\UU \BB \vecone_{C}}_1 \leq u$, and 
+    \begin{align*}
+        \frac{g}{u} \leq \frac{1}{\alpha} \min_{\bDelta \in \R^V} \frac{\langle \gg, \bDelta \rangle}{\norm{\UU \BB \bDelta}_1}.
+    \end{align*}
+    The data structure additionally allows updates of the following type based on the most recently returned tuple $(g, u)$.
+    \begin{itemize}
+        \item $\textsc{ToggleCut}(\eta)$: Given a parameter $\eta \leq 1/u$, the data structure 
+        % finds some $\zz = s  \cdot \vecone_{C}$ for $s \in \{-1, 1\}$ and $C \subseteq V$ such that $\langle \gg, \eta\zz \rangle = \eta \cdot g$ and $\norm{\UU \BB \eta\zz}_1 \leq \alpha \cdot \eta \cdot u$, i.e. $\frac{\langle \gg, \eta\zz \rangle}{\norm{\UU \BB \eta \zz}_1} \leq g/u$. Then the data structure 
+        implicitly updates $\yy$ with $\yy^{(new)}$ such that $\BB\yy^{(new)} = \BB\yy + \eta \BB \vecone_{C}$. 
+
+        Then, the data structure returns some edge set $E'$ such that every edge $e = (u,v)$ for which $\uu(e)(\yy(u) - \yy(v))$ has changed by at least $\epsilon$ since it was inserted/last returned in $E'$.
+    \end{itemize}
+\end{restatable}
+
+We then state two separate theorems showing that there is both a randomized and a deterministic algorithm implementing a min-ratio cut data structure.
+
+\begin{restatable}{theorem}{MinRatioCutDSrand}
+    \label{thm:min_ratio_cut_data_structure_rand}
+    There is a randomized min-ratio cut data structure (\Cref{def:min_ratio_cut_data_structure}) given a graph $G = (V, E, \uu, \gg)$ and $\epsilon$ for $\alpha = 2^{O(\log^{3/4} m \log \log m)}$ such that every update/query is processed in amortized time $2^{O(\log^{3/4} m \log \log m)} \log U$. Furthermore, the total number of edges returned by the algorithm after $t$ calls to $\textsc{ToggleCut}$ is at most $2^{O(\log^{1/4} \log \log m)} \cdot t/\epsilon$. The algorithm works against an adaptive adversary and succeeds with high probability. 
+\end{restatable}
+
+\begin{restatable}{theorem}{MinRatioCutDSdet}
+    \label{thm:min_ratio_cut_data_structure_det}
+    There is a deterministic min-ratio cut data structure (\Cref{def:min_ratio_cut_data_structure}) given a graph $G = (V, E, \uu, \gg)$ and $\epsilon$ for $\alpha = 2^{O(\log^{5/6} m \log \log m)}$ such that every update/query is processed in amortized time $2^{O(\log^{5/6} m \log \log m)} \log U$. Furthermore, the total number of edges returned by the algorithm after $t$ calls to $\textsc{ToggleCut}()$ is at most $2^{O(\log^{1/6} \log \log m)} \cdot t/\epsilon$. 
+\end{restatable}
+
+\subsection{Toggling Min-Ratio Cuts on a Tree Cut Sparsifier}
+
+Before we prove \Cref{thm:min_ratio_cut_data_structure_rand} and the deterministic version \Cref{thm:min_ratio_cut_data_structure_det}, we show that a cut is a solution to the min-ratio cut problem, which explains the nomenclature. 
+
+\begin{lemma}
+    \label{lem:cut_suffices}
+    $\min_{C \subset V} \frac{\langle \gg, \vecone_C \rangle}{\norm{\UU \BB \vecone_C}_1} = \min_{\bDelta \in \R^V} \frac{\langle \gg, \bDelta \rangle}{\norm{\UU \BB \bDelta}_1}$ 
+\end{lemma}
+\begin{proof}
+    First observe that since the right hand side is a minimum over all $\bDelta,$ thus the minimum objective value achieved must be negative. Further, considering $\bDelta = \vecone_C$ for all $C \subseteq V$ gives us that the right hand side is less than or equal to left hand side.
+    To establish that left hand side is less than equal to right hand side, we consider a vector $\bDelta^\star$ minimizing the right hand side. Without loss of generality, we assume that the minimum entry of $\bDelta^\star$ is $0$ and the maximum entry is $1$ by shifting and scaling.
+    % , since $\bDelta^\star + \beta \vecone$ achieves the same objective value as $\bDelta^\star$ because $\BB \vecone = \veczero$ and scaling does not change the ratio. 
+
+    Let $t$ be a random variable uniformly distributed on $[0,1].$ Let $C_t$ denote the set $\{v \in V| \bDelta^{\star}(v) > t\}.$
+    Observe that $\expct{t}{\vecone_{C_t}} = \bDelta^{\star}.$ By linearity of expectations, we have $\expct{t}{\langle \gg, \vecone_{C_t} \rangle} = \langle \gg,  \bDelta^{\star} \rangle.$ 
+
+    Moreover, $\expct{t}{\norm{\UU \BB \vecone_{C_t}}_1} = \sum_e \uu_e \expct{t}{\abs{\chi_e^{\top} \vecone_{C_t}|}}.$ Observe that for each edge $e,$ $\chi_e^{\top} \vecone_{C_t}$ has the same sign for all $t.$ Thus, $\expct{t}{\abs{\chi_e^{\top} \vecone_{C_t}|}} = \abs{\expct{t}{\chi_e^{\top} \vecone_{C_t}|}} = \abs{\chi_e^{\top}\bDelta^{\star}},$ and hence $\expct{t}{\norm{\UU \BB \vecone_{C_t}}_1} = \norm{\UU \BB \bDelta^{\star}}_1.$
+    Thus, we have,
+    \begin{align*}
+        \frac{\langle \gg,  \bDelta^{\star} \rangle}{\norm{\UU \BB \bDelta^{\star}}_1} = \frac{\expct{t}{\langle \gg, \vecone_{C_t} \rangle}}{\expct{t}{\norm{\UU \BB \vecone_{C_t}}_1}}.
+    \end{align*}
+    Hence there exists a $t$ where $\norm{\UU \BB \vecone_{C_t}}_1 \neq 0$ and 
+    $\frac{{\langle \gg, \vecone_{C_t} \rangle}}{{\norm{\UU \BB \vecone_{C_t}}_1}} \le \frac{\langle \gg, \bDelta^{\star} \rangle}{\norm{\UU \BB \bDelta^{\star}}_1}$ by the well known fact that $\min_{i \in [n]} \aa(i)/\bb(i) \leq \sum_{i = 1}^n \aa(i)/\sum_{i = 1}^n \bb(i)$ for $\aa \in \R^n$ and $\bb \in \R_{> 0}^n$.  
+    This concludes our proof. 
+\end{proof}
+
+Next, we show that given a tree-cut sparsifier $T$ of $G$, there exists a tree cut that corresponds to an approximate min-ratio cut.
+
+\begin{lemma}
+\label{lem:tree_cut_suffices}
+Given a tree cut sparsifier $T = (V(T), E(T), \uu_T)$ of quality $q$ of a graph $G = (V, E, \uu, \gg)$ there exists an edge $e_T \in E(T)$ that induces a cut $(C, V(T) \setminus C)$ such that 
+\begin{align*}
+    \frac{\langle \gg, \vecone_{C \cap V} \rangle}{\uu_T(e_T)} \leq \frac{1}{q}\min_{\bDelta \in \R^V} \frac{\langle \gg, \bDelta \rangle}{\norm{\UU \BB \bDelta}_1}
+\end{align*}
+\end{lemma}
+\begin{proof}
+     By the well known fact that $\min_{i \in [n]} \aa(i)/\bb(i) \leq \sum_{i = 1}^n \aa(i)/\sum_{i = 1}^n \bb(i)$ for $\aa \in \R^n$ and $\bb \in \R_{> 0}^n$ it suffices to consider cuts in a single connected component. We therefore without loss of generality assume that $G$ and thus $T$ are connected. 
+    
+    By \Cref{lem:cut_suffices} there exists some cut $C'$ such that $\frac{\langle \gg, \vecone_{C'} \rangle}{\norm{\UU \BB \vecone_{C'}}_1} = \min_{\bDelta \in \R^V} \frac{\langle \gg, \bDelta \rangle}{\norm{\UU \BB \bDelta}_1}$. Then, by \Cref{def:tree_cut_sparsifer} the cut $\mincut_{T}(C', V \setminus C') \leq q \cdot \norm{\UU \BB \vecone_{C'}}_1$, and therefore this cut achieves the min-ratio up to a factor of $\frac{1}{q}$. We next show that the quality of this tree cut can be realized by an individual cut edge in $T$. To do so we arbitrarily root the tree at some vertex $r$, where we denote $\yy = \vecone_{C'}$ and assume $\yy(r) = 0$. Notice that such a vertex always exists. 
+
+    For every edge $e = (u, v)$ where $u$ is the parent of $v$, we then set $\aa(e) = \yy(v) - \yy(u)$. Notice that $\aa(e) \in \{-1, 0, 1\}$ and $|\aa(e)| = 1$ if and only if the edge $e$ is in the cut found by $\yy$. Furthermore, we let $\ss_e$ denote the indicator vector of all the vertices in the sub-tree rooted at $v$.   
+    We next show that $\hat{\yy} \defeq \sum_{e \in T} \aa(e) \ss_{e} = \yy$. Let $u$ be an arbitrary vertex. Then 
+    \begin{align*}
+        \hat{\yy}(u) &= \sum_{e \in T} \aa(e)\ss_{e}(u)\\
+        &= \sum_{e \in T[u, r]} \aa(e)\ss_{e}(u) \\
+        &= \sum_{e \in T[u, r]} \aa(e) = \sum_{(v, w) \in T[u, r]} \yy(v) - \yy(w) = \yy(u)
+    \end{align*}
+    where the first equality is by definition, the second follows from the fact that sub-trees not containing $u$ do not affect its value in $\hat{\yy}$, the third follows since $\ss_{e}(u) = 1$ for ever edge on the path $T[u, r]$, the forth follows by definition of $\aa(e)$ and the final equality follows from $\yy(r) = 0$ after cancellation. 
+
+    Therefore we have $\l \gg, \yy \r = \sum_{e \in T} \aa(e) \l \gg, \ss_e \r$ and $\norm{\UU \BB \yy}_1 = \sum_{e \in T} |\aa(e)| \norm{\UU \BB \ss_e}_1$, because $\BB\ss_e$ are indicators of single edges. The result then again follows from the well known fact that $\min_{i \in [n]} \aa(i)/\bb(i) \leq \sum_{i = 1}^n \aa(i)/\sum_{i = 1}^n \bb(i)$ for $\aa \in \R^n$ and $\bb \in \R_{> 0}^n$.
+\end{proof} 
+
+As a final ingredient, we need a data structure that detects when potential difference may have changed significantly. 
+
+\begin{restatable}[Detection Algorithm]{definition}{DetectionDef}
+    \label{def:detection_alg}
+    Given a fully dynamic tree cut sparsifier $T$ and a corresponding fully dynamic directed layer graph $H$ as in \Cref{thm:mainTreeSparsifier} and \Cref{rem:directed_layer_graph} respectively, and an edge significance function $s: E \mapsto \R_{> 0}$, a $\gamma$-approximate detection algorithm supports the following operations. 
+    \begin{itemize}
+        \item $\textsc{AddDelta}(e_T, \delta)$: Given an edge $e_T \in E(T)$ and a value $\delta \in \R_{> 0}$, it adds $\delta$ to the accumulated change of each edge $e$ in $E'_{e_T}$, i.e. to each edge reachable from $v_{e_T}$ in $H$. 
+        Then, it reports a set $E'$ of edges such that 
+        \begin{itemize}
+            \item Every reported edge $e \in E'$ has accumulated a change of at least $s(e)/\gamma$.
+            \item Every edge $e$ that has accumulated a change of at least $s(e)$ is in $E'$.
+        \end{itemize}
+        Then the accumulated change of the edges in $E'$ is re-set to $0$.
+        \item $\textsc{Reset}(e)$: Resets the accumulated change of edge $e$ to $0$.
+    \end{itemize}
+    Furthermore, we let $D$ be the total number of detected edges throughout the course of the algorithm, $C$ be the number of updates to $H$ and $R$ be the total number of calls to $\textsc{Reset}()$.
+\end{restatable}
+
+We next state the main theorem of \Cref{sec:detection}, which describes our detection algorithm.
+
+\begin{restatable}{theorem}{DetectionThm}
+    \label{thm:detection_alg}
+    There exists a $\gamma$-approximate deterministic detection algorithm (\Cref{def:detection_alg}) for $\gamma = d^k$ with total update time $\tilde{O}(d^k (D + R + C))$. Recall that $d$ is a bound on the in-degree of $H$, and $k$ is a bound on the depth of $H$ (See \Cref{def:directed_layer_graph}).
+\end{restatable}
+
+The proof of \Cref{thm:detection_alg} is deferred to \Cref{sec:detection}.
+
+\paragraph{Proof of \Cref{thm:min_ratio_cut_data_structure_rand} and \Cref{thm:min_ratio_cut_data_structure_det}.} 
+
+We first prove \Cref{thm:min_ratio_cut_data_structure_rand} using the slightly faster randomized three cut sparsifiers, and then proceed with the analogous proof of \Cref{thm:min_ratio_cut_data_structure_det} using deterministic tree cut sparsifiers. 
+
+Since the tree cut sparsifiers require the capacities to be polynomially bounded, our algorithm internally maintains data structures for $\log(U)$ different levels. We first describe the objects the data structure maintains at level $i = 0, \ldots, \log(U) - 1$. 
+
+\begin{itemize}
+    \item \underline{Rounded Graph:} We let $G_i = (V, E, \uu_i)$ be the graph $G$ with altered capacities 
+    \begin{align*}
+    \uu_i(e) = 
+    \begin{cases}
+        \ceil{\uu(e)/n^i} & \text{if } \ceil{\uu(e)/n^i} \leq n^{10} \\
+        n^{20} & \text{otherwise}
+    \end{cases}
+    \end{align*} 
+    \item \underline{Tree Cut Sparsifer:} We maintain a tree cut sparsifer $T_i$ of $G_i$ with quality $q = 2^{O(\log^{3/4} m \log \log m)}$ and the stated update time in \Cref{thm:mainTreeSparsifier} (See \Cref{thm:det_mainTreeSparsifier} for the deterministic version). 
+    \item \underline{Min-Ratio Cut:} We maintain the ratio achieved by every tree cut and keep them in a sorted list according to minimum ratio/quality, where we discard every cut that has capacity larger than $n^{20}$. Notice that this effectively contracts edges of capacity $n^{20}$, and does not affect cuts that do not contain such edges since other edges have capcity at most $n^{10}$, and therefore no cuts only involving such edges can reach capacity $n^{20}$.
+
+    To explicitly maintain the ratio a tree cut achieves we directly have access to the capacities, and therefore only need to worry about maintaining the gradient sums. To do so, we use that the depth of $T_i$ is bounded by $\tilde{O}(1)$. We then maintain the value $\gg(v)$ at every vertex $v$, and maintain the sum of these values on either side of each edge in the tree $T_i$ (vertices that are not in $G_i$ but in $T_i$  contribute $0$). These two values are the sum of the gradients of crossing edges with opposite sign. Whenever a gradient between two vertices gets updated, only two vertices are affected in their $\gg(v)$ value and can be updated explicitly. Since the vertices change by the same amount with opposite sign, only tree cuts that place them in different components are relevant. Therefore, only the values stored on the edges on the tree path between the two endpoints need to be updated. Notice that there are only $\tilde{O}(1)$ such edges by the depth bound on the tree cut sparsifiers (See \Cref{rem:DiamTreeSparsifier}).  The value of all the edges on the path between the endpoints of the edge for which the gradient was updated can be updated accordingly. 
+    
+    Finally, whenever a tree edge $(u, v)$ in the tree that contains vertices from $G$ on either side is updated, we simulate it as moving the two endpoints separately from the old tree edge to the new tree edge. Then after moving a single endpoint, say $v$, only the edges on the path between the new endpoint and the old endpoint need to be updated with the sum of the values stored for the component containing $u$ after removing edge $(u, v)$. This value is readily available on edge $e$. The update is then analogous to the case where a gradient is updated. 
+    
+    Finally, new additional vertices and edges to them can be inserted and always store $0$ since they do not contain crossing edges.  
+    \item \underline{Detection Algorithm:} Furthermore, every level $i$ initializes a detection algorithm to detect whenever the quantity $\uu(u,v)(\yy(u) - \yy(v))$ has changed by an additive $\epsilon$. It will ignore cancellations in-between calls to $\textsc{ToggleCut}()$ and track the difference $\yy(u) - \yy(v)$ while looking for changes of the size $\epsilon/\uu(e)$ instead, which is equivalent. To this avail, it initializes a detection algorithm $\mathcal{D}_i$ (\Cref{def:detection_alg} and \Cref{thm:detection_alg}) using the directed layer graph associated with $T_i$. Every level sets the significance of edge $e$ to $s(e) = \epsilon/(\uu(e) \log U)$, such that the change summed up over the levels is still bounded by $\epsilon/\uu(e)$.
+\end{itemize}
+
+After each update the algorithm goes through the best min-ratio tree cut found at each level and scales the quality of the best cut at level $i$ by dividing it by $n^{i}$. Then, it outputs the gradient sum $g$ of this cut, and the cut estimate $u = n^{i} \cdot \uu_{T_i}(e_{T_i})$ where $e_{T_i}$ is the edge that induces the cut. 
+
+We next show that the best quality such tree cut across all levels is $\alpha$ competitive for $\alpha = 2^{\O(\log^{3/4} m \log \log m)}$. To do so, we fix a cut $C$ optimal for the min-ratio cycle problem which exists by \Cref{lem:cut_suffices}. Consider the edge $e'$ in $E(C, V \setminus C)$ with highest capacity. Let $i$ be the smallest index such that $\ceil{\uu(e)/n^{i}} \leq n^{10}$. If that $i$ is $0$, then the cut $C$ is captured by the tree-cut sparsifier $T_0$ up to a factor of $2 q$, and therefore one if its tree cuts is a $2q$ approximate min-ratio cut by \Cref{lem:tree_cut_suffices}. For higher $i$, the cut is again approximately preserved, because capacities with $\uu(e) \geq n^{i}$ are correct up to a factor $2$, and capacities $\uu(e) \leq n^{i}$ contribute less than  $\uu(e')$ altogether since there are at most $n^2$ such capacities. Therefore, the tree $T_i$ again captures the cut up to a $2 q$ factor (after re-scaling), and therefore one if its re-scaled tree cuts is $2q$ approximately min-ratio by \Cref{lem:tree_cut_suffices}. 
+
+The potential vector $\yy$ after updates can be tracked via a link-cut tree on $T_i$ \cite{ST83} and queries can be supported by querying the potential change on each tree and adding them up.
+
+It remains to show that we can detect changes in potential difference of the right magnitude when they happen without returning too many edges. We can update the detection thresholds of the set $E'_{e_T}$ from the directed layer graph $H$ (\Cref{def:directed_layer_graph}) via the routine $\textsc{AddDelta}(e_T, \eta)$ of the detection algorithm. Then the detection algorithm clearly reports all edges that have changed by the required margin, because the set $E'_{e_T}$ is a super-set of the edges the tree cut actually cuts and it does not factor in cancellations that happen across calls. 
+
+We finally bound the total number of returned edges. Since the potential change of an edge can only be detected whenever it has accumulated $\epsilon \uu(e) /(\gamma \log(U))$ change in potential difference, and the total amount of change per update is $|E'| \cdot \eta \leq |E'| /\uu_T(e_T) \leq |E'|/(\sum_{e \in E'_{e_T}} \uu(e))$ we have that at most $(\gamma \cdot t \log U)/\epsilon$ edges get reported after processing $t$ updates. 
+
+The runtime guarantee follows from \Cref{thm:detection_alg} and \Cref{thm:mainTreeSparsifier}. 
+
+We finally remark that the completely analogous proof using deterministic tree cut sparsifiers (See \Cref{thm:det_mainTreeSparsifier}) yields \Cref{thm:min_ratio_cut_data_structure_det}. 
+
