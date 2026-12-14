@@ -1,5 +1,7 @@
 # Fully dynamic effective resistance with subpolynomial worst-case time
 
+> **Verification status.** The primal-dual ℓ₂ IPM and its companion results are only partially verified. Some parts of the proofs received more scrutiny than others during development.
+
 [Read the proof](worst-case-adaptive-effective-resistance.pdf) or [open its LaTeX source](worst-case-adaptive-effective-resistance.tex).
 
 Theorem 1.1 gives the worst-case bound for each insertion, deletion, and resistance query under feedback from all preceding query answers. Its hypotheses specify the precision, operation horizon, and weight encoding.

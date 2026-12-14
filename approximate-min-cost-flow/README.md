@@ -1,5 +1,7 @@
 # C · Approximate capacitated undirected minimum-cost flow
 
+> **Verification status.** The claims in this manuscript are unverified.
+
 **The flow meets demand exactly, uses at most 1 + ε times the capacity of each edge and is at most (1 + ε) OPT(d) in length.** Here OPT(d) is the minimum total length for demand *d* under the original capacities.
 
 [Theorem 1](area-polylog-flow.pdf) · [TeX source](area-polylog-flow.tex)

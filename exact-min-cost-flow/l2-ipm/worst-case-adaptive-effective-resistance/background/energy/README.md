@@ -1,5 +1,7 @@
 # Fully dynamic electrical energy queries against an adaptive adversary
 
+> **Verification status.** The primal-dual ℓ₂ IPM and its companion results are only partially verified. Some parts of the proofs received more scrutiny than others during development.
+
 Open [the proof](fully-dynamic-adaptive-energy.pdf) or its [editable LaTeX source](fully-dynamic-adaptive-energy.tex). Theorem 1.1 states the guarantee. Proposition 3.1 treats adaptive terminal selection, Lemma 4.1 builds the adaptive leaf, and Section 6 proves simultaneous correctness and the total work bound.
 
 To rebuild the main PDF, run this command from the directory containing this README with TeX Live and latexmk installed.

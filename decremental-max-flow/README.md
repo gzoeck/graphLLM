@@ -1,5 +1,7 @@
 # H · Decremental maximum-flow value
 
+> **Verification status.** The claims in this manuscript are unverified.
+
 [Smoothing across a decremental hierarchy](level-smoothing.tex) · [PDF](level-smoothing.pdf) · Sections 1–5
 
 Let $G_0$ be a connected undirected graph with $m$ unit-capacity edges. Let $G_i$ be the graph after the first $i$ online deletions, and assume each $G_i$ remains connected. Parallel edges are allowed. Use the word-size dyadic input model of Section 1 and $m^{-O(1)}\le\varepsilon\le1$.

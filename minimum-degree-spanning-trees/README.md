@@ -1,5 +1,7 @@
 # G · Minimum-degree spanning trees
 
+> **Verification status.** The claims in this manuscript are unverified.
+
 [An almost-linear-time additive-one approximation for minimum-degree spanning trees](main%2854%29.tex) · [PDF](main%2854%29.pdf) · Theorem 1
 
 ## Theorem · Additive-one approximation

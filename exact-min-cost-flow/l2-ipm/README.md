@@ -1,5 +1,7 @@
 # A.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow
 
+> **Verification status.** The primal-dual ℓ₂ IPM and its companion results are only partially verified. During the month-long collaboration, the team checked some parts of the proofs more thoroughly than others.
+
 [Minimum-cost flow from two electrical data structures](01-min-cost-flow.tex) · [PDF](01-min-cost-flow.pdf) · Theorem I1.2
 
 The **primal-dual $\ell_2$ interior-point method (IPM)** uses [dynamic Schur complement data structures](adaptive-graph-algorithms/README.md) to support [primal currents and dual voltages](currents-and-voltages/README.md). These structures maintain sparse spectral approximations of terminal Schur complements as edges are deleted and terminals are added. Each update batch may depend on previous answers. A scalar gain test chooses between a primal current step and a dual voltage step.

@@ -1,5 +1,7 @@
 # Guide to the proof and supporting manuscripts
 
+> **Verification status.** The primal-dual ℓ₂ IPM and its companion results are only partially verified. Some parts of the proofs received more scrutiny than others during development.
+
 [Theorem statement](README.md) · [Original proof guide](PROOF-GUIDE.md) · [Earlier energy guide and references](background/energy/README.md)
 
 ## Main proof and its inputs

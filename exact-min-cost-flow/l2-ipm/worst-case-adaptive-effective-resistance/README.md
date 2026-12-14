@@ -1,5 +1,7 @@
 # A.2.1 · Fully dynamic effective resistance and electrical energy
 
+> **Verification status.** The primal-dual ℓ₂ IPM and its companion results are only partially verified. Some parts of the proofs received more scrutiny than others during development.
+
 [Main proof, 8 pages](worst-case-adaptive-effective-resistance.pdf) · [TeX](worst-case-adaptive-effective-resistance.tex) · [Proof guide](PROOF-GUIDE.md) · [Supporting manuscripts](MANUSCRIPTS.md)
 
 **Each edge insertion, deletion and query takes $n^{o(1)}$ worst-case time.** The data structure gives a $(1+\varepsilon)$ approximation against an adaptive adversary that can choose the next operation after seeing every previous answer. Theorem 1.1 treats effective resistance. The final paragraph of Section 4 extends the same bounds to electrical energy for sparse demands.

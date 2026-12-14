@@ -1,5 +1,7 @@
 # A · Exact parallel minimum-cost flow in directed graphs
 
+> **Verification status.** The anchored IPM results (A.1) are unverified. The primal-dual ℓ₂ IPM and its companion results (A.2) are only partially verified. Some parts of their proofs received more scrutiny than others during development.
+
 For polynomially bounded integral inputs, the proposed algorithm solves exact directed minimum-cost flow in **$\widetilde{O}(n+m)$ work and $\widetilde{O}(\sqrt{n})$ depth at every graph density**. The separate primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures.
 
 | Method | Work | Depth | Main paper |

@@ -1,5 +1,7 @@
 # Graph algorithms
 
+> **Verification status.** Most results here are unverified. The primal-dual ℓ₂ IPM and its companion results are only partially verified. During the month-long collaboration, the team checked some parts of the proofs more thoroughly than others.
+
 **Project contributors**
 
 [Rasmus Kyng](https://rasmuskyng.com/) · [Maximilian Probst Gutenberg](https://sites.google.com/view/maximilianprobst/) · [Ioannis Dorkofikis](https://algopt.inf.ethz.ch/index.html) · [Aurelio Sulser](https://inf.ethz.ch/utils/search.MjQ3NzQ3.html) · [Gernot Zöcklein](https://gzoeck.github.io/)

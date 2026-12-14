@@ -1,5 +1,7 @@
 # D · Oblivious routing via Laplacian solves
 
+> **Verification status.** The claims in both the exact-arithmetic and word-RAM manuscripts are unverified.
+
 [Oblivious routing by averaging electrical flows](electrical-oblivious-routing.pdf) · [TeX source](electrical-oblivious-routing.tex) · Theorem 1.1 and Appendix A
 
 [Electrical oblivious routing on a word RAM](word-ram-oblivious-routing.pdf) · [TeX source](word-ram-oblivious-routing.tex) · Theorems 1.1 and 1.2

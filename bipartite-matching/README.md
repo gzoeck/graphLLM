@@ -1,5 +1,7 @@
 # E · Constructive bipartite matching in NC
 
+> **Verification status.** The proposed constructive proof is unverified.
+
 [Bipartite matching from the lowest set bit](matching-by-parity-self-contained.tex) · [PDF](matching-by-parity-self-contained.pdf)
 
 **The algorithm outputs the edges of a maximum-cardinality matching in any bipartite graph in deterministic $\mathrm{NC}^3$.** It also constructs a minimum-cost perfect matching in $K_{n,n}$ for polynomially bounded integer costs.

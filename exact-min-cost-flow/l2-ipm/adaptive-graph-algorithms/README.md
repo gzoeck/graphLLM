@@ -1,5 +1,7 @@
 # A.2.3 · Dynamic Schur complements under adaptive updates
 
+> **Verification status.** The primal-dual ℓ₂ IPM and its companion results are only partially verified. Some parts of the proofs received more scrutiny than others during development.
+
 Supporting results for [A.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow](../README.md)
 
 [Low-recourse Schur complements under adaptive updates](../04-schur.tex) · [PDF](../04-schur.pdf) · Theorem S1.1

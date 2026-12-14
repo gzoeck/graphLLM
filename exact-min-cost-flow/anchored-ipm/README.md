@@ -1,5 +1,7 @@
 # A.1 · Exact directed minimum-cost flow at every graph density
 
+> **Verification status.** The results claimed for the anchored IPM are unverified.
+
 **The proposed algorithm achieves $\widetilde{O}(\sqrt{n})$ depth at every graph density with $\widetilde{O}(n+m)$ work.** It combines a novel anchored interior-point method (IPM) for sparse graphs with an existing solver for dense graphs.
 
 [Damping and local barriers for parallel minimum-cost flow](Vertex_Depth_Anchored_Flow.pdf) · [TeX source](Vertex_Depth_Anchored_Flow.tex) · Main theorem on page 1, Sections 28.1 and 29

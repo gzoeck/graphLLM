@@ -1,5 +1,7 @@
 # B · Weighted and uniform spanning-tree sampling
 
+> **Verification status.** The sampling guarantees for both weighted and unweighted graphs are unverified.
+
 **We can sample a spanning tree exactly in a weighted undirected graph with near-linear expected work and polylogarithmic expected depth on a randomized word RAM with $\Theta(\log n)$-bit words.** The sampler uses essentially $\widetilde{O}(1)$ approximate Laplacian solves per tree.
 
 [Weighted spanning tree sampling on a word RAM](weighted-trees.pdf) · [TeX source](weighted-trees.tex) · Sections 1, 4–5 and 14–16

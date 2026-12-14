@@ -1,5 +1,7 @@
 # A.2.2 · Primal currents and dual voltages
 
+> **Verification status.** The primal-dual ℓ₂ IPM and its companion results are only partially verified. Some parts of the proofs received more scrutiny than others during development.
+
 Supporting results for [A.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow](../README.md)
 
 [Feasible currents on a changing graph](../02-primal.tex) · [PDF](../02-primal.pdf) · Theorem P1.1

@@ -1,5 +1,7 @@
 # F · Lower bounds for cut and flow vertex sparsifiers
 
+> **Verification status.** The claimed lower bounds for cut and flow sparsifiers are unverified.
+
 [Two lower bounds for approximate terminal cut sparsifiers](terminal-cut-counterexamples.tex) · [PDF](terminal-cut-counterexamples.pdf) · Theorems 1 and 2
 
 ## The polynomial-size question
