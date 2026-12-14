@@ -1,0 +1,970 @@
+% Compile twice with pdfLaTeX. The figure and bibliography are embedded.
+% No external files, shell escape, BibTeX, or generated data are required.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in,top=0.97in,bottom=0.93in,headheight=22pt,headsep=11pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scale=0.97]{sourcesans}
+\usepackage{microtype,booktabs,titlesec,fancyhdr,xcolor,tikz}
+\usepackage{caption}
+\usepackage{enumitem}
+\definecolor{Ink}{HTML}{152536}
+\definecolor{Pine}{HTML}{00635E}
+\definecolor{Muted}{HTML}{435C6C}
+\definecolor{Rule}{HTML}{ADC4C7}
+\usepackage[colorlinks=true,linkcolor=Pine,citecolor=Pine,urlcolor=Pine,
+  bookmarksnumbered=true,pdfdisplaydoctitle=true]{hyperref}
+\hypersetup{pdftitle={Two lower bounds for approximate terminal cut sparsifiers},
+  pdfsubject={Size lower bounds for undirected graphs with unrestricted Steiner vertices},
+  pdfkeywords={terminal cuts, mimicking networks, vertex sparsification, Boolean cube}}
+\usepackage{bookmark}
+
+% Page and heading styles
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{Muted}Approximate terminal cut sparsifiers}
+\fancyhead[R]{\small\sffamily\color{Pine}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\fancyfoot[C]{\small\sffamily\color{Muted}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Rule}\leaders\hrule height .45pt\hfill}}
+\fancypagestyle{front}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\headrule}{}\fancyfoot[C]{\small\sffamily\color{Muted}\thepage}}
+\titleformat{\section}{\sffamily\bfseries\color{Ink}\fontsize{18}{21}\selectfont}
+  {\textcolor{Pine}{\thesection}}{.68em}{}
+\titleformat{\subsection}{\sffamily\bfseries\color{Pine}\large}
+  {\thesubsection}{.55em}{}
+\titlespacing*{\section}{0pt}{11pt plus 2pt minus 2pt}{7pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 2pt}{4pt}
+\captionsetup{hypcap=false,font=small,labelfont={sf,bf,color=Pine},labelsep=period,
+              width=.96\linewidth,skip=7pt}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt plus .5pt minus .25pt}
+\setlength{\jot}{3.5pt}
+\setlist{leftmargin=1.65em,topsep=4pt,itemsep=3pt,parsep=0pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheoremstyle{result}{7pt}{6pt}{\itshape}{}{\sffamily\bfseries\color{Pine}}
+  {.}{.5em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\lead}[1]{\par\noindent{\sffamily\bfseries\color{Pine}#1.}\enspace}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\Leaves}{\mathcal L}
+\newcommand{\Pins}{\mathcal P}
+\newcommand{\Rows}{\mathcal R}
+\newcommand{\BoxY}{\mathcal Y}
+\newcommand{\BoxB}{\mathcal B}
+\newcommand{\dist}{\Delta}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lam}{\lambda}
+\newcommand{\gap}{\gamma}
+\newcommand{\Ag}{A_{\gap}}
+\newcommand{\Ng}{N_{\gap}}
+\newcommand{\norm}[1]{\lVert#1\rVert_1}
+\newcommand{\scite}[1]{Section~\ref{#1}}
+\newcommand{\lcite}[1]{Lemma~\ref{#1}}
+\newcommand{\tcite}[1]{Theorem~\ref{#1}}
+
+\begin{document}
+\color{Ink}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{front}
+\pdfbookmark[0]{Two lower bounds for approximate terminal cut sparsifiers}{title}
+\begin{center}
+  {\sffamily\bfseries\fontsize{24}{27}\selectfont
+   Two lower bounds for approximate\\terminal cut sparsifiers\par}
+  \vspace{5pt}
+  {\sffamily\small\color{Muted}Research draft\quad\textcolor{Rule}{/}\quad 13 December 2026}
+\end{center}
+\vspace{2pt}
+\begin{center}
+\begin{minipage}{.935\linewidth}
+\small
+\noindent{\sffamily\bfseries\color{Pine}Abstract.}\enspace
+We study how far one can compress an undirected capacitated graph while
+preserving the minimum cut for every bipartition of \(k\) designated terminals.
+We construct graphs for which a one-sided error of order \(k^{-5/2}\)
+requires \(2^{\Omega(\sqrt{k})}\) Steiner vertices, ruling out a size bound
+polynomial in \(k\) and \(1/\eps\) jointly. We also construct simple graphs
+with \(m\) vertices, \(m\) edges and \(\lfloor m^c\rfloor\) terminals for any
+fixed \(0<c<1\). At two-sided error of order \((\log m)^{-6}\), every
+sparsifier requires \(\Omega(m/\log^2m)\) vertices and edges. The proof
+separates two weighted sums of terminal cut values. A map defined on small
+subsets of a Boolean cube gives an inequality for every small graph,
+whereas a graph built on the full cube violates it. Both bounds allow
+arbitrary topology and nonnegative real capacities in the sparsifier.
+\end{minipage}
+\end{center}
+
+\section{Introduction}\label{sec:intro}
+Suppose a network has many vertices but only \(k\) of them are of
+interest. For each bipartition of these terminals we ask for the minimum
+capacity needed to separate its two sides. Can a much smaller network
+answer all these queries to high relative accuracy?
+
+The difficulty in proving a lower bound is the freedom to introduce
+auxiliary vertices. Even a single such vertex can lie on different sides
+of the minimizing cut for different queries. We will bound the power of
+these choices by considering several queries simultaneously.
+
+Let \(J=(V,E,w)\) be a finite undirected graph with nonnegative edge
+capacities and terminal set \(T\subseteq V\). Write \(\delta_J(X)\) for
+the edges with exactly one endpoint in \(X\), and put
+\begin{equation}\label{eq:lambda}
+ \lam_{J,T}(S)=
+ \min_{\substack{X\subseteq V\\X\cap T=S}}\ \sum_{e\in\delta_J(X)}w_e
+ \qquad(S\subseteq T).
+\end{equation}
+We suppress \(T\) when it is clear. A sparsifier \(H\) is any undirected
+capacitated graph containing \(T\). Its other vertices are called
+\emph{Steiner vertices}. All inequalities between cut functions below hold
+pointwise on \(2^T\). Parallel edges may be combined by summing capacities.
+
+\begin{theorem}[No joint polynomial bound]\label{thm:poly}
+For every integer \(d\ge4\) there is a graph \(G_d\) with positive integer
+capacities and \(k_0=16d(d+1)\) terminals such that, for
+\(\eps_1=1/(32d^5)\), every \(H\) satisfying
+\[
+ \lam_{G_d}\le\lam_H\le(1+\eps_1)\lam_{G_d}
+\]
+has more than \(2^{d/4}\) Steiner vertices.
+\end{theorem}
+
+Here \(1/\eps_1=\Theta(k_0^{5/2})\), so any joint polynomial in \(k_0\)
+and \(1/\eps_1\) is polynomial in \(d\). The lower bound is exponential in \(d\).
+
+\clearpage
+\begin{theorem}[Size relative to the input]\label{thm:relative}
+Fix any \(0<c<1\). For arbitrarily large \(m\) there is a simple graph
+\(G\) with positive integer capacities, \(m\) vertices, \(m\) edges and
+\(k=\lfloor m^c\rfloor\) terminals, and an \(\eps_2=\Theta((\log m)^{-6})\),
+such that every \(H\) satisfying
+\[
+ (1-\eps_2)\lam_G\le\lam_H\le(1+\eps_2)\lam_G
+\]
+has \(\Omega(m/\log^2m)\) vertices and \(\Omega(m/\log^2m)\) edges.
+For simple unweighted inputs, both lower bounds hold with
+\(\Omega(m/\log^4m)\) in place of \(\Omega(m/\log^2m)\).
+\end{theorem}
+
+The proposed size \(\widetilde O(m/k)\) is \(m^{1-c}\) up to logarithmic
+factors on this sequence. Both lower bounds exceed it by a polynomial
+factor in \(m\). Throughout, \(\widetilde O\) hides fixed powers of logarithms.
+The two theorems use errors tending to zero. They leave the case of
+fixed positive error open.
+
+\subsection{Related work}
+Exact terminal cut representations are also known as mimicking networks.
+Krauthgamer and Rika~\cite{KR} proved an exponential lower bound on
+their vertex count. Karpov, Pilipczuk and Zych-Pawlewicz~\cite{KPZ}
+proved an exponential edge lower bound even for planar inputs. The
+dependence on the permitted error matters. Chen and Tan~\cite{CT}
+obtained small approximate sparsifiers for planar graphs and proved
+a lower bound for approximate sparsifiers formed by contractions on
+quasi-bipartite graphs. Their results distinguish the power of contraction
+from that of unrestricted constructions.
+
+Makarychev and Makarychev~\cite{MM} related vertex sparsification to
+Lipschitz extension. We use a finite version of the extension question.
+A potential sparsifier selects a set of points on which a map must have
+Lipschitz constant at most one. Its vertex count controls the number of
+selected points. The proof below is self-contained.
+
+\subsection{Proof overview}
+A minimum cut gives each vertex one bit. Choosing minimum cuts for
+several terminal sets gives it a vector of bits. We use two weighted
+sums of cut values, denoted by \(\Ag\) and \(B\). The first gives each
+vertex a cube point and a position in a star. The second is a minimum
+cost of labeling vertices by points in a box.
+
+A small graph uses few cube points at the center of the star.
+On those points we can assign numbers to the incident cube edges so
+that the net outgoing sum at each point is positive. At opposite ends
+of an internal edge the assignments cancel. This produces box labels
+with \(B(H)\le\Ag(H)\). On the full cube, cancellation precludes a
+positive outgoing sum everywhere. To turn that observation into a
+lower bound for \emph{all} box labelings, we use edges to terminals
+that cancel a linear lower bound on the cost of the cube edges.
+
+The two examples use the same graph before we enlarge the terminal
+set for \tcite{thm:relative}. The parameter \(\gap\) controls the
+tradeoff between the size of the gap and the number of cube points
+on which we can construct the map.
+
+For the common construction, see Sections~\ref{sec:strategy}--\ref{sec:graph}.
+The two parameter choices are evaluated in \scite{sec:gaps}.
+Section~\ref{sec:size} then converts the second bound into a statement
+about the input size.
+
+
+\clearpage
+\section{Separating two sums of cut values}\label{sec:strategy}
+Fix an integer \(d\ge4\). A \emph{weighted cut sum} on a terminal set
+\(T_0\) is a functional of the form
+\[
+ J\longmapsto \sum_{j=1}^s w_j\lam_{J,T_0}(S_j)
+ \qquad (w_j>0,\ S_j\subseteq T_0).
+\]
+The sets \(S_j\) may repeat. We use two choices of \(\gap\). The quantity
+\(\Ng\) bounds the number of Steiner vertices for which the comparison
+of cut sums is guaranteed. The explicit choice of errors will be
+justified in \scite{sec:gaps}.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lcccl@{}}
+\toprule
+Application & \(\gap\) & \(\Ng\) & Error & Local construction\\
+\midrule
+\tcite{thm:poly}     & \(d\) & \(2^{d/4}\) & \(1/(32d^5)\) & Vertex removal\\
+\tcite{thm:relative} & \(2\) & \(2^{d-1}\) & \(1/(32d^6)\) & Routing to the complement\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\begin{proposition}[Separation]\label{prop:sep}
+There exist a set \(T_0\) of \(16d(d+1)\) terminals, a graph \(G_d\)
+containing them, and weighted cut sums \(\Ag,B\) such that
+\begin{align}
+ B(H)&\le \Ag(H)
+ &&\text{if } |V(H)\setminus T_0|\le\Ng, \label{eq:small}\\
+ \Ag(G_d)&\le 2^d(K-\gap),\qquad B(G_d)\ge 2^dK
+ &&\text{for some }0<K\le16d^6. \label{eq:big}
+\end{align}
+Only the weights of \(\Ag\) depend on \(\gap\). The same \(T_0,G_d,B,K\)
+work in both cases.
+\end{proposition}
+
+To see how the proposition will be used, suppose \(a\lam_{G_d}\le
+\lam_H\le b\lam_{G_d}\) for positive \(a,b\). Nonnegative cut weights
+and \eqref{eq:small} would imply
+\begin{equation}\label{eq:sandwich}
+ aB(G_d)\le B(H)\le\Ag(H)\le b\Ag(G_d).
+\end{equation}
+The bounds in \eqref{eq:big} contradict \eqref{eq:sandwich} whenever
+\(aK>b(K-\gap)\). The proof of the proposition occupies
+Sections~\ref{sec:local}--\ref{sec:gaps}.
+
+\subsection{A distance formula for weighted cuts}
+Give the terminals prescribed corners of the box
+\(\mathcal D=\prod_{j=1}^s[-w_j,w_j]\), using sign \(+1\) in coordinate
+\(j\) precisely on \(S_j\). In every box below we measure distance by
+\(\dist(f,g)=\tfrac12\norm{f-g}\). Thus opposite endpoints of the \(j\)-th
+interval are at distance \(w_j\).
+
+\begin{lemma}\label{lem:box}
+If the capacity of \(uv\) is \(c_{uv}\), then
+\begin{equation}\label{eq:box}
+ \sum_j w_j\lam_{J,T_0}(S_j)
+ =\min_{f:V(J)\to\mathcal D}
+       \sum_{uv\in E(J)}c_{uv}\,\dist(f(u),f(v)),
+\end{equation}
+where the minimum is over maps extending the prescribed terminal corners.
+\end{lemma}
+\begin{proof}
+Choose a minimum cut independently for each coordinate. Assign the
+corresponding endpoint to each vertex. The resulting cost is the left
+side. Conversely, for any extension \(f\), cut coordinate \(j\) at a
+uniform random threshold in \((-w_j,w_j)\). The probability of separating
+\(u,v\) is \(|f_j(u)-f_j(v)|/(2w_j)\). Each cut is feasible for \(S_j\),
+so the expected weighted cost is at least the left side.
+\end{proof}
+
+\clearpage
+\section{Two constructions on subsets of the cube}\label{sec:local}
+Let \(\Q=\{-1,1\}^d\) and let \(x^{(i)}\) be \(x\) with bit \(i\) flipped.
+We seek numbers \(t_i(x)\) at each \(x\) of a given subset \(U\subseteq\Q\).
+Think of \(t_i(x)\) as a signed outgoing amount along the cube edge in
+direction \(i\). The requirements are
+\begin{align}
+ |t_i(x)|&\le1,\qquad \sum_{i=1}^d t_i(x)\ge\gap/2
+           &&(x\in U),\label{eq:div}\\
+ t_i(x)+t_i(x^{(i)})&=0
+           &&(x,x^{(i)}\in U).\label{eq:cancel}
+\end{align}
+An edge leaving \(U\) has only one endpoint subject to the requirements.
+If \(U=\Q\), summing \eqref{eq:cancel} over all edges would give
+\(\sum_{x,i}t_i(x)=0\), contradicting \eqref{eq:div}. On smaller sets,
+edges leaving \(U\) can carry the excess.
+
+\begin{lemma}\label{lem:flow}
+For \(\gap\in\{d,2\}\), every \(U\subseteq\Q\) of size at most
+\(\Ng\) admits values satisfying \eqref{eq:div} and \eqref{eq:cancel}.
+\end{lemma}
+\begin{proof}
+The empty set is immediate. We treat the two choices separately.
+
+\lead{Case \(\gap=d\)}
+Every nonempty induced cube subgraph of minimum degree at least \(r\)
+has at least \(2^r\) vertices. For \(r=0\) this is immediate. For \(r>0\),
+split along a nonconstant coordinate. Each nonempty part loses at most
+one neighbor per vertex, so both parts have at least \(2^{r-1}\)
+vertices by induction.
+
+Since \(|U|\le 2^{d/4}\), every nonempty subset of \(U\) has a vertex of
+degree at most \(d/4\) in that subset. Remove such a vertex \(x\) and
+repeat. At its removal set \(t_i(x)=-1\) if \(x^{(i)}\) remains and
+\(t_i(x)=1\) otherwise. At most \(d/4\) signs are negative, giving
+\(\sum_i t_i(x)\ge d/2\). The earlier endpoint of each internal edge
+assigns it \(-1\) and the later endpoint assigns it \(1\).
+
+\lead{Case \(\gap=2\)}
+Now \(|U|\le 2^{d-1}\), so \(D=|\Q\setminus U|\ge 2^{d-1}\).
+For each \(x\in U\) and \(y\in\Q\setminus U\), route \(1/D\) units from
+\(x\) to \(y\) by changing the differing coordinates in increasing order.
+Every \(x\in U\) sends one unit in total.
+
+A fixed directed edge in direction \(i\) is used by at most \(2^{d-1}\)
+ordered pairs. At the instant of traversing that edge, the first
+\(i-1\) bits already equal the target bits and the last \(d-i\) bits
+still equal the source bits. The edge also specifies both bits at
+position \(i\). Hence at most \((i-1)+(d-i)=d-1\) bits of the ordered
+pair are free. Each directed load is at most \(2^{d-1}/D\le1\).
+
+Set \(t_i(x)\) equal to the load from \(x\) to \(x^{(i)}\) minus the
+reverse load. This lies in \([-1,1]\) and gives \eqref{eq:cancel}.
+Transit flow cancels at every vertex. Each \(x\in U\) is a source
+of one unit and a destination of none, so \(\sum_i t_i(x)=1\).
+\end{proof}
+
+The first construction guarantees at least \(d/2\) units of net outflow
+per vertex on sets of size up to \(2^{d/4}\). The second guarantees only
+one unit, but it works on sets as large as half the cube. This is the
+only step where the two proofs need different local constructions.
+
+\clearpage
+\section{From edge assignments to a nonexpansive map}\label{sec:map}
+We now encode the outgoing sums in linear constraints. The encoding
+must also control distances between all pairs of cube points, since an
+arbitrary sparsifier may join two labels by an edge even if the labels
+differ in many coordinates.
+
+For \(x\in\Q\) write \(p_j(x)=\prod_{i=1}^j x_i\), with
+\(p_0(x)=1\), and let \(P(x)=p_d(x)\). Equip \(\Q\) with the weighted
+Hamming distance
+\begin{equation}\label{eq:rho}
+ \rho(x,x')=\sum_{i:x_i\ne x_i'} C_i,\qquad
+ C_i=2d+2+2(d-i+1),\qquad M=\sum_i C_i=3d^2+3d.
+\end{equation}
+The target box \(\BoxY\) has coordinates \(Y=(y_i^+,y_i^-,z_i)_{i=1}^d\)
+with \(|y_i^\pm|\le4\) and \(|z_i|\le2\). Put \(z_0=0\), \(e_1=2\),
+and \(e_j=0\) for \(j>1\). The constraints at \(x\) are
+\begin{align}
+ R_x(Y)&=\sum_{i=1}^d x_i(y_i^+-y_i^-)\ \ge 4d+\gap,\nonumber\\
+ D_{i,x}(Y)&=y_i^++y_i^--z_d=0 \quad (1\le i\le d),\label{eq:rows}\\
+ E_{j,x}(Y)&=x_jz_j-z_{j-1}=e_j \quad (1\le j\le d).\nonumber
+\end{align}
+The \(E\) equations force \(z_j=2p_j(x)\). The \(D\) equations give
+the pair \(y_i^+,y_i^-\) midpoint \(P(x)\), which flips sign on every
+cube edge.
+
+\begin{lemma}\label{lem:local}
+If \(U\subseteq\Q\) and \(|U|\le\Ng\), there is a map
+\(Y:U\to\BoxY\) satisfying \eqref{eq:rows} at each \(x\in U\) and
+\(\dist(Y(x),Y(x'))\le\rho(x,x')\) for all \(x,x'\in U\).
+\end{lemma}
+\begin{proof}
+Take the \(t_i(x)\) of \lcite{lem:flow} and set
+\begin{equation}\label{eq:local}
+ z_j(x)=2p_j(x),\qquad y_i^\pm(x)=P(x)\pm x_i(2+t_i(x)).
+\end{equation}
+These values lie in the box and satisfy both sets of equations. The
+separation of each pair encodes its contribution to the net outflow,
+giving
+\[
+ R_x(Y(x))=4d+2\sum_i t_i(x)\ge4d+\gap .
+\]
+
+Fix distinct \(x,x'\) and write \(I=\{i:x_i\ne x_i'\}\), \(h=|I|\).
+A change in bit \(i\) can affect \(p_j\) only for \(j\ge i\), so the
+\(z\) coordinates cost at most \(\sum_{i\in I}2(d-i+1)\).
+Using \(\tfrac12(|a+b|+|a-b|)=\max\{|a|,|b|\}\), the cost of pair \(i\) is
+\[
+ \max\left\{|P(x)-P(x')|,\
+  |x_i(2+t_i(x))-x_i'(2+t_i(x'))|\right\}.
+\]
+If \(i\notin I\), this is at most \(2\). If \(h=1\), the changed pair
+costs exactly \(4\) by \eqref{eq:cancel}. Hence all pairs together cost
+at most \(4+2(d-1)=2d+2\). If \(h\ge2\), each changed pair costs at most
+\(6\), giving a total of at most
+\[
+ 6h+2(d-h)\le(2d+2)h.
+\]
+Adding the \(z\) cost gives \(\rho(x,x')\) as the upper bound in both
+cases, as required.
+\end{proof}
+
+The common midpoint in \eqref{eq:local} is useful precisely because
+of the maximum in the distance formula. On an edge in direction \(i\),
+the midpoint moves by two. For any other direction \(j\), the change
+in \(t_j\) can be as large as two without increasing the cost of pair
+\(j\). Only the changed bit needs the cancellation in \eqref{eq:cancel}.
+
+
+\clearpage
+\section{Encoding the constraints by terminal cuts}\label{sec:labels}
+We next realize the linear constraints as distances to prescribed
+corners. Each inequality will have two associated leaves in a star.
+The star is a space of labels used to define cuts. We construct the
+graph \(G_d\) itself in \scite{sec:graph}.
+
+\subsection{The terminal set}
+Call each signed linear form in the following table a row \(r\).
+Its value at \(x,Y\) is \(r_x(Y)\) and its required lower bound is \(b_r\).
+The notation \(\pm\) specifies two distinct rows.
+\[
+\begin{array}{c|cccc}
+ r & R & \pm D_i\ (1\le i\le d)& E_1 & \pm E_j\ (2\le j\le d)\\
+ \hline
+ b_r & 4d+\gap & 0 & 2 & 0
+\end{array}
+\]
+There are \(4d\) rows. Each \(Y\) satisfying \eqref{eq:rows} obeys
+\(r_x(Y)\ge b_r\) for all rows. For \(E_1\), the upper bound \(x_1z_1\le2\)
+holds throughout the box, so just its positive row suffices.
+
+For each row take two leaves \(a=(r,\tau)\), where \(\tau\in\{-1,1\}\),
+of a star with center \(0\). Write \(\Leaves\) for the \(8d\) leaves.
+Define its edge lengths and path distance \(s\) by
+\[
+ W=M+10d,\qquad s(0,a)=\ell_a=(W-b_r)/2>0,\qquad
+ s(a,b)=\ell_a+\ell_b\quad(a\ne b\text{ leaves}).
+\]
+Let \(\Pins\) consist of all points of \(\Q\) at Hamming distance at
+most one from either constant sign vector. Since \(d\ge4\), the two
+sets of points are disjoint. We take
+\begin{equation}\label{eq:terminals}
+ T_0=\Leaves\times\Pins,\qquad
+ |T_0|=8d(2d+2)=16d(d+1).
+\end{equation}
+
+\subsection{The first weighted cut sum}
+For bit \(i\) put \(S_i=\{(a,p)\in T_0:p_i=1\}\), and for each leaf
+put \(T_a=\{a\}\times\Pins\). Define
+\begin{equation}\label{eq:defA}
+ \Ag(J)=\sum_{i=1}^d C_i\lam_{J,T_0}(S_i)
+          +\sum_{a\in\Leaves}\ell_a\lam_{J,T_0}(T_a).
+\end{equation}
+Consider any vertex labeling by \((a,x)\in(\Leaves\cup\{0\})\times\Q\)
+that gives terminal \((a,p)\) its own label. Place a vertex on the
+chosen side of cut \(S_i\) when \(x_i=1\), and of cut \(T_b\) when
+\(a=b\). This realizes feasible cuts for \eqref{eq:defA}. Per unit of
+capacity an edge between two labels costs
+\begin{equation}\label{eq:input}
+ s(a,a')+\rho(x,x').
+\end{equation}
+Indeed, the bit cuts contribute the Hamming term and the leaf cuts
+charge just the star edges on the path from \(a\) to \(a'\). In
+\scite{sec:small} we show that such a labeling attains \(\Ag(J)\).
+
+\lead{Where the parameter enters}
+Only the two leaves for \(R\) have lengths that depend on \(\gap\). Their
+common length is \((W-4d-\gap)/2\). Increasing \(\gap\) decreases their
+contribution to \(\Ag\). The second sum will use the coefficients of
+the linear forms, which are independent of their required lower bounds.
+
+\clearpage
+\subsection{The second weighted cut sum}\label{sec:second}
+We construct a box \(\BoxB\) of total weight \(W\), with a corner
+\(u_a(x)\) for each \(a=(r,\tau)\in\Leaves\) and \(x\in\Q\). A coordinate
+of weight \(w\) with sign \(\sigma\) has value \(\sigma w\) at that corner.
+Prescribe corner \(u_a(p)\) at each terminal \((a,p)\).
+If \(S'_j\) denotes the set of terminals with positive sign in coordinate
+\(j\), put
+\begin{equation}\label{eq:defB}
+ B(J)=\sum_j w_j\lam_{J,T_0}(S'_j).
+\end{equation}
+We choose the signs to achieve two goals. At a fixed leaf the map
+\(x\mapsto u_a(x)\) will preserve \(\rho\) exactly. Summing the distances to
+the two leaves for row \(r\) will recover the linear form \(r_x\).
+
+\lead{Main coordinates}
+Split each coordinate of \(\BoxY\) into two copies of half its
+weight. Thus each \(y_i^\pm\) has two copies of weight \(2\), and
+each \(z_i\) has two copies of weight \(1\). These weights sum to \(10d\).
+For a nonzero coefficient in \(r_x\), give both copies that coefficient
+as their sign. It must be \(1,-1,x_i\) or \(-x_i\) for some \(i\).
+For a zero coefficient use the signs \((\tau,-\tau)\).
+
+\lead{Auxiliary coordinates}
+Let \(m_i(r)\) be the total weight of main coordinates whose signs depend
+on bit \(i\). It equals \(8\) for \(R\), \(2\) for a signed \(E_i\) row
+and \(0\) otherwise. In particular \(m_i(r)\le C_i\). Add one block of
+\(C_i\) unit coordinates per bit \(i\), using the same positions across
+all rows. On the first \(m_i(r)\) positions use sign \(\tau\), and on
+the other \(C_i-m_i(r)\) positions use sign \(\tau x_i\).
+
+This adds weight \(M\). Exactly \(C_i\) units of weight flip with bit
+\(i\), and different bits affect disjoint coordinates at a fixed leaf.
+It follows that
+\begin{equation}\label{eq:iso}
+ \dist(u_a(x),u_a(x'))=\rho(x,x').
+\end{equation}
+
+\lead{Example}
+For \(d=4\) take the row \(E_2\), whose value is \(x_2z_2-z_1\).
+The copies of \(z_2\) both have sign \(x_2\), the copies of \(z_1\)
+both have sign \(-1\), and the other main pairs have signs
+\((\tau,-\tau)\). Here \(C_2=16\) and \(m_2(E_2)=2\). Exactly fourteen
+of the sixteen auxiliary coordinates in block two use \(\tau x_2\).
+Together with the two copies of \(z_2\) these account for distance
+sixteen when bit two flips.
+
+\subsection{Recovering each row from the two leaves}
+For \(f\in\BoxB\), let \(\pi f\in\BoxY\) sum each main pair of copies
+and discard the auxiliary coordinates. Let \(\iota Y\in\BoxB\) split
+each coordinate of \(Y\) equally and set all auxiliary coordinates to
+zero. By the triangle inequality \(\pi\) is nonexpansive, and \(\iota\)
+is isometric. For every \(x\in\Q\) we have
+\begin{align}
+ \sum_{\tau=\pm1}\dist(f,u_{(r,\tau)}(x))
+   &= W-r_x(\pi f),\label{eq:both}\\
+ \dist(\iota Y,u_{(r,\tau)}(x))
+   &= \tfrac12\big(W-r_x(Y)\big). \label{eq:one}
+\end{align}
+Indeed, a corner of signs \(\sigma\) is at distance
+\((W-\sum_j\sigma_j f_j)/2\) from \(f\).
+In \eqref{eq:both} the auxiliary signs and the signs for zero coefficients
+cancel between the leaves. For \(\iota Y\), the two copies of each
+coordinate are equal, so those terms vanish separately at each leaf.
+In particular, if \(r_x(Y)\ge b_r\), the distance in \eqref{eq:one}
+is at most \(\ell_{(r,\tau)}\).
+
+\clearpage
+\section{The inequality for small graphs}\label{sec:small}
+We prove the first half of Proposition~\ref{prop:sep}. We begin by
+showing why the star labels suffice even when the sparsifier has an
+arbitrary topology.
+
+\begin{lemma}[Simultaneous choice of isolating cuts]\label{lem:disjoint}
+In any graph \(H\) with terminal set \(T_0\), one can choose pairwise
+disjoint minimizing sides \(X_a\) for all the sets \(T_a\), with
+\(X_a\cap T_0=T_a\). Consequently \(\Ag(H)\) is attained by a labeling
+with edge costs \eqref{eq:input}.
+\end{lemma}
+\begin{proof}
+For each \(a\), take an inclusion-minimal minimizing side \(X_a\).
+Write \(c(X)\) for the capacity of the cut with side \(X\). If \(a\ne b\),
+then
+\[
+ c(X_a)+c(X_b)\ge
+ c(X_a\setminus X_b)+c(X_b\setminus X_a).
+\]
+For undirected cuts the difference of the two sides is twice the
+capacity between \(X_a\cap X_b\) and the complement of \(X_a\cup X_b\).
+Since \(T_a,T_b\) are disjoint, the two differences on the right are
+feasible for their respective terminal sets. Both must be minimizers,
+so inclusion minimality gives \(X_a\cap X_b=\varnothing\).
+
+Give each vertex the leaf \(a\) of its side \(X_a\), or \(0\) if it
+lies in none. Independently choose a minimizing side for each \(S_i\)
+and record its membership by \(x_i=\pm1\). The resulting labels extend
+the terminal labels and realize every minimum in \eqref{eq:defA}.
+\end{proof}
+
+\begin{lemma}[Comparison]\label{lem:small}
+If \(|V(H)\setminus T_0|\le\Ng\), then \(B(H)\le\Ag(H)\).
+\end{lemma}
+\begin{proof}
+Use the optimal labels from \lcite{lem:disjoint}. Let \(U\) be the set
+of distinct \(x\) occurring in labels \((0,x)\). Each terminal belongs
+to one of the \(T_a\), so only Steiner vertices can carry a center label.
+Thus \(|U|\le\Ng\). Apply \lcite{lem:local} to this set and send labels
+to the box \(\BoxB\) by
+\[
+ (0,x)\longmapsto\iota Y(x),\qquad
+ (a,x)\longmapsto u_a(x)\quad (a\in\Leaves).
+\]
+The map extends the prescribed terminal corners. We check that no
+pairwise distance exceeds \eqref{eq:input}.
+
+\begin{itemize}
+\item For two center labels use \lcite{lem:local} and the isometry
+      of \(\iota\). For two labels on the same leaf use \eqref{eq:iso}.
+\item For a center \((0,x)\) and a leaf label \((a,x')\), pass through
+      \(u_a(x)\). Equations \eqref{eq:one} and \eqref{eq:iso} give
+      the bound \(\ell_a+\rho(x,x')\).
+\item For distinct leaves \(a,b\), choose \(Y_*\) satisfying \eqref{eq:rows}
+      at \(x\). This is possible by \lcite{lem:local} on \(\{x\}\), even
+      if \(x\notin U\). From \(u_a(x)\) go via \(\iota Y_*\) and \(u_b(x)\)
+      to \(u_b(x')\). The length is at most
+      \(\ell_a+\ell_b+\rho(x,x')\).
+\end{itemize}
+Summing the bounds with edge capacities and using \lcite{lem:box}
+gives \(B(H)\le\Ag(H)\).
+\end{proof}
+
+The number of center labels is the only place in this argument where
+the size of \(H\) matters. In particular, no step uses a map from the
+vertices of the input graph onto the vertices of \(H\). The comparison
+therefore applies also to sparsifiers built without contractions.
+
+
+\clearpage
+\section{A linear lower bound on the full cube}\label{sec:linear}
+To make a graph violate \eqref{eq:small}, we must lower-bound \(B\)
+even for extensions whose projected labels violate \eqref{eq:rows}.
+We first use the edges of the full cube to get a linear bound in the
+projected labels. Edges to terminals will contribute the opposite
+linear terms, leaving a constant independent of every choice of labels.
+
+\subsection{The contribution of a cube edge}
+Define the following linear form for \(x\in\Q\).
+\begin{equation}\label{eq:phi}
+ \Phi_x(Y)=R_x(Y)+(d-1)P(x)\sum_{i=1}^d(y_i^++y_i^-)
+                  +\sum_{j=1}^d j\,p_j(x)z_j .
+\end{equation}
+\begin{lemma}\label{lem:cube}
+Give every cube edge capacity two. For arbitrary \(f_x\in\BoxB\) and
+\(Y_x=\pi f_x\), one has
+\begin{equation}\label{eq:cube}
+ \sum_{\{x,x'\}\text{ cube edge}}2\dist(f_x,f_{x'})
+    \ \ge\ \sum_{x\in\Q}\Phi_x(Y_x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+On an edge with \(x'=x^{(i)}\), nonexpansiveness of \(\pi\) gives
+\(2\dist(f_x,f_{x'})\ge\norm{Y_x-Y_{x'}}\). Take the vector \(v_i(x)\)
+with entries specified by
+\[
+\begin{array}{c|cccc}
+ \text{coordinate} &(y_i^+,y_i^-)&(y_h^+,y_h^-),\ h\ne i & z_j,\ j\ge i & z_j,\ j<i\\
+ \hline
+ v_i(x)&(x_i,-x_i)&(P(x),P(x))&p_j(x)&0 .
+\end{array}
+\]
+Every entry has absolute value at most one and
+\(v_i(x')=-v_i(x)\). Thus the edge contributes at least
+\(\langle v_i(x),Y_x\rangle+\langle v_i(x'),Y_{x'}\rangle\).
+Summing at \(x\) over its \(d\) incident edges gives \(R_x\) from the
+first column. Each pair occurs \(d-1\) times in the second column,
+and \(z_j\) occurs \(j\) times in the third. This is \eqref{eq:phi}.
+\end{proof}
+
+\subsection{Writing the linear form in terms of rows}
+Put \(q_j=j\) for \(j<d\), \(q_d=d^2\), and \(Q_j=\sum_{h=j}^d q_h\).
+At \(x\) select the following list \(\Rows(x)\) of \(2d+1\) rows and
+give each selected row a positive multiplier \(\alpha_r\).
+\[
+\begin{array}{c|ccc}
+ r\in\Rows(x)& R & P(x)D_i\quad(1\le i\le d)&p_{j-1}(x)E_j\quad(1\le j\le d)\\
+ \hline
+ \alpha_r & 1 & d-1 & Q_j
+\end{array}
+\]
+The signs specify rows from \scite{sec:labels}. Since \(p_0=1\), only
+the positive \(E_1\) is needed. These choices give
+\begin{equation}\label{eq:combination}
+ \sum_{r\in\Rows(x)}\alpha_r r_x(Y)=\Phi_x(Y),
+ \qquad
+ \sum_{r\in\Rows(x)}\alpha_r b_r= M+\gap.
+\end{equation}
+Indeed, \(p_{j-1}E_{j,x}(Y)=p_jz_j-p_{j-1}z_{j-1}\), so weighting by
+\(Q_j\) and telescoping gives \(\sum_j q_j p_jz_j\). The extra
+\(d(d-1)Pz_d\) cancels the terms in \(-z_d\) from the \(D_i\) rows.
+For the second identity only \(R\) and \(E_1\) contribute, giving
+\(4d+\gap+2Q_1=3d^2+3d+\gap\).
+
+\clearpage
+\section{The graph and its terminal edges}\label{sec:graph}
+Start with the terminal set \(T_0\) from \eqref{eq:terminals}.
+For each \(x\in\Q\) introduce \(v_x\), and give the vertices \(v_x\)
+the cube edges of capacity two. The rest of the graph consists of
+branches indexed by the rows in \eqref{eq:combination}.
+
+For each \(x\) and \(r\in\Rows(x)\), use both leaves
+\(a_+=(r,1)\) and \(a_-=(r,-1)\). For each of these leaves \(a\),
+create a vertex \(w_{x,a}\) and join it to \(v_x\). For every \(i\),
+join \(w_{x,a}\) to the terminals \((a,h_i^+(x))\) and
+\((a,h_i^-(x))\), where
+\[
+ \big(h_i^\sigma(x)\big)_j=
+ \begin{cases}
+   x_i & j=i,\\
+   \sigma & j\ne i
+ \end{cases}
+ \qquad(\sigma\in\{-1,1\}).
+\]
+Both vectors belong to \(\Pins\). All \(2d+1\) edges of the branch
+have capacity \(\alpha_r\). Repeated edges count with multiplicity.
+
+% The two branches are drawn in native TeX. All labels are editable.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+    link/.style={draw=Muted,line width=.88pt},
+    core/.style={circle,fill=Ink,inner sep=3.2pt},
+    branch/.style={circle,draw=Pine,fill=white,line width=1.3pt,inner sep=3pt},
+    terminal/.style={rectangle,fill=Pine,inner sep=2.6pt},
+    every node/.style={font=\small}]
+  \coordinate (v) at (0,0);
+  \coordinate (p) at (3.65,.85);
+  \coordinate (n) at (3.65,-.85);
+  \draw[link] (p)--(v)--(n);
+  \draw[link] (7.3,1.33)--(p)--(7.3,.37);
+  \draw[link] (7.3,-.37)--(n)--(7.3,-1.33);
+  \node[core,label=left:\(v_x\)] at (v) {};
+  \node[branch,label=above:\({w_{x,a_+}}\)] at (p) {};
+  \node[branch,label=below:\({w_{x,a_-}}\)] at (n) {};
+  \node[terminal] at (7.3,1.33) {};
+  \node[terminal] at (7.3,.37) {};
+  \node[terminal] at (7.3,-.37) {};
+  \node[terminal] at (7.3,-1.33) {};
+  \node[right] at (7.52,1.33) {\((a_+,h_i^+(x))\)};
+  \node[right] at (7.52,.37) {\((a_+,h_i^-(x))\)};
+  \node[right] at (7.52,-.37) {\((a_-,h_i^+(x))\)};
+  \node[right] at (7.52,-1.33) {\((a_-,h_i^-(x))\)};
+\end{tikzpicture}
+\captionof{figure}{The two branches for one selected row at \(x\).
+Squares denote terminals. Each branch has a pair of terminal edges
+for every \(i\in\{1,\ldots,d\}\). Only one index is shown.}\label{fig:branches}
+\end{center}
+
+\subsection{Cost of the two branches}
+Put \(F=W+2(d-1)M\). For \(\Ag\), use labels \((0,x)\) on \(v_x\)
+and \((a,x)\) on \(w_{x,a}\). The first edge of a branch has length
+\(\ell_a\). For each \(i\), the two terminal edge lengths sum to \(M-C_i\)
+because the endpoints agree with \(x\) at \(i\) and are opposite
+elsewhere. The two branches together therefore cost
+\begin{equation}\label{eq:Acost}
+ \alpha_r\big[W-b_r+2(d-1)M\big]=\alpha_r(F-b_r).
+\end{equation}
+
+For \(B\) consider an arbitrary extension into \(\BoxB\).
+Write \(f_x\) for the point at \(v_x\), \(g\) for the point at \(w_{x,a}\),
+\(u=u_a(x)\) and \(u_i^\pm=u_a(h_i^\pm(x))\). We claim
+\begin{equation}\label{eq:pin}
+ \sum_i\big[\dist(g,u_i^+)+\dist(g,u_i^-)\big]
+ \ \ge\ (d-1)M+2\dist(g,u).
+\end{equation}
+The sum of \(\dist(u_i^+,u_i^-)\) is \((d-1)M\) by \eqref{eq:iso}.
+In a coordinate where both corners agree, going through \(g\) adds
+twice the coordinate distance to their common value. Each sign is
+constant or depends on a single bit \(j\). In the latter case the pair
+with \(i=j\) agrees with \(u\) in that coordinate. In the constant case
+every pair agrees. Each coordinate thus supplies its extra cost at least
+once, which proves \eqref{eq:pin}.
+
+Adding \(\dist(f_x,g)\) gives at least \((d-1)M+\dist(f_x,u)\) by
+the triangle inequality. Sum over both leaves and use \eqref{eq:both}.
+The two branches cost at least
+\begin{equation}\label{eq:Bcost}
+ \alpha_r\big[F-r_x(Y_x)\big],\qquad Y_x=\pi f_x.
+\end{equation}
+
+
+\clearpage
+\section{The two approximation gaps}\label{sec:gaps}
+The sum of the multipliers is independent of \(x\). Since
+\(\sum_j Q_j=\sum_j j q_j\), it is
+\begin{equation}\label{eq:L}
+ L=\sum_{r\in\Rows(x)}\alpha_r
+   =1+d(d-1)+\sum_{j=1}^d Q_j
+   =1+d^3-d+\sum_{j=1}^d j^2.
+\end{equation}
+
+\begin{proof}[Proof of Proposition~\ref{prop:sep}]
+Inequality \eqref{eq:small} is \lcite{lem:small}. For \(\Ag\), take
+the feasible labels of \scite{sec:graph}. The cube contributes \(2^dM\)
+since direction \(i\) has \(2^{d-1}\) edges of capacity two and length
+\(C_i\). From \eqref{eq:Acost} and the second identity in
+\eqref{eq:combination},
+\begin{align}
+ \Ag(G_d)
+ &\le 2^d M+\sum_{x\in\Q}\sum_{r\in\Rows(x)}\alpha_r(F-b_r)
+     \nonumber\\
+ &=2^d\big[M+FL-(M+\gap)\big]=2^d(FL-\gap). \label{eq:A}
+\end{align}
+
+For \(B\), take any extension of the terminal corners. By
+\lcite{lem:cube} and \eqref{eq:Bcost}, its cost is at least
+\[
+ \sum_{x\in\Q}\left[
+     \Phi_x(Y_x)+\sum_{r\in\Rows(x)}\alpha_r\big(F-r_x(Y_x)\big)
+                 \right].
+\]
+By the first identity in \eqref{eq:combination}, all terms involving
+\(Y_x\) cancel at each \(x\). Minimizing over extensions in
+\eqref{eq:box} therefore gives
+\begin{equation}\label{eq:B}
+ B(G_d)\ge 2^dFL.
+\end{equation}
+Finally \(F=(2d-1)M+10d=6d^3+3d^2+7d\le8d^3\) and \(L\le2d^3\)
+for \(d\ge4\). Thus \(K=FL\le16d^6\), as claimed in \eqref{eq:big}.
+\end{proof}
+
+\subsection{One-sided error}
+\begin{proof}[Proof of \tcite{thm:poly}]
+Set \(\gap=d\), so \(\Ng=2^{d/4}\). Since
+\(\eps_1 K\le d/2\), the two sums satisfy
+\[
+ (1+\eps_1)A_d(G_d)
+ \le2^d(1+\eps_1)(K-d)\le2^d(K-d/2)< B(G_d).
+\]
+This contradicts \eqref{eq:sandwich} for \(a=1\), \(b=1+\eps_1\) whenever
+\(H\) has at most \(2^{d/4}\) Steiner vertices.
+\end{proof}
+
+\subsection{Two-sided error}
+Take \(\gap=2\) and set \(\eps_2=1/(32d^6)\). We have
+\(2\eps_2 K\le1\), hence
+\begin{align*}
+ (1-\eps_2)B(G_d)-(1+\eps_2)A_2(G_d)
+ &\ge 2^d\big[2-2\eps_2(K-1)\big]\ge2^d.
+\end{align*}
+By \eqref{eq:sandwich}, any two-sided sparsifier for \(G_d\) at this
+accuracy has more than \(2^{d-1}\) vertices outside \(T_0\). We next
+translate this bound to the input parameters of \tcite{thm:relative}.
+
+\clearpage
+\section{Size relative to the input graph}\label{sec:size}
+\begin{proof}[Proof of \tcite{thm:relative}]
+Fix \(0<c<1\) and use the two-sided conclusion of \scite{sec:gaps}.
+We first produce a simple graph of the required size, then enlarge
+the terminal set.
+
+\lead{Counting the graph}
+For each \(x\), the graph contains one cube vertex and \(2(2d+1)\)
+branch vertices. Each branch contributes \(2d+1\) edges. Counting
+parallel edges separately gives the vertex and edge counts
+\[
+ n_0=k_0+(4d+3)2^d,\qquad
+ m_0=2^d\left(\frac d2+2(2d+1)^2\right).
+\]
+For each edge of capacity \(w\), introduce its own new internal vertex
+and replace the edge by a two-edge path with both capacities \(w\).
+Minimizing over that vertex gives cost \(w\) when the endpoints differ
+and zero otherwise. Since the new internal vertices are distinct, these
+minimizations preserve every original terminal cut and the graph is
+simple. It has \(m=2m_0\) edges and \(n_0+m_0\le m\) vertices. Add
+\(m_0-n_0\) isolated nonterminals to reach exactly \(m\) vertices.
+
+\lead{Increasing the number of terminals}
+Enlarge \(T_0\) to \(T\) by designating existing cube vertices until
+\(k=|T|=\lfloor m^c\rfloor\). For sufficiently large \(d\) this is
+possible because \(m=\Theta(2^dd^2)\) gives \(k_0\le k\le2^d\).
+Indeed, \(k_0=\Theta(d^2)\), whereas \(m^c/2^d=\Theta(d^{2c}2^{-(1-c)d})\)
+tends to zero and \(m^c/d^2\) tends to infinity. No edges or capacities
+change.
+
+For any graph \(J\) containing \(T\) and any \(S\subseteq T_0\),
+\begin{equation}\label{eq:forget}
+ \lam_{J,T_0}(S)=
+ \min_{R\subseteq T\setminus T_0}\lam_{J,T}(S\cup R).
+\end{equation}
+Indeed, \(R\) records precisely which new terminals lie on the chosen
+side. Taking minima over \(R\) in both approximation inequalities
+preserves the same factors. Thus any sparsifier for \(T\) also
+sparsifies \(G_d\) on \(T_0\) after the additional terminal designations
+are forgotten.
+
+Remove all isolated vertices outside \(T_0\) after this change. The
+remaining graph still requires more than \(2^{d-1}\) vertices outside
+\(T_0\), each incident to an edge. It has more than \(2^{d-2}\) edges.
+Since \(m=\Theta(2^dd^2)\) and \(d=\Theta(\log m)\), both lower bounds
+are \(\Omega(m/\log^2m)\).
+
+\lead{Unit capacities}
+Alternatively, replace each original capacity-\(w\) edge by \(w\)
+internally disjoint two-edge paths of unit capacity, with all internal
+vertices distinct. Their minimum joint cost is again \(w\) if the
+endpoints differ and zero otherwise. The total original edge capacity
+is \(2^d[d+2(2d+1)L]\), by \eqref{eq:L}, including \(d2^d\) from the cube.
+The resulting simple unweighted graph has
+\[
+ m=2^{d+1}\big[d+2(2d+1)L\big]=\Theta(2^d d^4)
+\]
+edges. It has at most \(m\) vertices since \(n_0\le m_0\le m/2\).
+Pad to exactly \(m\) vertices as above and choose \(T\) using this
+value of \(m\). Equation \eqref{eq:forget} now gives
+\(\Omega(m/\log^4m)\) vertices and edges. In both cases
+\(\eps_2=1/(32d^6)=\Theta((\log m)^{-6})\).
+\end{proof}
+
+\clearpage
+\section{Consequences and finite checks}\label{sec:end}
+\subsection{Quantifiers and limitations}
+The first family has \(k_0=16d(d+1)\) and \(1/\eps_1=32d^5\).
+Its lower bound \(2^{\Omega(\sqrt{k_0})}\) excludes any uniform
+\(\operatorname{poly}(k,1/\eps)\) size guarantee, even with real
+capacities and unrestricted Steiner vertices.
+
+For the second family, \(\eps_2>1/(\log m)^7\) for all sufficiently
+large \(m\) in the sequence. For either \(b=2\) or \(b=4\), and for
+every fixed \(a\ge0\),
+\[
+ \frac{m/\log^b m}{(m/k)\log^a m}
+  =\frac{\lfloor m^c\rfloor}{\log^{a+b}m}\longrightarrow\infty.
+\]
+Thus the \(\widetilde O(m/k)\) guarantee fails even if it also permits
+a polynomial factor in \(1/\eps\). Neither result excludes a bound of
+the form \(k^{f(\eps)}\) for fixed \(\eps>0\). Whether the same
+obstruction persists at constant relative error is a separate question.
+
+\subsection{Checks on small instances}
+The table reports integer minimum-cut computations on the graph
+\(G_d\) from \scite{sec:graph}, before subdivision or the addition
+of terminals. For each term in \eqref{eq:defA} or \eqref{eq:defB},
+identify all terminals on each prescribed side to a single vertex
+and compute the minimum cut between the resulting two vertices.
+Summing with the prescribed weights gives the values below.
+The two instances share \(G_d\) and \(B\), while the weight of each
+of the two leaves for \(R\) changes with \(\gap\).
+
+\begin{center}
+\captionof{table}{Weighted terminal cut sums on the common graph.
+The last two columns are the observed separations for the two choices of \(\gap\).}
+\label{tab:checks}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
+\toprule
+ \(d\) & \(k_0\) & \(A_d(G_d)\) & \(A_2(G_d)\) & \(B(G_d)\)
+       & \(B-A_d\) & \(B-A_2\)\\
+\midrule
+ 4 & 320 & 669\,696 & 669\,728 & 669\,760 & 64 & 32\\
+ 5 & 480 & 4\,843\,360 & 4\,843\,456 & 4\,843\,520 & 160 & 64\\
+ 6 & 672 & 27\,947\,904 & 27\,948\,160 & 27\,948\,288 & 384 & 128\\
+ 7 & 896 & 137\,619\,328 & 137\,619\,968 & 137\,620\,224 & 896 & 256\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The gaps equal \(d2^d\) and \(2^{d+1}\), respectively, in these instances.
+The proof uses only the inequalities \eqref{eq:A} and \eqref{eq:B}.
+
+\begingroup
+\small
+\renewcommand{\refname}{References}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{CT}
+Y. Chen and Z. Tan.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2025.53}{Cut-preserving vertex
+sparsifiers for planar and quasi-bipartite graphs}.
+In \emph{ICALP 2025}, LIPIcs 334, article 53, 2025.
+
+\bibitem{KPZ}
+N. Karpov, M. Pilipczuk, and A. Zych-Pawlewicz.
+\href{https://arxiv.org/abs/1706.06086}{An exponential lower bound for cut
+sparsifiers in planar graphs}. arXiv:1706.06086, 2017.
+
+\bibitem{KR}
+R. Krauthgamer and I. Rika.
+\href{https://arxiv.org/abs/1207.6246}{Mimicking networks and succinct
+representations of terminal cuts}. arXiv:1207.6246, 2012.
+
+\bibitem{MM}
+K. Makarychev and Y. Makarychev.
+\href{https://arxiv.org/abs/1006.4607}{Metric extension operators, vertex
+sparsifiers and Lipschitz extendability}. arXiv:1006.4607, 2010.
+\end{thebibliography}
+\endgroup
+\end{document}
+

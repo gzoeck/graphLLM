@@ -1,0 +1,775 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=14pt,headsep=9mm,footskip=13mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools,newtxtext,newtxmath,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem,titlesec,fancyhdr,tikz,booktabs}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,urlcolor=teal!60!black,citecolor=teal!60!black,
+pdftitle={Nearly linear work for undirected min-cost flow with area convexity}]{hyperref}
+\definecolor{ink}{HTML}{16304A}
+\definecolor{accent}{HTML}{006A65}
+\definecolor{muted}{HTML}{4C6174}
+\renewcommand{\headrulewidth}{0.35pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}Parallel undirected min-cost flow}
+\fancyhead[R]{\small\sffamily\color{muted}Area convexity}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{ink}}{\thesubsection}{0.65em}{}
+\titlespacing*{\section}{0pt}{2.2ex plus .4ex minus .3ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.7ex plus .4ex minus .3ex}{.7ex}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.6pt plus .6pt minus .5pt}
+\setlist{leftmargin=1.6em,topsep=2pt,itemsep=2pt,parsep=1pt}
+\newtheoremstyle{main}{6pt}{5pt}{\itshape}{}{\bfseries\color{accent}}{.}{.5em}{}
+\theoremstyle{main}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{claim}[theorem]{Claim}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\hh}{\widehat O}
+\newcommand{\wt}{\widetilde}
+\newcommand{\rel}{\mathop{\rm rel}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\load}{\operatorname{load}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\ang}[2]{\langle #1,#2\rangle}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dgr}{\operatorname{deg}}
+\newcommand{\col}{\color{accent}}
+\renewcommand{\qedsymbol}{\textcolor{accent}{$\square$}}
+\raggedbottom
+\allowdisplaybreaks[1]
+\begin{document}
+
+\newcommand{\pl}{\mathsf{P}}
+\newcommand{\mass}[1]{\lVert #1\rVert_1}
+\newcommand{\tv}{\mathrm{TV}}
+\newcommand{\cut}{\partial}
+\newcommand{\ex}{\mathsf{exc}}
+\newcommand{\price}{\pi}
+\newcommand{\loss}{\mathcal E}
+\newcommand{\size}{\mathrm{size}}
+\thispagestyle{plain}
+{\small\sffamily\bfseries\color{accent} RESEARCH DRAFT \hfill PARALLEL GRAPH ALGORITHMS}\par
+\vspace{5pt}
+{\color{ink}\LARGE\bfseries Approximate undirected minimum-cost flow\\[3pt] in nearly linear work with area convexity\par}
+\smallskip
+{\color{accent}\rule{\linewidth}{1.05pt}}\par
+Orient the edges of an undirected graph arbitrarily. Let $B$ map signed edge flows to inflow minus outflow. Given positive capacities $u_e$ and nonnegative lengths $\ell_e$, put
+\[
+ a(f)=\max_e |f_e|/u_e,\qquad c(f)=\sum_e\ell_e|f_e|,\qquad
+ \opt=\min\{c(f): Bf=d,\ a(f)\le1\}.
+\]
+\begin{theorem}\label{thm:main}
+For feasible $d$, polynomially bounded integer capacities and lengths, and $0<\eps\le1$, the randomized algorithm below returns, with high probability, a signed flow satisfying
+\[
+ Bf=d,\qquad a(f)\le1+\eps,\qquad c(f)\le(1+\eps)\opt .
+\]
+The parallel resource bounds are
+\[
+ \boxed{\qquad\wt O(m/\eps)\ \text{work}\qquad\text{and}\qquad
+                       \wt O(1/\eps)\ \text{depth}.\qquad}
+\]
+\end{theorem}
+
+\lead{Where the improvement comes from}
+The algorithm optimizes over an actual flow and an auxiliary representation of its change from a known routing. These two vectors have separate cost budgets. A mixed saddle game controls maximum congestion error and total cost error at the same time. A shifted area-convex regularizer gives an additive $\delta$ solution in $\wt O(W/\delta)$ iterations at width $W$. Each regularized optimization takes only polylogarithmically many parallel sweeps, even with tiny budget weights.
+
+\lead{Two uses of the solver}
+The final flow computation needs accuracy proportional to $\eps$ up to logarithmic factors. Building the auxiliary graph only needs inverse-polylogarithmic accuracy, but it needs a certificate whenever a matching test has small value. The same extragradient algorithm produces both a point and an affine upper bound. It handles arbitrary linear rewards without increasing the width.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.30\linewidth}p{.285\linewidth}p{.31\linewidth}@{}}
+\toprule
+\textbf{Part of the proof}&\textbf{Accuracy needed}&\textbf{Role}\\
+\midrule
+Sections~\ref{sec:reduction}--\ref{sec:outer} & $\eps/\log^{O(1)}N$ & Improve a flow and restore exact balance\\[3pt]
+Sections~\ref{sec:graph}--\ref{sec:boot} & $1/\log^{O(1)}N$ & Construct and certify the sparse representation\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Model and status}
+Write $N=4+n+m+\lceil1/\eps\rceil$. Tildes hide powers of $\log N$. We use the work-depth model with unit-cost arithmetic on demands and $m=\operatorname{poly}(n)$. Reading demands at isolated vertices adds $O(n)$ work. Remove isolated vertices and self-loops. The graph construction is a proposed research result and has not been independently refereed. The proof of the accuracy improvement is modular, with its graph assumptions stated in Lemma~\ref{lem:interface}.
+
+\newpage
+\section{From a circulation representation to a flow}\label{sec:reduction}
+First take $\ell_e\ge1$. Write $\pl$ for a generic $\log^{O(1)} N$ factor. A fast computation uses $\wt O(m)$ work and $\pl$ depth, with explicit list sizes added to $m$ if needed. Use entrywise absolute values and division. We need the following graph statement, proved in Sections~\ref{sec:graph}--\ref{sec:boot}.
+
+\begin{lemma}[Sparse representation and repair]\label{lem:interface}
+In fast bounds one can construct an extension $H\supseteq G$ with edge capacities $v$ and lengths $l$ agreeing with the original data, sparse matrices $P,C,\mathcal D$, auxiliary box weights $w>0$ and prices $p>0$, of total size $\wt O(m)$. Let $I$ extend by zero from $G$ to $H$. There are known $K,\chi=\pl$, with $K\ge1,\chi\ge4$, such that
+\begin{align}
+ &|P|w\le\chi v,\quad |C|w\le\chi\one,\qquad
+   l^\top |P|+\one^\top|\mathcal D|\le \chi p^\top . \label{eq:ifacewidth}
+\end{align}
+Every circulation $g$ has a representation $z$ with
+\[
+ Pz=Ig,\qquad Cz=\mathcal Dz=0,\quad
+ |z|\le K a(g)w,\qquad p^\top|z|\le Kc(g).
+\]
+Conversely for any $x,z$, put $E=Ix-Pz$. A fast algorithm returns a circulation $\widehat x$ in $G$ with
+\begin{equation}\label{eq:ifacefix}
+ a(\widehat x-x)\le K\max\{\nm{E/v}_\infty,\nm{Cz}_\infty\},\qquad
+ c(\widehat x-x)\le K(l^\top|E|+\mass{\mathcal Dz}).
+\end{equation}
+\end{lemma}
+
+\lead{One improvement}
+Fix a trial budget $T>0$ and $s\ge1$. Suppose $Bf_0=d$, $a(f_0)\le4s$ and $c(f_0)\le4sT$. If some $f_*$ routes $d$ with $a(f_*)\le s$, $c(f_*)\le sT$, then $g=f_*-f_0$ is a circulation of congestion at most $5s$ and cost at most $5sT$. Hence there is a zero-residual solution in the domain
+\[
+     |f|\le su,\quad c(f)\le sT,\qquad
+     |z|\le5Ksw,\quad p^\top|z|\le5KsT .
+\]
+Use $x=f-f_0$ in \eqref{eq:ifacefix}. Minimize the sum
+\begin{equation}\label{eq:mainobjective}
+ \underbrace{\max\{\nm{E/v}_\infty,\nm{Cz}_\infty\}/s}_{\text{maximum error}}
+ \quad+\quad
+ \underbrace{(l^\top|E|+\mass{\mathcal Dz})/(sT)}_{\text{total error}} .
+\end{equation}
+Represent each signed variable by its box bound times the difference of two variables in $[0,1]$. Charge both signs to the corresponding budget. A witness uses only one sign. The normalized weights per sign are $r^f_e=\ell_e u_e/T$ and $r^z_j=p_j w_j/T$. By \eqref{eq:ifacewidth} the maximum-error matrix has absolute row sums at most $2+10K\chi$. The absolute column sums of the total-error matrix are $r^f_e$ for $f$ and at most $5K\chi r^z_j$ for $z$. Offsets due to $f_0$ do not affect these bounds.
+
+For $0<\eta\le1/4$, use Lemma~\ref{lem:game} with zero reward, width $W=2+10K\chi$ and $\delta=\eta/(4K)$. The objective is at most $\delta$ under the promise. Output $f_0+\widehat x$ after repair. It routes $d$ exactly, and differs from $f$ by congestion at most $\eta s/4$ and cost at most $\eta sT/4$. Allowing rounding, the output meets $(1+\eta)s$ and $(1+\eta)sT$. There are $\wt O(K^2\chi/\eta)$ iterations. Check the bounds on every call. Failure is allowed when the premise is false.
+
+\newpage
+\section{An area-convex solver with an affine certificate}\label{sec:area}
+We use the extragradient method of Sherman \cite{sherman} and the mixed quadratic and entropy terms of Kyng and Sulser \cite{ks}. We give the full argument for the disjoint budgets, linear reward and certificate used here.
+
+\begin{lemma}[Mixed game]\label{lem:game}
+Let $\cX$ consist of $x\in[0,1]^q$ with $\sum_{j\in J}r_j x_j\le1$ for each of a constant number $k$ of disjoint blocks $J$ partitioning the coordinates, with $r_j>0$. Let $h(x)=A_0x-a_0$ include both signs of each maximum-norm row, and define
+\[
+    V(x)=g^\top x-\max_i h_i(x)-\mass{F_0 x-b_0}.
+\]
+Assume $|A_0|\one\le W\one$, $\one^\top|F_0|\le Wr^\top$, $W\ge1$. Given $0<\delta\le1$, one can compute $\bar x\in\cX$, $\bar y$ in the row simplex and $\nm{\bar s}_\infty\le1$ such that
+\begin{align}
+ L(x)&=g^\top x-\bar y^\top h(x)-\bar s^\top(F_0 x-b_0),\label{eq:cert}\\
+ V(x)&\le L(x)\quad\text{for all }x,\qquad
+         \max_{x\in\cX}L(x)\le V(\bar x)+\delta .\label{eq:gap}
+\end{align}
+With $S$ counting dimensions and nonzeros the work is $\wt O(SW/\delta)$ and depth $\wt O(W/\delta)$. Dimensions, data magnitudes, $1/r_j$ and $1/\delta$ are polynomially bounded in $N$. The reward and offsets do not enter $W$.
+\end{lemma}
+
+\lead{The saddle game}
+Set $(A,a,F,b,c)=(A_0,a_0,F_0,b_0,g)/W$. Use the domain $\mathcal V$ of $v=(x,y,s,1)$, $x\in\cX$, $y\in\Delta_d$ on $d$ rows and $s\in[-1,1]^{\dim b}$. Insert a dummy zero row if needed. Define
+\[
+ \mathcal L(x,y,s)=y^\top(Ax-a)+s^\top(Fx-b)-c^\top x,\qquad
+ J=\begin{pmatrix}
+    0&-A^\top&-F^\top&c\\
+    A&0&0&-a\\
+    F&0&0&-b\\
+    -c^\top&a^\top&b^\top&0
+ \end{pmatrix}.
+\]
+Then $J^\top=-J$ and
+$\ang{Jv}{v'}=\mathcal L(x,y',s')-\mathcal L(x',y,s)$.
+Consequently, for a candidate $\bar v$ defining \eqref{eq:cert},
+\begin{equation}\label{eq:identity}
+ W\max_{v'\in\mathcal V}\ang{J\bar v}{v'}
+ =\max_{x'\in\cX}L(x')-V(\bar x).
+\end{equation}
+This identity gives the upper certificate even when the residual equations have no solution. The last coordinate is fixed, so the reward and offsets vanish in the bilinear form on two differences.
+
+\lead{Regularizer}
+Write $P_0=|A|$ and $Q_0=|F|$. Put $\sigma=(2+d+\sum_jr_j)^{-1}$, $Y_i=y_i+\sigma$, $X_j=x_j+\sigma$, and $H(t)=t\log t$. Use
+\begin{equation}\label{eq:phi}
+ \Phi(v)=2\left[
+ \sum_{ij}(P_0)_{ij}Y_i x_j^2+\sum_{aj}(Q_0)_{aj}X_j s_a^2+
+ 96\sum_i H(Y_i)+96\sum_jr_j H(X_j)\right].
+\end{equation}
+The two shifted masses satisfy $\sum_iY_i\le2$ and $\sum_jr_j X_j\le k+1$. Using $P_0\one\le\one$, $\one^\top Q_0\le r^\top$ and $|H(t)|\le t\log(2/\sigma)$ on the shifted range, an upper bound on the oscillation is $\Omega=400(k+3)(1+\log(2/\sigma))$.
+
+\newpage
+\subsection{The area inequality and convergence}
+For $u,w,v\in\mathcal V$ and their mean $m_0$, we prove
+\begin{equation}\label{eq:area}
+ D=\Phi(u)+\Phi(w)+\Phi(v)-3\Phi(m_0)
+       \ \ge\ 2\left|\ang{J(w-u)}{v-u}\right| .
+\end{equation}
+Consider a scalar term $Bq^2+96 H(B)$ for $|q|\le1$, $B>0$. For the three points write $\xi,\nu\in\mathbb R^3$ for the deviations of $q,B$ from their respective means $\bar q,\bar B$. The quadratic term contributes
+\[
+ \bar B\nm{\xi}_2^2+2\bar q\ang{\xi}{\nu}+\sum_i \nu_i\xi_i^2
+ \ \ge\ \bar B\nm{\xi}_2^2-4\nm{\xi}_2\nm{\nu}_2 .
+\]
+Here $|\xi_i|\le2$. The entropy contributes at least $16\nm{\nu}_2^2/\bar B$ since $H''(t)=1/t$ and all three positive arguments are at most $3\bar B$. Adding and using the arithmetic-geometric mean inequality gives at least $4\nm{\xi}_2\nm{\nu}_2$. This dominates the absolute determinant of the two differences in the $(q,B)$ plane, since each difference is at most $\sqrt2$ times the corresponding deviation norm.
+
+Use $(q,B)=(x_j,Y_i)$ with weights $(P_0)_{ij}$ and $(q,B)=(s_a,X_j)$ with weights $(Q_0)_{aj}$. The row and column bounds pay for every entropy term, leaving only convex entropy terms. Shifts preserve differences. Summing the determinants in absolute value dominates the skew form, and the outer factor two in \eqref{eq:phi} gives \eqref{eq:area}.
+
+\lead{Two regularized maximizations per iteration}
+For a price vector $p$, write $L_p(v)=\ang p v-\Phi(v)$ and $F_*(p)=\max_{v\in\mathcal V} L_p(v)$. Let $\mathcal A(p)$ return a feasible point with $L_p$ within $\gamma$ of that maximum. From $p_0=0$, repeat
+\begin{equation}\label{eq:extra}
+ u_t=\mathcal A(p_t),\qquad w_t=\mathcal A(p_t+2Ju_t),\qquad
+                p_{t+1}=p_t+Jw_t .
+\end{equation}
+At one step abbreviate $p=p_t$, $u=u_t$, $w=w_t$, and choose $v$ maximizing $L_{p+Jw}$. Comparing $u$ to $m_0$ and $w$ to $v$, respectively, gives
+\begin{align*}
+ L_p(v)+L_p(w)-2L_p(u)&\le-D+3\gamma,\\
+ L_p(w)&\ge L_p(v)+2\ang{Ju}{v-w}-\gamma .
+\end{align*}
+Eliminate $L_p(w)$ and use skew symmetry to obtain
+\begin{align*}
+ F_*(p+Jw)-F_*(p)
+ &\le -D/2+\ang{Jw}v-\ang{Ju}{v-w}+2\gamma\\
+ &=-D/2+\ang{J(w-u)}{v-u}+2\gamma\ \le\ 2\gamma.
+\end{align*}
+For $\bar v=T_0^{-1}\sum_{t=0}^{T_0-1} w_t$, $p_{T_0}=T_0 J\bar v$. Telescoping and using the oscillation bound proves
+\begin{equation}\label{eq:rate}
+ \boxed{\quad\max_{x\in\cX}L(x)-V(\bar x)\le W(\Omega/T_0+2\gamma).\quad}
+\end{equation}
+Take $\gamma=\delta/(8W)$ and $T_0=\lceil2W\Omega/\delta\rceil$, leaving $\delta/4$ for arithmetic errors. In the zero-reward case any exact witness $x_*$ has $L(x_*)=0$, so the mixed residual at $\bar x$ is at most $\delta$.
+
+\newpage
+\subsection{Why each oracle call takes only logarithmically many sweeps}
+We must rule out an additional factor $1/\delta$ inside $\mathcal A$. At fixed $p$ minimize $G=\Phi-\ang p v$. A sweep minimizes first over $(y,s)$ with $x^0$ fixed and then over $x$ at the new $(y,s)$. We show contraction independent of the smallest budget weight. For one scalar summand the Hessian quadratic form obeys
+\[
+ 2B\,dq^2+4q\,dq\,dB+96\,dB^2/B
+          \ \ge\ B\,dq^2+92\,dB^2/B .
+\]
+Thus $G$ is convex. In this subsection write $P_{ij}=(P_0)_{ij}$, $Q_{aj}=(Q_0)_{aj}$.
+
+Let $v=(x,y,s,1)$ be the point after a sweep. Set $d_j=|x_j-x_j^0|$, $X_j^0=x_j^0+\sigma$. The decrease in the $x$ step alone is at least
+\begin{equation}\label{eq:dec}
+ E=\sum_{ij}P_{ij}Y_i d_j^2+\sum_j r_j\,\frac{d_j^2}{X_j+X_j^0}.
+\end{equation}
+Indeed, expand from the new constrained minimizer toward the old point. The linear term is nonnegative. The integrated Hessian bound uses $X_j(t)\le X_j+X_j^0$ on the segment, the prefactor two in $\Phi$, and $\int_0^1(1-t)\,dt=1/2$. Unallocated entropy has curvature coefficient $96$.
+
+Let $v_*$ minimize $G$ and put $t_i=|y_i-y_{*,i}|$, $e_a=|s_a-s_{*,a}|$. Expand from $v$ toward $v_*$. Beyond the first-order term the curvature contributes at least
+\[
+ 92\sum_i\frac{t_i^2}{Y_i+t_i}
+        +\frac23\sum_{aj}Q_{aj}X_j e_a^2 .
+\]
+For the second term use $X_j(t)\ge(1-t)X_j$ and $\int_0^1(1-t)^2\,dt=1/3$. The new $x$ obeys its first-order inequality, whereas $y,s$ obey theirs at $x^0$. Changing $x^0$ to $x$ perturbs their gradients by at most $4\sum_j P_{ij}d_j$ and $4\sum_j Q_{aj}d_j$. Thus
+\begin{align*}
+ G(v)-G(v_*)\le {}&
+ 4\sum_{ij}P_{ij}d_j t_i+4\sum_{aj}Q_{aj}d_j e_a\\
+ &-92\sum_i\frac{t_i^2}{Y_i+t_i}
+       -\frac23\sum_{aj}Q_{aj}X_j e_a^2 .
+\end{align*}
+For $d=|X-X^0|\le1$, $0\le t,e\le2$, use
+\[
+ 4dt\le8\,\frac{t^2}{Y+t}+4Yd^2,\qquad
+ 4de\le \tfrac12 Xe^2+24\,\frac{d^2}{X+X^0}.
+\]
+For the first inequality split at $t=Y$, for the second at $d=X$. In the smaller cases use Young's inequality and $Y+t\le2Y$ or $X+X^0\le3X$. In the larger cases $Y+t\le2t$ or $X+X^0\le3d$ suffices. Summing with the row and column bounds gives $G(v)-G(v_*)\le24 E$. Hence
+\[
+             \mathrm{gap}_{\rm new}\le \tfrac{24}{25}\mathrm{gap}_{\rm old}.
+\]
+The initial gap at any feasible point is polynomial in $N$, since prices in \eqref{eq:extra} are sums of polynomially many bounded products. Therefore $O(\log(N/\gamma))$ sweeps suffice.
+
+\newpage
+\subsection{Parallel implementation of the oracle}
+In these formulas $p^x,p^y,p^s$ are the coordinate blocks of $p$. At fixed $x^0$, each $s_a$ minimizes a scalar quadratic with curvature $4\sum_j Q_{aj}X_j^0$. Divide $p^s_a$ by this curvature and clip to $[-1,1]$ when it is positive. When it vanishes, maximize the linear term on the interval. The $y_i$ update on $[0,1]$ uses a common multiplier $\mu$ for the simplex. Its scalar derivative is
+\[
+  2\sum_j P_{ij}(x_j^0)^2+192(1+\log Y_i)-p^y_i+\mu.
+\]
+At the new $y,s$, use a separate nonnegative multiplier $\lambda_J$ for each budget. The scalar derivative for $x_j$, $j\in J$, is
+\[
+  4x_j\sum_i P_{ij}Y_i+2\sum_a Q_{aj}s_a^2+
+       192 r_j(1+\log X_j)-p^x_j+\lambda_J r_j.
+\]
+For fixed multipliers find the clipped minimizers on $[0,1]$ by monotone bisection. Their weighted sums are nonincreasing in their multiplier. For a budget take zero if feasible and otherwise bisect for equality. For the simplex use both signs. The shift and the positive weights bound all required multiplier intervals by a polynomial. The derivatives have polynomial upper slope and inverse-polynomial lower slope, so the clipped minimizers are polynomially Lipschitz in the multipliers.
+
+\lead{Accuracy of the solves}
+For any inverse-polynomial $\nu$ we can return feasible block solutions with first-order inequality error at most $\nu$ against every comparator in that block. Bisect to sufficiently small inverse-polynomial tolerance. If a computed sum is within evaluation tolerance of its target, stop and adjust it. Use prefix sums over available coordinate room to remove a simplex discrepancy. Scale down an overfull budget. Since $r_j^{-1}$ is polynomially bounded these changes can be made arbitrarily small at logarithmic cost in inverse tolerance. The approximate multiplier conditions, including the multiplier times the final slack, imply the desired first-order inequalities. For $s_a$ one may also bisect to derivative tolerance, avoiding division by a small curvature.
+
+With these errors the decrease bound \eqref{eq:dec} loses $O(\nu)$, and the upper bound on the new gap becomes $24E+O(\nu)$. Taking $\nu$ a sufficiently small constant times $\gamma$ preserves the logarithmic sweep count. Price accumulation is also stable for this analysis. A price error of at most $\kappa$ in $\ell_1$ changes every oracle objective by at most $\kappa$ since $\nm v_\infty\le1$. Compare to the exact cumulative sum of $Jw_t$ for the \emph{computed} iterates. Inverse-polynomial per-step arithmetic error suffices to keep its discrepancy below any desired small multiple of $\gamma$. One may halve the internal accuracy targets to absorb it in \eqref{eq:rate}.
+
+Each sweep uses sparse products, reductions and scalar bisections. Its work is $\wt O(S)$ with polylogarithmic depth. The sweep count and \eqref{eq:rate} prove Lemma~\ref{lem:game}. \hfill$\square$
+
+\lead{Application to preprocessing}
+When $g\ne0$, retain the averaged $y,s$ as well as $\bar x$. If $V(\bar x)<\delta$, \eqref{eq:gap} gives $\max_{\cX}L<2\delta$. At every zero-residual point the affine function $L$ agrees exactly with $g^\top x$, including points outside the box. Section~\ref{sec:boot} exploits this last fact on the lift of a unit path.
+
+
+\newpage
+\section{Obtaining the approximation guarantee}\label{sec:outer}
+\lead{Positive lengths}
+For accuracy $\theta\in(0,1]$ set $\eta=\theta/8$. If $d=0$, return zero. Let $D_0=\nm d_1/2$. For $0<D_0<1$, replace $d$ by $d/D_0$ and the capacities by ones, restoring the factor $D_0$ on output. This preserves the optimum up to scaling, since deleting directed cycles from an optimal flow leaves edge loads at most $D_0$. In the normalized instance
+\[
+ 1\le D_0\le\opt\le\sum_e u_e\ell_e .
+\]
+Here $D_0$ denotes the updated mass. The lower bound follows by the triangle inequality applied to the incidence matrix. Let $J=2^{\lceil\log_2(1/\eta)\rceil}$. Use the dyadic grid $2^i(1+j/J)$ for $i\ge0$ and $0\le j<J$, up to the first power of two covering the upper bound. Consecutive ratios are at most $1+\eta$. An index gives its value by quotient and remainder. The grid is never scanned. For a trial budget $T$, use the following procedure with $\mathrm{Improve}$ from Section~\ref{sec:reduction}.
+\begin{enumerate}[nosep]
+\item Route $d$ on a spanning forest to get $f_0$. This has polynomial congestion and cost.
+\item Set $s$ to the smallest power of two at least $\max\{1,a(f_0)/4,c(f_0)/(4T)\}$.
+\item Use $\eta_s=1/4$ for $s>1$ and $\eta_1=\eta$. Compute $f_1=\mathrm{Improve}(f_0,s,T,\eta_s)$. Fail the trial if a call fails or if $Bf_1=d$, $a(f_1)\le(1+\eta_s)s$, $c(f_1)\le(1+\eta_s)sT$ do not all hold.
+\item If $s=1$ return $f_1$. Otherwise put $s\gets s/2$, $f_0\gets f_1$ and repeat step 3.
+\end{enumerate}
+The previous output is a valid starting flow since $2(1+1/4)\le 4$. This takes $O(\log N)$ steps. All trials with $T\ge\opt$ succeed on the event that the routing primitives succeed.
+
+Binary search the grid, storing a successful upper index and a failed lower index (initially a sentinel below the grid). A failure implies $T<\opt$, and a success stores a verified solution. At adjacent indices the stored budget is at most $(1+\eta)\opt$ even if trial behavior below $\opt$ is nonmonotone. Thus the final cost factor is at most $(1+\eta)^2\le1+\theta$ and congestion at most $1+\theta$.
+
+
+\lead{Zero lengths}
+For the original accuracy $\eps$ take $\theta=\eps/16$ and $\rho=\eps/64$. Run the following two procedures with time limits and keep the cheapest verified routing with congestion at most $1+\eps$. Check component balance before each call.
+\begin{enumerate}
+\item Give zero edges length one, and multiply all positive lengths by an integer $M\ge\sum_e u_e/(\theta\rho)$. Use the positive-length algorithm at accuracy $\theta$. Its original cost is at most $(1+\theta)(\opt+\theta\rho)$, which suffices when $\opt\ge\rho$.
+\item Contract the components of zero edges, summing the demands, and solve on the remaining positive edges with their original capacities at accuracy $\theta$. Ignore self-loops. Lift the resulting flow $p_+$ on the corresponding edges, setting all other entries to zero. If its cost exceeds $2\rho$, discard this branch. Otherwise route
+$(d-Bp_+)/(1+3\rho)$
+on the zero edges using unit lengths, original capacities, and accuracy $\theta$. Multiply this flow by $1+3\rho$ and add it to $p_+$.
+\end{enumerate}
+If $\opt\le\rho$, the contracted optimum is at most $\opt$, so the second branch has $c(p_+)\le(1+\theta)\opt$. To see feasibility of its last call, compare $p_+$ with the positive-edge part $f^*_+$ of an optimum. Their difference has $1$-norm at most $3\rho$, and its divergence sums to zero on each zero component. This divergence can be routed on a spanning forest of those components with edge loads at most $3\rho$. Adding that adjustment with the appropriate sign to the zero part of the optimum proves feasibility after scaling. The congestion is at most $(1+3\rho)(1+\theta)\le1+\eps$. This includes the case $\opt=0$.
+
+
+
+\lead{Counting accurate calls}
+Only the $s=1$ call in each trial uses the final accuracy. There are $O(\log(J\log N))=O(\log N)$ trials and at most three positive-length instances. Choose $M$ at the ceiling of its lower bound. This affects the number of length scales only logarithmically. Thus the two lemmas imply the theorem.
+
+\newpage
+\section{Construction of the graph representation}\label{sec:graph}
+For the rest of the proof assume positive integral lengths. The construction draws on the forwarding argument of Haeupler et al.\ \cite{emu} and uses parallel flow decomposition \cite{ak}. It stores stars whose centers can redistribute a zero-sum vector of signed flows, with an additional procedure to turn arbitrary prices on their spokes into prices on input edges. This lets a separating certificate for a larger system certify a statement about every short path in the original graph.
+
+Only the auxiliary boxes will grow with the approximation factor of the earlier scales. Every new matching is extracted from an actual flow in the input graph. The distinction between one label and its many ports in Section~\ref{sec:stars}, the accounting in \eqref{eq:bill}, and the separating certificate in Section~\ref{sec:boot} are the key steps.
+
+All graph structures have size $\wt O(m)$. Positive input weights and their reciprocals are polynomially bounded in $N$. Section~\ref{sec:finish} discusses grids and precision.
+\lead{Two ways of measuring a flow}
+The load of a path family counts every traversal before cancellation. For a graph with capacities $u$, a linear map from signed imbalances to signed edge flows will only be used on its stated domain. The two estimates required of a router with terminal weights $A$ and length scale $R$ are
+\begin{equation}\label{eq:router}
+ \max_e |f_e|/u_e\le \pl\,\alpha,\qquad
+ c(f)\le \pl\,R\mass b,\qquad |b|\le\alpha A .
+\end{equation}
+Here $b$ sums to zero separately in each designated group of terminals. When terminals are at physical vertices we require $Bf=b$ after aggregation. The estimates must hold together. A small inverse-polynomial residual can always be completed on a forest, with the precision chosen before the computation. Below we also describe exact linear completions.
+
+\lead{Order of construction}
+\begin{enumerate}
+\item Section~\ref{sec:weak} gives a primitive that forms groups supporting \eqref{eq:router}. It uses a test that either matches terminal mass or certifies that the remaining terminals are far. A small exceptional set is allowed.
+\item Section~\ref{sec:unit} instantiates the test by blocking flows on unit graphs for polylogarithmic radii. Section~\ref{sec:lift} then constructs a sparse linear system for short closed walks. Its errors can be repaired explicitly.
+\item Section~\ref{sec:stars} uses the same grouping primitive, now with a weighted test, to build a graph of stars at one length scale. The test is temporarily an assumption.
+\item Sections~\ref{sec:unroll}--\ref{sec:boot} implement the weighted test at scale $R$ using only stars from scales strictly smaller than $R$ and the unit-graph construction. This closes the induction. A final use of the system gives Theorem~\ref{thm:main}.
+\end{enumerate}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+\draw[muted!40,thick] (0,0)--(13.2,0);
+\foreach \x in {0,1.1,...,13.21}{\fill[muted!60] (\x,0) circle(1.7pt);}
+\draw[accent,very thick] (0,0)--(1.65,1.04)--(3.3,0);
+\draw[accent,very thick] (9.9,0)--(11.55,1.04)--(13.2,0);
+\draw[ink,very thick] (3.3,0)--(9.9,0);
+\foreach \x in {0,3.3,9.9,13.2}{\fill[ink] (\x,0) circle(2.6pt);}
+\foreach \x in {1.65,11.55}{\fill[accent] (\x,1.04) circle(3pt);}
+\node[accent] at (1.65,1.38) {Star center};
+\node[accent] at (11.55,1.38) {Star center};
+\node[ink] at (6.6,.38) {Original subpath passed on};
+\node[muted] at (3.3,-.33) {Target};
+\node[muted] at (9.9,-.33) {Target};
+\node[muted] at (0,-.33) {Source};
+\node[muted] at (13.2,-.33) {Sink};
+\end{tikzpicture}\par
+\parbox{.94\linewidth}{\small\color{muted}\textbf{A single stage.} Each end can take two spokes. A failed request can move its target closer to the endpoint before the stage ends. The part passed on is always a subpath of the input path.}
+\end{center}
+\lead{Positive prices}
+For later use record a simple implication. Suppose for every nonnegative vector $p$ on the available auxiliary edges we can produce nonnegative input tolls $t$ such that
+\begin{equation}\label{eq:pull}
+ u^\top t\le K w^\top p,\qquad
+ \min_{z\in\mathcal Z(P)} p^\top |z|\le \sum_{e\in P}t_e .
+\end{equation}
+Here $w$ are auxiliary capacities and $\mathcal Z(P)$ are finite choices of a representation of $P$, all obeying any separately stated length bound. For any path family of congestion $\alpha$, fractional choices with aggregate absolute load at most $K\alpha w$ exist. Otherwise the compact convex set of attainable aggregate loads is disjoint from the downward box at $K\alpha w$. A strict separating functional must be nonnegative. Its minimum on attainable loads is at most $\alpha u^\top t$, a contradiction. One may also use traversal counts in place of $|z|$. This argument is only for existence. Computing $t$ from $p$ will be essential.
+
+\section{Grouping terminals by partial matchings}\label{sec:weak}
+There is a finite set of labels with masses $A_i>0$, of total $M$. A label can have several ports connecting it to input vertices. Each port belongs to one label and has a capacity. In the simplest case a label is just a vertex. A test between two disjoint subsets of labels has the following possible answers.
+\begin{itemize}
+\item A fractional matching of mass at least $\zeta M$ between the subsets, respecting $A$. It comes with paths between the chosen ports in the original graph. Their congestion, including at ports, is $\pl$ and each has length at most $\pl R$. Paths may be stored as a directed acyclic graph of concatenations. One can push signed amounts on the matching edges down to the original edges and port incidences in fast bounds.
+\item An exceptional set of labels, and a separation certificate. For the unit case the certificate deletes edges. For the weighted case it increases lengths and can disable some ports. After these changes, no nonexceptional tested pair is close. Closeness means that some enabled ports are connected by a path of length at most a specified threshold. Additional changes only decrease the set of close pairs.
+\end{itemize}
+Throughout $1/\zeta=\pl$. We will make the exceptional mass and certificate cost per test smaller than the desired final allowances divided by $2\lceil\log_2(2N^c)\rceil$, where $N^c$ bounds the number of labels. Only tests in the last round need certificates.
+
+\begin{lemma}[Grouping with exceptions]\label{lem:weak}
+For any $\xi$ with $1/\xi=\pl$ and $0<\xi\le1/10$, a polylogarithmic number of tests and fast additional work give disjoint groups of good labels, omitting mass at most $\xi M$, such that any two close good labels are in the same group after the final certificates. Their combined certificate cost is within the specified allowance. There is an explicit fast router on the groups satisfying \eqref{eq:router}, using the original graph and the ports. A label with several ports is a junction where the signed balance is imposed. The sum of absolute port traffic is bounded by $\pl\mass b$ and each port has load at most $\pl\alpha$ times its capacity.
+\end{lemma}
+
+\subsection{A weighted graph partition with a small exception}
+We supply a proof of the particular partition routine needed here. In a graph on the labels with edge weights $w_{ij}$ and $\sum_{j\ne i}w_{ij}\le D A_i$, $1\le D=\pl$, we need a partition cutting weight at most $\nu M$, where $1/\nu=\pl$. In each part we want a core excluding at most $\rho$ of its mass, for $1/\rho=\pl$ and $\rho\le1/100$. Core imbalances must be routable in that part with edge load at most $\pl\alpha w_{ij}$ and total absolute traffic at most $\pl\mass b$.
+
+Use a recursive partition. On a current set $S$ use the reversible transition matrix $P$ with off-diagonal entries $w_{ij}/(2DA_i)$ inside $S$, filling the diagonal to row sum one. Write $M_S=\sum_{i\in S}A_i$. With $H$ the entropy in natural units, let $p_i$ be row $i$ of $P^t$. Then
+\begin{equation}\label{eq:entropy}
+ \sum_i A_i\left[H((P^{t+1})_i)-H(p_i)\right]
+ \ \ge\ \frac{c_0}{D}\sum_{\{i,j\}\subset S} w_{ij}\mass{p_i-p_j}^2
+\end{equation}
+for an absolute $c_0>0$. Indeed the entropy gain over the average of the entropies of a mixture is the average relative entropy to the mixture. Pinsker's inequality and the triangle inequality lower bound it by a constant times the expected squared distance between two independent constituents. One of them is $p_i$ with probability at least $1/2$. The averages of the old entropies sum to the old weighted entropy by stationarity.
+
+Choose $t$ uniformly from $0,\ldots,T-1$ with $T=\pl$ sufficiently large. Summing \eqref{eq:entropy} bounds the expected weighted sum of squared differences by $O(D M_S\log N/T)$. The following random partition has, with high probability, within-cell row distances at most $1/10$ in $\ell_1$ and expected cut weight $O(D M_S\sqrt{\log N/T}\log^2 N)+N^{-C}M_S$ for any prescribed constant $C$.
+
+
+In one coordinate multiply $P^t$ by a vector of independent standard Cauchy variables and bin the entries in intervals of width one with a common random offset uniform in $[0,1]$. Use the tuple of $O(\log N)$ independent bins. The difference for rows at distance $d$ is distributed as $dZ$ for standard Cauchy $Z$, by its characteristic function $\exp(-|s|)$. For $d>1/10$ one coordinate separates with constant probability. The probability of separation is at most $\mathbb E\min(1,d|Z|)\le O(d\log N)+N^{-C-2}$ by truncating at $N^{C+2}$. Union bounds and Cauchy--Schwarz give both assertions. All coordinates use sparse matrix-vector products.
+
+Set $L=O(\rho^{-1}\log N)$ large enough that $(1-\rho)^L M$ is below the least positive weight. Choose $T$ making the expectation at most $\nu M_S/(4L)$. Repeat independently $O(\log N)$ times and keep a partition with cut weight at most $\nu M_S/L$. Markov's inequality ensures success with high probability. If one cell $W$ has mass at least $(1-\rho)M_S$, keep the \emph{whole} part $S$, designating $W$ its core. Otherwise recurse on the cells. The depth is at most $L$, and the total cut weight is at most $\nu M$. Calls at one depth use disjoint graphs.
+
+\lead{Routing inside a part}
+For $i\in W$, the probability of leaving $W$ at the end of the $t$ steps is at most $\rho/(1-\rho)+1/20$, by stationarity and closeness to the average row on $W$. On $W$ use the transition $Q$ that returns to the starting point if the endpoint is outside $W$. Its rows have pairwise total variation distance less than $1/2$, by the preceding bound and the triangle inequality. Thus $\mass{b^\top Q}\le\mass b/2$ on zero-sum vectors, by writing them as differences of two equal masses. The bound $|b|\le\alpha A$ persists by reversibility. For routing, send the signed masses along the accepted walks and leave the rejected mass in place, choosing the sign of the resulting flow to realize the desired divergence. At step $j=0,\ldots,t-1$ the signed amount on $i\to k$ is
+\[
+        (b^\top P^j)_i P_{ik}\,(P^{t-1-j}\one_W)_k ,
+\]
+where $b$ is extended by zero. This uses only sparse products. Each directed off-diagonal load in one step is at most $\alpha w_{ik}/(2D)$, and total absolute traffic is at most $\mass b$ per step. Iterating for $O(\log N)$ rounds leaves at most $N^{-C}\mass b$ imbalance. Each core lies in one connected component since its rows overlap. Route the remainder on a forest there. Choosing $C$ large compared to the polynomial weight bounds gives the claimed estimates. A singleton needs no routing.
+
+\subsection{Using the partition to choose the tests}
+\begin{proof}[Proof of Lemma~\ref{lem:weak}]
+Maintain the union of the matchings obtained so far, on the labels. Also maintain row distributions initially $p_i=\mathbf e_i$. After obtaining a matching $m_{ij}$, replace the rows simultaneously by the lazy mixture with off-diagonal transition $m_{ij}/(2A_i)$ and diagonal completing each row. The matrix of all current rows is a product of these sparse matrices in reverse chronological order. We never form the dense product.
+
+At a new round apply the partition routine to the union with $\rho\le\xi/8$, $\nu\le\xi/100$, and $D$ the number of rounds so far plus one. Discard labels outside the cores and labels whose current row puts more than $1/4$ of its mass outside its whole part. For a random starting point of law $A/M$, the chance of ever crossing a part boundary in the product is at most the total crossing weight divided by $M$. This follows by stationarity at every step, summing the probabilities over all matchings. The second discard therefore costs at most $4\nu M$. The probabilities of staying in the starting part can be computed by multiplying the same matrices restricted to the diagonal blocks, applied to $\one$. We may discard according to this stronger test, with the same bound.
+
+Give distinct parts distinct binary codes. Test the surviving labels with bit zero against those with bit one, for every bit, stopping the round on the first returned matching. Every matched pair has row distance at least one in $\ell_1$, as each has at least $3/4$ probability in its own part. The mixture calculation of \eqref{eq:entropy} increases weighted entropy by $\Omega(\zeta M)$ in this round. Entropy is at most $M\log(N^c)$, so some round terminates with certificates for every bit within $O(\log N/\zeta)$ matching rounds. No partition parameter enters this bound.
+
+Take the union of the last certificates and omit all their exceptional labels. Surviving close labels have identical codes. Use the core routing inside each part with zero demand at the extra discarded vertices. Expand a signed flow on an edge of the union proportionally among its matching occurrences, then along their stored paths. Congestion sums over only polylogarithmically many matchings. The length and port traffic bounds follow from total absolute traffic in the partition routine. This proves the lemma.
+\end{proof}
+
+\section{Short paths in a unit graph}\label{sec:unit}
+Let $J$ have unit lengths and capacities $u$. Here all radii and reciprocal cost parameters are $\pl$. For $S\subseteq E(J)$ write $\dgr_S$ for the vector of capacitated degrees. We say $(A,F)$ supports radius $r$ if every list of ordered pairs with endpoint load at most $\alpha A$ and distances at most $r$ in $J\setminus F$ admits a fast aggregate routing in $J$ with congestion at most $\pl\alpha$ and total absolute traffic at most $\pl$ times the mass of the list. We require the divergence of the list, and allow the router to forget the identities of individual pairs.
+
+\lead{Blocking operation}
+To match a left supply to a right supply within $r$ steps in a specified subgraph, make layers $0,\dots,r$, with both orientations of each edge from layer $j$ to $j+1$ of capacity $M_0 u_e$ per copy. Include waiting arcs of capacity exceeding all supply and source and sink arcs with the prescribed amounts. Use the integral blocking-flow algorithm of \cite[Lemma 7.2]{hhs}. The saturated internal copies project to a set of cost at most $r V/M_0$, where $V$ is the mass matched. Every path of length at most $r$ between unsaturated ends hits this set by padding with waiting. The load of the matching in $J$ is at most $2rM_0 u$. An explicit sparse path list can be obtained one layer at a time by intersecting consecutive intervals of incoming path masses with intervals of outgoing arc flows at each vertex. Each layer increases the number of fragments by at most its arc count. This takes fast bounds even if each path is written in full.
+
+\begin{lemma}[Static deletion]\label{lem:static}
+For $0<q<1$ one can obtain $(A,F)$ supporting radius $r$ with $u(F)\le q\mass A$ in fast bounds.
+\end{lemma}
+\begin{proof}
+Apply Lemma~\ref{lem:weak} with exceptional fraction $1/32$, radius $2r$ and final deletion cost at most $q\mass A/4$. Use the blocking operation on the tested labels. If mass $\zeta\mass A$ is matched, return the matching. Otherwise discard saturated left and right terminals and delete the projected saturated copies. The discarded mass is at most $2\zeta\mass A$. Taking $\zeta$ small enough and $M_0$ large enough for all final bit tests gives the allowances, with $1/\zeta,M_0=\pl$.
+
+Call the omitted terminals bad. In the remaining graph match bad to good at radius $r$ by the blocking operation, deleting saturated copies at further cost at most $q\mass A/4$. Let $S$ be the saturated good terminals. Recurse with weights on all bad terminals and on $S$, keeping their original masses. Their total weight is at most twice the bad mass. The recursive call can use all of $J$. Union the deletions. Geometric summation gives the cost bound and there are $O(\log N)$ rounds.
+
+For routing, normalize $\alpha=1$. Good--good pairs are in one group. Pass bad--bad pairs down. For a mixed pair, split its bad incidence according to matched and unmatched mass available there. Unmatched portions can only face saturated good terminals, so pass them down. Move matched portions to their good mates. Each mate is within $2r$ of the other good end in the graph before the last blocking deletion, so both are in one group. Route their aggregate with the good--good pairs at load at most $2A$. The recursive list is a sublist with reduced masses and no inflation of the endpoint bound. Matching paths and routers contribute additively. All splits use interval intersections or proportional scaling. No recursive call needs the moved pairs.
+\end{proof}
+
+
+\subsection{Online insertions in a balanced tree}
+The following refinement avoids a factor exponential in the number of insertions. Start empty and receive $k=O(\log N)$ batches of terminal mass. After each prefix we need support at radius $r$ for all mass inserted, adding deletions of cost at most $q$ times the \emph{new} mass. Batch weights are integral on a common grid. Use a complete binary tree of height $d=\lceil\log_2 k\rceil$ with one leaf per time and padding on the right. At a node with requested radius $s$ the left child is built at $2s$ and the right at $s$. Use a per-node allowance $\lambda=q/(4\cdot 2^d)$ per arriving unit. A leaf uses Lemma~\ref{lem:static} at parameter $\lambda$.
+
+While the left interval is active, insert only there. When it finishes, freeze its total mass $A$ and deletion set $F_L$. On each right arrival $B'$ perform the blocking operation from $B'$ to the remaining unused capacity of $A$ at radius $s$ in $J\setminus F_L$, using $M_0=\lceil s/\lambda\rceil$. Add its saturated internal edges to the node deletions. Pass $B'$ to the right child together with exactly the \emph{newly used} mass at each left terminal. At saturation the right child has received the whole terminal weight. This is important because the last batch can be arbitrarily small compared with the terminal it finishes saturating.
+
+Total transmitted mass is at most twice the arrival at each tree edge, so the incremental cost is at most $\lambda(1+2+\cdots+2^d)\mass{B'}\le q\mass{B'}$. Union all child and node deletions. For any prefix, each unmatched right unit can only see, within distance $s$ after the deletions, left vertices already saturated by the time it arrived. Its matching edge, if matched, leads to a left terminal at distance at most $s$ in $J\setminus F_L$, regardless of later deletions.
+
+For the support proof split incidences by their origin. Send right--right pairs and unmatched-right to left pairs to the right child. The extra incidences on saturated left vertices are covered by the received copies of their weight. For the remaining mixed pairs, move the right end over its stored matching. Send the resulting pairs and left--left pairs to the left child. Distances there are at most $2s$ in $J\setminus F_L$, and the endpoint bound inflates by at most two. Stored matching congestion at one node is at most $2sk M_0$. The depth is $d=O(\log\log N)$, so the radii, congestion and traffic factors are all polylogarithmic. In particular the two child lists partition the input \emph{mass}. The height, number of nodes and number of batches at each node are polylogarithmically bounded.
+
+To control list size, first split endpoint incidences according to the weights of the two children, then charge only mixed right incidences to matching paths or unused mass by interval intersections. Splitting the two ends against two types increases list size by at most four. At a vertex the second split adds only the number of available path fragments plus one. Thus at most a constant factor per tree depth and an additive polylogarithmic multiple of the stored data are needed. This also works if the same vertex has several origins.
+
+\begin{lemma}[Nested sets]\label{lem:nest}
+For a specified $r=\pl$ there are fast constructible nested sets
+\[
+ E(J)=S_0\supseteq S_1\supseteq\cdots\supseteq S_k=\varnothing,\qquad k=O(\log N),
+\]
+such that $(A_i,S_i)$ supports radius $r$, with $A_i=\dgr_{S_{i-1}}$.
+\end{lemma}
+\begin{proof}
+Scale to integer units. Choose $k$ so $2^{-k}\mass{\dgr_{E(J)}}<1$, and put $q=1/(4k)$. Start with $B_1=\dgr_{E(J)}$. In round $j$ insert $B_j$ into structures $1,\ldots,j$ (start number $j$ now), and let $D_j$ be the union of all newly deleted edges. Use $B_{j+1}=\dgr_{D_j}$. Then $\mass{B_{j+1}}\le2kq\mass{B_j}$, so $D_k$ is empty. Set $S_i=\bigcup_{j\ge i} D_j$ for $i\ge1$. The final weight at structure $i$ is $\sum_{j\ge i} B_j\ge A_i$, and its own deletions are contained in $S_i$. Extra deletions restrict only the pairs under consideration. Routing still uses all of $J$.
+\end{proof}
+
+\section{A sparse lift of short closed walks}\label{sec:lift}
+Let $H$ be any graph with positive lengths $l$ and capacities $v$, and $h=\pl$ a hop bound. This construction also allows auxiliary vertices. At each power of two $D$ up to the first covering the largest length, take the unit graph $J$ on edges of length at most $D$. Construct Lemma~\ref{lem:nest} at radius $r=O(kh^2\log N)$ with a sufficiently large absolute constant. Edge $e$ has level $i$ when $e\in S_{i-1}\setminus S_i$.
+
+\lead{Independent sets of partitions}
+For each level $i$ partition $J\setminus S_i$ into sets of weak diameter at most $r$ so a fixed radius-$h$ ball is contained in one part with probability at least $1-1/(4kh)$. For example, draw independent exponential shifts of rate $1/(32kh^2)$ at the vertices. Assign each vertex $x$ to a maximizer of shift minus distance to $x$. The probability that the top two scores at $x$ differ by at most $2h+2$ is at most $1-\exp(-(2h+2)/(32kh^2))$. To see this, condition on all shifts except a potential winner's. Given that it wins, the exponential tail guarantees a further gap $2h+2$ with at least the complementary probability. Sum over winners. Round shifts down to integers and break ties consistently. Cap at $r/2$ with negligible tail probability. This preserves the asserted padding and diameter bounds. Flooding for $O(r)$ unit steps computes the partition.
+
+One stack consists of one partition at every level. Repeat independently $O(h\log N)$ times. A fixed closed walk of at most $h$ steps has at most $kh$ maximal cyclic runs of edges at level at most $i$, over all $i$. Each run lies in such a ball in $J\setminus S_i$. With probability at least $1/2$ all runs are contained in parts of their respective partitions. A union bound over at most $(2|E(H)|+2)^{h+1}$ walks shows that with high probability \emph{every} short closed walk succeeds in some stack. This is an existence statement requiring no enumeration.
+
+\lead{Copies and equations}
+Inside one stack the block of vertex $x$ at level $i$ is its suffix of partition names from $i$ through $k$. Each block has one parent obtained by dropping its first name. Make one copy per vertex and level. Include a horizontal copy of a level-$i$ edge in that level if its endpoints have equal block, of box weight $v_e$. Join each copy to its parent at the same vertex by a vertical edge of weight $A_{i+1}(x)$, omitting zero weights. Every edge at this scale has price $D$. These are all the variables of the lift, denoted collectively by $z$, with box weights $w$ and prices $p$. Let $Pz$ sum horizontal copies on $H$. Use two types of rows $r_j$ with weights $b_j$.
+\begin{itemize}
+\item the divergence at a level-$i$ copy of $x$, with weight $A_i(x)$, omitting isolated copies,
+\item the signed sum on each nonempty bundle of vertical edges from a block to its parent, with weight the sum of their box weights.
+\end{itemize}
+Write $C_jz=r_j(z)/b_j$ and $D_jz=D\,r_j(z)$, using $\mathcal D$ for the matrix of the latter rows. The matrices satisfy
+\begin{equation}\label{eq:width}
+ |P|w\le\pl v,\quad |C|w\le3\one,\quad l^\top|P|\le p^\top,\quad
+ \one^\top|\mathcal D|\le3p^\top.
+\end{equation}
+Indeed each vertex copy has horizontal, upward and downward weights each at most $A_i(x)$. Each column occurs in at most three unnormalized rows. Sorting suffixes constructs the entire lift in fast bounds.
+
+\lead{Lifting and tolls}
+Use the least dyadic $D$ covering the largest length on a short walk, and any successful stack. Each step lifts horizontally, because its endpoints agree at all levels at or above its own. Two consecutive steps agree at all levels at or above the higher of their levels. Join them vertically at their shared vertex. This is closed, so every row vanishes, including the bundle sums by summing divergences over a subtree. Its price is at most $kD$ times the number of steps.
+
+For any nonnegative auxiliary tolls $\pi$, add every horizontal toll to its underlying edge. At each vertex add the toll on its vertical edge from level $i$ to $i+1$ to every incident edge in $S_i$. Do this in every stack and scale, obtaining $\tau$ with
+\begin{equation}\label{eq:shortprice}
+ v^\top\tau\le w^\top\pi.
+\end{equation}
+A vertical traversal can be charged to the incidence of the higher step, at most once per incidence per level boundary. Thus the price in $\pi$ of each lifted walk is bounded by its traversal toll in $\tau$. This proves \eqref{eq:shortprice} also has the desired pathwise meaning.
+
+
+\lead{Repair}
+For arbitrary $z$, let $\alpha=\nm{Cz}_\infty$ and $\beta=\mass{\mathcal Dz}$. Zero every vertical bundle sum $r$ by subtracting from its edges amounts of that sign totaling $|r|$, each at most $\alpha$ times its weight. This is possible by the bundle row and uses prefix sums. The horizontal projection stays fixed. Every block now has zero total divergence. The remaining vertex divergences have magnitudes at most $3\alpha A_i(x)$ and sum of magnitudes weighted by scale at most $3\beta$ since each change affects two ends. Pair opposite signs in each block by interval intersections. Within a level and stack those pairs meet Lemma~\ref{lem:nest} at radius $r$. Summing the resulting signed routings on $H$ gives a fast correction $q$ with
+\begin{equation}\label{eq:repair}
+ B_H(Pz+q)=0,\qquad a_H(q)\le\pl\alpha,\qquad c_H(q)\le\pl\beta .
+\end{equation}
+The cost bound uses $l_e\le D$ on the entire graph used to repair a scale.
+
+\section{Stars for one length scale}\label{sec:stars}
+Fix $R\ge1$ and the original graph $G$. In this section assume the following test on $G$, implemented in Section~\ref{sec:boot}. The total weight of labels is $M$. Each label has one or more ports at physical vertices, with capacities $a_p$. A label with several ports is one terminal, with its own weight independent of those capacities. Given disjoint left and right subsets and a small inverse polylogarithm $\sigma$, return one of the following.
+\begin{enumerate}
+\item A matching as in Section~\ref{sec:weak} of mass at least $\zeta M$ for $\zeta=\Omega(\sigma)$, with congestion $O(1)$ and path lengths $O(R/\zeta)$.
+\item Omitted labels of mass at most $\sigma M$, disabled ports of total capacity at most $\sigma M$, and tolls $t\ge0$ on $G$ with $u^\top t\le\sigma M$. Between any remaining tested labels, every path of length at most $16R$ between enabled ports has toll at least one.
+\end{enumerate}
+We include the empty path when ports coincide. No augmented graph is used in measuring the lengths of paths in the test.
+
+\begin{lemma}[Stars at one scale]\label{lem:stars}
+The test gives a fast construction of a collection of stars $H_R$ on the original vertices and fresh centers, with spoke capacities $v$ and spoke lengths $R$. It has the following properties.
+\begin{enumerate}
+\item Any signed spoke vector balanced at the centers can be realized on $G$ with the same divergence at original vertices, with congestion and total cost each inflated by at most $\pl$. The realization is fast.
+\item For any nonnegative tolls $\pi$ on spokes one can compute $t\ge0$ on $G$ in fast bounds, with $u^\top t\le v^\top\pi$. For every nonempty path $P$ of original length at most $R$ there is a walk between its endpoints using $O(\log N)$ spokes with toll at most $t(P)$.
+\end{enumerate}
+The factors depend on the \emph{output guarantees} of the test and on logarithms only.
+\end{lemma}
+
+\subsection{One stage of forwarding}
+Start with $A=\dgr_{E(G)}$. We describe a stage for mass $A$, creating some stars and a smaller vector $A'$ to be used in the next stage. Zero masses are omitted. Fix $\eta_0=10^{-4}$. Apply Lemma~\ref{lem:weak} to labels at the vertices, with one port of capacity $A(x)$ each, taking the final exceptional, disabled and toll allowances each at most $\eta_0\mass A$. A disabled vertex port makes its label bad. Let $E$ denote the vector of bad weights, so $\mass E\le2\eta_0\mass A$. All other vertices of positive weight are good. Keep the router for good terminals and make a star per good group, with a spoke of capacity $A(g)$ at each good vertex $g$.
+
+Let $t^0$ be the combined toll and give $G$ the temporary metric of lengths
+\[
+                       l'_e=\ell_e+16R t^0_e .
+\]
+Good vertices at distance at most $10R$ in this metric belong to one group. For each $z$ within $3R$ of any good vertex, find that unique nearby group. For example use a factor-$3/2$ approximate multi-source shortest path tree \cite{sssp}, assigning the group of the returned good source when the returned distance is at most $5R$. Any source so returned is in the right group by the triangle inequality. An extra source with tiny equal incident lengths implements the multi-source call, with slack in these thresholds. Only the correctness within $3R$ will be used.
+
+For an edge vector $t\ge0$ set $D(t)(x)=\sum_{e\ni x}u_e t_e$. Form the first set of target weights
+\[
+                         Z_1= E+D(16t^0).
+\]
+We explain the role of these weights by considering any original path $P$ of length at most $R$ whose endpoints have positive $A$.
+\begin{itemize}
+\item If $l'(P)\le3R$ and both ends are good, send directly through their star. If both are bad leave the path for the next stage. With one good end $g$ and one bad end $z$, request a connection from $g$ to target $z$ along this path.
+\item If $l'(P)>3R$, leave bad ends in place. From each good end read the first unit of the sequence of tolls $16t_e^0$ along the path, splitting the last toll as necessary. For each such fraction request a connection from that good end to the vertex immediately before the charged edge. Each prefix has modified length at most $2R$. The two end selections are ordered since the total toll exceeds two. For fractional choices one may couple the two ends by a product distribution. The intervening subpath remains for the next stage.
+\end{itemize}
+If the two selections charge different portions of one very large toll, the two target vertices are the two ends of that edge, in the correct order. All target requests have a specified good group determined by the temporary metric. We only process targets assigned a group. Unassigned weights can be retained in the upper bounds.
+
+\subsection{Connecting targets to their group}
+At target round $j$ consider two disjoint kinds of labels. A target $z$ has mass $Z_j(z)$ with a single port of that capacity at $z$. A group $C$ has one label of mass
+\[
+             m_C=\sum_{z\ {\rm assigned\ to}\ C} Z_j(z),
+\]
+with a port of capacity $A(g)$ at each good $g$ in $C$. Omit groups with zero mass. The total tested mass is at most $2\mass{Z_j}$. Use Lemma~\ref{lem:weak} with the same fractional allowances $\eta_0$. This is an unrestricted grouping of the new labels. Internal uses of a multi-port label will be accounted for below.
+
+Let $F_j$ be the target weights for which the target or its group label was omitted or the target port disabled. They sum to at most $4\eta_0\mass{Z_j}$, since a group label pays for all its assigned targets. Let $J_j$ be the vector of $A(g)$ at disabled good ports and zero elsewhere. Let $t^j$ denote the new tolls. Then
+\[
+ \mass{J_j}\le2\eta_0\mass{Z_j},\qquad u^\top t^j\le2\eta_0\mass{Z_j}.
+\]
+If a target and its assigned group both survive, the target port is enabled and the two labels lie in the same new group, add a spoke from $z$ to the \emph{original} center for $C$ of capacity $Z_j(z)$. Mark this a successful target. Use
+\begin{equation}\label{eq:targets}
+                 Z_{j+1}=F_j+D(t^j),\qquad
+                 A'= E+\sum_{j\ge1}(Z_j+J_j).
+\end{equation}
+
+Here is the pathwise rule for a request from $g$ to $z$ with current original subpath $P_0$. If $z$ is successful use the two spokes. Otherwise, if $z$ is in $F_j$, keep the same request for the next target round. If instead the good port $g$ was disabled, leave the endpoint at $g$ for the next \emph{stage}, undoing any proposed shortening on that end. In the remaining case the two labels are in different new groups. Since $\ell(P_0)\le R$, the subpath has $t^j$-toll at least one. Split the request using its first unit of toll from $g$, replacing the target by the vertex just before the charged edge. Each prefix is within $3R$ of $g$ in the first temporary metric, hence still assigned to its original group. This is the $D(t^j)$ term. Crucially, shortening a request this way only enlarges the still unprocessed middle subpath \emph{within the original path}. No new physical path is appended to it.
+
+
+We have $\mass{Z_1}\le34\eta_0\mass A$ and $\mass{Z_{j+1}}\le8\eta_0\mass{Z_j}$ before rounding. Round each $D$ contribution upward to a common inverse-polynomial grid of spacing at most $\eta_0/(2n)$. When the input mass of the stage or target round is below one, its physical tolls have weighted sum strictly below one. Since $u_e\ge1$, every simple path has toll less than one. The corresponding separation assertion for different groups already excludes any original path of length at most $16R$ between enabled ports. Thus we set the physical tolls to zero in that call. With rounding the two bounds become $35\eta_0$ and $9\eta_0$ times the respective masses. All other operations on weights use subsets and sums. Consequently $\mass{A'}<\mass A/2$, and both the number of target rounds per stage and the number of stages are $O(\log N)$. The empty residual path needs no processing. These conclusions also show that any remaining nonempty subpath has endpoints of positive next-stage weight until it is served.
+
+\subsection{Proof of the two star guarantees}
+\begin{proof}[Proof of Lemma~\ref{lem:stars}]
+\emph{Backward realization.}
+Take a signed vector of spoke flows bounded by $\alpha$ times their capacities, balanced at each center. For the successful target spokes of one round, request the corresponding signed transfers between each target label and its designated group label. The requests balance in every new group and are bounded by $\alpha Z_j(z)$ and $\alpha m_C$ respectively. Apply the router of that target round. Intermediate label junctions are allowed. At a single-port target they are ordinary physical junctions. At a group junction the physical imbalances are distributed among the good vertices in that original group, with each port bounded by $\pl\alpha A(g)$. The net transfer to the group agrees with the requested one. This remains true even if the junction was an intermediate vertex of a routing walk.
+
+Combine the port imbalances with the direct good spokes. By balance at the centers the remaining physical corrections sum to zero in each original group. Apply the original good router once to them. To see the sign convention explicitly, a positive transfer from a target to a center contributes negative divergence at the target and the same positive amount distributed over the center's ports. Subtract these port divergences from the required good-vertex divergences. The difference has sum zero per center. The total absolute corrections are bounded by $\pl$ times the sum of absolute spoke flows, using the port traffic estimate of Lemma~\ref{lem:weak}. This gives both bounds in \eqref{eq:router} after summing over the polylogarithmic rounds and stages. There is no composition through successive target rounds.
+
+\emph{Forward price conversion.}
+We give the accounting explicitly because a congestion-only statement would not suffice. Work backwards over the stages. Suppose tolls of later stages have already been bounded, for a residual path $Q$ from $x$ to $y$, by
+\[
+                      a'(x)+a'(y)+t'(Q).
+\]
+At the very end take all these prices zero. We construct vertex prices $a$ at endpoints with mass $A$ and additional edge prices $s$ so that the bound for the current path is $a(x)+a(y)+(s+t')(P)$, with
+\begin{equation}\label{eq:bill}
+             A^\top a+u^\top s\ \le\
+             \sum_{e\ \mathrm{in\ this\ stage}}v_e\pi_e+(A')^\top a'.
+\end{equation}
+All vertex price vectors can be set to zero off the corresponding supports. Write $\pi_g^0$ for a direct good spoke price and $\pi_z^j$ for a successful target price, zero when absent. Define backward, on $\supp Z_j$,
+\[
+       b_j(z)=\pi_z^j+a'(z)+\one_{\{F_j(z)>0\}} b_{j+1}(z).
+\]
+At good $g$ take $a(g)=\pi^0_g+\sum_{j:J_j(g)>0}a'(g)$, and at bad $x$ take $a(x)=a'(x)+b_1(x)$. For $e=xy$ take
+\[
+ s_e=16t^0_e\big(b_1(x)+b_1(y)\big)
+              +\sum_{j\ge1}t^j_e\big(b_{j+1}(x)+b_{j+1}(y)\big).
+\]
+Indeed, expanding the left-hand side of \eqref{eq:bill} charges $b_1$ against at most $E+D(16t^0)\le Z_1$. At each step $b_{j+1}$ is charged against at most $F_j+D(t^j)\le Z_{j+1}$. The $a'$ terms are covered by precisely the copies in \eqref{eq:targets}. This proves \eqref{eq:bill} with coefficient one on the inherited bill.
+
+To verify the pathwise bound, follow the fractional choices of the preceding construction, coupling the two ends whenever necessary. A bad end either stays at its own vertex or pays for a target request there. Its unused allowance can be ignored. A good end pays for its own spoke, or for staying in place when its port is disabled. A successful request pays the target spoke and, if needed, the next-stage price of the target. An exceptional request retains its $b_{j+1}$ allowance. When shortening by a toll, the expected charge of the new target is bounded by the corresponding summand of $s$ along the prefix. Each prefix is used with probability at most one, and the two ends use disjoint prefix edges after the initial selections. In the initial selection a shared charged edge can pay for its two different ends from its two terms in $s_e$. All remaining paths are subpaths, so $t'(Q)\le t'(P)$. This proves the bound in expectation and therefore for some choice. At most two spokes at each end are used per stage.
+
+At the initial stage charge $a(x)+a(y)$ to an edge $xy$ in addition to the accumulated physical tolls. The initial $A$ is capacitated degree, so summing \eqref{eq:bill} gives $u^\top t\le v^\top\pi$. The first and last incidences pay the endpoint prices even for a one-edge path. All formulas use only sums and products of recorded vectors and have fast evaluation. This proves both properties.
+\end{proof}
+
+\section{From stars to a system with cheap repair}\label{sec:unroll}
+Assume stars available at dyadic scales through $R/2$, with $R$ dyadic. Let $G^+$ be $G$ together with optional new physical edges of length $R$, called external edges. In the application these are terminal and port arcs with a preferred direction. The graph for the lift ignores preferred directions. Let $H$ be $G^+$ plus the available stars, keeping each center distinct. Capacities $v$ and lengths $l$ agree with the physical data on $G^+$. Let $I$ extend physical flows by zero. Write $a_+,c_+$ for congestion and cost on $G^+$.
+
+Construct the system of Section~\ref{sec:lift} on $H$ with $h=C_1\log N$ for a sufficiently large constant. For a physical vector $x$ and auxiliary vector $z$, put $E=Ix-Pz$, and for any budget $T>0$ put
+\begin{equation}\label{eq:resids}
+ \loss_\infty=\max\{\nm{E/v}_\infty,\nm{Cz}_\infty\},\qquad
+ \loss_1=(l^\top|E|+\mass{\mathcal Dz})/T .
+\end{equation}
+There is a known bound $K=\pl$ with the following properties.
+\begin{enumerate}
+\item One can turn $x$ into a physical circulation $\widehat x$ with
+\begin{equation}\label{eq:fix}
+          a_+(\widehat x-x)\le K\loss_\infty,\qquad
+          c_+(\widehat x-x)\le KT\loss_1 .
+\end{equation}
+Indeed \eqref{eq:repair} produces a circulation $Pz+q$ on $H$. Its star part is balanced at every center and equals $-E+q$ there. Apply Lemma~\ref{lem:stars}(1) to each star scale and add the realizations to the physical part. The triangle inequality proves \eqref{eq:fix}.
+\item For any auxiliary tolls $\pi\ge0$ one can compute physical tolls $\tau\ge0$ with
+\begin{equation}\label{eq:pull2}
+ \sum_{e\in G^+}v_e\tau_e\le K w^\top\pi.
+\end{equation}
+For every cycle $X$ consisting of a physical path in $G$ of length at most $16R$ closed by at most four external edges, there is a signed lift $z_X$ with
+\begin{equation}\label{eq:testlift}
+ Pz_X=IX,\quad Cz_X=\mathcal D z_X=0,\quad
+ p^\top |z_X|\le KR,\quad \pi^\top |z_X|\le\tau(X).
+\end{equation}
+An empty physical path is allowed. With all scales up to a bound on simple cycle length available, the analogous result holds for every simple cycle in $G$ without external edges, with $Kc(X)$ in place of $KR$.
+\end{enumerate}
+
+
+\begin{proof}[Proof of the price assertion]
+Use \eqref{eq:shortprice} to put the auxiliary tolls on $H$, obtaining $\lambda$. For each available scale $S$ use Lemma~\ref{lem:stars}(2) on the corresponding spoke tolls to obtain $t^S$. Set
+\[
+          \tau= 2(2+\lceil\log_2 N\rceil)
+                  \left(\lambda|_{G^+}+\sum_S t^S\right),
+\]
+extending each $t^S$ by zero on external edges. This satisfies \eqref{eq:pull2} after increasing $K$.
+
+Break the physical path into consecutive segments of length at most $R/2$ and single edges longer than $R/2$. Greedy maximal packing gives $O(1)$ segments because consecutive packed segments have combined length greater than $R/2$ unless separated by a long edge. For $R=1$ every edge is long. Within each small segment form a balanced binary tree of consecutive subsegments down to leaves. Keep leaves and long edges unchanged. Represent every nonleaf subsegment $P_0$ by a walk of Lemma~\ref{lem:stars}(2) at the least dyadic scale $S\ge\ell(P_0)$, choosing the walk under $\lambda$. For each nonleaf use the closed walk formed by its two child representatives followed by the reversed parent representative. Close the concatenation of all top representatives with the external edges. The signed sum telescopes to $IX$. For a full simple cycle one can simply take a single segment and close its top representative, using the empty representative for the whole cycle.
+
+Every walk has $O(\log N)$ steps. Apply the short-walk lift. At each tree depth the original subsegments are disjoint, so their total representative toll is at most $(\lambda|_{G^+}+\sum_S t^S)(X)$. Each representative occurs at most twice. This proves the toll estimate. In a nonleaf walk the largest edge length is at most twice the length of the parent segment. The top concatenation has maximum length at most $16R$ in the test case. The price bound for a short walk and summation over depths prove \eqref{eq:testlift}. All arguments count traversals before cancellation.
+\end{proof}
+
+For the full graph, orient the edges of any circulation $g$ by its sign and decompose it into weighted simple cycles. Applying \eqref{eq:pull} to the full-cycle assertion gives a single fractional lift with
+\begin{equation}\label{eq:complete}
+ Pz=Ig,\quad Cz=\mathcal Dz=0,\quad |z|\le K a(g)w,\qquad p^\top |z|\le K c(g).
+\end{equation}
+In applying separation, restrict each finite family of choices to lifts satisfying the stated cost bound. The toll argument gives the minimum bound over precisely such choices. Neither the cycle decomposition nor the choices need to be computed.
+
+\section{Implementing the weighted test}\label{sec:boot}
+We now close the induction with Lemma~\ref{lem:game}. Its reward counts the mass matched. Its two residual penalties are the ones that permit repair into an exact circulation. The certificate will be evaluated on single paths even if they violate the boxes of the optimization domain.
+
+\subsection{Physical edges and auxiliary boxes}
+Fix a test at scale $R$ with disjoint sets of labels called left and right. Add a root $o$ and a vertex for each tested label. Add a directed edge $o\to i$ for a left label and $i\to o$ for a right label, of capacity $A_i$. Add directed edges from left labels to their physical ports and from physical ports to right labels, of capacities $a_p$. Ports here are incidences at vertices of $G$. Give all new edges length $R$. These are the external edges of $G^+$. Define $m(x)$ as the total flow on left root edges. Put $T=RM$. Use the system of Section~\ref{sec:unroll}, with $K$ chosen to dominate all its bounds and \eqref{eq:width}. Take the domains
+\[
+ |x|\le v|_{G^+},\quad x_{\rm ext}\ge0,\quad c_+(x)\le 32T,\qquad
+ |z|\le K w,\quad p^\top|z|\le 2KT .
+\]
+Use positive and negative parts on signed coordinates, omitting negative variables on directed edges. Normalizing each part by its box gives the mixed domain with two budgets, charging both signs. Maximize the concave payoff
+\begin{equation}\label{eq:objective}
+                    m(x)/M-\Lambda(\loss_\infty+\loss_1).
+\end{equation}
+Set $\delta=\sigma/1000$. The absolute maximum row sums and the ratios of absolute column sums to normalized budget weights are $O(\Lambda K^2)$ by \eqref{eq:width}. For example a $z$ variable has normalized price $p_j w_j/(2T)$, and contributes at most $\Lambda(1+3)Kp_jw_j/T$ to the absolute column sum. Choose $\Lambda=10^4K/\delta$ and take $K\ge\chi$. For the physical coordinates the corresponding ratios are at most $32\Lambda$. Stack both signs of the maximum rows. The width is at most $\Lambda(32+2K\chi+4K)$. Lemma~\ref{lem:game} gives \eqref{eq:gap} with this $\delta$ and reward $m(x)/M$ in $\wt O(K^3/\delta^2)$ iterations. Here $1/\delta$ is polylogarithmic in $N$ and independent of the accuracy of the final flow solve.
+
+
+\subsection{The two outcomes}
+\lead{A large primal value}
+If the returned payoff is at least $\delta$, then $m(x)\ge\delta M$ and the residual sum is at most $1/\Lambda$ since $m(x)\le M$. By \eqref{eq:fix} the physical circulation $\widehat x$ has congestion at most $1+\delta/10^4$, cost at most $33RM$, and total absolute change on the external edges at most $\delta M/10^4$. In particular this last estimate bounds the total wrong-way flow on directed edges.
+
+Orient $\widehat x$ by its signs and split the root into a source with all outgoing arcs and a sink with all incoming arcs. The value is at least $\delta M-\delta M/10^4$. Apply \cite[Theorem 8.1]{ak} to obtain a path decomposition of at least $9/10$ of the value as a concatenation DAG. Discard every path containing a wrong-way external edge and every path of length greater than $200R/\delta$. The first discard costs at most $\delta M/10^4$, the second at most $33\delta M/200$. The remaining paths each have exactly one left and one right label and one port at either end, because every external edge on them has its prescribed direction. Halve their amounts. They give a matching respecting $A$ of mass at least $\delta M/4$, with port and physical congestion at most one and length at most $200R/\delta$.
+
+Every concatenation node can store the sum of lengths, the disjunction of wrong-way flags, and the first and last arcs of its represented walk. Capping lengths at the discard threshold suffices. Thus selection and recording of labels take fast bounds. In reverse topological order, send the signed amounts of selected walks to each constituent and sum contributions. This evaluates the realization of a signed matching flow without writing long paths. The path subflow property bounds the load at each leaf even when walks share subexpressions.
+
+\lead{A small primal value}
+Otherwise \eqref{eq:cert}--\eqref{eq:gap}, multiplied by $M$, gives a linear functional $L_0$ of the physical and auxiliary parts with maximum at most $2\delta M$ in the domains. It agrees with $m(x)$ on \emph{all} vectors with zero residuals, even outside the boxes. There is no affine constant here. Convert the coefficients back to units of raw flow. For each block with price vector $d$, box $b$ and budget $B_0$, and coefficient vector $c_0$, compute the identity
+\[
+      \max_{0\le y\le b,\ d^\top y\le B_0} c_0^\top y
+       =\min_{\mu\ge0}\left\{\mu B_0+\sum_j b_j[c_{0,j}-\mu d_j]_+\right\}.
+\]
+It follows by filling in decreasing order of positive $c_{0,j}/d_j$, and is evaluated by sorting. Take the larger of the nonnegative excesses over the signs of each variable. This gives nonnegative physical prices $\lambda$, auxiliary prices $\pi$, and multipliers $\mu_x,\mu_z$ satisfying
+\begin{equation}\label{eq:dualcost}
+ \sum_{e\in G^+}v_e\lambda_e+K w^\top\pi+
+                32RM\mu_x+2KRM\mu_z\le 2\delta M .
+\end{equation}
+
+Take any path of length at most $16R$ between tested left and right ports, closed by its four external edges in the required directions. Evaluate $L_0$ on the unit cycle $X$ and the zero-residual lift chosen for $\pi$ in \eqref{eq:testlift}, using one sign per coordinate. The multiplier terms contribute at most $20R\mu_x+KR\mu_z\le2\delta$. Therefore with $\tau$ from \eqref{eq:pull2},
+\[
+  1=m(X)\le (\lambda+\tau)(X)+2\delta,\qquad
+                 \sum_{e\in G^+}v_e(\lambda_e+\tau_e)\le2\delta M .
+\]
+The factor $K$ in the auxiliary boxes pays for the entire toll conversion. The physical capacity constraints have remained unchanged.
+
+Omit labels with root-edge price at least $1/10$ and disable ports with port-edge price at least $1/10$, using the combined price. Each total mass or capacity is at most $20\delta M$. The remaining paths must pay at least $1-2\delta-4/10>1/2$ on $G$. Use twice the combined price on $G$ as the toll. This satisfies the required test with room for numerical tolerances. In particular, an empty path between enabled tested ports is excluded in this outcome.
+
+\subsection{Closing the induction}
+For $R=1,2,4,\ldots$ up to the first power covering $n\max_e\ell_e$, build Section~\ref{sec:stars} using this test. At $R=1$ Section~\ref{sec:unroll} needs no smaller stars. In each test the unit construction is performed on the graph for that test, including its new external edges. It uses only the layered blocking algorithm. The previously constructed stars supply both their recorded price conversion and their aggregate routing data. There is no recursive construction of a smaller graph inside the test.
+
+For clarity the following dependency bounds show that the induction has a uniform polylogarithmic exponent.
+\begin{itemize}
+\item There are $O(\log N)$ stages and $O(\log N)$ target rounds per stage, from the fixed grid and geometric decreases. Each test is requested at $\sigma=\Omega(1/\log N)$ up to an absolute constant, since only the final bit certificates count. Thus one can fix a common lower bound $\zeta=\Omega(1/\log N)$ for the weighted matching fraction.
+\item Matching congestion, matching length divided by $R$, and the number of successful game rounds are all bounded by fixed powers of $\log N$ \emph{independently of $K$}. The weighted degree at any label is at most its mass times the number of successful rounds, even if a matching splits the mass many ways. Hence the entropy partition and star realization factors can be fixed before constructing the first scale. The forward hop bound follows just by counting stages.
+\item The size of the actual matching DAG is $\wt O(m)$ by the decomposition theorem on $G^+$, independently of the sizes of earlier stars. The DAG stores physical paths only. Realizing a new star uses its own grouping and stored matching DAGs, with no call to an earlier star router. Its toll conversion uses only the recorded physical tolls and label assignments.
+\item The unit construction has a fixed polylogarithmic hop parameter and operates on graphs of size $\wt O(m)$ with weights on polynomial grids. Its own parameters therefore have uniform polylogarithmic bounds. The $K$ in \eqref{eq:fix}--\eqref{eq:testlift} can now be fixed as a product of these bounds and logarithms. Its effect is on the amount of work per test. It does not recur in the output quality of the test.
+\end{itemize}
+All tests, stages and scales together take fast bounds. Fresh randomness conditional on the earlier history and a union bound suffice for high probability.
+
+
+\lead{Proof of Lemma~\ref{lem:interface}}
+Apply Section~\ref{sec:unroll} at the end of the construction on $G$ without external edges and with all dyadic scales. The capacities and lengths on $G$ are unchanged. Equation~\eqref{eq:width} gives \eqref{eq:ifacewidth} with $\chi$ the maximum of four and the largest horizontal copy count. Equation~\eqref{eq:complete} is the promised representation, and \eqref{eq:fix} gives \eqref{eq:ifacefix}. Increasing $K$ to cover all bounds changes it by at most a polylogarithmic factor. This completes the proof of the graph lemma. \hfill$\square$
+
+\section{Precision and total resources}\label{sec:finish}
+The argument counts parallel arithmetic and comparisons. Here are details of realizing the usual inverse-polynomial accuracies. Scale lengths made positive as above. In Section~\ref{sec:stars} use a common dyadic grid of spacing $N^{-C_0}$ for masses, with $C_0$ a large fixed constant. All initial weights, spoke capacities and external test capacities are then on this grid. All unit blocking instances use the corresponding integer units. No path in the proof requires a flow proportional to the reciprocal of a sequence of capacities.
+
+For shortest paths, round physical tolls up on a finer grid, using slack in the test allowances. One may run the tests with half their specified tolerances. In the price calculation, the coefficients paid by a single unit path have polynomially bounded sums by \eqref{eq:testlift}. Therefore rounding the linear certificate coefficients and excess prices upward by an inverse polynomial, sufficiently small compared with the least positive $M$, preserves the estimates with the slack in the thresholds. The backwards bills \eqref{eq:bill} are nonnegative linear operations. Rounding a vertex or edge price up at an intermediate step charges the rounding increment times its local weight in that bill. Telescoping bounds the cost of all such increments by an inverse polynomial. The same applies to \eqref{eq:shortprice}. In particular, the price computation does not need precision exponential in the number of stages.
+
+The random partition calculations with exponentials and Cauchy variables can use polynomial truncation and inverse-polynomial precision. Couple to the continuous draws by inverse distribution functions, omitting tails of inverse-polynomial probability small enough for the number of draws. The derivatives on the remaining intervals are polynomially bounded. Stochastic matrix products do not increase maximum absolute input errors. Random unit bin offsets ensure that the chance of any bin changing under the resulting errors is negligible. The integer exponential shifts can likewise be coupled away from integer boundaries. In the stay test of Section~\ref{sec:weak} use a threshold strictly between $1/5$ and $1/4$ with sufficient slack. The discarded mass remains at most $5\nu M+\rho M$.
+
+All graph realization operations can work with additive inverse-polynomial slack. In particular the signed propagations through a matching DAG use $O(\log N)$ binary concatenation layers, so even the sum of absolute propagation errors has at most polynomial amplification. Sparse walk calculations use stochastic operators and bounded weights. A core correction on a tree uses only polynomially many additions. Insertions split masses without duplication along the child lists, with at most $O(\log\log N)$ binary levels. Different star scales use their stored physical matchings directly. One can round a computed physical circulation to a fine grid and cancel its divergence by subtree sums on a forest. If the coordinate error is $\chi$, this costs at most $|E|\chi$ in extra load per tree edge, and at most $(1+|V|)|E|\chi\max_e l_e$ in total cost. Apply this also before splitting the root in a test. Matching amounts may be rounded down on an even finer common grid with negligible loss of total value. These choices preserve all the slack above. For arbitrary real demands the initial tree flow and its addition to a corrected circulation use exact demand arithmetic. Bit costs for reading arbitrary real data are outside the model.
+
+If a graph primitive requires polynomial bounds in its own vertex count, pad just that invocation with isolated vertices or disjoint dummy edges up to size at least $N$. Restrict its answer to the original components. The extra work $\wt O(N)$ over preprocessing fits the final bound even for $1/\eps>m$. No padding is needed in the final extragradient iterations. Failure probabilities can be chosen inverse polynomial in $N$.
+
+
+The graph calls use $\wt O(m)$ work, or $\wt O(m+N)$ with the optional padding. Every accurate solve has $S=\wt O(m)$ and uses the width and tolerance of Section~\ref{sec:reduction}. Combining Lemma~\ref{lem:game} with the trial count in Section~\ref{sec:outer} gives
+\[
+ \wt O\left(m+N+\frac{mK^2\chi}{\eps}\right)=\wt O(m/\eps)
+ \quad\text{work},\qquad
+ \wt O\left(1+\frac{K^2\chi}{\eps}\right)=\wt O(1/\eps)
+ \quad\text{depth}
+\]
+after isolated vertices are removed. Direct output checks tolerate no error in balance. This proves Theorem~\ref{thm:main}. \hfill$\square$
+
+\newpage
+\section*{Guide to the induction}
+The table records which information survives a change of length scale. In particular, the test does not save an expression for a matching in terms of earlier matchings. It saves a decomposition on the original graph.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.215\linewidth}p{.345\linewidth}p{.355\linewidth}@{}}
+\toprule
+\textbf{Object}&\textbf{Information used}&\textbf{Information retained}\\
+\midrule
+Unit graph lift & A hop bound, capacities and a length scale & Sparse equations, boxes, local aggregate routers and a toll conversion\\[5pt]
+Weighted test & Earlier stars, the physical graph and a new unit lift & Either a matching in the physical graph or physical tolls with exceptions\\[5pt]
+Group router & Physical matching paths and walks on a graph of labels & A procedure for routing signed imbalances with bounds in both norms\\[5pt]
+Stars at scale $R$ & Good groups, target requests and their port assignments & Capacitated spokes, a realization procedure and the data of \eqref{eq:bill}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Why the boxes differ}
+Suppose that one unit path can be lifted with toll at most $\tau(X)$ for some $\tau$ satisfying $v^\top\tau\le K w^\top\pi$. The budget for the auxiliary toll $\pi$ in \eqref{eq:dualcost} is exactly $K w^\top\pi$. After transferring tolls, every tested physical path is subject to a common price vector of total weighted cost at most $2\delta M$. In the other outcome the larger auxiliary box affects only the accuracy required of the mixed game. The repaired physical flow still has congestion at most $1+\delta/10^4$.
+
+\lead{Scope}
+The star realization uses cancellation at every center. It certifies the divergence and total cost of a signed flow, without preserving arbitrary commodity identities. The theorem concerns single-commodity undirected minimum-cost flow with a vector of supplies and demands.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{ak}
+A. Agarwal, S. Khanna, H. Li, P. Patil, C. Wang, N. White and P. Zhong.
+\href{https://arxiv.org/pdf/2402.14950}{Parallel Approximate Maximum Flows in Near-Linear Work and Polylogarithmic Depth}. Theorem 8.1 and Definition 8.1.
+\bibitem{hhs}
+B. Haeupler, D. E. Hershkowitz and T. Saranurak.
+\href{https://arxiv.org/pdf/2111.01422}{Maximum Length-Constrained Flows and Disjoint Paths: Distributed, Deterministic and Fast}. Lemma 7.2.
+\bibitem{emu}
+B. Haeupler, D. E. Hershkowitz, J. Li, A. Roeyskoe and T. Saranurak.
+\href{https://arxiv.org/pdf/2406.14384}{Low-Step Multi-Commodity Flow Emulators}. See Section 4.2 for the forwarding idea.
+\bibitem{ks}
+R. Kyng and A. L. Sulser.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2026.136}{Back in the Saddle: Toward Parallel Approximate Minimum-Cost Flow}. ICALP 2026.
+\bibitem{sherman}
+J. Sherman.
+\href{https://doi.org/10.1145/3055399.3055501}{Area-convexity, $\ell_\infty$ regularization, and undirected multicommodity flow}. STOC 2017.
+\bibitem{sssp}
+V. Rozho\v n, C. Grunau, B. Haeupler, G. Zuzic and J. Li.
+\href{https://arxiv.org/abs/2204.05874}{Undirected $(1+\eps)$-Shortest Paths via Minor-Aggregates: Near-Optimal Deterministic Parallel \& Distributed Algorithms}.
+\end{thebibliography}
+\end{document}
+

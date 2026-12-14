@@ -1,0 +1,891 @@
+% Minimum-cost flow from two electrical data structures
+% Typeset this paper on its own with pdfLaTeX (three runs).
+% For the full collection put all five files in one directory. Run three times
+% pdflatex -jobname=volume '\def\MCFvolume{1}\input{01-min-cost-flow.tex}'
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.93in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs,enumitem,xcolor}
+\definecolor{ink}{HTML}{17334D}
+\definecolor{link}{HTML}{135B70}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link]{hyperref}
+\hypersetup{hypertexnames=false,bookmarksdepth=2,bookmarksnumbered=true,pdfdisplaydoctitle=true}
+\newcommand{\running}{Parallel minimum-cost flow}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Parallel minimum-cost flow}
+\fancyhead[R]{\small\sffamily\color{ink}\running}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 1pt}
+\setlist{itemsep=3pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Ot}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\divg}{\mathcal D}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pp}{\mathsf P}
+\newcommand{\qq}{\mathsf Q}
+\newcommand{\head}[1]{\par\smallskip\textbf{#1.}\enspace}
+\newcommand{\lab}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cT}{\mathcal T}
+
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\av}{\mathrm{av}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\wh}{\widehat}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\id}{\operatorname{Id}}
+\newcommand{\hit}{\mathrm{hit}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\good}{\mathrm{good}}
+\newcommand{\bad}{\mathrm{bad}}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\JJ}{\mathcal J}
+\raggedbottom
+\numberwithin{equation}{section}
+
+
+
+\newcommand{\HYP}{\mathsf H}
+\newcommand{\ones}{\mathbf1}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\N}{\mathcal N}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\extref}[2]{\ifdefined\MCFvolume\ref{#1}\else\textup{#2}\fi}
+\newcommand{\exteq}[2]{\ifdefined\MCFvolume\eqref{#1}\else\textup{(#2)}\fi}
+\newcommand{\Outline}[2]{%
+ \par\noindent\makebox[3.1em][l]{\sffamily\bfseries\ref{#1}}%
+ \hyperref[#1]{#2}\nobreak\hspace{.4em}\dotfill\hspace{.4em}\pageref{#1}\par}
+\newcommand{\FinishArticle}{\end{document}}
+\newcommand{\articletitle}[3]{%
+  \noindent{\small\sffamily\bfseries\color{link}RESEARCH DRAFT\quad / \quad PAPER #1\quad / \quad 12 DECEMBER 2026}\par\vspace{9pt}
+  {\LARGE\bfseries\color{ink}\raggedright #2\par}
+  \vspace{6pt}\noindent\textcolor{link}{\rule{\linewidth}{.6pt}}\par
+  \vspace{4pt}\noindent\textbf{Abstract.} #3\par}
+\hypersetup{pdftitle={Minimum-cost flow from two electrical data structures}}
+\ifdefined\MCFvolume\hypersetup{pdftitle={Parallel minimum-cost flow. Five papers}}\fi
+\begin{document}
+\ifdefined\MCFvolume
+\thispagestyle{empty}
+\vspace*{.26in}
+{\small\sffamily\bfseries\color{link}FIVE RESEARCH PAPERS \quad / \quad 12 DECEMBER 2026}\par\vspace{13pt}
+{\Huge\bfseries\color{ink} Parallel minimum-cost flow\par}
+\vspace{6pt}
+{\Large A proposed proof of \(\Ot(m)\) work and \(\Ot(\sqrt m)\) depth\par}
+\vspace{12pt}\textcolor{link}{\rule{\linewidth}{.8pt}}\par\vspace{10pt}
+We consider finite integral capacities, demands and costs of polynomial
+magnitude on general directed multigraphs. The computation uses exact
+real arithmetic. The interior-point method chooses its future requests
+from the answers it receives. It does not see private observation tapes
+or running times.
+\bigskip
+
+{\large\bfseries\color{ink} Reading the collection}\par
+\begin{description}[leftmargin=2.6em,style=multiline,font=\color{link}\sffamily\bfseries,itemsep=10pt]
+\item[I] \textbf{Minimum-cost flow.} Theorems~\ref{thm:main} and~\ref{thm:result}.
+Start here for the reduction, phase argument, rounding and certificates.
+\item[P] \textbf{Feasible currents.} Theorem~\ref{pr:thm:main}.
+This paper proves conservation, controls movements of the actual flow
+and accounts for paid and unpaid histories.
+\item[D] \textbf{Dual voltages.} Theorem~\ref{du:thm:main}.
+This paper constructs the price step, gain observation and signed detector.
+\item[S] \textbf{Adaptive Schur complements.} Theorem~\ref{onefreeze}
+and Lemma~\ref{s:chron}. These are the guarantees on one batch and
+on consecutive dates of a scheduled run.
+\item[A] \textbf{Shared tools.} Lemmas~\ref{a:fork}, \ref{a:reference},
+\ref{a:cov}, \ref{lem:counts} and~\ref{lem:prune}.
+The probabilistic and graph primitives here need no hierarchy.
+\end{description}
+\bigskip
+\noindent\textbf{Dependency order.} A supports S. A and S support
+each of P and D independently. I uses the two service theorems.
+The section and equation numbers are the same in the individual papers.
+The shared bibliography lists standard results and attributions.
+\vfill
+{\small\color{ink}Research draft in the exact-real model. The arguments
+have not been independently refereed or formally verified. No bit
+complexity bound is asserted.}\par
+\clearpage
+\renewcommand{\running}{Guide to the collection}
+{\LARGE\bfseries\color{ink}Proof dependencies}\par\bigskip
+\noindent The papers are ordered by the questions a reader is likely to ask.
+To check the proofs from their foundations, start with A and follow the
+order below. Each line links to the paper and its own contents.
+\bigskip
+\Outline{paper:A}{Shared tools for adaptive graph algorithms}
+\Outline{paper:S}{Low-recourse Schur complements under adaptive updates}
+\Outline{paper:P}{Feasible currents on a changing graph}
+\Outline{paper:D}{Voltage updates and signed slack detection}
+\Outline{paper:I}{Minimum-cost flow from two electrical data structures}
+\bigskip
+{\large\bfseries\color{ink}What must agree at each boundary}\par
+\begin{description}[style=nextline,leftmargin=1.3em,labelindent=0pt,itemsep=6pt,font=\normalfont\bfseries\color{ink}]
+\item[From A to S, P and D]
+Every conditional estimate is for a new draw with its request already fixed,
+or for a property uniform over the later choices. Lemma~\ref{lem:pool}
+accounts for small static calls at the confidence of the entire run.
+\item[From S to both hierarchies]
+Paper P needs \eqref{common:classclaim} before the class forms are summed.
+Paper D needs the smaller trace and copied voltages of
+Proposition~\ref{s:ports}. Both consume the edit list, with a separate
+calculation for a switch between chronological versions.
+\item[From P to I]
+The load identity in \eqref{pr:eq:target} makes a difference of currents
+conservative. Condition \eqref{pr:eq:ipmerr} controls a later change
+in the actual flow. The two bounds play different roles in the proof
+of Lemma~\ref{lem:phase}.
+\item[From D to I]
+The gain has to be known before commitment. The accuracy required in
+\eqref{eq:dual} is set by P's routing factor, so a single fixed additive
+error would not suffice. The two data structures may choose different
+spatial and temporal reduction factors.
+\item[Joint feedback]
+Lemma~\ref{lem:joint} uses the exhaustive comparison processes of both
+services. A reported address may affect either solver. A failed private
+candidate is never an address submitted to the other service.
+\end{description}
+\vfill
+\noindent\textbf{Notation.} \(B\) is edge-by-vertex. The normalized
+incidence \(W^{1/2}B\) is \(A\) in I and P, and \(D\) in D. Within each
+paper the size parameter may be enlarged by a constant for preprocessing.
+All hidden logarithmic exponents are fixed.
+\clearpage
+\fi
+\clearpage
+\setcounter{section}{0}
+\renewcommand{\thesection}{I\arabic{section}}
+\renewcommand{\running}{I  /  Interior-point method and certificates}
+\phantomsection\makeatletter\def\@currentlabel{I}\makeatother\label{paper:I}
+\ifdefined\MCFvolume
+  \addcontentsline{toc}{part}{I\space Minimum-cost flow from two electrical data structures}
+\fi
+\articletitle{I}{Minimum-cost flow from two electrical data structures}{We reduce capacitated minimum-cost flow to two scheduled operations. One produces a conservative current change and the other reports a candidate voltage gain. A scalar test chooses between them. A potential argument tolerates small circulations introduced when the representation changes. Starting from polynomially bounded integral data, we recover an integral optimum or a violated cut by parallel arithmetic, sorting and sums on trees.}
+\medskip
+\noindent\textbf{Result and dependencies.} Read Theorem~\ref{thm:main} for the reduction and
+Theorem~\ref{thm:result} for the proposed full bound. The only service inputs are
+Theorem~\extref{pr:thm:main}{P1.1} (P) and Theorem~\extref{du:thm:main}{D1.1} (D). Their joint
+use is checked in Lemma~\ref{lem:joint}.
+\par\bigskip
+{\large\sffamily\bfseries\color{ink}Contents}\par\smallskip
+\begingroup\small
+\setlength{\parskip}{2.5pt}
+\Outline{sec:statement}{The optimization reduction and its interfaces}
+\Outline{sec:start}{A strictly feasible centered start}
+\Outline{sec:center}{The alternating driver under feedback}
+\Outline{sec:recover}{Exact recovery and certificates}
+\Outline{sec:schedule}{Instantiating the two interfaces}
+\endgroup
+\bigskip
+{\large\sffamily\bfseries\color{ink}Proof strategy}\par\smallskip
+\noindent The branch test in Lemma~\ref{lem:gain} asks how much of the
+drive is visible in voltage space. If that much is small, the norm
+bound on the feasible route leaves a large conservative direction.
+Lemma~\ref{lem:spread} handles a different issue. A change in the
+representation can move the true feasible point, so we control progress
+and the number of reported coordinates with two norms of the same
+correction. The two elementary rounding arguments in
+Section~\ref{sec:recover} use only a feasible pair and a small gap.
+\vfill
+\noindent\textcolor{link}{\rule{\linewidth}{.4pt}}\par
+{\small\color{ink}Exact-real arithmetic. References beginning with a letter name a paper and
+section. The arguments are research drafts and have not been independently refereed.}\par
+\clearpage
+
+% ---------------- Main argument ----------------
+\section{The optimization reduction and its interfaces}\label{sec:statement}
+Let \(m\) count arcs. The incident vertices number at most \(2m\). If isolated vertices are
+listed separately add their input size to the work. Demand is inflow minus outflow. The task
+is to minimize \(c^\top f\) subject to \(B^\top f=b\) and \(0\le f\le U\), or to certify
+infeasibility. Each row of \(B\) has \(+1\) at the head. The capacities, costs and demands are
+integers of magnitude \(m^{O(1)}\). We allow parallel arcs, either sign of cost and disconnected inputs.
+
+We count work and span on a parallel real RAM with concurrent reads, exact arithmetic,
+comparison, square root, logarithm, exponential and independent uniform draws. Integer parts
+of polynomially bounded reals can be found by binary search. For standard Gaussian probes draw
+a uniform point in the unit disk by rejection from a square and multiply its unit direction by
+\(\sqrt{-2\log U}\) with independent uniform \(U\). The point at the origin has probability
+zero. Logarithmic retry caps cover all such calls. Writes to a shared key are reduced by
+sorting. A word index has \(O(\log m)\) bits. A computation can declare failure on exceeding a
+polynomial cap. Fix an arbitrary constant confidence exponent. All estimates below can use a
+larger constant internally. Write \(P\) for fixed powers of \(\log(2m)\) that can differ
+between occurrences. Write \(Q\) for a fixed polynomial in local reduction parameters and
+\(\log(2m)\). Powers of the local reduction that recur at every spatial level are displayed explicitly.
+
+\begin{theorem}[Modular reduction]\label{thm:main}
+Assume the scheduled primal and dual guarantees \(\HYP_{\rm P},\HYP_{\rm D}\) below. In the
+indicated model the problem has a randomized algorithm of \(\Ot(m)\) expected work, with
+\(\Ot(\sqrt m)\) sequential IPM dates. If the parallel conditions \(\HYP_{\parallel}\) hold,
+the depth is \(\Ot(\sqrt m)\) with high probability. The output is an exactly optimal integral
+flow or a violated cut, with high probability. Either output has a directly checkable
+certificate. The algorithm needs the joint adaptive guarantee only for the particular driver below.
+\end{theorem}
+
+\begin{theorem}[Exact minimum-cost flow]\label{thm:result}
+For finite polynomially bounded integral input on a general directed
+multigraph, there is an exact-real parallel algorithm returning an
+integral minimum-cost flow or a cut violating the demand constraints.
+The expected work is \(\Ot(m)\) and the expected depth is
+\(\Ot(\sqrt m)\). For each fixed \(c>0\) both bounds hold together
+with probability at least \(1-m^{-c}\). Every output has a
+deterministically checkable certificate.
+\end{theorem}
+
+The two theorem statements have different roles. The first reduces the
+problem to two precisely specified services. The second instantiates them
+with the companion papers P and D. A reader studying only the optimization
+argument can stop at Section~\ref{sec:recover}. In particular the driver
+uses no path record, sampled terminal or inverse Laplacian representation.
+
+\subsection{Quantities shared by the two services}
+The positive formulation has \(N=O(m)\) arcs, no upper bounds, demand \(b\), equations
+\(B^\top f=b,\ s=c-By\), and \(f,s>0\). Let \(\mu\) be fixed in a phase. Put
+\[
+ W=\diag(\widetilde f/\widetilde s),\quad A=W^{1/2}B,\quad
+ L=A^\top A,\qquad \Pi=AL^\dagger A^\top .
+\]
+The stored estimates are positive. The input vector \(v\) will be a function of these
+estimates. All norms without subscripts are Euclidean or induced. Exact means equality for the
+represented state, including its implicit part.
+
+\topic{Schedule}
+There are at most \(P\) phases and \(P\sqrt N\) steps in all. At date \(t\) of a phase put
+\(p_t=2^{\nu_2(t)}\). Closing an aligned dyadic interval of length \(p\) permits \(Pp^2\)
+records including supplied addresses and changes to \(v,W\). Reads at either nominal endpoint
+are allowed. A weight change retires the old record, after closing the interval. Changes to
+old physical amounts preserve their original units. Full phase starts and closes cost
+\(\Ot(N)\) each. We use \(\Ot(N)\) as the total expected price for each scheduled service,
+including its private reports, the entire adaptive sequence, initializations and
+materializations. The bounds hold up to first failure and are understood with the common
+stopping rule in Section~\ref{sec:schedule}.
+
+\topic{\(\HYP_{\rm P}\), feasible primal branch}
+The current service maintains a route, cached flow readings, signed reports and the
+corrections described here. For a nonzero drive the route \(x\) satisfies
+\begin{equation}\label{eq:route}
+ A^\top x=A^\top v,\qquad
+ \norm{x}\le G\norm{\Pi v}+\tfrac1{20}\norm v,\qquad 1\le G\le P.
+\end{equation}
+A committed primal change uses a scalar multiple of \(W^{1/2}(v-x)\). A change in
+representation after either branch may move the actual point by a circulation \(c_t\). With
+\(s^+\) the slack after the nominal step, the joint bound is
+\begin{equation}\label{eq:shock}
+ B^\top c_t=0,\qquad e_t=s^+\odot c_t/\mu,\qquad
+ \norm{e_t}_\infty\le\delta,\quad \norm{e_t}\le p_t\delta .
+\end{equation}
+The service can take the inverse-polylogarithmic \(\delta\) specified below. It supplies
+consistently cached approximate log-flow readings and signed reports as in
+Section~\ref{sec:center}. For each eligible interval, the list returned after verification is
+exactly the list obtained by comparing the cached endpoints at log
+threshold \(\theta\). The mathematical corrections and comparisons
+must admit a reference execution independent of persistent payment
+samples. The true flow is materialized at a phase end, with any tiny conservative settlement
+error included in the budget. There is no promise that \(x\) is the electrical flow.
+
+\topic{\(\HYP_{\rm D}\), dual branch}
+The voltage service maintains an implicit price increment and computes its gain before commitment. It provides
+\begin{equation}\label{eq:dual}
+ \norm{A\phi-\Pi v}\le \zeta\norm v,\qquad \zeta=1/(1000G^2),
+ \qquad\text{and the observation }v^\top A\phi.
+\end{equation}
+The caller can inspect the observation before choosing the multiplier, including zero. Slack
+and price histories refer to the committed choice. At a close of length \(p\) it reports all
+continuously eligible IDs
+with relative slack displacement at least \(\tau\), measured against the
+unchanged estimate \(\widetilde s_e\). The caller supplies
+\(\mu/\widetilde s_e^2\le2w_e\) and a bound \(\delta_D\sqrt\mu\)
+on the energy norm of the committed price increment, with
+\(1+\delta_D^2/\tau^2\le P\). Point readings, including the two
+nominal endpoints, and full materialization at a phase close are allowed. We ask for accuracy \(\zeta\) before fixing the data structures.
+
+\topic{Joint randomness}
+Each service is used with fresh independent tapes and sees only the stipulated outputs of the
+other. The primal analysis must allow feedback from both the public dual test and the public
+nominal readings. The joint guarantee excludes observing private nominations, failed tests,
+running times, or the priority in which a machine processed a batch. In particular an
+oblivious-stream guarantee alone would be insufficient.
+
+\topic{\(\HYP_{\parallel}\), implementation}
+On the actual trajectory, all operations of a date must have a schedule
+of polylogarithmic span including simultaneous closes, reports, writes
+and possible rebuilds. This requirement includes the charged cost of
+parallel static primitives. The total across the dates includes any
+collective preprocessing, even when different services share a single
+batch. The probabilities are for the joint computation up to the first
+violation of the promised input conditions.
+
+\subsection{Order of operations}
+The procedure below specifies the information given to each service.
+All quantities in its first test are stored explicitly or are sums over
+the currently estimated edge entries.
+\begin{enumerate}
+\item Start from the feasible pair of Section~\ref{sec:start}. At a phase
+boundary materialize both histories and reset estimates and clocks.
+\item On an active date, ask for the candidate gain in \eqref{eq:dual}.
+Use Lemma~\ref{lem:gain} to commit one of the two increments.
+Commit zero in the unused service.
+\item Close the aligned intervals on the nominal state. Receive verified
+reports separately. Take their union and request the missing endpoint
+values there. Update both estimates, the weights and the drive.
+\item Install the new records in both services and include the structural
+circulation in the true primal state. If the stopping test succeeds,
+close the phase. Continue to the target gap, then apply
+Section~\ref{sec:recover}.
+\end{enumerate}
+A flow estimate can be inaccurate on every edge at once.
+The route is used to cancel a divergence, while the dual gain tests
+whether that cancellation could consume too much of the descent.
+The argument needs only a bound on the norm of the cancellation.
+\section{A strictly feasible centered start}\label{sec:start}
+Remove zero-capacity arcs. Saturate negative-cost loops and set the other loops to zero,
+saving their fixed objective. An isolated vertex with nonzero demand or a nonzero total demand
+immediately disproves feasibility. A negative total demand violates the outward cut condition
+on the whole graph, and a positive one violates the inward condition. Zero size can now be handled directly.
+
+For an original arc \(e=(u,v)\) of capacity \(U_e>0\), introduce a supply vertex \(z_e\) of
+demand \(-U_e\) and arcs \(z_eu,z_ev\) of costs \(0,c_e\). Replace the demand at an old vertex
+\(w\) by \(b'_w=b_w+\sum_{e\ {\rm leaving}\ w}U_e\). Add a hub \(o\) of demand zero and both
+directed arcs between it and every old vertex. Let \(N\) count the resulting arcs. Define the
+cost scale and the cost per hub arc by
+\[
+ C=\sum_e U_e|c_e|,\qquad M=10(N+1)(1+C).
+\]
+If no hub arc is used, \(f_{z_ev}\) is exactly the original flow on \(e\) and
+\(f_{z_eu}=U_e-f_{z_ev}\). Any integral solution using a hub arc costs at least \(M-C>C\). The
+converse implication for a possibly fractional original feasible solution follows from the
+certificate in Section~\ref{sec:recover}.
+
+Put half the capacity on both supply arcs. Let \(r_w\) be the new demand still missing at \(w\). We have \(\sum_w r_w=0\). Take
+\[
+ \lambda=100\log(6N),\quad F=\lceil 100\lambda(1+\norm r_\infty)\rceil,
+ \quad \mu_0=FM.
+\]
+Use \(F+r_w/2\) on \(ow\) and \(F-r_w/2\) on \(wo\), \(y_{z_e}=2\mu_0/U_e\) and zero on the
+remaining vertices. This gives exactly the required divergence, including at the hub. Hub
+slacks are \(M\), and the supply slacks are \(2\mu_0/U_e\) and \(c_e+2\mu_0/U_e\). Consequently
+\[
+ \max_i |f_i s_i/\mu_0-1|\le \frac{\max(1,\norm r_\infty)}{2F}
+        \le\frac1{200\lambda}.
+\]
+Flows and slacks are strictly positive and the potential defined below is at most \(2.2N\).
+All operations are independent local computations and grouped sums.
+
+\topic{A priori bounds}
+Continue down to the first phase with \(\mu\le1/(10N)\). The phase ratio below leaves
+\(\mu\ge1/(20N)\). On any centered prefix the gap is at most \(2N\mu_0\). Weak duality against
+the initial feasible \(f^0\) gives \(c^\top f\le c^\top f^0+2N\mu_0\). The supply contribution
+is bounded below by \(-C\). Hence every hub flow and every supply flow is polynomially bounded. Also
+\[
+ (f^0)^\top s=c^\top f^0-b^\top y\le c^\top f^0+C+2N\mu_0
+\]
+where \(b,c\) now denote the augmented instance. The minimum initial flow is at least \(1/2\).
+Every slack is polynomially bounded. The product lower bound supplies reciprocal polynomial
+lower bounds on each flow and slack. This argument is used inductively, before asking for the
+next hierarchy step. It gives a fixed polynomial range for all physical weights. Fix the gauge
+at the hub. Tree sums of \(c-s\) bound the prices as well. The complexity of this
+initialization is \(\Ot(m)\) work and \(P\) depth.
+
+\section{The alternating driver under feedback}\label{sec:center}
+We give the argument to pin down the norms, the order of a change and the permitted feedback. Define
+\[
+ \rho=f\odot s/\mu,\qquad
+ \Phi(u)=\sum_{i=1}^N\cosh(\lambda(u_i-1)),\qquad
+ g(u)=\nabla\Phi(u),\qquad
+ v=\sqrt{\widetilde\rho}\odot g(\widetilde\rho),\qquad
+ \widetilde\rho=\widetilde f\odot\widetilde s/\mu .
+\]
+Put
+\[
+ \kappa=1/\zeta,\quad \eta=(100\kappa\lambda)^{-1},\quad
+ \epsilon_o=(10^5\kappa\lambda)^{-1},\quad T=\lceil1000\kappa^2\sqrt N\rceil,
+ \quad D_T=1+\lfloor\log_2 T\rfloor.
+\]
+Take \(\theta=\epsilon_o/(20D_T)\) and
+\(D_T\delta\le\min\{\eta/(10^4\kappa),\theta/1000\}\).
+All tolerances have polynomial logarithmic reciprocals. The estimates must have log errors at
+most \(\epsilon_o\). If \(\Phi(\widetilde\rho)\le2N\), end the phase. Otherwise \(v\ne0\).
+
+\begin{lemma}[Branch choice]\label{lem:gain}
+Under \eqref{eq:route} and \eqref{eq:dual} a single public gain test gives a direction of norm at most one with \(v^\top q\ge\norm v/\kappa\).
+\end{lemma}
+\begin{proof}
+If \(v^\top A\phi\ge 2\zeta\norm v^2\), choose \(q=A\phi/(2\norm v)\). This belongs to \(\im
+A\), its norm is at most \((1+\zeta)/2\), and the test proves the gain. Otherwise
+\[
+ \norm{\Pi v}^2=v^\top\Pi v\le3\zeta\norm v^2,\qquad
+ \norm x\le(\sqrt{3/1000}+1/20)\norm v<.15\norm v .
+\]
+Then \(q=(v-x)/(2\norm v)\) has \(A^\top q=0\), norm below .575, and gain at least \(.425\norm
+v\). No evaluation of a dense primal inner product is needed.
+\end{proof}
+
+\topic{Why a fixed additive error alone would leave a gap}
+In a space with a gradient and a cycle coordinate, let \(\norm v=1\), \(\norm{\Pi v}=1/32\),
+and \(G\ge32\). The abstract promises with dual tolerance \(1/32\) allow \(A\phi=0\) and
+\(x=v\). Both putative steps vanish. This tests only the promises, independent of the internal algorithm.
+
+\topic{Order at a date}
+On a primal choice set \(f^+=f-\eta\sqrt\mu\,W^{1/2}q/2\), leaving \(s\) fixed. On a dual
+choice set \(y^+=y+\eta\sqrt\mu\,\phi/(4\norm v)\), leaving \(f\) fixed. Thus
+\(s^+=s-\eta\sqrt\mu\,W^{-1/2}q/2\) on this branch. The other branch commits multiplier zero.
+Close all aligned intervals before any writes. Refresh the union selected below, then install
+the new graphs, paying \(c_t\) in physical units. The new point is \((f^++c_t,s^+)\). A final
+settlement is covered by reserving half the error budget or, at phase close, an independent
+negligible error. We never apply a correction using the old slack after a dual move.
+
+\begin{lemma}[Distributing a correction over its time scale]\label{lem:spread}
+Let \(1\le t\le T\), \(p_t=2^{\nu_2(t)}\) and \(D_T=1+\lfloor\log_2 T\rfloor\).
+Suppose \(a_t=a_{t-1}+d_t+e_t\), with
+\(\|e_t\|_\infty\le\delta\) and \(\|e_t\|_2\le p_t\delta\).
+There is an auxiliary sequence \(u_0=a_0,u_1,\ldots,u_T\)
+depending only on the prefix through its index, with
+\[
+ \|u_t-a_t\|_\infty\le D_T\delta,\qquad
+ \|u_t-u_{t-1}-d_t\|_2\le D_T\delta.
+\]
+In addition, let \(J\) be any interval of \(p\) consecutive indices.
+Suppose \(b_j\) is a coordinatewise rescaling of \(e_j\) by factors
+of absolute value at most \(K\), possibly chosen after seeing \(e_j\).
+Then \(\sum_{j\in J}b_j=v_{\rm small}+v_{\rm large}\) where
+\[
+ \|v_{\rm small}\|_2\le 2KpD_T\delta,\qquad
+ \|v_{\rm large}\|_\infty\le KD_T\delta .
+\]
+\end{lemma}
+\begin{proof}
+Use the formula
+\[
+ u_t=a_t-\sum_{j\le t}(1-(t-j)/p_j)_+ e_j .
+\]
+A correction dated \(j\) therefore enters \(u\) in \(p_j\) equal
+parts on dates \(j+1,\ldots,j+p_j\). At a fixed scale \(q\)
+the starting dates are the odd multiples of \(q\), separated by
+\(2q\). At most one term of that scale remains in the difference
+and at most one contributes to the increment. Their respective
+bounds are \(\delta\) in maximum norm and \(\delta\) in Euclidean
+norm. Summing over scales proves both estimates. For the last
+claim group the indices by whether \(q=p_j\le p\). At such a
+scale there are at most \(1+p/q\) terms, each of Euclidean norm
+at most \(Kq\delta\). A larger scale has at most one term of
+maximum norm at most \(K\delta\). The two group sums suffice.
+\end{proof}
+
+This lemma is deterministic. The first pair of bounds lets the progress
+argument use the gradient at a nearby point. The last pair limits the
+number of reports even when the left endpoint of an interval has a
+large correction. No distributional assumption on the corrections is
+needed for either use.
+
+
+\begin{lemma}[Phase]\label{lem:phase}
+If the estimate bounds hold on each active prefix, starting with \(\Phi(\rho_0)\le2.2N\) gives
+strict feasibility throughout and at most \(T\) active dates. The next phase may use
+\((1-1/(30\lambda))\mu\).
+\end{lemma}
+\begin{proof}
+Product motion has the exact form
+\[
+ \rho_t=\rho_{t-1}-\eta z_t+e_t,\quad
+ z_t=\tfrac12\sqrt{\widetilde\rho}\odot q\odot
+ \begin{cases}s/\widetilde s &\text{primal},\\ f/\widetilde f&\text{dual}.\end{cases}
+\]
+Apply Lemma~\ref{lem:spread} with \(a_t=\rho_t\) and
+\(d_t=-\eta z_t\). In particular \(u_t-u_{t-1}=-\eta z_t+\omega_t\)
+with \(\|\omega_t\|_2\le D_T\delta\). The sequence \(u\) is used
+only in the proof.
+
+Suppose \(\Phi(u)\le3N\) for \(u=u_{t-1}\). Then \(\norm{u-\ones}_\infty\le .01\). True and estimated products lie in \([.98,1.02]\), and
+\(\lambda\norm{u-\widetilde\rho}_\infty\le3\cdot10^{-5}/\kappa\).
+By \(\cosh(a+b)\le e^{|b|}\cosh a\), activity implies \(\Phi(u)>1.9N\). Write \(g=g(u)\) and \(h_i=\lambda\cosh(\lambda(u_i-1))\). We have
+\[
+ \norm g\ge\lambda(\Phi(u)-N)/\sqrt N>.9\lambda\sqrt N,\qquad
+ \norm h^2=N\lambda^2+\norm g^2\le2.24\norm g^2 .
+\]
+The diagonal Hessian and the mean value theorem give
+\(\norm{g(\widetilde\rho)-g}\le5\cdot10^{-5}\norm g/\kappa\).
+Thus \(\norm v\ge.97\norm g\), \(\norm{z_t}\le.53\) and, by the log estimate and Cauchy--Schwarz,
+\(g^\top z_t\ge v^\top q/2-.001\norm g/\kappa\ge.46\norm g/\kappa\).
+The nominal products and the products after correction stay positive, since
+\(.53\eta+\delta<.01\). The nominal update changes only one factor. The correction changes
+only the flow. These observations and the exact subspace identities prove strict feasibility.
+
+For \(d=u_t-u\), \(\norm d\le.54\eta\) and \(g^\top d\le-.45\eta\norm g/\kappa\). Along the
+segment the Hessian norm is at most \(1.6\lambda\norm g\). Taylor's inequality gives
+\[
+ \Phi(u_t)-\Phi(u)
+ \le-.45\eta\norm g/\kappa+.8\lambda\norm g(.54\eta)^2
+ \le-\sqrt N/(400\kappa^2).
+\]
+This closes the induction and proves termination by the lower bound \(\Phi\ge N\). At
+termination the true potential is at most \(2N\exp(2.2\lambda\epsilon_o)\). A decrease of
+\(\mu\) as stated changes every cosh argument by less than .04. There is slack for a final
+inverse-polynomial settlement. Start the next phase with the actual point and discard the old
+auxiliary sum. There are \(O(\lambda\log(2N))\) phases. In particular the final gap is at most \(1.05N\mu\).
+\end{proof}
+
+\topic{Addresses and eligibility}
+At each nominal date use one cached log reading of each requested flow within \(\theta/100\)
+of its actual value and the exact committed slack reading. For every aligned \((a,t]\) closing
+now, a coordinate is eligible if it has no refresh in the strict interior. Select it if either
+absolute log displacement of the two cached endpoints reaches \(\theta\). Refresh both
+estimates on the union of the selected sets. At zero use the actual initial state. Testing
+uses the old interval snapshots even if another interval also selects the edge.
+
+\begin{lemma}[The calls respect the schedule]\label{lem:addresses}
+The log errors of the estimates are at most \(\epsilon_o\). For a close of length \(p\) the
+number of verified addresses and also the number of candidates at a constant fraction of the
+threshold are \(O(Pp^2)\). The tests can be implemented without passing private candidates
+from one hierarchy to the other.
+\end{lemma}
+\begin{proof}
+Tile the interval since an edge's last refresh by maximal aligned intervals. There are at most
+two of any length. For an unrefreshed edge the cached differences telescope, with error at
+most \(2D_T\theta+\theta/100+2\delta<\epsilon_o\) including the last correction. For a
+refreshed edge only the last two terms are needed. This argument and Lemma~\ref{lem:phase}
+form a simultaneous induction. The descent uses the old estimates, then the next estimates use
+the nominal motion and bound on the new correction.
+
+Per step the concatenated nominal log displacement has norm at most \(2\eta\), by the step
+formula and the centered products. For corrections at dates \(a,\ldots,a+p-1\) take
+\(b_{j,i}=\log(1+e_{j,i}/\rho^+_{j,i})\), where \(\rho^+_{j,i}\)
+is the nominal product divided by \(\mu\). Use zero for \(j=0\).
+The nominal product bound gives \(|b_{j,i}|\le2|e_{j,i}|\).
+The interval version of Lemma~\ref{lem:spread} therefore applies
+with \(K=2\), including any correction at the left endpoint.
+The small scales have Euclidean norm at most \(4pD_T\delta\), and
+the large scales maximum norm at most \(2D_T\delta\). Subtract these large-scale contributions
+and the endpoint errors. Each nominee still has magnitude \(\Omega(\theta)\) in a vector of
+norm \(O(p(\eta+D_T\delta))\). Squaring proves the bound. Sum over all lengths ending at a
+date to get \(O(Pp_t^2)\).
+
+Use the verified log reports guaranteed by the current service.
+They are the exhaustive threshold decisions for the assigned cached noises.
+The internal search costs are part of that guarantee. Each close uses
+the common nominal state before structural payments. Independently use the voltage service
+with relative threshold \(\theta/4\) in the unchanged slack estimate. Since \(\mu/\widetilde
+s^2\le 2w\), the test is legal. A log change of size \(\theta\) triggers it by the old
+estimate bound and \(1-e^{-\theta}>\theta/2\). Verify those endpoints exactly. Only after
+verification take the union and request the other-side readings. Work for the verification is
+included in the two hypotheses. A public answer is the same as for an exhaustive test with the
+prescribed errors.
+\end{proof}
+
+An active \(v\) has polynomial upper bound by the centered cosh terms and lower bound
+\(\Omega(\lambda\sqrt N)\) by the proof. Thus \(O(\log(2m))\) dyadic amplitude bands suffice.
+Both multipliers times \(\norm v\) are at most \(\eta\sqrt\mu/4\) in physical units. Update
+\(\Phi(\widetilde\rho)\) and \(\norm v^2\) by grouped increments only where a refresh
+occurred. The choice in Lemma~\ref{lem:gain} is legal before the current implicit primal state
+has been read. No later selection depends on its private candidate list.
+\section{Exact recovery and certificates}\label{sec:recover}
+
+This step uses integral data and the actual feasible primal and dual at the close. If the dual
+returns only its true slacks, recover prices by integrating \(c-s\) on a spanning tree and fix
+the hub price at zero. Since the committed history belongs to the gradient space, the prices
+reproduce all the slacks. A final scan can check this. Write \(f\) for the materialized flow.
+The gap bound, with room for an inverse-polynomial closing error, is \(f^\top s<1/8\).
+
+\begin{lemma}[Primal rounding]\label{lem:pround}
+In \(\Ot(N)\) work and \(P\) depth we can obtain a nonnegative integral flow \(g\) for the
+augmented demands with \(c^\top g\le c^\top f+1/4\).
+\end{lemma}
+\begin{proof}
+Choose a power of two \(h=2^{-B}\) such that
+\[
+ Nh<\tfrac12\min_i f_i,\qquad
+ N^2(1+\norm c_\infty)h<1/4.
+\]
+The polynomial range bound gives \(B=O(\log m)\). Take a spanning tree of the augmented graph.
+One explicit choice uses one hub edge per old vertex and the arc to the tail from each supply.
+Round the other flow entries down to multiples of \(h\). Use subtree sums to determine the
+unique tree entries for the remaining demands. They are multiples of \(h\) since demands are
+integral. Any tree-edge change is the signed sum of off-tree rounding errors crossing its
+fundamental cut. Its magnitude is at most \(Nh\). Thus the whole flow is positive and the cost
+increases by at most \(N^2\norm c_\infty h\).
+
+With current mesh \(q<1\), the undirected multigraph of odd multiples of \(q\) has even
+degrees. Indeed the demands divided by \(q\) are even and signs disappear modulo two. Pair the
+incidences at each vertex in fixed order and follow each edge to its other end, then the local
+pairing. This partitions the odd edges into closed trails. Orient each trail consistently and
+use the signed unit circulation corresponding to its orientation. Either sign times \(q\) is
+feasible because an odd edge carries at least \(q\). Choose the sign with nonpositive cost
+change on each trail. Now every entry is an even multiple of \(q\). Double \(q\) and continue
+up to one. Original capacities are not imposed on these auxiliary variables. The supply
+equations and nonnegativity imply the capacities automatically.
+
+For implementation the two involutions on incidences, crossing an edge and taking its paired
+incidence, compose to a permutation. Each undirected trail yields two opposite cycles of this
+permutation. Pointer doubling for \(\lceil\log_2(2N)\rceil\) rounds finds the minimum
+incidence ID on each cycle. For each edge choose the direction from the cycle with the smaller
+minimum. Compute net costs by grouped sums. Every round of the rounding uses near-linear work
+and polylogarithmic depth. The floors can be found by binary comparisons in a polynomial range.
+\end{proof}
+
+\begin{lemma}[Exact prices by one shift]\label{lem:shift}
+An integral price vector \(Y\) feasible for the augmented problem and complementary to \(g\) can be computed within the same bounds.
+\end{lemma}
+\begin{proof}
+The exact gap \(g^\top s=c^\top g-b^\top y<3/8\) is nonnegative. For \(t\in[0,1)\) put
+\(Y_v(t)=\lfloor y_v+t\rfloor\). Since costs are integral, every such shifted potential is
+dual feasible. Its reduced cost on an arc \(uv\) has mean \(s_{uv}\) for uniform \(t\), by the
+identity \(\mathbb E\lfloor a+t\rfloor=a\). Therefore the mean gap against \(g\) is below one.
+Each resulting gap is a nonnegative integer. There is an interval of shifts with zero gap.
+Find one by sorting the at most one breakpoint per vertex, grouping all equal breakpoints, and
+taking prefix sums of increments of \(b^\top Y(t)\) from its value at zero. Ignore the
+terminal endpoint one. The pointwise feasible integer slacks and nonnegative flow imply
+complementary slackness on every used edge. Subtract \(Y_o\) from all prices.
+\end{proof}
+
+\topic{Decoding or certifying infeasibility}
+If the integral optimum has no hub flow, decode the supply pairs. Any competing original
+feasible solution extends with no hub flow, so its cost cannot be smaller. An independent
+verifier checks the augmented primal and dual equations, feasibility and equality of
+objectives, along with the encoding.
+
+Otherwise there is a used arc \(wo\) and a used arc \(ov\) by conservation at the hub.
+Complementarity gives \(Y_w=-M,\ Y_v=M\), respectively. More generally these equalities hold
+at every corresponding sending or receiving vertex. A residual original arc is a forward
+direction with decoded \(g_e<U_e\) or a reverse direction with \(g_e>0\). In the former case
+\(g_{z_eu}>0\) and hence \(Y_u=Y_{z_e}\), so \(Y_v-Y_u\le c_e\). In the latter
+\(Y_v-Y_{z_e}=c_e\), so \(Y_u-Y_v\le-c_e\). In particular any residual arc increases the price
+by at most \(C\).
+
+Sort the original prices in \([-M/2,M/2]\) together with the two interval endpoints. There are
+at most \(N+1\) gaps, one longer than \(C\). Cut at its midpoint and let \(S\) be the old
+vertices below it. All senders to the hub lie in \(S\), no hub receiver lies there, and no
+residual original arc leaves \(S\). Thus outgoing original arcs are saturated and incoming
+original arcs carry zero. Summing the demand equations over \(S\) gives
+\[
+ b_{\rm orig}(S)=-U(\delta^+(S))-\sum_{w\in S}g_{wo}<-U(\delta^+(S)).
+\]
+This is an explicitly violated necessary cut inequality. Producing the cut uses only sorting
+and aggregation. Its verification needs one scan of the original instance. This argument also
+works with parallel arcs and disconnected components. It avoids assuming a parallel directed
+reachability oracle.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Initialization is explicit. At each date the services see the same
+nominal endpoints and only the allowed public decisions. Assuming the
+stopped guarantees, Lemmas~\ref{lem:gain}--\ref{lem:addresses} prove by
+induction that the estimates, positivity and input ranges are valid
+when the next call is issued. The clamped call count can be set to
+the phase bound in Lemma~\ref{lem:phase}. For \(t\le T\), at most
+\(T/2^j\) dates have \(p_t=2^j\), so \(\sum_{t\le T}p_t^2\le 2T^2\).
+Thus the work of the driver itself is near-linear across the
+polylogarithmically many phases. The service bounds pay for the other
+operations. On each successful execution Lemmas~\ref{lem:pround}
+and~\ref{lem:shift} give an exact certificate. There are
+\(\Ot(\sqrt m)\) dates of polylogarithmic depth, including the
+full phases and their terminations.
+\end{proof}
+
+\section{Instantiating the two interfaces}\label{sec:schedule}
+We now check the hypotheses at the interface. Write \(N\) for the number
+of positive variables of the augmented program. The two companion papers
+use \(m\) as their own global size bound, which here can be any fixed
+constant times \(N\). The symbol \(s\) for a local reduction in either
+construction has no relationship to an edge slack in this paper.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.28\linewidth}p{.30\linewidth}p{.34\linewidth}@{}}
+\toprule
+Quantity & Current service P & Voltage service D\\
+\midrule
+Direction accuracy & \(\xi_{\rm dir}\le1/20\), factor \(G\) & \(\zeta_{\rm dual}=1/(1000G^2)\)\\[3pt]
+Active multiplier & \(-\eta/(4\|v\|)\), outside \(\sqrt\mu\) & \(\sqrt\mu\,\eta/(4\|v\|)\) on \(\phi\)\\[3pt]
+Threshold & \(\vartheta=\theta\) in log flow & \(\tau=\theta/4\) in slack units\\[3pt]
+Motion allowance & \(\eta_{\rm step}=\eta\), \(\delta_{\rm ipm}\le\delta\) &
+\(\delta_{\rm dual}=\eta\) in normalized voltage units\\[3pt]
+Report time & Nominal, before writes & Nominal, before writes\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[Joint use on the IPM trajectory]\label{lem:joint}
+Theorem~\extref{pr:thm:main}{P1.1} of paper P and Theorem~\extref{du:thm:main}{D1.1}
+of paper D give the three interfaces in Section~\ref{sec:statement}
+for the driver above.
+\end{lemma}
+\begin{proof}
+First fix the protection exponent and the resulting polylogarithmic upper
+bound \(G\) in P, using an upper bound \(O(\log(2N))\) on its number
+of levels. Take the additive accuracy at most \(1/20\). This fixes
+\(\zeta\) and all the driver tolerances. In particular \(G\) is chosen
+before the reporting thresholds. Both papers allow the remaining
+local tolerances to be fixed inverse polylogarithms before fixing
+their respective spatial radices. One may reduce the scalar width in P
+by a further fixed polylogarithm. In the centered range
+\(\sqrt{\mu w_e}/f_e\) is bounded, so its absolute reading guarantee
+implies the log error \(\theta/100\) used in Lemma~\ref{lem:addresses}.
+
+The two scalings in the table follow by substituting the directions
+of Lemma~\ref{lem:gain} into the update. The voltage motion obeys
+\(\|A(\alpha\phi)\|\le\eta\sqrt{\mu}\), even on a zero commitment.
+Since \(1+\eta^2/\tau^2\) is polylogarithmic, the report threshold
+is admissible. At a write, both services retire the old weight
+after all nominal reads. The current service is allowed to add a
+circulation on either branch. Its bound uses the post-step slack,
+exactly as in \eqref{eq:shock}. At each branch the caller uses
+only the candidate gain, the estimates and the rule for the zero
+increment. It does not inspect the offered route to make its decision.
+
+\head{The reference execution}
+To check simultaneity, generate the following mathematical process
+in chronological order. Fix the feasible pair at phase birth. Keep
+independent structural coins for the two services, canonical scalar
+errors with their stipulated widths and addresses, and separate private
+coins for current payments and voltage detection.
+\begin{enumerate}
+\item Use the actual structural voltage computation for the gain
+and choose the multiplier. This exposes no unreported observation.
+\item In the comparison process evaluate eligible voltage changes
+exhaustively on the actual committed history. Compare flow changes
+with the assigned endpoint errors, reusing a reading on every repeat.
+The list of potential comparisons may be specified before the first
+nomination. A rejected address never reaches the other service.
+\item Install the new structures from these verified decisions. The
+mathematical current correction uses the common signed errors at
+structural comparisons. An ordinary payment has zero mathematical
+effect. As guaranteed by the current service, the correction depends
+on the old mathematical amount and the assigned errors and can be
+defined without the random samples used to find payments.
+\end{enumerate}
+This generates a reference trajectory without either private observation
+tape. Conditional on it the private voltage detector has the errors and
+expected costs of paper D. For paper P the auxiliary payments may
+depend on coarser numerical tapes. Use that paper's conditional estimates
+in their coarser-to-finer order. The comparison trajectory is independent
+of those tapes. No assertion that a retained structural sample is
+independent of the next request is needed.
+
+When the real calculation asks for a reading, reveal the as-yet
+unused corresponding error by its conditional coupling. Repeated uses
+share the same value. Lemma~\ref{lem:addresses} ensures unrequested
+coordinates could not change the decision. The sum of the conditional
+disagreement bounds and the probabilities of a first failed structural
+or numerical estimate is at most \(m^{-a}\) for any fixed \(a\),
+by choosing the internal confidence larger than the polynomial
+execution caps. Up to that event both branches see exactly the
+reference requests. The costs on exceptional events can be charged
+to the caps, giving the two expected bounds simultaneously. This is
+an application of the observation rule established separately in
+each service. No assumption of a fixed future sequence occurs.
+
+\head{Both calendars on one clock}
+Epoch lengths are powers of two, possibly different in the two
+services. A shorter aligned interval cannot straddle the boundary
+of a longer epoch. At equality use the saved nominal endpoint.
+Lengths exceeding the epoch duration can use dense snapshots in
+that service. Each full epoch has length at least
+\(\sqrt N/\polylog N\), so there are only polylogarithmically many
+such closes. A rebuild sends only actual physical writes to the
+other service. At one date the ordered stages are the two candidate
+computations, the commitment, the independent nominal reports,
+verification, union reads, writes, structural correction and
+post-change settlement. Each has polylogarithmic span. Their
+expected work bounds already include addressed reads on earlier
+endpoints, static amplification and phase closure. This proves the
+parallel interface as well as the two numerical interfaces.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:result}]
+Apply Lemma~\ref{lem:joint} in Theorem~\ref{thm:main}. The
+prefix induction first uses the old estimates, then the nominal
+movement bound, then the verification and update, and finally
+the post-change bounds. This is the same order in which the
+hypotheses are checked. In particular the bound on the number
+of nominations used to construct a correction does not assume
+the smallness of that correction.
+
+Verify an answer on the input by the certificate checks of
+Section~\ref{sec:recover}. Stop a trial before exceeding four times
+a fixed upper bound on the expected work or before exceeding the
+high-probability span allowance. In each synchronous round count
+the proposed operations by a prefix sum before allocating them.
+This costs a logarithmic overhead already covered by the bounds.
+The probability of a work timeout is at most \(1/4\) by Markov's
+inequality. The remaining exceptional events have probability
+at most \(1/4\) by increasing the internal confidence. Repeat
+independently until a certificate passes. The number of trials has
+constant expectation and a geometric tail, so \(O_c(\log(2m))\)
+trials suffice with probability \(1-m^{-c}\). No invalid answer
+is accepted, even if an intermediate numerical test fails.
+\end{proof}
+
+\head{Model boundary}
+The conclusion concerns exact-real arithmetic with private observation
+randomness and an output-adaptive interior-point trajectory. The
+integrality assumptions enter the final recovery. The argument gives
+no bound on the number of bits needed to implement the real-valued
+observations.
+
+\ifdefined\MCFvolume
+\input{02-primal.tex}
+\input{03-dual.tex}
+\input{04-schur.tex}
+\input{05-adaptive-tools.tex}
+\clearpage
+\renewcommand{\running}{References}
+\phantomsection\addcontentsline{toc}{part}{References}
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{parallelED} D. Chen, S. Meierhans, M. Probst Gutenberg and T. Saranurak.
+\emph{Parallel and Distributed Expander Decomposition: Simple, Fast, and Near-Optimal}.
+Theorem 1.1 and Appendix A. \href{https://arxiv.org/abs/2410.13451}{arXiv:2410.13451}.
+\bibitem{parallelL} R. Peng and D. A. Spielman.
+\emph{An Efficient Parallel Solver for SDD Linear Systems}, Theorem 1.2.
+\href{https://arxiv.org/abs/1311.3286}{arXiv:1311.3286}.
+\bibitem{tropp} J. A. Tropp.
+\emph{User-friendly tail bounds for sums of random matrices}.
+Foundations of Computational Mathematics, 2012.
+\href{https://arxiv.org/abs/1004.4389}{arXiv:1004.4389}.
+\bibitem{freedman} J. A. Tropp.
+\emph{Freedman's inequality for matrix martingales}.
+Electronic Communications in Probability, 2011.
+\href{https://arxiv.org/abs/1101.3039}{arXiv:1101.3039}.
+\bibitem{bousquet} O. Bousquet.
+\emph{A Bennett concentration inequality and its application to suprema of empirical processes}.
+Comptes Rendus Math\'ematique 334 (2002), 495--500.
+\bibitem{wil} D. B. Wilson.
+\emph{Generating random spanning trees more quickly than the cover time}.
+STOC 1996.
+\bibitem{gns} O. Gurel-Gurevich, A. Nachmias and S. Sachdeva.
+\emph{A Tight Bound on Localization of Electrical Flows}.
+\href{https://arxiv.org/abs/2605.24130}{arXiv:2605.24130}.
+\end{thebibliography}
+\fi
+\end{document}

@@ -1,0 +1,3527 @@
+% Feasible currents on a changing graph
+% Typeset this paper on its own with pdfLaTeX (three runs).
+\ifdefined\MCFvolume\else
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.93in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs,enumitem,xcolor}
+\definecolor{ink}{HTML}{17334D}
+\definecolor{link}{HTML}{135B70}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link]{hyperref}
+\hypersetup{hypertexnames=false,bookmarksdepth=2,bookmarksnumbered=true,pdfdisplaydoctitle=true}
+\newcommand{\running}{Parallel minimum-cost flow}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Parallel minimum-cost flow}
+\fancyhead[R]{\small\sffamily\color{ink}\running}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 1pt}
+\setlist{itemsep=3pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Ot}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\divg}{\mathcal D}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pp}{\mathsf P}
+\newcommand{\qq}{\mathsf Q}
+\newcommand{\head}[1]{\par\smallskip\textbf{#1.}\enspace}
+\newcommand{\lab}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cT}{\mathcal T}
+
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\av}{\mathrm{av}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\wh}{\widehat}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\id}{\operatorname{Id}}
+\newcommand{\hit}{\mathrm{hit}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\good}{\mathrm{good}}
+\newcommand{\bad}{\mathrm{bad}}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\JJ}{\mathcal J}
+\raggedbottom
+\numberwithin{equation}{section}
+
+
+
+\newcommand{\HYP}{\mathsf H}
+\newcommand{\ones}{\mathbf1}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\N}{\mathcal N}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\extref}[2]{\ifdefined\MCFvolume\ref{#1}\else\textup{#2}\fi}
+\newcommand{\exteq}[2]{\ifdefined\MCFvolume\eqref{#1}\else\textup{(#2)}\fi}
+\newcommand{\Outline}[2]{%
+ \par\noindent\makebox[3.1em][l]{\sffamily\bfseries\ref{#1}}%
+ \hyperref[#1]{#2}\nobreak\hspace{.4em}\dotfill\hspace{.4em}\pageref{#1}\par}
+\newcommand{\FinishArticle}{\end{document}}
+\newcommand{\articletitle}[3]{%
+  \noindent{\small\sffamily\bfseries\color{link}RESEARCH DRAFT\quad / \quad PAPER #1\quad / \quad 12 DECEMBER 2026}\par\vspace{9pt}
+  {\LARGE\bfseries\color{ink}\raggedright #2\par}
+  \vspace{6pt}\noindent\textcolor{link}{\rule{\linewidth}{.6pt}}\par
+  \vspace{4pt}\noindent\textbf{Abstract.} #3\par}
+\hypersetup{pdftitle={Feasible currents on a changing graph}}
+\begin{document}
+\fi
+\clearpage
+\setcounter{section}{0}
+\renewcommand{\thesection}{P\arabic{section}}
+\renewcommand{\running}{P  /  Primal currents}
+\phantomsection\makeatletter\def\@currentlabel{P}\makeatother\label{paper:P}
+\ifdefined\MCFvolume
+  \addcontentsline{toc}{part}{P\space Feasible currents on a changing graph}
+\fi
+\articletitle{P}{Feasible currents on a changing graph}{We study an implicit current that has the required divergence exactly. Two spatial reductions combine a bank of terminal walks with a regularized electrical correction on each conductance class. A deadline for each new column limits cumulative energy loss. Settling an unpaid current after the graph changes can move the true iterate. We bound that movement in two norms and give an observation rule that keeps the private payment estimates out of the public trajectory.}
+\medskip
+\noindent\textbf{Result and dependencies.} Theorem~\ref{pr:thm:main} exports a feasible route,
+two bounds on structural corrections and signed flow reports. The graph inputs are paper A and
+the class guarantees of Theorem~\extref{onefreeze}{S1.1} (S). No voltage oracle is needed in this proof.
+\par\bigskip
+{\large\sffamily\bfseries\color{ink}Contents}\par\smallskip
+\begingroup\small
+\setlength{\parskip}{2.5pt}
+\Outline{pr:sec:scope}{The current service and its input schedule}
+\Outline{pr:sec:plan}{Why two spatial reductions are paired}
+\Outline{pr:sec:ports}{Port loop erasure and the signed lift}
+\Outline{pr:sec:A}{Reduction A on a changing graph}
+\Outline{pr:sec:renew}{Adaptive renewal of the walk bank}
+\Outline{pr:sec:B}{Reduction B and the classwise current matrix}
+\Outline{pr:sec:anchor}{Terminals, interior loads and protected coordinates}
+\Outline{pr:sec:settle}{Chronological settlement}
+\Outline{pr:sec:diffuse}{Work of the explicit electrical residual}
+\Outline{pr:sec:calendar}{Parameters, versions and materialized suffixes}
+\Outline{pr:sec:observe}{Reading and forwarding implicit numerical histories}
+\Outline{pr:sec:error}{Two bounds on the structural error}
+\Outline{pr:sec:work}{Total work and signed reports}
+\Outline{p:span}{Parallel evaluation of a current date}
+\endgroup
+\bigskip
+{\large\sffamily\bfseries\color{ink}Proof strategy}\par\smallskip
+\noindent Check the divergence identity before estimating the energy.
+Lemma~\ref{pr:lem:anchor} combines the two spatial reductions.
+For an existing history Lemma~\ref{pr:lem:settle} deals with several
+simultaneous retirements. The inequalities in \eqref{pr:eq:slack}
+indicate exactly which costs recur. Finally
+Section~\ref{pr:sec:reference} separates the random samples that
+affect future decisions from those used only to locate a payment.
+\vfill
+\noindent\textcolor{link}{\rule{\linewidth}{.4pt}}\par
+{\small\color{ink}Exact-real arithmetic. References beginning with a letter name a paper and
+section. The arguments are research drafts and have not been independently refereed.}\par
+\clearpage
+
+% ---------------- Main argument ----------------
+\section{The current service and its input schedule}\label{pr:sec:scope}
+Orient an undirected weighted multigraph. Use the edge-by-vertex incidence
+\(B\), positive diagonal conductance matrix \(W\), normalized incidence
+\(A=W^{1/2}B\), Laplacian \(L=A^\top A\), and divergence
+\(\divg=A^\top\) on normalized currents. A normalized current \(x\)
+stands for the physical current \(W^{1/2}x\), with energy \(\norm{x}^2\).
+All unqualified norms are Euclidean or their induced operator norms.
+Absolute values of matrices are entrywise. Kernels, gauges and balance
+are understood componentwise. Parallel edges have separate IDs.
+A change of weight retires the old ID. Paid physical currents retain
+their old units. We count exact real arithmetic, comparisons, square
+roots, logarithms, exponentials and independent uniform draws.
+In particular the continuous proposal in Lemma~\ref{pr:lem:canonical}
+uses this model. A Poisson clock of rate \(r\) can be simulated by
+adding independent unit exponential waiting times until their sum
+exceeds \(r\). This costs constant work per event and one final
+draw. On a union of sites we pay for the sites or use a superposed
+clock with weighted site selection.
+
+\head{Scheduled input}
+There are \(\pp\) phases and at most \(\pp\sqrt m\) steps in total, where
+\(\pp\) denotes a fixed power of \(\log(2m)\), allowed to increase at
+different occurrences. At a date \(t\) of a phase put \(p_t=2^{\nu_2(t)}\).
+The caller supplies at most \(\pp p_t^2\) changes of physical edge
+records, entries of the drive \(v\), and addresses, including changes
+from all the dyadic intervals ending there. The root graph has at most
+\(m\) edges. We assume polynomial numerical ranges at the root and
+\(\pp\) dyadic amplitude bands with the convention below. Ignore isolated
+vertices without loads. A phase has a fixed barrier parameter \(\mu\).
+Directions may have signed scalar multipliers with
+\(\abs{\alpha_t}\norm{v_t}\le\pp\) in normalized units.
+For the IPM we keep one additional, fixed factor \(\sqrt\mu\)
+outside the linear calculation during a phase. Thus the physical
+change for a nominal primal step is
+\(\sqrt\mu\,\alpha_t W_t^{1/2}(v_t-x_t)\). An old payment always
+uses the conductance and phase scale under which it was incurred.
+The caller can use earlier public answers, independent
+randomness, and earlier structural results. It may select a multiplier
+from a gain test before a step. It does not inspect unpublished current
+estimates, intermediate queues, rejected candidates, random tapes or
+timings. In particular, it can be the alternating method of paper I. We specify eligibility
+and the address budget explicitly. We do not allow arbitrary observations of the
+implicit primal direction. For general scheduled point queries
+we charge each batch to its specified scale. Public answers for a
+date are computed before the structural change at that date.
+
+\head{The caller's obligations}
+The guarantee is for centered prefixes. At the beginning of a phase
+the caller supplies a materialized positive feasible flow \(f\), slack \(s\)
+and parameter \(\mu\). Slacks here are distinguished from the local
+reduction \(s\) by their edge index or by context. Throughout the prefix
+the ratios \(f_es_e/\mu\) are in \([.97,1.03]\), and
+\(w_e=\widetilde f_e/\widetilde s_e\) for estimates with sufficiently
+small log errors. The caller selects either a zero clock increment or a
+primal change with Euclidean normalized size \(O(\eta_{\rm step})\)
+on a direction of bounded norm in the normalization above. On a zero
+increment it can change the slack by a comparably bounded normalized
+step. Thus the Euclidean norm of each nominal log change is
+\(O(\eta_{\rm step})\). For the signed reports use a log threshold
+\(\vartheta\), with \(\eta_{\rm step},\vartheta\) positive inverse
+polylogarithms. A coordinate is eligible if its estimate has not been
+refreshed strictly between the two nominal endpoints. The caller
+uses only verified answers. The public error allowance \(\delta_{\rm ipm}\)
+can be chosen with \(L_m\delta_{\rm ipm}\ll\vartheta\),
+\(L_m=2+\log(2m)\). Every assertion is stopped just before a violation
+of the input conditions. A bound on the correction of a proposed
+transition uses only the earlier conditions and its nominal endpoint.
+
+\begin{theorem}[Scheduled current service]\label{pr:thm:main}
+On the stated schedule, for any fixed confidence exponent, there
+is a current service with \(\Ot(m)\) expected work and
+polylogarithmic depth per date. With simultaneous polynomial
+confidence it gives signed reports, cached readings of supplied
+addresses and an exactly feasible materialization at phase close.
+Every nominal change is conservative and every additional structural
+change has zero divergence. With \(P=AL^\dagger A^\top\),
+the unscaled current for a drive \(v\) obeys
+\begin{equation}\label{pr:eq:target}
+ A^\top x=A^\top v,\qquad
+ \norm{x}\le G\norm{Pv}+\xi_{\rm dir}\norm v,
+ \qquad G=\pp .
+\end{equation}
+Here \(\xi_{\rm dir}\) can be any prescribed inverse polylogarithm.
+The energy loss of the homogeneous lift of terminal currents is
+polylogarithmic. For use in the IPM take \(\xi_{\rm dir}\le1/20\).
+Public flow readings of nominal endpoints have error at most
+\(\delta_{\rm ipm}\sqrt{\mu w_e}\) on a live ID. A structural
+change may contribute a physical circulation \(c_t\) satisfying
+\begin{equation}\label{pr:eq:ipmerr}
+ B^\top c_t=0,\qquad
+ \norm{s^+\odot c_t/\mu}_\infty\le\delta_{\rm ipm},\qquad
+ \norm{s^+\odot c_t/\mu}\le p_t\delta_{\rm ipm}.
+\end{equation}
+Here \(s^+\) is the post-step slack and \(\delta_{\rm ipm}\) is
+a sufficiently small inverse polylogarithm chosen by the caller.
+Before the first failed bound, the public decisions have a reference
+execution independent of the persistent payment estimates. At a fixed
+nominal endpoint use one canonical reading per requested ID. The absolute
+log error is at most \(\vartheta/100\), and verification gives the same
+set as exhaustive comparison at threshold \(\vartheta\). This assertion
+includes structural corrections at zero primal multiplier. Both the
+comparison and the real executions use the shared static accounting
+in Lemma~\extref{lem:pool}{A1.1}.
+\end{theorem}
+The loss \(G\) is fixed before the caller chooses its gain test. The
+construction below gives a bound on a feasible route. Exact conservation
+is needed on the difference \(v-x\) even though its current need not be
+electrical. The caller is responsible for choosing which direction gives
+descent, and for proving that the approximate estimates keep its next
+input in the centered prefix. In particular this theorem has no voltage
+solver among its hypotheses.
+
+\head{Proof outline}
+The first reduction transfers terminal demands by labeled trajectories
+and inexpensive local electrical solves. Its renewal can assign a larger
+energy allowance to a small set of new columns. The second reduction
+uses a separate error estimate for every conductance class. Protecting
+the new columns across several levels bounds the cumulative energy loss.
+A payment changes the representation of an implicit amount. A structural
+change can change the amount itself, so we analyze these two operations
+separately. The private estimates at the end serve only to find the
+addresses of payments and possible reports.
+
+\head{Graph results used here}
+The following results from the companion papers A and S are sufficient.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Use Section~\extref{a:walk}{A3}, Lemmas~\extref{lem:pathcap}{A3.4}
+and~\extref{lem:counts}{A3.5} for bounded marks and compressed transitions.
+At reduction \(a\) on \(M\)
+edges these give \(\pp M/a\) stops in large components, a
+\(\pp a\) discovery bound and
+\begin{equation}\label{pr:eq:reverse}
+ \Gamma(z)=\sum_{x\ {\rm free}}d_\#(x)
+    \Pr_x(\tau_z<\tau_{\rm stops})\le\pp a
+       \quad(z\ {\rm free}),
+\end{equation}
+where \(d_\#\) counts incident IDs. Costs are \(M\poly(a,\log m)\)
+at birth and \(\poly(a,\log m)\) per compressed walk. Later stopping
+can only reduce the free prefix. We use any fixed polynomial confidence.
+We also use the permanent-ground reverse preprocessing and local
+hitting-probability searches described in Section~\extref{a:walk}{A3}.
+Section~\ref{pr:sec:renew} specifies their precision, volumes and laws.
+\item We use the static unweighted decompositions and batch pruning
+certificate \exteq{g1}{A4.1}--\exteq{g2}{A4.2} of Section~\extref{sec:pruning}{A4}. At conductance \(\phi\) the static crossing
+count is \(\pp\phi M\). Along a private tree of logarithmic depth,
+\(b\) deletions peel at most \(\pp b/\phi\) base incidences, with
+\(\pp b\) newly crossing edges in the refining variant. The surviving
+core has conductance \(\Omega(\phi)\) in its restricted birth degrees.
+Work is a local polynomial in the maximum support degree, \(\phi^{-1}\)
+and \(\log m\) per edit, and linear times this factor at birth.
+For the dense terminal pieces we use the bounded-overlap partition
+of Lemma~\extref{overlap}{A1.2} and the degree bands constructed in
+Section~\ref{pr:sec:A}.
+
+\item Reduction B uses the individual comparison of
+Theorem~\extref{onefreeze}{S1.1} and the conditional transfer of
+Lemma~\extref{ak:transfer}{S4.1}. Section~\ref{pr:sec:classinput}
+spells out the exact application.
+\item We use high-accuracy static Laplacian solves in near-linear work,
+with a final tree summation of the tiny residual of Section~\extref{sec:walktools}{A1},
+scalar and matrix concentration \cite{tropp}, and Wilson's algorithm
+\cite{wil}. We give the mixed electrical localization calculation in
+Section~\ref{pr:sec:localize}.
+\end{enumerate}
+\section{Why two spatial reductions are paired}\label{pr:sec:plan}
+Use \(s\) for a large power of \(\log(2m)\), \(h=s^\delta\) for a
+smaller power, and round integer sizes harmlessly. The symbol \(\pp\)
+in a repeated factor is independent of positive powers of \(s,h\).
+We use \(\qq=\poly(s,\log m)\) for any of a fixed list of local
+bounds. Such a factor is charged once, never silently once per level.
+All structural accuracy reciprocals are fixed powers of \(\log(2m)\)
+chosen before \(s\). We first work with \(s,h\) as separate parameters.
+
+A cut freezes its old graph, adds terminal names when a load changes,
+and pins the ends of a birth edge before retirement. An insertion
+first pins its ends and goes directly to the child graph. This exact
+buffer has identity current transfer. Write \(N\) for the surviving
+native Laplacian and \(K\) for the child graph excluding this buffer.
+A designated occurrence of each terminal is retained.
+The cut sends its terminal loads to the child and has a linear
+map \(F\) on the returned currents. It satisfies the endpoint
+divergence identity after the prescribed vertex identifications.
+The final removal of stars needs zero hub load. We enforce it on
+the full current and use a bounded linear extension on partial
+currents.
+
+Reduction A uses a weighted comparison. For a new path the
+routing and preimage costs may increase by a fixed constant.
+The path then keeps its own edge coordinate through several levels.
+For B we use the usual estimates on the designated
+terminals
+\begin{equation}\label{pr:eq:fnorm}
+ K\simeq_\eta \SC(N,T),\qquad \norm{F}\le 1+\eta .
+\end{equation}
+The symbol \(\simeq_\eta\) denotes both Loewner inequalities with
+factors \(1\pm\eta\). The direct buffer and protected coordinates
+are external to the native comparison. We will also use
+\(\norm F=O(1)\) for an unweighted A cut.
+
+\head{Observing a linear operation}
+For each input index \(f\) a trial returns at most one output index
+\(e\) with a signed coefficient, or zero. Denote this random column
+by \(Y_f\). Ideally \(\E Y_f=F_{\cdot f}\), and set
+\[
+ \beta^2=\max_e\sum_f\E (Y_f)_e^2 .
+\]
+Inverse-polynomial truncation errors in the mean are allowed for
+observations. They are never used to define conservation.
+A backward trial at a requested row samples one input and multiplies
+by a signed coefficient of magnitude at most \(R\). We may use an
+explicit absolute majorant of the row. The mean represents the row.
+For either type, composition of independent trials multiplies the
+respective bounds. For example, conditioning on the one intermediate
+output in a forward trial gives a sum of nonnegative second moments
+and proves the product bound.
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Bound for a cut on \(M\) input edges & A & B\\
+\midrule
+Child size at birth & \(\pp M/s\)&\(\pp M/h\)\\
+Public edits per input edit & \(\pp s\)&\(\pp\)\\
+Forward \(\beta^2\) & \(\pp s^{0.988}\)&\(\pp h^C\)\\
+Backward \(R^2\) & \(\pp s^{1.95}\)&\(\pp h^C\)\\
+Work per local operation & \(\qq\)&\(\pp h^C\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The edit bounds refer to a batch including load edits. A constant
+additive allowance per nonempty batch is understood. Spatial levels
+are pairs, with A applied first to compress the graph, and B second.
+Currents travel in the reverse order. In each pair \(C\) can be
+replaced by a larger absolute constant a fixed number of times.
+
+\head{Why the two reductions are paired}
+The size and edit bounds for A alone have the same power of \(s\).
+There is no room between them to choose the numerical payment
+threshold and the lifetime of a cut. B enlarges the size reduction
+by \(h\) while increasing the public edit bound only by \(\pp\).
+It can cost a power of \(h\) in both observation bounds. This is why
+A needs strict savings in the exponents \(1\) and \(2\), respectively.
+Section~\ref{pr:sec:calendar} chooses \(h\) so that both savings survive.
+
+\head{Degrees and numerical range}
+For reduction \(a=s\) or \(h\), partition the incidence list at each
+vertex into groups of size at most \(a\), with only the last possibly
+smaller. For vertices with several groups, pin all group roots and
+identify them on export. Their total number is \(O(M/a)\).
+Within each group connect the individual ports to its root by a binary
+tree of degree at most three. Use conductance \(C_0a^2w_{\max}/\eta\)
+on the tree edges, with \(w_{\max}\) the maximum birth conductance.
+All original edges are between their own ports. This also removes
+parallel edges for primitives requiring simplicity. A current on the
+original graph extends by subtree sums. The sum of squares of these
+sums is at most \(O(a^2)\) times the sum of squared port currents in
+the group, by Cauchy--Schwarz and the number of tree edges. Thus the
+extra energy is at most \(O(\eta/C_0)\) times the original energy.
+Dropping the internal wires contracts energy and adds divergences at
+the original vertex. These arguments persist after physical edge
+retirements. Demands and the explicit buffer are placed at group
+roots. Multiple pinned roots of one vertex are identified when
+solving for the birth reference and on the child. Interior walk
+calculations can keep them separate since they are stops. Minimizing
+energy or restricting potentials to the common trace gives the same
+comparison after identification. Insertions use an existing root or
+a new isolated pin, with no rebuilding of the old trees.
+
+\section{Port loop erasure and the signed lift}\label{pr:sec:ports}
+Let \(T\) meet each active component. Partition the edges into
+subgraphs called boxes. Let \(U\supseteq T\) contain all vertices
+belonging to two or more boxes. Call the members of \(U\) ports.
+Every walk between consecutive port visits stays in one box.
+
+\subsection{The law used for this lift}
+Use the two-ended distribution of Section~\extref{a:walk}{A3}. Write
+\(\chi_p\) for the signed traversal vector and
+\(R_p=\sum_{e\ {\rm traversed}}1/w_e\), including multiplicity.
+The sum \(\pi\) of the generating laws over all edge IDs satisfies
+\(d\pi=R_p\,d\nu\) by \exteq{a:measure}{A3.1}. Here \(\nu\)
+counts half of each oriented terminal excursion intensity. In
+particular Lemma~\extref{a:cov}{A3.1} gives the covariance of the
+unmodified records, including returns. The projection onto the box
+gradient spaces and erasure are additional operations on the lift.
+\subsection{Modify the lift while retaining the conductances}
+For a nonloop excursion, chronologically erase loops in the word of
+port visits. Keep the actual segments between consecutive surviving
+visits. Denote the resulting walk by \(p'\). For terminal loops take
+zero. In each box \(b\) let \(P_b=A_bL_b^\dagger A_b^\top\).
+Put \(P_{\rm box}=\bigoplus_bP_b\). The column and the conductance
+of one record in a Poisson sample at rate \(\rho\) per generator are
+\begin{equation}\label{pr:eq:physical}
+ V_p=P_{\rm box}W^{-1/2}\chi_{p'}/\sqrt{\rho R_p},
+ \qquad c_p=1/(\rho R_p).
+\end{equation}
+In particular we retain the original resistance length, including
+erased portions. The terminal edge is oriented as the original
+excursion. Both modifications preserve endpoint divergence. An
+interior port of \(p'\) is visited at most once.
+
+\begin{lemma}[Erasure and concentration]\label{pr:lem:erase}
+For \(\rho=\poly(\eta^{-1},\log m)\) sufficiently large, with
+polynomial confidence the raw graph \(H\) of the nonloops satisfies
+\(L_H\simeq_\eta\SC(L,T)\), and the realized matrix \(V\) has
+\(\norm V^2\le1+\eta\).
+\end{lemma}
+\begin{proof}
+Under \(\nu\), condition on the retained segments and the last-exit
+description of the erased port loops, up to reversal of their closed
+parts. More explicitly, from each surviving port take the closed
+prefix through its last visit, followed by the surviving segment to
+the next port. These closed prefixes avoid earlier surviving ports
+and internal terminals. Reversing any of them preserves these conditions,
+the retained segments, and the walk weight, since the directed factors
+telescope on a closed walk. Their conditional signed sum has mean
+zero. For loops we simply discard a positive covariance contribution.
+Consequently
+\[
+ \int W^{-1/2}\chi_{p'}\chi_{p'}^\top W^{-1/2}\,d\nu
+ \preceq \Pi_T.
+\]
+The left side, sandwiched by \(P_{\rm box}\), is the expectation of
+\(VV^\top\) by \exteq{a:measure}{A3.1}. For the terminal form take divergence
+on both sides of the \emph{original} covariance identity. The projected
+gradient quadratic form is the minimum extension energy, giving the
+exact Schur form in expectation.
+
+For the single-column bound, reverse all discarded closed prefixes at
+once. With \(a=W^{-1/2}\chi_{p'}\) and
+\(b=W^{-1/2}(\chi_p-\chi_{p'})\), one of \(a+b,a-b\) has norm at least
+\(\norm a\). This involution preserves \(R_p\), hence also the
+unmarked law \(\pi\). The mass of
+\(\norm a^2/R_p>L_0\) is at most twice the corresponding mass
+for the original walk. We use Lemma~\extref{lem:pathcap}{A3.4} with \(L_0=O(\log^2 m)\). To see that truncation also has
+negligible expectation, either squared normalized norm is at most
+the traversal count by Cauchy--Schwarz. The polynomial commute bound
+and geometric repetition give polynomial second moments. Increase
+the failure exponent before applying Cauchy--Schwarz. For the terminal
+comparison each rank-one summand in Schur units has norm at most
+\(1/\rho\), since effective resistance between its ends is at most
+\(R_p\). Matrix concentration for independent bounded summands proves
+both claims. One can equivalently concentrate the unmodified physical
+covariance on \(\im\Pi_T\) and take divergence.
+\end{proof}
+
+\subsection{Forward second moment}\label{pr:sec:localize}
+For each retained segment in \(b\) give its endpoint pair a separate
+edge of conductance \(c_p\). Write \(H_b\) for that occurrence graph.
+We need the simultaneous estimate
+\begin{equation}\label{pr:eq:segment}
+ L_{H_b}\preceq 2 L_b .
+\end{equation}
+Before erasure, under \(q\), each oriented box edge has intensity
+\(w_e\). Count each segment by its departure from a port. From that
+edge onwards the Markov property gives the ordinary box walk to the
+next port. Thus the expected pair Laplacian in the box, with the
+factor \(1/2\), is its Schur form on its ports, bounded by \(L_b\)
+on the full space. Erasure keeps a subset of occurrences. To handle
+correlation within a sample, test the entire sample on potentials
+\(u_b\) in all boxes. Its contribution is at most
+\[
+ \frac{1}{\rho R_p}\sum_{\sigma\ {\rm retained}}
+       R_\sigma u_{b(\sigma)}^\top L_{b(\sigma)}u_{b(\sigma)}
+ \le \frac{1}{\rho}\sum_bu_b^\top L_bu_b .
+\]
+The estimate uses disjoint traversal positions and allows edge overlap.
+Matrix Chernoff on the direct sum proves \eqref{pr:eq:segment}.
+
+\head{The estimate needed after adaptive deletions}
+For later use we strengthen the preceding static argument. Keep the
+boxes fixed as edge sets, restricting them on deletion. Mark every
+new terminal as a port. Retained records have not visited the
+newly added ports internally. New records use the enlarged list.
+For a stretch \(\sigma\) between consecutive port visits, before
+erasure, let \(l_\sigma=W^{-1/2}\chi_\sigma\) in the physical edge
+space of the box. The same departure calculation followed by
+Lemma~\extref{a:cov}{A3.1} in that box gives
+\[
+ \int \sum_{\sigma\subset p} l_\sigma l_\sigma^\top
+                 \,d\nu(p)\preceq I.
+\]
+This statement includes port returns. Each is an ordinary box excursion.
+Here the sum uses precisely the partition into stretches.
+Each newly drawn pool below is a Poisson
+sample dominated by \(\rho\,d\pi\) up to a factor \(1+o(1)\).
+The proof of Lemma~\extref{lem:pathcap}{A3.4}
+applies to every subinterval of an ordinary half by starting at that
+interval's first step and taking a union over the polynomial horizon.
+Split at the mark and apply Cauchy--Schwarz for an interval meeting
+both halves. Thus, except for negligible mass,
+\(\norm{l_\sigma}^2\le\pp R_\sigma\) simultaneously. Equivalently use
+the ordinary excursion law and the polynomial change of density in
+\exteq{a:measure}{A3.1}. The sum of the norms of the positive summands
+of one record, divided by \(\rho R_p\), is at most \(\pp/\rho\).
+Matrix concentration gives an upper bound \(2I\) for the sampled
+physical sum per pool. This is a one-sided estimate so the analysis
+can drop exceptional records, failing if any is drawn. The algorithm
+does not need all the individual stretch counts.
+
+Any subsequently selected subset of these occurrences has the same
+upper bound, even if selected after reading the pool. Restrict this
+inequality to the currently surviving edge coordinates. Every retained
+stretch uses just those coordinates. Taking divergence now gives
+\eqref{pr:eq:segment} relative to the \emph{current} \(L_b\), with
+2 replaced by \(2(1+D_*)\) for a lineage of depth \(D_*=O(\log m)\).
+In this argument we first restrict the physical covariance, then take
+divergence. Restricting the old comparison of Laplacians directly
+would not justify a comparison after deleting a bridge.
+
+\begin{lemma}[Mixed electrical estimate]\label{pr:lem:mixed}
+Suppose \(A_0,A_1\) are weighted edge incidence matrices on the same
+\(n\) vertices, \(A_0^\top A_0=L_0\), and
+\(A_1^\top A_1\preceq c L_0\). Then
+\(\norm{\abs{A_0L_0^\dagger A_1^\top}}\le 2(1+c)\log n\).
+\end{lemma}
+\begin{proof}
+We include the mixed version of the heat-kernel argument of \cite{gns}.
+Work on one component, stack \(A_0,A_1\) to obtain \(J\), and choose
+a positive test vector \(a\) on their edges. Set
+\(\mu_v=\sum_{e\ni v}a_e^2/(2\norm a^2)\), \(D=\diag(\mu)\) and
+\(H_t=D^{-1/2}\exp(-tD^{-1/2}L_0D^{-1/2})D^{-1/2}\).
+Then \(H_{2t}=H_tDH_t\) and \(g=H_t{\bf e}_v\) is nonnegative
+with \(\sum_x\mu_xg_x=1\). For positive time,
+\[
+ \begin{split}
+ \left(\sum_{xy}a_{xy}\sqrt{w_{xy}}\abs{g_x-g_y}\right)^2
+ &\le 4\norm a^2\sum_{xy}w_{xy}(\sqrt{g_x}-\sqrt{g_y})^2\\
+ &\le (1+c)\norm a^2 g^\top L_0\log g .
+ \end{split}
+\]
+Both sums count the joint edge list. The first line follows by
+factoring the difference of squares and using the definition of
+\(\mu\). The second uses the comparison on \(\sqrt g\) and
+\(4(\sqrt x-\sqrt y)^2\le(x-y)(\log x-\log y)\).
+The final scalar is, apart from its prefactor, the negative derivative
+of \(\sum_x\mu_xg_x\log g_x\). Its integral is
+\(\log(1/\mu_v)\). Integrate the rank-one expansion of
+\(JH_{2t}J^\top\), taking absolute values and testing on \(a\).
+For any edge vector \(b\), the vector \(J^\top b\) has zero
+sum. On this subspace the time integral of \(H_tJ^\top b\) is
+a solution of \(L_0y=J^\top b\) by diagonalizing the symmetric
+generator. The constant mode vanishes under \(J\). Changing variables gives
+\(a^\top\abs{JL_0^\dagger J^\top}a
+ \le 2(1+c)\norm a^2\sum_v\mu_v\log(1/\mu_v)\).
+Use continuity, the absolute value of any real test vector and the
+off-diagonal block.
+\end{proof}
+
+Let \(T_b=A_bL_b^\dagger A_{H_b}^\top\). Let \(J_p\) copy one normalized
+input to each of its retained occurrences and let \(J_{\rm occ}\)
+be the resulting matrix. Then \(V=(\bigoplus_bT_b)J_{\rm occ}\).
+If each path has at most \(L_{\rm seg}\) retained segments,
+\(\norm{\abs V}^2\le\pp L_{\rm seg}\). This estimate has a local sampler.
+For \(M_b=\abs{T_b}\) and \(\gamma>\norm{M_b}\) take
+\(u=(I-M_bM_b^\top/\gamma^2)^{-1}\one\).
+For a nonzero column \(j\) sample row \(e\) with probability
+\(M_b(e,j)u_e/(M_b^\top u)_j\), returning the signed entry divided
+by this probability. The sum of second moments at \(e\) is
+\((M_bM_b^\top u)_e/u_e\le\gamma^2\). Use \(\gamma=\pp\)
+from Lemma~\ref{pr:lem:mixed}. First choosing a uniform retained segment
+and multiplying by its path's segment count gives
+\begin{equation}\label{pr:eq:betaA}
+ \beta_V^2\le\pp L_{\rm seg}.
+\end{equation}
+Zero columns give zero. All probabilities here are local to a box
+or a single path.
+
+\section{Reduction A on a changing graph}\label{pr:sec:A}
+We describe the two scales used to make both observations cheap.
+Throughout this section the bounded-degree physical graph is the
+one obtained before the series subdivisions below. A weight class
+\([w,2w)\) refers to that graph.
+
+\subsection{Two residual partitions}
+For a threshold \(b\) and conductance \(\phi\), process the dyadic
+weight classes in decreasing order. Add the current class to the
+remaining support. Decompose this union at conductance \(\phi\).
+Remove crossing edges from the remaining support and record their
+ends. For every piece with at least \(b\) internal edges designate a
+center and remove just the newly added internal edges as covered.
+The remaining components have at most \(b\) edges. Inside a large
+piece the remaining graph is a subgraph of the previous remaining
+graph. Inside a small piece the bound holds by size. This proves
+the assertion by induction. Each edge enters the crossing list or the
+covered list at most once. At each class there are at most \(M/b\)
+centers and \(\pp\phi M\) crossings, counting multiplicity.
+Each center is a fresh auxiliary vertex with zero prescribed load,
+distinct even for pieces on the same vertex set. Its only incident
+edges are the selected spokes described below. Omit an isolated
+center from the walk law and give it reference value zero.
+
+Apply the rule first with \((b_1,\phi_1)=(s,s^{-0.14})\), then
+separately in each remaining component with
+\((b_2,\phi_2)=(s^{0.95},s^{-0.012})\). Denote the two crossing
+endpoint lists by \(B_1,B_2\). Pin all centers of the first partition.
+The second centers may be free. In any first residual component there
+are at most \(\pp s^{0.05}\) second centers, counting all classes.
+
+Replace each covered edge \(uv\) of conductance \(w_e\) by
+\(u,a_e,b_e,v\) with three conductances \(3w_e\).
+Call \(a_e,b_e\) stubs. The following correlated placement replaces
+independent thinning. In each designated birth piece use a spanning
+tree and put a slot at each internal incidence, assigning a stub to
+the corresponding slot only for a newly covered link. Group the
+vertices into disjoint connected sets with between
+\(l_i=\lceil1/\phi_i\rceil\) and \(C l_i\) slots. This is possible
+by finishing a subtree as soon as it reaches \(l_i\) unassigned
+slots, in postorder, and attaching a final smaller remainder to
+an adjacent finished group. The degree is bounded by an absolute
+constant here. Singleton small exceptions can be taken as one
+group. The designated pieces have at least \(b_i\) edges and hence
+have enough slots for all sufficiently large \(s\).
+Pad every group to the same \(\lceil C l_i\rceil\) slots. Select
+one uniformly and independently per group. An occupied selected
+slot creates its spoke. In particular each stub has marginal
+\(p_i=1/\lceil C l_i\rceil=\Theta(\phi_i)\). Give a spoke weight
+\[
+ w_{\rm spoke}=\lambda_i w,\qquad
+ \lambda_i=c_0\eta\phi_i^4/P_0,
+\]
+where \(P_0=\pp\) absorbs class counts and logarithms in the Green
+bounds. A stub has no other incident edges except its two series links.
+Use the final residual components as boxes, appending each outer
+series link to the box of its original endpoint. Include boxes of
+isolated vertices when needed. Central links, crossings and spokes are
+individual one-edge boxes. The pre-subdivision degree bound gives
+\(\pp s^{0.95}\) edges per box. Take as ports all stubs, crossing
+ends, centers and terminals. In particular a visit to a physical
+endpoint of a covered edge need not be a visit to a stub.
+
+\head{Permanent stops}
+Use \eqref{pr:eq:reverse} on the augmented graph at parameter \(s\).
+Independently mark each member of \(B_i\) with probability
+\(\min(1,C\log(m)/(s\phi_i))\). These additional stops cost
+\(\pp M/s\) in total. On each large component add a stop if needed.
+An initially unseeded component of size at most \(\pp s\) may instead
+keep its full birth solution locally. On the first request expose that
+component directly with all its vertices pinned and settle its local
+state. This costs \(\pp s\) public edits and \(\qq\) work.
+For this convention take the small-component option before adding
+stars to an unseeded small physical component. Components containing
+a mandatory pin are active from birth.
+
+\subsection{How long is the erased port word?}
+\begin{lemma}\label{pr:lem:length}
+With high probability every nonloop in the scheduled sample bank
+has at most \(\pp s^{0.988}\) retained segments, at every snapshot.
+\end{lemma}
+\begin{proof}
+First bound the number of distinct crossing ends reached by an
+ordinary stopped walk. Condition on the discovery order with the
+corresponding independent marks ignored. The probability of
+missing them on \(l\) distinct sites is at most
+\(\exp(-Cl\log(m)/(s\phi_i))\) when the rate is below one.
+Stopping earlier can only shorten the walk. This gives
+\(\pp s^{0.86}\) and \(\pp s^{0.988}\), respectively.
+
+For the first centers, run a bare walk ignoring all first spokes
+and additional stops. At a stub the conditional transition given
+that its spoke is declined is exactly the bare transition. On an
+occupied selected slot the chance of taking the spoke at the first
+visit is at least \(c\lambda_1\). Conditional on a bare trajectory
+with \(n_g\) distinct tested stubs in group \(g\), the chance of
+missing all of them, using just first visits, is bounded by
+\[
+ \prod_g (1-c\lambda_1 p_1 n_g)
+      \le \exp(-c\lambda_1 p_1\textstyle\sum_g n_g).
+\]
+This conditioning is on the bare path before any bit in those groups
+is used. If a walk starts by leaving a center, take the union over
+possible first incidences and start at the other end. The estimate
+therefore gives at most \(\pp s^{0.70}\) distinct first stubs.
+The two bounds imply that a simple port word visits at most
+\(\pp s^{0.86}\) distinct first residual components. Passage between
+them requires a first crossing, a first covered link or a first
+center. The crossing is charged to its distinct ends.
+
+Here is the argument for a free second center \(z\). Work first
+with the ordinary excursion law. The successive ports form a
+reversible trace chain. Its non-self transition conductances are
+the Schur conductances on the ports. Wire the terminals. Conditional
+on its first port step, the portion of a nonloop excursion from
+the next free port to the wired root is obtained by loop-erasing a
+walk to that root. For an upper bound take the unconditioned walk
+from each such free start and then restrict to nonloop outcomes.
+By Wilson's algorithm this is the rootward branch in the weighted
+tree on the trace. Direct terminal steps are harmless.
+
+In a tree rooted at the wired boundary, remove the parent edge of
+\(z\). For each resulting two-root forest the total weight of its
+possible parents is at most the weighted trace degree of \(z\)
+times the forest weight. The ratio of the two-root forest partition
+function to the tree partition function is \(R_{\rm eff}(z,T)\),
+by the grounded determinant identity. Thus the induced forest law
+is dominated by the ordinary two-root forest law times
+\(d_z^{\rm tr}R_{\rm eff}(z,T)\). This factor is polynomial. Indeed
+the trace degree is bounded by the physical weighted degree and
+the resistance equals the physical resistance, bounded by a simple
+path to a terminal. A rootward path that used the deleted edge
+splits into at most two rootward paths and that edge. We may take a
+union over all possible starts of these paths. If \(z\) is already
+a terminal, just use the original rootward paths.
+
+A Wilson walk for either root in the two-root calculation stops on
+hitting \(z\) or the boundary. It is the trace of a physical walk
+with that stopping rule. Remove the other stops for an upper bound
+on distinct \(z\)-stubs before the hit on \(z\). Conditional on all
+other centers' bits, the only edges depending on this center's
+bits join its stubs to \(z\). Before reaching \(z\), transition
+choices away from a stub conditional on declining its spoke are
+those of the graph without that spoke. The same bare-trajectory
+product over connected groups now bounds the distinct stubs by
+\(\pp/(p_2\lambda_2)=\pp s^{0.06}\). This estimate is joint over
+the bits and the walk. It remains valid for extra stops selected
+using the bits, by the prefix domination just described. Later
+deletions have their ends stopped and use the same frozen prefixes.
+Taking the union over starts, centers and dates and paying the
+polynomial forest comparison gives the bound for every required
+branch. This argument uses the independence of the physical
+decomposition from its spoke bits.
+
+The number of second stubs is therefore bounded by
+\(\pp s^{0.86+0.05+0.06}=\pp s^{0.97}\). Each second center
+itself occurs at most once. The only other internal port visits
+are the previously counted crossings and first stubs. Terminal
+endpoints add two.
+
+Finally the tree argument bounds the law with density \(q\).
+To pass to the two-ended sampler, on the polynomial length event
+\exteq{a:measure}{A3.1} multiplies this density by at most
+\(H/w_{\min}\) for polynomial \(H\). The sum of the departure
+intensities is at most \(2M w_{\max}\). Rescale to \(w_{\min}=1\)
+and choose the earlier tail exponents larger than these polynomial
+losses. Use the marked length tail for the complement. A polynomial
+union bound suffices for all trials and scheduled snapshots.
+There is one quantifier to check in using the preceding estimates.
+At birth take the failure probability for the joint random geometry
+and bare walks to be smaller than \(m^{-B}\) for a sufficiently
+large constant \(B\). By Markov's inequality and a union bound, except
+on a negligible set of geometries the conditional bad probabilities
+for each possible start and each center are at most \(m^{-B/2}\).
+For a second center apply the group product bound with its own
+\(p_2,\lambda_2\), conditional on the other centers. Do this also
+for crossing marks and first centers. For a fixed good geometry
+the probability comparison using a stopped prefix is pointwise for
+every enlarged set of stops. The two-root forest comparison has
+a uniform polynomial factor. Unvisited stubs in the two-root argument
+need not be independent. The bare-path product estimate is used
+before conditioning on the geometry. This proves a bound for a
+fresh law at any adaptively selected state. The estimates for
+crossings and first stubs apply before erasure and hence to its
+retained subsequence. The forest comparison is used only for
+the second centers. Choosing a submeasure of the excursion law
+cannot increase its absolute exceptional mass. We take a union
+over the polynomially many actual births. A surviving path keeps
+its port word.
+
+\end{proof}
+
+\subsection{Maintenance of the lift}
+Maintain the physical pruning certificates for the large birth pieces.
+When either endpoint of a covered edge leaves its core, retire any
+selected spokes of that edge. Retire all three series links on deletion
+of the edge. Pin both ends before retiring any augmented edge. Keep
+earlier chronological spoke retirements even when a pruning calculation
+is made from a different private ancestor. A surviving spoke always
+has both original endpoints in the current core. For a pair of
+successive cores of the same center that fail the half-volume
+matching rule of Section~\ref{pr:sec:split}, retire all remaining spokes
+and disable that center. In this last case the sum of their two volumes
+is at most a constant times the moved volume. The decision to disable
+uses only the physical cores.
+
+For a deterministic edit bound, disable a group permanently in
+this freeze if a tree edge witnessing its internal connectivity
+is deleted, any vertex in it is peeled, or an endpoint of its
+selected covered link leaves the core. In the last rule it suffices
+to disable the group of that stub. Check also the group at the
+other end of each newly cut or deleted covered link. Mark the two
+physical endpoints of each retired spoke in the augmented graph
+as pins, including the center. An entirely peeled intact group
+costs \(l_i\) birth incidences. A partly peeled intact group
+contains a distinct cut tree edge or a newly deleted tree edge.
+A surviving slot at the opposite end of a lost link costs one
+cut or deleted link. The pruning certificate bounds all these
+counts by \(\pp b\), since \(\phi_i l_i\ge1\).
+When a whole center is disabled, charge its intact groups to the
+two core volumes as above.
+
+On a private tree, keep the pathwise disable flags of each certificate
+and the chronological union of all prior disable flags. For a newly
+created certificate edge the groups still intact chronologically
+were intact at its parent. Enumerate losses from that parent and
+charge only new flags. Include a whole-center test also between
+chronological siblings. The volume of mismatched parts is bounded
+by the sum of the two pruning lists from their common ancestor.
+A center disabled in the past never contributes a spoke again.
+Disconnected empty groups have no effect. This argument does not
+condition a pruning decision on unobserved spoke bits.
+
+The next section specifies adaptive replacement of paths.
+Use Poisson intensity \(\rho\) per generating edge at initialization.
+A terminal loop has no public edge, but is included in the raw
+covariance. Store visited-vertex and generator indices even for
+visits of net count zero. Every path visiting a new pin is withdrawn
+in the affected calculation. Replacements have fresh IDs.
+After both endpoints of a frozen edge are pinned, that edge occurs
+only as its singleton excursion. It can be retained virtually and
+restricted away in physical computations. No new walk uses a
+deleted coordinate, except for such an isolated virtual singleton.
+Later insertions pass directly. All tests of a live excursion can
+therefore be performed on the frozen graph.
+
+For clarity, it suffices to store polynomial-size summaries of the
+walks even with large holding times. Use the discovery chunks of Lemma~\extref{lem:counts}{A3.5}.
+Each future first-hit prefix ends at a discovery or at time zero.
+Store its resistance by the counts in the completed chunks. For port
+erasure we need the last transition out of each port in the port word,
+including its box. A chunk in the orientation of the final path can
+be scanned backwards under its conditional reverse kernel. The first
+encounter with a port in this scan identifies its last forward visit.
+Remember the previously encountered port in the scan and the box of
+the adjacent traversal. To skip repetitions within the scan, augment
+the state by the last encountered port and the current box, and stop
+a compressed scan on the first encounter with an as yet unrecorded
+port. There are polynomially many such states and stops in the
+discovery bound. On the reversed first half use the original forward
+kernel conditioned on the exit of the chunk (ordinary absorption
+conditioning). Record traversal counts jointly during these scans
+using the count sampler between stops. The summary of a chunk also
+stores its extreme port visits and incident boxes. Concatenation
+joins the unfinished outer segments. A newly promoted vertex becomes
+an endpoint of a truncated half, so no new internal port is needed
+in any retained prefix. This gives the same summaries for every
+subsequent truncation. Following the last departures yields the
+erased word. The polynomial tail and numerical couplings in
+Section~\extref{a:walk}{A3} can be given arbitrary fixed confidence.
+
+
+\section{Adaptive renewal of the walk bank}\label{pr:sec:renew}
+We work in the full frozen edge space, with the virtual singletons
+just described. Let \(T\) be the current stops and \(T_0\) the
+permanent ones. Use
+\[
+ z_p=W^{-1/2}\chi_p/\sqrt{R_p},\qquad
+ z'_p=W^{-1/2}\chi_{p'}/\sqrt{R_p}.
+\]
+In this section \(z'_p\) precedes the box projections. We write
+\(B(\lambda)=\int z_pz_p^\top d\lambda\), with \(B'\) defined
+using \(z'_p\). A hat denotes empirical measure in units \(1/\rho\).
+All original columns receive \(a_p=0\) and all later births
+\(a_p=a_0=1/8\). Write
+\[
+ H^\pm=B((1\pm a_p)\widehat\pi),\qquad
+ H'^{-}=B'((1-a_p)\widehat\pi).
+\]
+Terminal loops count in \(H^\pm\) and have zero column in \(H'^{-}\).
+
+\begin{theorem}[One adaptive bank]\label{pr:thm:bank}
+For any prescribed inverse-polylogarithmic \(\eta\), a private
+version tree of depth at most \(D_*=O(\log m)\) can maintain
+\begin{equation}\label{pr:eq:bank}
+ H^-\preceq(1+\eta) I,\qquad H'^{-}\preceq(1+\eta) I,\qquad
+ H^+\succeq(1-\eta)\Pi_T .
+\end{equation}
+For \(b\) additional stops the arc cost is \(b\qq\) work and
+\(\pp sb\) token edits, also when the stops depend on the installed
+bank. Initialization costs \(M\qq\) work and \(\pp M\) tokens.
+The estimates hold simultaneously with polynomial confidence.
+\end{theorem}
+
+\subsection{Search functions and true localization}
+For \(Y\) outside \(T_0\) let \(H_Y(x)\) be the probability of
+hitting \(Y\) before \(T_0\). Use functions
+\[
+ u=\sum_\ell w_\ell H_{Y_\ell},\qquad
+ t(u)=\sum_\ell |Y_\ell|,\qquad
+ W(u)=\sum_\ell w_\ell |Y_\ell|.
+\]
+We use positive integer powers of two as weights, including 1.
+There are at most a fixed polylogarithmic number of nonempty
+groups and all weights are at most a fixed polylogarithm. We will
+verify this when choosing them. These are nonnegative superharmonic
+functions off \(T_0\), zero on \(T_0\). Put
+\[
+ G(u)=\{x:u(x)\ge1/2\},\qquad
+ D_c(u)=\{xy:\max(u(x),u(y))\le c\}.
+\]
+An approximate search \(S(u)\) satisfies
+\(\{u\ge1\}\subseteq S(u)\subseteq G(u)\).
+With \(L\) groups, search separately at threshold \(1/(4Lw_\ell)\)
+using the local search in Section~\extref{a:walk}{A3}, and estimate the sum
+on the union to additive \(1/8\) by fresh stopped walks. Use threshold
+\(3/4\). A missed site has sum at most \(1/4\). The cost is
+\(W(u)\qq\), and the support volume of \(G(u)\) is at most
+\(\pp s W(u)\) by \eqref{pr:eq:reverse}. The same construction with a
+scaled argument tests any of our inverse-polylogarithmic thresholds.
+
+By optional stopping, the probability of reaching \(G(u)\) by
+the present stop, including that stop, is at most \(2u(x)\)
+from \(x\). Sum over both incidence starts in \exteq{a:measure}{A3.1}.
+This bounds the marked mass hitting the set by \(\pp s W(u)\).
+For each fresh pool dominated by the full law up to a constant,
+the number of such records is at most \(\pp s W(u)\)
+simultaneously for all the search functions because the Poisson upper
+tail absorbs \(\exp(\pp t(u))\) possible descriptions at each
+size, since \(t(u)\le W(u)\). A separate singleton test bounds
+each free site's list by \(\pp s\). A permanent--permanent edge
+occurs only at its own generator. Summing over at most \(1+D_*\)
+ancestral pools preserves the bounds. Incidence scans may cost
+a larger local polynomial.
+
+For an arbitrary searched set the true hit covariance satisfies
+\begin{equation}\label{pr:eq:cold}
+ \norm{I_D B(\pi_T|_{\mathrm{hit}\,G(u)}) I_D}\le Cc,
+ \qquad D=D_c(u),\qquad 0<c\le 1 .
+\end{equation}
+Here \(I_D\) means the diagonal coordinate projector. Indeed the
+bound of Lemma~\extref{lem:true}{A3.6} applies with hitting probability at most
+\(2c\) on the tested endpoints. For \(c\ge1/8\) use the full
+covariance bound. This lemma uses no empirical conditioning. Its
+proof changes conductances to \(w_{xy}(1-p_x)(1-p_y)\), where \(p\)
+is the probability of hitting the set by absorption, and compares
+the two least-squares gradient energies. The same estimate holds
+for any subset of these labels. For \(B'\) use the reversal in
+Lemma~\ref{pr:lem:erase} on the whole hit event, which is unchanged
+under reversal of discarded portions, then use positivity for a
+subset. In particular the result applies to hits of \(S(u)\).
+
+Apply the first-hit sampler of Section~\extref{a:reverse}{A3.5} with the
+permanent set \(T_0\) and the search set \(S(u)\), using
+\eqref{pr:eq:reverse} for its proposal bound. Its ownership rule
+assigns each hit to one arm and one first occurrence, including the
+cases of a visit at stopping or at time zero. The opposite arm and
+the forward continuation use independent randomness. The count
+sampler splits the reversed arm at the last visit before reversal.
+The proposal work is \(W(u)\qq\). Choose simultaneous diagonal
+accuracy \(\varepsilon'\) at birth.
+Only the diagonal estimates introduce a relative intensity change
+of order \(O(\varepsilon')\) per record, aside from the negligible
+coupling error of the discrete simulation. All concentration below
+uses the actual conditional intensities. For a positive test the
+error is at most \(O(\varepsilon')\) times its full expectation.
+Choose the precision to fit the arc tolerance. The diagonal
+preprocessing is simultaneous on the frozen graph, so choosing
+the search set later is permissible.
+
+\subsection{A clipped inequality on all live records}
+Let \(L_m=2+\log(2m)\). Choose a small error \(a=L_m^{-C_a}\)
+so that \(aL_m^4\ll\eta\), allowing a further fixed decrease below.
+A symbol \(O(a)\) in the next estimates has an absolute constant.
+Choose \(P_0\) a sufficiently large fixed power of \(L_m\)
+\emph{after} \(a\) and choose \(\rho\) last. This \(P_0\) concerns
+only clipping. For every nonempty description \(u\), dyadic
+\(c\in[a^4,1]\) (also the first dyadic below \(a^4\)), and
+positive semidefinite \(Q\) supported on \(D_c(u)\) with
+\(\operatorname{tr}Q\le1\), put
+\[
+ f_{u,Q}(p)=\ind_{\{p\ {\rm hits}\ G(u)\}}
+          \min\{z_p^\top Qz_p,P_0/t(u)\}.
+\]
+The invariant at private depth \(l\) is
+\begin{equation}\label{pr:eq:clip}
+ \int f_{u,Q}\,d\widehat\pi
+ \le A\sqrt c\,\operatorname{tr}Q+ C_0(l+1)a .
+\end{equation}
+Here \(A,C_0\) are absolute constants. We maintain this for the
+entire installed measure. A separate estimate per historical pool
+would multiply the first term by the version depth.
+
+\begin{lemma}[Uniform deviation in one draw]\label{pr:lem:clipdev}
+In initialization, an independent thinning of a fixed installed
+measure of bounded covariance, or a fresh Poisson pool of bounded
+mean covariance, the upper deviations for these tests are at most
+\(a\), simultaneously, with polynomial confidence.
+\end{lemma}
+\begin{proof}
+Cap \(\norm{z_p}^2,\norm{z'_p}^2\le L_*=\pp\) as in
+Lemma~\ref{pr:lem:erase}. Use independent slots conditional on the
+pre-draw state. For fixed \(u,c\), symmetrization and scalar
+contraction at zero bound the expected supremum by a constant
+times
+\[
+ \rho^{-1}\E\norm{\sum_{\rm slots}\sigma_j
+              I_D z_j z_j^\top I_D\,\ind_{\rm hit}} .
+\]
+Here a missing record contributes zero and the signs are independent.
+The scaled jumps are at most \(L_*/\rho\) and the variance norm at
+most \(O(L_*/\rho)\) by the covariance hypothesis. Integration of
+matrix Bernstein bounds the display by
+\(O(\sqrt{L_*\log m/\rho}+L_*\log m/\rho)\).
+Choose \(\rho\) to make it below \(a/4\) including constants.
+For clarity, we give the concentration step for the heterogeneous
+slots of an old thinning. The argument is the entropy method for
+empirical processes \cite{bousquet}. Write \(Z\) for the supremum
+of centered sums including the zero test and \(b_*=P_0/(\rho t(u))\)
+for the maximum nonnegative per-slot score. For each slot \(i\),
+let \(Z_i\) be the same supremum with its random summand replaced
+by zero, keeping all deterministic centers. With \(C_*\) bounding
+every full expected score we have
+\[
+ 0\le Z-Z_i\le b_*,\qquad
+ \sum_i(Z-Z_i)^2\le b_*(Z+C_*).
+\]
+Indeed each decrease is bounded by the maximizer's corresponding
+summand. By tensorization of entropy, bounding each conditional entropy
+with the comparison constant \(e^{vZ_i}\), and
+\(e^{-x}+x-1\le x^2/2\) for \(x\ge0\), the log moment
+\(l(v)=\log\E e^{vZ}\) satisfies
+\[
+ v l'(v)-l(v)\le \tfrac12 v^2 b_* (l'(v)+C_*),\qquad v>0.
+\]
+Integrate the derivative of \(l(v)/v\) and rearrange to get
+\(l(v)-v\E Z\le v^2 b_*(\E Z+C_*)/(2-vb_*)\) for
+\(v b_*<2\). Chernoff gives failure probability at most
+\(\exp(-c_1a^2\rho t(u)/P_0)\), since \(C_*=O(1)\).
+Use finite nets and continuity for \(Q\), and binomial slots
+converging to the Poisson process for a fresh draw. The description
+count above proves the assertion. In an old thinning the fixed
+unthinned covariance is bounded by \eqref{pr:eq:bank} at the parent.
+\end{proof}
+
+At birth \eqref{pr:eq:cold} and the lemma give \eqref{pr:eq:clip}.
+We give the propagation argument before constructing the searches.
+Let \(u_1=2H_X\) for the batch \(X\) of new free pins.
+Choose a sufficiently small absolute dyadic \(\gamma>0\).
+Use \(S_r=S(u_r)\), \(E_r\) its incident edges, with
+\[
+ u_{r+1}\ge (4/\gamma)u_r,\qquad 1\le r<J.
+\]
+Thus \(X\subseteq S_1\subseteq\cdots\subseteq S_J\). Define
+\[
+ \omega_r=\frac{(1-q)q^{r-1}}{1-q^J},\qquad
+ W_j^*=\sum_{r\ge j}\omega_r,\qquad
+ 3/4\le q<1,\qquad J=\lceil C_J\log L_m\rceil.
+\]
+Here \(q\) is an absolute constant chosen later and \(q^J\le a^2\).
+Independently discard each old label with probability
+\(\sum_r\omega_r\ind_{\mathrm{hit}\,S_r}\).
+Independently add a fresh Poisson process on the mixture
+\(\rho\sum_r\omega_r\pi_{T'}|_{\mathrm{hit}\,S_r}\) for the new
+stops \(T'\). These are conditional draws after the searches.
+The mixture is dominated by the full law. Every old label avoiding
+\(S_r\) is still valid and retains its unmodified vector.
+
+Fix a test \(u,Q,c\). In the old retained mean for radius \(r\)
+replace \(Q\) by \(I_{E_r^c}QI_{E_r^c}\), since avoiding records
+vanish on \(E_r\). Apply \eqref{pr:eq:clip} to this restriction.
+For the fresh mean drop the clipping and restrict the covariance
+to \(D_c(u)\). Call the resulting intersection of the two hit
+tests \(M_r\). We have
+\[
+ \norm{M_r}\le Cc,\qquad
+ \norm{I_{E_j^c}M_rI_{E_j^c}}\le C\gamma^{j-r}\quad(j\ge r).
+\]
+The second bound uses \eqref{pr:eq:cold} for \(u_r\), since outside
+\(S_j\) its value is at most \((\gamma/4)^{j-r}\).
+Let \(D_j=E_j\setminus E_{j-1}\), \(E_0=\varnothing\).
+Apply the geometric mean of the bounds to each diagonal block
+of \(M_r\) in \(E_r,D_{r+1},\dots,D_J,E_J^c\).
+By the triangle inequality on \(M_r^{1/2}Q^{1/2}\) in Frobenius
+norm and weighted Cauchy--Schwarz we obtain, for an absolute
+\(\lambda<1/2\) on reducing \(\gamma\),
+\[
+ \operatorname{tr}(M_r Q)\le C'\sqrt c
+ \left(\operatorname{tr}(I_{E_r}Q)+
+  \sum_{j>r}\lambda^{j-r-1}\operatorname{tr}(I_{D_j}Q)
+     +\lambda^{J-r}\right).
+\]
+Indeed a block at distance \(l\) has squared norm coefficient
+\(O(\sqrt c\,\gamma^{l/2})\), and one can take
+\(\lambda=\gamma^{1/4}\). The constants are uniform as \(\gamma\)
+decreases. The convolution that we use twice is
+\begin{equation}\label{pr:eq:conv}
+ \sum_{r<j}\omega_r\lambda^{j-r-1}
+ \le \frac{1-q}{q-\lambda}
+          \left(W_j^*+\frac{q^J}{1-q^J}\right),\qquad
+ \sum_r\omega_r\lambda^{J-r}=O(q^J).
+\end{equation}
+In particular the fresh contribution is at most
+\(C''\sqrt c\,\sum_r\omega_r\operatorname{tr}(I_{E_r}Q)+O(a)\).
+Choose \(A>C''\), uniformly in \(q\ge3/4\). This is paid by the
+decrease of the trace term in the old mean. Applying
+Lemma~\ref{pr:lem:clipdev} to both draws proves \eqref{pr:eq:clip}
+at the new depth. There is no conditioning on a later choice
+of the test.
+
+\subsection{Constructing the neighborhoods without a power of the depth}
+We now construct the promised searches before drawing any of the
+thinning or refresh coins. The input to the construction is the
+old bank. We need, for \(j\ge r\),
+\begin{equation}\label{pr:eq:far}
+ \norm{I_{E_j^c}B(\widehat\pi|_{\mathrm{hit}\,S_r})I_{E_j^c}}
+ \le C_3\gamma^{(j-r)/2}+O(a L_m^2).
+\end{equation}
+For \(j=r\) use the parent covariance. Fix \(r\) and a prospective
+distance \(p=1,\ldots,J-r\). We describe an auxiliary calculation
+that adds terms to \(u_{r+1}\). Once added they are retained under
+all later scalings. Start with \(v_0=u_r\). For \(l\ge1\), \(v_l\)
+will equal \(H_{Y_l}\) on a new set of seeds. At stage zero consider
+all old records hitting \(S_r\). At later stages consider just the
+records set aside at the preceding stage, which all hit \(Y_l\).
+Write \(t_l=t(v_l)\). Stop when the list is empty.
+
+Set \(c_l=\max\{\gamma^{p+l},c_{\min}\}\), with \(c_{\min}\)
+the first dyadic at or below \(a^4\). Project the records onto edges
+outside the incident set of \(S(v_l/c_l)\). These edges belong to
+\(D_{c_l}(v_l)\). We find a set \(Y_{l+1}\) of at most \(t_l/P_1\)
+new seeds such that after setting aside all records visiting it,
+the remaining projected covariance has norm at most
+\[
+  \alpha_l=4(A\sqrt{c_l}+C_0(D_*+1)a).
+\]
+Take \(P_1\) a sufficiently large power of \(L_m\). The same
+procedure works with the list at stage zero even if \(u_r\)
+has several groups, since \(S_r\subseteq G(u_r)\).
+Choose \(P_0\) in the clipping test large enough after \(P_1\).
+
+Here are constructive details. The remaining covariance \(K\) on
+the union of the projected supports satisfies \(0\preceq K\preceq 3I\).
+If \(P_0/t_l\ge L_*\), \eqref{pr:eq:clip} already gives the result.
+Otherwise take
+\(Q=\exp(\lambda_0 K)/\operatorname{tr}\exp(\lambda_0 K)\)
+on that union with \(\lambda_0=C L_m/\alpha_l\).
+Sample \(O(L_* t_l L_m/P_0)\) edges from its diagonal and add
+a nonpermanent endpoint of each to \(Y_{l+1}\). Permanent--permanent
+edges have no such endpoint, but their singleton paths cannot be
+in the present list. For a projected record \(z\) with support \(I\),
+\(z^\top Qz\le L_*\sum_{e\in I}Q_{ee}\). With high probability
+every record scoring above the clipping threshold is set aside.
+The retained covariance \(K'\) thus has
+\(\operatorname{tr}(QK')\le\alpha_l/4\). If \(\norm K>\alpha_l\),
+the entropy bound gives \(\operatorname{tr}(QK)\ge .9\alpha_l\).
+Golden--Thompson and the scalar chord on \([0,3]\) give
+\[
+ \operatorname{tr}\exp(\lambda_0 K')
+ \le\operatorname{tr}\exp(\lambda_0 K)
+       (1-c_2\alpha_l)
+\]
+whenever this case occurs, with an absolute \(c_2>0\)
+(use the full bound immediately if \(\alpha_l\ge3\)).
+The potential is initially at most \(m^{O(1)}e^{3\lambda_0}\)
+and at least one on nonempty support. Thus a fixed
+\(O((\lambda_0+L_m)/\alpha_l)\) rounds suffice by monotonicity.
+Keep a fixed ambient support in these rounds. The diagonal sampling
+only needs constant-factor probabilities. Apply a Taylor polynomial
+of degree \(O(\lambda_0+L_m)\) for \(\exp(\lambda_0 K/2)\) to
+independent sign vectors. Squared row readings have fourth-moment
+ratio at most three before squaring, so medians of averages give
+simultaneous constant-factor diagonal estimates. The operator
+approximation can have inverse-polynomial absolute error and all
+true exponential diagonal entries are at least one.
+Each matrix application uses the sparse record list. Increasing
+\(P_0\) pays the sample counts including rounding, giving the claimed
+\(t_l/P_1\) bound. The argument uses the invariant on the entire live measure.
+
+In addition to \((4/\gamma)u_r\), put in \(u_{r+1}\), for every
+prospective distance \(p\) and every nonempty auxiliary stage
+\(l\ge1\), the term
+\[
+ \frac{4}{\gamma}\min\{\gamma^{-l},c_{\min}^{-1}\}H_{Y_l}.
+\]
+Then \(S(v_l/c_l)\subseteq S_{r+p}\). Indeed a member of the
+left set has \(v_l\ge c_l/2\), and its term in \(u_{r+p}\)
+is at least \((4/\gamma)^p
+\min(\gamma^{-l},c_{\min}^{-1})c_l/2\ge1\).
+For \(l=0\) use the inherited term. All stages are computed
+before \(S_{r+1}\), so this containment needs no future search
+as input. Outside \(E_{r+p}\) sum the covariance estimates of
+the disjoint lists finished at each stage. There are \(O(L_m)\)
+stages, and the square roots of \(\gamma^{p+l}\) form a geometric
+series. This proves \eqref{pr:eq:far}.
+
+The total additional weight for one distance is at most
+\[
+ (4/\gamma)t(u_r)\sum_{l\ge1}(\gamma^{-1}/P_1)^l.
+\]
+Choose \(P_1\) to absorb all \(J\) distances. Then
+\(W(u_{r+1})\le C_4 W(u_r)\) with an absolute \(C_4\).
+The number of groups is \(O(1+J^2L_m)\) and the largest weight
+is at most \((4/\gamma)^J c_{\min}^{-1}\). Both are
+polylogarithmic. Local search and matrix work are bounded by
+\(b\qq\), because all lists can be enumerated on the old paths
+touching the searched sets, and \(C_4^J=\pp\). All computed
+matrices above are confined to those lists. In particular there is
+no dense matrix indexed by the full graph at an incremental update.
+
+\subsection{Finishing the bank proof}
+\begin{proof}[Proof of Theorem~\ref{pr:thm:bank}]
+At the root use matrix concentration and Lemma~\ref{pr:lem:erase},
+including the original physical covariance, to tolerance \(a\).
+Suppose the parent tolerance in \eqref{pr:eq:bank} is \(\zeta\).
+For radius \(r\) write \(B_r\) for the true old covariance hitting
+\(S_r\), \(B_r^{\rm av}=\Pi_T-B_r\) and
+\(F_r=\Pi_{T'}-B_r^{\rm av}\). The latter is the new true
+hit covariance, since avoiding paths have unchanged intensity.
+Write \(x_r=I_{E_r^c}x\).
+
+For the lower bound work on \(x\in\im\Pi_{T'}\). All the new
+raw columns lie in this subspace. The previous upper and lower
+certificates for raw records can be tested on \(x_r\), which
+need not belong to the old subspace. The old avoiding part differs
+from \(B_r^{\rm av}[x]\), in the lower-bound direction, by at most
+\[
+ \zeta\norm x^2+
+      H^+_{\rm hit\, S_r}[x_r]+ B_r[x_r].
+\]
+Indeed subtract the old hit part from the full comparison on \(x_r\).
+The parent lower comparison holds on the full space. Also
+\[
+ F_r[x]=\norm{x}^2-B_r^{\rm av}[x_r]\ge\norm{I_{E_r}x}^2 .
+\]
+The newly drawn columns have weight \(1+a_0\) in this comparison.
+Thus the loss above is offset by \(a_0\norm{I_{E_r}x}^2\).
+
+For either upper bound work on arbitrary \(x\), using the old
+upper comparison on \(x_r\) and dropping the positive old hit part.
+The new true hit covariance \(M_r\), raw or erased, is bounded
+by \(I\). Consequently
+\[
+ (1-a_0) M_r[x]\le
+ (1-a_0/2)\norm{I_{E_r}x}^2+C(a_0) M_r[x_r].
+\]
+This follows by splitting the two parts of \(x\) and using
+Young's inequality. We retain an allowance of
+\((a_0/2)\norm{I_{E_r}x}^2\). For erased columns this proof
+requires no lower bound on their full covariance.
+
+All exterior terms above, on \(x_r\), are at most
+\[
+ C_5\left(\sum_{j>r}\lambda_1^{j-r-1}\norm{I_{D_j}x}^2+
+              \lambda_1^{J-r}\norm x^2\right)
+       +O(a L_m^3)\norm x^2,
+ \qquad \lambda_1<1/2 .
+\]
+To see this, use \eqref{pr:eq:far} or the true estimate on the
+successive exterior restrictions, and sum the square roots of the
+diagonal-block bounds as in \eqref{pr:eq:conv}. For the floor term
+use \((\sum_j\norm{I_{D_j}x})^2\le J\norm x^2\).
+The empirical \(1+a_p\) weights cost at most \(9/8\).
+Choose \(q\) sufficiently close to one that
+\(C_5(1-q)/(q-\lambda_1)<a_0/2\). Formula \eqref{pr:eq:conv}
+now absorbs all nonterminal shell errors into the allowances.
+The remaining error is \(O(a L_m^3)\norm x^2\) per arc.
+
+Conditional matrix Bernstein for old thinning and fresh Poisson
+samples adds \(O(a)\) to each error for sufficiently large \(\rho\).
+Their jumps are at most \(O(L_*/\rho)\). Their variance bounds
+follow from the parent upper certificates and domination by the
+fresh full law. Relative oracle errors and caps fit the same allowance.
+The simultaneous induction uses Lemma~\ref{pr:lem:clipdev} and the
+proof of \eqref{pr:eq:clip} at this same arc. Choose \(C_a\)
+so the accumulated tolerance is at most \(\eta\).
+To fix the constants in order, take \(a_0\)
+fixed, \(\gamma\) small, the uniform localization constant \(A\),
+then \(q\), then \(a,J,P_1,P_0,\rho\) in that order.
+The search count and the reverse sampler give
+\(\pp s b C_4^J=\pp sb\) edits, including all loops, and
+\(b\qq\) work. Branch changes compare the two lists through
+their common ancestor. All estimates are conditional at the
+creation of a pool or uniform over later tests. A union bound
+over the polynomial horizon proves the assertion.
+\end{proof}
+
+A physical row of \(V\) belongs to a box of at most \(\pp s^{0.95}\)
+edges. A label using the projected row must originally have traversed
+an edge of that box. Each such edge has at most \(\pp s\) visiting
+labels by \eqref{pr:eq:reverse} or the two-stop case. Consequently
+\[
+ \max_e\#\supp V_{e,\cdot}\le\pp s^{1.95},\qquad
+ \norm V_{\infty\to\infty}^2\le\pp s^{1.95}.
+\]
+The second inequality uses \eqref{pr:eq:bank}, projection and Cauchy--Schwarz
+after coalescing the segments of a given label. A backward trial
+samples its explicit row by magnitude. Each changed box can rebuild
+its local inverse, all its affected signed columns, and the sampler
+in Section~\ref{pr:sec:localize} in \(\qq\) work. A column change internal
+to a box with the same endpoints and original conductance is private.
+Together with \eqref{pr:eq:betaA} this proves both observation bounds
+for \(V\).
+
+\subsection{Compressing the birth terminal graph}
+Only the birth nonloops enter this compressor. We give the construction explicitly. Use dyadic bands with weights in
+\([1,2)\) after rescaling.
+With \(M'\) edges in a remaining band and \(n\) initial terminal
+names, set \(a=\min(s,\lceil M'/n\rceil)\). Expose the band directly
+if \(a\) is below a sufficiently large polylogarithm. Otherwise
+split lists into copies of degree at most \(2a\) and apply the bounded
+overlap partition of Lemma~\extref{overlap}{A1.2}. There are \(\pp(n+M'/a)\)
+vertex memberships and all pieces have inverse-polylogarithmic
+conductance. Remove edges incident to piece degrees below \(a/P_1\)
+and prune. With \(P_1=\pp\) sufficiently large, at most half the
+edges are set aside by this operation, including the additional
+pruning charge. Apply the same rule to the set-aside edges.
+On each surviving piece the restricted birth degrees are between
+\(a/P_1\) and \(2a\). The current quadratic form on the mean-zero
+space has eigenvalues between \(a/\pp\) and \(\pp a\), by \exteq{g2}{A4.2}.
+Expose subsequent pruned survivors directly.
+
+
+Use the following adaptive star refresh with accuracy \(\eta\). Initially sample with
+probability \(\alpha/a\) and inverse-probability weighting,
+taking the direct cutoff above \(2\alpha\) for a sufficiently
+large polylogarithm \(\alpha\). On a batch mark all endpoints of
+lost edges. Resample surviving stars of marked vertices once per
+edge. For a parallel implementation, let \(J_s=\lceil4\log_2(2m)\rceil\)
+and \(\Delta_s=\delta_s/J_s\) where \(D_*\delta_s\ll\eta/\pp\)
+relative to the gap. In round \(j\), after redrawing all edges
+newly incident to the preceding wave \(F_{j-1}\), include in
+\(F_j\) all still unmarked vertices whose absolute degree error
+exceeds the parent tolerance plus \(j\Delta_s a\).
+A newly exposed survivor that becomes a direct identity is removed
+from the piece and hence counts among the lost edges.
+The total fresh adjacency error and the fresh degree error, also
+for each round separately, are at most \(a_s a\) by matrix
+and scalar Freedman for sufficiently large \(\alpha\).
+Here \(a_s(D_*+2)\ll\Delta_s\). Each edge is tried at most
+once, with jump \(O(a/\alpha)\) and total conditional variance
+\(O(a^2/\alpha)\). One may expose the simultaneous choices in
+any fixed order after choosing the wave. The surviving parent's
+adjacency error is restricted to the unmarked indices. Hence
+the parent adjacency error \(E\) has norm at most
+\((D_*+1)a_s a\) by induction. Every newly marked row must
+have old error into \(F_{j-1}\) of magnitude at least
+\((\Delta_s-a_s)a\), since the previous tolerance held and
+only that wave changed its incident edges. For \(j=1\) every
+endpoint of an actual deletion was in \(F_0\). Therefore
+\[
+ |F_j|(\Delta_s-a_s)^2a^2\le
+ \|E{\bf1}_{F_{j-1}}\|^2\le
+ (D_*+1)^2a_s^2a^2|F_{j-1}|.
+\]
+The ratio is at most \(1/4\) and the process stops within \(J_s\)
+rounds. A marked vertex has every surviving edge redrawn and
+therefore satisfies the degree tolerance. Put
+\(l=\sum_{j\ge1}|F_j|\).
+Thus \(l=O(|F_0|)\). Subtracting means and using the gap gives
+for the raw and selected graphs of each piece
+\[
+ L_K\simeq_\eta L_H,\qquad
+ \max_v d^K_v\le\pp a,\qquad\max_v d^K_\#(v)\le\pp .
+\]
+Charge only old and final selected stars publicly. This gives
+\(\pp\) edits per raw deletion and \(\qq\) local work. The
+sampled counts summed over the halving rounds are \(\pp(n+M/s)\).
+Apply this to the surviving birth nonloops. A fresh path is direct
+even if it joins the same terminal pair.
+
+Use the operator \(A_H L_H^\dagger A_K^\top\). It preserves
+divergence and has squared norm at most \(1+\eta\). Merge copies
+after the calculation. The observation bounds for this operation
+are proved below. Each piece with copies has its own solve. An
+input current on one copy edge is interpreted as a dipole on
+those two particular copies, even when the electrical solution
+of the child was obtained after identifying copies. Summing the
+resulting vertex divergences under identification therefore gives
+the original demand exactly. New labels, identity edges and inserted edges
+give disjoint identity coordinates at this stage.
+
+\subsection{Removing the stars}\label{pr:sec:hub}
+The copies in a three-link series carry physical currents \(i_1,i_2,i_3\).
+Return their average on the original edge. This contracts energy.
+The corresponding map on vertex demands interpolates each stub
+between the two original ends with coefficients \(1/3,2/3\).
+The divergence identity follows by transposing the linear interpolation.
+Apply the same interpolation to the physical end of each spoke.
+Thus a spoke of a piece in class \(w\) contributes to at most two
+vertices of its live core.
+
+Use the live unweighted core with conductance \(w\) on every edge
+as a reference. In units of \(w\), let its incidence be \(A_0\), put
+\(E_0=A_0(A_0^\top A_0)^\dagger\), and let \(D_{\rm sp}\) map the
+spoke inputs to the interpolated vertex demands. Its entries have
+magnitude at most \(\sqrt{\lambda_i}\). The bounded physical degree
+gives \(\norm{D_{\rm sp}}\le\pp\sqrt{\lambda_i}\). A zero hub demand
+makes their sum balanced. Add the current \(E_0D_{\rm sp}y\) in
+reference units, converting back on native edge \(e\) by
+\(\sqrt{w/w_e}\le1\). The norm of the correction map is at most
+\(\pp\sqrt{\lambda_i}/\phi_i\) by the gap. This formula defines
+a linear extension on arbitrary inputs by ignoring the constant mode.
+Only a balanced combined input asserts physical conservation.
+Each original edge belongs to at most one certificate per class and
+partition. Cauchy--Schwarz over the classes and the disjoint spoke
+and real-edge inputs give squared norm at most
+\(1+\pp\sum_i\lambda_i/\phi_i^2\). Choose \(P_0\) to make the excess
+at most \(\eta\). Together with zero spoke flow as a feasible extension
+of an old flow, this proves the two-sided electrical comparison after
+eliminating centers and stubs. Compute the birth reference in the
+augmented graph, with zero auxiliary load. The reference on a surviving
+subgraph is simply its restriction, including its old hub values.
+
+\head{Green observations}
+In local band units write \(L_0=A_0^\top A_0\), choose a fixed scalar
+\(c\) above the maximum weighted degree, and put
+\(P=I-L_0/(2c)\). For balanced \(b\) the truncated voltage is
+\begin{equation}\label{pr:eq:green}
+ u_J=(2c)^{-1}\sum_{j=0}^{J-1}P^j b,\qquad
+ J=O((c/\lambda_2(L_0))\log m)
+\end{equation}
+with any desired polynomial tail precision. For gradients this
+also works on unbalanced \(b\), since constants disappear. On
+a singleton use the zero operator. The length is fixed uniformly
+over versions of the piece type. A row of the gradient operation
+can be sampled backwards by choosing an endpoint, a uniform time,
+a lazy walk and an incident input by magnitude. Its absolute
+coefficient bound is at most
+\[
+ (J/c)\max_e\sqrt{w_e^{0}}\,\norm{D_{\rm in}}_{\infty\to\infty},
+\]
+where \(D_{\rm in}\) is the input demand matrix. This is \(\pp\)
+for the terminal compressor (use \(c=O(a)\), \(J=\pp\) and coarse
+weights at least one), and \(\pp J\sqrt{\lambda_i}\le\pp\) for
+the stars (\(J\le\pp\phi_i^{-2}\)).
+
+For the forward trial choose an endpoint of an input column with
+probability proportional to the absolute demand there. Walk for a
+uniform time less than \(J\), then choose output edge \(e\) at
+the last vertex with probability \(w_e^0/(2c)\), otherwise returning
+zero. Output \(J\norm{(D_{\rm in})_{\cdot f}}_1/\sqrt{w_e^0}\)
+with the two incidence signs. This has the prescribed truncated mean.
+Summing squared outputs over inputs and using double stochasticity
+of \(P\) bounds the second moment at each row by
+\[
+ \frac{J^2}{c}\max_v\sum_f
+       \abs{D_{\rm in}(v,f)}\norm{(D_{\rm in})_{\cdot f}}_1 .
+\]
+For the terminal compressor the maximum is \(O(\pp a)\).
+For the stars it is \(O(\pp\lambda_i)\). Both costs are \(\pp\).
+The sum with the physical identity can be sampled as a two-term
+mixture, and the same argument handles the bounded class overlap.
+This completes the bounds for reduction A.
+
+\section{Reduction B and the classwise current matrix}\label{pr:sec:B}
+Here the public edit bound must have no positive power of \(h\).
+We can afford an arbitrary fixed polynomial in \(h\) for local
+computations and for each observation bound. This distinction
+allows us to use much more accurate private estimates than the
+published graph.
+
+\subsection{The required internal Schur result}\label{pr:sec:classinput}
+
+Apply Theorem~\extref{onefreeze}{S1.1} with the accuracy divided by
+the required logarithmic factors. The particular internal
+statements are \exteq{ak:rank}{S1.2}, \exteq{common:classclaim}{S1.1} and
+Lemmas~\extref{ak:guards}{S3.4}, \extref{ak:comparison}{S2.2} and \extref{ak:transfer}{S4.1}.
+Take a single freeze on a bounded-degree native input with
+\(\pp M/h\) initial and requested names, and a private tree of
+depth \(O(\log m)\). In one arc, \(b\) counts input deletions and
+new requests, including the ends of the deletions. Input edges
+already form the sparse freeze. No initial edge sparsifier is
+applied to the physical lift. Pad with a disjoint matching if
+the name or edge capacity needs rounding. Discard the dummy components.
+
+For each minimum conductance class \(w\), take the surviving, noncrossing
+threshold edges of conductance at least \(w\), capped at \(B_0 w\)
+as in the cap proof of Section~\extref{sec:sharedsc}{S1}. Denote their diagonal
+weights by \(C_e\), normalized incidence by \(A_C=C_e^{1/2}B_C\)
+and Laplacian by \(C=A_C^\top A_C\), suppressing \(w\) in local
+formulas. No high-degree port gadget is needed after our degree
+preprocessing. The inputs we use are as follows.
+\begin{enumerate}
+\item The \(C\)'s lose \(\pp b\) edges in total along an arc.
+The moved volume outside their main sides is at most \(\pp h b\).
+In units of \(w\) each positive edge weight, maximum degree and
+inverse nonzero spectral gap is at most \(\pp h^{C_1}\).
+Crossings have their ends pinned. A crossing in its own minimum
+class is exported directly. The same native edge is counted at
+most once per threshold in the reference energies.
+\item Write \(H_w=\int b_p b_p^\top\,d\nu_w\) for the original
+excursion form restricted to class \(w\) and excluding those direct
+crossings. Here \(b_p=B^\top\chi_p\) on the native vertex set.
+Only the original transition probabilities are used. Each non-direct
+path stays in one reference component, since a crossing would have
+two consecutive pins. The direct terms and \(H_w\)'s sum to the exact
+terminal form. At all vertices, extending the terminal forms by zeros,
+\begin{equation}\label{pr:eq:class}
+ H_w\preceq 3C,\qquad
+ -\eps C\preceq K_w-H_w\preceq\eps C .
+\end{equation}
+The positive \(K_w\)'s have \(\pp M/h\) total edges and names, and
+\(\pp b\) total public edits. Their edges stay in the corresponding
+components of \(C\).
+\item Root work is \(M\pp h^{C_1}\), arc work is \(\pp h^{C_1}b\).
+The constants in \(\pp\) here can depend polynomially on \(\eps^{-1}\).
+All estimates can use any fixed confidence exponent.
+\end{enumerate}
+Here and below replace \(b\) by \(1+b\) on a nonempty arc if needed.
+We use the internal conditional repair lemma at an installed parent.
+This requires a specific quantifier. The parent has the stated
+certificates, every change on the arc is fixed before its fresh
+trials, and we may construct another child with fresh coins even
+after observing a sibling. The parent is left unchanged. Tests
+of stored data must follow from the certificates or hold
+simultaneously over permitted requests. New draws have conditional
+bounds given the installed data and the request. We need these
+properties also when the structural outputs subsequently influence
+primal readings. There are polynomially many calls. The comparison is made along the actual version tree.
+These requirements are more specific than an end-to-end approximation
+of a trace. To locate the second inequality in \eqref{pr:eq:class},
+use the export calculation following \exteq{eq:binbias}{S4.1} in Section~\extref{sec:sharedsc}{S1} before summing
+thresholds. The error in a resistance bin of scale \(\ell\) is
+bounded on the extended potential by
+\((3\tau+O((d+1)\xi)Q')\ell C\). Divide by \(\ell\), sum the bins
+of this threshold and use the partition of unity preceding \exteq{eq:bincharge}{S3.3}.
+The fixed \(1+O(\vartheta_0)\) endpoint correction costs
+\(O(\vartheta_0)C\) by the first inequality. Choose these accuracies
+to sum to \(\eps\).
+
+For the edit count, let \(f\) be the reference retirements and
+\(q\) the new compulsory names, including all crossing ends.
+The pruning bound gives \(f+q\le\pp(1+b)\). The closure lemma
+with guard fraction \(1/8\) adds at most \((q+f)/8\) names.
+Thus the term \(1+b+f+q'\) in the renewal lemma, with \(q'\)
+counting the enlarged increment, is still at most \(\pp(1+b)\).
+At the root use the corresponding name bound with
+\(|Y|+\pp M/h\) in place of \(q+f\), where \(Y\) is the
+prescribed set.
+
+For the root size there is a short check on bounded-degree graphs.
+Write \(R(i,j)=b_{ij}^\top C^\dagger b_{ij}\). The mean token count
+before the small estimation errors, divided by the intensity
+\(\alpha=\pp\), is
+\[
+ \sum_\ell\int\ell p_\ell(R(i,j))\,d\nu_w
+ =\operatorname{tr}(C^{\dagger/2}H_w C^{\dagger/2})
+ \le 3\,\operatorname{rank}(H_w)\le 3|T|.
+\]
+Here the scale weights sum to \(R\) and we used \eqref{pr:eq:class}.
+The same calculation with an estimated resistance costs a constant
+factor for constant relative precision. For additive bin errors,
+choose their local tolerance so the sum of \(\ell\) times the
+errors is at most \(R\) on each distinct pair. This is possible
+since the resistance range in a class has local polynomial ratio.
+Poisson tails and the root crossing bound give the size estimate.
+Add the arc edit counts along a lineage, under the total request
+budget of Section~\ref{pr:sec:calendar}.
+The bin range \([1/(\pp h^{C_1}w),\pp h^{C_1}/w]\) for resistance
+and the token weights \(1/(\alpha\ell)\) imply a minimum positive
+weight \(w/(\pp h^{C_2})\). Testing \eqref{pr:eq:class} on a vertex
+therefore bounds support degree by \(\pp h^{C_2}\). The private
+proof uses only a sparse frozen graph at this point. On our
+bounded-degree input its own edges serve as that graph. For a seedless component use the small-component activation
+rule of Section~\extref{sec:sharedsc}{S1}. Its reference and signed
+calculation can be initialized locally at the same time. Only the private work
+can spend a polynomial in \(h\) on that activation.
+
+\subsection{A private reference contribution}
+Keep
+\(K=\sum_w K_w\) plus the direct terms on the common terminal
+labels. For a terminal test extend the same potential harmonically
+in the native graph to all vertices. Apply \eqref{pr:eq:class}
+to that extension in every threshold. Since \(\sum_w C\preceq
+\pp N\) by the cap and threshold overlap, the sum of the absolute
+errors is at most \(\pp\eps\) times the true trace energy.
+The \(K_w,H_w\) read only terminals. Thus \(K\) has the desired
+relative comparison and the kernels agree. The regularization
+\(\theta C\), with \(\theta=\sqrt\eps\), occurs only inside
+a private electrical calculation.
+
+\subsection{Constructing the signed operator}\label{pr:sec:signed}
+Define the ideal current matrix in reference edge units by
+\[
+ R_w=\int C_e^{-1/2}\chi_p b_p^\top\,d\nu_w(p).
+\]
+In particular \(A_C^\top R_w=H_w\). There is a convenient way to
+estimate \(R_w\) using a square matrix on reference edges. It avoids
+estimating the norm of an inverse Laplacian under changes.
+
+Orient an excursion and mark its first traversal in \([w,2w)\).
+For each orientation of each eligible generating edge \(e\), the
+proposal intensity is \(w_e/2\). Generate the two independent arms.
+Require all edges on the reversed first arm to have weight at least
+\(2w\), and on the second arm at least \(w\). Test the entire arms
+before erasure. Filter out direct crossings and paths outside the
+reference component. These tests and the first mark give exactly
+\(d\nu_w\), by the same reversal as \exteq{a:measure}{A3.1} with a unique
+mark. Discard a terminal loop. Separately erase loops on the two
+arms, leaving the mark between them. Call the resulting signed vector
+\(n_p\). Conditional on the endpoints and filters the signed
+expectation is unchanged, by reversing the discarded closed parts.
+
+Since \(B_C^\top n_p=b_p\), we have
+\begin{equation}\label{pr:eq:gram}
+ G_w=\int C_e^{-1/2}n_p n_p^\top C_e^{-1/2}\,d\nu_w,\qquad
+ G_w A_C=R_w .
+\end{equation}
+The second equality uses only a signed \emph{first} moment. It would
+in general be incorrect to identify \(G_w\) with the covariance of
+the original unshortened path.
+
+\begin{lemma}[Renewing whole signed rows]\label{pr:lem:signed}
+With fresh randomness on each private arc we can maintain a matrix
+\(\widehat G_w\), possibly nonsymmetric, such that
+\[
+ \norm{\widehat G_w-G_w}\le\eps,\qquad
+ \norm{(\widehat G_w A_C-R_w)u}\le\eps\norm u_C .
+\]
+Row and column support, absolute row and column sums and the
+number of private entry edits per incoming edit are at most
+\(\pp h^{C_3}\) for an absolute \(C_3\).
+Root work is \(M\pp h^{C_3}\).
+\end{lemma}
+\begin{proof}
+Use class units \(w=1\) by scaling \(\nu_w,C_e\) by \(1/w\).
+This leaves \(G_w\) unchanged. Let \(H=\pp h\) be a discovery cap.
+Write \(g_p=C_e^{-1/2}n_p\). Then
+\(\norm{g_p}_\infty\le3,\ \norm{g_p}_1\le 2H+1\), increasing \(H\)
+by an absolute factor. The intensity of paths meeting a physical
+edge is at most \(\pp h\). A mark there has bounded intensity, and
+any other path using the edge must visit a free endpoint. Sum
+\eqref{pr:eq:reverse} over eligible starts. Counting all edges suffices
+on a component of at most \(h\) edges. The tail and the deterministic
+bound \(2n+1\) on erased length make the discarded bias negligible.
+Write \(G_t\) for the capped mean. There is a known \(L=\pp h^{O(1)}\)
+bounding its maximum absolute row and column sums, even taking
+absolute values inside the integral.
+
+A full fresh Poisson sum at intensity \(N_0\,d\nu_w\) with atoms
+\(g_pg_p^\top/N_0\) has operator error at most
+\(\varepsilon_0=\eps/(10(D_*+1))\) for \(N_0=\pp h^{O(1)}\).
+Indeed the jump is at most \(O(H/N_0)\) and the variance norm
+at most \(O(H L/N_0)\). A small relative intensity bias costs
+at most that relative error times \(L\). A full draw has at most
+\(\pp hN_0\) records visiting each edge or free vertex with high
+probability, including cancelled visits. Take such a draw at birth.
+
+For an arc, embed both means by zeros in the union of the edge lists.
+Use the common measure of unchanged valid excursions. Caps on common
+reference edges are fixed, hence the same path gives the same vector.
+The two exclusive measures can be sampled in \(b\pp h^{O(1)}\)
+work at any local polynomial density. List added stops, ends of
+retired edges, exceptional generators and crossing ends. Use the
+first-hit and endpoint procedures in Section~\extref{a:walk}{A3}, with the first-minimum mark and the two arm filters.
+Test the whole path for old and new validity and give precedence
+to the first listed witness in a fixed order. Pinning keeps the
+interior transition rows unchanged on a surviving excursion.
+A valid path in a newly separated component cannot use a crossing
+except as a direct edge. Charge small activations by size.
+The sum of the two exclusive masses is \(b\pp h^{O(1)}\).
+
+For each row \(e\) let \(l_e\) integrate
+\(|g_p(e)|\norm{g_p}_1\) over both exclusive measures. Then
+\[
+ \sum_e l_e\le b\pp h^{O(1)},\qquad
+ \sum_f |(G_t-G_{\rm par})(e,f)|\le l_e .
+\]
+Choose \(\kappa=\varepsilon_0^2/(2L)\). Find all rows with
+\(l_e>\kappa\), possibly with extras, by sampling the exclusive
+measures at intensity \(C H\kappa^{-1}\log m\) and listing all
+nonzero rows. A contributing path weighs \(O(H)\) in the scalar
+integral, so the probability to miss a heavy row is polynomially
+small. Include new and deleted rows and all rows using a deleted
+coordinate or invalidated path. Locate these with the inverse
+indices of earlier draws. Across \(D_*+1\) ancestors the full-pool
+occupancy bound charges \(b\pp h^{O(1)}\) visits and entries.
+Moved piece labels are updated on the small side. Fix this row
+list \(J\) before the final draw.
+
+Resample the rows in \(J\) from the new law. To do so sample the
+restriction to visits of \(J\) by the same first-hit proposal,
+testing the erased vector after generating the path. Share an atom
+among all requested rows to which it contributes. Each direct
+two-stop mark can be generated separately. Thus the replacement
+is a row restriction of one fresh full draw. Keep the witnesses
+and reverse lists. Row and column support follow by summing
+full-pool occupancy over the ancestry. Every nonzero entry stays
+inside a live component by the invalidation test.
+Retained old errors cost at most their preceding norm by left
+projection. On retained rows the mean drift has maximum absolute
+row sum at most \(\kappa\) and maximum absolute column sum at most
+\(2L\). Its norm is at most \(\sqrt{2L\kappa}=\varepsilon_0\).
+The replacement rows have error at most \(\varepsilon_0\).
+Add these bounds over the ancestry and restore the negligible cap
+tail. Multiplication using \eqref{pr:eq:gram} gives the second assertion.
+No symmetry of the installed matrix is used.
+\end{proof}
+
+\subsection{A feasible, nearly isometric transfer}
+Let \(y_w\) be the normalized current of the public class \(K_w\)
+and \(d_w\) its divergence on the native vertices. Put
+\[
+ L_*=K_w+\theta C,\quad u_w=L_*^\dagger d_w,\quad
+ E_C=A_CC^\dagger,\quad Z_C=I-E_CA_C^\top.
+\]
+The classes are solved separately. Their demands are balanced
+on components of \(C\) by Section~\ref{pr:sec:classinput}. Since
+\(K_w\preceq L_*\), testing the divergence against \(u_w\)
+and using Cauchy--Schwarz gives
+\begin{equation}\label{pr:eq:energies}
+ \sum_w\norm{u_w}_{L_*}^2\le\sum_w\norm{y_w}^2.
+\end{equation}
+Return the reference-edge current
+\begin{equation}\label{pr:eq:two}
+ z_w=\widehat G_w A_Cu_w,\qquad
+ x_w=z_w+E_C(d_w-A_C^\top z_w).
+\end{equation}
+Always \(A_C^\top x_w=d_w\). This is realized by a first electrical
+operation on \(L_*\) returning its edge gradient. Its \(\theta C\)
+coordinates divided by \(\sqrt\theta\) give \(A_Cu_w\). Then use the
+sparse multiplication and the second electrical operation in
+\eqref{pr:eq:two}. Each actual gate is in normalized class units.
+The lower gap of \(L_*\) follows from \(\theta C\). The degree
+and upper spectral bounds follow from \eqref{pr:eq:class} and the bin
+weights. Thus the costs, forward moments and backward row bounds
+are all polynomial in \(h,\log m\) by \eqref{pr:eq:green} and the
+sparse degree bounds. Constant-sized sums or forks can use uniform
+mixtures with the corresponding multiplier.
+
+Convert to physical normalized units by \(S_w=W^{-1/2}C_e^{1/2}\)
+on the reference support, extending by zero. Sum over classes and
+add direct currents. Each \(S_w\) has norm at most one. Write
+\[
+ x_w=R_wu_w+\theta A_Cu_w+
+ E_C(K_w-H_w)u_w+Z_C(\widehat G_w A_C-R_w)u_w .
+\]
+The last three terms have total norm at most
+\((\sqrt\theta+2\eps/\sqrt\theta)\norm{u_w}_{L_*}\).
+For the third term use
+\(\norm{C^{\dagger/2}(K_w-H_w)C^{\dagger/2}}\le\eps\),
+with \(C^{\dagger/2}\) the positive square root of \(C^\dagger\).
+The norms of their physical sum cost at most the square root of
+the class count times the square root of their sum of squares.
+For the leading terms Lemma~\extref{a:cov}{A3.1} and Cauchy--Schwarz on the
+disjoint class measures give
+\[
+ \norm{\sum_w S_w R_wu_w}^2
+ \le \sum_w u_w^\top H_wu_w
+ \le \sum_w\norm{u_w}_{L_*}^2 .
+\]
+The leading currents use no direct crossing coordinate because
+both ends of such an edge are stops. Thus the direct part can
+be added in squared norm to the leading part. The error currents
+can overlap a direct edge at another threshold, so we add their
+norm bound by the triangle inequality. With \eqref{pr:eq:energies}
+the resulting norm is at most \(1+\pp(\sqrt\theta+\eps/\sqrt\theta)\).
+Choose \(\eps\) sufficiently small to give \eqref{pr:eq:fnorm}. This
+finishes reduction B using the stated classwise input. An energy
+estimate needs more than the cancellation in \eqref{pr:eq:two}.
+Adding any large circulation to \(z_w\) would leave its divergence
+unchanged. Lemma~\ref{pr:lem:signed} controls precisely that freedom.
+
+\section{Terminals, interior loads and protected coordinates}\label{pr:sec:anchor}
+We first give the fixed-snapshot argument. It is useful to make
+two kinds of error separate. We can afford a competitive route
+for terminal demands. The current accounting for nonterminal loads
+needs substantially better accuracy.
+
+\subsection{Routing and preimages}
+On an A cut the synthesis up to the augmented native graph first
+applies the terminal compressor lifts, then the port-erased,
+box-projected matrix \(V\). Denote this composition by \(F\).
+For every input \(y\), write \(y_o\) for the coordinates going
+through the birth compressor, including its exposed survivors,
+and \(y_f\) for the subsequent direct walk labels. Then
+\begin{align}
+ \norm{Fy}^2&\le(1+O(\eta))
+       (\norm{y_o}^2+(1-a_0)^{-1}\norm{y_f}^2), \label{pr:eq:up}\\
+ \min_{A_K^\top y=A_N^\top z}
+       \{\norm{y_o}^2+(1+a_0)^{-1}\norm{y_f}^2\}
+       &\le (1+O(\eta))\norm z^2,\quad z\in\im\Pi_T .
+                                                        \label{pr:eq:pre}
+\end{align}
+Identify terminal demands on the two sides of the minimum.
+The upper bound follows from \(H'^{-}\) in \eqref{pr:eq:bank},
+the contraction of the current box projections and the compressor
+norm. For the lower comparison, synthesize \(z\) with the
+\emph{unerased} columns \(z_p/\sqrt\rho\) by the minimum-norm
+right inverse of the matrix with these columns scaled by
+\(\sqrt{1+a_p}\). Its squared inverse bound on \(\im\Pi_T\)
+is \(1/(1-\eta)\) by \eqref{pr:eq:bank}. Undoing the scaling gives
+the displayed discounted cost. Terminal loops may be dropped
+and the other paths may be erased and projected since only their
+endpoint divergence is required. Transfer each birth piece's
+resulting divergence by a minimum-energy current in its selected
+graph. Its energy costs at most \(1/(1-\eta)\) times the input
+piece energy by the spectral comparison. Add divergences on
+identifying copies. This proves \eqref{pr:eq:pre} even if \(K\)
+has no small relative error on all new edges.
+Virtual singleton coordinates are orthogonal summands and may
+be omitted. In B the two inequalities hold without the fresh
+terms by \eqref{pr:eq:fnorm} and inversion of the trace comparison.
+
+\subsection{Calibrating the load in A}
+For a cut with surviving augmented native incidence \(A_N\) use
+\(J\) to inject terminal demands. Write \(U\) for the additional
+direct coordinates, with incidence \(A_U\) on terminal names.
+Include previously protected coordinates in \(U\) even at a new
+birth, pinning their endpoints. For the birth solve include all
+these coordinates, and keep the native restriction \(x_*\) of
+an exactly feasible reference. At a later date the active demand
+has the form
+\[
+ b=A_N^\top x_{*,N}+Jq .
+\]
+Here \(x_{*,N}\) denotes the current restriction. Initialize \(q\)
+with the divergence of the birth buffer current, then add load
+changes and the divergences of retired native currents. All are
+on pins. At a birth or a static top solve use an arbitrarily
+accurate gradient and correct the residual exactly by a tree sum
+as in Section~\extref{sec:walktools}{A1}. Its norm loss is inverse polynomial in band
+units. A dormant component keeps its exact-divergence solution
+to this accuracy until first exposure.
+
+Set \(a_N=(I-\Pi_T)x_{*,N}\), with the projector on living native
+edges. For every feasible current \(x\) at this date,
+\begin{equation}\label{pr:eq:orth}
+ (I-\Pi_T)x_N=a_N,\qquad
+ \norm{x_N}^2=\norm{a_N}^2+\norm{\Pi_Tx_N}^2 .
+\end{equation}
+Indeed \(x_N-x_{*,N}\) has divergence supported on pins.
+In A we maintain an explicit vector \(\widehat a\) with
+\begin{equation}\label{pr:eq:cal}
+ e=\widehat a-a_N\in\im\Pi_T,\qquad
+ \norm e\le\eta\norm{x_{*,{\rm birth}}}
+\end{equation}
+up to an arbitrarily small additive error in band units.
+Use the following update independent of the persistent routing bank.
+At birth take a fresh estimate of \(\Pi_{T_0}\) from
+Lemma~\extref{a:cov}{A3.1}. On a private arc draw fresh independent
+Poisson processes on the two differences of the parent and child
+walk laws. They consist precisely of old and new hits of the added
+pins, since avoiding paths agree. Include endpoints. This uses
+the reverse oracle above and at most \(\pp sb\) records for
+\(b\) changes. Work in the frozen space, keeping virtual singleton
+coordinates. Form the signed sum
+\[
+ D_{\rm arc}=\rho_1^{-1}\sum_{\rm new} z_pz_p^\top
+           -\rho_1^{-1}\sum_{\rm old} z_pz_p^\top .
+\]
+Both true positive covariances are bounded by \(I\). Conditional
+matrix Bernstein and the cap give
+\(\norm{D_{\rm arc}-(\Pi_{T'}-\Pi_T)}\le\eta/(4(D_*+1))\)
+with \(\rho_1=\pp\), including oracle error. Use the same precision
+at birth. Telescope on the private ancestry and apply the sum to
+the fixed birth vector. Subtract from that vector and restrict to
+living edges. This is \(\widehat a\). Every sampled column has
+divergence on current pins. A deleted edge has both ends pinned
+and splits off as a singleton in the true projector. Restriction
+therefore proves both claims in \eqref{pr:eq:cal}. For multiple
+occurrences of pinned roots use the separate stopped graph and
+add the demands at their common name. No unpinned vertex is
+identified in this calculation.
+
+Each summand applied to the reference is a multiple of one signed
+path. Its divergence writes a single dipole. On first retirement of
+a coordinate account explicitly for its two ends. The frozen
+product, its divergence list and \(\widehat a\) can thus be
+maintained by \(b\qq\) local work with at most \(\pp sb\)
+child load edits. Replacements are computed from fresh draws
+after fixing the arc. No claim of unbiasedness after a subsequent
+adaptive decision is needed.
+
+\subsection{The cheaper calibration in B}
+In B we cannot pay a factor \(h\) in child demand edits. Use the
+birth potential \(u_*\) and \(p=u_*|_T\), and represent
+\begin{equation}\label{pr:eq:cheap}
+ \widehat a=x_{*,N}-F A_K p .
+\end{equation}
+Keep the two terms as inputs at their own stages. Each changed
+\(K\)-edge updates just one gradient entry and one load dipole.
+There is no explicit reevaluation of the dense \(F A_Kp\).
+To check the error, let \(S=\SC(N,T)\). For an exact gradient
+reference the projection of \(x_{*,N}\) onto \(\im\Pi_T\)
+is the harmonic gradient of trace \(p\), routing \(Sp\). The
+current \(F A_Kp\) routes \(Kp\) and has squared norm at most
+\((1+O(\eta))p^\top Kp\). The minimum energy for this demand
+in \(N\) is at least \((1-\eta)p^\top Kp\) by the trace
+comparison. The difference from this minimum current has norm
+\(O(\sqrt\eta)\norm p_S\) by orthogonality. The minimum currents
+for \(Kp\) and \(Sp\) differ by at most \(\eta\norm p_S\).
+Since \(\norm p_S\le\norm{u_*}_{L_{\rm birth}}\), this proves
+\eqref{pr:eq:cal} with \(O(\sqrt\eta)\) in place of \(\eta\).
+A corrected reference adds the projection of the surviving
+tiny tree error, of no larger norm. The divergence statement
+holds exactly for the corrected reference.
+
+\subsection{One common rule for passing demands}
+Export the graph \(K\) with the buffer \(U\) and load \(b'\)
+defined by
+\begin{equation}\label{pr:eq:anchor}
+ J b'= b-A_N^\top\widehat a .
+\end{equation}
+Return, for a feasible child answer \(y\),
+\begin{equation}\label{pr:eq:lift}
+ x_N=\widehat a+Fy_K,\qquad x_U=y_U .
+\end{equation}
+The right side in \eqref{pr:eq:anchor} has no free divergence.
+In A compute it using the dipole list, in B it is \(Kp+q\).
+The lift is exactly feasible by the endpoint identity. For stars
+use the sum of these currents before removing the hubs. In
+particular it has zero combined hub demand. The norm comparison
+on the homogeneous operator also holds for its linear extension
+to arbitrary partial inputs. A preimage of \(b'\) is obtained by
+applying \eqref{pr:eq:pre} to \(\Pi_T x_N-e\) and retaining \(x_U\)
+for any feasible \(x\) of the parent. This proves balance on all
+child components, including after disconnections.
+
+\subsection{Delayed reductions and the energy calculation}
+Use the parameters of Section~\ref{pr:sec:calendar}, so that for some
+fixed \(\alpha_0>0\), \(r\le k^{1-\alpha_0}\).
+Number spatial pairs \(0,\ldots,d-1\). Give each post-birth raw
+nonloop of A created at pair \(i\) deadline
+\[
+ \ell_i=\min\{d,\lceil(1+\alpha_0/2)(i+1)\rceil\}.
+\]
+It goes directly through B and is kept as a buffer coordinate
+at every subsequent pair strictly before level \(\ell_i\), even
+at a new birth. Pass these edges around the native calculation,
+pinning their endpoints. They have identical physical units
+on both sides. After the deadline, an edge already in a buffer
+can remain there until the next birth. The deadline is shared
+by all occurrences of the ID. Pruned birth survivors with a
+direct representation need no such protection.
+
+Put \(g_i=((i+2)/(i+1))^{C_g}\), multiplying \(g_{d-1}\)
+by a final absolute constant. Choose \(C_g\) so that
+\[
+ \prod_{j=i}^{\ell_i-1}g_j\ge
+           \max\{1+a_0,(1-a_0)^{-1}\},\qquad
+ \prod_{i=0}^{d-1}g_i\le C(d+1)^{C_g}.
+\]
+The last factor covers any deadline truncated at \(d\).
+Let \(D_i^{\rm wt}\) be diagonal, with entry
+\(\prod_{j=i}^{\ell-1}g_j\) for an edge protected to \(\ell>i\)
+and 1 elsewhere. Both end matrices are identity. Use the notation
+\(\norm x_{i,+}^2=x^\top D_i^{\rm wt}x\),
+\(\norm x_{i,-}^2=x^\top (D_i^{\rm wt})^{-1}x\).
+At the intermediate boundary between A and B use the weights
+of \(i+1\) on bypassed IDs, 1 on everything else. Invoice
+\(g_i\) only at A. Then \eqref{pr:eq:up} and \eqref{pr:eq:pre}
+give, on the actual pair,
+\begin{equation}\label{pr:eq:weighted}
+ \norm{F_i y}_{i,+}^2
+       \le g_i(1+O(\eta))\norm y_{i+1,+}^2 .
+\end{equation}
+Indeed the allowance on a new column is covered by the product
+through its deadline and a protected input consumes exactly
+\(g_i\) of its factors. Use the same argument with inverse
+weights for the preimage. The degree wires and stars act only on
+native coordinates. Extension of a feasible current by subtree sums,
+zero spokes and constant series current costs \(1+O(\eta)\) in
+squared energy. The return map has that squared norm bound. In
+particular neither wire nor star augmentation is applied to a
+protected buffer coordinate. It follows that the unweighted norm
+of every homogeneous subchain is at most a fixed polynomial in
+\(d+1\), also for the operator extensions.
+
+\begin{lemma}[Quality of the affine solve]\label{pr:lem:anchor}
+For an amplitude band normalized to one, let \(E_i\) be the minimum
+\(\norm{\cdot}_{i,-}\) for the current demand, \(E_i^*\) its
+historical maximum over the band, and \(X_i=\norm{x_i}_{i,+}\)
+for the returned current. There is a fixed polynomial \(P_d\)
+in \(d+1\) for which
+\[
+ X_0\le P_d E_0+P_d\sqrt\eta\, E_0^*+m^{-C}.
+\]
+The constant \(C\) can be prescribed by increasing the precision
+of the static solves. The bound holds on subchains with the
+corresponding incoming historical scales.
+\end{lemma}
+\begin{proof}
+In the following inequalities let \(\sigma=m^{-C'}\) absorb
+the static error. Put \(G_i=(g_i(1+O(\eta)))^{1/2}\). For a
+single A or B reduction, applying the preimage to a minimizing
+parent current as above and using \eqref{pr:eq:orth} gives a
+child minimum at most its homogeneous preimage bound times the
+parent minimum, plus the same bound times \(\norm e\).
+The cost of conversion between the physical and augmented spaces
+is \(1+O(\eta)\). At a birth the ordinary optimum is at most
+\((\prod g_j)^{1/2}\) times the discounted optimum. The reference
+norm therefore costs at most a fixed polynomial in \(d+1\) times
+the historical discounted optimum of that level plus \(\sigma\).
+Apply the same reasoning first to the intermediate B input and
+its historical maximum, and then to B. Thus for a fixed
+polynomial \(P_1\) (enlarged below)
+\[
+ E_{i+1}\le G_i E_i+P_1(d)\sqrt\eta\, E_i^*+\sigma .
+\]
+The geometric factors on every subchain have product polynomial
+in \(d+1\). Choosing \(\eta\) sufficiently small as a fixed
+inverse power of \(L_m\), taking historical maxima and expanding
+first gives \(E_i^*\le P_2(d) E_0^*+\pp\sigma\).
+Substituting this estimate in the unmaximized recurrence gives
+\(E_i\le P_3(d)(E_0+\sqrt\eta E_0^*+\sigma)\).
+All polynomial degrees here are independent of the accuracy.
+One may first bound the product of the \(G_i\)'s for
+\((d+1)\eta\le1\), then take \(P_1(d)\sqrt\eta\le1/(d+1)\).
+
+The undisturbed local source \(a_N\) has ordinary norm at most
+\(1+O(\eta)\) times the discounted minimum at its own level
+by \eqref{pr:eq:orth}, because all discounted edges bypass the native
+graph. The same holds before B with the just derived intermediate
+bound. Therefore \eqref{pr:eq:lift} and \eqref{pr:eq:weighted} give
+\[
+ X_i\le G_i X_{i+1}+P_4(d)(E_0+\sqrt\eta E_0^*+\sigma).
+\]
+At the last graph \(X_d\le E_d+\sigma\). Expand and enlarge the
+polynomial once more. This proves the claim. In particular a large
+historic reference enters only multiplied by the local calibration
+error in the norm of the \emph{combined} source. It is still
+legitimate to keep the two larger terms of \eqref{pr:eq:cheap}
+as separate clocks.
+\end{proof}
+
+\head{Ranges}
+At A a raw resistance length is at most
+\(\poly(s,\log m)/w_{\min}\) with polynomial confidence.
+In each discovery chunk the walk exits a set of at most \(\pp s\)
+free vertices of support degree at most \(\pp s\). A simple exit
+path bounds the diagonal of its killed Green matrix in Laplacian
+units by \(\pp s/w_{\min}\). Cauchy--Schwarz bounds all its entries.
+The expected resistance accumulated up to exit is bounded by the
+sum of these entries times the respective count degrees. Restart
+the expectation bound by the strong Markov property to get a
+logarithmic multiple with high probability. Sum over the chunks.
+The central mark adds at most \(1/w_{\min}\). The maximum raw
+conductance is bounded by the maximum birth conductance and the
+terminal compressor increases it by at most \(\pp s\). The tree
+wires, series subdivisions, selected spokes and the capped tokens
+of B change extrema by factors at most \(\qq\).
+Use class-relative wire weights and fixed local upper degree bounds.
+After \(O(\log m/\log s)\) levels these factors have product
+\(m^{O(1)}\). One can enforce the range cutoffs and charge the
+exceptional event to failure.
+
+\head{Graph used by the sampler}
+When a graph primitive requires dyadic weights, make its native
+input dyadic at the beginning of that reduction. Keep the same
+rounded weight on each surviving ID. Choose
+\((1-\eta')W\preceq\bar W\preceq(1+\eta')W\) with
+\(\eta'\ll\eta\) by a word-length relative rounding. Use
+\(\bar W\) for the entire native calculation, including degree
+preprocessing, the birth reference, all comparisons and both
+calibration formulas. Choose dyadic auxiliary weights within
+constant factors of the indicated scales, leaving slack in
+their one-sided inequalities. The series weights remain exactly
+three times the rounded conductance. Keep the physical vertex
+demand unchanged. The root source is still \(A^\top v\).
+For a witness in the rounded calculation use
+\(\bar x=\bar W^{-1/2}W^{1/2}x\), and convert a returned witness
+by the inverse diagonal map. Indeed
+\[
+ \bar A^\top\bar x=A^\top x,\qquad
+ (1+\eta')^{-1}\norm{x}^2\le\norm{\bar x}^2
+               \le (1-\eta')^{-1}\norm{x}^2 .
+\]
+Use the same conversion on the cumulative payments of that
+occurrence. It commutes with restriction and signed addition.
+No coordinate already passing through the buffer is renormalized.
+These endpoint maps cost \(1+O(\eta')\) in each norm bound,
+including the preimage bound. A new coordinate is direct until
+it becomes native at a later birth. In particular all projector
+identities use one and the same graph throughout a freeze.
+
+\head{Norm bands and the root step}
+Use the following dyadic band convention. For a candidate scale
+\(V\) keep entries of magnitude at most \(V/\sqrt m\), omit entries
+above \(V\), and for each intermediate dyadic bucket with lower end
+\(a\) keep the first \(\lfloor V^2/a^2\rfloor\) entries in fixed order.
+One edit changes \(O(1)\) list members per bucket. The band norm is
+at most \(O(\sqrt{\log m})V\) at every historical date, and the
+chosen band \(\norm v\le V<2\norm v\) contains all of \(v\).
+Maintain the bands separately and advance only the chosen clock.
+Use units \(V\) for local sources and multiply the clock increment
+by \(V\). The root demand is \(A^\top v\).
+In this band \(E_0^*=O(\sqrt{L_m})\) in normalized units.
+Choose \(\eta\) so the second term of Lemma~\ref{pr:lem:anchor}
+after unscaling is at most \(\xi_{\rm dir}\norm v/2\) on the
+chosen band. Take the static error smaller still. This gives
+\eqref{pr:eq:target}. All local source norms, actual intermediate
+directions and source increments per step are bounded by \(\pp\)
+at spatial boundaries, and by \(\qq\) inside a pair. The local
+sources in A are \(\widehat a\), in B the two entries of
+\eqref{pr:eq:cheap}, and at the root the drive with the lifted
+current subtracted. All have the sparse edit lists described
+above. Keep zero steps on unchosen bands. Treat zero drive separately.
+
+\section{Chronological settlement}\label{pr:sec:settle}
+Structural versions can have a common ancestor well before the
+immediately preceding date. Numerical history always moves from
+the preceding date to the present one. No earlier payment is undone.
+We first give an identity for each linear operation, then analyze
+a whole pair of cuts.
+
+\subsection{Payments and sparse maps}
+Write \(h^-\) for the outstanding input of a calculation, after
+subtracting everything already passed to it. Let \(I\) denote the
+common IDs and \(R_-\) the retiring ones. The algorithm knows the
+explicit payments \(g_-\) on retiring IDs and \(g_+\) on new and
+common IDs. The true changes, zero extended, are
+\begin{equation}\label{pr:eq:deltas}
+ \Delta_-=g_- -h^-_{R_-},\qquad
+ \Delta_+=g_+ +h^+ -h^-_I .
+\end{equation}
+A common ID has the same units, endpoints and incidence convention.
+When only its local occurrence must change, close the old one with
+a fresh estimate \(\widetilde h^-\), and open the new one with
+payment \(g-\widetilde h^-\). The old change is then
+\(\widetilde h^--h^-\) and the sum is exactly \(g+h^+-h^-\).
+Do this separately at the receiving operation. It creates no public
+graph edit.
+
+For an explicit sparse map \(M\), represent the remainder on the
+new map and send the payment
+\[
+ M_-g_-+M_+g_+ + (M_- -M_+)\widetilde h^-_I .
+\]
+The old and new terms can be emitted with their own IDs. Only the
+changed common columns need estimates. The outgoing true change is
+\begin{equation}\label{pr:eq:sparsechange}
+ M_-\Delta_-+M_+\Delta_+
+     +(M_+-M_-)(h^-_I-\widetilde h^-_I).
+\end{equation}
+If a common column has the same endpoint divergence, its error is
+a circulation. Local clock sources are explicit and can be retired
+exactly. A map used inside a divergence correction need not have
+this endpoint property. Its two output uses must share the very
+same signed history, as we specify below.
+
+\subsection{An electrical calculation with a partly paid input}
+Work on one piece. Let \(A\) be its normalized incidence,
+\(E=A(A^\top A)^\dagger\), and \(D\) the map from incoming
+coordinates to vertex demand. Maintain the state
+\begin{equation}\label{pr:eq:state}
+ x=x_{\rm paid}+E(r+Dh),\qquad \one^\top(r+Dh)=0 .
+\end{equation}
+Only \(r\) and the paid part are explicit. A payment \(g\) moves
+\(Dg\) into \(r\) and subtracts \(g\) from \(h\). Ordinary
+stabilization of \(r\) is given in Section~\ref{pr:sec:diffuse}.
+In particular the invariant permits \(\one^\top r\ne0\).
+
+Take one old and one new connected piece with a common core. Give
+them separate occurrences from all other pieces until settlement
+finishes. Use the union of their vertex and edge IDs and zero extension.
+Write \(\partial\) for divergence on this edge union. Let
+\(U=V_-\setminus V_+\) and let \(P_U\) restrict to \(U\).
+All inputs meeting \(U\) retire locally. The incidence of a common
+input is unchanged. For the analysis let
+\[
+ b=r+D_-h^-,\qquad d=D_-\Delta_-+D_+\Delta_+,\qquad
+ p=L_-^\dagger b,\qquad G=A_+p-A_-p .
+\]
+The gauge of \(p\) is fixed on the old component and it is zero on
+new-only vertices. The vector \(G\) is supported on changed electrical
+edges. The algorithm obtains estimates \(\widetilde G\) there from
+old voltage reads. It never needs a dense vector \(p\) or the
+unknown \(d\). We require \(\one^\top d=0\) for this matched pair.
+
+\begin{lemma}[Simultaneous settlement]\label{pr:lem:settle}
+Take a linear map \(J\) supported on old edges incident to \(U\)
+with \(P_U\partial J=I\). For \(U=\varnothing\) omit the term
+containing \(J\). Define the explicit payment \(j\) and the
+new residual by
+\begin{align}
+ j&=-\widetilde G+
+        JP_U(r+D_-g_-+\partial\widetilde G),\label{pr:eq:pay}\\
+ r^+&=r+D_-g_-+D_+g_+-\partial j .\label{pr:eq:res}
+\end{align}
+Then \(P_Ur^+=0\), \(r^++D_+h^+\) is balanced on the new component,
+and the true outgoing change satisfies
+\begin{align}
+ w&=(I-JP_U\partial)(G-\widetilde G)+JP_Ud,\label{pr:eq:w}\\
+ \Delta_{\rm out}&=w+E_+(d-\partial w),\qquad
+ \partial\Delta_{\rm out}=d .\label{pr:eq:out}
+\end{align}
+\end{lemma}
+\begin{proof}
+Since common inputs avoid \(U\), \(P_U(b+d)=P_U(r+D_-g_-)\).
+This is the known evacuation demand. Equations~\eqref{pr:eq:pay}
+and \eqref{pr:eq:res} imply \(P_Ur^+=0\) exactly. On the union,
+\[
+ r^++D_+h^+=b+d-\partial j .
+\]
+Its total mass is zero and it vanishes off the new component.
+No new edge meets \(U\), so \(P_U\partial G=-P_U b\).
+Substituting in \(w=j+G\) gives \eqref{pr:eq:w}.
+Further, \(\partial A_+p=b+\partial G\) and
+\(E_+\partial A_+p=A_+p\). Hence
+\[
+ j+E_+(b+d-\partial j)-E_-b=w+E_+(d-\partial w).
+\]
+The argument of \(E_+\) vanishes on \(U\) and is balanced. This
+proves both assertions in \eqref{pr:eq:out}.
+\end{proof}
+
+The grounded ideal is
+\(J=A_-P_U^\top(P_UL_-P_U^\top)^{-1}\).
+If the common core contains at least half of the old vertices,
+the unnormalized grounded gap is at least half of the old nonzero
+gap. Indeed, a vector supported on \(U\) retains at least half its
+squared norm after subtracting its mean. Apply the killed version
+of \eqref{pr:eq:green} to the required precision. Contract the survivors
+and send the remaining tiny signed demand on an ordinary spanning
+tree of the incident graph, keeping the actual endpoints on undoing
+the contraction. This gives an exactly right-inverting linear \(J\)
+within any inverse-polynomial operator error of the ideal. Every
+component of \(U\) touches a survivor. Only the incidence lists of
+\(U\) are scanned, at local polynomial cost.  In particular no quality
+assumption on that final tree is used.
+
+\subsection{Changes of component membership}\label{pr:sec:split}
+Match an old component to a new one when the intersection has more
+than half the vertex count of each. This is a partial matching.
+At a tie use separate components. In each matched pair a vertex
+moving to another component disappears on the old side and enters
+as a separate occurrence there. A surviving physical edge may
+therefore have an old local occurrence and a new local occurrence.
+It is essential to take the union in Lemma~\ref{pr:lem:settle}
+\emph{within the matched pair}. Identify the physical vertices
+only after all the local payments have been formed.
+
+The exceptional size is controlled by the moved volume of the
+pruning lists. To see this directly, partition each old component
+by the new component labels, counting disappearing vertices
+separately. Every part of size at most half has boundary weight at
+least half the old unnormalized gap times its size, by testing its
+indicator. Its boundary consists of changed edges. Repeat in reverse
+on new components. Parts that are large on just one side are charged
+on the other side. A wholly disappearing nontrivial component is
+charged to its disappearing edges. This bounds the total vertex and
+incident support volume outside matched intersections by local
+polynomial times the changed volume. Isolated vertices with no
+inputs have no calculation. For enumeration use the private
+pruning lists on the path to the common structural ancestor.
+Keep the old main label on the surviving main side and record
+changes to all other labels. The intersection sizes follow from
+the old counts and the list of changed labels. A component that
+fails matching altogether may be enumerated in full. The graphs
+\(K_w+\theta C\) and \(C\) have the same components by
+\eqref{pr:eq:class}. Their movement lists can be shared.
+
+For ordinary dipole inputs, split every incidence moving between
+local calculations by the signed payment rule preceding
+\eqref{pr:eq:sparsechange}. Its contribution to either component has
+total zero. On an unmatched old component all inputs retire and
+\(r+D_-g_-\) is explicitly known and balanced. Solve on this whole
+component to high precision with the exact tree finish, and retire
+it. On an unmatched new component start at zero and use the new
+payments. The net changes are \(E_-D_-\Delta_-\) and
+\(E_+D_+\Delta_+\), respectively, up to a negligible exactly
+conservative tree-finish error. The full work is charged to the
+exceptional size. This also treats a raw edge moving between a
+terminal piece and its direct representation.
+
+\head{A hub is one balance constraint}
+For the star operation the spoke columns individually have nonzero
+total mass. Keep all surviving spokes of one hub in its one matched
+core. Real hub inputs are the \emph{sum} of the augmented anchor
+and all incident lifted currents. Their combined nominal divergence
+at the hub is zero by \eqref{pr:eq:lift}. Their combined change at the
+hub is also zero because the augmented terminal transfers have already
+transmitted the incoming zero divergence and all anchor payments
+preserve the old accumulated current. Thus \(\one^\top d=0\)
+for the matched core. A spoke touching a lost endpoint retires.
+The remaining spokes do not meet \(U\), which gives the known
+evacuation demand even when \(r\) alone is unbalanced. If the
+core fails matching, the star is disabled and no part of that hub
+is continued in a different component. All its inputs retire together.
+Now \(r+D_-g_-=b+d\) is balanced. The group placement and
+physical pruning charge in Section~\ref{pr:sec:A} pay for these closures.
+One must not split an unpaid hub arbitrarily among several new cores.
+
+\head{The two solves in B}
+The first solve of \eqref{pr:eq:two} accepts dipoles in \(K_w+\theta C\).
+Its edge gradient feeds the sparse multiplication, which may
+produce a change \(\Delta_z\) with arbitrary divergence.
+Use the same intermediate current for the explicit summand \(z\)
+and the negative input \(-A_C^\top z\) of the second solve.
+Each such input is again a dipole. On taking the union over local
+occurrences, the second solve transmits exactly the change of the
+incoming demand minus \(\partial\Delta_z\). The explicit term
+adds back \(\partial\Delta_z\). Thus the net output divergence is
+the incoming change even when \(\widehat G_w\), both graphs and
+their component partitions change at once. A common public edge
+changing internal pieces keeps its public ID. The extra payments
+are internal.
+
+\head{Order of implementation}
+Take a read-only snapshot of the old numerical state. Choose local
+occurrences and the lists of voltage and input estimates from the
+two structural descriptions. Obtain the estimates on the old state.
+Process the operations from coarsest to finest in their acyclic order.
+At a fork send the same signed payment to both consumers, allowing
+each to choose its local occurrence rule. On an edge store cumulative
+explicit arrivals and cumulative amounts passed on. A retirement
+pays their difference, including the just formed old-side writes.
+Keep both counters on a common ID, starting new IDs at zero.
+Intermediate stabilizations leave the mathematical change untouched.
+At the root add old and new signed amounts separately in their
+physical units. The whole switch is one atomic IPM correction.
+Equations~\eqref{pr:eq:sparsechange} and \eqref{pr:eq:out} and the two
+cancellations above prove exact conservation at the root.
+
+\section{Work of the explicit electrical residual}\label{pr:sec:diffuse}
+The residual \(r\) of \eqref{pr:eq:state} need not be balanced.
+This section gives a parallel signed diffusion argument. Use fixed local band units and
+an upper degree \(c\), with the ratio of maximum to minimum relevant
+positive coefficients at most a local polynomial. We use the
+potential \(\mathcal E_L(r)=r^\top L^\dagger r\). Its argument is
+implicitly centered by \(L^\dagger\).
+
+Assume the full outstanding input has infinity norm at most \(b_0\)
+at stabilized boundaries. In the dipole case \(r\) is balanced.
+In the hub case \(\bar r=\one^\top r/n=-\one^\top Dh/n\).
+Choose \(a\ge8\norm{D}_{\infty\to\infty}b_0\), enlarged if
+necessary so \(\abs{\bar r}\le a/8\) at both boundaries. In a pair
+of cuts the local thresholds may be a polynomial multiple of the
+spatial payment threshold. We observe the residual separately and
+do not use \(a\) as an error bound on the final physical read.
+
+
+\head{A parallel stopping rule}
+The energy estimate alone gives total work. We need an additional
+argument for the number of simultaneous rounds. Normalize \(c\)
+so \(c\) is at least the maximum weighted degree. Write
+\(P=I-L/(2c)\), with gap \(g>0\) on the mean-zero subspace
+and nonnegative spectrum. The inverse gap is a local polynomial.
+After the preliminary treatment of a large deposit below we have
+\(\|r\|_\infty\le 6a\), \(|\bar r|\le a/8\). A singleton needs
+no push. For \(t=a/2\) and a cutoff \(\nu>0\), put
+\[
+ d_v=\operatorname{sign}(r_v)(|r_v|-t)_+
+       {\bf1}_{\{|r_v|>t+\nu\}} .
+\]
+In one parallel round emit \(Ad/(2c)\) and replace \(r\) by
+\(r-Ld/(2c)\), aggregating the writes before the next round.
+This preserves the representation since \(ELd=Ad\).
+The mean stays fixed. The maximum absolute value remains at most
+\(6a\). Indeed for a positive firing vertex its own positive excess
+is averaged with neighboring signed excesses, with holding at
+least one half. For a nonfiring vertex the upper bound is
+\(t+\nu+(6a-t)/2\), and a negative firing vertex cannot give
+a larger value. The lower bound follows by sign reversal.
+
+Let \(y_v=(r_v-t)_+\), and take \(D'\) to project onto the support
+of the next \(y'\). Then
+\[
+ y'\le D' P y+\nu{\bf1}.
+\]
+Indeed replacing the untruncated positive excess by its truncated
+value costs at most \(\nu\) in the diagonal term, and negative
+excess can only decrease a neighbor's positive update. At a site
+formerly below \(-t\), its own negative push leaves its self
+contribution below \(t\). Because the mean is at most \(a/8\)
+and entries are at least \(-6a\), the next positive support omits
+at least a fixed fraction of all vertices. For any projector \(D'\)
+of this type,
+\(\|D'P\|_2=\|PD'\|_2\le1-c_1g\), since a vector on its
+support has at least a fixed fraction of its squared norm
+orthogonal to constants. Each factor also has maximum row sum
+at most one. Therefore a product of \(J_0=C g^{-1}\log(2m)\)
+such factors has infinity norm at most \(1/40\), by comparing
+the two-norm and infinity norm at the two ends of the product.
+Use \(\nu=a/(100J_0)\). After \(J_0\) rounds the positive
+excess is less than \(a/2\), by summing the floor errors in
+infinity norm. Apply the same argument to the negative excess.
+The residual is now at most \(a\) in absolute value. This
+calculation also holds for different supports in every round.
+
+For a nonzero firing the potential drop, summed over the round, is
+\[
+ \frac{(r-\bar r\one)^\top d}{c}-\frac{d^\top Ld}{4c^2}
+ \ \ge\ \frac1c\sum_{v:d_v\ne0}
+    \left(\frac{3a}{8}|d_v|+\frac12d_v^2\right).
+\]
+Every firing costs at least \(3a\nu/(8c)\) in this potential.
+Consequently the same work and emitted one-norm estimates hold
+with an additional local polynomial. Keep an explicit set of all
+currently firing sites and update it on writes, including sites
+left just below \(a\) by a previous call. A touched component
+may process all these sites, paying for each with its potential
+drop. No search through an untouched component is required.
+
+
+\head{Large deposits}
+Work on the new graph, keeping the old explicit residual on common
+vertices and zero on new vertices. Call this restriction \(r_0\).
+The desired new residual before stabilization is \(r_0+b\).
+The sparse deposit \(b\) includes the effect of \eqref{pr:eq:res}.
+We have \(\norm{r_0}_\infty\le a\) and
+\(\abs{\overline b}\le 9a/8\), since the target mean is small.
+Coalesce a whole incoming batch before using this bound.
+Diffuse \(b\) separately for \(J\) steps of \eqref{pr:eq:green}.
+In round \(j\) retain entries of magnitude at most \(a/J\)
+as \(u_j\), propagate the rest \(d_j\) by \(P\), and emit
+\(Ad_j/(2c)\). The final residual \(b'\) is the last propagated
+vector plus the retained entries. Each step has conserved the exact
+representation. Positivity and column stochasticity give
+\(\norm{b'}_1\le\norm b_1\). Expanding the propagated vector as
+\(P^Jb\) minus the propagated \(u_j\)'s gives
+\(\norm{b'}_\infty\le 5a\) by mixing and the mean bound.
+The scanned volume is at most
+\(\qq(\#\supp b+\norm b_1/a)\) and emitted one-norm at most
+\(\qq\norm b_1\).
+
+\head{Potential at a switch}
+Let \(l\) count changed electrical IDs and entering or disappearing
+vertices, and let \(p=L_+^\dagger(r_0+b')\) be mean zero on the
+new component, extended by zero. Its infinity norm is at most
+\(\qq a\) by the centered Green bound. Use its restriction as a
+test against the centered old residual in the old variational
+formula. The terms to bound above in the difference of potentials
+are
+\[
+ 2p^\top b'+p^\top(L_- -L_+)p
+       +2\bar r\,\sum_{v\in V_-}p_v .
+\]
+The old-only values of \(p\) vanish. The last sum is minus the
+sum on new-only vertices. Hence the increase is at most
+\(\qq(a\norm b_1+l a^2)\). This also bounds an ordinary deposit
+with \(l=0\). A disappearing piece releases its potential only
+once. Full settlements are charged directly to the enumerated
+volume. It follows by summing the drops that the cost of a gate,
+including explicit writes, is bounded by
+\begin{equation}\label{pr:eq:diffcost}
+ \qq\left(M+\#\text{input records}+\sum l+V_1/a\right),
+ \qquad V_1=\sum\norm b_1.
+\end{equation}
+The outgoing explicit one-norm is bounded by the expression in
+parentheses times \(\qq a\), including explicit settlement payments
+of local size \(O(\qq a)\) per changed record. Any larger incoming
+payment is charged through \(V_1\). This is a chronological potential,
+with no restoration of a past residual.
+
+At the first gate after a spatial boundary the unpaid input bound
+is the payment threshold there. Induct through the constant number
+of stages. A sparse local map has polynomial absolute row sum,
+and the centered Green bound gives a polynomial absolute row sum
+for \(E\). Thus the outstanding implicit outputs of \eqref{pr:eq:state}
+are at most a local polynomial times the input bound and the residual
+threshold. Choose successive \(a\)'s larger than the resulting mean
+bounds. Small local clock sources can be kept unpaid up to the same
+scale. We pass explicit gate emissions within a cut immediately.
+Only the spatial boundaries select payments by the random observations
+below. No local polynomial is iterated over the spatial depth here.
+
+\section{Parameters, versions and materialized suffixes}\label{pr:sec:calendar}
+Choose \(s\) a sufficiently large fixed power of \(\log(2m)\) and
+\(h=s^\delta\). Let \(S\) be the guaranteed paired size reduction,
+\(r\) its public recourse allowance, and \(\beta^2,R^2\) the forward
+second moment and squared backward magnitude bound. The preceding
+sections give, with fixed exponents,
+\begin{align}
+ S&=sh/\pp,\qquad r=\pp s,\nonumber\\
+ \beta^2&\le\pp s^{0.988}h^C,\qquad R^2\le\pp s^{1.95}h^C .
+ \label{pr:eq:params}
+\end{align}
+Use a time radix \(k\) rounded to a power of two, a numerical ratio
+\(D\) and thresholds \(\tau_i\) given by
+\[
+ k\asymp s^{1+\delta/2},\qquad
+ D^2=s^{1+\delta/4},\qquad \tau_i=\tau_0D^{-i}.
+\]
+Section~\ref{pr:sec:error} also uses \(C\) to bound the repeated
+switch operator. All exponents of \(h\) are absolute and
+independent of the polylogarithmic accuracy powers. Fix
+\(C\delta<0.001\) and take, for example, \(\alpha_0=\delta/10\).
+Choose \(C_g\), the error exponents in Lemma~\ref{pr:lem:anchor},
+then the bank and observation accuracies. The remaining
+\(\pp\)'s in the repeated factors are now fixed. Choose the power
+in \(s\) so large that \(r\le k^{1-\alpha_0}\) and all the
+following inequalities have fixed power slack.
+\begin{equation}\label{pr:eq:slack}
+ r<D^2<k<S,\qquad \beta^2<D^2,\qquad
+ u=4\max(1,R^2/D^2)<k,\qquad \pp h^C<D .
+\end{equation}
+In fact \(u\le \pp s^{0.95}h^C\). The constants in local costs
+do not occur in these inequalities. We will choose \(\tau_0\)
+to be an inverse local polynomial times \(\delta_{\rm ipm}\).
+This choice affects the one-time prices only.
+
+Take \(T=k^d\) maximal with \(Q_0T^2\le m\), for a sufficiently
+large local polynomial \(Q_0\), and set
+\[
+ T_i=T/k^i,\qquad M_i=\lceil m/k^i\rceil,\qquad 0\le i\le d .
+\]
+Then \(T=\sqrt m/\qq\) to within a local factor. Use a full
+epoch of length \(T\), allowing a last partial epoch. Bounded small
+cases can be handled by direct computation. Rebuild the suffix
+starting at \(j=d-\nu_k(t)\) on a non-boundary date \(t\) in
+the epoch, materializing the old suffix first. The innermost graph
+is solved every step. For \(p=p_t\),
+\begin{equation}\label{pr:eq:p}
+ T/k^j\le p<kT/k^j,\qquad p^2k^j\le\qq p\sqrt m.
+\end{equation}
+
+\head{Structural versions}
+In a continuing cut use the private parent \(t-p_t\), which is
+within the same lifetime since \(p_t<T_i\). Its ancestry has
+logarithmic depth. Freeze the topology at birth. Retire a frozen
+ID permanently at its first actual removal in that lifetime.
+Subsequent positive versions are insertions in the direct buffer.
+Pin all requested names and ends of actual retirements in chronological
+order. An ancestor-to-child calculation includes all these changes
+since that ancestor. In A retain all chronological spoke retirements.
+For pruning use the physical changes only. A certificate at a
+skipped date can have removed more spokes, but a remaining spoke
+is always supported in the current certified core. Raw paths
+intercepted by chronological promotions are never reintroduced as
+birth paths.
+
+In B the single-freeze repair is applied on the private tree
+using the internal arc construction in Section~\ref{pr:sec:classinput}.
+A guard or crossing pin may be private to its branch. Its removal
+in a chronological comparison retires its occurrences. Every
+prescribed name needed for a real input edit persists in that freeze.
+In A an optional refresh can drop a birth path on one branch and
+keep it on another. This is allowed in the private bank. A public
+ID that has already been retired at the receiving freeze is always
+treated as a new insertion on reappearance. The compressor's
+decremental states are computed on their own structural ancestries.
+
+For any incoming chronological bound \(b_t=C_b r^i p_t^2\),
+\begin{equation}\label{pr:eq:calendar}
+ \sum_{t-p_t<v<t}p_v^2
+ =\sum_{a<\log_2p_t}4^a p_t/2^{a+1}<p_t^2/2.
+\end{equation}
+The relative changes from the private parent are bounded by
+\(3b_t/2\). The path from this parent to the immediately preceding
+date has total squared scales bounded by the left side of
+\eqref{pr:eq:calendar}. Its edit lists suffice to compare the two
+chronological outputs. At each cut the resulting
+constant and polylogarithmic factors are included in \(r\).
+Only public graph and load edits pass to the next spatial level.
+The birth supports, added buffer and total requests fit the capacities
+because
+\[
+ C_b r^i T_i^2\le (C_b/Q_0)(m/k^i)(r/k)^i .
+\]
+Here \(C_b=\pp\) includes all amplitude bands as needed. Choose
+\(Q_0\) to pay both reductions' local capacity factors, including
+the case where the actual graph is smaller than its padded capacity.
+Use disjoint dummy components on padded calls. Here is the extra
+size check for protection. A pair \(a<i\) creates at most
+\(\pp C_b r^{a+1}T_a^2\) fresh IDs over its current lifetime.
+If these still require protection at \(i\), then
+\(i\le(1+\alpha_0/2)(a+1)+1\).
+Their count divided by \(M_i\) is at most
+\[
+ \frac{\pp C_b}{Q_0}\,k^{i-2a}r^{a+1}
+ \le\frac{\pp C_b k^4}{Q_0}k^{-\alpha_0 a/2}.
+\]
+The pin count is at most twice the edge count. Sum this
+geometric bound over origins. Even with a fixed polylogarithmic
+charge for the extra pins in both reductions it is as small
+as needed compared with \(M_i/(sh)\) by increasing \(Q_0\).
+Any earlier private occurrences which do not have a live ID
+consume only historical storage. Upon a change to a protected ID,
+its pins and its direct coordinate incur \(\pp\) work in public
+edits plus the ordinary native pin cost already in \(r\).
+Expired additional identities inside a lifetime are covered by
+its insertion budget. The ordinary birth term is at most
+\(M_i/S\) up to the absorbed fixed factors, with \(S/k\)
+growing as a fixed power of \(s\). This closes the capacity induction,
+also for a level that rebuilds while an earlier protection is active.
+Thus the number of private records touched at an
+ordinary date in continuing level \(i\) is at most
+\begin{equation}\label{pr:eq:bedit}
+ B_i(t)=\qq r^i p_t^2 .
+\end{equation}
+A full suffix settlement instead uses its actual size. At a boundary
+supply the old suffix payments on common IDs as well as retiring
+ones. Paying a true outstanding amount on a common ID has zero
+mathematical change. These extra explicit writes are charged to
+the suffix size.
+
+\section{Reading and forwarding implicit numerical histories}\label{pr:sec:observe}
+We give two different algorithms for estimates. Persistent estimates
+decide when to pay an entry. A structural change uses fresh estimates
+of selected old quantities. Mixing the two purposes would invalidate
+the error calculation.
+
+\subsection{State at a spatial boundary}
+Store one cumulative explicit arrival and one cumulative forwarded
+amount for each boundary ID. Inside a cut store the residuals of
+Section~\ref{pr:sec:diffuse} and the unpaid local source entries.
+An entry whose coefficient is fixed between edits is affine in
+the scalar clock of its band. On an edit evaluate its previous
+formula and rebase at the current clock. A local source is forwarded
+to the internal operations at its deterministic threshold, or paid
+at retirement. There are constantly many internal stages and
+a sum over at most \(\pp\) classes. They form a directed acyclic
+calculation. A class sum has independent edge inputs except for
+boundedly many copies of the same signal, which are handled as
+a sum of linear maps.
+
+After subtracting the last outgoing payment the true unpaid
+boundary amount has the exact identity
+\begin{equation}\label{pr:eq:unpaid}
+ h_i=d_i+S_i z_i+F_i h_{i+1}.
+\end{equation}
+Here \(d_i\) is the difference of the two explicit totals. The
+vector \(z_i\) contains the explicit residuals and unpaid local
+sources. \(S_i\) is the collection of their remaining linear maps
+to this boundary. This is obtained by substituting \eqref{pr:eq:state}
+through the internal calculation. In particular all split payments
+from Section~\ref{pr:sec:settle} are included in the totals.
+The term \(S_i z_i\) remains implicit. Every entry of \(z_i\) is
+bounded by \(\qq\tau_i\) after local stabilization, provided the
+incoming threshold invariant holds. Each remaining map has
+forward moment and backward magnitude bounded by \(\qq\). There
+are \(\qq M_i\) local records. Local source updates and gate
+settlements within this cut are functions of incoming data, its
+old internal state and fresh queries, independent of this cut's
+persistent output estimator. In particular \(d_i\) is the only
+term affected by the decision to forward at boundary \(i\).
+
+\subsection{Fresh reads of the pre-switch state}\label{pr:sec:fresh}
+First materialize the old suffix beginning at \(j\) by a dense
+application of its linear operations. This gives its old outstanding
+vector at \(j\) to arbitrarily high accuracy. Use a static solve
+and the exact tree finish for a required physical settlement.
+All the steps of a fully closing suffix can be processed from its
+coarsest end, so no hidden input remains when settling the next
+operation. Its error in each normalized vector is at most
+\(m^{-C_0}\) in band units for an arbitrarily large fixed \(C_0\).
+Even in exact arithmetic the static solver returns a high-accuracy
+gradient with exactly corrected divergence. At a phase close
+use this procedure all the way to the original edges.
+
+Suppose \(\norm{h_i}_\infty\le 2\tau_i\) immediately before a
+switch. Then \eqref{pr:eq:unpaid} gives
+\(\norm{d_i}_\infty\le\qq\tau_i\). A requested entry of
+\((d_i+S_i z_i)/\tau_i\) has a bounded one-trial estimate of
+magnitude \(\qq\), using local backward trials. For a requested
+entry of \(h_i/\tau_i\), start at its row, add the estimate of
+this local term, choose a backward trial for \(F_i\), and continue
+at its selected child row with the signed multiplier divided by
+\(D\). Stop upon a zero output or at \(j\), including the
+materialized entry there. The absolute value of the resulting
+sum is at most
+\[
+ \qq\sum_{l=0}^{j-i}(R/D)^l\le\qq u^{(j-i)/2}.
+\]
+For an internal input or an old voltage used in \eqref{pr:eq:pay},
+prepend the requisite local operations. To estimate
+\(p=L^\dagger b\) use \eqref{pr:eq:green} on the full balanced
+argument of the old gate. It is permissible to sample its summands
+separately in the same finite series. Only their sum must be
+balanced. Do not project a partial spoke balance away at a
+disappearing vertex. All prepended costs and magnitudes are
+bounded by a single \(\qq\).
+
+
+\subsection{A scalar observation with a public error law}\label{pr:sec:noise}
+A mean estimate obtained by ordinary averaging may reveal the
+private representation through its error distribution. We will
+use a different final sampling rule for all observations that can
+affect the mathematical trajectory. Randomness of this rule is
+independent across different scalar requests. A shared scalar
+in an algebraic identity uses the same answer.
+
+\begin{lemma}[Canonical scalar reading]\label{pr:lem:canonical}
+Suppose that, from a frozen private state, independent trials
+have mean \(x'\) with \(\abs{x'-x}\le b\), and
+\(\abs{Y-x'}\le H\). The bound \(H\), the scale \(\sigma>0\)
+and the request type are public. Up to total variation at most
+\(m^{-B_0}+O(b\log(2m)/\sigma)\) for arbitrary fixed \(B_0\), an algorithm
+can return \(x+\xi\) with a fixed centered law supported in
+\([-\sigma,\sigma]\) independent of the private state. It needs
+\(\Ot(1+H^2/\sigma^2)\) trials, with a polynomial cap and
+arbitrarily high confidence.
+\end{lemma}
+\begin{proof}
+Take \(L=C\log(2m)\), \(s_0=\sigma/L\),
+\(B=8(H+3\sigma)\), \(N=\lceil B/s_0\rceil\).
+Obtain a private center \(c\) within \(s_0/4\) of \(x'\)
+by averaging \(O((1+H^2/s_0^2)L)\) independent samples.
+Propose \(t\) uniformly in \([c-2\sigma,c+2\sigma]\).
+For a fixed proposal, simulate a walk on the integers from zero
+to either of \(\pm N\). For every step independently generate
+\(Y\) and choose \(+1\) with probability
+\((1+(Y-t)/B)/2\). Clip to the unit interval off the good event.
+Conditional on the proposal this is an ordinary walk with
+up probability \((1+(x'-t)/B)/2\).
+The two-boundary difference equation gives the probability of
+hitting \(+N\) first as
+\[
+ \ell(t-x')=\big(1+\exp(2N\operatorname{arctanh}((t-x')/B))\big)^{-1}.
+\]
+Run two independent walks and accept if the first exits at
+\(+N\) and the second at \(-N\). The acceptance function
+\(g(z)=\ell(z)(1-\ell(z))\) is even. Its integral on
+\([-s_0,s_0]\) is \(\Omega(s_0)\), and \(g(z)\le e^{-2|z|/s_0}\)
+in the proposal range. Consequently the law of the accepted
+answer is within \(m^{-B_0}/3\) of \(x'\) plus the density
+proportional to \(g(z)\ind_{\{|z|\le\sigma\}}\). The latter
+density is unimodal with maximum \(O(1/s_0)\). Translation by
+\(b\) changes it in total variation by \(O(b/s_0)\).
+We always use arbitrarily small inverse-polynomial bias.
+
+For the runtime, the expected exit time from any starting site
+is \(O(N^2)\), uniformly in drift. For drift of magnitude at least
+\(1/(4N)\), stop the walk minus its drift at exit or a finite
+horizon. Otherwise the squared position has conditional increment
+at least \(1/2\) before exit. These two tests give the bound.
+The Markov property gives an exponential tail in blocks of
+\(O(N^2)\) steps. Proposals succeed with probability
+\(\Omega(1/L)\). Cap both loops at the corresponding logarithmic
+multiples, choosing constants and the center failure probability
+to fit the claimed confidence. This proves the result with the
+explicit logarithmic bias factor just given.
+\end{proof}
+
+For any prescribed local polynomial \(Q_1\), apply this rule
+with \(\sigma=\tau_i/Q_1\) and the public envelope from
+Section~\ref{pr:sec:fresh}, enlarged for the local prefix of the
+requested operation. If the summand is an explicit offset it may
+be added exactly after sampling. The work per scalar is
+\begin{equation}\label{pr:eq:query}
+ \qq u^{j-i}.
+\end{equation}
+The ideal errors are centered, independent and subgaussian at
+scale \(\tau_i/Q_1\). The accuracy cost includes \(Q_1^2\).
+The local factors in the envelopes are fixed before \(Q_1\).
+For an endpoint reading of total physical flow use a separate
+trial with the signed sum over all bands and signs and add the
+explicit payments exactly. The scale is in physical units using
+the public weight at that endpoint. Store the nominal estimate
+if requested again. No private sample count, center, candidate
+list or verification result other than the specified public
+answers is output.
+
+\subsection{The auxiliary execution and its coupling}\label{pr:sec:reference}
+We specify the order of randomness. A useful feature of
+\eqref{pr:eq:out} is that its expression for the \emph{true change}
+uses \(G-\widetilde G\), even when \(G\) itself depends on the
+payment choices. Using a canonical noise only on public queries
+would not suffice.
+
+In a reference execution do the following.
+\begin{enumerate}
+\item Keep the mathematical history in exact arithmetic. For an
+endpoint allow a conceptual exhaustive test of eligible coordinates
+with independent canonical noises and reuse the same nominal reading
+for repeated requests. These variables are indexed before any
+private nomination. Use exactly the driver's prescribed output
+rule. Any other public inputs are generated from the allowed answers
+and the caller's independent coins.
+\item On an arc, determine structural lists from the graph states
+and their randomness. Assign independent canonical errors to each
+requested internal scalar, including old voltages and local virtual
+splits. Take the whole old-state snapshot before payments. Use
+the linear grounded map with its actual deterministic tree finish
+as the fixed \(J\). For a whole retirement use the mathematical
+electrical right inverse in the reference execution.
+\item Evaluate the mathematical changes by
+\eqref{pr:eq:sparsechange}, \eqref{pr:eq:w}, \eqref{pr:eq:out} and the
+unmatched-component rules. The initial change on the materialized
+suffix is zero. Ordinary payments do not enter. A reissued input
+contributes its assigned error on one side and the incoming change
+minus that same error on the other. Advance the mathematical
+state by this correction. A new scalar noise on an internal
+reading means the estimated value minus the \emph{actual}
+private old quantity, whatever that quantity is.
+\end{enumerate}
+Consequently all nominal currents, true corrections, caller
+decisions and structural tables in this experiment can be generated
+without drawing any persistent observation tapes. This follows
+by induction in chronological order, including the choice of a
+new branch or amplitude band. Within a step use the order of
+the gate calculation. Equation~\eqref{pr:eq:out} eliminates the
+explicit residual, \eqref{pr:eq:sparsechange} eliminates historical
+payments, and opposite uses of a fork share the very same change.
+After fixing this execution, local numerical states at a cut may
+depend on coarser payment tapes. They cannot depend on a finer
+tape. The only use of the present cut's output tape is to
+forward to the next finer cut. These are two separate independence
+assertions.
+
+\head{Implementing the coupling}
+We give details because a pilot-dependent error as small as a
+roundoff unit could reveal private bits if an exact scalar were
+published. Run an auxiliary numerical calculation on the fixed
+reference decisions and the actual persistent tapes. It uses
+the actual high-precision whole settlements. At an internal
+reading supply its own true old quantity plus the assigned error.
+At public readings use the reference answers. This definition
+preserves the coarser-to-finer dependence just described. All
+private tests below are proved in this calculation, stopped at
+the first preceding failure of a required estimate.
+
+An actual whole settlement can differ from the exact one by a
+tiny exactly conservative tail. It is computed on the explicitly
+known argument after all the required old payments. The argument
+has polynomial norm in local units on the stopped execution.
+Use a fixed number of linear Green steps and a fixed tree finish,
+or a static solve to arbitrarily small absolute error in those
+units. Within the switch each tail is transmitted through at most
+\(O(d)\) local operations of norm at most \(\qq\), where
+\(\qq^{O(d)}=m^{O(1)}\). Between switches the nominal increment
+is a function of the reference structural data and drive. The
+next structural change depends on the new assigned errors and
+incoming changes, with no term multiplying the previous true
+current. Thus at the physical root the discrepancies of the
+two histories \emph{add} over time. For any \(B_1\) the resulting
+error can be made at most \(m^{-B_1}\) in every public band unit
+by increasing the precision exponent. The same estimate applies to
+an early phase close. One can also end a comparison at a full
+phase materialization, condition on the actual feasible start of
+the next phase and use new tapes there.
+
+For an internal reading, conditional on the full current private
+state, Lemma~\ref{pr:lem:canonical} couples its answer to its own
+quantity plus the independent assigned error. The finite backward
+series and the approximate materialized suffix have arbitrarily
+small inverse-polynomial mean bias by the same within-step product
+bound. For a public reading couple instead to the corresponding
+reference quantity plus its assigned error, adding the history
+discrepancy to the bias. All widths in normalized units have
+inverse-polynomial lower bounds. To formalize lazy assignment,
+expose private candidate lists before revealing the unused
+endpoint errors. In the exhaustive interpretation only the
+reported set and reported readings enter later decisions.
+Any unqueried value incapable of changing these answers for
+\emph{every} allowed error can be left undrawn. The reporting
+argument below proves precisely this exclusion. A requested
+endpoint value that was already used is read from the cache.
+This is the setting of Lemma~\extref{a:reference}{A2.2}. In its notation
+\(R\) contains the structural choices, the drive and the assigned
+errors of the exhaustive execution. Split the remaining coins into
+the persistent estimation tables \(U\) and the fresh private searches
+\(V\). The tables for the different cuts are sampled independently
+within \(U\), even though their input vectors can be dependent.
+The total variation bounds just proved give the \(\epsilon_j\)
+in that lemma. Its term \(p\) will be bounded by the stopped
+accuracy and reporting estimates below. All such estimates use
+the reference decisions without conditioning on successful coupling.
+
+\subsection{Persistent estimates and their independence}
+Fix \(0<\alpha<1/4\). For each input column of \(F_i\) draw
+a Poisson number of mean \(\alpha\) of the forward trials
+of Section~\ref{pr:sec:plan}. Divide each output by \(\alpha\).
+Write \(\widehat F_i\) for the sampled linear map. Make independent
+copies indexed by \(a\), using \(b_*=\Theta(\log m)\) copies in
+total. Use a separate, higher local polynomial sampling intensity
+for \(S_i\), producing \(\widehat S_i\). Write
+\[
+ \widehat h_i^a=d_i+\widehat S_i^a z_i+
+                      \widehat F_i^a\widehat h_{i+1}^a,\qquad
+ e_i^a=\widehat h_i^a-h_i .
+\]
+The top current is explicit. The same scalar outgoing payment is
+subtracted from every copy. It cancels identically from \(e_i^a\).
+
+Poisson splitting makes distinct output rows independent conditional
+on the input. Let \(v_{ef}=\E (Y_f)_e^2\) for the one-trial laws.
+For a fixed input \(x\), ignoring the finite-series bias for the
+moment, the variance of the output against a test \(g\) is
+\[
+ \alpha^{-1}\sum_{e,f} g_e^2 v_{ef}x_f^2,
+ \qquad \max_e\sum_f v_{ef}\le\beta^2 .
+\]
+The corresponding variance for a local-source test can be made
+at most \(c_1\tau_i^2\norm g^2\) for any small constant \(c_1\)
+by its local intensity. In particular \(\qq\)-size residuals
+do not impose a \(\qq\) multiplier on the incoming trials.
+
+\begin{lemma}[Moment bound for copies with shared payments]\label{pr:lem:pilot}
+At a fixed prescribed endpoint, for each subset \(J\) of copies and
+fixed tests \(g_a\), the stopped estimates satisfy
+\begin{equation}\label{pr:eq:moment}
+ \E\prod_{a\in J}\ip{g_a}{e_i^a}^2
+       \le \prod_{a\in J} c_2\tau_i^2\norm{g_a}^2
+\end{equation}
+for a sufficiently small absolute \(c_2\). Consequently the
+coordinatewise median at all scheduled endpoints has error at
+most \(\tau_i/8\) with high probability.
+\end{lemma}
+\begin{proof}
+Fix the entire reference execution in Section~\ref{pr:sec:reference},
+including its canonical errors. This leaves independent persistent
+tapes. Expose just the coarser numerical tapes.
+The vector \(h_{i+1}\) and \(z_i\) can be computed without any
+persistent output tape of \(i\). Indeed a payment at \(i\) feeds
+only finer cuts. Local changes of representation use \(h_{i+1}\)
+and the local internal state. They never use \(\widehat h_i^a\)
+to estimate an internal input. Structural comparisons always use
+the chronological state, including payments from earlier dates.
+This gives the asserted independence even when the tape at a cut
+is reused over time. We do not condition on the past values of
+its own estimator.
+
+For the stopped calculation, clip the inputs \(h_{i+1}\) and
+\(z_i\) in the \emph{noise terms} to their stated bounds. Equivalently
+define the error recursion at the endpoint with these clipped
+arguments and the recursively defined errors. It is well-defined
+using only the suffix and this cut's tapes. It agrees with the real
+error until a violation of a preceding bound. No conditioning on
+joint success is needed. For one copy the recursion is
+\[
+ e_i^a=F_i e_{i+1}^a+
+   (\widehat F_i^a-F_i)(h_{i+1}+e_{i+1}^a)
+      +(\widehat S_i^a-S_i)z_i .
+\]
+Conditional on the suffix, the last two terms are centered and
+independent across copies. Their row variances and the square of
+the first term bound the conditional second moment against \(g_a\)
+by
+\[
+ \ip{F_i^\top g_a}{e_{i+1}^a}^2+c_1\tau_i^2\norm{g_a}^2+
+ \frac{2}{\alpha}\sum_{e,f}g_a(e)^2 v_{ef}
+            \big(4\tau_{i+1}^2+e_{i+1}^a(f)^2\big).
+\]
+Multiply over \(a\in J\). Each expanded term contains at most
+one squared test of each suffix copy. Induction therefore gives
+the per-copy coefficient, after dividing by \(\tau_i^2\norm{g_a}^2\),
+\[
+ c_1+D^{-2}\left(c_2\norm{F_i}^2+
+                     2(4+c_2)\beta^2/\alpha\right).
+\]
+Choose \(c_1<c_2/4\) and use \eqref{pr:eq:slack}. The result is at
+most \(c_2\) with room for a constant-factor relaxation. For a
+truncated mean replace \(F_i\) on the first term by its mean
+approximation. Its bias on the clipped inputs, including the
+local sources, is inverse polynomial in norm by taking sufficiently
+long series. Bound the square of the shifted conditional mean by
+twice the original square plus twice the squared bias. This uses
+the same slack. The induction starts with zero suffix error.
+
+A failed median requires at least half the copies to fail the
+coordinate test. For any specified set of that size Markov's
+inequality and \eqref{pr:eq:moment} give probability at most
+\((64c_2)^{\lceil b_*/2\rceil}\). Choose \(c_2\) so that the
+union over subsets still has exponentially small probability in
+\(b_*\). Union bound over coordinates, bands and prescribed dates.
+\end{proof}
+
+Forward the whole signed median of the unpaid amount when its
+magnitude reaches \(\tau_i\). Its true remainder then has
+magnitude at most \(\tau_i/8\). Otherwise the true unpaid
+magnitude is below \(2\tau_i\). Evaluate in order from the top
+down, after processing the local state at the current endpoint.
+Use both the nominal and post-switch endpoints. The induction for
+the stopped proof starts at a dense birth. At each date the nominal
+estimates restore the bounds, the fresh-read argument uses those
+pre-switch bounds, and the post-switch estimates restore the
+bounds for the next date. The numerical choices in one band do
+not choose the future external stream.
+
+\subsection{Implementing the persistent tapes}\label{pr:sec:tapes}
+Use a fixed sequence of uniform choices for each trial of each
+immutable source ID during its lifetime at a cut. A new local
+description reads the uniforms in the same slots. Keep the list
+of choices that the trial actually inspected, including trials
+that returned zero. Give every transition row a reverse list of
+the trials using it. A change to the description of a row invalidates
+the listed trials. Recompute their paths with their own uniforms
+and update the lists. A trial that never uses a changed choice
+has the same output. New or retired source IDs create or close
+their trials directly. The deterministic truncation lengths and
+holding scales are fixed by the birth type, so changing a component
+mean never invalidates every row. For a changed box, invalidate
+its entire local probability table, whose size is polynomial in
+\(s,\log m\). For a changed sparse entry include all affected
+row or column choice lists. These are enumerated by the structural
+edits already counted.
+
+Here is a bound on the length of an inverse list. At an initial
+input site there is at most \(\qq\) expected trial intensity.
+An explicit sparse stage has at most \(\qq\) choices entering
+any one site, even counting multiple occurrence IDs. In a Green
+stage the incidence selection brings at most \(\qq\) to a
+vertex. Every step of the fixed lazy matrix is doubly stochastic,
+so intensity at every vertex stays at most this upper bound
+at each time. Sum over the \(\qq\) possible times. Selecting
+an incident edge has local multiplicity at most \(\qq\).
+Only a constant number of such stages is composed inside one pair.
+All the bounds concern probabilities of inspecting a record, without
+the numerical size of its coefficient. Conditional on the structural
+descriptions, Poisson thinning or summing expectations thus gives
+\(\qq\) expected list size at every site, including at sites
+scheduled to change. This argument would fail for changes chosen
+after inspecting the pilot paths. A path at a fixed snapshot is
+always the path obtained from the current transition tables and
+its fixed tape. Visiting an invalidated site many times does not
+require recomputing a trial more than once in a batch.
+
+\head{Updating scalar values}
+Store the affine coefficients of each local clock source. Maintain
+the affine estimators under the sparse trial incidences by signed
+differences, subtracting the old expression before adding the new
+one. Only the affected copy continues a change in an estimator.
+A common explicit payment creates one new list of changes in all
+copies. These are separately charged to payments. Updating the
+median data of a row does not cause the other copies to be forwarded.
+The expected number of next incidences for a changed copy-coordinate
+is at most \(\alpha\) because the sequence of its input changes is
+independent of the persistent tapes at the next finer cut. At a structural
+rewrite charge deletions and insertions of trial incidences directly
+to their inverse lists, then use the same bound below that cut.
+Thus the expected number of descendants of any such change is bounded
+by \(\sum_{a\ge0}\alpha^a\), apart from the polynomial price at
+its origin. Conditional independence is required only in this
+coarser-to-finer direction.
+
+For a fixed row between coefficient edits, the median exits
+\([-\tau_i,\tau_i]\) only at crossings of one of its affine
+copies with an endpoint of this interval. Sort these \(O(\log m)\)
+thresholds and store the intervals of clock values where payment
+is due. For a monotone phase clock use a queue of upcoming intervals,
+charging skipped intervals to the current affine description.
+For signed multipliers split into two independent accumulations,
+one for each sign, each with a nondecreasing scalar clock. Subtract
+the histories and halve the allowed errors. At a step end process
+the suffix first, coalescing simultaneous changes before testing
+the row. Recompute the intervals on a payment or coefficient change.
+No scan of the untouched rows is required. The deterministic local
+source thresholds have the same implementation with one affine
+function. All these costs are polylogarithmic per change.
+
+\section{Two bounds on the structural error}\label{pr:sec:error}
+We use two different decompositions of the \emph{same} signed change.
+One controls the largest coordinate. The other controls the total
+energy. The distinction permits internal operations with larger
+norms than the complete new transfer.
+
+\subsection{A linear comparison for the maximum coordinate}
+Condition on the entire pre-switch numerical state and on the old
+and new structural descriptions. All lists of requested estimates
+are fixed. From \eqref{pr:eq:sparsechange}, \eqref{pr:eq:w} and
+\eqref{pr:eq:out}, the true change at boundary \(i\), on the union of
+IDs, satisfies
+\begin{equation}\label{pr:eq:T}
+ \Delta_i=\mathcal T_i\Delta_{i+1}+\mathcal N_i\xi_i+e_i^0 .
+\end{equation}
+Here \(\xi_i\) consists of the fresh scalar errors of the cut,
+with conditional means removed. The term \(e_i^0\) includes the
+tiny numerical tails. A virtual split replaces a common change
+by the fresh error on the old occurrence and the common change
+minus that error on the new one. A real retirement uses the
+restriction of the incoming change to old-only IDs. Local sources
+retire with their exact amounts. These rules show that the
+matrices in \eqref{pr:eq:T} are fixed under the conditioning.
+In particular ordinary payments made during processing cancel
+from \eqref{pr:eq:T}. A fork, including the two uses of \(z_w\)
+in \eqref{pr:eq:two}, is one linear duplication. Truncated linear
+grounded maps with exact tree finishes can be included in these
+matrices. Their small norm errors do not accumulate as arbitrary
+absolute errors.
+
+\begin{lemma}\label{pr:lem:sw}
+We have \(\norm{\mathcal N_i}\le\qq\) and
+\(\norm{\mathcal T_i}\le\pp h^C\). The same bounds, with possibly
+larger constants, hold for a partial path to any internal output
+of a pair, except that a local factor \(\qq\) may be spent on the
+last partial pair.
+\end{lemma}
+\begin{proof}
+For a matched electrical calculation the map on the incoming
+change \(d\) is
+\[
+ E_+d+(I-E_+\partial)JP_Ud .
+\]
+Here \(E_+\) acts by restriction to the new vertices, and its
+pseudoinverse extends it to all demands. The actual argument in
+\eqref{pr:eq:out} is balanced. This display only bounds linear maps.
+At characteristic degree \(a\) in a terminal band, the norm of
+\(\partial\) and the two input demand matrices is at most
+\(\pp\sqrt a\). Both \(J\) and \(E_+\) have norm at most
+\(\pp/\sqrt a\) by the grounded and ordinary gaps. On matched
+versions the birth scale is the same. This gives a polylogarithmic
+bound. An unmatched component uses just its own right inverse
+and input matrix. For the stars the normalized incidence has norm
+at most \(\pp\), both inverses have norm at most \(\pp/\phi_i\),
+and the incoming map has norm at most \(\pp\sqrt{\lambda_i}\).
+Even the term with both inverses costs at most
+\(\pp\sqrt{\lambda_i}/\phi_i^2\le\pp\).
+Converting to physical units costs at most one per class.
+
+The old-only and new column restrictions of \(V\) have joint
+norm at most \(\sqrt{2(1+\eta)/(1-a_0)}\) by \eqref{pr:eq:bank}
+and the two box contractions. This bound is absolute.
+The combination of physical copies is on disjoint edge IDs
+except for polylogarithmic class overlap. Vertex identification
+adds endpoint demands but does not duplicate edge currents.
+No large factor enters through the group trees. In B the two
+electrical stages, their grounded maps, \(\widehat G_w\), and
+the conversion from \(\theta C\) all have norm at most
+\(\pp h^{C'}\) in class units. There are constantly many successive
+stages, with only polylogarithmic parallel sums. Finally, maps
+on estimation errors may omit some small factors, but every
+local operator and all its incidence multiplicities are bounded
+by \(\qq\). This proves the lemma.
+\end{proof}
+
+Take \(Q_1\) larger than a sufficiently high power of all the local
+norm factors. From the independent fresh estimates in
+Section~\ref{pr:sec:fresh}, the squared subgaussian parameter for
+an individual coordinate after expanding \eqref{pr:eq:T} is at most
+\[
+ \frac{\qq^2}{Q_1^2}
+ \sum_{\ell\ge i}(\pp h^C)^{2(\ell-i)}\tau_\ell^2
+ \le \frac{2\qq^2}{Q_1^2}\tau_i^2 .
+\]
+The estimate uses the squared two-norm of a row of the product,
+so it applies even to a long list of independent scalar errors.
+The tiny biases can be
+made negligible even after a product of \(O(\log m/\log s)\)
+local polynomial factors. Increase the exponent of the static
+solve accuracy accordingly. Conditional tail bounds and a union
+bound over dates, bands and coordinates give
+\begin{equation}\label{pr:eq:inf}
+ \norm{\Delta_i}_\infty\le\tau_i
+\end{equation}
+and at most \(\qq\tau_i\) at intermediate outputs. This includes
+the restrictions that will be treated as old-only by a later
+operation in the pair.
+
+\subsection{A different comparison for energy}
+Let \(\Delta_{i+1}^{\rm new}\) be the restriction of the incoming
+change to the new IDs, including common ones. Then
+\begin{equation}\label{pr:eq:energy}
+ \norm{\Delta_i}\le C_F\norm{\Delta_{i+1}}+
+                   \qq \tau_i\sqrt{B_i(t)} .
+\end{equation}
+To verify the coefficient in this estimate, propagate
+\(\Delta_{i+1}^{\rm new}\) through the actual new operations.
+At a sparse operation \eqref{pr:eq:sparsechange} differs from this
+rule by the old-only input and the errors on the changed common
+columns. At an electrical operation, subtract \(E_+D_+\Delta_+\)
+from \eqref{pr:eq:out}. The remainder is
+\[
+ E_+D_-\Delta_-+(I-E_+\partial)
+ \big[(I-JP_U\partial)(G-\widetilde G)+JP_UD_-\Delta_-\big].
+\]
+Here \(P_UD_+=0\). An unmatched closing component contributes
+its old-only input through the old map. A local reissue adds
+the two opposite errors. At each operation the new restrictions
+of earlier remainders can be passed through the new operation.
+The sources of the additional remainders have at most
+\(\qq B_i(t)\) coordinates and magnitude at most \(\qq\tau_i\)
+by \eqref{pr:eq:inf} and the fresh-read bounds. Each crosses only
+the remaining part of this one pair in this comparison. Its
+two-norm cost is therefore at most the additive term in
+\eqref{pr:eq:energy}. The main term is precisely the complete new
+map \(F_i^+\Delta_{i+1}^{\rm new}\). Its norm is bounded by an
+absolute \(C_F\) by \eqref{pr:eq:up}, \eqref{pr:eq:fnorm} and the
+bounded extension at the stars. This proves \eqref{pr:eq:energy}.
+
+Starting at the materialized suffix, \eqref{pr:eq:bedit} gives
+\[
+ \norm{\Delta_0}\le
+ \qq p_t\tau_0\sum_{i\ge0}
+     \left(C_F\sqrt r/D\right)^i
+ \le\qq p_t\tau_0 .
+\]
+The same expansion starting at any boundary bounds its total
+Euclidean motion from structural changes by
+\(\qq\sum_t p_t\le\qq\sqrt m\) over all phases. Choose
+\(\tau_0\) at most \(\delta_{\rm ipm}\) divided by a sufficiently
+large local polynomial including all bands and both signs.
+The post-step conversion from normalized units to product units
+uses \(s_e^+\sqrt{w_e/\mu}=O(1)\) in the centering neighborhood,
+separately on old and new IDs. Each physical edge has at most
+two such normalized IDs in a net comparison. We have proved
+\eqref{pr:eq:ipmerr}. These last precision choices affect only
+the one-time query prices. The bounds \(r,\beta,R\) and
+the structural accuracy \(\eta\) were fixed earlier.
+
+\section{Total work and signed reports}\label{pr:sec:work}
+\begin{proof}[Accounting and reporting for Theorem~\ref{pr:thm:main}]
+All estimates below allow any fixed polynomial in \(s,\log m\)
+outside a geometric sum. This convention is justified by fixing
+\(s\) to the polylogarithm selected in Section~\ref{pr:sec:calendar}.
+For one full or partial lifetime of cut \(i\), the sum of the
+squared dyadic scales strictly inside it is at most \(O(T_i^2)\)
+by \eqref{pr:eq:calendar}. The number of its lifetimes over all
+phases is at most \(\pp(1+\sqrt m/T_i)\). Thus
+\begin{align*}
+ W_{\rm birth+close}
+   &\le\qq\sum_{i=0}^d(1+\sqrt m/T_i)M_i=\Ot(m),\\
+ W_{\rm structure}
+   &\le\qq\sum_{i=0}^{d-1}(1+\sqrt m/T_i)r^iT_i^2
+       \le\qq m\sum_{i\ge0}(r/k)^i=\Ot(m).
+\end{align*}
+This covers root initializations, final materializations, direct
+buffers and all changing sparse tables. A full top solve each step
+costs \(\qq M_d\), included in the first sum.
+
+At date \(t\) a structural query in cut \(i<j\) costs
+\(\qq u^{j-i}\) by \eqref{pr:eq:query}. Its local list includes
+every changed electrical edge, moving occurrence and changed
+common sparse column. Their combined cost is
+\[
+ W_{\rm fresh}(t)\le\qq p_t^2
+          \sum_{i<j}r^i u^{j-i}
+ \le\qq p_t^2 k^j\le\qq p_t\sqrt m .
+\]
+The sum divided by \(k^j\) is bounded by the product of two
+geometric sums with ratios \(r/k\) and \(u/k\).
+There are at most \(N/2^b+1\) dates of scale \(2^b\) in a phase
+of length \(N\). Hence \(\sum_t p_t=\Ot(\sqrt m)\).
+The fresh reads cost \(\Ot(m)\) in total.
+
+\head{Payments}
+Write \(V_{2,i}\) for the sum of Euclidean norms of the true
+increments at a spatial boundary, including the signed changes
+on the unions of old and new IDs. The nominal bound in
+Section~\ref{pr:sec:anchor} and \eqref{pr:eq:energy} give
+\(V_{2,i}\le\qq\sqrt m\). On each ordinary payment the true
+unpaid amount has reached at least \(7\tau_i/8\) and it was
+at most \(\tau_i/8\) just after the preceding payment. The
+absolute value of the payment is bounded by a constant times
+the intervening true variation. At retirement the final
+payment is \(h^-+\Delta_-\) on the retiring ID. Charge the
+unpaid amount to variation since the last payment and the
+single \(\tau_i/8\) remainder, charged once to that last
+payment. At birth the remainder is zero. The same bound works
+at dense closures, with record counts charged to the closure
+size. Consequently, by Cauchy--Schwarz on the active union at
+each date, the ordinary event count and the one-norm of all
+payments satisfy
+\[
+ N_i\le \frac{\qq\sqrt m\sqrt{M_i}}{\tau_i}
+       \le\qq m (D/\sqrt k)^i,\qquad
+ V_{1,i}\le\qq\sqrt m\sqrt{M_i}.
+\]
+This uses the coalesced signed change, including retirement
+errors. For a local source use its true variation and its own
+threshold. Its count of active records is at most \(\qq M_i\).
+A virtual reissue of an otherwise common input costs an additional
+\(\qq\tau_i\) of one-norm per touched ID. To bound settlement
+emissions themselves, observe that the old electrical residual
+and incoming signal have local infinity bounds. The old voltage
+on changed edges is thus bounded by \(\qq\tau_i\) in class units.
+Equation~\eqref{pr:eq:pay} emits at most this order per affected
+local site, by the grounded Green bound, with any large incoming
+payment charged through its one-norm. In particular the true
+change estimate is never used to pay for the absolute size of
+two unrelated large old and new currents.
+
+Use \eqref{pr:eq:diffcost} successively inside a pair. Each stage
+receives the preceding explicit emissions and its own local
+deposits. Their one-norm and the absolute column sums of the
+local maps cost at most an additional local polynomial, a
+constant number of times. The stable thresholds within the pair
+are within local polynomial factors of \(\tau_i\).
+At the next spatial boundary start the estimate again from
+\(V_{2,i}\). This avoids iterating the internal one-norm bound.
+The total work of payments, residuals and internal writes is
+bounded by
+\[
+ \Ot(m)+\qq\sum_{i=0}^{d}
+              \frac{\sqrt m\sqrt{M_i}}{\tau_i}
+ \ \le\ \Ot(m)+\qq m\sum_{i\ge0}(D/\sqrt k)^i=\Ot(m).
+\]
+The first term includes the \(\qq\) times structural and closure
+counts. The strict inequality \(D^2<k\) is used here.
+
+\head{Persistent observations}
+Each originating numerical or structural write pays a local
+polynomial and the \(O(\log m)\) copies. Section~\ref{pr:sec:tapes}
+bounds the expected propagation per initial copy by \(1/(1-\alpha)\).
+For a formal expected-work convention, use polynomial caps on
+the sizes of the structural objects, walks, pilot counts, solves
+and total operations. Exceptional events of arbitrarily small
+inverse-polynomial probability can be charged at the polynomial
+cap. One can take those caps first from the crude polynomial
+bounds on the dimensions and the number of dates, using exact
+full scans if a numerical list exceeds its polynomial cap and
+declaring failure on an overflow. For the propagation expectation
+one can use the uncensored list counts at each origin and the
+full independent finer tapes. Up to a first failed bound the
+origin counts obey the preceding estimates. Alternatively truncate
+each origin list locally at its polynomial budget, independently
+of finer tapes. On the successful event the truncation does nothing.
+The proof of the mean propagation never conditions a finer tape
+on a successful run. This proves an expected bound with
+high-probability correctness. Exceptional executions may fail.
+
+
+\head{Finding the signed reports without exposing the pilot}
+Put \(\vartheta\) equal to the log threshold in the service interface.
+In the reference experiment every eligible nominal endpoint has
+one reading of physical flow with the canonical error, of log
+error at most \(\vartheta/100\). The post-step scale conversion
+uses the centering bounds. Choose the width smaller if necessary
+to give the stated \(\delta_{\rm ipm}\) accuracy. At time zero
+store the initial values. Keep an explicit, private estimate by
+summing delivered physical payments on original IDs over the bands,
+with the initial flow as offset. By the unpaid bounds and choice
+of \(\tau_0\), its log error is at most \(\vartheta/100\).
+A change of weight credits old payments in old units. Store the
+first old and last new estimates on every changed address in
+each open dyadic interval. A nominal close precedes new structural
+writes. Such writes first enter the following interval.
+
+On closing \((a,t]\) of length \(p\), nominate eligible coordinates
+with private log difference at least \(\vartheta/2\).
+Only logged addresses need examination. A write is charged to
+\(O(\log m)\) intervals. For an unnominated coordinate every allowed
+canonical reading gives absolute log difference below \(\vartheta\).
+
+Verify every nominated coordinate against the two canonical readings.
+Return the qualifying IDs with equality included, in increasing ID
+order. A rejected nominee remains private. In particular it cannot
+initiate a request to a second data structure. The caller can now
+form a new address list using these verified answers and any other
+public data. Those readings count against the supplied-address
+budget for this close. An address requested twice uses the same
+reading. The caller alone chooses which estimates to refresh.
+The theorem needs no operation on the caller's slack history.
+
+To bound the nominee count, use the promised
+\(O(\eta_{\rm step})\) bound on the norm of a nominal log-flow
+change. Structural corrections of scales \(q\le p\) in this
+interval have total log norm \(O(p L_m\delta_{\rm ipm})\)
+by \eqref{pr:eq:ipmerr}. Larger scales occur at most once each and
+contribute \(O(L_m\delta_{\rm ipm})\) in infinity norm, including
+the possible correction at \(a\). Choose the latter error below
+\(\vartheta/100\). Each nominee thus has magnitude at least
+a fixed multiple of \(\vartheta\) in a vector of norm
+\(O(p(\eta_{\rm step}+L_m\delta_{\rm ipm}))\), after removing
+the large-scale and reading errors. This gives \(\pp p^2\)
+nominees also for the relaxed tests. The proof uses true motion,
+so no independence of the private list is required.
+
+Keep persistent handles to the pre-switch state and to the
+materialized old suffix of every nominal date, with all clock
+values. The nominal endpoint of a nontrivial interval of length
+\(p\) is divisible by \(p\) at both ends. Its own frontier is
+therefore no deeper than the frontier charged to \(p\). A phase
+or epoch boundary has a full materialization. Use persistent
+arrays for the old descriptions and offset readings, paying
+logarithmic overhead per write. At a date of scale \(p_t\) an
+earlier endpoint of a shorter interval may have a deeper frontier.
+Charge that call to the shorter interval's length.
+Per close of length \(p\) the new root readings cost at most
+\(\qq p^2 u^{j(p)}\le\qq p\sqrt m\), with \(j(p)\) the largest
+possible frontier at an endpoint divisible by \(p\), by
+\eqref{pr:eq:p}. Summing over intervals gives \(\Ot(m)\).
+For a current-date supplied address use \(p_t\). Cache a reading
+by physical coordinate and nominal date, including when the ID
+is refreshed at that endpoint. A nomination alone is private.
+The support of the canonical noise is essential to this lazy
+implementation.
+
+The preceding work estimates apply to the auxiliary execution
+of Section~\ref{pr:sec:reference}. Coupling failures have arbitrarily
+small polynomial probability under polynomial caps and so
+preserve the expected bound. This proves the estimates on each permitted prefix.
+\end{proof}
+
+\section{Parallel evaluation of a current date}\label{p:span}
+\head{Connected groups at birth}
+We give an implementation of the postorder rule in
+Section~\ref{pr:sec:A}, since the spanning tree itself can have
+linear height. Root it by a parallel Euler tour. For a threshold
+\(l\) the message to the parent is a count in
+\(\{0,\ldots,l-1\}\). Add the local slots to the children's
+messages and output zero if the result is at least \(l\). Mark
+the edge to the parent as cut exactly when a group is completed.
+The bounded number of children bounds the size at completion.
+To compute the messages choose a child of largest subtree size
+as heavy. The other children each have at most half the parent's
+subtree size. There are at most \(O(\log m)\) light edges on
+a root path. Process maximal heavy paths in decreasing order of
+their number of light ancestors. Once the light-child messages
+are known, a vertex implements a function of its one remaining
+input with \(l\) possible values. List all values. Parallel suffix
+composition along the path computes every message and hence the
+cut bits. The paths can be ranked by pointer doubling. Compute
+the resulting components and join the one undersized root remainder
+to any adjacent completed group. All operations cost a local polynomial
+per slot with polylogarithmic span. The output has the same disjoint
+connected groups used in the charging proof. No tree balance assumption
+is needed.
+\head{Canonical readings}
+First consider the canonical reading of Lemma~\ref{pr:lem:canonical}.
+Here the integer \(N\) denotes the exit boundary of the scalar
+walk. It may be a large power of the original size. After computing
+the center by a parallel average, allocate \(C L\log m\) proposals.
+For each proposal prepare both arrays of \(C N^2\log m\)
+independent increments simultaneously. A single increment requires
+a fresh backward trial from the fixed reading state, followed by
+one uniform comparison. Use a segmented prefix sum and take the
+first position with absolute sum \(N\), using a minimum reduction.
+Use the least numbered accepted proposal. The uninspected increments
+and proposals are independent extra randomness. They have no
+effect on the answer or on the endpoint compared in the coupling.
+The tail bounds there apply to this implementation with a union
+bound over proposals. The array size per scalar is
+\(\Ot(1+H^2/\sigma^2)\), exactly the price used in
+\eqref{pr:eq:query}. A single backward trial crosses at most \(d\)
+levels and has a local polynomial number of operations at each.
+Whole-suffix inputs are shared between the trials. Thus even a
+large \(u^{j-i}\) contributes only its logarithm to the extra span.
+Cached requests and opposite uses of a split are coalesced before
+drawing any arrays.
+
+\head{Settlement and propagation}
+For the primal, every endpoint has an order from the materialized
+end toward the original graph. After the coarser payments, at a
+fixed pair, collect all changes to the inputs and all old unpaid
+values required by the settlement formulas before changing the
+local state. Apply a fixed number of local maps and gates in their
+order of dependence. Every switch reads a common pre-switch
+snapshot. Hence evaluating several old voltages on a large list
+uses independent arrays, with repeated labels coalesced as
+specified in Section~\ref{pr:sec:reference}. At a gate sum the
+incoming deposit and transfer onto the new support before
+stabilization. The large-deposit diffusion uses \(J\) synchronous
+rounds. The subsequent signed threshold updates use \(J_0\)
+rounds by Section~\ref{pr:sec:diffuse}. The active indices and
+newly affected indices are obtained by the record operations of
+Lemma~\extref{lem:recordbatch}{A2.3}. Each height operation, residual emission
+and tree settlement writes in parallel and is charged as in its
+potential or volume bound.
+
+The recomputation of a persistent trial uses only the saved uniforms
+and the local description. Collect the union of invalidated trials
+from the old inverse lists first. Compute the new incidences at
+once. For value updates, subtract all old contributions and add
+the new ones with their new arguments. Reductions by key produce
+the signed edits at the next boundary. An explicit common payment
+is made only after all copies at that row have their new values.
+Clock alarms and edits at a common row are tested together, after
+the coarser changes. If an entire median is paid there is no second
+median payment at that row at that endpoint, since subtracting
+the common median translates every copy by the same amount.
+Processing then continues at the next finer cut. Thus a wide tree
+of estimator changes adds only its height times a local span.
+The expected number of incidences remains the one bounded in
+Section~\ref{pr:sec:tapes}. Processing all copies of a row in a
+local median operation does not generate fresh propagations in
+unchanged copies.
+
+Use reductions of logged physical payments on each closing interval
+for the primal nominations. Read and compare the canonical quantities
+only after obtaining the nominations. Complete verification of the current report before processing
+any new addresses selected from that report. All endpoint reads,
+including the cached values at repeated addresses, precede every
+refresh at this date.
+The subsequent structural transition, the old-state scalar reads
+it requests, the signed correction and the second numerical endpoint
+are different rounds. No part of this parallelization changes which
+data are visible to the driver.
+\begin{proof}[Conclusion of Theorem~\ref{pr:thm:main}]
+Use the affine guarantee of Lemma~\ref{pr:lem:anchor} on the
+active band. The clock multiplies an exactly conservative difference.
+For graph changes, the identity \eqref{pr:eq:out} gives the divergence
+at each settlement. Together with the shared opposite uses of a split
+and the exact residual routing, it gives zero root divergence.
+Lemma~\ref{pr:lem:sw} and \eqref{pr:eq:energy} control the two
+different norms of \eqref{pr:eq:ipmerr}. At every date make the
+nominal payments before testing the reports, then the structural
+transition and the new payments. Section~\ref{pr:sec:reference}
+specifies the comparison experiment for these operations and
+Lemma~\ref{pr:lem:pilot} controls the joint moments even when copies
+share payments. The first-failure and expected work estimates of
+Section~\ref{pr:sec:work} therefore apply before the caller's
+next step. The parallel operations just described add their depths
+over at most logarithmically many levels. The shared cost in
+Lemma~\extref{lem:pool}{A1.1} is charged once per date. This proves the
+scheduled statement.
+\end{proof}
+
+\ifdefined\MCFvolume\else
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{tropp} J. A. Tropp.
+\emph{User-friendly tail bounds for sums of random matrices}.
+Foundations of Computational Mathematics, 2012.
+\href{https://arxiv.org/abs/1004.4389}{arXiv:1004.4389}.
+\bibitem{bousquet} O. Bousquet.
+\emph{A Bennett concentration inequality and its application to suprema of empirical processes}.
+Comptes Rendus Math\'ematique 334 (2002), 495--500.
+\bibitem{wil} D. B. Wilson.
+\emph{Generating random spanning trees more quickly than the cover time}.
+STOC 1996.
+\bibitem{gns} O. Gurel-Gurevich, A. Nachmias and S. Sachdeva.
+\emph{A Tight Bound on Localization of Electrical Flows}.
+\href{https://arxiv.org/abs/2605.24130}{arXiv:2605.24130}.
+\end{thebibliography}
+\expandafter\FinishArticle
+\fi

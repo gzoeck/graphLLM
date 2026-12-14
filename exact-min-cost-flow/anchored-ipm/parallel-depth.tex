@@ -1,0 +1,572 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=24mm,bottom=23mm,left=23mm,right=23mm,headheight=15pt,headsep=9mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newpxtext}
+\usepackage{mathtools,amsthm}
+\usepackage{newpxmath}
+
+\usepackage{microtype,xcolor,fancyhdr,titlesec}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\hypersetup{pdftitle={Square-root depth for anchored flow dynamics}}
+\definecolor{ink}{HTML}{122E44}
+\definecolor{pine}{HTML}{006C66}
+\definecolor{dim}{HTML}{495E6B}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{ink}Exact minimum-cost flow}
+\rhead{\small\sffamily\color{dim}Anchored dynamics}
+\lfoot{\small\sffamily\color{dim}Proposed proof}
+\rfoot{\small\sffamily\bfseries\color{pine}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\titleformat{\section}{\color{ink}\sffamily\bfseries\LARGE}{\thesection}{0.55em}{}
+\titleformat{\subsection}{\color{pine}\sffamily\bfseries\large}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{6pt}
+\titlespacing*{\subsection}{0pt}{7pt}{1pt}
+\newcommand{\tagline}[1]{{\footnotesize\sffamily\bfseries\color{pine}\MakeUppercase{#1}}\par}
+\newcommand{\marking}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\nrm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\one}[1]{\nrm{#1}_1}
+\newcommand{\infy}[1]{\nrm{#1}_\infty}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\op}{\mathrm{OPT}}
+\newcommand{\pl}{\operatorname{polylog}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\cost}{\mathcal G}
+\newcommand{\euc}[1]{\nrm{#1}_2}
+\newcommand{\sym}{\mathsf S}
+\newcommand{\act}{\mathcal H}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\mD}{\mathsf D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\ang}[2]{\langle #1,#2\rangle}
+\begin{document}
+\tagline{Research note \quad / \quad proposed proof}
+{\sffamily\bfseries\color{ink}\fontsize{25}{29}\selectfont
+Square-root depth for anchored\\minimum-cost flow dynamics\par}
+\vspace{4pt}
+\marking{Claim.} Let $N=2+n+m+U+C$. Given a directed graph with $n$ vertices, $m$ arcs, integral bounds in $[0,U]$, integral balances and integral costs in $[-C,C]$, the algorithm below finds an optimal integral flow or reports infeasibility with high probability in
+\[
+ \boxed{\quad (n+m)\log^{O(1)}N\ \text{work}\qquad
+       \sqrt{1+m}\,\log^{O(1)}N\ \text{depth}.\quad}
+\]
+This proposed proof has not been independently verified. It uses the direct flow reduction in the supplied \emph{Anchored dynamics for exact minimum-cost flow}, \S\S5--13.1, with equation numbers prefixed by M. The claimed depth is square-root up to logarithms. The proof leaves the polylogarithmic-depth question open.
+
+\subsection*{Why change the differential equation?}
+A bound on total variation pays for work but can concentrate on a single coordinate. Write $\bar v_i=\bar w_i|\bar w_i|$ as in M(5). Rounding initially to the nearest mesh point gives $\bar w_i=0$. Then after $r$ chronological resets its magnitude is at most $17r\alpha/16$. The equation $\dot z_i=-z_i-\bar v_i$ implies $|z_i|\le(17r\alpha/16)^2$. Even minimizing $-x$ on $[0,B]$ to stationarity error $1/2$ forces output $B$, and M(3) changes the final coordinate by at most $4\beta\eps/3$. Thus this reset schedule already needs $\Omega(\sqrt B)$ rounds on the general sparse lemma.
+
+The modification takes one simultaneous step, writing $\Delta M=M(z+\Delta z)-M(z)$,
+\[
+   \Delta z+\mD\,\Delta M=-h(z+\bar v).
+\]
+Only a small set has nonzero diagonal damping $\mD$. In the energy difference this creates the term $-\Delta M\tr\mD\,\Delta M/h$. It pays for curvature on coordinates where the velocity is too large for a common explicit step. Elsewhere velocities remain frozen between sparse resets.
+
+\subsection*{Where the graph enters}
+The active set has size $\wt O(\sqrt m)$, and there are $\wt O(\sqrt m)$ steps. The essential point is to solve each active system in near-linear work in its \emph{own} size and polylogarithmic depth. An arbitrary sparse saddle matrix would be a problem here. We close the active set along averaging and cost-copy trees. After elimination and a change of variables, a preconditioner consists of diagonal entries and one grounded Laplacian on a contracted cut tree.
+
+Throughout, $\wt O$ hides fixed powers of $\log N$. We use the standard work--depth model for parallel graph algorithms, charging polylogarithmic cost for arithmetic on polylogarithmically many bits. Use word-size or canonical balances as in the manuscript. Check and remove isolated vertices in parallel. The main construction first assumes polynomially bounded data. Page 12 removes this restriction.
+
+\subsection*{Guide to the proof}
+Pages 2--6 establish the discrete progress bound and the number of changes. Pages 7--10 implement one step and account for all inactive coordinates. Pages 11--12 apply the solver to flow. Appendix A details the preconditioner. Appendix B gives the flow-phase calculations so that the dependence on the supplied argument can be checked directly.
+
+\newpage
+\section*{1 \quad The sparse instance and its residual}
+Consider M(1), minimizing $\Phi(x,y)=\sum_i \Phi_i(x_i)$ over $Ax=b$ in the primal variables. Each $\Phi_i$ is convex piecewise linear, extended by infinity off an interval containing zero. Each has a constant number of pieces and slopes of magnitude at most four. Write $z_*=(x_*,y_*)$ for an optimal pair satisfying $Ax_*=b$ and $-A\tr y_*\in\partial \Phi(x_*)$ in the primal coordinates. Let $d$ count primal and dual coordinates, $B$ bound the joint $\ell_1$ norm of a KKT pair $z_*$, and $b_0=1+d+B$. We use the matrices for M(11) and its box repair, described on p.~8. We will obtain M(2) in $\wt O(b_0)$ work and $\wt O(\sqrt{b_0})$ depth. No KKT witness is supplied. Each row and column has polylogarithmic degree, entries have magnitude at most one and $\infy b\le1$. Fixed coordinates are removed.
+
+Take $N_0$ a sufficiently large power of two polynomial in the size of this polynomial-data problem, dominating $b_0$ and the numerical bounds of the manuscript. Set
+\[
+ z=(x,y),\quad Jz=(A\tr y,-Ax),\quad a=(0,b),\quad
+ C=\beta J,\quad K=I-C,\quad u=Kz-\beta a .
+\]
+Here $C$ denotes the scaled skew matrix. Choose a power of two $\beta=1/\pl N_0$ with $\infy C,\nrm C_2\le 2^{-12}$, using the row and column bounds. Let $P_0(u)$ minimize $\Phi(w)+\euc{w-u}^2/(2\beta)$, using identity on the dual coordinates. Write
+\[
+ M_0(z)=K(z-P_0(u)),\qquad M(z)=K(z-P(u)).
+\]
+The auxiliary map $P$ below is smooth enough for local solves. We return $P_0(u)$.
+
+\subsection*{A rational smoothing with controlled relative change}
+Choose a power of two $\rho$ in $[\beta\eps/8,\beta\eps/4]$, and use $\nu=2^{-14}\rho^2/(1+\log_2(t_{\rm end}/t_0))$ with the times on p.~3. Choose dyadic $\mu$ of order $\nu$ as below. Each scalar $P_0$ has a constant number of slope changes between zero and one. Leave affine coordinates alone. Else let $b(s)$ be the distance to the nearest slope change. On a piece of slope zero replace that slope by
+\[
+    l(s)=\tfrac12\bigl(1+b(s)/\mu\bigr)^{-2}.
+\]
+On a piece of slope one use one minus this expression. Integrate the new slope, matching $P_0$ at zero. The resulting $P$ is continuously differentiable and piecewise rational. The total error per breakpoint is at most $\mu$, by integrating the two tails. Choose the constant in $\mu$ small enough that $\infy{M-M_0}\le\nu$. At every differentiability point of $l$,
+\begin{equation}
+    |l'|\le 8\mu^{-1}[l(1-l)]^{3/2}.
+    \label{eq:smooth}
+\end{equation}
+This estimate also controls changes across the finitely many joints by integration.
+
+\subsection*{The comparator survives smoothing}
+Put $r_0=z-P_0(u)$. Prox optimality gives $M_0(z)/\beta\in JP_0(u)+a+\partial \Phi(P_0(u))$. By skew symmetry and monotonicity, $\ang{P_0(u)-z_*}{M_0(z)}\ge0$. Adding $r_0\tr M_0(z)=\euc{r_0}^2$ gives M(4) against $z_*$. Therefore for $\infy M\le 9$,
+\begin{equation}
+ z\tr M\ge -10B-\nu\one z .
+ \label{eq:comp}
+\end{equation}
+Also $\infy{M(0)}\le 2$ by the slope and interval bounds. When $\infy M\le 2\rho$, prox optimality for $P_0$ gives M(2), since $2\rho+\nu\le\beta\eps$. That is, for the returned $(\hat x,\hat y)$, both $\infy{A\hat x-b}$ and $\infy{g+A\tr\hat y}$ are at most $\eps$ for some $g\in\partial \Phi(\hat x)$ on the primal coordinates.
+
+\newpage
+\section*{2 \quad A local metric for making a step}
+Let $L=\diag P'(u)$, $F=I-L$, and write $P'(u)$ here for the list of scalar slopes. The derivative and its symmetric part are
+\begin{align}
+   T_z=M'(z)&=K(I-LK)=F+C-CF-FC-CLC,\notag\\
+   \sym_z&=F+C\tr LC,\qquad
+   |q|_z^2=q\tr\sym_z q=\sum_i(F_i q_i^2+L_i(Cq)_i^2).
+   \label{eq:metric}
+\end{align}
+This may be a seminorm. Two elementary consequences are
+\[
+    \euc{T_z q}\le 2|q|_z,\qquad
+    \sum_i L_i F_i\bigl((I\pm C)q\bigr)_i^2\le 2 |q|_z^2 .
+\]
+The first uses $T_z q=K(Fq+LCq)$ and scalar convexity. The second uses the two squares in \eqref{eq:metric}.
+
+\subsection*{Stability without a Euclidean bound on the displacement}
+Fix $\tau=2^{-16}\mu/p$. For $|q|_z\le 4\tau$, every nonconstant slope and its complement change by at most one percent along the segment to $z+q$. Indeed \eqref{eq:smooth} bounds the absolute derivative of either logarithm in the segment parameter by
+\[
+   8\mu^{-1}\sqrt{l(1-l)}\,|(Kq)_i|.
+\]
+Up to a first factor-two change, the right side is at most $16\sqrt2 |q|_z/\mu$. Integration rules out that change and gives the stated bound. Constant slopes require no comparison.
+
+In particular for $|q|_z\le 4\tau$ and all $v,w$,
+\begin{equation}
+ |w\tr(T_{z+q}-T_z)v|
+   \le \tfrac1{20}|w|_z |v|_z .
+ \label{eq:little}
+\end{equation}
+To see this, the matrix difference is $-K\,\Delta L\,K$, and
+$|\Delta L_i|\le \min(L_i,F_i)/100\le L_i F_i/50$.
+Use Cauchy--Schwarz with the two signs above. Along such a step write $\Delta M=M(z+q)-M(z)$. Integration yields
+\begin{equation}
+   q\tr\Delta M\ge 0.95|q|_z^2,\qquad
+   \euc{\Delta M}\le 3|q|_z .
+   \label{eq:en}
+\end{equation}
+
+\subsection*{Time and the concentrated velocity}
+Use $p=128\log_2 N_0$, $t_0=(\rho/4)^p$, $t_{\rm end}=N_0^{12}$, starting at $z=0$. Put
+\[
+ \Psi=\frac{\rho}{p}\sum_i |M_i/\rho|^p,\qquad
+ v=t\nabla\Psi,\qquad W=v\tr M=pt\Psi,\qquad E=t\Psi+z\tr M .
+\]
+In these formulas the gradient is with respect to $M$, so $v_i=t\sgn(M_i)|M_i/\rho|^{p-1}$. As in the manuscript,
+$\one v\le 2W/\rho+1$, by separating $|M_i|<\rho/2$. At step starts track
+$w_i=\sgn(v_i)\sqrt{|v_i|}$ to absolute error $\alpha=2^{-14}\rho$ and put $\bar v_i=\bar w_i|\bar w_i|$. Thus
+$\euc{v-\bar v}^2\le 8\alpha^2\one v+2d\alpha^4$.
+
+\newpage
+\section*{3 \quad Selective implicit steps}
+Let $R=\sqrt{b_0}\,\pl N_0$ rounded up to a dyadic power. The extra factor can be chosen explicitly as below. Select all indices with $|\bar v_i|\ge R$ and close this set as on p.~8, getting $\act$. Use diagonal $\mD$ supported on $\act$. We need
+\begin{equation}
+ \mD_i\ge128(1+|\bar v_i|/R)\quad(i\in\act),\qquad
+ \sum_i\mD_i\le \frac{C_0}{R}\one{\bar v} .
+ \label{eq:damp}
+\end{equation}
+The closure and the extra weights needed by the linear solver have a known polylogarithmic overhead $C_0$. Choose the least dyadic $R\ge 2^{22}C_0\sqrt{b_0}/\rho$. Since $\one{\bar v}\le 2\one v+2d\alpha^2$, this implies $\sum_i\mD_i\le 2^{-17}(W+d)$ for $d\ge1$.
+
+Write $b_z=-z-\bar v$. For $t^+>t$ set $h=1-t/t^+$, so $\sum h\le S_0:=\log(t_{\rm end}/t_0)$. We implement
+\begin{equation}
+  q+\mD\bigl(M(z+q)-M(z)\bigr)=h b_z+e,\qquad z^+=z+q,
+ \qquad h\le h_0:=\rho/(2^{20}pR).
+ \label{eq:step}
+\end{equation}
+Here $\infy e\le h N_0^{-10}$, with $e$ zero off $\act$.
+
+\subsection*{Determine the length before solving the nonlinear equation}
+First compute $a_z$ from $(I+\mD T_z)a_z=b_z$. Off $\act$ this just gives $b_z$. On $\act$ divide by $\mD$ and use the linear solver on pp.~7--8. Choose the largest step (up to a factor two) with $h\le h_0$ and $h|a_z|_z\le\tau/2$, or stop at the terminal time. Constant-factor metric estimates may be used with safety margins, so $h|a_z|_z\le\tau$ and on a metric-limited step $h|a_z|_z\ge\tau/16$.
+
+Start at $q^{(0)}=h a_z$. Writing $H=\act$ for the active set, repeat
+\[
+ q_H^{(k+1)}=q_H^{(k)}-A_H^{-1}\left[
+   \mD_H^{-1}(q_H^{(k)}-h(b_z)_H)+
+   (M(z+q^{(k)})-M(z))_H\right].
+\]
+Keep the complementary coordinates fixed at $h(b_z)_{\bar H}$. For $r$ supported on $H$, define the divided matrix and its norm by
+\[
+    A_H=\mD_H^{-1}+(T_z)_{HH},\qquad
+    \nrm r_H^2:=r\tr\mD_H^{-1}r+|r|_z^2 ,
+\]
+where vectors are extended by zero in the seminorm. Its inverse maps the dual of this norm into the norm with operator bound one, by testing against the solution. The first correction has norm at most $h|a_z|_z/20$ by \eqref{eq:little}. Each subsequent correction contracts by $1/20$, since all iterates stay in the ball of radius $2\tau$ in the seminorm and the difference of two iterates is supported on $H$. This proves local convergence even if $|a_z|_z$ is much smaller than $\euc{a_z}$.
+
+Using sufficiently accurate solves, we obtain $|q|_z\le 2\tau$ and $|q|_z\ge\tau/32$ on metric-limited steps. Only a constant-radius sparse neighborhood of $H$ is needed for the nonlinear residual entries. Precision and the choice of time grid are detailed on p.~10.
+
+\subsection*{Order of operations}
+Initialize all velocity and slope samples at $t_0$. Each step selects $H$ and $\mD$ from the current records, solves for $a_z$, chooses $t^+$, and then computes $q$. Hold the samples fixed during these solves. After accepting the endpoint, process all changes together as on p.~9. The next step uses the refreshed samples. At $t_{\rm end}$ evaluate the original prox once on all coordinates.
+
+\newpage
+\section*{4 \quad The discrete energy estimate}
+Work up to the first endpoint with $\infy M\ge 8$. By \eqref{eq:en} all points of that last step have $\infy M\le9$. Put $r=\Delta M$, $b=v-\bar v$, $U_q=|q|_z^2$ and $V_q=r\tr\mD r$. The small step in the residual implies
+\begin{align}
+ t^+\Psi(M+r)-t\Psi(M)
+ &\le v\tr r+\frac{4h}{p}(W+1)
+       +\frac{8p}{\rho}\sum_i(1+|v_i|)r_i^2 . \label{eq:taylor}
+\end{align}
+Indeed $|r_i|\le6\tau$. When $|M_i|\ge\rho/2$, raising the relative change factor to power $p$ costs at most two. Otherwise the whole segment stays below $3\rho/4$ and the corresponding powers, even summed and multiplied by $t_{\rm end}$, are negligible. Apply Taylor's formula at fixed $t$, then use $t^+-t\le 2ht$.
+
+By tracking and \eqref{eq:damp}, $1+|v_i|\le 4R(1+\mD_i)$, including off $H$. Thus the last term of \eqref{eq:taylor} is at most $(U_q+V_q)/(100h)$ by \eqref{eq:en} and the choice of $h_0$. The other terms of the energy difference use the exact identity
+\begin{align*}
+ (z+v)\tr r+q\tr M^+
+  ={}&-(1/h-1)q\tr r - V_q/h - h z\tr M-h W\\
+    &+b\tr r+h b\tr M -r\tr\mD M+e\tr(M+r/h).
+\end{align*}
+For clarity, the final term follows by inserting $q$ from \eqref{eq:step} only in $q\tr M$, leaving $q\tr r$ unchanged. Use \eqref{eq:comp}, \eqref{eq:en}, and
+\begin{align*}
+ |b\tr r|&\le U_q/(8h)+18h\euc b^2,&
+ |b\tr M|&\le \euc b^2+21d,\\
+ |r\tr\mD M|&\le V_q/(4h)+81h\sum_i\mD_i,&
+ 19\euc b^2&\le W/100+d .
+\end{align*}
+The error involving $e$ is at most $U_q/(100h)+h$ by Young's inequality. Consequently
+\begin{equation}
+ E^+-E\le -\tfrac12 hW-\tfrac{1}{3h}(U_q+V_q)
+                + h(30d+10B+\nu\one z).
+ \label{eq:decrease}
+\end{equation}
+
+\subsection*{Closing the estimate at every prefix}
+Let $\cA=\sum [hW+(U_q+V_q)/h]$ over the prefix. From \eqref{eq:step},
+\[
+ \max\one z\le \sum h(\one{\bar v}+1)
+       +\sqrt{\sum h\sum_i\mD_i}\sqrt{\sum V_q/h}
+ \le 10(\cA+d S_0)/\rho .
+\]
+By the choice on p.~2, $10\nu(1+S_0)/\rho\le1/12$, absorbing both the endpoint and the accumulated smoothing loss in \eqref{eq:decrease}. Since $E_0\le1$, \eqref{eq:comp} yields at every endpoint
+\[
+     t\Psi+\cA/4\le 100 b_0(1+S_0).
+\]
+A crossing would give $t\Psi\ge(\rho/p)2^p$. At the final time even a residual of $2\rho$ contradicts the bound. This proves accuracy and also $W=\wt O(b_0)$ pointwise.
+
+\newpage
+\section*{5 \quad Counting steps and sparse changes}
+The energy estimate gives the two separate bounds needed for depth and work. For any prefix,
+\begin{equation}
+ \sum |q|_z\le
+ \sqrt{\sum h}\sqrt{\sum |q|_z^2/h}=\wt O(\sqrt{b_0}),\qquad
+ |H|\le \one{\bar v}\, C_0/R=\wt O(\sqrt{b_0}) .
+ \label{eq:counts}
+\end{equation}
+Every step except possibly the last either has $h\ge h_0/4$ or has $|q|_z\ge\tau/32$. Thus there are $\wt O(\sqrt{b_0})$ steps, including small adaptive steps. The active systems and their constant-radius neighborhoods cost $\wt O(b_0)$ in total if each solve takes near-linear work in $|H|$.
+
+\subsection*{The inactive coordinates must not be scanned}
+Interpolate within a step by $z(\theta)=z+\theta q$ and
+$t(\theta)=t/(1-\theta h)$ for $0\le\theta\le1$. Use $s=\log(t/t_0)$ to concatenate these paths. Here dots denote derivatives in $s$ along the chosen interpolation. Equations \eqref{eq:metric}--\eqref{eq:en} give
+\[
+  \int|\dot z|_z^2\,\dd s +\int\euc{\dot M}^2\,\dd s
+    \le 20\sum U_q/h=\wt O(b_0).
+\]
+The same coordinate power comparison as in \eqref{eq:taylor} shows
+$\int\euc w^2\,\dd s=\int\one v\,\dd s=\wt O(b_0)$, using $\sum hW$.
+Differentiating the signed square root yields
+\[
+    |\dot w_i|\le |w_i|/2+(1+p|w_i|/\rho)|\dot M_i| .
+\]
+For small residuals the coefficient one suffices by the bound on the powers. Cauchy--Schwarz on time and indices now gives
+\begin{equation}
+ \sum_i\int |\dot w_i|\,\dd s=\wt O(b_0).
+ \label{eq:var}
+\end{equation}
+These estimates need tracking only at the left endpoint of the discrete step.
+
+\subsection*{Monitoring the local metric}
+For each nonconstant smoothed slope, store a sampled value of $L_i$ and its complement. Refresh both when either leaves a factor $1\pm1/20$ of its sample. By \eqref{eq:smooth} and the second inequality on p.~3, the sum over coordinates of the total variations of the two logarithms is bounded by
+\[
+ \frac{16}{\mu}\int\sum_i \sqrt{L_i F_i}\,|\dot u_i|\,\dd s
+ \le \frac{16\sqrt{2dS_0}}{\mu}\left(\int |\dot z|_z^2\,\dd s\right)^{1/2}
+ =\wt O(b_0).
+\]
+Hence the number of refreshes is also $\wt O(b_0)$. Constant slopes never need refreshing. With samples kept this way the sum of the nonnegative local squares in \eqref{eq:metric} gives the metric within a constant factor, even in the presence of a kernel. Page 9 gives the event implementation.
+
+\newpage
+\section*{6 \quad Solving the active linear system}
+All matrices on this page are restricted to $H$ unless otherwise indicated. Write $C_h=C_{HH}$, $L_h=L_{HH}$, $F_h=I-L_h$ and
+\[
+  Z=\mD_H^{-1}+C_{\bar H,H}\tr L_{\bar H} C_{\bar H,H}.
+\]
+The closure on p.~8 makes $Z$ diagonal. It satisfies $0\prec Z\preceq I/100$ by \eqref{eq:damp} and the bound on $C$. From \eqref{eq:metric},
+\[
+ A_H=Z+(I-C_h)(F_h+L_h C_h),\qquad
+ \nrm u_H^2=u\tr Zu+u\tr F_hu+\euc{L_h^{1/2}C_hu}^2 .
+\]
+Every selected slope is positive. Put $G=L_h^{-1}-I\succeq0$, $Y=G+C_h$ and $R_0=(I+Y)^{-1}Y$. We first replace $A_H$ by $A_0=Z+R_0$.
+
+\subsection*{Two contractions}
+Since $R_0=(I+L_h C_h)^{-1}(F_h+L_h C_h)$, we have
+$\euc{R_0 u}\le 2\nrm u_H$. Multiplying out,
+\[
+ A_H-A_0=(-F_h C_h-C_h L_h C_h)R_0 .
+\]
+By Cauchy--Schwarz, the Euclidean norm of $w\tr(F_h C_h+C_h L_h C_h)$ is at most $2\nrm{C_h}_2\nrm w_H$, where the matrix norm is spectral. Thus
+$|w\tr(A_H-A_0)u|\le \nrm w_H\nrm u_H/100$.
+Since $u\tr A_Hu=\nrm u_H^2$, the inverse of $A_0$ maps the dual norm to $\nrm{\cdot}_H$ with bound $100/99$. Residual correction using $A_0^{-1}$ leaves at most $1/99$ of the error per iteration.
+
+To solve $A_0 u=b$ put $u=(I+Y)v$. Then
+\[
+    \bigl(Y+(I+Z)^{-1}Z\bigr)v=(I+Z)^{-1}b .
+\]
+Replace $(I+Z)^{-1}Z$ by $Z$. Their difference lies between zero and $Z/100$ in absolute quadratic form. Since the symmetric part of $Y+Z$ equals $G+Z$, the same residual correction argument contracts by $1/100$ in the $G+Z$ norm. This reduces the task to solving $G+Z+C_h$.
+
+\subsection*{A positive definite Schur complement}
+Let $A_s$ be the submatrix of the expanded constraint matrix on selected rows and columns. Write $D_x,D_y$ for the primal and dual blocks of $G+Z$. Ordinary block elimination uses
+\begin{equation}
+    D_y+\beta^2 A_s D_x^{-1} A_s\tr .
+    \label{eq:schur}
+\end{equation}
+All dual and all averaging prox slopes are one. Cost copies can have nonconstant slopes even on unbounded domains. Every selected primal variable has all incident rows selected, so $(D_x^{-1})_i\le\mD_i$, with equality on averaging variables. The next page gives a preconditioner specific to this graph expansion. In particular the argument does not presume a fast solver for general sparse linear systems.
+
+\newpage
+\section*{7 \quad A graph preconditioner on the active set}
+Use one laminar cut hierarchy with singleton leaves. Expand each row by the averaging tree of manuscript \S6. At every leaf insert a private free variable and an equation copying the signed physical variable. There is a separate root equation. Retain the cost-copy trees of \S7. For cut $C$, give leaf $j(C,e)$ mass $s_e$, give internal nodes the sum of child masses, and let $r$ be the tree root. With cut sign $\chi_{Ce}$ and normalized right hand side $b_C$, the equations are
+\[
+ \chi_{Ce}t_e-x_{j(C,e)}=0,\qquad
+ \sum_{v:\,p(v)=a}(H_v/H_a)x_v-x_a=0,\qquad x_r=b_C .
+\]
+All averaging variables $x_v$ have zero cost on the whole line. Let $L_0$ bound all heights and the number of incidences per physical variable, with $L_0=\pl N_0$.
+
+\subsection*{Closure and damping}
+Start with the selected indices of p.~4. In every averaging tree treat a selected equation as selecting its node. Include paths to the root of selected nodes, selecting both the variable and its defining equation there, as well as the root equation. A selected private leaf brings in its physical variable. In a cost-copy tree include paths up to the physical root, taking both endpoints of initially selected links. Select all copy links incident to selected variables, leaving new boundary children unselected. For every selected physical variable include all its private leaves and their paths to the roots. Adding those paths cannot add another private leaf. Thus this closure costs $\pl N_0$ per seed. Every selected variable has all its equations. Any unselected variable meets at most one selected equation, its parent link or average. This proves diagonality of $Z$.
+
+Use the lower bound of \eqref{eq:damp} as the base weight on selected indices. For every selected averaging variable $x_v$ add $\beta^{-2}$ and the sum of the base weights of selected physical occurrences below it, including a leaf's own occurrence. Each base weight is counted at most $L_0^2$ additional times. Since the seed count is at most $\one{\bar v}/R$, this proves \eqref{eq:damp} with, for instance, $C_0=2^{20}(L_0+2)^6/\beta^2$.
+
+\subsection*{Elimination and comparison of quadratic forms}
+Eliminate cost-copy multipliers in \eqref{eq:schur} from the bottom up. Each child subtree contributes a scalar quadratic in its parent link. At a fork eliminate at most two child links together. At a physical root the remaining form is $\omega_e$ times the square of its cut contribution with $0\le\omega_e\le\beta^2\mD_e$, by minimizing and comparing with zero copy multipliers. The same elimination handles a right hand side and back-substitution.
+
+Each averaging variable contributes $\beta^2\mD_v\delta_v^2$, where $\delta_v=y_v-(H_v/H_p)y_p$ for node mass $H_v$, parent mass $H_p$, and root-equation multiplier $y_C$ above the tree root with mass $H_C$. Replace every $y_v$ outside these squares by $\widehat y_v=(H_v/H_C)y_C$. This gives a block diagonal form in $(y_C,\delta_v)$. It is equivalent within polylogarithmic factors in both directions. Indeed $y_v-\widehat y_v$ sums ancestor deviations with coefficients $H_v/H_a$. The sum of squared errors in the diagonal terms is at most $(L_0+2)^2\sum_a\delta_a^2$, since descendant mass fractions sum to at most one per level and $D_y\le I$. For physical terms, Cauchy--Schwarz along at most $(L_0+2)^2$ ancestor occurrences bounds the weighted squared errors by $(L_0+2)^2\sum_a\beta^2\mD_a\delta_a^2$ by the added weights. Apply $(s+t)^2\le2s^2+2t^2$ in both directions.
+
+Set $y_C/H_C$ equal to the potential difference to the parent in the hierarchy. Contract unselected links and ground the root. The diagonal terms in $y_C$ give tree conductances. Physical terms become $\omega_e s_e^2$ times squared endpoint potential differences by telescoping. The resulting grounded Laplacian and the deviation diagonal give the preconditioner. Use parallel tree sums for the changes of variables, a parallel SDD solver and preconditioned iteration. Appendix A details this comparison and the sparse construction.
+
+\newpage
+\section*{8 \quad Finding changes without a full scan}
+Use a uniform dyadic grid on $[t_0,t_{\rm end}]$ with $\pl N_0$ index bits, specified on p.~10. A step may skip arbitrarily many grid points. While an index is off the active set and its stored velocity is unchanged, its update is exactly
+\[
+       z_i(t)=c_i/t-\bar v_i,\qquad c_i=t(z_i+\bar v_i).
+\]
+Maintain the list $|\bar v_i|\ge R$ and two types of predicted events. For a velocity, round $w_i$ to a multiple of $\alpha/16$ and predict the first later grid point with $|w_i-\bar w_i|\ge\alpha/2$. For a slope sample predict the first factor violation of p.~6. Predictions freeze all the local coefficients $c,\bar v$ that the test reads.
+
+\subsection*{How predictions are computed}
+A prox input is affine in $1/t$. Split the future at crossings of its breakpoints and of midpoints between neighboring breakpoints, for all the inputs read by the test. On each of the polylogarithmically many pieces the smoothed prox and slopes are rational functions. The degree and coefficient bit lengths of the tests are polylogarithmic, even after forming the $p$th powers, since every formula reads only polylogarithmically many entries. Sign tests and squaring suffice for signed square roots. Split at poles or treat a joint by its continuous value.
+
+For explicit implementation, clear denominators with known signs. For a polynomial $P(k)$ on integer grid indices, partition the range into intervals of constant sign using its forward difference. Recursively find the signs of $P(k+1)-P(k)$, then binary search each monotone run for the zero block and its endpoints. Merge consecutive equal signs. A nonzero degree-$j$ polynomial has $O(j+1)$ sign runs, including isolated zeros. The identically zero case is immediate. There is one recursion per degree, with polylogarithmic bit lengths throughout. Overlay these partitions for all tests to find the first violation.
+
+\subsection*{Batched changes}
+At an accepted endpoint inspect all predicted events up to that time and every test reading a coordinate in $H$. Recompute $c_i$ on $H$ from the accepted values. Reset each reported test at the endpoint, even if the quantity has returned inside its threshold. Outside the affected neighborhoods the interpolation on p.~6 agrees with the prediction, so a reported event costs at least $7\alpha/16$ of velocity variation or constant logarithmic slope variation since its last refresh. Reports touching $H$ can simply be paid for by \eqref{eq:counts}. No predicted intermediate event is executed as a separate step.
+
+Recompute predictions reading modified coefficients, and predictions for the refreshed tests themselves. Resetting a velocity changes $c_i$ to keep the endpoint fixed. Maintain predicted minima by a balanced reduction tree. All due leaves can be found by descending surviving branches in parallel, using logarithmic work per reported leaf and logarithmic depth. Batched repairs of this tree and of the heavy list use sorting, prefix sums and merging common ancestors. Each modified index affects only polylogarithmically many predictions.
+
+\marking{Step length.} Keep a reduction tree of sampled metric squares for $t b_z=-c$. Round each nonzero local summand within one percent on a common fine dyadic grid before adding. Local rational bit bounds imply such a grid with $\pl N_0$ bits. Store zeros exactly. Only changed samples and changed coefficients require writes. To evaluate the metric of $t a_z$, temporarily replace the terms touching $H$ using the computed direction. Use sums over the unchanged subtrees, avoiding a subtraction of two large totals. The resulting test takes $\wt O(1+|H|)$ work. Together with p.~6 this proves the required amortization.
+
+\newpage
+\section*{9 \quad Precision, solves and probability}
+We detail the accuracy requirements so that the iteration count does not entail a growth in the bit length proportional to the number of steps. Here a polynomial bound refers to the polynomial-data instance. Numerical constants in the following slack bounds can be increased by enlarging $N_0$.
+
+\subsection*{Grid and endpoint records}
+On an accepted prefix p.~5 bounds $W,\one z$ and $\one{\bar v}$ by $\wt O(b_0)$. Hence every nonzero damping weight is between $128$ and $\wt O(b_0)$. The divided active matrix has Euclidean inverse norm at most $\max_i\mD_i$, by its symmetric part. Since $\nrm{T_z}_2\le 3$, the direction is bounded by a polynomial, for example $N_0^{10}$ with $N_0$ large. Thus the upper limits on $h$ on p.~4, excluding the terminal cut-off, are at least $N_0^{-15}$. Use uniform mesh $t_0 N_0^{-30}$, rounding step endpoints down. Both ends of the time interval are grid points. One may use $h\le h_0$ and the test $h|a_z|_{\rm sampled}\le\tau/2$ with an additive guard of $\tau/100$ in the norm of the direction. The largest passing grid step has the margins on p.~4. Always $h\ge t_0N_0^{-30}/t_{\rm end}$.
+
+Store $c_i=t(z_i+\bar v_i)$ on a common dyadic grid. Its mesh is at most
+$(t_0 N_0^{-30}/t_{\rm end})\,t_0 N_0^{-40}$ and the grid contains every product of a time grid point and a quantized velocity. Outside $H$ the update is exact on this grid. Round active endpoints to it. The resulting change in \eqref{eq:step} is below $hN_0^{-10}/2$, using the bounds on $\mD$ and the Lipschitz constant of $M$. Event predictions use these actual records. Thus no comparison of nearby real roots is needed.
+
+\subsection*{Linear and nonlinear accuracy}
+All local coefficients use $\pl N_0$ bits. The sum trees use the common grids on p.~9, so unrelated local denominators never accumulate. On the bounded iterates, a nonconstant slope and its complement are bounded below by an inverse polynomial by the formula on p.~2. The diagonal lower bound in $Z$, the bounds on $G$ and the mass ratios, and the polylogarithmic tree heights give at worst $2^{\pl N_0}$ norm conversions and condition numbers in the solves. In particular the grounded tree has a positive conductance on every retained tree edge. For the reduced Laplacian use the parallel solver of
+\href{https://arxiv.org/abs/1311.3286}{Peng and Spielman, Theorem 1.2}, to high relative accuracy. A polylogarithmic spectral comparison suffices for Richardson iteration with a conservative step and polylogarithmically many iterations.
+
+Use residual checks at every level. All inverse and forward norm bounds above have polylogarithmic logarithms. Thus the contractions on pp.~4 and 7 need only polylogarithmically many iterations to make the Euclidean direction error below $N_0^{-50}$ and the active equation error below $hN_0^{-10}/2$ before rounding. For example, reduce each inner additive tolerance by the product of the norm bounds of the enclosing operations over their polylogarithmic depth. This costs $\pl N_0$ guard bits. Each step is analyzed from the rounded input it actually receives.
+
+The parallel hierarchy and SDD solver are invoked in the work--depth models of the cited theorems. For the SDD solver the accuracy and condition number enter through their logarithms. Each small randomized solve can be repeated independently and checked by its residual. Amplify to inverse polynomial failure in the full size. For the hierarchy use its high-probability guarantee on the full augmented graph. Fresh randomness conditional on the current input, a union bound and work cutoffs suffice.
+
+\newpage
+\section*{10 \quad Returning to minimum-cost flow}
+This page specifies the dependence on the supplied proof. For polynomially bounded data take the strictly interior augmentation, schedules and initialization of manuscript \S8. All scales have polynomial spread by M(15). If necessary pad to $\Theta(n+m)$ vertices by pendant leaves at the artificial root. Use
+\href{https://arxiv.org/pdf/2402.14950#page=13}{Agarwal et al., Theorem 2.1}
+for a single capacitated hierarchical congestion approximator. Take a power-of-two quality bound $K_0=\pl N_0$. Restrict its cuts to real vertices, keeping the artificial root, and use the actual unpadded boundaries. Remove empty, full and duplicate sets. A zero extension of demands needs no pendant flow. A tree-edge capacity dominates its actual cut capacity by routing all crossing edges outward at capacity and testing the induced demand on the tree. Removing the padding only decreases the boundaries. Keep singleton leaves. The tree has logarithmic height as in their \href{https://arxiv.org/pdf/2402.14950#page=73}{Appendix C}. Clear a common dyadic factor for the hierarchy. Aggregate parallel edges there and keep them separate in the optimization. Do not superpose different hierarchies in the active linear solver.
+
+\subsection*{The interface with the flow phases}
+Let $B_G$ denote incidence, $S_0=\diag(s)$ the phase scales and $A_0$ the unexpanded normalized cut rows. M(9)--(10) hold with $K_0$. Build the expanded matrix as on p.~8. With $L_0$ enlarged for the private leaves, the absolute row error after elimination is at most $(L_0+1)\eps$ and the stationarity error it induces is at most $(L_0+1)^2\eps$. Indeed test stationarity against the exact extension of a physical unit vector, whose $\ell_1$ norm is at most $1+L_0^2$. Distributing an exact multiplier along a tree costs at most its magnitude per level. The same conclusions apply to a single-incidence row.
+
+Use the cost copies in M(11). The witness argument of manuscript \S9 gives $b_0=\wt O(n+m)$ for the expanded solve. In particular the comparison with zero controls both $\one{t_*}$ and $\sum |d_i t_{*i}|$, so the replication cost is included. Choose $\eps$ as in \S7.1 with the enlarged height bound. The output interface is exactly M(2) because we return the original prox. Summing the copy equations and rounding the price quotients then gives M(12), including its relative error. No claim about the trajectory of the manuscript's sparse solver enters that deduction.
+
+\subsection*{Repair and integral recovery}
+For repair, the expanded box problem of manuscript \S6 also fits the solver above with zero objective, no cost copies and $b_0=\wt O(n+m)$. To recall the error calculation, if $\infy{A_0 t}\le a$, solve $A_0 v=A_0t/(K_0a)$ in the unit box to row error $1/(4K_0)$. Round inside the box to the same accuracy. Subtracting $K_0 av$ halves the residual. Repeat with halved thresholds and finish by subtree sums as soon as the remaining divergence has norm at most $K_0 a\min s_e$ in $\ell_1$, for the initial $a$. Singleton cuts bound this divergence by $2\infy{A_0t}\sum s_e$, so logarithmically many rounds suffice. The total normalized correction is at most $3K_0a$.
+
+Thus M(12)--(20) and the induction in manuscript \S\S10--12 apply unchanged. There are logarithmically many phases, with logarithmically many repairs per phase. For integral recovery at each dyadic mesh, pair odd incidences at every vertex. The pairings split the odd edges into closed trails. Pointer doubling on directed edge ends finds both orientations of each trail, and parallel sums choose the cheaper one. Each one-unit mesh change preserves bounds and balances. The final gap below one and the artificial penalty prove exactness as in \S13. Sorting, tree sums and the other scans all take near-linear work and polylogarithmic depth. This completes the reduction for polynomially bounded inputs.
+
+\newpage
+\section*{11 \quad Removing the magnitude restriction}
+Using only one hierarchy on p.~8 is important. For general data we reduce to polynomially bounded costs and capacities by bit scaling, in the spirit of
+\href{https://doi.org/10.1016/0167-6377(93)90068-R}{Orlin and Stein}. This construction also explains how to recover prices without a separate negative-weight shortest-path assumption.
+
+\subsection*{A feasible circulation at every scale}
+Optimize loops, shift lower bounds to zero and adjust balances. Reject impossible balance magnitudes or a nonzero sum. For each positive adjusted outflow balance $b_v$ add an arc from a new root to $v$ of capacity $b_v$. For a negative balance add the reverse arc with capacity $-b_v$. Assign each added arc cost $-(1+\sum u_e|c_e|)$, summing over shifted originals. An integral optimal circulation saturates all added arcs if this is possible, since losing one unit outweighs the entire original objective range. Saturation is equivalent to feasibility of the original problem.
+
+Let $M$ count arcs now. Reveal capacities from the leading bits downward. If $x$ is optimal for $u$, then $2x$ is optimal for $2u$. For the next capacities $2u+\delta$, where $\delta_e\in\{0,1\}$, solve the minimum-cost residual circulation at $2x$, capping each residual arc at $M$. Indeed take an integral new optimum closest to $2x$ in $\ell_1$. Its conformal difference decomposes into unit simple cycles, all strictly negative. Otherwise removing a cycle improves cost or proximity. Each cycle uses an arc missing from the previous residual support, which had no negative cycle. Each such new arc has only one unit. There are at most $M$ cycles, proving sufficiency of the cap. This decomposition is only an existence argument.
+
+\subsection*{Cost bits and small shortest-path instances}
+For each capped solve, start at zero costs, zero flow and zero potential. Maintain an optimal integral flow and integer potential $p$ making all live residual costs nonnegative after adding $p_{\rm tail}-p_{\rm head}$. Reveal signed bits $c'=2c+\delta$, $|\delta_e|\le1$. At potential $2p$ the new residual costs are at least $-1$ in either orientation. Delete arcs of reduced cost above the vertex count $n'$ for this correction. Such an arc is on no negative simple cycle. By the same closest-optimum argument, a minimum-cost correction on the retained network suffices. This uses p.~11 with polynomial bounds.
+
+Restore all arcs. The new residual network has no negative cycle, and every live reduced cost is at least $-n'$ since newly created reversals came from retained arcs. Add a zero-cost supersource to every vertex. Shortest distances are in $[-(n')^2,0]$. Discard arcs of cost greater than $(n')^2$ for this computation, since no shortest simple path uses one. Find distances by sending one unit to each vertex with common capacity $n'$, multiplying lengths by $n'+2$ and adding one per arc. This minimizes original path length first and eliminates zero-cost cycles. A p.~11 solve suffices. Every used path is shortest, since independent shortest paths fit the capacities. The positive support is acyclic. Choose one incoming used arc per vertex and sum original lengths by pointer doubling. Adding these distances to $2p$ restores the invariant on the full residual graph.
+
+There are $O(\log^2 N)$ bounded calls. Pad them to the size after removing original isolates, using zero-balance vertices, so every call has polynomial data in its own size and $O(1+m)$ vertices and arcs. Potentials have $O(\log N)$ bits by the doubling recurrence. Amplify a bounded solve by independent trials and take the cheapest feasible integral result, so the bound also covers many bit scales. With the phase argument in Appendix B this proves the claimed work and depth. \hfill$\square$
+
+
+\newpage
+\section*{A \quad The preconditioner in coordinates}
+For a cut $C$ let $r_C$ denote the multiplier on its root equation. For every selected node $v$ in its averaging tree, including the private leaf equations, use coordinates
+\[
+    y_v=(H_v/H_{p(v)})y_{p(v)}+\delta_v ,
+\]
+taking $y_{p(v)}=r_C$ with the same mass above the root. Flip row signs once if necessary. Let $j(C,e)$ denote the private leaf of physical variable $e$ in cut $C$, and $\chi_{Ce}\in\{1,-1\}$ its cut sign. Write $b_v,b_C$ for the appropriate entries of $D_y$. The reduced quadratic form after copy elimination is exactly
+\begin{align*}
+ Q &= U+\sum_C b_C r_C^2+\sum_v b_v y_v^2
+       +\sum_e \omega_e \left(\sum_{\partial C\ni e}
+                \chi_{Ce} y_{j(C,e)}\right)^2,\\
+ U &= \sum_v \beta^2\mD_v\delta_v^2 .
+\end{align*}
+Here $\mD_v$ is the damping of the \emph{primal} averaging variable. The last sum uses selected physical edges and their crossing cuts. In particular it includes all incidences for each such edge. To see the copy elimination directly, a child link with term $a y^2$ facing a column term $b(z+y)^2$ leaves $ab z^2/(a+b)$ after minimization. Eliminate two children in turn, using the two child costs already reduced to scalars. Positive link diagonals guarantee the pivots.
+
+Let $\widehat Q$ replace $y_v$ by $\widehat y_v=(H_v/H_C)r_C$ outside $U$. The errors $d_v=y_v-\widehat y_v$ satisfy $d_v=\sum_{a\preceq v}(H_v/H_a)\delta_a$. For $l=L_0+2$,
+\begin{align*}
+ \sum_v b_v d_v^2
+ &\le l\sum_a\delta_a^2\sum_{v\succeq a}(H_v/H_a)^2
+ \le l^2 U,\\
+ \sum_e\omega_e\left(\sum_{\partial C\ni e}\chi_{Ce}d_{j(C,e)}\right)^2
+ &\le l^2\sum_a\delta_a^2
+       \sum_{(C,e):\,j(C,e)\succeq a}\beta^2\mD_e
+ \le l^2 U .
+\end{align*}
+The first bound uses $\mD_v\ge\beta^{-2}$. The second uses the added descendant weights. Consequently $Q\le(2+4l^2)\widehat Q$ and $\widehat Q\le(2+4l^2)Q$. These hold also for a single-node tree or a cut with no selected physical edges.
+
+\subsection*{Building only the required graph}
+Precompute the hierarchy ancestor list of each vertex and each cluster. Within a step mark the selected root equations. Each marked cluster finds its nearest marked proper ancestor or the ground. Each endpoint finds its deepest marked ancestor or the ground. These searches scan polylogarithmic lists. For $r_C=H_C(\phi_C-\phi_{\rm parent})$ the coefficient of that squared difference in $\widehat Q$ is $b_C H_C^2+\sum_{v\in C\ {\rm tree}} b_v H_v^2$. The other edges have weights $\omega_e s_e^2$. All changes of variables and their transposes use only these trees. With $k=2+4l^2$, preconditioned Richardson iteration of step $1/k$ contracts by $1-1/k^2$ or better in the preconditioner norm with exact solves. Relative solve error below $1/(4k^2)$ preserves a contraction of $1-1/(2k^2)$ or better by the triangle inequality.
+
+\newpage
+\section*{B \quad The flow phase used in the reduction}
+This appendix restates and verifies the part of the supplied manuscript used after the parallel solve. We use $m$ for the augmented arc count, $\ell,u$ for lower and upper bounds, $c$ for costs, and $B_G$ with $+1$ at the tail. Take the augmentation in manuscript \S8. For clarity, on $m_{\rm in}$ original arcs, after fixing loops and fixed arcs, put the other arcs at their midpoints. Reject inconsistent bounds, nonzero total balance and demands larger in magnitude than $m_{\rm in}U$. Add both directions to a new root at each vertex, of width $8m_{\rm in}U+4$ and unit cost $2m_{\rm in}UC+1$. Start each at its midpoint, increasing the correcting direction by the absolute imbalance, at most $2m_{\rm in}U$. The root balances. Each initial slack is at least a quarter of its width and at least $1/2$.
+
+Let $H$ be the least power of two above $2^{30}+n+m+\sum_e u_e(1+|c_e|)$. Start $\lambda=1/H$, vertex prices $p=0$, and $s_i$ the largest dyadic power at most both slacks. Fix an optimum $z$ for analysis. At a feasible interior flow $f$, let
+\begin{align*}
+ S_0&=\diag(s),& d&=S_0(\lambda c+B_G\tr p),& x(h)&=S_0^{-1}(h-f),\\
+ G(h)&=\lambda(c\tr h-\op),& V(h)&=\one{x(h)},&
+ D(h)&=\sum_i |d_i x_i(h)|.
+\end{align*}
+Use $G=G(f)$, $V=V(z)$ and constants $\gamma=2^{-10}$, $\zeta=2^{-80}$, $\delta=2^{-120}$. The invariants, for every feasible $h$, are
+\begin{equation}
+ G+2\gamma V\le2^{18}m,\quad \one d\le2^{40}m,\quad
+ D(h)\le2^{40}m+4G(h)+128V(h).
+ \label{eq:inv}
+\end{equation}
+They hold initially since $G,\one d,D(h)\le1$ and $V\le8m$.
+
+\subsection*{The optimization problem}
+Put $a_i=(f_i-\ell_i)/s_i$, $b_i=(u_i-f_i)/s_i$, $I_i=[-a_i-1/4,b_i+1/4]$ and
+$R_i(t)=\min(a_i+t,32)+\min(b_i-t,32)$. Each $a_i,b_i\ge1$. Minimize
+\begin{equation}
+ \sum_i\bigl(d_i t_i+(\gamma+\zeta |d_i|)|t_i|-R_i(t_i)\bigr),
+       \qquad t_i\in I_i,\qquad A_0 t=0 .
+ \label{eq:phase}
+\end{equation}
+Here $A_0$ has rows $\mathbf1_C\tr B_G S_0/H_C$ with boundary mass $H_C$. Its kernel is that of $B_G S_0$, and every $v$ has a representative $v'$ with the same divergence and $\infy{v'}\le K_0\infy{A_0v}$. For every row-space vector $r$, $|r\tr v|=|r\tr v'|\le K_0\one r\infy{A_0v}$, so norm duality gives $r=A_0\tr y$ with $\one y\le K_0\one r$.
+
+Let $t_*$ be a minimizer. Since $f+S_0t_*/2$ is feasible, $d\tr t_*\ge -2G$. Comparing with zero gives
+\[
+     \gamma\one{t_*}+\zeta\sum_i |d_i t_{*i}|\le64m+2G .
+\]
+Thus the primal witness stays within the required budget even after replication.
+
+\newpage
+\section*{B.1 \quad Witnesses, output and update}
+For any supergradient $g_i$ of $R_i$ at $t_i$, $|g_i|\le1$ and $g_i t_i\le32$. A positive product requires an active slack of at most $32$ that increased. At the optimum, linear programming duality gives
+\[
+  q_*=d+A_0\tr y_*=g_*-(\gamma+\zeta |d|)\xi_*+P_*,\qquad
+      \xi_{*i}\in\partial |t_{*i}|,
+\]
+where $P$ denotes the negative box normal, positive only at the lower endpoint and negative only at the upper. Thus $P_{*i}t_{*i}=-|P_{*i}t_{*i}|$ and a nonzero term has $|t_{*i}|\ge1$. Pairing with $t_*$ gives $\one{P_*}\le32m+2G$. The row-space estimate on p.~14 now permits $\one{y_*}=\wt O(m)$.
+
+\subsection*{Copying the cost}
+For $k_i$ the least power of two at least $1+|d_i|$, use a full binary tree with $k_i$ leaves and root $t_i$, imposing equality on each link. The root keeps its interval and $\gamma|t_i|-R_i(t_i)$. Leaves receive $(d_i t+\zeta|d_i||t|)/k_i$. Nonroot copies have domain $\mathbb R$. Slopes have magnitude below four, and $\sum k_i=O(m)$ by \eqref{eq:inv}. Primal cost in norm is at most $2\sum k_i |t_{*i}|$. Pass the leaf gradients upward by addition to get link multipliers of total norm at most $(1+\zeta)\one d$ per level. Along with the averaging bounds on p.~11 these estimates give the required $\wt O(n+m)$ witness and dimension.
+
+Take dyadic $\eps$ of inverse-polylogarithmic size with $100(L_0+1)^3(K_0+1)\eps\le\delta$, enlarging $L_0$ by a constant factor as needed. Sum all stationarity equations in each copy tree. The link multipliers cancel, the absolute-value terms on leaves cost at most $\zeta|d_i|$, and the local errors cost at most $(2k_i+(L_0+1)^2)\eps$. The cut multipliers give vertex prices by adding $y_C/H_C$ on each cut. Round these quotients to a common dyadic mesh at most $\delta/(16|\mathcal C|\max(1,\max s_i))$. Keep the raw $t_i$ for stationarity. Round $t$ within $\eps$ and repair as on p.~11 with $a$ the next dyadic power above $(L_0+2)\eps$. This yields
+\begin{align}
+ &w=t+r,\quad B_G S_0w=0,\quad\infy r\le\delta,\notag\\
+ &q=d+S_0 B_G\tr\pi=g-\gamma\xi+P+e,\quad
+ |e_i|\le 2\zeta(1+|d_i|),\quad \xi_i\in\partial|t_i|.
+ \label{eq:phaseout}
+\end{align}
+All repair vectors are rounded on common dyadic grids. Recompute each right hand side from the current remainder. Division by scales uses powers of two. Averaging adds at most one bit beyond the larger denominator exponent, so throughout the logarithmic phase count all data have polylogarithmic bit lengths.
+
+\subsection*{Update}
+Set $f'=f+S_0w/2$, $\lambda'=3\lambda/2$, $p'=3(p+\pi)/2$. Let $s'_i$ be the lesser of $8s_i$ and the largest power of two below or equal to both new slacks. Each slack is at least $(1-1/4-\delta)s_i/2$, so $1/4\le R_i^s:=s'_i/s_i\le8$. Then $d'_i=(3/2)R_i^s q_i$.
+
+\newpage
+\section*{B.2 \quad Contraction of the gap and distance}
+Write $T=\one t$, $J=\sum |d_it_i|$, $P_1=\sum |P_i t_i|$ and $G_1=G(f')$ at the old scale. Conservation gives $q\tr x(h)=G(h)-G$ and $q\tr w=2(G_1-G)$. Pair \eqref{eq:phaseout} with $w$, using $P\tr t=-P_1$, $\one P\le P_1$ and $g\tr t\le32m$. Then
+\begin{align*}
+ 2G_1+\gamma T+(1-\delta)P_1
+  &\le 2G+33m+2\zeta(T+J),\\
+ J&\le 2D(f')+\delta\one d
+  \le 2^{42}m+8G_1+128T .
+\end{align*}
+The non-normal terms against $r$ cost at most $\delta((1+\gamma)m+2\zeta(m+\one d))$. The last bound uses $V(f')\le(T+\delta m)/2$. Substitution leaves at least $G_1+\gamma T/2+P_1/2$ on the left against less than $2^{20}m$. In particular,
+\[
+     G_1,P_1\le2^{21}m,\qquad T\le2^{32}m,\qquad J\le2^{43}m .
+\]
+
+\subsection*{Edges whose scales fail to grow}
+Set $x^*=x(z)$. Call an edge exceptional when $R_i^s<8$ and $a_i+b_i>64$, and let $Z$ be the sum of $|x_i^*|$ on these edges. When $R_i^s<8$ the smaller new slack is below $8s_i$. If it is the lower one, $a_i+w_i/2<8$ and $t_i\ge-a_i-1/4$, hence $a_i<16+1/4+\delta$, $|t_i|<17$ and $a_i+t_i<16$. The upper case is symmetric.
+
+On a lower exceptional edge the other trial slack exceeds $32$, so $g_i=1$. As $x_i^*\ge-a_i>-17$, we have $g_i(t_i-x_i^*)\le51-|x_i^*|$. The upper case gives the same bound. Elsewhere $g_i(t_i-x_i^*)\le32$ by nonnegativity of the comparator slacks. Also $P_i(t_i-x_i^*)\le0$. The errors $|e\tr(t-x^*)|$ and $|q\tr r|$ are each below $m$ by \eqref{eq:inv} and the bounds above. Consequently
+\begin{align*}
+   G+q\tr w &= q\tr(w-x^*)\le66m-Z+\gamma(V-T),\\
+   V' &=\sum_i |x_i^*-w_i/2|/R_i^s
+        \le V/8+T/16+4Z+300m .
+\end{align*}
+The second inequality charges the factor-eight edges directly. On the others $|w_i|\le18$, $1/R_i^s\le4$, and outside the exceptional set $|x_i^*|\le64$.
+
+Since $G'=(3/4)(G+(G+q\tr w))$, it follows that
+\begin{align*}
+  G'+2\gamma V'
+  &\le \tfrac34G+\gamma V-\tfrac58\gamma T
+      -(\tfrac34-8\gamma)Z+51m\\
+  &\le \tfrac34(G+2\gamma V)+51m .
+\end{align*}
+This proves the first bound of \eqref{eq:inv} at the new scale.
+
+\newpage
+\section*{B.3 \quad Absolute costs and termination}
+By the price update and \eqref{eq:phaseout},
+\[
+ \one{d'}\le12\one q
+ \le12\left((1+\gamma)m+P_1+2\zeta(m+\one d)\right)<2^{40}m .
+\]
+Fix any feasible $h$ and put $v=S_0^{-1}(h-f')$. Then $\one v\le8V'(h)$ and $q\tr v=G(h)-G_1$. Write $b=q-P$. Using the old invariant on $h$ and $f'$ gives
+\begin{align*}
+ \sum_i |b_i v_i|
+   &\le 2\one v + 2\zeta(D(h)+D(f'))\\
+   &\le 16 V'(h)+2\zeta\left(2^{42}m+4G(h)+1024 V'(h)\right).
+\end{align*}
+Here $V(h)\le\one v+(T+\delta m)/2$ and $V(f')\le(T+\delta m)/2$.
+
+When $P_i>0$, $t_i=-a_i-1/4$. A feasible comparator can travel from $f'_i$ toward the lower bound by at most $a_i+w_i/2\le|t_i|$ in old units. The upper analogue holds for $P_i<0$. Hence
+\[
+    \sum_i |P_i v_i|\le P\tr v+2P_1 .
+\]
+Substituting $P=q-b$ yields
+\begin{align*}
+ D'(h)&=\tfrac32\sum_i |q_i v_i|
+ \le\tfrac32\biggl(G(h)+2P_1+2\sum_i |b_i v_i|\biggr)\\
+ &\le 2^{40}m+4G'(h)+128V'(h)
+\end{align*}
+since $G'(h)=3G(h)/2$. This closes the induction for all comparators on one trajectory.
+
+\subsection*{Exactness}
+Stop at the first $\lambda\ge H^4$. There are $O(\log H)$ phases, scales stay between inverse polynomial and polynomial magnitudes for polynomial data, and the unscaled gap is at most $2^{18}m/H^4<1$. The augmented optimum is integral in value. Indeed, at an extreme point a cycle of strictly interior arcs would permit a two-sided perturbation. The remaining interior arcs are a forest, whose flows are integral by leaf elimination. The parallel mesh rounding on p.~11 preserves balances and bounds and never increases cost, so its integral output is optimal.
+
+The penalty on one integral artificial unit exceeds the range of possible original costs. An original feasible instance has an integral optimum by the same forest argument. Consequently any positive artificial amount in the recovered optimum certifies original infeasibility. Otherwise deleting the artificial arcs and restoring the fixed entries gives an exact optimum.
+
+\subsection*{Dependencies}
+The analytic flow invariants in Appendix B are those of the supplied manuscript. The external parallel primitives are the \href{https://arxiv.org/pdf/2402.14950#page=13}{capacitated congestion hierarchy} and the \href{https://arxiv.org/pdf/1311.3286#page=3}{parallel SDD solver}. No dynamic tree or directed shortest-path oracle is required.
+\end{document}
+

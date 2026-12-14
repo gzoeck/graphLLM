@@ -1,0 +1,349 @@
+% Compile twice with pdflatex. No external figures or bibliography are needed.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=14pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scale=0.96]{sourcesans}
+\usepackage{microtype,xcolor,enumitem,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{162B40}
+\definecolor{teal}{HTML}{00655F}
+\definecolor{muted}{HTML}{455F74}
+\definecolor{pale}{HTML}{EDF6F5}
+\definecolor{rust}{HTML}{A54423}
+\usepackage{hyperref}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\hypersetup{colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+ pdftitle={Smoothing across a decremental hierarchy},pdfauthor={Research note}}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\newcommand{\running}{}
+\fancyhead[L]{\sffamily\footnotesize\color{teal}\bfseries GRAPH ALGORITHMS}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}\running}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Smoothing across a decremental hierarchy}
+\fancyfoot[R]{\sffamily\small\bfseries\color{teal}\thepage}
+\ifdefined\PrintBodyOnly\else
+\AddToHook{shipout/foreground}{\put(0,0){\begin{tikzpicture}[overlay,x=1bp,y=1bp]
+ \draw[line width=.42bp,color=teal!23] (68.03,-47) -- (527.24,-47);
+ \draw[line width=1.1bp,color=teal] (68.03,-47) -- (89.03,-47);
+\end{tikzpicture}}}
+\fi
+\renewcommand{\headrulewidth}{0pt}
+\linespread{1.085}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\setlist{leftmargin=18pt,topsep=1pt,itemsep=2pt,parsep=2pt}
+\newcommand{\hd}[1]{\par\addvspace{9pt}{\sffamily\large\bfseries\color{teal}#1\par}\nobreak}
+\newcommand{\phd}[2]{\clearpage\renewcommand{\running}{#1}\pdfbookmark[1]{#2}{sec\thepage}%
+{\color{ink}\sffamily\bfseries\fontsize{21}{24}\selectfont #2\par}\nobreak\vspace{1mm}}
+\newcommand{\tagline}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\keybox}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{3pt}#1\end{minipage}}\endgroup\par}
+\newcommand{\cng}{\operatorname{cong}}
+\newcommand{\TS}{\operatorname{tc}}
+\newcommand{\wtO}{\widetilde O}
+\newcommand{\A}{\mathcal A}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\rr}[1]{\textup{\hyperlink{ref#1}{[#1]}}}
+\newcommand{\Entry}[2]{\hypertarget{ref#1}{\textsf{\bfseries\color{teal}[#1]}}\enspace #2}
+\newcommand{\Sn}{\setminus}
+\begin{document}
+\color{ink}
+
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\renewcommand{\running}{Main result and limitations}
+\pdfbookmark[1]{Main result and limitations}{intro}
+{\sffamily\bfseries\fontsize{22}{25}\selectfont Smoothing across a decremental hierarchy\par}
+{\sffamily\large\color{teal}Paying for multiplicative losses in a fixed-demand flow test\par}
+
+\keybox{\tagline{Unit capacities.} For one fixed balanced signed demand $b$ on an undirected graph, the algorithm below uses $\wtO(m/\epsilon^2)$ total time for online deletions. After each change it either certifies routability at congestion $1+\epsilon$ or produces a cut $S$ with $b(S)>u(\delta S)$. A reported violation persists, so the test stops then. This gives a decremental $(1+\epsilon)$ estimate of the value of a fixed $s$--$t$ maximum flow in $\wtO(m/\epsilon^3)$ total time.}
+
+\hd{1\quad The scope of the result}
+This is a use of an expander hierarchy with a weak global cut guarantee. It does not prove that its tree approximates all cuts within a polylogarithmic factor. Sections 8--12 describe the simultaneous demand problem and the remaining gap.
+
+Use the connected model of \rr{1}, Section 4. The initial edge count is $m$, and $M=\wtO(m)$ bounds initial size plus the total number of edge deletions, vertex splits and self-loop insertions. A split redistributes incident edge ends and splits $b(v)$ additively between the descendants. All earlier cuts extend to descendants with the same demand and no greater capacity. Assume the usual smaller-side split descriptions or account separately for reading them. Capacities are in $[1,U]$ with $U=M^{O(1)}$. Use polynomially bounded, word-size dyadics on a common polynomial grid, and $M^{-O(1)}\le\epsilon\le1$. Parallel edges are allowed.
+
+The scalar guarantees hold with high probability using Theorem 4.7 of \rr{1}, including its extension to splits and loop insertions. Write $c(S)=u(\delta S)$. For balanced $b$ the test is equivalent to deciding, with the stated gap, whether
+\[
+                \max_{\varnothing\ne S\subsetneq V}\frac{|b(S)|}{c(S)}\le1 .
+\]
+This equivalence follows by adding a supersource and supersink and applying max-flow min-cut. The algorithm maintains a certificate for the value. Extracting a complete routing after every operation is outside the time bound.
+
+\hd{Why the work can be additive}
+The cost of using a hierarchy edge as a cut can grow exponentially with its level. We demand a correspondingly smaller residual on such a cut. To pay for that accuracy, each graph edge gets a smoothing width increasing with its highest level. The width also controls how far a potential can move in one iteration. For unit capacities the geometric decline in the number of edges pays for the entire sum of widths. This makes the number of graph-edge visits near-linear even on sparse graphs.
+
+\phd{Hierarchy construction}{2\quad A hierarchy with rapid capacity decay}
+Use base-two logs. Use the hierarchy framework of \rr{2}. Let $R\ge 2$ be a power of two, with $R\le M^{O(1)}$, set $h=\lceil\log_R(2MU)\rceil$, and start with $\PP_0$ the singleton partition. Level $i$ operates on the quotient by $\PP_{i-1}$ and produces $\PP_i$. At level $i$ let $D_i$ record edge identities that have ever crossed $\PP_i$, and $F_i=u(D_i)$. Include all input identities on arrival in $D_0$. Put two tokens of mass $u_e$ at the endpoints of each marked edge. Keep the tokens on deletion. On subsequent splits distribute them consistently across the levels, following the live endpoints and choosing one descendant for a deleted endpoint. Let $d_i$ be this incidence mass. Then $d_i(V)=2F_i$ and $d_i\le d_{i-1}$ pointwise.
+
+\hd{Construction from one-level expander decomposition}
+Use the refining decomposition of \rr{1}, Theorem 4.7. At parameter $\psi$ it guarantees induced conductance $\psi/c_0$ and cumulative separated capacity at most $c_1\psi$ times the lifetime input capacity in $\wtO(M/\psi^3)$ time. Fix common polylogarithmic bounds $c_0,c_1\ge 1$. Take $C=\lceil 16 c_1\rceil$, $\psi=1/(CR)$ and $K=\lceil C c_0\rceil$.
+
+In the quotient discard loops formed by contraction. Add loops of total weight $d_{i-1}+R d_i$ aggregated at each current quotient vertex. Use a separate loop per token contribution. Every newly separated edge in level $i$ triggers the corresponding $R$-weighted loops in that same test. Process the induced refinements until no new marks occur, then send the resulting changes to coarser levels. Only one occurrence per mark is needed. New quotient edges can be inserted as loops immediately before the split that exposes them. A loop that represents a token stays at one quotient vertex. Thus all operations belong to the input model.
+
+\hd{Two inequalities}
+Before optional padding the lifetime input weight per level is at most $3F_{i-1}+2R F_i$, including the loops. So
+\begin{equation}
+ F_i\le\frac{c_1}{CR}(3F_{i-1}+2R F_i)\qquad\Longrightarrow\qquad F_i\le F_{i-1}/R .
+\end{equation}
+There is ample slack for negligible padding. In particular $F_h<1$ and the top is a single cluster. For $X\in\PP_i$, put $p_i=d_{i-1}+R d_i$. For any $A\subseteq X$ that is a union of children, the loops and conductance give
+\begin{equation}
+ \min\{p_i(A),p_i(X\Sn A)\}\le KR\, u(E(A,X\Sn A)).
+\end{equation}
+The graph at a level only sees $O(M)$ new identities, token loops and vertex births. If needed, pad each initial call by $M$ tiny dummy leaves attached to one vertex with total weight at most $M^{-2}$. Keep each attached to a descendant. A cut of real vertices extends by putting any dummies in its part with their neighbor, so (2) still holds. The extra term in (1) before absorption is at most $c_1 M^{-2}/(CR)$, harmless when $F_{i-1}\ge1$. Empty levels can be skipped until activated.
+
+\phd{A nonuniform cut estimate}{3\quad What each level costs on a fixed cut}
+Fix a binary labeling $\sigma$ of the original vertices and let $c$ be its cut value. Label every positive-level part $X\in\PP_i$ by the majority of $\sigma$ under $p_i$ in $X$, breaking ties arbitrarily. Let $E_i$ be the total mass under $d_i$ where leaf and level-$i$ labels disagree. Thus $E_0=0$. Let $B_i$ be the analogous mismatch mass under $p_i$ for $i\ge1$.
+
+\hd{A recurrence for errors}
+Round each leaf label to the label of its level-$(i-1)$ part. Across the level-$i$ parts, the total internal cut after rounding is at most $c+E_{i-1}$. Every new crossing edge joins two different children and touches a changed endpoint. On the rounded cut (2) bounds the sum of minority masses. Restoring the leaf labels moves at most $(1+R)E_{i-1}$ in $p_i$, since $d_i\le d_{i-1}$. Hence
+\[
+ B_i\le KR(c+E_{i-1})+(1+R)E_{i-1},
+ \qquad E_i\le B_i/R .
+\]
+Take $L$ to be a power of two at least $K+4$ and less than $2(K+4)$. Then $c+E_i\le L^i c$ by induction.
+
+Write $C_i(\sigma)$ for the total current boundary capacity of children $X\in\PP_i$ whose labels disagree with their parents. On each boundary incidence, the leaf label differs from at least one of the two labels. The child charges sum to at most $E_i$, and parent charges sum to at most $B_{i+1}$. Consequently
+\begin{equation}
+           C_i(\sigma)\le E_i+B_{i+1}\le R L^{i+1}c,\qquad 0\le i<h .
+\end{equation}
+
+\hd{A sufficient residual test}
+Let $A_0$ be the least power of two at least $2h R L/\epsilon$ and put $A_i=A_0 L^i$. For any balanced signed residual $r$, suppose
+\begin{equation}
+               |r(X)|\le 2 c(X)/A_i\qquad(X\in\PP_i,\ 0\le i<h).
+\end{equation}
+For any leaf cut $S$, apply the preceding labeling to $\mathbf{1}_S$. The label differences along each root-to-leaf path telescope. The root term vanishes since $r(V)=0$. We obtain
+\begin{equation}
+   |r(S)|\le\sum_{i<h}\frac{2 C_i(\sigma)}{A_i}\le\epsilon\,c(S).
+\end{equation}
+Thus $r$ is routable with congestion $\epsilon$. The tests require very different accuracies at different levels. Replacing them all by the smallest tolerance would lose the time bound.
+
+\keybox{\tagline{Important distinction.} Formula (3) still permits a large cost on high levels. The factors disappear in (5) because the residual is actively reduced to a smaller tolerance there. The capacity of the output tree is unchanged.}
+
+\phd{Unit capacities}{4\quad A monotone potential for the repairs}
+Give each edge an arbitrary orientation and write $\nabla_e x=x_u-x_v$ for $e=uv$. Use outflow minus inflow for divergence, so $x^\top\operatorname{div}f=\sum_e f_e\nabla_e x$. Start $x=0$. Define
+\[
+ H_w(z)=
+ \begin{cases}z^2/(2w)& |z|\le w,\\ |z|-w/2& |z|>w.\end{cases}
+ \qquad H'_w(z)=\operatorname{clip}(z/w,[-1,1]).
+\]
+For a live unit edge let $\ell(e)=\max\{i<h:e\in D_i\}$ and $w_e=A_{\ell(e)}^2$. Use the concave dual objective
+\begin{equation}
+ P(x)=b^\top x-\sum_{e\text{ live}} H_{w_e}(\nabla_e x),\qquad
+ f_e= H'_{w_e}(\nabla_e x),\qquad r=b-\operatorname{div} f.
+\end{equation}
+Its gradient is $r$. If (4) holds, then $|f_e|\le1$ and the residual certificate proves the positive answer.
+
+\hd{One repair pays for its boundary}
+Whenever a level-$i$ part $X$ violates (4), set $s=\operatorname{sign}r(X)$ and add $s A_i$ to every potential in $X$. Each incident crossing edge has $w_e\ge A_i^2$. Since $H'_w$ is $1/w$-Lipschitz, the objective increases by at least
+\begin{equation}
+  A_i |r(X)|-\tfrac12 \sum_{e\in\delta X}A_i^2/w_e
+           \ \ge\ \tfrac32 |\delta X|.
+\end{equation}
+The move only changes gradients on the enumerated boundary. Keep a counter of the total number of crossing-edge visits.
+
+\hd{No loss on a graph update}
+Deleting an edge removes a nonnegative penalty. New loops have zero penalty. On a split both descendants inherit the old potential, so the demand term and edge differences remain unchanged. Newly exposed edges were loops if they originated at that split. An existing edge can only move to a larger $\ell(e)$ because all partitions refine. Increasing $w$ decreases $H_w$ pointwise. Thus the same potential pays for the entire sequence, including changes to the tree.
+
+\hd{When to extract a violated cut}
+For any $x$, $H_w(z)\ge |z|-w/2$. Let $B$ bound the sum of all live widths at every time. If the counter exceeds $B$ then (7) and monotonicity give
+\[
+                b^\top x>\sum_e |\nabla_e x|.
+\]
+Sort the potentials and sweep threshold sets $S_t=\{v:x_v>t\}$. Since $b(V)=0$, integrating $b(S_t)$ and $c(S_t)$ over the potential range gives the two sides above. Some threshold satisfies $b(S_t)>c(S_t)$. Report it and stop. This one sweep costs $\wtO(M)$.
+
+\phd{Unit-capacity running time}{5\quad Why the total work is near-linear}
+Choose $R$ to be a power of two in $[2L^2,4L^2)$. This is polylogarithmic, since $c_0,c_1$ are common polylogarithmic bounds for polynomial-size input. For unit capacities $|D_i|=F_i\le M/R^i$, including obsolete marks. A valid budget is
+\begin{equation}
+ \sum_{e\text{ live}} w_e
+ \le\sum_{i<h} |D_i| A_i^2
+ \le M A_0^2\sum_{i\ge0}(L^2/R)^i
+ \le 2M A_0^2=:B .
+\end{equation}
+The last step of the repair loop costs at most $M$ additional visits. This proves the bound $\wtO(M/\epsilon^2)$ on all visits, including the case where some answer eventually becomes negative.
+
+\hd{Data structure}
+At every level store each live crossing edge in the boundary lists of the two parts it meets. Store $r(X)$ and $c(X)$ for each part and a list of violated inequalities. A change of one $f_e$ changes the residual at two endpoints and can be accounted for along their two ancestor paths in $O(h)$ time. A change of width triggers recomputation of $f_e$. There are $O(Mh)$ marks. The potential $x_v$ is represented by the sum of offsets along the path to the leaf. A move adds one offset. When a subtree changes parents, compensate the offset at its root by the difference of the two old and new ancestor sums. This preserves every leaf potential. Path sums take $O(h)$ time.
+
+On refinement keep the old identifier on the side with more incidence and vertex records. Keep a record even after deletion for this accounting. Each move to a smaller side decreases the sum of $z\log z$ over part sizes $z$ by at least one per moved record. Each new record adds $O(\log M)$ to this potential. Thus $O(M\log M)$ records move per level. Scan those records to maintain the boundary lists, sums and parent pointers, using subtraction for the larger side. When a parent changes, a child with an updated parent contains a moved or newly created record. On a vertex split update the two new residuals from the moved incidences and the demand split. All overhead is polylogarithmic per visit or moved record. The refining partitions and their changes are taken from the explicit implementation of \rr{1}, Theorem 4.7.
+
+\hd{A fixed-pair corollary}
+For fixed distinct $s,t$, run copies for $b=\lambda(\mathbf1_s-\mathbf1_t)$ on a geometric grid of $\lambda$ from $1$ to just above $MU$. Use internal accuracy $\epsilon/4$ and grid ratio $1+\epsilon/4$ or smaller, with $\wtO(1/\epsilon)$ dyadic grid points using subdivisions of each octave. Every $\lambda$ up to the true flow value is accepted. The largest accepted value is at most $1+\epsilon/4$ times the true value and at least its reciprocal factor times that value. Dividing by $1+\epsilon/4$ gives a lower estimate within $1+\epsilon$. Negative answers persist. In connected unit graphs this gives $\wtO(M/\epsilon^3)$ total time.
+
+\phd{General capacities}{6\quad Weighted repairs and delayed gradient updates}
+Let $\widehat u_e$ be the least power of two at least $u_e$. Change (6) to
+\begin{equation}
+ w_e=A_{\ell(e)}^2/\widehat u_e,\qquad
+ P(x)=b^\top x-\sum_{e\text{ live}}u_e H_{w_e}(\nabla_e x),
+ \qquad f_e=u_e H'_{w_e}(\nabla_e x).
+\end{equation}
+Use a stored feasible flow $\tilde f_e$ with
+\[
+  |\tilde f_e-f_e|\le u_e/(4 A_{\ell(e)}),\qquad
+  \tilde r=b-\operatorname{div}\tilde f .
+\]
+Check (4) for $\tilde r$. If it passes, use $\tilde f$ in the routability certificate. If it fails on $X$ at level $i$, let $D=\max_{e\in\delta X}\widehat u_e$ and move in direction $\operatorname{sign}\tilde r(X)$ by $t=A_i/D$. The directional derivative is at least $7c(X)/(4A_i)$. The increase is at least
+\begin{equation}
+ \frac{7c(X)}{4D}
+   -\frac{t^2}{2}\sum_{e\in\delta X}\frac{u_e\widehat u_e}{A_{\ell(e)}^2}
+ \ \ge\ \frac{5 c(X)}{4D}.
+\end{equation}
+Count $c(X)/D$ units of work, which is at least $1/2$. The same argument as in Section 4 gives a violating cut when the counter exceeds a bound on $\sum_e u_e w_e$. A scan of the entire boundary at every move could cost far more than (10).
+
+\hd{Implementing the smaller charge}
+Each part $X$ has a counter $z_X$ of the cumulative absolute distance moved while it keeps its identifier. For each pair $(X,e)$ with $e\in\delta X$ store in a heap the next threshold
+\[
+                z_X+\frac{A_i}{8h\widehat u_e}.
+\]
+After a move pop all passed thresholds and refresh those edges exactly. On refreshing an edge, reinitialize all its thresholds from current counters. Maintain the maximum $D$ in a separate heap. Also refresh on any width or boundary-membership change. A part identifier that persists keeps its counter even after losing vertices. New parts start at zero. Regroupings that preserve leaf potentials do not add distance to the counters.
+
+Between refreshes an edge has at most two pairs per level. Its potential difference drifts by at most $2h A_{\ell(e)}/(8h\widehat u_e)$, using the threshold of each pair. The derivative bound gives precisely the required error. Threshold overshoots are processed before the next residual check.
+
+A move increases the fraction spent on an unexpired threshold by $8h\widehat u_e/D$ on each incident edge. The sum is at most $16h c(X)/D$. Every threshold-driven refresh consumes at least one full fraction, and restarting other thresholds only discards credit. Thus all heap operations cost $\wtO(1)$ per counted unit or structural change.
+
+\phd{Weighted bound}{7\quad What the weighted accounting proves}
+Since the perturbation in the objective is at most $u_e w_e/2$ per edge, use a budget bounding $\sum_e u_e w_e$. A violation follows by sweeping when this budget is exceeded, exactly as for unit capacities. Each edge contributes at most $A_{\ell(e)}^2$ to this sum. Now
+\[
+       |D_i|\le\min\{M,MU/R^i\}.
+\]
+Take $R\ge 2L^2$. The following budget is valid throughout the run, where $j=\lfloor\log_R U\rfloor$:
+\begin{align*}
+ B_* &= M A_0^2\sum_{0\le i<h}L^{2i}\min\{1,U/R^i\}\\
+ &\le M A_0^2\left(2L^{2j}+2U(L^2/R)^{j+1}\right)
+ \le 4 M A_0^2 U^{2\log_R L}.
+\end{align*}
+For the last term use $j+1>\log_R U$ and $L^2/R<1$. Use the displayed finite sum for the stopping threshold. The last step can add at most $M$ units. Together with the hierarchy maintenance the total time for a fixed demand is
+\begin{equation}
+       \wtO\left(MR^3+M\epsilon^{-2} R^2 U^{2\log_R L}\right).
+\end{equation}
+
+\hd{Choosing the parameter}
+For polylogarithmic $U$ choose $R$ just above $2L^2$, giving $\wtO(M/\epsilon^2)$. For general $U$ take $\log R$ to be the ceiling of
+\[
+         \max\{1+2\log L,\sqrt{(\log U)(\log L)}\}.
+\]
+Since $L$ is polylogarithmic, the total bound becomes
+\[
+ \wtO\left(\frac{M}{\epsilon^2}\,
+    2^{O(\sqrt{(\log U)\log\log M})}\right).
+\]
+The same proof can use $\max\{1,F_0^{\rm final}/M\}$ in place of $U$ in the budget, with any advance upper bound on this average for choosing $R$. Only the height still needs the original upper bound. The dependence comes from counting edge identities in the smoothing budget. The heap calculation is what prevents a further loss from the ratio of capacities on the same cut.
+
+\hd{Precision and probability}
+All move lengths and thresholds use powers of two, up to common factors such as $8h$. The largest $A_i$ is polynomial since $R\ge 2L^2$ and $h=\lceil\log_R(2MU)\rceil$. The total number of moves is polynomial since each increases the counter by at least $1/2$. Thus the potential offsets, flow estimates, residuals and counters require only $O(\log M)$ bits up to constant factors with the stated grid convention. The algorithm never needs to evaluate the dual objective to decide when to stop.
+
+The only randomized part in the scalar test is the hierarchy. Section 4.4 of \rr{1} locates its randomness in fresh static cut--matching calls, so one can condition on the preceding history and use a union bound. We rely on Theorem 4.7 as stated. The tree can change parent pointers as the partitions refine.
+
+\phd{Testing all terminal cuts}{8\quad Simultaneous demands and the cost of a move}
+Now take unit edges, and fix $k$ positive terminal tokens with locations $s_j$, masses $d_j$ and total $D=\sum_j d_j$. Let $d$ denote their mass vector on vertices. Tokens can follow descendants. For $\rho>0$ use the $k$ columns
+\[
+ b_j=\rho d_j(\mathbf1_{s_j}-d/D).
+\]
+Thus $\|b(S)\|_1=2\rho d(S)d(\bar S)/D$, which lies between $\rho$ and $2\rho$ times the smaller mass. The following is an arithmetic bound on the number of \emph{vector} operations. The dimension is crucial.
+
+\hd{Vector objective}
+Give each vertex a vector $x_v\in\mathbb R^k$, and in (6) use the sum of the column pairings for the linear term. Replace the penalty on each edge by
+\[
+   H_w(z)=w\ln\left(\frac1{2k}\sum_{j=1}^k(\exp(z_j/w)+\exp(-z_j/w))\right).
+\]
+It is nonnegative, is at least $\|z\|_\infty-w\ln(2k)$, and decreases in $w$. Monotonicity follows from convexity of log-sum-exp and $H_1(0)=0$. Its gradient is the mean of signed basis vectors under the exponential weights and has $\ell_1$ norm at most one. In any direction $q$ with $\|q\|_\infty\le1$ the second derivative is the variance of the signed coordinates of $q$ divided by $w$, hence at most $1/w$.
+
+Use the residual vector $r$ and test $\|r(X)\|_1\le 2c(X)/A_i$. If this fails, move every vector in $X$ by $A_i\operatorname{sign} r(X)$, taking signs coordinatewise. The proof of (7) applies verbatim to the directional derivative and curvature. Use $\epsilon=1/2$. Thus $O(B\ln(2k))$ crossing-edge visits suffice, with $B$ from (8). Stop for a negative answer once the visit counter exceeds $2B\ln(2k)$.
+
+\hd{The two outcomes}
+If all tests pass, telescope vector sums in (5) with the triangle inequality. For every cut, $\|r(S)\|_1\le\epsilon c(S)$. The flow gradient on each edge has $\ell_1$ norm at most one, so
+\begin{equation}
+       \rho\min\{d(S),d(\bar S)\}\le\|b(S)\|_1\le(1+\epsilon)c(S).
+\end{equation}
+This is a simultaneous expansion certificate. If the budget is exceeded then
+\begin{equation}
+  \frac{\rho}{D}\sum_{j,l}d_jd_l\|x_{s_j}-x_{s_l}\|_\infty
+   \ \ge\ \sum_j b_j^\top x_{\cdot,j}
+   \ >\ \sum_{uv\in E}\|x_u-x_v\|_\infty.
+\end{equation}
+The next page converts this inequality into a sparse cut. Explicit vector operations in this calculation cost $\Theta(k)$ in general. The count of visits alone does not prove near-linear work.
+
+\phd{Extraction and the missing step}{9\quad Extracting a sparse cut from the vector potential}
+Give edge $uv$ length $\|x_u-x_v\|_\infty$. Write $\Delta$ for the resulting shortest-path pseudometric and $Z$ for the sum of edge lengths. It dominates the vector distances. The next elementary projection argument suffices for (13).
+
+\hd{A random distance coordinate}
+Let $k\ge2$ and $g=\lceil\log(2k)\rceil$. For each dyadic probability from $1/2$ down to $2^{-g-1}$, sample tokens independently and let $y$ be distance to the nearest sampled token, using the zero function for an empty sample. Each coordinate is 1-Lipschitz in $\Delta$.
+
+Fix two tokens at distance $r>0$. Around their locations take closed balls with radii $j r/(4g)$, $0\le j\le g$. The two balls at any of these radii are disjoint. Let $m_j$ be their combined number of tokens. There is some $j<g$ with $m_{j+1}\le 2m_j$, since $m_0\ge2$ and $m_g\le k$. Use a dyadic probability in $[1/(2m_j),1/m_j]$. With constant probability the sample hits the fuller radius-$j$ ball and misses the opposite radius-$(j+1)$ ball. These are independent events with probabilities at least $1-e^{-1/4}$ and $(1-1/m_j)^{2m_j}\ge1/16$. The coordinate difference is then at least $r/(4g)$.
+
+Repeat $O(\log M)$ times at each probability. With high probability each pair has such a coordinate, by a union bound. Among $O(\log^2 M)$ coordinates some $y$ therefore satisfies
+\[
+ \frac{\rho}{D}\sum_{j,l}d_jd_l|y_{s_j}-y_{s_l}|
+      > \frac{Z}{C_*\log^3 M}
+\]
+for an absolute $C_*$, using (13). Here $k$ is polynomial in $M$. The total variation of $y$ on the graph is at most $Z$. Sweep its threshold cuts. The ordered-pair sum on the left integrates the threshold density $2\rho d(S)d(\bar S)/D$. Some threshold with positive mass on both sides satisfies
+\[
+               c(S)<2C_*\rho\log^3 M\min\{d(S),d(\bar S)\}.
+\]
+Try all sampled coordinates. The extraction costs $\wtO(M)$ once edge lengths are known, by multisource shortest paths and sorting. This is a one-time cost up to the first violation.
+
+\keybox{\tagline{What this gives.} Choosing $\rho$ inverse polylogarithmic gives either a polylogarithmic expansion certificate or a sparsity threshold small enough for a hierarchy split. Efficiently implementing the vector moves and continuing through part splits are separate requirements. Section 10 handles terminal arrivals.}
+
+\phd{Growing terminal sets}{10\quad Adding unit terminal tokens without a restart}
+A useful modification of Section 8 removes the assumption that the terminal set is fixed. It also makes the demand columns sparse. Number unit tokens $0,1,\ldots$ as they arrive. For a prefix of $k$ tokens make the graph $J_k$ whose edges join indices differing in one bit. A new token creates edges only to earlier tokens. Let $H=\lceil\log(2k_{\max})\rceil$, for a polynomial upper bound $k_{\max}$ on token count. Each token has degree at most $H$.
+
+\hd{Expansion of every prefix}
+The complete cube on $2^a$ indices has at least $\min\{|S|,2^a-|S|\}$ crossing edges for any $S$. To see this, split into halves of size $p$ and let their selected counts be $x\le y$. The matching contributes at least $y-x$. Induction on the dimension gives total at least
+\[
+       \min(x,p-x)+\min(y,p-y)+(y-x)
+                \ \ge\ \min(x+y,2p-x-y).
+\]
+The base of one vertex is immediate. For any nonempty prefix take the largest complete initial cube. Every remaining token has a distinct neighbor in that cube by clearing its highest bit. Choose the side of a cut containing fewer cube vertices, say $z$ of them. Outside the cube that side has at most $z$ tokens matched within the side, plus at most the number of crossing matching edges. Its total size is at most twice the number of cube crossing edges plus the crossing matching edges. Thus for all prefixes
+\begin{equation}
+ \tfrac12\min\{|S|,k-|S|\}\le|\delta_{J_k}S|\le H\min\{|S|,k-|S|\}.
+\end{equation}
+
+\hd{Activation is free in the objective}
+Reserve one coordinate for every possible edge of $J_{k_{\max}}$. In Section 8 use this fixed dimension in the smooth maximum and keep inactive columns zero. Set $\operatorname{sign}(0)=0$. An inactive coordinate has identical zero potentials at every vertex, hence its signed gradient, residual and updates are zero. On insertion of an edge $jl$ activate the column $\rho(\mathbf1_{s_j}-\mathbf1_{s_l})$. Its pairing with the current potential is exactly zero. Neither the penalty nor the objective changes at activation. Multiple tokens at one vertex cause no problem. Each token follows one descendant when its vertex splits. Reserve at least one zero column even if $k_{\max}=1$.
+
+With $d$ now counting tokens, $\|b(S)\|_1=\rho|\delta_{J_k}S'|$, where $S'$ consists of tokens in $S$. By (14) a positive answer certifies $\min\{d(S),d(\bar S)\}\le 2(1+\epsilon)c(S)/\rho$. On a negative answer replace the left side of (13) by $\rho\sum_{jl\in E(J_k)}\|x_{s_j}-x_{s_l}\|_\infty$. Project with the same distance coordinates and sweep. The threshold density is now $\rho|\delta_{J_k}S'|$, so the sparsity bound is $O(\rho H\log^3 M)$. This establishes a test up to the first failure with growing unit terminal masses in the vector-operation model.
+
+\phd{Weighted terminal arrivals}{11\quad Compressing large token masses}
+The prefix construction extends to polynomially bounded integer masses with $\wtO(1)$ columns per arrival on average. The same argument works for masses on a common inverse-polynomial grid after rescaling. In this section $k$ counts records and $P_{\max}$ bounds the total integral mass, both polynomial in $M$.
+
+\hd{A compact realization of the demand graph}
+Think of a record of mass $d_j$ as $d_j$ consecutive unit tokens at the same location. The record follows one descendant on a vertex split. Use the cube of Section 10 on this expanded prefix \emph{only for the analysis}. Write $H=\lceil\log(2P_{\max})\rceil$. Partition each new integer interval into its maximal aligned dyadic intervals. There are at most two per length, since a sibling pair would combine. Thus the final collection has $b=O(kH)$ blocks and no old block changes.
+
+For a fixed bit position $p$, flipping it maps an aligned dyadic block to an aligned block of the same length. This follows because the low bits range freely and the high bits are fixed. The images of all blocks are disjoint. Overlay them with the original disjoint blocks. There are at most $2b$ nonempty intersections, as each starts at a left endpoint in one family and a start identifies at most one intersecting pair. Each intersection counts the unit pairs between its original block and the preimage of its other block. Count one orientation only and omit pairs belonging to one record. For a multiplicity $a$, activate just one column of weight $\rho a$ between the two record locations.
+
+Maintain ordered dictionaries for interval overlap reports, querying the image of each new block against earlier records before inserting the record's own blocks. Every reported pair is permanent and can be charged to the final overlay at that bit. This costs $\wtO(k)$ total time and activates $O(kH^2)$ columns. The cut counts on unions of records are identical to the expanded ones, so the guarantees in Section 10 hold using the actual masses. In the projection on page 9 it suffices to sample the $k$ record locations.
+
+\hd{Weighted vector moves}
+Use the vector penalty of Section 8 in (9). Its Hessian is a covariance matrix divided by $w$. For any two vectors of $\ell_\infty$ norm at most one, the corresponding covariance is at most one in absolute value by Cauchy--Schwarz. Hence the gradient is $1/w$-Lipschitz from $\ell_\infty$ to $\ell_1$. The heap calculation on page 6 therefore gives the same error in $\ell_1$ per edge, and (10) applies in the coordinatewise sign direction. Use budget $2B_*\ln(2q)$ for $q\ge1$ reserved columns, and lengths $\|x_u-x_v\|_\infty$ with total \emph{capacity-weighted} length in the sweep.
+
+\keybox{\tagline{What is compressed.} Large masses need only a logarithmic number of bits per multiplicity. The number of vector coordinates is near-linear in the record count. The cost of operating on one entire vector can still be linear in that count.}
+
+\phd{Limits of the reduction}{12\quad The missing steps for a hierarchy}
+\hd{Why a small collection of fixed scalar tests is insufficient}
+Suppose $b^1,\ldots,b^q$ are any prescribed balanced vectors on $n$ unit terminals, with $|b^j_v|\le1$. There is a bisection $S,\bar S$ for even $n$ with
+\[
+            \max_j |b^j(S)|\le B=O(\sqrt{n\log(2q)}).
+\]
+Pair up the terminals and independently choose one endpoint from each pair for $S$. For every vector the sum is centered and is a sum of $n/2$ independent signs times coefficients of magnitude at most one. The exponential moment bound $\cosh x\le e^{x^2/2}$ and a union bound give the claim.
+
+Build two unit stars on the respective terminal sets with new centers, and join the centers by $\lceil B\rceil$ internally disjoint length-two paths, taking $B\ge1$. Every prescribed demand is separately routable at congestion one. Use the spokes and send its imbalance over the center paths. Yet a cut separating the terminal sets costs only $\lceil B\rceil$ and the smaller mass is $n/2$. For polylogarithmic $q$ the terminal expansion loss is superpolylogarithmic. This example chooses the graph after the scalar vectors. It does not rule out adaptive selection.
+
+\hd{Two requirements beyond the scalar theorem}
+\begin{enumerate}
+\item \textbf{Work per vector move.} Sections 8--11 bound the sum of boundary sizes, including the logarithmic smoothing loss. At a single crossing edge the update may add a dense sign vector to its potential difference. The new gradient and all residual sums have to reflect that change. A dense implementation multiplies the work by the number of columns. A dimension-independent data structure or another certificate would be needed to infer near-linear work. The vector statements here use exact real arithmetic.
+\item \textbf{Continuation after cutting.} A sparse split can separate old demand pairs. Removing a pair deletes its pairing with the current potential, which need not be zero. Keeping it can leave an unbalanced demand in a new component. Even an efficient first-failure test would need an amortized argument for these events and the work of reporting many cuts.
+\end{enumerate}
+
+\keybox{\tagline{Conclusion.} Level-dependent smoothing pays for a fixed-demand test on unit graphs with near-linear total work. It provides an additive bound on the number of vector operations for growing terminal sets until the first failure. Neither statement establishes the requested all-cuts tree guarantee. For polynomial capacities (11) has a further dependence on $U$.}
+
+\hd{References}
+{\small\raggedright\setlength{\parskip}{3pt}
+\Entry{1}{van den Brand et al. \href{https://arxiv.org/pdf/2407.10830}{Almost-Linear Time Algorithms for Decremental Graphs}. Section 4, especially Theorems 4.7--4.8 and Section 4.4.}\par
+\Entry{2}{Goranci, Räcke, Saranurak and Tan. \href{https://arxiv.org/pdf/2005.02369}{The Expander Hierarchy and its Applications to Dynamic Graph Algorithms}. Sections 4--5 for the hierarchy framework.}\par}
+\end{document}

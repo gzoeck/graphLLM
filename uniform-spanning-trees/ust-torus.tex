@@ -1,0 +1,464 @@
+% Compile twice with pdfLaTeX. This document is standalone.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,left=24.5mm,right=24.5mm,top=24mm,bottom=24mm,headheight=23pt,headsep=12pt,footskip=30pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scale=0.96]{sourcesans}
+\usepackage{microtype,mathtools,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{172E40}
+\definecolor{teal}{HTML}{006C6C}
+\definecolor{rulegray}{HTML}{BCCECE}
+\usepackage[colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal,
+ pdftitle={Parallel spanning tree sampling by a periodic change of variables},
+ pdfsubject={A contraction, a Jacobian identity and an exact sampler}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus .5pt minus .5pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\raggedbottom
+\ifdefined\ExternalFrames
+\pagestyle{empty}
+\else
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{teal}\sffamily\bfseries\small PARALLEL ALGORITHMS}
+\fancyhead[R]{\color{ink}\sffamily\small Uniform spanning trees}
+\fancyfoot[L]{\color{ink}\sffamily\small A periodic change of variables}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\fi
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{ink}}{\textcolor{teal}{\thesection}}{.6em}{}
+\titlespacing*{\section}{0pt}{6pt}{6pt}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{teal}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\newcommand{\lead}[1]{\textcolor{ink}{\sffamily\bfseries #1.}\enspace}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\nm}[2]{\left\lVert #1\right\rVert_{#2}}
+\newcommand{\pn}[2]{\mathcal N_{#2}(#1)}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\half}{\tfrac12}
+\newcommand{\refpaper}[3]{\par\noindent\hangindent=2.4em\hangafter=1\makebox[2.4em][l]{\textcolor{teal}{\textsf{\bfseries #1}}}#2\enspace\href{https://arxiv.org/abs/#3}{arXiv\,#3}.}
+
+\usepackage{booktabs}
+\newcommand{\row}{\mathrm{row}}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\rn}[1]{\|#1\|_{\row}}
+\newcommand{\N}[1]{\mathcal N(#1)}
+\newcommand{\J}{\mathcal I}
+\newcommand{\proj}{\mathcal P}
+\newcommand{\avg}[2]{\langle #1,#2\rangle_{\row}}
+
+\newcommand{\scm}{\operatorname{Sc}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Tr}{\mathcal T}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\app}[1]{\mathrel{\mathop{\approx}\limits_{#1}}}
+\newcommand{\subhead}[1]{\par{\sffamily\bfseries\large\color{teal}#1\par}}
+\newcommand{\linkref}[3]{\par\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{\textcolor{teal}{\textsf{\bfseries #1}}}\href{#2}{#3}}
+\begin{document}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont\raggedright\color{ink}
+Parallel spanning tree sampling\\by a periodic change of variables\par}
+\vspace{4pt}
+A single inverse map generates an observation of all the edges of a hidden tree. Its Jacobian gives the exact probabilities. Computing its inverse requires just a contraction on one vector. This gives a short reduction from sampling to applying a constant-quality Laplacian preconditioner.
+
+\section{Results and cost model}
+Let $G$ be a connected unweighted undirected graph with $n\ge2$ vertices and $m$ edges. Let $0<\eps<1/2$ and set $K=\lceil C\log(2m/\eps)\rceil$, $h=\log(2K)$ and $g=\log(2h)$ for a sufficiently large constant $C\ge100$. All logarithms are natural unless a base is indicated.
+
+\lead{Sampler}There is a sampler within $\eps$ total variation distance of uniform using $O(K)$ preconditioner constructions and $O(K^2)$ single-vector applications in total. The main loop takes $4K$ observations, each with $32K$ sequential iterations using one constant-quality application apiece. Section 11 also counts auxiliary systems. Section 4 turns the sampler into an exact one with the same bounds in expectation and with probability at least $1-\eps$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.19}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{Arithmetic implementation} & \textbf{Work} & \textbf{Depth}\\
+\midrule
+Direct elimination [1] & $O(mK^5 h)$ & $O(K^4 h)$\\
+General graphs, Sections 5--11 & $O(m K^3 h^2g)$ & $O(K^3 h^2)$\\
+Dense graphs, Sections 13--14 & $O_\gamma(mK^2)$ & $O_\gamma(K^3 h^2)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For $\eps=n^{-c}$ and simple graphs the second line is $O(m\log^3 n\,(\log\log n)^2\log\log\log n)$ work and $O(\log^3 n\,(\log\log n)^2)$ depth. The dense bound assumes $n\ge K$ and $m\ge nK^{2+\gamma}$ for any fixed $\gamma>0$. All bounds include preprocessing.
+
+\lead{Model}The table counts parallel arithmetic work and depth, with concurrent reads, bounded fan-in arithmetic and comparisons, and random bits. We use exact arithmetic for the displayed exponents. Section 12 discusses bit complexity separately. The bounded version has a fixed cap and always returns a tree. The exact version may exceed the cap on a rare event.
+
+\subsection*{How to read the proof}
+Sections 2--4 are independent of the improved solver construction. They give the one-vector reduction, a residual certificate, and the exact correction. For the first line of the table, one may stop there. Sections 5--11 reduce the cost of repeated applications by delaying resistance estimation and scheduling sums at high-degree vertices across elimination levels. Section 15 explains the two logarithms in the application count.
+
+\lead{Comparison with the polynomial method}With $K$ Gaussian columns the earlier simultaneous iteration has $O(K^2)$ stages, each acting on $O(K^2)$ vectors. The periodic map retains $O(K^2)$ stages but acts on just one vector per stage. It uses neither a Gaussian auxiliary matrix nor a Taylor expansion.
+
+\newpage
+\section{An exact observation from a uniform point}
+Discard loops and keep parallel edges distinct. Orient the edges arbitrarily. For positive weights $w$ write $A$ for the vertex-edge incidence matrix with column $e$ multiplied by $\sqrt{w_e}$. Set $L=AA^\top$ and delete any one row of $A$ to form $B$. Let $\mu_w$ be the law on spanning trees proportional to $\prod_{e\in T}w_e$. The transfer-current projection is
+\[
+ P=A^\top L^+A=B^\top(BB^\top)^{-1}B .
+\]
+Both expressions project orthogonally onto the same row space. We never form this $m$ by $m$ matrix.
+
+\subsection*{An invertible map with a simple derivative}
+Set $a=3/5$. Use the one-periodic triangle wave $f(t)=\dist(t,\mathbb Z)$ coordinatewise. Given $u$ uniform in $[0,1)^m$, solve for $y$ and read off one sign per edge,
+\[
+ F(y):=y+aP f(y)=u,\qquad
+ s_e=f'(y_e)=
+ \begin{cases}
+  +1 & 0< y_e\bmod 1<1/2,\\
+  -1 & 1/2< y_e\bmod 1<1 .
+ \end{cases}
+\]
+The iteration $y\gets u-aP f(y)$ contracts Euclidean distance by $a$. Thus $F$ is bijective on $\R^m$ and its inverse is $(1-a)^{-1}$-Lipschitz. Since $F(y+z)=F(y)+z$ for $z\in\mathbb Z^m$, it is also a bijection on the torus. The boundaries and their images have measure zero.
+
+Write $D_s=\diag(s)$. On each half-box of the torus the Jacobian determinant is constant and strictly positive. Sylvester's determinant identity and Cauchy--Binet give
+\begin{align*}
+ \det(I+aP D_s)
+ &=\frac{\det\!\left(B(I+aD_s)B^\top\right)}{\det(BB^\top)}\\
+ &=\sum_T\mu_w(T)\prod_{e\in T}(1+a s_e).
+\end{align*}
+Indeed a maximal minor of the unweighted reduced incidence matrix has absolute value one for a tree and zero otherwise. The density of $F^{-1}(u)$ on the torus is this determinant. Each half-box has volume $2^{-m}$, so
+\[
+ \boxed{\displaystyle
+ \PP_w(s)=\sum_T\mu_w(T)\prod_{e=1}^m
+           \frac{1+a s_e\ind_{\{e\in T\}}}{2}.}
+\]
+Conditional on $s$, the fractional coordinates of $y$ are uniform on that half-box. This last fact controls the cost of certifying the signs.
+
+\subsection*{Reusing the same hidden tree}
+Equivalently, draw $T\sim\mu_w$ and then draw independent signs of mean $a$ on $T$ and mean zero elsewhere. Bayes' rule multiplies the tree weights by $\prod_{e\in T}(1+a s_e)$. Dividing every edge weight by the common update factor $1-a$ leaves the tree law unchanged. Thus the entire posterior update is
+\[
+ w_e\gets 4w_e\quad\text{if }s_e=+1,\qquad
+ w_e\gets w_e\quad\text{otherwise}.
+\]
+Start with all weights one. Repeat with fresh uniform inputs and updated weights. Induction using the displayed law shows that the transcript has exactly the law obtained by drawing \emph{one} uniform tree and making conditionally independent observations of it.
+\newpage
+\section{One vector per iteration}
+Take $R=4K$ observations. Each uses a different weighted graph in general. Its weights are powers of four between $1$ and $4^{4K}$. We show how to make each observation with $O(K)$ applications of one fixed linear operator of constant quality.
+
+\subsection*{Combining the linear solve and the nonlinear iteration}
+Suppose $V$ is symmetric on zero-sum inputs with $\tfrac12 L^+\preceq V\preceq2L^+$ there. Only its bilinear form on that space matters. Write $U=A^\top V A$. Then $\tfrac12 P\preceq U\preceq2P$. For a dyadic input $\bar u$ take
+\[
+ \boxed{\quad v_0=0,\qquad v_{k+1}=v_k+\tfrac{10}{17} U\big(a f(\bar u-v_k)-v_k\big).\quad}
+\]
+Each step uses exactly one application of $V$. Store the increments as $A^\top$ times vertex potentials. On $\im P$ the fixed point is $v_*=aP f(\bar u-v_*)$, since $\ker U=\ker P$.
+
+For two iterates with difference $z$, the wave terms differ by $-Dz$ for a diagonal $D$ with entries in $[-1,1]$, by scalar secant slopes. In coordinates $U^{-1/2}z$ on $\im P$ the difference update is
+\[
+ I-\tfrac{10}{17}U^{1/2}(I+aD)U^{1/2}.
+\]
+The sandwiched matrix has spectrum in $[(1-a)/2,2(1+a)]=[1/5,16/5]$ there. Thus the contraction factor is $15/17$. Converting norms costs at most two. As $\|v_*\|_2\le\sqrt m/2$,
+\[
+ \|v_{32K}-v_*\|_2\le\sqrt m\,(15/17)^{32K}\le 2^{-11K/2}.
+\]
+Any other fixed bounds on $V$ work by using the reciprocal midpoint of the resulting spectral interval as the step size and changing the constant in the iteration count.
+
+\subsection*{A check that does not trust the preconditioner}
+Let $\xi=2^{-K}$. Read $10K$ bits per coordinate of $u$ to get $\bar u$. Reconstruct $v=A^\top p$ from the returned potentials, put $\hat y=\bar u-v$, and accept only if
+\[
+ n\,\|A(v-a f(\hat y))\|_2\le (1-a)\xi/4,\qquad
+ \min_e\dist(\hat y_e,\tfrac12\mathbb Z)>\xi .
+\]
+For any $r$, $\|Pr\|_2^2=(Ar)^\top L^+(Ar)\le n^2\|Ar\|_2^2$. Indeed a path between extreme entries of a zero-mean vector bounds its squared range by $n$ times its energy, as all weights are at least one. The first check bounds $\|F(\hat y)-\bar u\|_2$ by $(1-a)\xi/4$. Therefore $\|\hat y-y\|_2\le\xi/2$, including the unread input tail. The second check certifies every sign.
+
+With a good $V$ the first test always passes, since $\|A\|_{\op}\le\sqrt{2m}\,2^{4K}$ and $A(v_*-a f(\bar u-v_*))=0$. A failed margin test then requires a true coordinate within $2\xi$ of a boundary. Conditional on any signs this costs at most $8m\xi$ in probability. Cap malformed runs, including out-of-range iterates of norm above $2\sqrt m$. On good runs the bound follows from contraction. The triangle wave on this range can use binary search among half-integers.
+\newpage
+\section{Decoding, error and exact sampling}
+Let $D$ contain the edges whose average sign over the $R$ observations is at least $3a/4$. Declare success if $D$ is a tree and every edge outside $D$ has average at most $a/4$. For the ideal transcript, Hoeffding's inequality conditional on the hidden tree $T$ gives
+\[
+ \PP(\text{failure or }D\ne T)\le m\exp(-Ra^2/32)\le \ee^{-K/32}.
+\]
+Each edge has a margin $a/4$ from its own threshold. A union bound suffices.
+
+\lead{Bounded algorithm}On any certificate failure or decoding failure return a fixed spanning tree, obtainable by parallel component merging. Suppose setup fails with probability at most $\exp(-\Omega(K))$ per observation. Couple to the ideal transcript until the first rejected observation. By Section 3 the total variation error is at most
+\[
+ \ee^{-K/32}+4K\big(8m\,2^{-K}+\exp(-\Omega(K))\big)\le\eps .
+\]
+First aggregate parallel edges for the solver only. With Sachdeva--Zhao [1, Lemma 3.2 and Theorems 3.9--3.10], put $\ell=\log(2n)$. With the corresponding step size in Section 3, a capped build and application cost at most $O(m\ell^3\log(2\ell))$ work and $O(\ell^2\log(2\ell))$ depth, including splitting. Use $O(1+K/\ell)$ independent parallel builds, running the iterations on the same input and taking the first certified result. This boosts inverse-polynomial failure to $\exp(-\Omega(K))$. For bounded $n$ use direct inversion. This proves the first line of Section 1, counting replicas in the work. The construction below needs no such replicas of the full system.
+
+\subsection*{Removing all distributional error}
+On any rejected observation, refine the \emph{same} random input. One slow method computes the exact rational projection, then uses the contraction of Section 2 with $s$ input bits and $O(s+K)$ steps. Its error is at most $4\sqrt m\,2^{-s}$ including truncation. Double $s$, starting at $10K$, until all signs are certified. This terminates almost surely by the half-box law.
+
+On successful decoding, the positive counts of any edge in $D$ and any edge outside differ by at least $aR/4=3K/5$. Thus, writing $\mu$ for the final posterior and $\delta=2^{-K}$,
+\[
+ 1-\mu(D)\le\sum_{j\ge 1}m^{2j}4^{-3Kj/5}\le\delta .
+\]
+A tree exchanging $j$ edges has at most the indicated relative weight. Output $D$ with probability $1-\delta$ and otherwise draw from $(\mu-(1-\delta)\delta_D)/\delta$, where $\delta_D$ is the point mass. On failed decoding draw directly from $\mu$. This produces the posterior in either case, hence an exactly uniform tree after averaging.
+
+\lead{Cost of rare events}Use deletion and contraction with matrix-tree determinants for exact prefix masses, subtracting the reserved atom whenever the prefix allows $D$. Rational coins use fair bits by rejection. These draws have polynomial second moments of cost in $m,K$. So does the slow sign routine even if run on all inputs. The chance of needing another precision doubling is $O(m^{3/2}2^{-s})$, and rational bit lengths grow polynomially since each step introduces at most a fixed common denominator factor. Cauchy--Schwarz against the exponentially small trigger probabilities makes the extra expected cost negligible by increasing $C$. The probability of any slow branch is at most $\eps$ as well.
+\newpage
+\section{Elimination with a local error bound}
+We now construct the faster constant-quality operator. Write $D\approx_\eta H$ for $\ee^{-\eta}H\preceq D\preceq\ee^\eta H$. Approximation parameters add under successive replacements. Congruence preserves the bounds, as does taking a Schur complement, by minimizing the energy over the eliminated coordinates.
+
+\subsection*{Choosing a block}
+In a graph on $N\ge100$ current vertices let $F$ consist of $\lceil N/100\rceil$ vertices, each having at most a fifth of its weighted degree internal to $F$. Let $C$ be the remaining vertices. We can require $F$ to lie in any given eligible set of size at least $3N/4$.
+
+Indeed, mark eligible vertices independently with probability $3/64$ and unmark vertices violating the internal-degree test. Conditional on being marked, a vertex fails with probability at most $1/4$ by Markov's inequality. The expected number retained is at least $27N/1024$. Since the count is at most $N$ and $\lceil N/100\rceil\le N/50$, the probability of retaining enough is bounded below by an absolute constant. Try $O(K)$ independent trials in parallel, take the first success and trim it to size. Failure has probability $\exp(-\Omega(K))$. Stop at fewer than $100$ vertices and solve directly.
+
+\subsection*{A polynomial block inverse}
+Use $L$ for the current Laplacian, $M=L_{FF}=X+Y$, where $X$ is the diagonal of degrees to $C$ and $Y$ the internal Laplacian. Thus $Y\preceq 2\diag(Y)\preceq X/2$. Put $H=X^{-1/2}YX^{-1/2}$, so $0\preceq H\preceq I/2$. For $0<\eta<1/4$ take an odd degree $d=O(\log(1/\eta))$ and put
+\[
+ Z=X^{-1/2}\sum_{r=0}^d(-H)^rX^{-1/2},
+ \qquad 0\preceq E:=Z^{-1}-M\preceq\eta Y .
+\]
+The scalar error after inversion is $(1+t)t^{d+1}/(1-t^{d+1})\le 2t\,2^{-d}$ on $0\le t\le1/2$. The polynomial can also be evaluated using $X^{-1}$ and $Y$ alone.
+
+Let $S=L_{CC}-L_{CF}M^{-1}L_{FC}$ be the exact Schur complement. In the exact block factorization replace $M^{-1}$ by $Z$, giving
+\[
+ Q=\begin{pmatrix}I&Z L_{FC}\\0&I\end{pmatrix},\qquad
+ \widehat L=Q^\top\diag(Z^{-1},S)Q .
+\]
+For $x=(x_F,x_C)$ write $z=-M^{-1}L_{FC}x_C$ for the energy-minimizing extension. Then
+\[
+ x^\top(\widehat L-L)x=x_F^\top E x_F
+       -x_C^\top L_{CF}(M^{-1}-Z)L_{FC}x_C.
+\]
+The first term is at most $\eta x^\top Lx$. Since $M^{-1}-Z\preceq M^{-1}EM^{-1}$, the subtracted term is at most $\eta z^\top Yz\le\eta x_C^\top Sx_C\le\eta x^\top Lx$. Both are nonnegative. Thus $\widehat L\approx_{2\eta} L$.
+
+\lead{Recursion}Replace $S$ by the factors for an approximating graph on $C$. All local losses add in the exponent, so a bounded sum suffices. Apply the inverse using $Q^{-\top}$, the two diagonal solves, then $Q^{-1}$. Spectral equivalence preserves the constant kernel. On zero-sum inputs any gauge gives the same edge differences. Equivalently one may project the final potentials to mean zero.
+\newpage
+\section{Sampling and estimating resistances}
+For a graph $J$ let $R_J(i,j)=(e_i-e_j)^\top L_J^+(e_i-e_j)$, and call $w_e R_J(e)$ the leverage of edge $e$. It is at most one. It is the norm of the edge Laplacian after normalization by $L_J^{+/2}$ on both sides. These normalized matrices sum to the identity on the zero-sum space. In particular the leverages sum to $|V(J)|-1$.
+
+\subsection*{Independent walks for a Schur complement}
+Use the terminal walks of Sachdeva--Zhao [1, Algorithm 4]. For each multiedge extend both ends independently by conductance-weighted walks up to their first visit to $C$. The extensions stop at each step from $F$ with probability at least $4/5$. The two extensions and the marked edge give a path between terminals, possibly with repetitions. Discard equal endpoints. Otherwise output an edge of conductance $1/\sum_{e\text{ on path}} w_e^{-1}$, counting traversals.
+
+The expected Laplacian is $S$. To see this, fix a path oriented from one distinct terminal to another, with every interior vertex in $F$. Write $p$ for the product of all traversed conductances divided by the product of all interior weighted degrees. For position $r$ as marked edge, the probability of those extensions is $p/w_{e_r}$. Summing over marks and multiplying by the output conductance gives $p$. Summing $p$ over paths with these endpoints gives the Schur conductance by the geometric walk expansion of $M^{-1}$. Use a fixed ordering of the endpoints so each path is counted once.
+
+Effective resistances on surviving vertices are preserved by exact elimination, by the energy minimum principle. They form a metric, by the maximum principle for the voltage of a unit current. Hence if all input leverages are at most $\tau$, the resistance between the two terminals is at most $\tau\sum w_e^{-1}$. Each independent output is therefore bounded by $\tau S$ in PSD order. Matrix Chernoff [4] gives $\approx_\eta S$ with failure $\exp(-\Omega(K))$ when $\tau\le c\eta^2/K$ for small enough $c$. Every output leverage in the sampled graph is then at most $\ee^\eta\tau$.
+
+\subsection*{Independent thinning}
+Given upper bounds $b_e\ge w_e R_J(e)$, keep each edge independently with probability $p_e=\min(1,C_1 K b_e/\eta^2)$ and divide its weight by $p_e$ if kept [2]. After normalization the centered terms for $p_e<1$ have norm at most $\eta^2/(C_1 K)$ and their total variance matrix is bounded by that scalar times the identity. This follows by squaring each rank-one term. Matrix Bernstein [4] and a scalar tail bound give $\eta$ spectral accuracy and $O(K+K\sum_e b_e/\eta^2)$ edges except with probability $\exp(-\Omega(K))$.
+
+\subsection*{A resistance sketch on a smaller graph}
+On $N$ vertices and $D$ edges use the single high-probability build from Section 10. In each of $C_2K$ independent probes form $z=VA_Jg$ for fresh independent random signs $g$. Conditional on a good $V$, $\E(z_i-z_j)^2=\Theta(R_J(i,j))$ by spectral comparison, and the fourth moment is at most three times the squared second moment. Thus the squared difference exceeds half its mean with probability at least $1/12$ by Paley--Zygmund, and exceeds $500$ times its mean with probability at most $1/500$. The empirical $97$th percentile gives constant-factor estimates simultaneously for all pairs by Chernoff and a union bound. Store the vectors and query pairs as needed.
+\newpage
+\section{The first elimination levels}
+Fix $J=\lceil6000 h\rceil$. Run Section 5 for $J$ levels or until fewer than $100$ vertices remain. Use the walk construction of Section 6 at every level. Split each original edge \emph{once} into $\lceil C_3 KJ\rceil$ equal parallel copies at the start. The number of multiedges never increases. Write
+\[
+ M_0=O(mK h),\qquad \alpha=(C_3 KJ)^{-1}.
+\]
+A separate error allowance of order $1/J$ for every sampled graph would cost another factor of $J$ in copies. Instead we bound the sum of the random errors, following the martingale argument of [1, Theorem 3.9] with a shorter horizon.
+
+\subsection*{Keeping the original Laplacian as reference}
+Let $L_0$ be the original Laplacian and $L_i$ the graph on the vertices remaining after $i$ eliminations. In this argument use \emph{exact} block inverses. Let $H_i$ denote the full matrix represented by the first $i$ factors with trailing block $L_i$, so $H_0=L_0$. Let $S_i$ denote the exact Schur complement of $L_i$ onto the next surviving set, and use brackets for zero-padding to the original vertex set. Block multiplication gives
+\[
+ H_{i+1}-H_i=[L_{i+1}-S_i],\qquad [S_i]\preceq H_i.
+\]
+Indeed a change of the trailing quadratic form acts directly on the surviving coordinates. All earlier eliminated energies are nonnegative.
+
+For every current edge $e$, $w_e R_{L_0}(e)\le\alpha$ deterministically. This holds after splitting and is preserved by the path formula and the triangle inequality in the \emph{original} resistance metric. Normalize full matrices by $L_0^{+/2}$ on both sides. Reveal the output edges of a level one at a time, conditional on its chosen block. Each normalized summand $X$ satisfies $0\preceq X\preceq\alpha I$. Its centered increment has norm at most $\alpha$, and
+\[
+ \E[(X-\E X)^2]\preceq\E X^2\preceq\alpha\E X
+\]
+with conditional expectations. Stop starting new levels when $H_i$ leaves the interval $[\tfrac34 L_0,\tfrac54 L_0]$. The predictable variance over each started level is at most $5\alpha I/4$ by the bound on $[S_i]$. Matrix Freedman [6], applied to both signs of this stopped martingale, bounds the probability of an exit by
+\[
+ 2n\exp\!\left(-\frac{(1/4)^2}{2(5J\alpha/4+\alpha/12)}\right)
+       =\exp(-\Omega(K)).
+\]
+The argument uses uncapped walks. Time caps are charged separately.
+
+\subsection*{Installing the polynomial inverses}
+On the good event $H_i$ is connected in the sense of having just the constant kernel, and its Schur complement onto the current vertices equals $L_i$. In particular all current graphs are connected. Use Section 5 with $\eta=1/(100J)$ in each stored block. In the full energy this changes just that block's eliminated term, by at most $\eta x_i^\top L_i x_i$ in absolute value, where $x_i$ is the restriction of $x$. This is at most $\eta x^\top H_i x$. Summing gives a change at most $(5/4)J\eta x^\top L_0x$. Consequently these factors with the final trailing graph still give constant quality.
+\newpage
+\section{Compressing the remaining graph}
+If elimination has already reached fewer than $100$ vertices, aggregate parallel edges and solve the remaining system directly. Otherwise the remaining graph $H$ has $N\le n(99/100)^J\le n/K^{50}$ vertices. It may still have $M_0$ edges. We reduce their number using a connected subsample, adapting the uniform sampling idea of [3].
+
+\subsection*{A small graph for the first sketch}
+Fix any spanning tree of $H$ with its weights unchanged. Add the union of $K$ independent subsets, each retaining edges with probability $q=K^{-11}$ independently. Count each multiedge at most once in this union with the tree. Call the result $B$. With failure $\exp(-\Omega(K))$,
+\[
+ |E(B)|=O(N+M_0/K^{10}+K),\qquad
+ \sum_{e\in H}\min\{1,w_eR_B(e)\}\le 4N/q .
+\]
+The first bound follows by scalar concentration. For the second, take just one subset plus the tree. Fix all choices except the inclusion of a non-tree edge $e$. If $t$ is its conductance times the resistance when it is absent, then the value on inclusion is $t/(1+t)$ by the rank-one inverse formula. Since $\min(1,t)\le2t/(1+t)$, the expected capped value is at most $2/q$ times the expected leverage counted only on inclusion. This also holds for the fixed tree edges. Sum and use the leverage trace bound. Markov's inequality gives a success probability of at least $1/2$ per subset. Adding edges decreases resistance, so the union fails with probability at most $2^{-K}$.
+
+Sketch $B$ as in Section 6. Increase the estimates by an absolute factor to get upper bounds within a constant factor. For every edge of $H$ query the resulting resistance, multiply by its weight and cap at one. These bound its leverage in $H$, since $B$ is a subgraph. Thin $H$ independently using these bounds and accuracy $1/10$. The result $H_0$ satisfies
+\[
+ L_{H_0}\approx_{1/10} L_H,\qquad |E(H_0)|=O(NK^{12})
+\]
+with the stated high probability. Again we can replace the trailing energy by this approximation, multiplying the overall quality by a constant.
+
+\subsection*{Cost of compression}
+For the sketch of Section 6 on $D$ edges and $N$ vertices, Section 10 gives build and probe work $O((D+N)K^5)$ and depth $O(K^2 h)$, including all $O(K)$ probes. Aggregate parallel edges before the solves. Querying one pair by sorting the $O(K)$ values costs $O(Kh)$ work and $O(h)$ depth using parallel merge sort [5]. All queries can run concurrently. Hence the total for the sketch, all queries and thinning here is
+\[
+ O\big((N+M_0/K^{10}+K)K^5+M_0 K h\big)=O(mK^2 h^2)
+\]
+in work and $O(K^2h)$ in depth. The additive $K$ is absorbed since this case has $n\ge100 K^{50}$.
+
+To find the tree, repeatedly take each component's least outgoing edge under one fixed strict ordering. Scan grouped adjacency lists to get vertex candidates, then sort the $N$ candidates by component and reduce. The chosen edges form a forest, with each component of the directed choices ending in a mutual pair. Break those ties and pointer-double. The number of components at least halves per phase. This costs $O(M_0 K+N K^3)$ work and $O(K^2)$ depth including initial sorting [5].
+\newpage
+\section{The remaining elimination levels}
+Start with $H_0$ from Section 8 and build one more resistance sketch, this time for $H_0$. Use it for all subsequent levels. There are at most $d_*=O(K)$ levels by geometric shrinkage. Choose a deterministic upper bound $d_*$ and set $\eta=1/(100d_*)$ for the whole remainder.
+
+\subsection*{Keeping the edge counts small}
+At level $i$ with $N_i$ vertices and graph $H_i$, choose a block as below. Split each edge into $\lceil C_4 K/\eta^2\rceil=O(K^3)$ equal copies. Use independent terminal walks to approximate the Schur complement to accuracy $\eta$. Then thin the result independently to accuracy $\eta$, using the fixed sketch for resistance estimates.
+
+To justify reuse, on the event of all earlier accuracies, the current Laplacian is within $2i\eta$ in the exponent of the exact elimination of $H_0$ onto its vertices. This follows by Schur monotonicity and transitivity, for \emph{any} surviving set. The walk result has only $\eta$ additional error. Since exact elimination preserves resistances, estimates from $H_0$ still suffice up to a fixed factor. Section 6 controls all pairs simultaneously, including adaptively chosen ones. Enlarge the estimates by a constant and use the new edge weights to obtain leverage upper bounds within a constant factor. The leverage sum then gives $O(N_{i+1} K^3)$ edges after thinning. The sketch, walk and thinning failure probabilities sum to $\exp(-\Omega(K))$, using fresh walk and thinning randomness conditional on the past.
+
+Each input to a level thus has $O(N_iK^{12})$ edges, including the initial level. During a level there are at most $O(N_iK^{15})$. The polynomial inverse of Section 5 uses error parameter $\eta$. The total spectral loss in the exponent is at most $4d_*\eta$ for these levels, including walks and thinning.
+
+\subsection*{Ensuring fast triangular solves}
+Let $d_i(v)$ count the incident multiedges before splitting. At level $j$ only allow a vertex $v$ into the eliminated set $F_j$ if
+\[
+ d_i(v)\le C_5 K^{14} 2^{j-i}\qquad(0\le i\le j).
+\]
+For each $i$ the number violating its test is $O(N_i/(C_5 K^2 2^{j-i}))$ by the edge bound. Since $N_i\le 2^{j-i}N_j$, summation leaves at least $3N_j/4$ eligible. The final constant-size set automatically satisfies the same bounds after increasing $C_5$.
+
+A product on the rows of $F_i$ takes depth $O(h)$ by the current-degree test. Thus $Z_i$ costs $O(h^2)$ depth. This also bounds the depth per level for back substitution. In the forward direction each level sends contributions from its block to later vertices. Pre-group the entries by source level $i$, destination vertex $v$ and destination level $j$. As soon as a block is ready, start all its separate reductions. Each takes depth $O(h+j-i)$ by the history test. Start consecutive blocks $C_6 h^2$ time units apart. Every contribution is ready by its destination's start, and the at most $d_*$ partial sums there can be combined in $O(h)$ depth. Thus both triangular solves together have depth $O(K h^2)$.
+\newpage
+\section{Work and depth accounting}
+Here are implementation details for a self-contained cost bound. Write $g=\log(2h)$. All data structures are flat sorted arrays. Sorting $D$ records uses $O(D\log(2D))$ work and $O(\log(2D))$ depth [5]. Segmented scans take linear work and logarithmic depth. All lists have length at most $(mK)^{O(1)}$, hence logarithmic depth at most $O(K)$.
+
+\subsection*{A direct build for the two resistance sketches}
+Run Section 7 to completion on any connected graph with $D$ edges, now taking $J'=O(K)$ to bound the number of levels. The proof is unchanged with $J'$ in place of $J$. There are $O(DK^2)$ multiedges. One such build costs $O(DK^5)$ work and $O(K^2 h)$ depth by the sampling details below. An application uses $O(Kh)$ sparse products and costs $O(DK^3h)$ work and $O(K^2h)$ depth. Build just once per sketch. Conditional on a good build the $O(K)$ independent probes run in parallel. This proves the sketch cost used in Section 8, without needing a solver as a black box.
+
+\subsection*{Parallel implementation of a level}
+For $M$ multiedges, the $O(K)$ parallel trials in Section 5 take $O(MK)$ work and $O(K)$ depth after sorting by endpoint. We give two schedules for the same walks. For each source, group its outgoing probabilities by dyadic size, ignoring masses below $2^{-C_7K}$. There are $O(K)$ buckets per source. Sort, scan and form prefix sums of bucket masses. This preparation fits $O(MK)$ work and $O(K)$ depth.
+
+Choose a bucket proportional to its mass by binary search. Inside it propose a uniform index up to the next power of two, rejecting padding, then accept an entry with probability equal to its probability divided by the bucket's upper endpoint. Retry within that bucket, with success probability at least $1/4$. Each attempt costs $O(K)$ work and $O(h)$ depth, including forming a dyadic random number from $O(K)$ fair bits by parallel addition. The geometric exit bound from $F$ and this constant acceptance bound imply exponential tails for each extended walk's attempt count. Independent walks thus take $O(M+K)$ total attempts and $O(K)$ maximum attempts except with probability $\exp(-\Omega(K))$. In the first $J$ levels check the aggregate number of active attempts by reduction before each step and abort if the budget would be exceeded. This uses $O(MK)$ work and $O(K^2)$ depth, since $M$ here is the initial split edge budget and $M\ge K$. For the sketches and Section 9 simply budget $O(K)$ attempts per walk. This uses $O(MK^2)$ work and $O(Kh)$ depth. Abort on any length overflow.
+
+\lead{Randomness}For scalar choices other than the dyadic marking in Section 5, truncate uniform inputs to $C_8K$ bits. For a given comparison interval the discrepancy is at most $2^{-C_8K}$ per endpoint. Couple to ideal decisions over the polynomially many operations, also accounting for ignored tiny masses. This costs $\exp(-\Omega(K))$ in failure probability. In Section 8 sample the union directly with probability $1-(1-q)^K$ per edge. On the successful coupling all reweightings use the original probabilities.
+
+\lead{Other caps}Enforce all size bounds before allocating the next array. Abort on invalid arithmetic or a missing required block. A bad setup can only cause a rejection or give a candidate that still passes the deterministic sign certificate.
+\newpage
+\section{Putting the costs together}
+We count a build separately from all later applications. In the sharper construction each observation has one build on its current graph and at most two auxiliary builds. The latter supply $O(K)$ independent probe vectors each. All probes on the same graph run concurrently.
+
+\subsection*{One observation}
+The first $J$ levels have $O(mK h)$ edges per level. With Section 10, their setup uses $O(mK^2 h^2)$ work and $O(K^2 h)$ depth. Each block inverse needs $O(\log(2J))=O(g)$ sparse products. Storing grouped lists during construction makes each product linear work and $O(K)$ depth. Thus an application over these levels costs $O(mK h^2g)$ work and $O(K h g)$ depth.
+
+Section 8 costs $O(mK^2 h^2)$ work and $O(K^2 h)$ depth once. The second sketch, in Section 9, costs $O(N K^{17})$ work and $O(K^2 h)$ depth. Here $N\le n/K^{50}$. Each remaining level uses at most $O(N_i K^{20})$ work for setup or application, by the edge counts of Section 9, the sorting and walk bounds of Section 10 and the $O(Kh)$ cost per queried pair. Since $\sum_i N_i=O(N)$, all this work fits $O(m)$. Each such setup level needs $O(Kh)$ depth. The degree tests are parallel over earlier levels, and the history for a surviving vertex can be stored by its original index. A final sort groups the reductions for triangular solves.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Cost item}&\textbf{Count per observation}&\textbf{Work per item}&\textbf{Depth per item}\\
+\midrule
+Setup, including sketches&$1$&$O(mK^2h^2)$&$O(K^2h)$\\
+Full application&$32K$&$O(mK h^2g)$&$O(K h^2)$\\
+All vector arithmetic outside solves&$1$&$O(mK^2)$&$O(K^2)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The last row includes reading random bits, evaluating the triangle wave, checking the residual and updating weights. Tree verification and a fallback tree fit the total budget by the component algorithm of Section 8. All capped exceptional probabilities are $\exp(-\Omega(K))$ after a union bound, taking the constants large enough. The same estimates apply conditional on any earlier observations.
+
+\subsection*{Total for one tree}
+Multiply the table by $R=4K$. The resulting upper bounds are
+\[
+ \boxed{\quad O(m K^3 h^2 g)\ \text{work},\qquad O(K^3 h^2)\ \text{depth}.\quad}
+\]
+There are $O(K)$ builds including auxiliary systems and $O(K^2)$ applications counting every probe separately. In fact the first factors give bounds $[0.7375,1.2625]$ relative to the original energy by Section 7. The additional loss in the exponent is at most $0.1+0.04$, or $0.24$ even including Section 14's extra approximation. Thus the inverse lies between $\tfrac12 L^+$ and $2L^+$ on zero-sum inputs. The main loop uses at most $4K\cdot32K=128K^2$ applications, in addition to the sketch probes.
+
+\lead{Simpler option}One can also use the direct build from Section 10 on the entire graph. For its setup use the aggregate work cap for the first $J'$ levels. Then the setup costs $O(mK^4)$ work and $O(K^3)$ depth per observation. This recovers the first line in Section 1 with one build per observation, using the same arithmetic model as the sharper construction.
+\newpage
+\section{A finite-precision version}
+For completeness, the direct construction also gives $m\,\poly(K)$ bit work and $\poly(K)$ bit depth. We give this argument separately because exact rational evaluation of an entire hierarchy could create large denominators. Use the last paragraph of Section 11, without resistance sketches or thinning.
+
+\subsection*{Constructing the hierarchy}
+Round each conductance down to the grid $\Delta=2^{-K^3}$ after the initial split and after every walk. On capped paths each new conductance before rounding is between the current minimum divided by $O(K)$ and the current maximum. There are $O(K)$ levels and the initial split has $O(K^2)$ copies. By induction the minimum stays above $2^{-O(K\log K)}$ even allowing a factor two per rounding. The maximum is at most $4^{4K}$. Thus the relative rounding loss is bounded by $\rho=2^{-K^2}$ for sufficiently large $K$. A single path calculation uses at most $O(K)$ rational summands with $O(K^3)$ bits each and can be done exactly before rounding. All degree sums use the common grid.
+
+Here is a way to handle rounding even on the uncapped probability space of Section 7. In the analysis alone, keep an output unrounded if rounding would violate the relative bound. It agrees with the implementation up to a cap failure. Use the initially rounded Laplacian as reference. Leverage domination persists because rounding only decreases output weights. Conditional means now lie between $(1-\rho)S_i$ and $S_i$. Consequently the martingale proof still works for centered increments, with accumulated normalized drift at most $5J'\rho/4$ before stopping. Use threshold $1/8$ for the martingale in place of $1/4$. This preserves constant quality, including the initial rounding. Couple discrete choices as in Section 10. All comparisons for constructing these graphs use rational arithmetic on $\poly(K)$ bits.
+
+\subsection*{Applying the hierarchy}
+Use $X^{-1}$ and $Y$ to implement the polynomial of Section 5 as $\sum_{r=0}^d(-X^{-1}Y)^r X^{-1}$. Invert the constant-size grounded bottom block exactly. For a fixed good hierarchy every scalar coefficient in an application has magnitude at most $2^{\poly(K)}$, by the grid bounds and constant-size determinants. The remaining circuit consists of additions and multiplications by these fixed coefficients. The direct build has slack in the bounds $\tfrac12,2$ of Section 3 even with the drift above.
+
+The circuit through all iterations of an observation has $\poly(K)$ layers. The triangle wave is $1$-Lipschitz and can be evaluated exactly on dyadics. Each layer increases the maximum error by at most a factor $2^{\poly(K)}$ plus a grid error. Starting from bounded inputs, both magnitudes and accumulated error amplification are at most $2^{\poly(K)}$. Hence a sufficiently fine fixed dyadic grid with $\poly(K)$ bits keeps the final edge error below $2^{-8K}$. Reconstruct the last edge vector from rounded potentials and perform the tests in Section 3 exactly. Allow a factor two of slack in the iterate cap, and abort on size overflow. On good runs the residual bound still holds. On other runs the certificate still protects the signs. This proves the bit claim without assigning the sharper arithmetic exponents to bit operations.
+
+\lead{Scope}The capped sampler has a deterministic resource bound. The exact sampler uses Section 4 on rare events, so its bound holds in expectation and with high probability. Neither bound estimates practical constants.
+\newpage
+\section{Saving a full logarithm on dense graphs}
+There is a useful additional tradeoff when $n\ge K$. For any fixed integer $t\ge 2$ let $b=\lceil K^{2/t}\rceil$. We can instead achieve
+\[
+ \boxed{\quad O_t(mK^2+nK^4 b h^2 g)\ \text{work},\qquad O_t(K^3h^2)\ \text{depth}.\quad}
+\]
+This still takes $O_t(K)$ builds and $O_t(K^2)$ individual applications. In particular for \emph{any fixed} $\gamma>0$, if $m\ge nK^{2+\gamma}$, choose $t>2/\gamma$. The work is then $O_\gamma(mK^2)$. For simple graphs the density condition already ensures $n\ge K$.
+
+\subsection*{A high-probability bound for a single subsample}
+Fix a connected weighted graph $J$ with a fixed spanning tree and $M$ other edges. Take a uniform random order of the latter and let $B_j$ contain the tree and the first $j$ edges. For $1\le k\le M$, except with probability $\exp(-\Omega(K))$,
+\[
+ Z_k:=\sum_{e\in J}\min\{1,w_e R_{B_k}(e)\}
+       \le C_9 (n+K)M/k .
+\]
+We include the proof to avoid a factor of $K$ for independent repetitions. Let $X_j$ be the leverage of the $j$th edge in $B_j$. Sum over $\lfloor k/2\rfloor<j\le k$. In reverse order, given the unordered prefix of length $j$ and all later edges, the removed edge is uniform among $j$ edges. Its conditional expected leverage is at most $(n-1)/j$. Since $0\le X_j\le1$, iterating the bound $\ee^x\le1+(\ee-1)x$ on $[0,1]$ gives
+\[
+ \PP\Big\{\sum_j X_j>10(n+K)\Big\}\le \exp(-\Omega(K)).
+\]
+
+In forward order write $p_j=\E[X_j\mid B_{j-1},\text{ earlier order}]$. By the rank-one formula in Section 8 and the leverage trace identity,
+\[
+ p_j\ge \frac{Z_{j-1}-(n-1)}{2M}.
+\]
+Also $\E[\exp(-X_j)\mid\text{past}]\le\exp(-(1-\ee^{-1})p_j)$. Multiplying these conditional inequalities gives
+\[
+ \PP\Big\{(1-\ee^{-1})\sum_j p_j-\sum_j X_j>K\Big\}\le\ee^{-K}.
+\]
+If $Z_k>C_9(n+K)M/k$, then all $Z_{j-1}\ge Z_k$ by monotonicity. The lower bound for $\sum_j p_j$ contradicts the two high-probability inequalities when $C_9$ is large enough. This proves the claim.
+
+\subsection*{Nested graphs for one observation}
+Use one fixed original spanning tree and randomly order the $M=m-n+1$ other edges. For $0\le i\le t$ let $G_i$ contain the tree and the first $\lceil M/b^{t-i}\rceil$ other edges. If $M=0$ return the unique tree. Conditional on the unordered $G_i$, the preceding non-tree subset is uniform. Hence the sum of capped resistances of edges of $G_i$ measured in $G_{i-1}$, multiplied by their respective weights before capping, is $O(nb)$ simultaneously for every step. The order can be generated by sorting independent $O(K)$-bit keys, rejecting ties.
+\newpage
+\section{Building the dense-graph preconditioner}
+Start with $\widehat G_0=G_0$. Given $\widehat G_{i-1}\approx_{1/10}G_{i-1}$ in Laplacian order, sketch $\widehat G_{i-1}$ using the solver of Section 11 and the independent sign probes of Section 6. The resulting resistance estimates, enlarged by a constant, upper bound resistances in $G_{i-1}$ within a constant factor. For every edge of $G_i$ multiply this estimate by its weight and cap at one. These are valid leverage upper bounds in $G_i$, with sum $O(nb)$ by Section 13.
+
+Apply independent thinning to $G_i$ at accuracy $1/10$. This gives $\widehat G_i$ with $O(nbK)$ edges. Accuracy does not accumulate over the steps because each thinning uses the actual edges and weights of $G_i$. At the end use the factors for $\widehat G_t$ as the preconditioner for the original weighted graph. All products by $A$ and $A^\top$ in Section 3 still use the original edges.
+
+\subsection*{Accounting for the extra systems}
+For $D$ edges a build and $O(K)$ parallel probes now cost $O(DK^2h^2g)$ work and $O(K^2h)$ depth by Section 11. The first system has $D=O(n+m/K^2)$ and all subsequent systems have $D=O(nbK)$. Charge the last system for $O(K)$ sequential applications instead of parallel probes, with depth $O(K^2h^2)$ in total.
+
+For each queried pair use linear-work sequential selection on its $O(K)$ squared differences. For example the median of medians of groups of five gives the recurrence $T(s)\le T(\lceil s/5\rceil)+T(7s/10+O(1))+O(s)$. Run these selections in parallel across pairs. Since the prefixes grow geometrically up to rounding, their total edge count is $O(m+tn)$. Thus sorting, querying, thinning and the original-edge vector operations fit $O_t(mK)$ work per observation. The fixed tree need be found only once. Adding the system costs and multiplying by $4K$ proves the bound of Section 13.
+
+\lead{A second tradeoff}Taking $b=2$ and $t=\lceil2\log_2 K\rceil$ gives $O(mK^2+nK^4h^3g)$ work and $O(K^3h^2)$ depth. Here $O(h)$ sketch stages each cost $O(K^2h)$ depth per observation. The counts increase to $O(Kh)$ builds and $O(K^2h)$ applications. The fixed-$t$ result avoids this increase.
+
+\subsection*{Checks on the sampling identity}
+For a triangle with all weights one, a specified sign vector with two positive signs has probability
+\[
+ \frac{(1+a)^2+2(1+a)(1-a)}{24}=\frac4{25}.
+\]
+This is the determinant of the corresponding affine piece divided by eight. The posterior odds for the tree using both positive edges against either other tree are $4:1$. These two quantities check the direction of the Jacobian and the weight update separately.
+
+More generally, exact enumeration on small graphs checks each sign probability and its corresponding vector of posterior weights against explicit spanning trees. The companion script also tests numerical inversion. These checks address the sampling identity and its implementation. They do not establish the asymptotic solver bounds.
+\newpage
+\section{Where the two logarithms come from}
+The two factors of $K$ in the application count have different sources. One is statistical and the other is numerical. It is useful to distinguish limitations of the particular method from limitations of the sampling problem.
+
+\subsection*{Recovering a hidden tree from these signs}
+Take $r$ otherwise disjoint triangles sharing one articulation vertex, so $m=3r$. A uniform tree chooses independently which edge to omit from each triangle. On a tree edge one observation can be generated by returning $+1$ with probability $a$ and using a fair coin otherwise. Off the tree always use a fair coin.
+
+In any triangle there is probability $(1-a)^{2R}$ that both tree edges used fair coins in every observation. This event is independent of the hidden choice. Conditional on it, the signs provide no information at all about that choice. Even revealing which triangles have this property and the true choices on all other triangles gives probability of complete recovery at most
+\[
+ \left(1-\tfrac23(1-a)^{2R}\right)^r .
+\]
+Therefore complete recovery with probability $1-\eps$ requires $R=\Omega(\log(m/\eps))$ in this observation model. This is a statement about decoding the latent sample. It gives no lower bound for unrestricted uniform spanning tree generation.
+
+\subsection*{Inverting the triangle wave}
+Even with exact $P$, the plain fixed-point iteration can take $\Omega(K)$ steps for the residual tolerance of Section 3. On a bridge the projection acts as the identity on that coordinate. If $1/4\le\bar u_e\le3/8$, the scalar iterates stay in the positive half and satisfy
+\[
+ y_{k+1}=\bar u_e-a y_k,\qquad
+ |(1+a)y_k-\bar u_e|=a^{k+1}\bar u_e,\qquad y_0=\bar u_e .
+\]
+This only explains the cost of that iteration and that accuracy requirement. In particular the bridge coordinate itself could be inverted directly.
+
+\subsection*{References}
+{\small
+\linkref{[1]}{https://arxiv.org/pdf/2304.14345}{S. Sachdeva and Y. Zhao. \emph{A Simple and Efficient Parallel Laplacian Solver}.}
+The direct bound uses Lemma 3.2 and Theorems 3.9--3.10. The walk and martingale arguments adapt Algorithm 4 and Sections 4--5.
+\linkref{[2]}{https://arxiv.org/abs/0803.0929}{D. A. Spielman and N. Srivastava. \emph{Graph Sparsification by Effective Resistances}.}
+\linkref{[3]}{https://arxiv.org/abs/1408.5099}{M. B. Cohen, Y. T. Lee, C. Musco, C. Musco, R. Peng and A. Sidford. \emph{Uniform Sampling for Matrix Approximation}.}
+\linkref{[4]}{https://arxiv.org/abs/1004.4389}{J. A. Tropp. \emph{User-Friendly Tail Bounds for Sums of Random Matrices}.}
+\linkref{[5]}{https://epubs.siam.org/doi/abs/10.1137/0217049}{R. Cole. \emph{Parallel Merge Sort}.}
+\linkref{[6]}{https://arxiv.org/abs/1101.3039}{J. A. Tropp. \emph{Freedman's Inequality for Matrix Martingales}.}
+}
+\end{document}

@@ -1,0 +1,323 @@
+% A single-file article. Run pdflatex matching-by-parity-self-contained.tex
+% once. The standard LaTeX article class is the only dependency.
+% There are no package imports, external figures, bibliography files or links
+% needed to compile the note or to follow the proof.
+\documentclass[11pt,a4paper]{article}
+\setlength{\textwidth}{168mm}
+\setlength{\oddsidemargin}{\dimexpr21mm-1in\relax}
+\setlength{\evensidemargin}{\oddsidemargin}
+\setlength{\topmargin}{\dimexpr10mm-1in\relax}
+\setlength{\headheight}{6mm}
+\setlength{\headsep}{5mm}
+\setlength{\textheight}{254mm}
+\setlength{\footskip}{10mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.3em}
+\raggedbottom
+\makeatletter
+\def\ps@note{%
+  \def\@oddhead{\vbox{\hbox to\textwidth{\sffamily\footnotesize
+    \textbf{BIPARTITE MATCHING}\hfil Deterministic parallel algorithms}%
+    \vskip 4pt\hrule height .35pt}}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\vbox{\hrule height .35pt\vskip 5pt
+    \hbox to\textwidth{\sffamily\footnotesize\pagecaption\hfil\thepage}}}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\newcommand{\pagecaption}{The matching algorithm}
+\newcommand{\heading}[1]{\par\addvspace{9pt}{\large\bfseries #1\par}\nobreak}
+\newcommand{\lead}[1]{\textbf{#1.}\enspace}
+\newcommand{\adj}{\mathop{\rm adj}\nolimits}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\bits}{\log_2(2n)}
+\newcommand{\done}{\unskip\nobreak\hfill\(\rule{5pt}{5pt}\)}
+\begin{document}
+\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{3pt}
+{\LARGE\bfseries Bipartite matching from the lowest set bit\par}
+\vspace{2pt}
+\lead{Theorem} For each fixed integer \(a\ge0\), a deterministic algorithm finds a minimum-cost
+perfect matching in \(K_{n,n}\) with integer costs of magnitude at most \(n^a\) in polynomial work
+and \(O(\log^3(2n))\) bit depth. \emph{Any nonzero integer kernel vector of the matrix below suffices.}
+
+Here \(K_{n,n}\) has all pairs between two sets of \(n\) vertices. A perfect matching is a
+permutation \(\pi\) pairing each left vertex \(u\) with one distinct right vertex \(\pi(u)\).
+
+For maximum cardinality, pad the smaller side with isolated vertices. Charge zero for original
+edges and one for other pairs. Every matching extends to a permutation, so keeping the original
+edges of a cheapest permutation gives a maximum matching.
+
+\heading{1\quad Force a tie in every row}
+Assume \(n\ge1\). Subtract the minimum cost from every entry, shifting all permutation
+costs equally. Denote the new costs by \(w_{uv}\). Let \(D\) be the smallest power of two
+greater than \(n(n-1)\). Give each \(u\) a block of \(D\) consecutive rows and each \(v\) a
+block of \(D+1\) consecutive columns. Number both globally from one. Put \(R=nD\), \(N=n(D+1)\) and
+\[
+ p(r,c)=rc+\min(r,c),\qquad P=p(R,N),\qquad M=nP+1,\qquad
+ A_{rc}=2^{M w_{uv}+p(r,c)} \quad (r\in u,\ c\in v).
+\]
+Take a nonzero integer vector \(x\) with \(Ax=0\) as in Section 4. Let \(\ell(b)\) count trailing
+zeros of \(|b|\) in binary. Ignore zero coordinates of \(x\). In each row mark all columns minimizing
+\[
+              h_r(c)=\ell(A_{rc}x_c)=M w_{uv}+p(r,c)+\ell(x_c).
+\]
+Each row has a nonzero term since \(A_{rc}>0\). It has at least two marks, since a unique
+minimum would leave one odd term in a zero sum after division by \(2^{\min_c h_r(c)}\).
+
+\heading{2\quad Turn ties into a perfect matching}
+If all marks in a row of \(u\) lie in one block \(v\), produce one copy of \(uv\). Discard other rows.
+The following observation controls both the losses and the degrees.
+\[
+ p(r+1,c)-p(r,c)=c+{\bf 1}_{\{c>r\}}\quad\hbox{is strictly increasing in }c.
+\]
+For scores \(p(r,c)+b_c\) on a fixed set of columns with fixed offsets, once a smaller column
+ties or beats a larger one it strictly beats it in every later row. Thus every later minimizer
+lies weakly to the left of every earlier one. \emph{At most one row has minima on both sides of any given gap.}
+
+\lead{Few discards} In a row block the offsets \(M w_{uv}+\ell(x_c)\) are fixed. Each discarded
+row crosses a distinct block boundary, so at most \(n-1\) rows per left vertex are lost.
+
+\lead{Bounded degrees} For copies ending at \(v\), marks remain minima within block \(v\).
+The cost term is constant across that block in each row. Thus the observation applies across
+\emph{all} rows with offsets \(\ell(x_c)\). Each copy crosses a distinct gap among the \(D+1\)
+columns of \(v\), so its degree is at most \(D\). Each left vertex has only \(D\) rows.
+There are at least \(nD-n(n-1)>(n-1)D\) copies.
+
+\lead{Halving} Pair incident copies at each vertex, leaving at most one unpaired. Join paired
+copies by links. Each copy has at most one link from each side, so the components are paths
+or cycles with alternating link types. All cycles are even, including double links. Color each
+component alternately and keep the larger color class overall. At least half survive.
+Each pair contributes one, so degree \(d\) falls to at most \(\lceil d/2\rceil\).
+After \(\log_2 D\) rounds all degrees are at most one and more than \(n-1\) copies remain.
+They form a perfect matching \(\pi\).
+
+\heading{3\quad Why the cost is optimal}
+Every right block \(v\) received a copy, so its price \(q_v=\min_{c\in v,\,x_c\ne0}\ell(x_c)\)
+is finite. In a row \(r\) producing \(u\pi(u)\), compare a mark \(c\) with a column \(j\)
+attaining \(q_v\) in any block \(v\). Since \(0\le p\le P\),
+\[
+ M w_{u,\pi(u)}+q_{\pi(u)}\ \le\ h_r(c)\ \le\ h_r(j)\ \le\ M w_{uv}+q_v+P .
+\]
+Set \(v=\sigma(u)\) for any permutation \(\sigma\) and sum over \(u\). Every price occurs once
+on each side. Thus the total costs satisfy \(w(\pi)-w(\sigma)\le nP/M<1\).
+Integrality proves optimality.\done
+
+\clearpage
+\renewcommand{\pagecaption}{An explicit kernel vector}
+\heading{4\quad Computing a kernel vector from first principles}
+Let \(A\) be any \(R\)-by-\(N\) integer matrix with \(1\le R<N\).
+The construction uses only addition, subtraction, multiplication and tests for zero.
+All polynomial computations use a single variable \(t\).
+
+\lead{Why a dependence exists} More vectors than coordinates are dependent over the rationals.
+Indeed, with zero coordinates this is immediate. Otherwise, if some vector has nonzero first
+coordinate, subtract a suitable multiple of it from each other vector to clear that coordinate.
+The remaining vectors still outnumber the remaining coordinates. A dependence among the
+modified vectors expands to one among the originals. If the first coordinate was zero throughout,
+just drop it. This proves the assertion by induction. Applied to the columns, and clearing
+denominators, it gives \(Az=0\) for some nonzero integer \(z\). We use \(z\) only in the proof.
+
+\lead{The one identity we need} Define the determinant of a square matrix \(B\) by summing
+\(\prod_i B_{i,\sigma(i)}\) over permutations \(\sigma\), with sign \((-1)^s\) for \(s\)
+inversions (pairs \(i<j\) with \(\sigma(i)>\sigma(j)\)). The empty determinant is one.
+An adjacent swap changes the inversion count by one. Swapping positions at distance \(h\)
+takes \(2h-1\) adjacent swaps, so it reverses the sign. Equal rows therefore give determinant
+zero by pairing permutations that exchange their chosen columns.
+
+Write \(B_{\widehat i,\widehat j}\) for deletion of row \(i\) and column \(j\).
+Grouping the sum by \(\sigma(i)=j\) gives expansion along row \(i\) with cofactors
+\(C_{ij}=(-1)^{i+j}\det B_{\widehat i,\widehat j}\). Indeed, moving the chosen row and
+column to the front uses \(i-1+j-1\) adjacent swaps. For the adjugate \(\adj B=C\tr\) we get
+\[
+                        B\,\adj B=(\det B)I .
+\]
+Entry \((i,j)\) expands the determinant with row \(j\) replaced by row \(i\), which is zero
+if \(i\ne j\). Here \(\mathsf T\) denotes transposition.
+This proof works over any commutative ring, including the truncated polynomials used below.
+
+\lead{Which vector to take} Let \(I\) denote the identity matrix. Set \(G=A\tr A\), \(B=I+tG\), and write
+\[
+        d(t)=\det B,\qquad H(t)=\adj B=\sum_{j=0}^{N-1}H_jt^j .
+\]
+The degree bound follows because a cofactor has order \(N-1\). Let \(k\) be the largest index
+with \(H_k\ne0\), which exists since \(H_0=I\). Before truncation, comparing coefficients
+of \(t^{k+1}\) in \(BH=dI\)
+gives \(GH_k=\lambda I\) for a scalar \(\lambda\). Multiplying on the left by \(z\tr\) gives
+\(0=\lambda z\tr\), so \(\lambda=0\). Take the first nonzero column \(x\) of \(H_k\).
+Then \(\sum_r (Ax)_r^2=x\tr Gx=0\), hence \(Ax=0\).
+
+\lead{How to obtain all coefficients in parallel} From now on discard terms of degree at least \(N\)
+after each operation. Higher terms can never affect lower ones, so no coefficient of \(H\)
+is lost. For a scalar or square matrix \(U\) with zero
+constant term, \(U^N=0\) in this arithmetic. Consequently, for \(h=\lceil\log_2 N\rceil\),
+\[
+    (I-U)^{-1}=\sum_{j=0}^{N-1}U^j
+              =\prod_{j=0}^{h-1}(I+U^{2^j}).
+\]
+Multiplying the product by \(I-U\) gives \(I-U^{2^h}=I\). Thus repeated squaring and a
+balanced product tree implement every inverse used here. In the scalar case \(I=1\).
+
+For \(i=1,\ldots,N\), let \(B_i\) be the submatrix of \(B\) on rows and columns
+\(i,\ldots,N\). In parallel compute \(S_i=B_i^{-1}\) by the formula with \(U=I-B_i\).
+Write \(d_i=\det B_i\) and \(d_{N+1}=1\). Each \(d_i\) has constant term one.
+The adjugate identity gives \(d_i S_i=\adj B_i\). Its top left entry yields
+\[
+       d_i(S_i)_{11}=d_{i+1},\qquad
+       F=\prod_{i=1}^{N}(S_i)_{11}=\frac{1}{d_1},\qquad
+       \fbox{\(H=F^{-1}S_1\pmod {t^N}\)} .
+\]
+The middle equality telescopes. Every scalar with constant term one is invertible here
+by the same geometric series. Compute \(F^{-1}\) with \(U=1-F\). This produces the
+whole adjugate using one parallel family of matrix power series and one scalar power series.
+The determinants in the argument serve only to prove the formula.
+
+\clearpage
+\renewcommand{\pagecaption}{Parallel implementation}
+\heading{5\quad Polynomial work and polylogarithmic bit depth}
+We use Boolean circuits with two-input AND and OR gates and one-input NOT gates.
+Work counts gates and depth counts the longest chain of gates. The circuits are uniform
+in the sense that a machine with \(O(\log(2n))\) working bits can list their gates and wires.
+Polynomial work and polylogarithmic depth in this model give deterministic NC.
+All logarithms below have base two. Put \(b=\bits\). Supply the \(n^2\) costs as signed
+words of \(2+a\lceil b\rceil\) bits, or supply adjacency bits in the cardinality problem.
+
+\lead{Precision} We have \(D=O(n^2)\), \(R,N=O(n^3)\), \(P=O(n^6)\) and \(M=O(n^7)\).
+After shifting, costs lie in \([0,2n^a]\). Thus \(0<A_{rc}<2^L\) with
+\(L=1+2Mn^a+P\), and every entry of \(G\) is at most \(R2^{2L}\).
+In each cofactor of \(I+tG\), the determinant expansion has at most \(N!\) products.
+Each product expands into at most \(2^N\) terms. Every coefficient of every entry of \(H\)
+therefore has magnitude at most
+\[
+    (2NR\,2^{2L})^N < 2^{B_0-1},\qquad
+    B_0=2+N(1+2L+\lceil\log N\rceil+\lceil\log R\rceil).
+\]
+Run all of Section 4's series computations modulo \(2^{B_0}\) as well as modulo \(t^N\).
+Reduction commutes with every sum and product. Read the final residues in
+\([-2^{B_0-1},2^{B_0-1})\) by subtracting \(2^{B_0}\) when the top bit is set. This recovers
+the exact signed coefficients regardless of the sizes of intermediate integer expressions.
+
+\lead{Elementary gates} Balanced binary trees take AND or OR of polynomially many bits in
+\(O(b)\) depth. Testing every possible highest differing bit in parallel compares two words.
+For addition, the carry into bit \(i\) is one precisely if some lower position has two ones
+and the inputs differ at every intervening position. This gives all carries in \(O(b)\)
+depth. Each sum bit is the parity of its inputs and carry, a constant-size operation.
+Negation modulo a power of two complements the bits and adds one.
+
+A balanced tree of additions sums polynomially many words in \(O(b^2)\) depth.
+Multiplication sums shifted partial products in the same depth. Truncate after each operation
+for modular arithmetic. Use enough bits for the full result in ordinary counts and comparisons.
+All word lengths are polynomial. A matrix product of truncated polynomials is just parallel
+sums of products, one sum for each entry and coefficient. It costs \(O(b^2)\) depth.
+
+\lead{Constructing the marks} Find minima and their indices by all pairwise comparisons, with
+index order to break ties when needed. Construct each \(A_{rc}\) by testing each bit position
+against its exponent. Section 4 takes \(O(b)\) successive layers of products, hence \(O(b^3)\)
+depth. Parallel zero tests select \(k\) and \(x\). To select a bit or word at a computed index,
+mask each candidate by equality with its index and take the bitwise OR. Test each position
+for a one with only zeros below it to find \(\ell\). Comparisons find all row minima, retaining
+ties. The extreme marked columns suffice to tell whether the row gives a copy.
+
+\lead{One halving round} Use the original row as each copy's identifier. At each vertex count
+incident surviving copies of smaller identifier to give ranks starting at zero. Pair ranks
+\((0,1),(2,3),\ldots\) when both exist. Let \(J\) be adjacency in the graph of pairs, leaving
+inactive identifiers isolated. Multiply Boolean matrices with AND for product and OR for sum.
+For a power of two \(s\) in \([R,2R)\), compute by repeated squaring
+\[
+                 C=(I\lor J)^s,\qquad E=(I\lor J^2)^s .
+\]
+These test for walks of length at most \(s\), and even walks of length at most \(2s\),
+respectively, by concatenation and padding with identity steps. Connected vertices admit a
+simple path of length below \(R\). By Section 2 all walks between them have the same parity.
+For each active copy \(i\) choose the least \(j\) with \(C_{ij}=1\) and color \(i\) by \(E_{ij}\).
+Count the active copies of each color and keep the larger class, preferring color one on a tie.
+Each Boolean product
+has depth \(O(b)\), so each round takes \(O(b^2)\) and all rounds take \(O(b^3)\).
+
+\lead{Uniformity} Use fixed slots for every index, including inactive copies. The sizes above
+are polynomial for fixed \(a\). A constant number of counters for layer, matrix, entry,
+coefficient, bit and tree position suffice to enumerate the gates and compute their neighbors.
+Each counter uses \(O(b)\) bits. All input-dependent choices use the masks described above.
+This proves the theorem.\done
+\clearpage
+\renewcommand{\pagecaption}{Worked example and historical context}
+\heading{A\quad Worked example with and without a unique optimum}
+Consider two left and two right vertices with costs
+\[
+       w=\left(\begin{array}{cc}0&0\\0&\epsilon\end{array}\right),
+       \qquad \epsilon\in\{0,1\}.
+\]
+For \(\epsilon=0\) both perfect matchings are optimal. For \(\epsilon=1\) only the
+off-diagonal one is optimal. The same argument below works for either input.
+Here \(D=4\), \(R=8\), \(N=10\), \(P=88\) and \(M=177\).
+
+\lead{Choose a convenient kernel vector}
+Set \(x_{10}=0\) for this example. The first nine columns still outnumber the eight rows,
+so Section 4 applied to those columns supplies a nonzero solution. Divide out the largest
+power of two common to its nonzero entries. Now the smallest trailing-zero count is zero.
+
+\lead{Find the marks without solving the system}
+For nonzero coordinates at \(c<j\), the difference \(h_r(j)-h_r(c)\) increases strictly with \(r\).
+Indeed the difference of the \(p\)-terms does so, and the cost difference can only
+increase when we pass from row four to row five. Thus the marks move left across
+\emph{all eight rows}. Each row needs a gap between two nonzero coordinates, and no gap
+can be used twice. With at most nine such coordinates, all nine must be present.
+Each row uses exactly one gap, forcing the following pairs in order.
+\[
+\renewcommand{\arraystretch}{1.23}
+\begin{array}{ccl}
+\hline
+\hbox{Rows}&\hbox{Marked columns}&\hbox{Action}\\
+\hline
+1,2,3   &(8,9),\ (7,8),\ (6,7)          &3\hbox{ copies of }u_1v_2\\
+4       &(5,6)                           &\hbox{discard at the block boundary}\\
+5,6,7,8 &(4,5),\ (3,4),\ (2,3),\ (1,2)  &4\hbox{ copies of }u_2v_1\\
+\hline
+\end{array}
+\]
+
+\lead{Read off the prices}
+In row \(r\) the marks are \(c=9-r\) and \(c+1\). They have the same cost term,
+even at the block boundary since row four belongs to \(u_1\). Hence
+\[
+   \ell(x_c)-\ell(x_{c+1})=p(r,c+1)-p(r,c)=r+{\bf 1}_{\{c<r\}} .
+\]
+Starting at \(\ell(x_9)=0\) gives
+\[
+  \big(\ell(x_1),\ldots,\ell(x_9)\big)=(40,31,23,16,10,6,3,1,0).
+\]
+The two prices are \(10\) and \(0\). Each group of parallel copies is disjoint from the
+other and both endpoints pair copies in the same order. The first round retains two copies
+of each edge, since the unpaired copy belongs to the larger color class. The second retains
+one of each. This recovers the off-diagonal matching for both values of \(\epsilon\).
+
+\heading{B\quad Relation to prior work}
+The following references give context. The proof in Sections 1--5 is independent of them.
+
+\lead{Shared structure}
+Chatterjee, Ghosh, Gurjar, Raj and Thierauf (CGGRT) established the deterministic NC
+result in \emph{Bipartite Matching is in NC} (ECCC TR26-100, 2026). Both approaches use
+rectangular block matrices, encode costs as exponents, and exploit vertex prices and
+integrality to recover an exact optimum.
+
+\lead{What the linear algebra supplies}
+CGGRT use folded polynomial evaluations and vanishing bounds to prove a rank criterion
+and use a determinant degree to recover the optimum value (Sections 3 and 4).
+Kopparty and Saraf give a decision test using multiplicities and Wronskians
+(arXiv:2607.15554). Here a kernel vector exists by dimension for every cost matrix.
+The only job of the power series is to find one. Parity and the ordering of minima
+turn it into edge copies and prices.
+
+\lead{How search works}
+CGGRT use the Fenner--Gurjar--Thierauf reduction through weighted matching values
+(Section 2.4). Here the same copies that certify the degree bounds can be rounded directly.
+This removes the need for a matching oracle, isolation, or an intermediate flow construction.
+
+\lead{Parallel linear algebra}
+Berkowitz gave general division-free circuits for determinants and adjugates over commutative
+rings (\emph{Information Processing Letters} 18, 1984, pp.~147--150). Section 4 derives the
+special computation needed here. We make no claim of historical priority.
+\end{document}

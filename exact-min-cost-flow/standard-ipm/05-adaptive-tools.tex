@@ -1,0 +1,1101 @@
+% Shared tools for adaptive graph algorithms
+% Typeset this paper on its own with pdfLaTeX (three runs).
+\ifdefined\MCFvolume\else
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=.93in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs,enumitem,xcolor}
+\definecolor{ink}{HTML}{17334D}
+\definecolor{link}{HTML}{135B70}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link]{hyperref}
+\hypersetup{hypertexnames=false,bookmarksdepth=2,bookmarksnumbered=true,pdfdisplaydoctitle=true}
+\newcommand{\running}{Parallel minimum-cost flow}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Parallel minimum-cost flow}
+\fancyhead[R]{\small\sffamily\color{ink}\running}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 1pt}
+\setlist{itemsep=3pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{3em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Ot}{\widetilde O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\SC}{\operatorname{SC}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\divg}{\mathcal D}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\pp}{\mathsf P}
+\newcommand{\qq}{\mathsf Q}
+\newcommand{\head}[1]{\par\smallskip\textbf{#1.}\enspace}
+\newcommand{\lab}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cT}{\mathcal T}
+
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\av}{\mathrm{av}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\wh}{\widehat}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\id}{\operatorname{Id}}
+\newcommand{\hit}{\mathrm{hit}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\good}{\mathrm{good}}
+\newcommand{\bad}{\mathrm{bad}}
+\newcommand{\Frob}{\mathrm F}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\KK}{\mathcal K}
+\newcommand{\JJ}{\mathcal J}
+\raggedbottom
+\numberwithin{equation}{section}
+
+
+
+\newcommand{\HYP}{\mathsf H}
+\newcommand{\ones}{\mathbf1}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{\color{ink}#1.}\enspace}
+\newcommand{\N}{\mathcal N}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\extref}[2]{\ifdefined\MCFvolume\ref{#1}\else\textup{#2}\fi}
+\newcommand{\exteq}[2]{\ifdefined\MCFvolume\eqref{#1}\else\textup{(#2)}\fi}
+\newcommand{\Outline}[2]{%
+ \par\noindent\makebox[3.1em][l]{\sffamily\bfseries\ref{#1}}%
+ \hyperref[#1]{#2}\nobreak\hspace{.4em}\dotfill\hspace{.4em}\pageref{#1}\par}
+\newcommand{\FinishArticle}{\end{document}}
+\newcommand{\articletitle}[3]{%
+  \noindent{\small\sffamily\bfseries\color{link}RESEARCH DRAFT\quad / \quad PAPER #1\quad / \quad 12 DECEMBER 2026}\par\vspace{9pt}
+  {\LARGE\bfseries\color{ink}\raggedright #2\par}
+  \vspace{6pt}\noindent\textcolor{link}{\rule{\linewidth}{.6pt}}\par
+  \vspace{4pt}\noindent\textbf{Abstract.} #3\par}
+\hypersetup{pdftitle={Shared tools for adaptive graph algorithms}}
+\begin{document}
+\fi
+\clearpage
+\setcounter{section}{0}
+\renewcommand{\thesection}{A\arabic{section}}
+\renewcommand{\running}{A  /  Adaptive tools}
+\phantomsection\makeatletter\def\@currentlabel{A}\makeatother\label{paper:A}
+\ifdefined\MCFvolume
+  \addcontentsline{toc}{part}{A\space Shared tools for adaptive graph algorithms}
+\fi
+\articletitle{A}{Shared tools for adaptive graph algorithms}{We isolate three tasks that recur in adaptive graph algorithms. The first is deciding when a realized sample may be exposed and when an observation must remain private. The second is sampling an excursion through a specified site without expanding long walks. The third is restoring expansion on surviving vertices after a batch of deletions. We give the probability conventions, the access costs and the parallel implementations used in the companion papers.}
+\medskip
+\noindent\textbf{Result and dependencies.} No companion paper is needed. The central
+statements are Lemmas~\ref{lem:pool}, \ref{a:fork} and \ref{a:reference} for probability and
+scheduling, Lemmas~\ref{a:cov} and \ref{lem:counts} for walk sampling, and
+Lemma~\ref{lem:prune} for parallel refinement.
+\par\bigskip
+{\large\sffamily\bfseries\color{ink}Contents}\par\smallskip
+\begingroup\small
+\setlength{\parskip}{2.5pt}
+\Outline{sec:walktools}{Static primitives and confidence bounds}
+\Outline{a:adaptive}{Conditioning on public and private randomness}
+\Outline{a:walk}{Terminal walks and simultaneous access}
+\Outline{sec:pruning}{Parallel refinement under deletions}
+\endgroup
+\bigskip
+{\large\sffamily\bfseries\color{ink}Proof strategy}\par\smallskip
+\noindent A request can use everything already exposed when a certificate
+holds for every legal next batch. If a cost estimate requires fixing
+the query sequence first, it is necessary to exhibit a comparison
+execution that fixes the sequence without using the relevant private
+coins. Section~\ref{a:adaptive} gives separate statements for these
+cases. The last two sections provide walk and partition primitives.
+Their inputs are weighted graphs and deletion batches, independent
+of the application to minimum-cost flow.
+\vfill
+\noindent\textcolor{link}{\rule{\linewidth}{.4pt}}\par
+{\small\color{ink}Exact-real arithmetic. References beginning with a letter name a paper and
+section. The arguments are research drafts and have not been independently refereed.}\par
+\clearpage
+
+% ---------------- Main argument ----------------
+\section{Static primitives and confidence bounds}\label{sec:walktools}
+All calls in a lifetime use the graph present at its birth, called the
+frozen graph. Added edges have both endpoints designated and are passed
+directly. Before the first deletion of a frozen identifier we designate
+both endpoints. A later occurrence of that identifier is an insertion.
+On the frozen walk space a deleted edge can then occur only as its own
+singleton path. Such a coordinate can be discarded after a comparison.
+Incidence counts count multiplicities. The size \(M\) of a call is
+bounded by a polynomial in the original size \(m\), and \(N=m^{O(1)}\)
+can be used as a common confidence parameter. In all five modules
+a local polynomial is a fixed polynomial in a reduction parameter,
+accuracy reciprocals and \(L_m\), with no dependence on the current
+batch length. In this application all its arguments are polylogarithmic.
+We display powers of the reduction in bounds which will be iterated.
+
+\subsection{Grounded solves and static partitions}
+Let \(Q\) denote a local polynomial and \(L_m=2+\log(2m)\). In the exact-real
+model the following two published static results suffice. Their precision
+and success probabilities matter because a date can contain many small calls.
+
+For a positive definite symmetric diagonally dominant M-matrix \(L\)
+with \(M\) entries and condition number \(\kappa\), we use the
+Peng--Spielman parallel solver~\cite{parallelL}. With success
+probability at least one half it computes an approximation to \(L^{-1}b\)
+within relative energy error \(\epsilon\) in near-linear work and
+polylogarithmic span when \(\log\kappa\) and \(\log(1/\epsilon)\) are
+polylogarithmic. Starting with constant contraction, solve the residual
+again to reduce the energy error geometrically. Ground one vertex of a
+free component and supply the omitted row by balance. A Dirichlet ground
+can also be represented by identifying all grounded vertices. In a connected
+component a path to a ground bounds \(\|L^{-1}\|\) by the square of the
+vertex count divided by the least positive conductance, by Cauchy--Schwarz.
+Twice the maximum weighted degree bounds \(\|L\|\).
+
+For an unweighted simple graph with \(M\) edges and \(\phi\in(0,1)\),
+Chen, Meierhans, Probst Gutenberg and Saranurak~\cite{parallelED}
+give a parallel partition into induced pieces of conductance at least
+\(\phi\) in their internal degrees, cutting at most \(\Ot(\phi M)\) edges
+in \(\Ot(M/\phi^2)\) work and \(\Ot(1/\phi^4)\) span with high probability.
+We discard isolates. Neither operation involves a dynamic graph oracle.
+For parallel edges subdivide once for this call, counting an original
+ID as a crossing if either half crosses. In an induced part put a
+dangling midpoint on the side of its unique neighbor, and choose
+the side of each internal midpoint to charge one half on each
+separated original edge. The cut size is the original internal cut,
+and each new side volume dominates its original internal volume.
+This proves the transfer to multigraphs.
+
+\subsection{Confidence and the cost of the static operations}\label{sec:pool}
+We give a way to use the external parallel theorems literally even when their probability is
+expressed in terms of the size of the graph in a call. For this accounting only, charge each
+static partition its linear size times the local polynomial, and add an allowance \(Q\sqrt m\)
+once per global IPM date. The allowance is shared by the whole algorithm and never appears in
+the outgoing edit counts. Equivalently every local work bound is for the computation on its
+real lists, with the following amplification charged separately.
+
+\begin{lemma}[Static calls of unequal sizes]\label{lem:pool}
+Suppose there are at most \(Q\) dependent stages of simultaneous requests per date, and at
+most \(Q\) distinct conductance settings in a stage. A collection of partition calls of total
+size \(M_0\) can have all its individual crossing and expansion guarantees with global
+polynomial confidence at cost \(Q(M_0+\sqrt m)\) and depth \(Q\). A collection of grounded
+solves needs \(Q(1+M_0)\) work and depth \(Q\).
+\end{lemma}
+\begin{proof}
+Group ready partitions by conductance and by the randomness they are allowed to see. Use a
+separate group for each measurement stage, including its temporary interval patches. This
+gives only \(Q\) groups in a date. Within a group form a disjoint union of the unfinished
+instances, subdividing parallel IDs as in the multigraph reduction above. Delete isolates from
+the call. For total unweighted size \(M'>0\), take \(\max(1,\lceil\sqrt m/M'\rceil)\) disjoint
+copies of that union. The resulting simple graph has at least a constant times \(m^{1/4}\)
+vertices and at most polynomially many. Apply \cite{parallelED}, Theorem 1.1, once.
+Positive-volume pieces cannot mix components, since the required conductance is positive.
+Split away zero-volume parts. For each instance choose the copy with the fewest crossings. The
+sum of these minima is at most the average across the copies, at most \(P_{\rm ED}\varphi M'\)
+on success. Accept the instances with crossing count at most \(2P_{\rm ED}\varphi\) times
+their own size. At least half the volume is accepted. Repeat on the remainder using fresh
+randomness. On any failure of the counted reduction abort this attempt at the final answer.
+There are \(O(\log m)\) stages, the real sizes sum geometrically, and the total padding is
+\(\Ot(\sqrt m)\) in this group. The high probability in the input vertex count of the external
+theorem now implies any fixed polynomial confidence in \(m\). A union bound over a polynomial
+cap on the calls suffices. No cut test for expansion has been assumed. No dummy ID enters a caller graph.
+
+For an SDDM solve use \cite{parallelL}, Theorem 1.2. A simple path to a ground gives a
+polynomial condition number in the physical ranges, or log condition number \(P\) in the
+enlarged numerical ranges of the voltage application. Ground a vertex per component for a free
+Laplacian. Take \(C\log(2m)\) independent trials in parallel with the accuracy increased to
+make the Euclidean residual as small as needed, and choose the least residual. For a grounded
+positive definite \(L\), the energy error is at most \(\norm{b-Lx}/\sqrt{\lambda_{\min}(L)}\).
+Conversely a successful solve with error \(e\) in energy has Euclidean residual at most
+\(\sqrt{\lambda_{\max}(L)}e\). The explicit spectral bounds thus suffice for selection. Solve
+a zero right side directly. On removing a gauge the ungrounded residual is balanced and the
+omitted row is determined by the others. This proves the claimed confidence by independent
+repetition and also permits the exact tree finish when required. Small dense local systems of
+size \(Q\) can instead use elimination.
+\end{proof}
+
+For an exact tree residual finish set \(A=W^{1/2}B\), with \(B\) the
+edge-by-vertex incidence and \(W\) the diagonal of conductances. Subtree
+sums make a nearly feasible current exactly
+feasible. If \(b-A^\top x\) is the residual, root a spanning forest
+and put its signed subtree sums on the parent edges in physical units.
+For gradient error \(e\), the absolute value of each such sum is
+at most \(\sum_i\sqrt{w_i}|e_i|\). The normalized cost in norm
+is at most \(M\sqrt{w_{\max}/w_{\min}}\|e\|\). This factor is
+absorbed by the extra precision. Parallel connectivity, Euler tours
+and list ranking implement this operation with \(\Ot(M)\) work and
+polylogarithmic depth. Exact feasibility never relies on a zero
+numerical residual.
+
+\begin{lemma}[Pieces with small overlap]\label{overlap}
+The edge IDs in a factor-two weight band can be partitioned into
+pieces of inverse-polylogarithmic normalized gap, with any vertex
+belonging to at most \(O(\log m)\) pieces. Work is \(\Ot(M)\)
+and depth is polylogarithmic.
+\end{lemma}
+\begin{proof}
+Use the last decomposition on the entire multigraph at an inverse
+power of the global logarithm small enough that at most half the edges
+cross. Output the internal edges and recur only on the crossings.
+Each vertex belongs to at most one new piece per round. There are at
+most \(1+\log_2 M\) rounds. Cheeger's inequality and the weight
+ratio give the gap bound.
+\end{proof}
+
+We use matrix Bernstein, Chernoff and Freedman inequalities~\cite{tropp,freedman}
+with the following conventions. Independent signed rectangular terms
+are embedded as the off-diagonal blocks of a symmetric matrix.
+For rank-one positive terms of norm at most \(a\), summing their
+second moments costs at most \(a\) times the positive mean in Loewner
+order. A Poisson process can be obtained by the limit of independent
+Bernoulli slots with independent marks. A rate \(R\) on a listed
+collection is split among sites, using further independent
+subclocks of rate at most one if necessary. Prefix sampling
+implements a whole batch of marks. Unit clocks need only a logarithmic
+number of exponential waiting times with high probability. The
+inverse-polynomial failures in this proof refer to the entire
+execution. We take the individual confidence exponents larger
+than the fixed exponents in polynomial caps on the numbers of
+objects, queries and operations. Conditional bounds are applied
+after each requested input has been fixed.
+
+\section{Conditioning on public and private randomness}\label{a:adaptive}
+Two different arguments will be needed. In the first, even the random
+objects already installed can determine the next update. In the second,
+the answer is chosen so that a designated collection of private samples
+can be deferred entirely. A conditional independence assertion about new
+draws does not imply a conditional independence assertion about retained draws.
+
+\begin{lemma}[Branching from a certified version]\label{a:fork}
+Suppose initialization fails with probability at most \(p_0\).
+At each request choose any earlier version and a batch as functions of
+the revealed history. Suppose the certificate of a version is a property
+of its fixed state and reference laws. For every fixed certified parent
+and allowed batch, fresh coins construct a certified child except with
+probability \(p_1\), leaving the parent unchanged. Then at most \(J\)
+requests have joint failure probability at most \(p_0+Jp_1\).
+\end{lemma}
+\begin{proof}
+Immediately before draw \(j\), include in the filtration all the earlier
+installed objects, the chosen parent, the request and the event that no
+earlier certificate has failed. On this event the conditional expectation
+of the indicator of a first failure at \(j\) is at most \(p_1\).
+Sum expectations. A sibling can have been inspected in full. If any
+test of the parent depends on the request, the parent certificate must
+hold simultaneously over those tests or imply the required inequality
+deterministically.
+\end{proof}
+
+\begin{lemma}[Private observations under feedback]\label{a:reference}
+Index a finite execution by at most \(J\) public decisions and internal
+queries, stopping at a fixed cap. Let \(R\) be random data from which an
+ideal execution can be generated, and \(U,V\) independent random tapes
+independent of \(R\). The execution is allowed to use earlier published
+answers. Assume the following.
+\begin{enumerate}
+\item There is an auxiliary computation with the ideal decisions using
+\(U,V\) for private estimates and verification. Outside a bad event of
+probability \(p\), it gives exactly the ideal decisions. The event and
+its probability may be established by stopping at the first invalid estimate.
+\item At the next comparison, given the consistent past, the real conditional
+law can be coupled to the auxiliary law with failure probability at most
+\(\epsilon_j\). The error used for a new reading can be revealed at its
+first request. Further occurrences of that reading use the cached value.
+\end{enumerate}
+The real execution can be coupled to the ideal decisions with failure
+probability at most \(p+\sum_{j\le J}\epsilon_j\). If the cost of the
+actual computation is bounded by \(B\) and until first failure is
+dominated by a nonnegative cost \(Z(R,U,V)\) of the auxiliary computation,
+its expectation is at most
+\(\mathbb E Z+B(p+\sum_j\epsilon_j)\).
+\end{lemma}
+\begin{proof}
+Generate \(R\) lazily. Match the next unused observation by a conditional
+coupling until the first disagreement. Repeated addresses introduce no
+new coupling. Sum the conditional first-disagreement probabilities and
+include the auxiliary bad event. The pointwise cost bound is \(Z\)
+plus \(B\) times the exceptional indicator. To estimate \(Z\) one can
+fix the entire ideal execution, then expose \(U,V\) in the order needed
+by their own estimates. This conditioning never fixes the event of their
+joint success. In particular it is valid to sum expected costs of several
+queries using a common private table.
+\end{proof}
+
+For a private threshold search the exhaustive ideal computation is only a
+definition of the decisions. It may inspect every address. The work
+bound must instead count the actual proposals and verifications. To use the
+lemma, every omitted address must give the same decision for every allowed
+fresh observation there. A private tentative address must not be sent to
+a second algorithm that can change the next public request.
+
+\subsection{Random draws and exact units}
+A standard normal pair is obtained from a uniform direction on the circle
+and radius \(\sqrt{-2\log U}\) with independent uniform \(U\). Rejection
+from the square to the disk supplies the direction. Logarithmic caps
+suffice. Use independent random arrays for all specified repeated trials,
+even if several addresses refer to the same version. Except when a
+variable is explicitly shared, index the draws by call and by purpose.
+\subsection{Parallel batches}
+\begin{lemma}[Record operations]\label{lem:recordbatch}
+On any of the polynomially bounded lists, the following operations
+take polylogarithmic span with polylogarithmic work per input record,
+changed record and output record.
+\begin{enumerate}
+\item Make a version of a sparse dictionary by a batch of replacements,
+including updates to subtree sums, active flags and maxima.
+\item Concatenate inverse lists of a batch of keys, coalesce repeated
+requests, and insert or remove a batch of memberships.
+\item Sample from current nonnegative weights. Generate a Poisson list
+and assign independent marks in parallel. Process every clock alarm
+up to a new clock value, counting skipped alarms among the outputs.
+\end{enumerate}
+The cost of traversing a list counts its entries before coalescing.
+\end{lemma}
+\begin{proof}
+Use binary tries on polynomial-size identifiers, with one node for
+each nonempty prefix. A radix for a tuple can use one field per
+index, with a polylogarithmic total key length. Produce and sort
+the prefixes of the changed keys, use the previous root to look up
+unchanged children and construct the new nodes in decreasing order
+of depth. The last or summed change to a key is obtained by a segmented
+reduction, including an order index whenever order matters.
+Pointer equality permits skipping a subtree in a version comparison.
+The work of such a comparison is charged to the edits on both
+paths since the common root, even if edits cancel. For inverse lists
+store counts and use prefix sums to allocate one output range per
+key. A walk down the child sums gives weighted selection. In particular
+a query of an unmodified persistent version involves no traversal
+through intervening dates.
+
+Clock values may be real. For each row keep the next relevant endpoint
+or interval of its sorted local list and store the minimum due value
+in each subtree of the identifier trie. Descend in parallel only to
+nodes with a due descendant. Every visited node is a prefix of a
+reported key or a sibling of such a prefix. Test all remaining local
+intervals of a reported row at once and update its record. Charge
+a skip to the crossed endpoint. Process equality by the open or
+closed endpoint bit. This implements the queue in
+the moving affine median calculation, even for a jump crossing many alarms.
+Between changes to one affine description each of its endpoints
+can be crossed at most once.
+
+For a Poisson intensity \(a\), draw \(C(a+\log N)\) exponential
+waiting times at once, where \(N\) bounds the total number of records
+and \(C\) is a sufficiently large constant. Find the first prefix
+of sum greater than \(a\). The Poisson upper tail bounds overflow.
+The expected allocation is charged to the mean count and the
+per-call logarithmic cost. For a large family with many tiny
+intensities use the total intensity and weighted selection on the
+maintained tree. Independent uniform marks give the desired thinning.
+All private trials can be indexed by their position in the resulting
+list. Increasing batch sizes by doubling and stopping at the first
+sufficient size gives the same law with logarithmically many rounds.
+\end{proof}
+
+\section{Terminal walks and simultaneous access}\label{a:walk}
+\subsection{Notation for stopped walks}
+At a vertex \(x\), \(d_x\) is the weighted degree and \(d_\#(x)\)
+the count degree. An ordinary walk chooses an incidence proportional
+to its conductance. It stops at a specified set \(C\), including
+time zero unless stated otherwise. Put \(F=V\setminus C\),
+\(p_{xy}=\Pr_x(\tau_y<\tau_C)\) for \(x,y\in F\). The graph
+Laplacian in a Dirichlet energy subscript may also be denoted by
+the graph name. With \(G=(L_{FF})^{-1}\) we have
+\(p_{xy}=G_{xy}/G_{yy}\), by counting visits to \(y\).
+Write \(r_x=G_{xx}\). The harmonic extension of a trace is the
+mean of its value at the first hit. This follows from the harmonic
+equations and uniqueness. Its energy is the Schur form, denoted
+\(\SC(L,C)\), by minimization. Let \(B\) have a row
+\(e_v^\top-e_u^\top\) for each oriented ID \(uv\), \(W\) be the
+diagonal of its conductances, \(A=W^{1/2}B\), and \(L=A^\top A\).
+Work only on components with a terminal. With no terminal a component
+contributes zero to the trace and can be activated on its first prescription.
+In the following identity write \(T=C\). The measure counts half the
+mass of each direction. Some voltage estimates explicitly count both in full.
+\subsection{The two-ended law}
+For each generating edge choose an orientation by a fair coin. Run
+independent walks from its ends to the first visit to \(T\), allowing
+time zero. Concatenate the reversed first half, the generating edge
+and the second half. Let \(\pi\) be the \emph{sum} of these laws over
+edges, forgetting the marked position. Write \(\chi_p\) for the signed
+traversals and \(R_p=\sum_{e\text{ traversed}}1/w_e\), with repetitions.
+For an ordinary excursion put \(q(p)=d_{p_0}\Pr_{p_0}(p)\), with
+\(d_v\) the weighted degree. Reversing the first half shows that
+marking a particular traversal \(e\) gives \(q(p)/(2w_e)\). Thus
+\begin{equation}\label{a:measure}
+ d\pi(p)=R_p\,d\nu(p),\qquad d\nu(p)=q(p)/2.
+\end{equation}
+The orientation convention counts both directions. In particular the
+weight of a walk in the sampled terminal multigraph is attached to
+its individual label. If parallel conductances are added for a static
+solve, a minimizing current on an aggregate pair is split among its
+labels in proportion to their conductances. Indeed the minimum of
+\(\sum_{i}f_i^2/c_i\) under \(\sum_i f_i=f\) is
+\(f^2/\sum_i c_i\). For example, take \(r\) parallel unit edges with both
+endpoints terminal. Replacing them by a single edge of conductance
+\(r\) preserves the quadratic form exactly. Its unit current costs
+\(1/r\), whereas sending it all on one original edge costs \(1\).
+This is why the covariance calculation below keeps the individual
+walk labels.
+
+\begin{lemma}[Covariance]\label{a:cov}
+For \(A=W^{1/2}B\), let \(\Pi_T\) be the orthogonal projector
+onto \(\ker(A_{:,F}^{\top})\), \(F=V\setminus T\). A vector \(x\)
+in this subspace represents the physical current \(W^{1/2}x\) with
+divergence supported on \(T\). Then
+\[
+ \int W^{-1/2}\chi_p\chi_p^\top W^{-1/2}\,d\nu=\Pi_T .
+\]
+\end{lemma}
+\begin{proof}
+For a test \(x\) assign the directed edge increments
+\(x_e/\sqrt{w_e}\). Subtract the weighted least-squares gradient
+\(Bg\) with \(g|_T=0\). Every excursion integral stays the same.
+Each remaining increment after the first has zero conditional mean
+because the normal equations say that the weighted divergence at free
+vertices vanishes. For each cross term condition just before its
+later step, including the event that the walk is still running.
+Under \(q\) the expected departures at the terminals are \(d_v\).
+At interior vertices the killed balance equations have unique solution
+\(d_v\) by reversibility and eventual absorption. Each orientation
+of edge \(e\) therefore has traversal intensity \(w_e\).
+The surviving diagonal sum under \(\nu\) is
+\(\min_{g|_T=0}\norm{x-Ag}^2=x^\top\Pi_Tx\).
+\end{proof}
+\subsection{Stopping and local access}\label{a:stops}
+On a component having at least $k$ edges, include one ground and use
+the construction below. Smaller unseeded components have no trace.
+Use direct local enumeration at their first activation. On every
+seeded small component the two count bounds follow from total
+incidence at most $2k$. Pin degrees larger than $k$ on active
+components when using the degree rule. We arrange, for $K_0=\Ot(k)$,
+\begin{equation}
+ \max_y\sum_x d_\#(x)p_{xy}\le K_0,\qquad
+ \max_x\sum_y d_\#(y)p_{xy}\le K_0.
+ \label{eq:hits}
+\end{equation}
+The sums run over free vertices. We also bound all free degrees by $k$
+and choose $h=\Ot(k)$ so the probability of more than $h$ distinct free
+discoveries before absorption is at most $m^{-c'}$ from any start.
+The exponent $c'$ can be chosen arbitrarily large. These properties
+are preserved by adding terminals and retiring terminal-to-terminal edges.
+
+Here are details of the augmentation, following the first-hit argument
+given next. Start with the required names, a ground in each
+large component, all vertices of count degree greater than $k$, and
+independent marks with probabilities
+$\min\{1,c_0d_\#(x)\log(2+m)/k\}$. Conditional on the discovery order
+of an unstopped walk, the chance that a prefix of incidence volume at
+least $k$ misses all marks is at most $(2+m)^{-c_0}$.
+Markov's inequality over the choice of marks and a union bound over
+starts give the conditional discovery tail. The expected incidence
+volume of the discovered free vertices is the second sum in
+\eqref{eq:hits}. On the exceptional tail that volume is at most $2M$.
+
+For the first sum let $D$ denote the current stops and keep a set of
+uncertified candidates. In each round draw $p=\lceil 128M/k\rceil$
+uniform candidates independently with replacement and provisionally
+pin them. An independent uniform test candidate can be hit strictly
+before these $p$ candidates on a walk to $D$ with probability at most
+$1/(p+1)$ by exchangeability. Ties do not count. Averaging over a
+uniform starting incidence, the expected remaining reverse mass of
+the test candidate is at most $2M/(p+1)\le k/64$. With constant
+probability at least half the candidates therefore have remaining mass
+at most $k/4$. Estimate each mass by recording the distinct discoveries
+of $O((1+M/k)\log m)$ fresh walks from random incidences to the
+provisional stops. A threshold of $k/2$ distinguishes masses at most
+$k/4$ from masses above $k$ by Chernoff bounds. Commit a proposal
+certifying at least half, repeating with fresh coins if necessary.
+Mass only decreases. After $O(\log m)$ rounds the count is
+$\Ot(1+M/k)$ and the work is $(1+M)\poly(k,\log m)$.
+For a small active component one can use the trivial $2M$ bound locally.
+
+\paragraph{Sampling with long holding times.}
+We use the usual compressed stopped walk of Lemma~\ref{lem:counts}.
+On the discovered transient set with transition submatrix $Q$, a chunk
+started at $s$ exits along a particular arc $i\to j$ with probability
+$[(I-Q)^{-1}]_{si}P(i,j)$, where $P(i,j)$ here denotes the probability
+of the specified arc. The next discovery enlarges this set or ends the
+walk. To recover last exits, put $a_i=[(I-Q)^{-1}]_{si}$ and traverse
+the chunk backwards from its exit vertex. At $j$ the probability of the
+reverse arc to $i$ is $a_i P(i,j)/a_j$, with a stopping mass $1/a_s$
+at $s$. These formulas follow by summing over forward prefixes.
+The first backward visit to a vertex reveals its last forward exit.
+One can skip already recorded states by sampling the first exit from
+them by the same local solve. Following last exits gives the chronological
+loop erasure. Each chunk requires polynomial work in $h$ and the
+maximum free degree, regardless of the number of repeated transitions.
+Wilson exploration can stop earlier on meeting a settled branch.
+We cap discoveries and charge overflows to the rejection event.
+
+\begin{lemma}[Local search]\label{lem:search}
+For $D\subset F$ and inverse-polynomial $0<a\le1/2$, fresh walks find
+a set $X$ satisfying
+\[
+ \{x:\Pr_x(\tau_D<\tau_C)>a\}\subseteq X
+ \subseteq \{x:\Pr_x(\tau_D<\tau_C)\ge a/2\}
+\]
+with high probability in $|D|\poly(k,a^{-1},\log m)$ work.
+\end{lemma}
+\begin{proof}
+For nonempty $D$ explore from it for $h+1$ breadth-first rounds.
+Test each candidate's hitting probability to additive $a/8$ and
+retain estimates at least $5a/8$. A vertex of probability greater
+than $a$ has a successful path of length at most $h+1$ staying above
+$3a/4$. Indeed, successful trajectories that first reach a value at
+most $3a/4$ have mass at most $3a/4$ by stopping there. Remove the
+discovery tail and erase loops in a remaining trajectory.
+All vertices on this path pass the tests. The volume of the retained
+set is at most $2K_0|D|/a$ by \eqref{eq:hits} and the union bound.
+Testing its neighbors and using $O(a^{-2}\log m)$ walks per test
+suffices. 
+\end{proof}
+
+\begin{lemma}[Grounding the exterior]\label{lem:ground}
+Let $X$ contain $D$ and all sites with probability greater than $a$
+of hitting $D$ before $C$. A function $g$ zero on $C$ and harmonic
+off $C\cup D$ has an extension $g_X$ of the same values on $D$,
+zero outside $X$, satisfying
+\begin{equation}
+ \norm{g-g_X}_N^2\le\frac{a}{1-a}\norm{g}_N^2.
+ \label{eq:ground}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $Q_D$ be the trace on $D$ with $C$ grounded. Grounding the exterior
+of $X$ gives $Q_X$. For a departure from $i\in D$, stop on the first
+return to $D$ or the first hit of $C$. Weight the trajectory by the
+weighted degree at $i$. The mass returning to $j\in D$ is subtracted
+from the $(i,j)$ entry of the degree matrix to obtain $Q_D$.
+Thus $Q_X-Q_D$ is entrywise nonnegative. Among excursions exiting
+$X$ at a free site before the stop, at most a fraction $a$ subsequently
+returns to $D$. At least $1-a$ of that mass reaches ground. Hence
+$(Q_X-Q_D)\one\le a Q_D\one/(1-a)$.
+A symmetric nonnegative matrix is bounded above in quadratic form by
+the diagonal of its row sums. Also $\diag(Q_D\one)\preceq Q_D$.
+It follows that $Q_D\preceq Q_X\preceq Q_D/(1-a)$.
+Take the minimizing extension for $Q_X$ and use orthogonality to $g$.
+\end{proof}
+
+In particular, using $D=\{x\}$ and $a=1/2$, one exact local solve
+gives an estimate $\widehat r_x\in[r_x/2,r_x]$ by taking the reciprocal
+of the localized conductance. This is needed only at the creation
+of the cut.
+
+
+\head{Sampling counts and controlling signed displacement}
+The following two bounds are used on the generating-edge paths.
+Their mark is a uniformly oriented generating edge between two
+independent halves stopped at the ground. Write \(\pi_s\) for the
+sum over generating edges in a fixed state \(s\), and
+\(z_p=W^{-1/2}\chi_p/\sqrt{R_p}\), with signed traversal counts
+\(\chi_p\) and total traversed resistance \(R_p\) including repeats.
+\begin{lemma}[A bounded subset of marked paths]\label{lem:pathcap}
+Let $N\ge 2$ bound the number of edges, vertices, operations and $\eps^{-1}$,
+and suppose the global conductance ratio is $N^{O(1)}$. Given any constant
+$A$, there are $H=N^{O(1)}$ and $L=O_A(\log^2(2N))$ such that the fixed
+collection
+\[
+       \Omega=\{p:\ |p|\le2H+1,\ \|z_p\|^2\le L\}
+\]
+omits at most $M N^{-A}$ of the mass of $\pi_s$, for each state. Here $|p|$ counts traversals.
+The bound holds for the exact law of every eligible state.
+\end{lemma}
+\begin{proof}
+In each nontrivial surviving component there is a terminal. Indeed any newly
+separated component is incident to a retired edge unless it was already a
+whole original component. Both ends of every retired edge were promoted. The
+weighted commute-time identity and a simple path bound give expected time from
+any vertex to a specified terminal at most $2M c_{\max} n/c_{\min}$. Geometric
+repetition with Markov's inequality gives the required polynomial horizon $H$
+for each half-walk with failure at most $N^{-A-3}$.
+
+Write $r_e=1/w_e$ in the next calculation. Consider an unrestricted walk of a
+fixed length $s\le H$ from stationarity in its component. In one dyadic
+resistance class $[w,2w)$ assign to step $i$ the vector
+$a_i=\pm\sqrt{r_e/w}\,{\bf e}_e$ if the traversed edge $e$ belongs to the
+class, and zero otherwise. Let $d(x)=\mathbb E[a_i\mid X_i=x]$, $V$ be the
+number of class steps, and $p_i$ their predictable probabilities in forward
+time. Forward and reversed trajectories have the same stationary law. The two
+martingale sums in their respective filtrations satisfy
+\[
+  F=\sum_{i=0}^{s-1}(a_i-d(X_i)),\qquad
+  G=\sum_{i=0}^{s-1}(-a_i-d(X_{i+1})),\qquad
+  2\sum_i a_i=F-G+d(X_0)-d(X_s).
+\]
+For the forward walk, $\exp(\frac12\sum p_i-V)$ is bounded in expectation by
+one, by the conditional Bernoulli moment bound. Thus $\sum p_i\le2V+O(\log N)$
+except with polynomially small probability of any desired degree. The
+rectangular martingale differences defining $F$ have norm at most $2\sqrt2$.
+In the self-adjoint dilation both predictable variance blocks have norm at
+most $2\sum p_i$, by the conditional second moment of $a_i$. Apply matrix
+Freedman \cite{freedman} on dyadic ranges of $\sum p_i$ up to $H$. This gives
+\[
+     \|F\|\le C\big(\sqrt{(V+\log N)\log N}+\log N\big)
+\]
+with the same type of failure probability. The reverse-time calculation gives
+this bound for $G$ with the same realized $V$. For $V\ge1$ the squared class
+displacement is therefore at most $C' V\log^2(2N)$. For $V=0$ it is zero.
+
+Returning to physical units multiplies the squared displacement by $w$. The
+class coordinates are orthogonal and $wV$ is at most the resistance length
+spent in that class. Sum the bounds over classes. Conditioning the stationary
+walk on a specified initial vertex increases failure probability by at most
+$1/\pi_{\min}\le 2M c_{\max}/c_{\min}$. A union bound over all $s\le H$ and
+classes therefore proves the bound at the stopped prefix of a half-walk from
+any prescribed vertex. Choose the Freedman and scalar constants to absorb
+these polynomial factors. The concatenation of the two halves and their marked
+edge satisfies the same bound up to a factor three, by Cauchy--Schwarz.
+Summing the discarded probabilities over the $M$ possible generators proves
+the lemma.
+\end{proof}
+\begin{lemma}[Sampling traversal counts between discoveries]\label{lem:counts}
+Consider an almost surely absorbing chain with real transition
+probabilities accessible one row at a time and at most
+$\Delta$ outgoing arcs per visited transient state. Suppose the
+trajectory discovers at most $d$ transient states and takes at most $H$ steps
+except with probability $\gamma$. For $0<\eta<1/2$, its ordered discoveries,
+entering and absorbing arcs, and directed traversal counts between discoveries
+can be sampled with failure or coupling error at most $\gamma+\eta$ in
+$\poly(d,\Delta,\log H,\log(1/\eta))$ real operations, in addition to row
+access. The same bound allows a split at the last occurrence of a specified
+state.
+\end{lemma}
+\begin{proof}
+For the next discovery let $D$ be the currently discovered states, start at
+$x\in D$, and give every exiting arc its own absorbing label. Only rows in $D$
+are needed. Discard states unreachable before exit. Each remaining state is
+transient. Introduce a dummy source with a deterministic arc to $x$.
+Successively suppress transient states, preserving the source and the
+absorbing labels. Suppressing $v$ replaces a surviving transition by
+\[
+                 P'_{ij}=P_{ij}+\frac{P_{iv}P_{vj}}{1-P_{vv}} .
+\]
+All denominators are positive. The final row gives the exit law. After
+choosing the exit, the suppressed walk consists of its one arc from the
+source. Undo the eliminations in reverse order. Given $N'_{ij}$ traversals of
+each surviving transition, choose independently
+\[
+ B_{ij}\sim{\rm Bin}\left(N'_{ij},
+             \frac{P_{iv}P_{vj}}{(1-P_{vv})P'_{ij}}\right)
+\]
+for positive $P'_{ij}$. Replace $B_{ij}$ copies of $ij$ by $iv,vj$. For
+$b=\sum_{ij}B_{ij}>0$ insert a negative-binomial number of loops at $v$,
+counting failures before $b$ successes of probability $1-P_{vv}$. For $b=0$
+insert none. Conditional on an ordered suppressed trajectory, every traversal
+independently used a direct transition or made one excursion through $v$, with
+an independent geometric loop count in the latter case. Their aggregate law
+depends only on the counts. This proves the reverse induction without the
+chronological order. Split parallel original arcs by their conditional
+multinomial laws. Restart discovery at the vertex named by the exit, unless
+the exit is absorption.
+
+For the last-occurrence assertion, first sample just the successive exit arcs.
+Conditional on these arcs the chunks have independent interiors. A chunk from
+$x$ exits on $zy$ with probability $u_zP_{zy}$, where
+$u_i=[(I-P_{DD})^{-1}]_{xi}$. Given this arc, the part from $x$ to $z$, read
+backwards, starts at $z$, moves from $i$ to $j$ with probability
+$u_jP_{ji}/u_i$, and stops at $x$ with probability $1/u_x$ on each visit
+there. Omit states with $u_i=0$. The row-sum identity is
+$u_i={\bf1}_{i=x}+\sum_j u_jP_{ji}$. Multiplying probabilities along a path
+proves its conditional law. Traverse the chunks in reverse order, inserting
+each reversed exit arc in its place. Split at the first hit of the specified
+vertex, testing the endpoints as well. Use the count procedure with this
+vertex as an additional absorbing state up to that hit, then continue from it
+under the original reversed kernel. This obtains both sets of counts without
+expanding the chunks.
+
+Each chunk uses $O(1+d\Delta)$ states and exit labels. Dense elimination
+and a second solve for the reverse chain are local computations.
+Stop on counts or cumulative lengths above
+$H$. To draw a binomial or negative-binomial count with logarithmic dependence
+on $H$, restrict its log-concave mass function to the allowed support in
+$[0,H]$ and find a mode by the adjacent probability ratio. Keep the mode's
+singleton, and on both sides group distances into shells $[2^j,2^{j+1}-1]$.
+Propose a shell with weight its size times the mass of its nearest integer to
+the mode, propose an integer uniformly inside, and accept with probability its
+mass divided by that nearest mass. The total proposal weight is at most a
+constant times the truncated mass because each shell after the first charges
+at most twice the mass of the preceding shell on that side. Thus
+$O(\log(1/\eta'))$ trials suffice up to probability $\eta'$.
+
+Compute log masses from log factorials to additive error $O(\eta')$. All
+factorial arguments are $O(H+1)$. For example shift small arguments by
+recurrence to at least $2s$ and use $s=O(\log((H+2)/\eta'))$ terms of the
+Stirling expansion with its first-omitted-term bound. The coefficients
+are obtained by series division of $t/(e^t-1)$ to the required order.
+Subtract the maximum log proposal weight before exponentiating.
+Perturbing all log masses by $O(\eta')$ changes the normalized
+law by $O(\eta')$ in total variation. Handle degenerate parameters
+directly. Couple a truncated draw to the ideal draw until the latter
+overflows. Every suppressed and reconstructed count is bounded by the length
+of the ideal full trajectory, counting the dummy step separately. Hence the
+union of ideal count or discovery overflows has probability at most $\gamma$.
+Choose $\eta'$ small enough for a union bound over all polynomially many
+draws.
+\end{proof}
+
+The integer counts in this real-arithmetic calculation are values,
+with no use as addresses. Binary search in $[0,H]$ and comparison suffice for
+sampling a uniform integer, so the algorithm does not index a list
+of the physical length of the walk.
+For weights of log range \(L_m^{O(1)}\) replace the polynomial
+holding horizon by \(\exp(L_m^{O(1)})\) and the logarithms in
+the tail parameters by sufficiently high powers of \(L_m\).
+The proof of the displacement bound then uses a polylogarithmic
+\(L\). All concatenations with bounded local auxiliary state
+can equivalently use a product chain, keeping absorbing labels
+when a predicate is first met.
+
+\subsection{The reversed walk on the permanent ground}
+The following preparation permits searches with a weighted starting distribution.
+For \(I\) off the permanent ground, compute \(a\) by a highly accurate
+Dirichlet solve of \(L_{II}a=d_\#\). Recompute \(b=L_{II}a\).
+Choose the precision so \(d_\#/2\le b\le2d_\#\) entrywise.
+After scaling the smallest weight to one, a path to the ground gives
+\(\|L_{II}^{-1}\|\le M^{O(1)}\). Even with log range \(O(L_m^2)\)
+this precision costs polylogarithmically many iterations.
+Positivity follows by the maximum principle. Obtain simultaneous
+relative diagonal estimates for \(G=L_{II}^{-1}\) by projecting the
+vectors \(W^{1/2}B_I G{\bf e}_i\) with independent random signs.
+Their squared lengths equal \(G_{ii}\). Use \(O(\epsilon^{-2}\log m)\)
+probes and a median of block averages, by the fourth moment of a
+signed sum. Each transposed application needs one solve, with extra
+precision using \(G_{ii}\ge1/d_i\).
+
+The killed transition probabilities are \(w_{xy}a_y/(d_x a_x)\)
+with stopping mass \(b_x/(d_xa_x)\). Multiplying along a surviving
+path changes its ordinary probability by the ratio of the final to
+the initial \(a\) values. This ratio is at most
+\(\exp(O(L_m^2))\) by the preceding bounds. Choose the discovery
+tails smaller than this reciprocal times the desired failure
+probability by increasing the marking logarithms. The same change
+of measure bounds the holding horizon. For an interior target the
+last-visit reversal and incidence multipliers are derived in
+Section~\ref{a:reverse}. For a permanent target \(i\), split by
+the last incidence \(xi\). Start the killed walk at the free
+neighbor \(x\), reverse the entire walk through its killing site
+\(z\), and append \(xi\). The telescoping path probability is
+\((b_z/(d_xa_x))\Pr_z(\pi:z\to x)\). Thus after choosing a uniform
+incidence at \(z\) the intensity multiplier for this branch is
+\(w_{xi}a_x d_\#(z)/b_z\).
+It is bounded by \(O(K_0)\), since
+\(w_{xi}G_{xx}\le1\) and \(a_x/G_{xx}\le 2K_0\).
+A time-zero start at a ground is generated separately from its
+own incidence. Thus an endpoint list costs a local polynomial per
+incident ID and an interior first-hit list costs a local polynomial
+per site. All orientations and ownership filters are taken before
+discarding the rest of a path. This generates classes indexed by the first edge
+of minimum weight scale by multiplying the mark rate by \(w_e/w\in[1,2)\)
+in class units and imposing the two arm filters.
+\subsection{An interior first-hit sampler}\label{a:reverse}
+Let \(v\) be outside the permanent ground, \(X\) a requested set of such
+vertices and \(v\in X\). Run the killed chain above from \(v\). Reverse
+the suffix from its last visit to \(v\) through the site \(z\) where it is
+killed. For a particular first-hit path \(\pi:z\to v\) the probability is
+\[
+          G_{vv} b_z\Pr_z(\pi)/a_v .
+\]
+Indeed the returned prefixes have total mass \(d_vG_{vv}\) by diagonal
+conjugation. The suffix contributes \(b_z\Pr_z(\pi)/(d_v a_v)\)
+by telescoping and reversibility. Choose an incidence at \(z\) uniformly.
+The intensity multiplier is
+\[
+       \frac{a_v d_\#(z)}{G_{vv} b_z}\le 4K_0,
+       \qquad a_v/G_{vv}=\sum_{i\in I} b_i p_{iv}.
+\]
+The last equality follows by expanding \(a=Gb\) and using the
+first-visit identity. Draw from the dominating intensity and thin.
+For the two-ended law include the orientation factor \(1/2\).
+Require the first hit of \(X\) on this arm to be \(v\), with no earlier
+current stop. Continue from \(v\) until stopping, and sample the other
+arm independently. Use each choice of arm, giving the first arm priority
+when both hit. This partitions the path measure, including time zero and
+absorption. For several selected terminal rows use a fixed owner on their
+incident pairs, evaluating both directions when needed. Before choosing
+\(X\), all approximate inverse diagonals are accurate simultaneously.
+Replacing \(G_{vv}\) by its fixed estimate multiplies this intensity by
+\(G_{vv}/\widehat G_{vv}\). Paper S symmetrizes the two endpoint factors for inverse queries. The uncorrected law alone suffices for
+positive tests tolerating a small relative bias.
+\subsection{Localization of physical covariances}\label{sec:avoid}
+This lemma is used in the adaptive renewal. Let \(\pi_C\) be
+the marked law above. Integral expressions in the excursion law use
+the same line integral in the original edge units. The proof depends
+only on the static identity of Lemma~\ref{a:cov}.
+\begin{lemma}[Avoidance transform]\label{lem:true}
+Let $p(v)$ be the probability of visiting $S$ by the first hit of $C$,
+including both the start and the stopping vertex. If $D$ is the set
+of edges with both endpoints satisfying $p\le\delta<1/2$, then
+\[
+ \left\|I_D\left(\int_{\hit S}z_pz_p^\top\,d\pi_C(p)\right)I_D\right\|
+ \le C_0'\delta .
+\]
+The same upper bound holds for a positive submeasure with the same
+normalization. In the proof we denote an excursion by $\omega$ to
+distinguish it from the function $p$.
+\end{lemma}
+\begin{proof}
+Put $a=1-p$, remove vertices with $a=0$ and set
+$w'_{uv}=a_u a_v w_{uv}$. On free surviving vertices $a$ is harmonic,
+so $d'_u=a_u^2d_u$. Each positive component meets $C\setminus S$
+because $a$ is the probability of absorption there before visiting
+$S$. The intensity of any avoiding excursion equals its intensity
+in this transformed graph. Indeed the first conductance factor and
+the ratios $a_v/a_u$ of successive transition probabilities telescope,
+and $a=1$ at the surviving terminal endpoints.
+
+Take $x$ supported on $D$, put $h_e=x_e/\sqrt{w_e}$, and use
+Lemma~\ref{a:cov} in its line-integral formulation. The full
+and avoiding quadratic forms are respectively
+\[
+ Q(x)=\min_{g|_C=0}\sum_e w_e(h_e-\nabla_e g)^2,\qquad
+ Q_{\av}(x)=\min_{z|_{C\setminus S}=0}\sum_e w'_e(h_e-\nabla_e z)^2.
+\]
+Use the same antisymmetric $h$ in both minima, since the line integral
+in the excursion formula uses the original physical units. Let $z$
+minimize the second form and extend $g=az$ by zero. Expanding the
+squares gives
+\[
+ \cE_w(az)-\cE_{w'}(z)=\sum_v a_v z_v^2(La)_v=0,\qquad
+ \cE_w(g)\le \sum_e w'_e h_e^2\le\norm{x}^2 .
+\]
+Here $\cE_w(g)=\sum_e w_e(\nabla_e g)^2$ and the inequality uses
+orthogonal least squares.
+
+We record the gradient estimate explicitly. For $s_v=\sqrt{p_v+\beta}$
+with $\beta>0$, at each vertex where $g_v\ne0$ harmonicity of $p$ gives
+$\sum_u w_{uv}(s_u-s_v)^2=2s_v(Ls)_v$. Also
+\[
+ \cE_w(g)-\sum_v g_v^2(Ls)_v/s_v
+ =\sum_{uv}w_{uv}s_us_v(g_u/s_u-g_v/s_v)^2\ge0 .
+\]
+At vertices with $g_v\ne0$ we have $(Ls)_v\ge0$. On cold edges,
+$|p_u-p_v|\le 2\sqrt{\delta+\beta}|s_u-s_v|$. Sum first over the
+cold edges incident to each vertex, then enlarge that inner sum to all
+its incident edges. The two identities give
+\[
+ \sum_{uv\in D}w_{uv}(p_u-p_v)^2(g_u^2+g_v^2)
+ \le 8(\delta+\beta)^2\cE_w(g).
+\]
+Let $\beta$ decrease to zero. With the difference taken from $v$ to $u$,
+\[
+ \nabla g-a_u a_v\nabla z=p_vg_u-p_ug_v
+       =p_v(g_u-g_v)+(p_v-p_u)g_v .
+\]
+Its weighted norm on $D$ is $O(\delta)\sqrt{\cE_w(g)}$. Evaluate the
+first objective at $g$ and subtract the second at $z$. The pure gradient
+terms cancel, the $h^2$ terms differ by at most $2\delta\norm{x}^2$,
+and the mixed terms are $O(\delta)\norm{x}^2$ by Cauchy--Schwarz.
+This bounds $Q(x)-Q_{\av}(x)$, exactly the hit quadratic form.
+\end{proof}
+
+\section{Parallel refinement under deletions}\label{sec:pruning}
+Here every support edge has unit capacity before a flow certificate
+is installed. Bases are the parts of a static decomposition with
+internal count degrees \(d_v\) and conductance at least \(\phi\).
+The immutable base volume is \(\sum_{v\in U}d_v\) for a side \(U\).
+A descendant can have fewer live edges and vertices. Let \(D\)
+bound the number of arcs of a private ancestry, and put
+\[
+ c_j=1+j/D,\qquad \theta_j=(1+j/D)\phi/16,\qquad
+ \Delta c=1/D,\quad \Delta\theta=\phi/(16D)
+\]
+at depth \(j\). Take \(1\le D=\polylog m\).
+Each missing base incidence at a remaining vertex has source mass
+between one and \(c_j\). With their sum \(s_v\), store an antisymmetric
+flow on the live internal edges with
+\begin{equation}\label{g1}
+ |f_{vx}|\le c_j,\qquad
+ 0\le a_v=s_v-\sum_x f_{vx}\le\theta_j d_v .
+\end{equation}
+Fresh pieces start with zero sources and flow. For the smaller surviving
+side \(U\) in base volume the missing incidences there number at most
+\(\theta_j\vol_0(U)+c_j|\partial_{\rm live}U|\).
+The immutable cut lower bound gives
+\begin{equation}\label{g2}
+ |\partial_{\rm live}U|\ge
+ \frac{\phi-\theta_j}{1+c_j}\vol_0(U).
+\end{equation}
+This is also a lower degree bound up to constants whenever the
+complement is large enough.
+
+\begin{lemma}[Parallel pruning]\label{lem:prune}
+For \(b\) deletions, one can prepare the next certificates, separating
+base volume \(O(b/\Delta\theta)\), with \(\Ot(b)\) new crossing
+IDs including the fresh decomposition of the separated sides.
+Work is \(b\poly(\phi^{-1},L_m,D)\) and span is
+\(\poly(\phi^{-1},L_m,D)\). Unrestricted degrees are allowed.
+\end{lemma}
+\begin{proof}
+Erase the failed flows, giving their two incidences new sources
+\(c'=c_{j+1}\). Each net increase is nonnegative and the sum is
+at most \(2c'b\). We use at most \(R=\lceil 10\log_2(2N)\rceil\)
+passes. Each has available increase
+\(d=\Delta\theta/R\) in its sink allowance. The edge bound is
+\(c'\) throughout. We describe one pass, with starting loads
+\(a^0_v\) bounded by \(t d_v\) plus nonnegative injections of
+total mass \(U\). Initially \(t=\theta_j\). Omit vertices of
+zero base degree.
+
+\head{Parallel redistribution}
+Write \(f^0\) for the present edge flows. Given nonnegative heights
+\(h\), define
+\[
+ F_{vx}(h)=\max(-c',\min(c',f^0_{vx}+h_v-h_x)),\qquad
+ a_v(h)=a^0_v-\sum_x(F_{vx}(h)-f^0_{vx}).
+\]
+Let \(H=C\log(2N)/d\), with a sufficiently large absolute \(C\),
+and \(\epsilon=d/(16H)\). Starting at \(h=0\), in each parallel
+round replace all heights by
+\[
+ {\cal T}(h)_v=\left[h_v+\frac14
+  \left(\frac{a_v(h)}{d_v}-t-d/2-\epsilon h_v\right)\right]_+ .
+\]
+This map is order preserving, since every clipped edge has slope in
+\([0,1]\) and there are at most \(d_v\) live incidences.
+Increasing every height by \(z\ge0\) increases each output by
+at most \((1-\epsilon/4)z\). Hence it is a contraction in the
+maximum norm. The iterates increase, and the first increment is
+bounded by a constant since flows and sources per incidence are
+bounded. Run \(O(\epsilon^{-1}\log(2/d))\) iterations with a
+sufficient constant, so the next increment is at most \(d/32\).
+All computations can use the actual finite iterate.
+
+At every positive-height vertex the next increment is nonnegative,
+so \(a_v(h)\ge(t+d/2)d_v\). At zero height the load can only
+increase from \(a_v^0\), hence all loads are nonnegative.
+The total volume ever attaining positive height is at most
+\(2U/d\), by summing the excess over the old allowance and using
+conservation. More explicitly, the zero-height vertices have
+\(a_v(h)\ge a_v^0\), while on the others
+\(a^0_v\le t d_v+\mathrm{injection}_v\).
+The upper increment bound yields, whenever \(h_v\le 2H\),
+\[
+ a_v(h)/d_v\le t+d/2+2H\epsilon+d/8\le t+d.
+\]
+At a zero output this upper bound follows directly from the projection.
+Only edges incident to positive heights have changed. The next new
+positive vertices can be found from injection sites and the neighbors
+of the current positive set. Aggregate changes by vertex before testing
+their load, without scanning the row of an inactive high-degree vertex.
+
+\head{Separation and the next pass}
+If every height is at most \(2H\), the pass finishes the repair.
+Otherwise take a level set \(P=\{v:h_v\ge i\}\), with
+\(H\le i\le 2H\), for which at most
+\(\zeta\vol_0(P)\) outgoing edges are unsaturated, where
+\(\zeta\le d/(32c')\). Indeed on any unsaturated outgoing edge
+\(h_v-h_x<2c'\). Descend by steps of \(2c'\) from \(2H\).
+If all these boundaries fail the test, the volume grows by a
+factor of at least \(1+\zeta\) per step, exceeding \(2N\) by the
+choice of \(C\). Use \(\zeta=d/(32c')\).
+Remove \(P\), freezing its boundary flows for the final count.
+The retained endpoints receive new source \(c'\) for each cut
+incidence. The extra net injection on \(vx\), directed from the removed
+side, is \(c'-F_{vx}\). It is zero at saturation. Thus the total
+new injected mass is at most \(2c'\zeta\,2U/d\le U/8\).
+Use the next pass with \(t\) increased by \(d\).
+Once \(U<d/2\), all heights remain zero. For the polylogarithmic
+inverse \(d\) used here this happens within \(R\) passes for
+sufficiently large \(m\), increasing constants for smaller sizes.
+The total positive volume scanned, with multiplicity over passes,
+is \(O(b/d)\). To sharpen the bound on the actually separated
+volume, observe that each removed vertex absorbed at least
+\(d d_v/2\) above the old depth allowance. This gives
+\(O(bR/\Delta\theta)\) immediately. We give the first pass
+half of \(\Delta\theta\) and the remaining passes
+\(\Delta\theta/(2R)\) each, and choose the first-pass
+\(\zeta\) smaller by a further factor \(R\) (increasing \(H\)
+and decreasing \(\epsilon\) accordingly). Its next injection is
+at most \(U/(8R)\). The bound on the sum of the volumes is now
+\(O(b/\Delta\theta)\). This choice is used in the lemma.
+
+\head{Final cut}
+Let \(P_*\) be the union of all removed sets and \(Q\) the number
+of all unsaturated outward incidences at their removals. The preceding
+estimate gives \(Q=O(b)\). Restore all edges between separated sides
+for accounting, keeping the flows they had when first cut. Reversing
+the artificial boundary injections subtracts at most \(2c'Q\)
+from the load on \(P_*\). Before this subtraction each removed
+vertex had at least its old load. The net increase from true deletions
+is at most \(2c'b\), and changes of internal flow cancel. On the
+final boundary every outward flow increased by at least \(\Delta c\)
+except on at most \(Q\) edges with shortfall at most \(2c'\).
+It follows that
+\[
+ \Delta c\,|\partial_{\rm live}P_*|\le 2c'b+4c'Q .
+\]
+Redecompose the graph induced by \(P_*\) inside each affected old
+part at parameter \(\phi\). This adds \(\Ot(\phi b/\Delta\theta)\)
+crossings. Maintain the old labels for the surviving sides.
+New components have enumerated lists. Sorting the incident changes,
+threshold scans, and the static decomposition have the claimed costs.
+The retained side satisfies \eqref{g1}. To see that it is one
+connected part, apply \eqref{g2} to a smaller component. A lone
+surviving vertex of positive base degree with no internal edges
+would violate \eqref{g1}. Empty cores cause no difficulty.
+\end{proof}
+
+For count degrees on a retained piece the certificate implies a
+fixed constant lower bound on the live fraction of every base degree, since
+the missing count is at most \(\theta_jd_v+c_jd_v^{\rm live}\).
+Thus normalized gaps give unnormalized gaps relative to the base
+minimum degree. All of the arguments work on persistent private
+trees with a logarithmic depth bound. The parameters on a fresh
+piece may start at the absolute current depth with zero flow.
+
+
+\head{Accounting convention}
+The local costs above include simultaneous sparse work on the actual
+lists. Group the real calls to static decompositions by stage and by
+the tapes they may inspect, as in Lemma~\ref{lem:pool}. Public operations
+and private measurement stages use separate groups. The extra confidence
+cost \(Q\sqrt m\) per date over at most \(\Ot(\sqrt m)\) dates is
+\(\Ot(m)\). It changes no public list, sampling probability or
+propagation multiplier. The two uses of adaptivity in Lemmas~\ref{a:fork}
+and~\ref{a:reference} have separate hypotheses. In particular a public
+structural computation can expose a certified parent even when the
+measurement data for that parent remain private.
+
+\ifdefined\MCFvolume\else
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{parallelED} D. Chen, S. Meierhans, M. Probst Gutenberg and T. Saranurak.
+\emph{Parallel and Distributed Expander Decomposition: Simple, Fast, and Near-Optimal}.
+Theorem 1.1 and Appendix A. \href{https://arxiv.org/abs/2410.13451}{arXiv:2410.13451}.
+\bibitem{parallelL} R. Peng and D. A. Spielman.
+\emph{An Efficient Parallel Solver for SDD Linear Systems}, Theorem 1.2.
+\href{https://arxiv.org/abs/1311.3286}{arXiv:1311.3286}.
+\bibitem{tropp} J. A. Tropp.
+\emph{User-friendly tail bounds for sums of random matrices}.
+Foundations of Computational Mathematics, 2012.
+\href{https://arxiv.org/abs/1004.4389}{arXiv:1004.4389}.
+\bibitem{freedman} J. A. Tropp.
+\emph{Freedman's inequality for matrix martingales}.
+Electronic Communications in Probability, 2011.
+\href{https://arxiv.org/abs/1101.3039}{arXiv:1101.3039}.
+\end{thebibliography}
+\expandafter\FinishArticle
+\fi
