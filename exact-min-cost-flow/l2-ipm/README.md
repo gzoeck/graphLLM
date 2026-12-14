@@ -1,4 +1,4 @@
-# D.2 · ℓ₂ IPM for exact directed minimum-cost flow
+# C.2 · ℓ₂ IPM for exact directed minimum-cost flow
 
 [Minimum-cost flow from two electrical data structures](01-min-cost-flow.tex) · [PDF](01-min-cost-flow.pdf) · Theorem I1.2
 
@@ -39,9 +39,9 @@ $$
 
 The two subspaces correspond to a circulation and a voltage gradient in scaled coordinates.
 
-## Separate result · Fully dynamic effective resistance and electrical energy
+## [C.2.1 · Fully dynamic effective resistance and electrical energy](worst-case-adaptive-effective-resistance/README.md)
 
-As part of the work on the standard $\ell_2$ IPM, we also obtain a [fully dynamic electrical data structure](worst-case-adaptive-effective-resistance/README.md) with **$n^{o(1)}$ worst-case time for each update and each query against an adaptive adversary**.
+The work on the standard $\ell_2$ IPM also yields a separate data structure with **$n^{o(1)}$ worst-case time for each update and each query against an adaptive adversary**.
 
 It supports edge insertions and deletions, $(1+\varepsilon)$-approximate effective resistance between any pair, and $(1+\varepsilon)$-approximate minimum electrical energy for demands of polylogarithmic support. All answers are valid simultaneously with high probability, even when later operations depend on earlier answers. The [eight-page proof](worst-case-adaptive-effective-resistance/worst-case-adaptive-effective-resistance.pdf) specifies the precision and operation limits in Theorem 1.1 and extends the result to sparse demands in Section 4.
 
@@ -49,6 +49,9 @@ The fully dynamic result builds on [*Incremental All-Pairs Effective Resistance 
 
 ## Supporting results for the IPM
 
-Theorem I1.1 reduces the optimization problem to the [current and voltage guarantees](currents-and-voltages/README.md). Both constructions use the [adaptive graph results](adaptive-graph-algorithms/README.md). Section I5 establishes their joint use along the interior-point trajectory.
+Theorem I1.1 reduces exact minimum-cost flow to two electrical data structures. Section I5 verifies their guarantees along the interior-point trajectory.
+
+- [C.2.2 · Primal currents and dual voltages](currents-and-voltages/README.md) states the guarantees for each data structure and specifies the allowed update schedules.
+- [C.2.3 · Schur complements under adaptive updates](adaptive-graph-algorithms/README.md) gives the graph algorithms used by both data structures.
 
 [Repository overview](../../README.md)

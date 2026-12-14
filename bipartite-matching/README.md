@@ -1,4 +1,4 @@
-# F.02 · Deterministic parallel bipartite matching
+# E.2 · Deterministic parallel bipartite matching
 
 [Bipartite matching from the lowest set bit](matching-by-parity-self-contained.tex) · [Proof, pp. 1–3](matching-by-parity-self-contained.pdf)
 

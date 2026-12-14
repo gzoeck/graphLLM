@@ -1,4 +1,4 @@
-# Fully dynamic effective resistance and electrical energy
+# C.2.1 · Fully dynamic effective resistance and electrical energy
 
 [Main proof, 8 pages](worst-case-adaptive-effective-resistance.pdf) · [TeX](worst-case-adaptive-effective-resistance.tex) · [Proof guide](PROOF-GUIDE.md) · [Supporting manuscripts](MANUSCRIPTS.md)
 
@@ -63,4 +63,4 @@ This is a separate result from the work on adaptive electrical data structures f
 
 The reduction uses [Theorem 119 in Section 30 of the Schur manuscript](manuscripts/adaptive-schur-arbitrary-k.pdf) and its [source](manuscripts/adaptive-schur-arbitrary-k.tex). Each level forwards only polylogarithmically many edits per operation. A replacement is built and brought up to date while its predecessor continues to serve queries. This schedule gives the worst-case bound. The [earlier adaptive energy proof](background/energy/README.md) gives a total-work bound.
 
-[Graph algorithms overview](../../../README.md)
+[C.2 · ℓ₂ IPM](../README.md) · [C · Exact directed minimum-cost flow](../../README.md) · [Graph algorithms overview](../../../README.md)

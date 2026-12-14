@@ -1,4 +1,4 @@
-# A · Approximate maximum flow in undirected graphs
+# A.2 · Approximate maximum flow in undirected graphs
 
 [Electrical routing and capacity doubling](../laplacian-max-flow.tex) · [PDF](../laplacian-max-flow.pdf)
 

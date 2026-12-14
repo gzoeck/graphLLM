@@ -1,4 +1,4 @@
-# F.04 · Decremental maximum-flow value
+# E.3 · Decremental maximum-flow value
 
 [Smoothing across a decremental hierarchy](level-smoothing.tex) · [PDF](level-smoothing.pdf) · Sections 1–5
 

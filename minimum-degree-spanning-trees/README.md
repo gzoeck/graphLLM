@@ -1,4 +1,4 @@
-# F.06 · Minimum-degree spanning trees
+# E.4 · Minimum-degree spanning trees
 
 [An almost-linear-time additive-one approximation for minimum-degree spanning trees](main%2854%29.tex) · [PDF](main%2854%29.pdf) · Theorem 1
 

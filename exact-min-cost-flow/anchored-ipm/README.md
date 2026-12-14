@@ -1,4 +1,4 @@
-# D.1 · A novel interior-point method for exact minimum-cost flow
+# C.1 · A novel anchored IPM for exact directed minimum-cost flow
 
 [Square-root depth for anchored minimum-cost flow dynamics](parallel-depth.tex) · [PDF](parallel-depth.pdf)
 

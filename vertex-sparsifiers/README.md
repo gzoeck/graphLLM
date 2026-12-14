@@ -1,4 +1,4 @@
-# F.01 · Lower bounds for cut and flow vertex sparsifiers
+# E.1 · Lower bounds for cut and flow vertex sparsifiers
 
 [Two lower bounds for approximate terminal cut sparsifiers](terminal-cut-counterexamples.tex) · [PDF](terminal-cut-counterexamples.pdf) · Theorems 1 and 2
 
