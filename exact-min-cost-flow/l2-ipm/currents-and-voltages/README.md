@@ -1,6 +1,6 @@
-# C.2.2 · Primal currents and dual voltages
+# A.2.2 · Primal currents and dual voltages
 
-Supporting results for [C.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow](../README.md)
+Supporting results for [A.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow](../README.md)
 
 [Feasible currents on a changing graph](../02-primal.tex) · [PDF](../02-primal.pdf) · Theorem P1.1
 

@@ -6,64 +6,39 @@
 
 > **Development history.** Astra 6.3 obtained each result presented here in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
 
-This collection studies routing, flow, spanning trees, matching and the limits of graph compression. Follow each problem link for the theorem claimed in the manuscript, its hypotheses and its computational model. Each section links to the PDFs and TeX sources.
+Each problem note states the theorem claimed in the manuscript, its hypotheses and its computational model. Each section links to the PDFs and TeX sources.
 
-The manuscripts propose two families of interior-point methods (IPMs) for **exact directed minimum-cost flow**. For polynomially bounded integral inputs, the anchored IPM has two versions with $\widetilde O(n+m)$ work. Their respective depth bounds are $\widetilde O(\sqrt m)$ and $\widetilde O(\sqrt n)$. The primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures and achieves $\widetilde O(\sqrt m)$ depth. Exact maximum flow follows as a corollary.
+For **exact directed minimum-cost flow** with polynomially bounded integral data, the proposed algorithm achieves **$\widetilde O(\sqrt n)$ depth at every graph density** with $\widetilde O(n+m)$ work. It combines a novel anchored interior-point method (IPM) for sparse graphs with an existing solver for dense graphs. A separate primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures. Exact maximum flow follows as a corollary.
 
 ## Problems and main results
 
 | Problem | Main guarantee |
 | --- | --- |
-| [A · Oblivious routing](oblivious-routing/README.md) | **$(2+o(1))\ln n$ competitive ratio.** Construction and each application use only $\widetilde O(1)$ approximate Laplacian solves. Construction takes $\widetilde O(m)$ expected work and each application takes $\widetilde O(m)$ work. |
-| [B · Uniform spanning trees](uniform-spanning-trees/README.md) | **Uniform sampling is exact and takes near-linear expected work and polylogarithmic expected depth.** It uses essentially $\widetilde O(1)$ approximate Laplacian solves per tree. |
-| [C · Exact directed minimum-cost flow](exact-min-cost-flow/README.md) | An optimal integral flow or a determination of infeasibility in near-linear work |
-| [C.1 · Anchored IPM](exact-min-cost-flow/anchored-ipm/README.md) | Both versions use $\widetilde O(n+m)$ work. The [arc bound](exact-min-cost-flow/anchored-ipm/parallel-depth.pdf) is $\widetilde O(\sqrt m)$ and the [vertex bound](exact-min-cost-flow/anchored-ipm/Vertex_Depth_Anchored_Flow.pdf) is $\widetilde O(\sqrt n)$. |
-| [C.2 · Primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md) | $\widetilde O(m)$ work for $n=O(m)$ and $\widetilde O(\sqrt m)$ depth using dynamic Schur complement data structures for primal currents and dual voltages under adaptive updates |
-| [C.2.1 · Fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) | **$n^{o(1)}$ worst-case time per update and query** for $(1+\varepsilon)$ approximation against an adaptive adversary |
-| [D · Approximate undirected minimum-cost flow](approximate-min-cost-flow/README.md) | Exact demand balance in $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth, with cost and congestion factors $1+\varepsilon$ |
-| [E.1 · Vertex sparsifiers](vertex-sparsifiers/README.md) | **Negative answer to the polynomial-size question** for approximate terminal cuts, even with unrestricted Steiner vertices. The lower bounds extend to fractional multicommodity flows |
-| [E.2 · Bipartite matching](bipartite-matching/README.md) | **A self-contained three-page proof** that bipartite matching is in deterministic $\mathrm{NC}^3$ |
-| [E.3 · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde O(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
-| [E.4 · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time |
+| [A · Exact directed minimum-cost flow](exact-min-cost-flow/README.md) | An optimal integral flow or a determination of infeasibility in near-linear work |
+| [A.1 · Anchored IPM](exact-min-cost-flow/anchored-ipm/README.md) | **$\widetilde O(\sqrt n)$ depth at every graph density** with $\widetilde O(n+m)$ work. |
+| [A.2 · Primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md) | $\widetilde O(m)$ work and $\widetilde O(\sqrt m)$ depth using dynamic Schur complement data structures for primal currents and dual voltages under adaptive updates |
+| [A.2.1 · Fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) | **$n^{o(1)}$ worst-case time per update and query** for $(1+\varepsilon)$ approximation against an adaptive adversary |
+| [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md) | **Exact sampling in weighted graphs takes near-linear expected work and polylogarithmic expected depth on a word RAM with $\Theta(\log n)$-bit words.** It uses essentially $\widetilde O(1)$ approximate Laplacian solves per tree. |
+| [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md) | The flow meets demand exactly, satisfies $\lvert f_e\rvert\le (1+\varepsilon)u_e$ on every edge and is at most $(1+\varepsilon)\operatorname{OPT}$ in length. The algorithm uses $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth. |
+| [D · Oblivious routing](oblivious-routing/README.md) | **$(2+o(1))\ln n$ competitive ratio and $\widetilde O(1)$ parallel depth for both construction and application.** Each uses only $\widetilde O(1)$ approximate Laplacian solves. Work is $\widetilde O(m)$ in expectation for construction and $\widetilde O(m)$ per application. |
+| [E · Constructive bipartite matching](bipartite-matching/README.md) | **Outputs the edges of a maximum-cardinality matching in deterministic $\mathrm{NC}^3$.** The elementary, self-contained proof fits in three pages and uses no coding theory. |
+| [F · Vertex sparsifiers](vertex-sparsifiers/README.md) | **Negative answer to the polynomial-size question** for approximate terminal cuts, even with unrestricted Steiner vertices. The lower bounds extend to fractional multicommodity flows |
+| [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time |
+| [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde O(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
 
 Unless a statement specifies otherwise, $n$ counts vertices and $m$ counts edges or arcs. Work counts all operations, and depth measures the longest chain of dependent operations. The notation $\widetilde O$ suppresses polylogarithmic factors specified in each result. A bound of $m^{1+o(1)}$ allows subpolynomial overhead.
 
-## A · Oblivious routing via Laplacian solves
-
-[Theorem 1.1](oblivious-routing/README.md) · [PDF](oblivious-routing/electrical-oblivious-routing.pdf) · [TeX](oblivious-routing/electrical-oblivious-routing.tex)
-
-**The multicommodity congestion ratio is at most $2\ln n+O((\ln n)^{2/3})=(2+o(1))\ln n$.** For a connected undirected graph with positive capacities, randomized preprocessing constructs a linear map that routes every balanced demand exactly. With high probability the bound holds simultaneously for every finite list of demands.
-
-The only solver required is an approximate Laplacian solver. With $L=\ln(2m)$, preprocessing uses $O(L^7)$ solver operations, including the final refinement in Appendix A. Applying the router or its transpose uses $O(L^4)$ inverse applications. All randomness is confined to preprocessing.
-
-## B · Uniform spanning trees
-
-[Sampling theorem](uniform-spanning-trees/README.md) · [PDF](uniform-spanning-trees/ust-torus.pdf) · [TeX](uniform-spanning-trees/ust-torus.tex)
-
-**The algorithm samples a spanning tree from the exact uniform distribution in near-linear expected work and polylogarithmic expected depth.** It uses essentially $\widetilde O(1)$ approximate Laplacian solves per tree.
-
-For a connected unweighted undirected graph on $n\ge2$ vertices, each spanning tree has probability $1/|\mathcal T(G)|$, where $\mathcal T(G)$ is the set of spanning trees. Each solve applies a constant-quality Laplacian preconditioner to one vector. Including auxiliary probes, the sampler uses $O(\log^2(2m/\varepsilon))$ applications in expectation and with probability at least $1-\varepsilon$.
-
-Let $K=\lceil C\log(2m/\varepsilon)\rceil$ for a sufficiently large constant $C$ and $0<\varepsilon<1/2$, with $h=\log(2K)$ and $g=\log(2h)$. The arithmetic bounds are
-
-$$
-O(mK^3h^2g)\ \text{work},\qquad O(K^3h^2)\ \text{depth}.
-$$
-
-The exact sampler attains these bounds in expectation and with probability at least $1-\varepsilon$. Its capped variant always obeys the resource bounds and has total variation error at most $\varepsilon$. Both use $O(K)$ preconditioner constructions. The [sampling theorem](uniform-spanning-trees/README.md) explains the rare correction step for exact sampling.
-
-## C · Exact parallel minimum-cost flow in directed graphs
+## [A · Exact parallel minimum-cost flow in directed graphs](exact-min-cost-flow/README.md)
 
 For polynomially bounded integral capacities, costs and balances, each algorithm seeks an optimal integral flow or establishes infeasibility. The [exact flow overview](exact-min-cost-flow/README.md) compares the guarantees and derives exact maximum flow by adding a return arc of cost $-1$.
 
-### [C.1 · Anchored IPM](exact-min-cost-flow/anchored-ipm/README.md)
+### [A.1 · Anchored IPM](exact-min-cost-flow/anchored-ipm/README.md)
 
-Both versions claim $\widetilde O(n+m)$ work with high probability. Their depth bounds depend on different graph parameters.
+**The algorithm achieves $\widetilde O(n+m)$ work and $\widetilde O(\sqrt n)$ depth at every graph density** with high probability. On sparse graphs, the anchored IPM combines damping and local barriers with a static hierarchical congestion approximator and parallel Laplacian solves. It requires no advanced dynamic graph data structures in this regime. On dense graphs, Section 29 uses [Theorem 1.2 of van den Brand, Gholizadeh, Jiang and de Vos](https://arxiv.org/pdf/2503.13274#page=4).
 
-- **C.1.1 · Arc count.** The [first paper](exact-min-cost-flow/anchored-ipm/parallel-depth.pdf) gives $\widetilde O(\sqrt m)$ depth. The novel anchored IPM uses a static hierarchical congestion approximator and parallel Laplacian solves without advanced dynamic graph data structures. [TeX source](exact-min-cost-flow/anchored-ipm/parallel-depth.tex)
-- **C.1.2 · Vertex count.** The [second paper](exact-min-cost-flow/anchored-ipm/Vertex_Depth_Anchored_Flow.pdf) gives $\widetilde O(\sqrt n)$ depth. The sparse case combines damping and local barriers with a static cut hierarchy and parallel Laplacian solves. Section 29 describes the separate dense case. [TeX source](exact-min-cost-flow/anchored-ipm/Vertex_Depth_Anchored_Flow.tex)
+[Main theorem](exact-min-cost-flow/anchored-ipm/Vertex_Depth_Anchored_Flow.pdf) · [TeX source](exact-min-cost-flow/anchored-ipm/Vertex_Depth_Anchored_Flow.tex) · [Earlier anchored dynamics](exact-min-cost-flow/anchored-ipm/parallel-depth.pdf) · [TeX source](exact-min-cost-flow/anchored-ipm/parallel-depth.tex)
 
-### [C.2 · Primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md)
+### [A.2 · Primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md)
 
 **Dynamic Schur complement data structures** maintain sparse spectral approximations of terminal Schur complements under adaptive updates. They support the primal current and dual voltage computations. A scalar gain test selects the step.
 
@@ -79,9 +54,9 @@ The five TeX sources share a directory so the first can include the other four a
 | S | [PDF](exact-min-cost-flow/l2-ipm/04-schur.pdf) · [`04-schur.tex`](exact-min-cost-flow/l2-ipm/04-schur.tex) | Theorem S1.1 maintains approximate Schur complements with a bounded number of edits per adaptive batch. | A |
 | A | [PDF](exact-min-cost-flow/l2-ipm/05-adaptive-tools.pdf) · [`05-adaptive-tools.tex`](exact-min-cost-flow/l2-ipm/05-adaptive-tools.tex) | Sections A1–A4 treat confidence bounds, adaptive choices, terminal walks and expander pruning. | Independent |
 
-**Reading order for C.2.** Begin with I for the optimization theorem. To follow the proof dependencies, read A, then S, then P and D in either order, and finally I. The notes [C.2.2 · Primal currents and dual voltages](exact-min-cost-flow/l2-ipm/currents-and-voltages/README.md) and [C.2.3 · Dynamic Schur complements under adaptive updates](exact-min-cost-flow/l2-ipm/adaptive-graph-algorithms/README.md) specify the schedules, error bounds and permitted feedback. Section I5 verifies these hypotheses along the primal-dual $\ell_2$ IPM trajectory.
+**Reading order for A.2.** Begin with I for the optimization theorem. To follow the proof dependencies, read A, then S, then P and D in either order, and finally I. The notes [A.2.2 · Primal currents and dual voltages](exact-min-cost-flow/l2-ipm/currents-and-voltages/README.md) and [A.2.3 · Dynamic Schur complements under adaptive updates](exact-min-cost-flow/l2-ipm/adaptive-graph-algorithms/README.md) specify the schedules, error bounds and permitted feedback. Section I5 verifies these hypotheses along the primal-dual $\ell_2$ IPM trajectory.
 
-#### [C.2.1 · Fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md)
+#### [A.2.1 · Fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md)
 
 [PDF](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/worst-case-adaptive-effective-resistance.pdf) · [TeX](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/worst-case-adaptive-effective-resistance.tex) · [Supporting manuscripts](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/MANUSCRIPTS.md)
 
@@ -96,11 +71,30 @@ For fixed $0<\beta<1/10$ and $(\log(2n))^{-\beta}\le\varepsilon\le1$, all answer
 
 The fully dynamic result builds on [*Incremental All-Pairs Effective Resistance in Almost-Linear Time*](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/background/energy/references/839-2.pdf), [STOC 2027 submission 839](https://sigact-stoc.github.io/stoc2027/) by Goranci, Kyng, Probst Gutenberg, Zhao and Zöcklein. Their insertion-only result gives amortized bounds against an oblivious adversary.
 
-## D · Approximate undirected minimum-cost flow
+## [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md)
+
+[Sampling theorem](uniform-spanning-trees/README.md) · [PDF](uniform-spanning-trees/weighted-trees.pdf) · [TeX](uniform-spanning-trees/weighted-trees.tex) · [Earlier unweighted paper](uniform-spanning-trees/ust-torus.pdf) · [TeX](uniform-spanning-trees/ust-torus.tex)
+
+**We can sample spanning trees exactly in weighted undirected graphs with near-linear expected work and polylogarithmic expected depth on a randomized word RAM with $\Theta(\log n)$-bit words.** The sampler uses essentially $\widetilde O(1)$ approximate Laplacian solves per tree.
+
+Let $G$ have $n\ge 2$ vertices and $m\le n^{O(1)}$ edges with nonnegative rational weights $w_e$. Assume the positive-weight edges connect all vertices and each numerator and denominator has $O(\log n)$ bits. For every spanning tree $T_0$,
+
+$$
+\Pr[T=T_0]=\frac{\prod_{e\in T_0}w_e}
+{\displaystyle\sum_{S\in\mathcal T(G)}\prod_{e\in S}w_e},
+$$
+
+where $\mathcal T(G)$ is the set of spanning trees. Equal positive weights give the exact uniform distribution.
+
+The earlier unweighted result counts exact arithmetic operations. The weighted algorithm accounts for finite precision and rounding. Including preprocessing, it uses $O(m\log^3 n\,(\log\log n)^2\log\log\log n)$ word operations and $O(\log^3 n\,(\log\log n)^2)$ parallel depth in expectation and with high probability. The [theorem statement](uniform-spanning-trees/README.md) gives the dense-graph improvement and the capped variant.
+
+**Previous bounds.** With $\widetilde O(m)$ work, [Anari, Liu and Vuong, Corollary 6](https://arxiv.org/pdf/2204.02570#page=6) together with [parallel resistance estimation](https://arxiv.org/pdf/2304.14345#page=16) give $\widetilde O(n)$ depth for inverse-polynomial total variation error. [Anari, Hu, Saberi and Schild](https://doi.org/10.4230/LIPIcs.ITCS.2021.83) achieve polylogarithmic expected depth for exact sampling with polynomial work.
+
+## [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md)
 
 [PDF](approximate-min-cost-flow/area-polylog-flow.pdf) · [`area-polylog-flow.tex`](approximate-min-cost-flow/area-polylog-flow.tex)
 
-Let $B$ map signed flows to net inflow. For feasible demand $d$, positive integer capacities $u$, nonnegative integer lengths $\ell$ and $0<\varepsilon\le1$, let $\operatorname{OPT}(d)$ be the least cost under the original capacities. For polynomially bounded capacities and lengths, the claimed output satisfies, with high probability,
+Let $B$ map signed flows to net inflow. For feasible demand $d$, positive integer capacities $u$ and nonnegative integer edge lengths $\ell$, let $\operatorname{OPT}(d)$ be the minimum total length of a flow meeting $d$ under the original capacities. For polynomially bounded capacities and lengths and every $0<\varepsilon\le1$, the algorithm returns, with high probability, a flow $f$ satisfying
 
 $$
 \begin{gathered}
@@ -109,11 +103,33 @@ Bf=d,\qquad |f_e|\le(1+\varepsilon)u_e\quad(e\in E),\\
 \end{gathered}
 $$
 
-Demand balance is exact. The two multiplicative allowances apply to edge congestion and cost. The area-convex solver and recursive graph construction use $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth in the parallel arithmetic model, excluding the cost of reading isolated vertices.
+**The flow meets demand exactly, has congestion at most $1+\varepsilon$ and is at most $(1+\varepsilon)\operatorname{OPT}(d)$ in length.** The area-convex solver and recursive graph construction use $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth in the parallel arithmetic model, excluding the cost of reading isolated vertices.
 
-## E · Further graph algorithms and lower bounds
+**Previous bounds.** [Haeupler et al., Theorem 1.1](https://arxiv.org/pdf/2510.20456#page=5) approximate throughput under a cost budget in $m^{1+o(1)}$ work and $m^{o(1)}$ depth for $\varepsilon>1/\operatorname{polylog}(n)$. [Kyng and Sulser, Theorem 1.1](https://doi.org/10.4230/LIPIcs.ICALP.2026.136) achieve exact demand balance and both approximation guarantees on unit-capacity, unit-length graphs of conductance $\phi$ in $\widetilde O(m/(\varepsilon\phi))$ work and $\widetilde O(1/(\varepsilon\phi))$ depth.
 
-### [E.1 · Counterexamples for cut and flow vertex sparsifiers](vertex-sparsifiers/README.md)
+## [D · Oblivious routing via Laplacian solves](oblivious-routing/README.md)
+
+[Theorem 1.1](oblivious-routing/README.md) · [PDF](oblivious-routing/electrical-oblivious-routing.pdf) · [TeX](oblivious-routing/electrical-oblivious-routing.tex)
+
+**The multicommodity congestion ratio is at most $2\ln n+O((\ln n)^{2/3})=(2+o(1))\ln n$.** For a connected undirected graph with positive capacities, randomized preprocessing constructs a linear map that routes every balanced demand exactly. With high probability the bound holds simultaneously for every finite list of demands.
+
+**Constructing the router and applying it or its transpose each take $\widetilde O(1)$ parallel depth.** The only solver required is an approximate Laplacian solver. With $L=\ln(2m)$, preprocessing uses $O(L^7)$ solver operations, including the final refinement in Appendix A. Applying the router or its transpose uses $O(L^4)$ inverse applications. All randomness is confined to preprocessing.
+
+**Earlier parallel construction.** [Henzinger, Münk and Räcke, Theorem 2 and Corollary 1 (STOC 2026)](https://arxiv.org/pdf/2511.03716#page=4) construct a hierarchical congestion approximator in **$\widetilde O(m)$ work and $\widetilde O(1)$ parallel depth**. The approximation factors are $O(\log^2 n\log\log n)$ for one commodity and $O(\log^3 n\log\log n)$ for multiple commodities.
+
+For comparison, we assume that the oblivious routing scheme from [their Lemma 18](https://arxiv.org/pdf/2511.03716#page=58) has the same work and depth bounds as the hierarchy. Under this assumption, the competitive ratio improves from **$O(\log^3 n\log\log n)$ to $(2+o(1))\ln n$**. [Räcke](https://doi.org/10.1145/1374376.1374415) obtained $O(\log n)$ with polynomial preprocessing.
+
+## [E · Constructive bipartite matching in NC](bipartite-matching/README.md)
+
+[PDF](bipartite-matching/matching-by-parity-self-contained.pdf) · [TeX](bipartite-matching/matching-by-parity-self-contained.tex)
+
+**The algorithm outputs the edges of a maximum-cardinality matching in any bipartite graph in deterministic $\mathrm{NC}^3$.** On $K_{n,n}$ with polynomially bounded integer costs, it constructs a minimum-cost perfect matching in polynomial work and $O(\log^3(2n))$ bit depth.
+
+Our **elementary, self-contained proof** fits in just three pages, including the parallel implementation. It uses only integer arithmetic, elementary linear algebra, parity, monotonicity and basic graph theory. It requires **no coding theory**.
+
+[Chatterjee, Ghosh, Gurjar, Raj and Thierauf](https://eccc.weizmann.ac.il/report/2026/100/) previously solved the search problem in deterministic $\mathrm{NC}^3$ by reducing it to computations of optimal matching weights. Here parity and monotonicity turn a nonzero integer kernel vector into edge copies. Repeatedly pairing and selecting copies yields the matching directly.
+
+## [F · Counterexamples for cut and flow vertex sparsifiers](vertex-sparsifiers/README.md)
 
 [PDF](vertex-sparsifiers/terminal-cut-counterexamples.pdf) · [`terminal-cut-counterexamples.tex`](vertex-sparsifiers/terminal-cut-counterexamples.tex)
 
@@ -123,20 +139,18 @@ Demand balance is exact. The two multiplicative allowances apply to edge congest
 
 The first family requires $2^{\Omega(\sqrt{k})}$ Steiner vertices at error $\Theta(k^{-5/2})$. The second has $m$ vertices, $m$ edges and $\lfloor m^c\rfloor$ terminals for fixed $0<c<1$. At two-sided error $\Theta((\log m)^{-6})$, both the vertex and edge lower bounds are $\Omega(m/\log^2 m)$ for weighted inputs and $\Omega(m/\log^4 m)$ for unweighted inputs. [The theorem note](vertex-sparsifiers/README.md) derives the corresponding multicommodity-flow bounds. Both constructions use vanishing error and leave the fixed-error case open.
 
-### [E.2 · A short, self-contained proof that bipartite matching is in NC](bipartite-matching/README.md)
+## [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md)
 
-[PDF](bipartite-matching/matching-by-parity-self-contained.pdf) · [`matching-by-parity-self-contained.tex`](bipartite-matching/matching-by-parity-self-contained.tex)
+[PDF](minimum-degree-spanning-trees/main%2854%29.pdf) · [`main(54).tex`](minimum-degree-spanning-trees/main%2854%29.tex)
 
-**The self-contained proof fits on three pages.** Sections 1–5 give a deterministic $\mathrm{NC}^3$ algorithm for bipartite matching. For $K_{n,n}$ with polynomially bounded integer costs, it finds a minimum-cost perfect matching with polynomial work and $O(\log^3(2n))$ bit depth. The same bounds hold for maximum-cardinality matching by assigning unit cost to missing edges and zero cost to original edges. Page 4 contains a worked example and historical context.
+For a connected undirected graph, write $\Delta^\star$ for the minimum possible maximum degree of a spanning tree. The Las Vegas algorithm always returns a tree of maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time. Its reduction uses general-graph maximum-cardinality matching.
 
-### [E.3 · Decremental maximum-flow value](decremental-max-flow/README.md)
+**Previous bound.** [Bhattacharya, Farokhnejad, Saranurak and Wang, Theorem 1.2](https://arxiv.org/pdf/2607.11413#page=4) achieve the same $\Delta^\star+1$ guarantee in $\widetilde O(mn^{2/3})$ deterministic time.
+
+## [H · Decremental maximum-flow value](decremental-max-flow/README.md)
 
 [PDF](decremental-max-flow/level-smoothing.pdf) · [`level-smoothing.tex`](decremental-max-flow/level-smoothing.tex)
 
 For a connected undirected unit-capacity graph undergoing online edge deletions, the fixed-demand test uses $\widetilde O(m/\varepsilon^2)$ total time. For a fixed pair $s,t$, the value estimates satisfy $F_i/(1+\varepsilon)\le\widehat F_i\le F_i$ simultaneously over the deletion sequence with high probability, in $\widetilde O(m/\varepsilon^3)$ total time. Here $F_i$ is the maximum-flow value after update $i$.
 
-### [E.4 · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md)
-
-[PDF](minimum-degree-spanning-trees/main%2854%29.pdf) · [`main(54).tex`](minimum-degree-spanning-trees/main%2854%29.tex)
-
-For a connected undirected graph, write $\Delta^\star$ for the minimum possible maximum degree of a spanning tree. The Las Vegas algorithm always returns a tree of maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time. Its reduction uses general-graph maximum-cardinality matching.
+**Previous bound.** [Van den Brand et al., Theorem 1.6](https://arxiv.org/pdf/2407.10830#page=6) give a threshold test that implies $m^{1+o(1)}/\varepsilon$ total time for value estimates, even on directed capacitated graphs. For fixed $\varepsilon$, the result here reduces the overhead on unit-capacity undirected graphs to polylogarithmic factors.

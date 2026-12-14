@@ -1,4 +1,4 @@
-# C.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow
+# A.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow
 
 [Minimum-cost flow from two electrical data structures](01-min-cost-flow.tex) · [PDF](01-min-cost-flow.pdf) · Theorem I1.2
 
@@ -26,7 +26,7 @@ Here $\delta^+(S)$ and $\delta^-(S)$ are the arcs leaving and entering $S$, resp
 
 In the exact real-arithmetic model, expected work is $\widetilde O(m)$ and expected depth is $\widetilde O(\sqrt m)$. For each fixed $q>0$, both bounds hold jointly with probability at least $1-m^{-q}$. Separately listed isolated vertices add their input size to the work.
 
-The [family C overview](../README.md) compares this implementation with the [anchored IPM](../anchored-ipm/README.md) and derives exact maximum flow as a corollary.
+The [family A overview](../README.md) compares this implementation with the [anchored IPM](../anchored-ipm/README.md) and derives exact maximum flow as a corollary.
 
 ## The primal-dual ℓ₂ step
 
@@ -39,7 +39,7 @@ $$
 
 The two subspaces correspond to a circulation and a voltage gradient in scaled coordinates.
 
-## [C.2.1 · Fully dynamic effective resistance and electrical energy](worst-case-adaptive-effective-resistance/README.md)
+## [A.2.1 · Fully dynamic effective resistance and electrical energy](worst-case-adaptive-effective-resistance/README.md)
 
 The work on the primal-dual $\ell_2$ IPM also yields a separate data structure with **$n^{o(1)}$ worst-case time for each update and each query against an adaptive adversary**.
 
@@ -51,7 +51,7 @@ The fully dynamic result builds on [*Incremental All-Pairs Effective Resistance 
 
 Theorem I1.1 reduces exact minimum-cost flow to two electrical data structures. Section I5 verifies their guarantees along the interior-point trajectory.
 
-- [C.2.2 · Primal currents and dual voltages](currents-and-voltages/README.md) states the guarantees for each data structure and specifies the allowed update schedules.
-- [C.2.3 · Dynamic Schur complements under adaptive updates](adaptive-graph-algorithms/README.md) gives the graph algorithms used by both data structures.
+- [A.2.2 · Primal currents and dual voltages](currents-and-voltages/README.md) states the guarantees for each data structure and specifies the allowed update schedules.
+- [A.2.3 · Dynamic Schur complements under adaptive updates](adaptive-graph-algorithms/README.md) gives the graph algorithms used by both data structures.
 
 [Repository overview](../../README.md)

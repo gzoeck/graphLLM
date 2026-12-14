@@ -1,4 +1,4 @@
-# E.3 · Decremental maximum-flow value
+# H · Decremental maximum-flow value
 
 [Smoothing across a decremental hierarchy](level-smoothing.tex) · [PDF](level-smoothing.pdf) · Sections 1–5
 
@@ -23,5 +23,11 @@ $$
 $$
 
 in $\widetilde O(m/\varepsilon^3)$ total time over the deletion sequence. This bound covers maintenance of the values. Explicit flow extraction after every deletion is outside its scope.
+
+## Previous total update time
+
+For a fixed pair, [Theorem 1.6 of van den Brand et al.](https://arxiv.org/pdf/2407.10830#page=6) implies a $(1+\varepsilon)$ value estimate in $m^{1+o(1)}/\varepsilon$ total time, even for directed graphs with polynomially bounded integral capacities. Set all costs to zero and test feasibility at integer flow thresholds $k_0=1$ and $k_{j+1}=\lfloor(1+\varepsilon)k_j\rfloor+1$. If $k_j\le F_i<k_{j+1}$, integrality gives $F_i\le(1+\varepsilon)k_j$. Return zero if the first threshold fails. There are $O(\varepsilon^{-1}\log m)$ thresholds, each maintained in $m^{1+o(1)}$ total time.
+
+On connected undirected unit-capacity graphs, the bound here replaces the subpolynomial overhead in $m$ by polylogarithmic factors. The dependence on $1/\varepsilon$ increases from linear to cubic.
 
 [Repository overview](../README.md)

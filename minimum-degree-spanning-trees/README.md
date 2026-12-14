@@ -1,4 +1,4 @@
-# E.4 · Minimum-degree spanning trees
+# G · Minimum-degree spanning trees
 
 [An almost-linear-time additive-one approximation for minimum-degree spanning trees](main%2854%29.tex) · [PDF](main%2854%29.pdf) · Theorem 1
 
@@ -20,5 +20,9 @@ $$
 Every output satisfies this inequality. The expected running time is $m^{1+o(1)}$. For each fixed $q>0$, the running time is also $m^{1+o(1)}$ with probability at least $1-n^{-q}$.
 
 The reduction makes $O(\log^2 n)$ exact maximum-cardinality matching queries on general graphs of size $O(m\log n)$ each.
+
+## Previous additive-one guarantee
+
+[Bhattacharya, Farokhnejad, Saranurak and Wang, Theorem 1.2](https://arxiv.org/pdf/2607.11413#page=4) achieve the same $\Delta^\star+1$ guarantee deterministically in $\widetilde O(mn^{2/3})$ time. Their faster $\widetilde O(m/\varepsilon^2)$ algorithm in Theorem 1.1 allows degree $\lceil(1+\varepsilon)\Delta^\star\rceil+1$. The Las Vegas algorithm here keeps the additive-one guarantee and reduces the expected time to $m^{1+o(1)}$.
 
 [Repository overview](../README.md)
