@@ -6,23 +6,23 @@
 
 Let $G=(V,E)$ be a connected undirected graph with $n$ vertices and $m$ edges. Define
 
-$$
+```math
 \Delta^\star(G)=
-\min_{T\text{ spanning tree of }G}\ \max_{v\in V}\deg_T(v).
-$$
+\min_{T\text{ spanning tree of }G}\thinspace\max_{v\in V}\deg_T(v).
+```
 
 In the word-RAM model of the general matching theorem cited in the draft, there is a Las Vegas algorithm that returns a spanning tree $T$ satisfying
 
-$$
+```math
 \max_{v\in V}\deg_T(v)\le\Delta^\star(G)+1.
-$$
+```
 
-Every output satisfies this inequality. The expected running time is $m^{1+o(1)}$. For each fixed $q>0$, the running time is also $m^{1+o(1)}$ with probability at least $1-n^{-q}$.
+Every output satisfies this inequality. The expected running time is $m^{1+o(1)}$. For each fixed $q > 0$, the running time is also $m^{1+o(1)}$ with probability at least $1-n^{-q}$.
 
 The reduction makes $O(\log^2 n)$ exact maximum-cardinality matching queries on general graphs of size $O(m\log n)$ each.
 
 ## Previous additive-one guarantee
 
-[Bhattacharya, Farokhnejad, Saranurak and Wang, Theorem 1.2](https://arxiv.org/pdf/2607.11413#page=4) achieve the same $\Delta^\star+1$ guarantee deterministically in $\widetilde O(mn^{2/3})$ time. Their faster $\widetilde O(m/\varepsilon^2)$ algorithm in Theorem 1.1 allows degree $\lceil(1+\varepsilon)\Delta^\star\rceil+1$. The Las Vegas algorithm here keeps the additive-one guarantee and reduces the expected time to $m^{1+o(1)}$.
+[Bhattacharya, Farokhnejad, Saranurak and Wang, Theorem 1.2](https://arxiv.org/pdf/2607.11413#page=4) achieve the same $\Delta^\star+1$ guarantee deterministically in $\widetilde{O}(mn^{2/3})$ time. Their faster $\widetilde{O}(m/\varepsilon^2)$ algorithm in Theorem 1.1 allows degree $\lceil(1+\varepsilon)\Delta^\star\rceil+1$. The Las Vegas algorithm here keeps the additive-one guarantee and reduces the expected time to $m^{1+o(1)}$.
 
 [Repository overview](../README.md)

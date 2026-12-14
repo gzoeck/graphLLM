@@ -8,18 +8,18 @@ Our **elementary, self-contained proof** fits in just three pages, including the
 
 ## Theorem · Minimum-cost perfect matching
 
-Fix an integer $a\ge 0$. Given $n\ge 1$ and a cost matrix $C\in\mathbb Z^{n\times n}$ with $|C_{ij}|\le n^a$, a deterministic algorithm outputs a permutation $\pi$ of $\{1,\ldots,n\}$ satisfying
+Fix an integer $a\ge 0$. Given $n\ge 1$ and a cost matrix $C\in\mathbb{Z}^{n\times n}$ with $\vert C_{ij}\vert\le n^a$, a deterministic algorithm outputs a permutation $\pi$ of $\lbrace 1,\ldots,n\rbrace$ satisfying
 
-$$
+```math
 \sum_{i=1}^n C_{i,\pi(i)}
 =\min_{\sigma\in S_n}\sum_{i=1}^n C_{i,\sigma(i)}.
-$$
+```
 
 The pairs $(i,\pi(i))$ form the required perfect matching. The algorithm uses logspace-uniform, bounded-fan-in Boolean circuits of polynomial size and depth $O(\log^3(2n))$.
 
 ## Corollary · Maximum-cardinality matching
 
-Given a bipartite graph $G=(L\cup R,E)$ with $n=\max\{|L|,|R|\}\ge 1$, the same bounds suffice to output a matching $M\subseteq E$ of maximum cardinality.
+Given a bipartite graph $G=(L\cup R,E)$ with $n=\max\lbrace \vert L\vert,\vert R\vert\rbrace\ge 1$, the same bounds suffice to output a matching $M\subseteq E$ of maximum cardinality.
 
 **Reduction.** Pad the smaller side with isolated vertices. Assign cost zero to original edges and one to all other pairs. Every matching extends to a permutation. A permutation of cost $k$ uses exactly $n-k$ original edges, so retaining those edges from an optimal permutation gives the desired $M$.
 

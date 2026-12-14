@@ -14,11 +14,11 @@
 
 Let $J$ be a finite undirected graph with nonnegative real edge capacities $w$ and terminal set $T$. For $S\subseteq T$, define
 
-$$
+```math
 \lambda_J(S)=
-\min_{\substack{X\subseteq V(J)\\ X\cap T=S}}
-\sum_{e\in\delta_J(X)} w_e .
-$$
+\min_{X\subseteq V(J),\thinspace X\cap T=S}
+\sum_{e\in\delta_J(X)} w_e.
+```
 
 A sparsifier $H$ may have arbitrary topology and nonnegative real capacities, with $T\subseteq V(H)$. All inequalities between cut functions hold pointwise on $2^T$.
 
@@ -26,17 +26,17 @@ A sparsifier $H$ may have arbitrary topology and nonnegative real capacities, wi
 
 For every integer $d\ge4$, there is a graph $G_d$ with positive integer capacities and $k=16d(d+1)$ terminals such that, for $\varepsilon=1/(32d^5)$,
 
-$$
+```math
 \lambda_{G_d}\le\lambda_H\le(1+\varepsilon)\lambda_{G_d}
 \quad\Longrightarrow\quad
-|V(H)\setminus T|>2^{d/4}.
-$$
+\vert V(H)\setminus T\vert> 2^{d/4}.
+```
 
 **Why this refutes both size bounds.** Counting the vertices in the construction (Sections 8 and 10) gives
 
-$$
+```math
 n=k+(4d+3)2^d,\qquad \log n=\Theta(d).
-$$
+```
 
 Thus $k=\Theta(d^2)$, $1/\varepsilon=32d^5$ and $\log n$ are all polynomially bounded in $d$. Any fixed polynomial in these parameters grows more slowly than $2^{d/4}$. The argument allows arbitrary topology and edge capacities in $H$.
 
@@ -44,29 +44,25 @@ The same conclusion holds for two-sided error $\delta=\varepsilon/(2+\varepsilon
 
 ## Theorem 2 · Dependence on input size
 
-For each fixed $0<c<1$ and arbitrarily large $m$, there exist a simple graph $G$ with positive integer capacities, $m$ vertices, $m$ edges and $\lfloor m^c\rfloor$ terminals, and an $\varepsilon=\Theta((\log m)^{-6})$, such that
+For each fixed $0 < c < 1$ and arbitrarily large $m$, there exist a simple graph $G$ with positive integer capacities, $m$ vertices, $m$ edges and $\lfloor m^c\rfloor$ terminals, and an error $\varepsilon=\Theta((\log m)^{-6})$ such that every sparsifier $H$ with $(1-\varepsilon)\lambda_G\le\lambda_H\le(1+\varepsilon)\lambda_G$ satisfies
 
-$$
-\begin{gathered}
-(1-\varepsilon)\lambda_G\le\lambda_H\le(1+\varepsilon)\lambda_G\\
-\Longrightarrow\quad
-\min\{|V(H)|,|E(H)|\}=\Omega(m/\log^2 m).
-\end{gathered}
-$$
+```math
+\min\lbrace \vert V(H)\vert,\vert E(H)\vert\rbrace=\Omega(m/\log^2 m).
+```
 
-For simple unweighted inputs the corresponding lower bound is $\Omega(m/\log^4 m)$. Both bounds rule out size $\widetilde O(m/k)\,\mathrm{poly}(1/\varepsilon)$ on this sequence, since $m/k=\Theta(m^{1-c})$ and $1/\varepsilon$ is polylogarithmic in $m$.
+For simple unweighted inputs the corresponding lower bound is $\Omega(m/\log^4 m)$. Both bounds rule out size $\widetilde{O}(m/k)\thinspace\mathrm{poly}(1/\varepsilon)$ on this sequence, since $m/k=\Theta(m^{1-c})$ and $1/\varepsilon$ is polylogarithmic in $m$.
 
 ## Corollary · Multicommodity flow
 
-For a nonnegative terminal demand matrix $D$ with zero diagonal and total mass one, let $\rho_J(D)$ be the largest $\alpha$ for which $\alpha D$ is simultaneously routable by fractional flows in $J$. For $\varnothing\ne S\subsetneq T$,
+For a nonnegative terminal demand matrix $D$ with zero diagonal and total mass one, let $\rho_J(D)$ be the largest $\alpha$ for which $\alpha D$ is simultaneously routable by fractional flows in $J$. For every nonempty proper subset $S$ of $T$,
 
-$$
+```math
 \lambda_J(S)=\max_{\mathrm{supp}(D)\subseteq S\times(T\setminus S)}\rho_J(D).
-$$
+```
 
-Every routing is bounded by the separating cut capacity. If $\lambda_J(S)>0$, decompose a maximum flow from $S$ to $T\setminus S$ into paths and normalize its endpoint demands by $\lambda_J(S)$ to attain equality. For $\lambda_J(S)=0$, the cut bound gives equality directly. Taking maxima therefore transfers both lower bounds to sparsifiers satisfying the corresponding inequalities for $\rho_G(D)$ and $\rho_H(D)$ for every $D$.
+Every routing is bounded by the separating cut capacity. If $\lambda_J(S) > 0$, decompose a maximum flow from $S$ to $T\setminus S$ into paths and normalize its endpoint demands by $\lambda_J(S)$ to attain equality. For $\lambda_J(S)=0$, the cut bound gives equality directly. Taking maxima therefore transfers both lower bounds to sparsifiers satisfying the corresponding inequalities for $\rho_G(D)$ and $\rho_H(D)$ for every $D$.
 
-**Scope.** The corollary rules out joint polynomial size for flow sparsifiers as well. Both families have $\varepsilon\to0$, so they leave room for a bound of $k^{f(\varepsilon)}$ at each fixed $\varepsilon>0$.
+**Scope.** The corollary rules out joint polynomial size for flow sparsifiers as well. Both families have $\varepsilon\to0$, so they leave room for a bound of $k^{f(\varepsilon)}$ at each fixed $\varepsilon > 0$.
 
 [Moitra’s 2011 thesis, p. 123](https://people.csail.mit.edu/moitra/docs/thesis.pdf#page=123) asks whether some function of $k$ bounds the number of nonterminals needed for constant-quality flow sparsifiers. [Andoni, Gupta and Krauthgamer](https://arxiv.org/abs/1310.3252) also consider quality $1+\varepsilon$ with arbitrary size $f(k,\varepsilon)$. The lower bounds here do not settle either question.
 
