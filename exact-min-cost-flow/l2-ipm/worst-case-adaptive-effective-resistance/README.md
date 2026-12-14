@@ -4,7 +4,7 @@
 
 **Each edge insertion, deletion and query takes $n^{o(1)}$ worst-case time.** The data structure gives a $(1+\varepsilon)$ approximation against an adaptive adversary that can choose the next operation after seeing every previous answer. Theorem 1.1 treats effective resistance. The final paragraph of Section 4 extends the same bounds to electrical energy for sparse demands.
 
-> **Development history.** This result grew out of the same month-long collaboration between human researchers and Astra that produced the [ℓ₂ IPM for exact minimum-cost flow](../README.md).
+> **Development history.** This result grew out of the same month-long collaboration between human researchers and Astra that produced the [primal-dual ℓ₂ IPM for exact minimum-cost flow](../README.md).
 
 ## From incremental to fully dynamic effective resistance
 
@@ -57,10 +57,10 @@ $$
 \le\widehat{\mathcal E}(d)\le(1+\varepsilon)\mathcal E_G(d).
 $$
 
-## Connection to the ℓ₂ IPM
+## Connection to the primal-dual ℓ₂ IPM
 
-This is a separate result from the work on adaptive electrical data structures for the [ℓ₂ IPM](../README.md). The flow proof uses [scheduled current and voltage updates](../currents-and-voltages/README.md) backed by [adaptive Schur complements](../adaptive-graph-algorithms/README.md). The oracle here supports an online sequence of arbitrary edge insertions, deletions and scalar queries.
+This is a separate result from the work on adaptive electrical data structures for the [primal-dual ℓ₂ IPM](../README.md). The flow proof uses [scheduled current and voltage updates](../currents-and-voltages/README.md) backed by [dynamic Schur complement data structures](../adaptive-graph-algorithms/README.md). The oracle here supports an online sequence of arbitrary edge insertions, deletions and scalar queries.
 
 The reduction uses [Theorem 119 in Section 30 of the Schur manuscript](manuscripts/adaptive-schur-arbitrary-k.pdf) and its [source](manuscripts/adaptive-schur-arbitrary-k.tex). Each level forwards only polylogarithmically many edits per operation. A replacement is built and brought up to date while its predecessor continues to serve queries. This schedule gives the worst-case bound. The [earlier adaptive energy proof](background/energy/README.md) gives a total-work bound.
 
-[C.2 · ℓ₂ IPM](../README.md) · [C · Exact directed minimum-cost flow](../../README.md) · [Graph algorithms overview](../../../README.md)
+[C.2 · Primal-dual ℓ₂ IPM](../README.md) · [C · Exact directed minimum-cost flow](../../README.md) · [Graph algorithms overview](../../../README.md)

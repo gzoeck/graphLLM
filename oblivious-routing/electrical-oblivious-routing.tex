@@ -1,0 +1,1133 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1.06in,vmargin=1in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{17334D}
+\definecolor{accent}{HTML}{00675F}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Oblivious routing by averaging electrical flows},
+  pdfsubject={A linear competitive router for undirected capacitated graphs}]{hyperref}
+\usepackage{titlesec}
+\titleformat*{\section}{\large\bfseries\color{ink}}
+\titleformat*{\subsection}{\normalsize\bfseries\color{ink}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Electrical routing and capacity doubling}
+\fancyhead[R]{\small\color{ink}Oblivious routing}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.25em}
+\setlist{itemsep=3pt,topsep=5pt,leftmargin=1.7em}
+\setlength{\emergencystretch}{1.75em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\router}{\mathcal R}
+\newcommand{\old}{\mathcal Q}
+\newcommand{\newr}{\mathcal H}
+\newcommand{\er}{\mathcal E}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\op}[1]{\norm{#1}_{2\to 2}}
+\newcommand{\width}[1]{\norm{#1}_{\infty\to\infty}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\Lamb}{\Lambda}
+\newcommand{\Kbase}{K_0}
+\newcommand{\workunit}{\mathsf{W}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\avg}{\bar x}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\footnotesize\sffamily\bfseries\color{accent} RESEARCH NOTE\quad / \quad GRAPH ALGORITHMS}\\[1.0em]
+{\LARGE\bfseries\color{ink} Oblivious routing by averaging\\[0.22em]
+electrical flows\par}
+\vspace{0.7em}
+{\small December 14, 2026}
+\end{center}
+
+\begin{abstract}
+We construct a linear oblivious router for undirected capacitated
+graphs with competitive ratio \(2\ln n+O((\ln n)^{2/3})\).
+The construction begins with a maximum spanning tree on a network
+whose off-tree capacities have been scaled down. We restore the
+capacities by doubling them in stages. At each stage we average
+electrical routings, limit the load on each edge, and use the previous
+router once to repair the resulting demand imbalance. A squared-excess
+estimate bounds the cost of this repair. The construction uses
+\(O(\log^7(2m))\) Laplacian solver operations. Applying the final
+router or its transpose takes \(O(\log^4(2m))\) inverse applications.
+All randomness is confined to preprocessing.
+\end{abstract}
+
+\section{The routing guarantee}\label{sec:intro}
+Let \(G=(V,E,c)\) be a connected undirected graph with \(n\ge2\)
+vertices, \(m\) edges and positive real capacities. A balanced demand
+has one signed value at each vertex and sums to zero. A router
+chooses a flow for each demand independently of the other demands.
+Its performance is measured on a whole list. If \(f^1,\ldots,f^k\)
+are the physical flows for demands \(d_1,\ldots,d_k\), the congestion is
+\[
+            \max_{e\in E}\frac{\sum_{i=1}^k |f^i_e|}{c_e}.
+\]
+Write \(\mathrm{OPT}(d_1,\ldots,d_k)\) for the minimum congestion
+achievable when all the demands are known together.
+
+\begin{theorem}[Linear oblivious routing]\label{thm:router}
+For any fixed \(a>0\), a randomized algorithm constructs a linear
+map routing every balanced demand exactly. With probability at least
+\(1-(2m)^{-a}\), simultaneously for all finite lists of demands,
+its congestion is at most
+\[
+     \big(2\ln n+O((\ln n)^{2/3})\big)\,\mathrm{OPT}(d_1,\ldots,d_k).
+\]
+Put \(L=\ln(2m)\) and \(D=1+\ln(1+L)\). In real arithmetic,
+preprocessing takes \(O(m L^8 D^{13})\) expected work.
+One application of the map or its transpose takes
+\(O(m L^5 D^{13})\) work.
+\end{theorem}
+
+Once a successful map has been fixed, the bound holds even if later
+demands depend on earlier answers. Each new answer requires only the
+current demand. The benchmark is free to coordinate all flows jointly.
+
+\clearpage
+\subsection{How the router bootstraps itself}
+The first two stages already give \(O(\log n)\) competitiveness.
+The third improves the leading constant.
+\begin{enumerate}
+ \item \textbf{Initialize.} Choose a maximum spanning tree by capacity.
+ Divide all off-tree capacities by a power of two at least \(m\).
+ Routing on the tree is now \(2\)-competitive.
+ \item \textbf{Restore the capacities.} Double the off-tree capacities
+ once. A router of ratio \(K_0\) on the preceding graph gives a
+ router of ratio at most \(2K_0\) on the new graph. With
+ \(K_0=O(\log n)\) chosen sufficiently large, one phase of
+ multiplicative weights restores the bound \(K_0\). Repeat until
+ every edge has its original capacity.
+ \item \textbf{Refine the ratio.} Freeze the resulting router and
+ perform one more accurate phase. The leading constant in the
+ ratio now comes from electrical localization. Appendix~\ref{app:sharp}
+ proves the bound in Theorem~\ref{thm:router}.
+\end{enumerate}
+Within a phase, routing a demand \(d\) has a simple form. A preliminary
+map \(S\) sends flow \(Sd\), and the reference router \(\old\) routes
+the remaining imbalance. If \(A\) maps normalized flows to demands,
+the result is
+\[
+                Sd+\old(d-ASd).
+\]
+The same reference is used throughout the phase. By linearity, we can
+average the preliminary maps before routing the imbalance. This is
+why applying a phase calls its predecessor just once.
+
+\paragraph{Cost accounting.}
+One solver operation means constructing a fixed approximate Laplacian
+inverse, applying it, or applying its transpose. All requested relative
+errors are inverse polynomial in \(m\). Set
+\(\workunit=m L D^{13}\). Appendix~\ref{app:solver} implements one
+such operation in \(O(\workunit)\) work, in expectation for construction
+and with a fixed budget for application. The model uses exact real
+arithmetic, square roots, logarithms, exponentials and uniform random
+real samples. The work bounds do not address bit complexity.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operation & Solver operations & Work\\
+\midrule
+All capacity doublings & \(O(L^7)\) & \(O(mL^8 D^{13})\) expected\\
+One final refinement & \(O(L^7)\) & \(O(mL^8 D^{13})\) expected\\
+One demand or transpose query & \(O(L^4)\) & \(O(mL^5 D^{13})\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Ingredients.}
+We use the electrical routing and load estimation framework of
+Goranci et al.\ \cite{ghrss}. The localization estimate is due to
+Gurel-Gurevich, Nachmias and Sachdeva \cite{ggns}. Its heat-kernel
+proof is included in Appendix~\ref{app:local}. Our work bound uses
+the Laplacian solver of Jambulapati and Sidford \cite{js}.
+
+\section{Normalized flows and row loads}\label{sec:loads}
+Parallel edges are allowed. Loops and zero-capacity edges can be
+discarded and assigned zero flow. In a disconnected graph we apply
+the construction componentwise to demands balanced on each component.
+For a simultaneous probability bound, allocate the failure budget
+across components using the original input size. We give the proof
+for one connected graph.
+
+Fix an orientation and a ground vertex \(o\). Let
+\(B\in\R^{m\times(n-1)}\) be the incidence matrix with the column
+of \(o\) omitted. Each row has \(+1\) at the tail and \(-1\) at the
+head, subject to this omission. We represent demands by dropping the
+same coordinate. Balance determines its value. Set
+\[
+        C=\diag(c_e),\qquad A=B\trans C,\qquad x=C^{-1}f .
+\]
+The signed congestion of a physical flow \(f\) is \(x\), and its
+demand is \(Ax\). During the construction we always form \(A\) from
+the capacities of the current network.
+
+
+\begin{definition}[Router and transfer matrix]
+A normalized linear router is a map
+\(\router\colon\R^{n-1}\to\R^m\) with \(A\router=I\).
+Its transfer matrix \(P=\router A\) routes the demand of an input flow.
+For any matrix \(M\) let
+\[
+     \ell(M)=|M|\one,\qquad
+     \ell_i(M)=\sum_j |M_{ij}|,\qquad
+     \width{M}=\max_i\ell_i(M).
+\]
+Here matrix absolute values are entrywise.
+\end{definition}
+
+The physical router is \(C\router\). In particular its transpose
+on edge input \(g\) is \(\router\trans Cg\). It suffices to construct
+and analyze the normalized router.
+
+\begin{lemma}[Load identity]\label{lem:load}
+The worst multicommodity congestion ratio of \(\router\) equals
+\(\width{\router A}\).
+\end{lemma}
+\begin{proof}
+Take demands \(d_1,\ldots,d_k\) and any comparison flows
+\(Ax_i=d_i\). Coordinatewise,
+\[
+    \sum_i|\router d_i|
+       =\sum_i|P x_i|
+       \le |P|\sum_i |x_i|
+       \le \ell(P)\,\norm{\textstyle\sum_i |x_i|}_\infty .
+\]
+Minimizing the comparison congestion gives the upper bound. For the
+reverse inequality, take one demand \(A\mathbf e_j\) per edge \(j\).
+The flows \(\mathbf e_j\) have combined congestion one, and the router
+has combined load \(\ell(P)\). Their optimal congestion is at most one, which proves the reverse inequality.
+\end{proof}
+
+Thus it suffices to bound the largest absolute row sum of \(P\).
+The construction only multiplies vectors by \(P\) and \(P\trans\).
+
+
+\section{Electrical routing with a second-moment bound}\label{sec:electrical}
+
+Fix an arbitrary positive vector \(q\in\R^m\) of edge prices. Write
+\[
+ D_q=\diag(q),\qquad W=C^2D_q^{-1},\qquad
+ F=W^{1/2}B,\qquad L_q=F\trans F .
+\]
+The conductance of edge \(e\) is \(w_e=c_e^2/q_e\). The energy of a
+normalized flow \(x\) is \(\sum_e q_e x_e^2\). In the variables
+\(z=D_q^{1/2}x\), the energy is \(\norm{z}_2^2\) and the demand equation
+is \(F\trans z=d\), since \(A=F\trans D_q^{1/2}\).
+The matrix \(L_q\) is positive definite after grounding.
+
+\subsection{The exact operator}
+The minimum-energy vector for demand \(d\) is \(z_*=FL_q^{-1}d\).
+Indeed \(F\trans z_*=d\), and \(z_*\) is orthogonal to the null space
+of \(F\trans\). Thus the exact normalized router and its transfer matrix are
+\begin{equation}\label{eq:exact}
+  \er_*=D_q^{-1/2}FL_q^{-1},\qquad
+  P_*=\er_* A=D_q^{-1/2}\Pi D_q^{1/2},\qquad
+  \Pi=FL_q^{-1}F\trans .
+\end{equation}
+The orthogonal projection \(\Pi\) onto the column space of \(F\) is
+unchanged if all incidence columns are included, since they sum to zero.
+
+\begin{theorem}[Electrical localization {\cite[Theorem 1.3]{ggns}}]\label{thm:loc}
+For a network on \(n\) vertices with arbitrary positive conductances,
+\(\op{|\Pi|}\le 2\ln n\).
+\end{theorem}
+
+For any transfer matrix \(P\), set \(J=D_q^{1/2}P D_q^{-1/2}\).
+Writing \(\sqrt q\) for the vector of coordinatewise square roots gives
+\begin{equation}\label{eq:moment}
+    \sum_e q_e \ell_e(P)^2
+     = \norm{|J|\sqrt q}_2^2
+     \le \op{|J|}^2\sum_e q_e .
+\end{equation}
+In particular, Theorem~\ref{thm:loc} bounds the second moment of the electrical
+loads for \emph{every} choice of prices. We will need this statement
+for the linear map actually evaluated by the algorithm. Set
+\[
+                         \Lamb=2\ln n+1 .
+\]
+
+\subsection{An exact right inverse from a numerical solve}
+\begin{lemma}\label{lem:candidate}
+For every \(q>0\) we can sample a fixed linear map \(\er\) with
+\(A\er=I\) such that, with high probability,
+\begin{equation}\label{eq:candidate}
+             \sum_e q_e\ell_e(\er A)^2\le\Lamb^2\sum_e q_e .
+\end{equation}
+It requires one fixed Laplacian inverse. Even on an inaccurate solve,
+the map is exactly feasible in real arithmetic.
+\end{lemma}
+\begin{proof}
+We first give the correction for an arbitrary fixed linear inverse
+approximation \(Y\). Take a maximum spanning tree \(T_w\) under the
+conductances \(w_e\). Define \(J_Td\) by routing demand \(d\) on
+\(T_w\) in physical flow units and dividing edge \(e\)'s flow by
+\(\sqrt{w_e}\). This is a linear map with \(F\trans J_T=I\).
+Define
+\begin{equation}\label{eq:candidate-repair}
+  \widehat z=FYd,\qquad
+  \er d = D_q^{-1/2}
+    \left(\widehat z + J_T(d-F\trans\widehat z)\right).
+\end{equation}
+Applying \(A\) proves exact feasibility.
+
+To bound the size of the repair, take any \(u\in\R^m\). Removing a
+tree edge \(e\) gives a cut \(\delta(S_e)\), with \(o\notin S_e\).
+The flow that must cross \(e\) to route \(F\trans u\) on the tree is
+the signed sum of \(\sqrt{w_f}u_f\) over this cut. Every crossing edge
+has \(w_f\le w_e\), by the tree exchange property. Therefore
+\[
+  |(J_TF\trans u)_e|
+    \le \sum_{f\in\delta(S_e)}\sqrt{w_f/w_e}\,|u_f|
+    \le \sqrt m\,\norm{u}_2,\qquad
+  \op{J_TF\trans}\le m .
+\]
+The coarse factor \(m\) is affordable because the inverse accuracy only
+enters its cost logarithmically.
+
+Suppose that \(Y\) satisfies the following simultaneous error bound for
+all right-hand sides, with \(\zeta=(2m)^{-3}\),
+\begin{equation}\label{eq:inverse}
+   \norm{F(Y-L_q^{-1})d}_2\le\zeta\norm{FL_q^{-1}d}_2 .
+\end{equation}
+For \(d=F\trans u\), the exact vector \(z_*=\Pi u\) has norm at most
+\(\norm{u}_2\). Subtracting \(z_*\) from the corrected energy vector
+in \eqref{eq:candidate-repair} gives
+\((I-J_TF\trans)(\widehat z-z_*)\). Consequently,
+\[
+ J=D_q^{1/2}\er A D_q^{-1/2}
+       \quad\text{satisfies}\quad
+ \op{J-\Pi}\le (1+m)\zeta .
+\]
+Taking entrywise absolute values can amplify the spectral norm of an
+error matrix. Passing through the Frobenius norm pays at most \(\sqrt m\),
+since
+\[
+ \op{|J|-|\Pi|}\le \norm{|J|-|\Pi|}_{\mathrm F}
+       \le \norm{J-\Pi}_{\mathrm F}
+       \le \sqrt m\,(1+m)\zeta \le 1 .
+\]
+Now Theorem~\ref{thm:loc} and \eqref{eq:moment} give \eqref{eq:candidate}.
+Appendix~\ref{app:solver} supplies \eqref{eq:inverse} simultaneously
+for all demands. Computing subtree sums and transposing this operation
+both take linear work. The same fixed circuit implements the forward
+operation and, by transposing in reverse order, the adjoint.
+\end{proof}
+
+\paragraph{Where the extra logarithms arise.}
+Suppose a router of ratio \(K\) repairs rows above a threshold
+\(\tau\). With one electrical map, the second moment alone bounds
+the weighted tail cost by \(O(K\Lamb^2/\tau)\) when the price
+includes the repair charge of \eqref{eq:price}. Requiring this to be
+\(O(\Lamb)\) leads to \(\tau\) of order \(K\Lamb\) and a maximum
+repaired load of order \(K^2\Lamb\). The next argument brings the
+threshold down to order \(\Lamb\). The batch takes more electrical
+solves, but each round uses the old router for repair only after
+averaging. These calls dominate the preprocessing work.
+
+\section{Average first, then repair}\label{sec:batch}
+
+The expensive router will repair one average per batch. The following
+inequality bounds the excess that needs repair. Powers, positive
+parts and products of vectors in this section are coordinatewise.
+
+\begin{lemma}[Squared excess]\label{lem:batch}
+Let \(p\) be a probability vector, \(\beta>0\), \(M>0\), and \(s\)
+a positive integer. Starting with \(r_0=0\), for \(j=1,\ldots,s\) set
+\begin{equation}\label{eq:inner}
+   q_j=Mp+\beta(\one+r_{j-1}),\qquad
+   \ip{q_j}{x_j^2}\le\ip{q_j}{\one},\quad x_j\ge0,\qquad
+   r_j=(r_{j-1}+x_j-\one)_+ .
+\end{equation}
+The middle condition is the only requirement on the response \(x_j\).
+For \(\avg=s^{-1}\sum_j x_j\) and \(u=(\avg-\one)_+\),
+\begin{equation}\label{eq:excess}
+  \boxed{\quad
+   \ip{p}{\avg}+\frac{s}{2M}\ip{\beta}{u^2}
+       \le 1+\frac{\norm{\beta}_1}{M} .
+  \quad}
+\end{equation}
+\end{lemma}
+\begin{proof}
+For \(r,x\ge0\) we have the scalar inequality
+\[
+ (r+x-1)_+^2-r^2
+      \le (1+r)(x^2-1)+2 .
+\]
+Indeed, removing the positive part on the left can only increase
+the square, after which the slack is \(r(x-1)^2+2x\).
+Multiply by \(\beta_i\) in each coordinate, sum, and apply the middle
+condition in \eqref{eq:inner}. This gives
+\[
+  \ip{\beta}{r_j^2-r_{j-1}^2}
+      \le M\ip{p}{\one-x_j^2}+2\norm{\beta}_1
+      \le 2M(1-\ip{p}{x_j})+2\norm{\beta}_1 .
+\]
+The inequalities \(r_s\ge0\) and \(r_s\ge\sum_j(x_j-\one)\) imply
+\(r_s\ge s u\). Telescoping and dividing by \(2Ms\) proves the claim.
+\end{proof}
+
+\subsection{Turning the estimate into a routing operation}
+
+Fix a reference router \(\old\), write \(Q=\old A\), and assume
+\(\width{Q}\le K\), with \(K\ge1\). For a probability vector \(p\) on the edges, the vector
+\begin{equation}\label{eq:price}
+       b(p)=|Q|\trans p/K,\qquad \norm{b(p)}_1\le1
+\end{equation}
+measures the cost of sending each discarded coordinate through the
+reference router. In fact, dropping a unit on edge \(i\) creates the
+demand \(A\mathbf e_i\), and repairing it costs \(K b_i(p)\) in
+\(p\)-weighted absolute load.
+
+Suppose an electrical response \(P_j=\er_j A\) is accompanied by
+an upper bound \(\ell(P_j)\le\lambda x_j\) satisfying
+\eqref{eq:inner}. For exact load measurements, one may take
+\(\lambda=\Lamb\) by Lemma~\ref{lem:candidate}. Section~\ref{sec:sketch}
+describes how to use sketches. The quantities \(x_j\) here are
+scaled load estimates and are fixed before any demand arrives. Put
+\[
+  E=\frac1s\sum_j\er_j,\qquad
+  D_*=\diag\left(\min\{1,2/\avg_i\}\right),\qquad S=D_* E ,
+\]
+with diagonal entry one at a zero coordinate. Clip only after forming
+the average. Route the outstanding demand through \(\old\), defining
+\begin{equation}\label{eq:repair}
+    \newr=S+\old(I-AS),\qquad H=\newr A .
+\end{equation}
+Then \(A\newr=I\). The two formulas
+\[
+       H=D_* EA+Q(I-D_*)EA=Q+(I-Q)D_* EA
+\]
+follow from \(QEA=Q\). The retained row loads are at most
+\(2\lambda\), and the removed loads are bounded by
+\(\lambda z\) for \(z=(\avg-2\one)_+\). It follows that
+\begin{align}
+       \width{H}&\le K+2(1+K)\lambda\le 5K\lambda=:B_*,
+                  \label{eq:width}\\
+       p\trans\ell(H)/\lambda
+           &\le\ip{p}{\avg}+K\ip{b(p)}{z}.\label{eq:pricebound}
+\end{align}
+Here \(\lambda\ge1\). The important feature of \eqref{eq:width} is
+the threshold \(2\lambda\), independent of \(K\).
+
+\begin{lemma}[Repair cost]\label{lem:price}
+Let \(c\ge0\) have mass at most one and be positive on the support of
+\(b=b(p)\). Set
+\[
+   \beta=\one/m+c,\qquad
+   \mathcal D(b,c)=\sum_{i\,:\,b_i>4c_i} b_i^2/c_i .
+\]
+If \(s\ge 2MK\), then
+\begin{equation}\label{eq:Dcharge}
+    \ip{p}{\avg}+K\ip{b}{z}
+       \le 1+\frac2M+\frac K4\,\mathcal D(b,c).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The identity \(z=(u-\one)_+\) gives \(z_i\le u_i^2/4\) and
+\(z_i\le u_i\). If \(b_i\le4c_i\), then \(b_i z_i\le c_i u_i^2\).
+At the remaining coordinates,
+\(b_i z_i\le b_i u_i\le c_i u_i^2+b_i^2/(4c_i)\).
+Now apply \eqref{eq:excess}.
+\end{proof}
+
+If the price vector were available explicitly, we could set \(c=b\).
+With \(M=1\), only \(\lceil2K\rceil\) electrical solves per response
+would then give average cost at most \(3\lambda\). The next section
+replaces the unknown price by an estimate of its row sums.
+
+\section{Three uses of Cauchy sketches}\label{sec:sketch}
+
+For a fixed linear map \(T\), apply it to a vector of independent
+standard Cauchy coordinates. Each output coordinate has the law of a
+standard Cauchy multiplied by \(\ell_i(T)\), by multiplication of
+characteristic functions. For \(k\) independent probes, \(k\) odd,
+the median of the absolute values is \(\ell_i(T)X_i\), where each
+\(X_i\) has the law of the median of \(k\) absolute standard Cauchys.
+Zero rows return zero. No independence between rows is needed.
+
+The distribution function of one absolute standard Cauchy is
+\(2\arctan(x)/\pi\) on \(x\ge0\). For \(0<v\le1/2\), binomial
+concentration gives
+\begin{equation}\label{eq:median}
+   \Pr[|X_i-1|>v]\le 2\exp(-c_1 k v^2)
+\end{equation}
+for an absolute \(c_1>0\). For odd \(k\ge 11\) both
+\(\EE X_i^4\) and \(\EE X_i^{-4}\) are bounded by absolute constants.
+Indeed the reciprocal has the same law. For \(x\ge8\), a union bound
+over majorities bounds the upper tail by \(2^k x^{-(k+1)/2}\).
+This integrates to a uniform fourth-moment bound. Probes are always
+fresh conditional on the map being estimated. A Cauchy draw can be
+obtained by dividing the two coordinates of a uniform point in a disk,
+using rejection sampling from its enclosing square.
+
+\paragraph{Electrical loads.}
+For any \(0<\gamma\le1\), \(O_a(L/\gamma^2)\) probes give simultaneous
+upper estimates between \(\ell(P_j)\) and \((1+\gamma)\ell(P_j)\)
+except with probability at most \((2m)^{-a}\). Use
+\eqref{eq:median} with \(v=\gamma/4\) and divide by \(1-v\).
+Taking \(\lambda=(1+\gamma)\Lamb\) and dividing the estimates
+by \(\lambda\) gives the \(x_j\) of \eqref{eq:inner}.
+For the coarse construction \(\gamma=1\) suffices.
+
+\paragraph{Prices.}
+Apply the sketch to \(Q\trans\diag(p)/K\), whose row loads are
+\(b=b(p)\). Write \(t_i=b_i X_i\), and set
+\(c=t/\max(1,\norm{t}_1)\). On a zero row take \(t_i=0\).
+Throughout, a summand \(0/0\) in a price estimate is taken to be zero.
+
+\begin{lemma}[Price accuracy in aggregate]\label{lem:pricestat}
+There are absolute positive constants \(C_1,c_2\) such that
+\[
+    \EE\sum_i b_i^2/c_i\le C_1,\qquad
+    \EE\mathcal D(b,c)\le C_1\exp(-c_2 k)
+\]
+for odd \(k\ge11\).
+\end{lemma}
+\begin{proof}
+Put \(U=\max(1,\sum_i b_i X_i)\). Since \(\sum_i b_i\le1\),
+Jensen's inequality and the moment bounds give
+\(\EE U^4=O(1)\). Thus \(\EE(U/X_i)^2=O(1)\) by
+Cauchy--Schwarz. This proves the first claim after summing with
+weights \(b_i\).
+Also
+\[
+  \Pr[U>2]\le2\EE\sum_i b_i(X_i-3/2)_+
+                  \le C\exp(-ck)
+\]
+by \eqref{eq:median} and Cauchy--Schwarz. The event \(b_i>4c_i\)
+requires \(U>2\) or \(X_i<1/2\). Applying Cauchy--Schwarz once
+more to \(U/X_i\) on this event gives the second claim.
+\end{proof}
+
+\paragraph{Loads of the repaired map.}
+Once \(H\) is fixed, estimate its loads with just \(11\) probes.
+Write \(Y_e=\ell_e(H) X_e\). Let \(\mu=\EE X_e\) and
+\(\nu=\EE X_e^2\) for this fixed sample count. Both are positive
+absolute constants. We will use the estimates directly, so the
+algorithm has no need to compute either constant.
+
+\paragraph{Accuracy events.}
+For the proof, one may replace a failed high-accuracy electrical
+solve by the exact inverse and a failed high-accuracy electrical
+sketch by the true row loads. These replacements define an ideal
+process for analysis. Up to the first such failure the real and ideal
+processes coincide. A conditional union bound makes their disagreement
+probability as small as any prescribed inverse polynomial. All counts
+in the router construction are polynomial in \(L\).
+The low-sample price and repaired-load sketches are analyzed in
+expectation without conditioning on their accuracy.
+
+
+\section{One phase of multiplicative weights}\label{sec:phase}
+
+Fix \(A,\old,K,\lambda\) throughout the phase. Start all \(m\) weights
+at one. In each round \(t\), use \(p_t=w_t/\Phi_t\) with
+\(\Phi_t=\sum_e w_{t,e}\), form \(H_t\) by \eqref{eq:repair}, estimate
+its loads by the \(11\)-probe rule, and update
+\begin{equation}\label{eq:mw}
+    w_{t+1,e}=w_{t,e}(1+\eta Y_{t,e}/B_*),\qquad
+    B_*=5K\lambda .
+\end{equation}
+Take \(0<\eta\le\min(1,\mu/(2\nu))\).
+Although the estimates \(Y_{t,e}\) have no deterministic upper bound,
+their first two moments suffice.
+
+\begin{lemma}[Growth of one coordinate]\label{lem:MW}
+After \(R\) rounds, with probability at least \(1-(2m)^{-a}\),
+\[
+ \max_e\frac1R\sum_{t=1}^R \ell_e(H_t)
+    \le \frac{B_*}{\eta(\mu-\eta\nu)R}
+               \left(\ln\Phi_{R+1}+(a+1)L\right).
+\]
+If the conditional expected value of \(p_t\trans\ell(H_t)\) given the
+past before each round is at most \(G\), then
+\(\EE\Phi_{R+1}\le m\exp(\eta\mu GR/B_*)\).
+\end{lemma}
+\begin{proof}
+Condition on \(H_t\) and all previous randomness, and put
+\(h=\ell_e(H_t)/B_*\in[0,1]\). Since
+\(1/(1+u)\le1-u+u^2\) for \(u\ge0\),
+\[
+  \EE(1+\eta hX_e)^{-1}
+      \le 1-\eta\mu h+\eta^2\nu h^2
+      \le \exp(-\eta(\mu-\eta\nu)h).
+\]
+Multiplying over time by conditional expectation shows that
+\[
+ \EE\left[\frac{\exp((\eta(\mu-\eta\nu)/B_*)\sum_t\ell_e(H_t))}
+                       {w_{R+1,e}}\right]\le1 .
+\]
+Use Markov's inequality, a union bound, and \(w_{R+1,e}\le\Phi_{R+1}\).
+For the second assertion, sum \eqref{eq:mw} over the coordinates and
+use the conditional mean of \(Y_t\).
+\end{proof}
+
+\paragraph{The simpler price rule.}
+Set \(M=1\) and \(s=\lceil2K\rceil\). Recompute the price estimate
+\(c\) from scratch in every round with \(O(\ln(2K))\) probes.
+Lemmas~\ref{lem:price} and \ref{lem:pricestat} give \(G\le4\lambda\)
+for a sufficiently large sample constant. Fix a small absolute
+\(\eta>0\) and take \(R=\lceil C_a K L\rceil\). Markov's inequality
+gives \(\ln\Phi_{R+1}\le\ln m+aL+\eta\mu GR/B_*\) except with
+probability \((2m)^{-a}\). Lemma~\ref{lem:MW} now bounds all
+average loads by \(O(\lambda)\) with high probability. This version
+uses \(O(\ln(2K))\) reference applications per round. The next result
+reduces their amortized number to a constant.
+
+\subsection{Reusing prices within a block}\label{sec:block}
+\begin{proposition}\label{prop:block}
+With \(R=\lceil C_a K L\rceil\) rounds, one can obtain
+\[
+                   \max_e R^{-1}\sum_t\ell_e(H_t)\le C_\ast\lambda
+\]
+with high probability for an absolute \(C_\ast\). Each round uses
+\(O(K)\) stored electrical maps and an amortized \(O(1)\) applications
+of the reference router or its transpose.
+\end{proposition}
+\begin{proof}
+Keep \(M=1\), \(s=\lceil2K\rceil\) and the same weight update.
+Partition time into blocks of \(h=\lceil\sqrt K\rceil\) rounds,
+shortening the last one if necessary. Within a block write
+\(w^0,\Phi^0,p^0\) for the starting quantities. At the start draw
+a price sketch \(c^0\) for \(p^0\) with \(O(\ln(2K))\) probes so
+that \(\EE\mathcal D(b(p^0),c^0)\le 1/K\) conditional on the past.
+
+In a round with weights \(w\) and total \(\Phi\), put
+\(d=\Phi-\Phi^0\). All weights are nondecreasing. If \(d>0\), set
+\(p^+=(w-w^0)/d\), and estimate the price \(c^+\) of \(p^+\)
+using \(11\) fresh probes. If \(d=0\), take \(c^+=0\) and omit
+all terms multiplied by \(d\). Use
+\[
+          \beta=\one/m+c^0+c^+,\qquad
+          \Phi b(p)=\Phi^0 b(p^0)+d\,b(p^+).
+\]
+The identity follows from linearity in \(p\). By \eqref{eq:excess},
+\(p\trans\avg\le4\) and \(\ip{\beta}{u^2}\le8/s\), with notation
+as in Lemma~\ref{lem:batch}. For either price pair \(b',c'\),
+splitting at \(b'_i=4c'_i\) and applying Cauchy--Schwarz gives
+\[
+   \ip{b'}{z}\le 4\ip{c'}{z}
+               +\sqrt{\mathcal D(b',c')\,\ip{\beta}{u^2}}
+       \le \frac8s+\sqrt{\frac8s\mathcal D(b',c')}.
+\]
+Here the first term used \(4z\le u^2\).
+With \(\mathcal D^0,\mathcal D^+\) denoting the two errors,
+\eqref{eq:pricebound} yields, for an absolute \(C\),
+\begin{equation}\label{eq:blockbound}
+ \frac{\Phi\,p\trans\ell(H)}{\lambda}
+  \le C\left(\Phi+\sqrt K\,
+       \big(\Phi^0\sqrt{\mathcal D^0}+d\sqrt{\mathcal D^+}\big)\right).
+\end{equation}
+
+Condition on the history just before the block. Let
+\(u_j=\EE[\Phi-\Phi^0]\) after \(j\) rounds in it.
+In \eqref{eq:blockbound}, the multiplier of \(\sqrt{\mathcal D^0}\)
+is the fixed \(\Phi^0\). The multiplier \(d\) of the fresh error
+is fixed before drawing \(c^+\). Thus the respective expectation
+bounds are \(\Phi^0/\sqrt K\) and \(O(u_j)\), by
+Lemma~\ref{lem:pricestat}. Taking expectations in \eqref{eq:mw} gives
+\[
+   u_{j+1}\le(1+C'\eta/\sqrt K)u_j+C'\eta\Phi^0/K,\qquad u_0=0 .
+\]
+For every \(j\le h\le2\sqrt K\), summing the geometric series gives
+\(u_j\le C''\eta j\Phi^0/K\) with an absolute constant \(C''\).
+Iterating this conditional bound from block to block shows
+\[
+               \EE\Phi_{R+1}\le m\exp(C''\eta R/K).
+\]
+Markov's inequality followed by the first part of Lemma~\ref{lem:MW}
+proves the load bound. Finally, the starting price sketch costs
+\(O(\ln(2K))=O(\sqrt K)\) inverse-map probes per block. All other
+reference probes have constant cost per round. A shortened last block
+adds at most one starting sketch, and \(R\ge h\) for large enough
+\(C_a\).
+\end{proof}
+
+\subsection{One recursive call per application}\label{sec:compress}
+The router produced by a phase is the average of its \(\newr_t\).
+Its transfer loads are bounded by the average loads by the triangle
+inequality. Write \(S_t\) for the clipped map in round \(t\) and
+\(S=R^{-1}\sum_t S_t\). Since the reference is fixed,
+\begin{equation}\label{eq:compress}
+ \router=S+\old(I-AS),\qquad
+ \router\trans=\old\trans+S\trans(I-A\trans\old\trans).
+\end{equation}
+For input \(d\), compute \(z=Sd\) and return \(z+\old(d-Az)\).
+For the transpose, compute \(y=\old\trans g\) and return
+\(y+S\trans(g-A\trans y)\). In each case there is exactly one
+reference call. The electrical maps and clipping diagonals can be
+stored at the time they are produced.
+
+\section{Bootstrapping from a spanning tree}\label{sec:bootstrap}
+Use \(\gamma=1\), \(\lambda=2\Lamb\) and fix
+\(\Kbase=\max(2,C_\ast\lambda)\), \(K=2\Kbase\) for the entire
+construction. An absolute upper bound on \(C_\ast\) from
+Proposition~\ref{prop:block} suffices. For the simpler price rule,
+use its absolute ratio constant instead.
+
+\subsection{The starting network}
+Compute a maximum spanning tree \(T_c\) using the original capacities.
+This tree serves a different purpose from the tree in
+\eqref{eq:candidate-repair}, which depends on the prices of a single
+electrical candidate. Set \(J=\lceil\log_2(2m)\rceil\), and for
+\(j=0,\ldots,J\) define
+\begin{equation}\label{eq:cap}
+   c_e^{(j)}=
+     \begin{cases}
+       c_e & e\in T_c,\\
+       2^{j-J}c_e & e\notin T_c .
+     \end{cases}
+   \qquad C_j=\diag(c^{(j)}),\qquad A_j=B\trans C_j .
+\end{equation}
+In particular \(C_J=C\). All vertices and edges remain present
+throughout. Only the capacities on the non-tree edges change.
+
+Let \(\router_0\) route every demand on \(T_c\), with output normalized
+by \(C_0\). For a tree edge \(e\), let \(S_e\) be the component of
+\(T_c-e\) that omits \(o\). Consider row \(e\) of \(\router_0 A_0\). The flow through \(e\) is
+the signed sum of the input physical flows crossing this cut. Its row
+load is therefore
+\[
+   1+\sum_{f\in\delta(S_e)\setminus\{e\}}
+                \frac{2^{-J}c_f}{c_e}
+           \le 1+(m-1)2^{-J}\le2 .
+\]
+Here \(c_f\le c_e\) by maximality of the tree. Every row outside the
+tree vanishes. Thus the initial map meets the target ratio.
+
+\subsection{One doubling}
+Suppose \(A_{j-1}\router_{j-1}=I\) and
+\(\width{\router_{j-1} A_{j-1}}\le\Kbase\).
+Retain the physical flows of the old router and normalize by the new
+capacities. The resulting reference map is
+\[
+     \old_j=C_j^{-1}C_{j-1}\router_{j-1},\qquad A_j\old_j=I .
+\]
+Its transfer matrix is
+\begin{equation}\label{eq:rescale}
+  \old_j A_j =
+     (C_j^{-1}C_{j-1})(\router_{j-1}A_{j-1})(C_{j-1}^{-1}C_j).
+\end{equation}
+The two diagonal factors have induced infinity norms at most one and
+two, respectively. Hence \(\width{\old_j A_j}\le2\Kbase=K\).
+Apply Proposition~\ref{prop:block} on \(A_j\) with reference \(\old_j\), obtaining
+a router \(\router_j\) with ratio at most \(\Kbase\).
+By induction the last router works on the original capacities.
+Each phase succeeds with high probability conditional on the past
+whenever the reference ratio holds. Choosing the internal failure
+exponents sufficiently large and summing over the phases gives any
+prescribed inverse-polynomial failure bound.
+
+\subsection{Counting applications}\label{sec:counts}
+Let \(T_j\) be the larger number of inverse applications needed to
+apply \(\router_j\) or \(\router_j\trans\). Each phase has
+\(R=O(KL)\) rounds, each storing \(s=O(K)\) electrical maps.
+By \eqref{eq:compress} and \eqref{eq:rescale},
+\[
+           T_0=0,\quad T_j\le T_{j-1}+Rs,\quad
+           T_J=O(JK^2L)=O(L^4).
+\]
+In one preprocessing round each of the \(s\) maps needs a solver
+construction and \(O(L)\) electrical load probes. Estimating the
+price and the loads of \(H_t\) uses an amortized constant number of
+reference probes by Proposition~\ref{prop:block}. Each probe of \(H_t\)
+also applies its \(s\) new electrical maps once. Consequently
+\begin{equation}\label{eq:pre}
+   \sum_{j=1}^J O\big(R(sL+T_{j-1}+1)\big)
+       = O(JK^2L^2+J^2 K^3 L^2)=O(L^7).
+\end{equation}
+The simpler price rule adds a factor \(O(D)\) to the term containing
+\(T_{j-1}\). A pass over the edges per stored map, tree operations,
+and forming sketches all fit the stated work. Medians use linear-time
+selection. No dense transfer matrix is formed.
+
+\paragraph{Guarantee before refinement.}
+We have proved that starting from a spanning tree alone gives an
+\(O(\log n)\)-competitive router on the original graph with high
+probability. Its preprocessing uses \(O(L^7)\) solver operations and
+each query uses \(O(L^4)\). All routing decisions are fixed after
+preprocessing. The last step tightens the leading constant without
+changing these two bounds.
+
+\clearpage
+\appendix
+\section{\texorpdfstring{From \(O(\log n)\) to \((2+o(1))\ln n\) competitive routing}{Refining the competitive ratio}}
+\label{app:sharp}
+
+We can refine any exactly feasible reference router with known ratio bound
+\(K=O(\ln n)\) and access to the map and its transpose. There is no
+need to repeat capacity doubling. In particular, any constant loss in
+the coarse phase is confined to the cost of the refinement.
+
+\begin{proposition}[One accurate phase]\label{prop:sharp}
+Let \(0<\delta\le1/4\), with \(\delta^{-1}\) polynomial in \(m\).
+An additional phase with
+\[
+     s=O(K/\delta),\qquad R=O_a(KL/\delta^2)
+\]
+gives, with high probability, a linear router of ratio at most
+\((1+O(\delta))(2\ln n+1)\). Each round uses
+\(O(\ln(2K/\delta))\) reference probes and
+\(O(sL/\delta^2)\) new inverse applications and constructions.
+A query to the resulting router uses one reference call and
+\(Rs\) new inverse applications. The same holds for the transpose.
+\end{proposition}
+\begin{proof}
+In every round use the simple price rule with fresh estimates.
+Take \(M=1/\delta\), \(s=\lceil2MK\rceil\), and
+\(\gamma=\delta\) in the electrical sketches. Thus
+\(\lambda=(1+\delta)\Lamb\). Use \(O(\ln(2K/\delta))\) price probes,
+enough that
+\(\EE\mathcal D(b,c)\le\delta/K\) by Lemma~\ref{lem:pricestat}.
+Lemmas~\ref{lem:batch} and \ref{lem:price} give
+\[
+       \EE[p\trans\ell(H)\mid\text{past}]
+              \le (1+3\delta)\lambda=:G .
+\]
+The width bound \(B_*=5K\lambda\) is unchanged. For the
+multiplicative weights update choose
+\(\eta=c\delta\) with a small absolute constant \(c>0\).
+By Lemma~\ref{lem:MW} and Markov's inequality, except with
+probability at most \(2(2m)^{-a}\), the average row loads obey
+\[
+  \max_e R^{-1}\sum_t \ell_e(H_t)
+       \le
+          \frac{\mu}{\mu-\eta\nu}G
+               +\frac{(2a+2)B_*L}{\eta(\mu-\eta\nu)R} .
+\]
+The first coefficient is \(1+O(\delta)\). For
+\(R=\lceil C_a K L/\delta^2\rceil\), the second term is
+\(O(\delta\lambda)\). Using the same median distribution for the
+upper and lower weight estimates is important here. Its mean cancels
+to first order. We need only \(11\) probes of the repaired map per
+round even in this phase.
+
+The triangle inequality passes the row bounds to the averaged router,
+and \eqref{eq:compress} gives the query counts. The electrical sketches use \(O_a(L/\delta^2)\) probes per solve.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:router}]
+Use the coarse construction of Section~\ref{sec:bootstrap} as
+the reference and take \(\delta=\tfrac14(1+L)^{-1/3}\). The new
+preprocessing costs
+\[
+  O\left(\frac{KL}{\delta^2}
+       \left(L^4\ln(2K/\delta)+\frac{KL}{\delta^3}\right)\right)
+     =O(L^{20/3}D+L^{14/3})=O(L^7).
+\]
+The added query cost is \(O(K^2L/\delta^3)=O(L^4)\).
+Since \(m\ge n-1\), the resulting ratio is at most
+\[
+     (1+O(\delta))(2\ln n+1)
+         =2\ln n+O((\ln n)^{2/3}) .
+\]
+Lemma~\ref{lem:load} gives the simultaneous guarantee. Taking the
+failure probabilities of the bootstrap and refinement each at most
+\((2m)^{-a}/2\) proves the stated probability. Each repaired map is an
+exact right inverse, independently of the quality of the estimates.
+Multiplying the two operation counts by \(O(\workunit)\) as justified
+in Appendix~\ref{app:solver} gives the two work bounds. Conversion
+to physical units and its transpose cost only \(O(m)\) extra work.
+\end{proof}
+
+\clearpage
+\section{A fixed linear solver for arbitrary conductances}\label{app:solver}
+
+In this appendix \(\mathcal L\) denotes a full, ungrounded graph
+Laplacian. Norms of potentials are taken modulo constants,
+\(\norm{v}_{\mathcal L}^2=v\trans\mathcal L v\). For any fixed
+\(a,d_0>0\) we need a random linear circuit \(Y\) satisfying, with
+probability at least \(1-(2m)^{-a}\),
+\begin{equation}\label{eq:allrhs}
+ \norm{Yb-\mathcal L^\dagger b}_{\mathcal L}
+    \le (2m)^{-d_0}\norm{\mathcal L^\dagger b}_{\mathcal L}
+       \quad\text{for every balanced }b .
+\end{equation}
+A grounded input is first extended to balance, and the output is
+shifted to zero at the omitted vertex. This gives \eqref{eq:inverse}
+when \(d_0\) is chosen large enough.
+
+\subsection{Freezing a solver for bounded weights}
+We use Theorem 1.6 and Definition 1.2 of Jambulapati and Sidford
+\cite{js}. On a graph of \(O(m)\) edges and \(\Theta(m)\) vertices
+with weights in a polynomial range, their procedure returns an estimate
+\(Yb\) with
+\[
+   \EE\norm{Yb-\mathcal L^\dagger b}_{\mathcal L}^2
+       \le \xi\norm{\mathcal L^\dagger b}_{\mathcal L}^2 .
+\]
+Its expected work is
+\(O(mD^{6+2\sqrt{10}+\chi}\ln(1/\xi))\) for any fixed
+\(\chi>0\). Choose, for example, \(\chi=1/2\).
+Consequently every displayed work bound with \(D^{13}\) also holds
+with \(D^{6+2\sqrt{10}+\chi}\) for any fixed \(\chi>0\). We now
+explain the extra property needed for reusing this solver.
+
+In Algorithms 11--13 of \cite{js} the graph sampling, size tests,
+eliminations and iteration counts are independent of the right-hand
+side. The iterations consist of linear residual updates and linear
+combinations with coefficients fixed by the graph parameters. In
+the constant-size base cases use direct linear solution. By induction
+on the recursive calls, fixing the random choices at all calls gives
+a linear circuit in \(b\). Choices at distinct calls within one run
+are drawn as prescribed by the original solver. Recording that run
+with formal input wires suffices to reuse it. Reversing all its
+linear operations applies the transpose with the same order of work.
+
+Let \(v_1,\ldots,v_r\) be an energy-orthonormal basis of the
+potential space modulo constants. Apply the expected error guarantee
+to the fixed inputs \(\mathcal L v_i\) and sum over \(i\). The
+expected squared Frobenius norm of \(Y\mathcal L-I\) in energy
+coordinates is at most \(r\xi\). Hence for any prescribed polynomial
+accuracy \(\zeta\) and failure probability \(\theta\), taking
+\(\xi\le\theta\zeta^2/(2r)\) gives operator error at most \(\zeta\)
+except with probability \(\theta/2\), by Markov's inequality.
+For inverse-polynomial \(\theta,\zeta\), this costs
+\(O(mLD^{13})\) in expectation. We reject any circuit whose
+construction exceeds twice a valid expected work bound and resample
+until one fits. The conditioning costs at most a factor two in
+failure probability and expected construction work. This gives a
+fixed per-application budget. The same argument applies to a direct
+sum of networks grounded at a common root.
+
+\clearpage
+\subsection{A reduction to bounded weights}
+Here is a way to avoid a logarithm of the weight range. Write
+\(\bar B\) for the full incidence matrix, \(w_e>0\) for the
+conductances, and \(\mathcal L=\bar B\trans\diag(w)\bar B\).
+Let \(T\) be a maximum-conductance spanning tree. Choose a
+polynomial \(P=(2m)^c\), with \(c\) sufficiently large depending on
+\(d_0\). Sort the conductances in decreasing order. Starting at
+the largest remaining conductance \(h\), group all remaining edges
+with weights in \((h/P,h]\). Continue until no edges remain.
+
+For a group with upper endpoint \(h\), form the following minor:
+\begin{itemize}
+ \item Contract the components of edges of weight \(>hP\).
+ \item Keep the edges of weights in \([h/P^2,hP]\) and discard
+       the remaining weaker edges. Remove loops.
+\end{itemize}
+Every edge belongs to at most four such windows, since successive
+upper endpoints decrease by a factor of at least \(P\). Build the
+contraction labels by a single decreasing sweep of the thresholds
+with a disjoint-set structure, recording the current representatives
+of endpoints of retained edges. Window endpoints and labels suffice,
+so no scan of all vertices per window is required. Normalize the
+weights of each minor by its lower endpoint \(h/P^2\). Take the
+disjoint union of the nontrivial components, identifying a root from
+each at a common vertex. Pad with unit pendant edges if needed to
+have \(\Theta(m)\) vertices. The rescaled weights are in
+\([1,P^3]\). Each component is queried with a balanced demand, so
+this identification preserves its potential differences. Undo the
+scalar normalization of each component when reading its solution.
+
+\paragraph{The input and output maps.}
+Let \(b_e\) be the signed incidence column of edge \(e\).
+Decompose \(b\) by tree routing as
+\[
+       b=\sum_{e\in T} t_e\sqrt{w_e}\,b_e .
+\]
+Assign each term to the window of its own group and pass its endpoints
+to the corresponding minor. A tree edge of the group is retained
+between distinct contracted vertices by the maximum-tree exchange
+property. All terms are balanced on their own minor components.
+
+A potential returned on a minor lifts to a potential constant on
+each contracted component. To fix the relative shifts across components
+separated by discarded weak edges, require zero potential difference
+on every discarded tree edge of this window. This is always possible.
+At any weight threshold the corresponding superlevel edges of the
+maximum spanning tree span every component of the superlevel graph,
+by the tree exchange property. Thus the retained tree edges span
+the minor components, and the remaining tree edges connect them
+as a forest. Equivalently, record the minor's differences on all
+retained tree edges and zero on every other tree edge. Sum these
+difference vectors across windows, then integrate on \(T\) once.
+This implements the sum of the lifts in \(O(m)\) work after sorting
+and constructing the windows. All these operations are linear.
+
+\paragraph{Error for a single source edge.}
+Consider input \(\sqrt{w_e}\,b_e\) with \(h/P<w_e\le h\), and
+first solve its minor exactly. Write \(v\) for the lifted potential.
+In the minor, the source edge itself can route the demand with
+energy one. The exact flow on any edge has magnitude at most
+\(\sqrt{w_e}\): orient by decreasing potential and use conservation
+across a level set separating its endpoints. The difference across
+any retained tree edge is at most \(\sqrt{w_e}/w_e\) by the maximum
+principle applied to the two source endpoints, since their effective
+resistance is at most \(1/w_e\). Along the original tree this bounds
+all differences by \(m/\sqrt{w_e}\).
+
+The lifted gradient flow on the weak edges has energy at most
+\(m^3/P\), since each has \(w_f<h/P^2\le w_e/P\).
+On the retained edges the minor flow conserves demand after
+contraction. Inside each contracted component we can route its
+residual on the strong tree edges. Each carries at most
+\((m+1)\sqrt{w_e}\), by summing the prescribed injection and the
+incident retained flows across a tree cut. Since the strong
+conductances exceed \(P w_e\), this correction has energy at most
+\(m(m+1)^2/P\). Together with canceling the weak-edge flow, this
+routes the residual of \(v\). Minimum energy for that residual is
+therefore bounded by the sum of these two energies. The potential
+error in the original energy norm is \(O(m^{3/2}/\sqrt P)\).
+
+If the minor solve has relative energy error \(\zeta\), its absolute
+energy norm error for this input is at most \(\zeta\). On any retained
+tree edge its potential error is at most \(\zeta P/\sqrt h\).
+The zero differences on discarded tree edges imply that the lift
+of this error has weak-edge energy at most \(m^3\zeta^2\). Strong
+edges have zero difference. Hence the total error per normalized
+source edge is \(O(m^{3/2}(P^{-1/2}+\zeta))\).
+The bounded-weight solve is simultaneous on all inputs, so we may
+use this estimate for each source even though we solve their sum.
+
+\paragraph{Combining the errors.}
+Apply the fundamental-cut estimate used in Lemma~\ref{lem:candidate}
+to the optimal energy flow for \(b\). It gives
+\(\norm{t}_2\le m\norm{\mathcal L^\dagger b}_{\mathcal L}\), hence
+\(\norm{t}_1\le m^{3/2}\norm{\mathcal L^\dagger b}_{\mathcal L}\).
+Linearity bounds the relative error by
+\(O(m^3(P^{-1/2}+\zeta))\).
+Taking \(P\) a sufficiently large polynomial and
+\(\zeta=P^{-1/2}\) gives \eqref{eq:allrhs}. All weights are grouped
+by comparisons even if their original range is very large.
+The one combined bounded-weight solve and \(O(mL)\) other work
+establish the claimed implementation.
+
+\section{The electrical localization estimate}\label{app:local}
+
+We include a proof of Theorem~\ref{thm:loc} following the heat-kernel argument
+of Gurel-Gurevich, Nachmias and Sachdeva \cite{ggns}. This appendix
+also explains why the estimate has no dependence on the conductance
+range. All the objects below are used only in the analysis.
+
+Use the full incidence matrix \(\bar B\), let
+\(\bar F=W^{1/2}\bar B\), and set \(\bar L=\bar F\trans\bar F\).
+It suffices to show
+\begin{equation}\label{eq:quadratic}
+           a\trans|\Pi|a\le 2\ln(n)\norm{a}_2^2
+                 \qquad\text{for all }a>0.
+\end{equation}
+Indeed continuity covers nonnegative vectors, and for any signed
+vector \(u\) we have
+\(\big|u\trans |\Pi|u\big|\le |u|\trans|\Pi|\,|u|\). The matrix \(|\Pi|\)
+is symmetric.
+
+\paragraph{Choosing the vertex measure.}
+Given the test vector \(a\), assign vertex mass
+\[
+      \mu_i=\frac{\sum_{e\ni i}a_e^2}{2\norm{a}_2^2},\qquad
+      M=\diag(\mu).
+\]
+These masses are positive and sum to one. For \(s\ge0\) let
+\[
+   H_s=\exp(-sM^{-1}\bar L)\,M^{-1}
+        =M^{-1/2}\exp(-sM^{-1/2}\bar L M^{-1/2})M^{-1/2}.
+\]
+The kernel is symmetric and satisfies \(H_{2s}=H_s M H_s\).
+Diagonalizing \(M^{-1/2}\bar L M^{-1/2}\) gives
+\begin{equation}\label{eq:integral}
+                \Pi=\int_0^\infty\bar F H_s\bar F\trans\,\dd s .
+\end{equation}
+In detail, put \(D=\bar F M^{-1/2}\). The integrand is
+\(D\exp(-sD\trans D)D\trans\). Each positive singular value
+\(\sigma\) contributes coefficient
+\(\int_0^\infty\sigma^2\exp(-s\sigma^2)\,\dd s=1\) in its left
+singular direction. The remaining directions contribute zero. This
+is the projection onto \(\operatorname{im}(\bar F)\).
+
+Let \(h^{(v)}(s)=H_s\mathbf e_v\). Substituting \(2s\) for the time
+in \eqref{eq:integral}, splitting the kernel at its midpoint, and
+taking entrywise absolute values gives
+\begin{equation}\label{eq:heat}
+  a\trans|\Pi|a \le
+    2\sum_v\mu_v\int_0^\infty
+       \left(\sum_e a_e\big|(\bar F h^{(v)}(s))_e\big|\right)^2\,\dd s .
+\end{equation}
+It remains to bound each integral by the initial entropy of its
+starting vertex times \(\norm{a}_2^2\).
+
+\paragraph{Entropy dissipation.}
+Fix \(v\) and abbreviate \(h=h^{(v)}(s)\). It solves
+\(M h'=-\bar L h\) with initial vector \(\mathbf e_v/\mu_v\).
+The mass \(\sum_i\mu_i h_i\) stays one. The coordinates are positive
+for \(s>0\), since \(-M^{-1}\bar L\) has nonnegative off-diagonal
+entries and the graph is connected. This also follows by adding a
+large scalar multiple of the identity before expanding the exponential
+in a power series. As \(s\to\infty\), the spectral decomposition
+gives \(h\to\one\).
+
+Define \(\Ent(h)=\sum_i\mu_i h_i\ln h_i\), with \(0\ln0=0\).
+Conservation of mass and the differential equation imply
+\begin{align*}
+  -\frac{\dd}{\dd s}\Ent(h)
+     &=(\ln h)\trans\bar L h\\
+     &=\sum_{e=ij} w_e(h_i-h_j)(\ln h_i-\ln h_j)\\
+     &\ge 4\sum_{e=ij}w_e(\sqrt{h_i}-\sqrt{h_j})^2 .
+\end{align*}
+The last inequality follows by applying Cauchy--Schwarz to
+\(\int_y^x t^{-1/2}\,\dd t\) for \(x\ge y>0\).
+Using the same inequality on edges, we obtain
+\begin{align*}
+   \left(\sum_e a_e|(\bar Fh)_e|\right)^2
+   &\le \left(\sum_{e=ij}a_e^2(\sqrt{h_i}+\sqrt{h_j})^2\right)
+        \left(\sum_{e=ij}w_e(\sqrt{h_i}-\sqrt{h_j})^2\right).
+\end{align*}
+The first factor is at most
+\[
+      2\sum_{e=ij} a_e^2(h_i+h_j)
+        =4\norm{a}_2^2\sum_i\mu_i h_i=4\norm{a}_2^2 .
+\]
+Thus the square in \eqref{eq:heat} is at most
+\(-\norm{a}_2^2\,\dd\Ent(h)/\dd s\). The entropy starts at
+\(\ln(1/\mu_v)\) and tends to zero. Integrating and averaging in
+\eqref{eq:heat} yields
+\[
+      a\trans|\Pi|a\le 2\norm{a}_2^2
+                    \sum_v\mu_v\ln(1/\mu_v)
+                   \le 2\ln(n)\norm{a}_2^2 ,
+\]
+where the last inequality is Jensen's inequality. This proves
+\eqref{eq:quadratic} and hence Theorem~\ref{thm:loc}.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{5pt}
+\bibitem{ghrss}
+Gramoz Goranci, Monika Henzinger, Harald R\"acke, Sushant Sachdeva,
+and A. R. Sricharan.
+\emph{Electrical Flows for Polylogarithmic Competitive Oblivious Routing}.
+\href{https://arxiv.org/abs/2303.02491}{arXiv:2303.02491}.
+
+\bibitem{ggns}
+Ori Gurel-Gurevich, Asaf Nachmias, and Sushant Sachdeva.
+\emph{A Tight Bound on Localization of Electrical Flows}.
+\href{https://arxiv.org/abs/2605.24130}{arXiv:2605.24130}.
+
+\bibitem{js}
+Arun Jambulapati and Aaron Sidford.
+\emph{Ultrasparse Ultrasparsifiers and Faster Laplacian System Solvers}.
+\href{https://arxiv.org/abs/2011.08806}{arXiv:2011.08806}.
+\end{thebibliography}
+\end{document}

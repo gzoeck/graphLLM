@@ -1,8 +1,8 @@
-# C.2 · ℓ₂ IPM for exact directed minimum-cost flow
+# C.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow
 
 [Minimum-cost flow from two electrical data structures](01-min-cost-flow.tex) · [PDF](01-min-cost-flow.pdf) · Theorem I1.2
 
-The standard $\ell_2$ interior-point method (IPM) uses adaptive data structures to maintain primal currents and dual voltages. At each step a scalar test chooses between a current update and a voltage update.
+The **primal-dual $\ell_2$ interior-point method (IPM)** uses [dynamic Schur complement data structures](adaptive-graph-algorithms/README.md) to support [primal currents and dual voltages](currents-and-voltages/README.md). These structures maintain sparse spectral approximations of terminal Schur complements as edges are deleted and terminals are added. Each update batch may depend on previous answers. A scalar gain test chooses between a primal current step and a dual voltage step.
 
 > **Development history.** This result grew out of a month-long collaboration between human researchers, Astra 6 and Astra 6.2. Astra 6.3 completed the remaining steps of the proof.
 
@@ -28,7 +28,7 @@ In the exact real-arithmetic model, expected work is $\widetilde O(m)$ and expec
 
 The [family C overview](../README.md) compares this implementation with the [anchored IPM](../anchored-ipm/README.md) and derives exact maximum flow as a corollary.
 
-## The ℓ₂ step
+## The primal-dual ℓ₂ step
 
 Let $A=W^{1/2}B$ be the weighted incidence matrix for the current positive diagonal weights $W$, let $v\ne0$ be the scaled gradient in Section I3, and let $\zeta$ be the voltage tolerance specified in Section I1. Under the current and voltage guarantees, the selected direction $q$ satisfies
 
@@ -41,7 +41,7 @@ The two subspaces correspond to a circulation and a voltage gradient in scaled c
 
 ## [C.2.1 · Fully dynamic effective resistance and electrical energy](worst-case-adaptive-effective-resistance/README.md)
 
-The work on the standard $\ell_2$ IPM also yields a separate data structure with **$n^{o(1)}$ worst-case time for each update and each query against an adaptive adversary**.
+The work on the primal-dual $\ell_2$ IPM also yields a separate data structure with **$n^{o(1)}$ worst-case time for each update and each query against an adaptive adversary**.
 
 It supports edge insertions and deletions, $(1+\varepsilon)$-approximate effective resistance between any pair, and $(1+\varepsilon)$-approximate minimum electrical energy for demands of polylogarithmic support. All answers are valid simultaneously with high probability, even when later operations depend on earlier answers. The [eight-page proof](worst-case-adaptive-effective-resistance/worst-case-adaptive-effective-resistance.pdf) specifies the precision and operation limits in Theorem 1.1 and extends the result to sparse demands in Section 4.
 
@@ -52,6 +52,6 @@ The fully dynamic result builds on [*Incremental All-Pairs Effective Resistance 
 Theorem I1.1 reduces exact minimum-cost flow to two electrical data structures. Section I5 verifies their guarantees along the interior-point trajectory.
 
 - [C.2.2 · Primal currents and dual voltages](currents-and-voltages/README.md) states the guarantees for each data structure and specifies the allowed update schedules.
-- [C.2.3 · Schur complements under adaptive updates](adaptive-graph-algorithms/README.md) gives the graph algorithms used by both data structures.
+- [C.2.3 · Dynamic Schur complements under adaptive updates](adaptive-graph-algorithms/README.md) gives the graph algorithms used by both data structures.
 
 [Repository overview](../../README.md)

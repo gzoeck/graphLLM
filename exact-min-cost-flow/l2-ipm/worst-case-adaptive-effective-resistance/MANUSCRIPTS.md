@@ -66,4 +66,4 @@ The original TeX files are preserved. The PDFs correspond to the standalone docu
 
 The online Schur-load counterexample refers to two equations by number without defining the labels. The PDF build supplied the missing labels for equations (1) and (2) in a temporary copy. The [earlier guide](background/energy/README.md) identifies both references. The bibliography for arXiv 2407.10830 was rebuilt with Biber from the supplied bibliography database.
 
-[Back to the ℓ₂ IPM](../README.md)
+[Back to the primal-dual ℓ₂ IPM](../README.md)

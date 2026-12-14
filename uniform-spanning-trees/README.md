@@ -2,7 +2,7 @@
 
 [Parallel spanning tree sampling by a periodic change of variables](ust-torus.tex) · [PDF](ust-torus.pdf) · Sections 1, 3, 4, 11 and 13
 
-**Essentially $\widetilde O(1)$ approximate Laplacian solves per tree.** The reduction uses $O(\log^2(2m/\varepsilon))$ applications of constant-quality Laplacian preconditioners, each to a single vector. For the exact sampler the count holds in expectation and with probability at least $1-\varepsilon$.
+**The algorithm samples a spanning tree from the exact uniform distribution in near-linear expected work and polylogarithmic expected depth.** It uses essentially $\widetilde O(1)$ approximate Laplacian solves per tree. More precisely, it applies a constant-quality Laplacian preconditioner to one vector at a time, with $O(\log^2(2m/\varepsilon))$ applications in expectation and with probability at least $1-\varepsilon$.
 
 ## Theorem · Parallel sampling
 

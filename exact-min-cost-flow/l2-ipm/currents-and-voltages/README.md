@@ -1,6 +1,6 @@
 # C.2.2 · Primal currents and dual voltages
 
-Supporting results for [C.2 · ℓ₂ IPM for exact directed minimum-cost flow](../README.md)
+Supporting results for [C.2 · Primal-dual ℓ₂ IPM for exact directed minimum-cost flow](../README.md)
 
 [Feasible currents on a changing graph](../02-primal.tex) · [PDF](../02-primal.pdf) · Theorem P1.1
 
@@ -8,7 +8,7 @@ Supporting results for [C.2 · ℓ₂ IPM for exact directed minimum-cost flow](
 
 ## Common hypotheses
 
-Consider the scheduled calls of the [ℓ₂ IPM](../01-min-cost-flow.tex), under the input conditions of Sections P1 and D1. The graph has at most $m$ live edges, polynomial conductance range and a polylogarithmic number of dyadic input scales. There are $\operatorname{polylog}(m)$ phases and $\widetilde O(\sqrt m)$ steps in total. At step $t$ within a phase, let $p_t$ be the largest power of two dividing $t$. Each aligned interval of length $h$ closes with $\widetilde O(h^2)$ changes and requested addresses. Decisions may depend on past public outputs.
+Consider the scheduled calls of the [primal-dual ℓ₂ IPM](../01-min-cost-flow.tex), under the input conditions of Sections P1 and D1. The graph has at most $m$ live edges, polynomial conductance range and a polylogarithmic number of dyadic input scales. There are $\operatorname{polylog}(m)$ phases and $\widetilde O(\sqrt m)$ steps in total. At step $t$ within a phase, let $p_t$ be the largest power of two dividing $t$. Each aligned interval of length $h$ closes with $\widetilde O(h^2)$ changes and requested addresses. Decisions may depend on past public outputs.
 
 Let $v$ be the current input vector on edges, $B$ the edge-by-vertex incidence matrix and $W$ the positive diagonal conductance matrix. Put
 

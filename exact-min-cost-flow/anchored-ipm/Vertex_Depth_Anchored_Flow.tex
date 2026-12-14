@@ -1,0 +1,1282 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=22mm,top=23mm,bottom=23mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,fancyhdr,microtype}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=.94]{sourcesans}
+\definecolor{ink}{HTML}{12334B}\definecolor{sea}{HTML}{006A64}
+\definecolor{graytext}{HTML}{455969}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea]{hyperref}
+\pdfstringdefDisableCommands{\def\quad{ }}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\ellp}{\mathcal L}
+\newcommand{\gap}{\mathcal G}
+\hypersetup{pdftitle={Damping and local barriers for parallel minimum-cost flow}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{graytext}PARALLEL OPTIMIZATION}
+\rhead{\small\sffamily\color{graytext}Damping and local barriers}
+\cfoot{\small\sffamily\color{graytext}\thepage}
+\linespread{1.022}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\emergencystretch}{2em}
+\newcommand{\hd}[1]{\pdfbookmark[1]{#1}{sect\thepage}\par{\sffamily\Large\bfseries\color{ink}#1\par}\smallskip}
+\newcommand{\sh}[1]{\par{\sffamily\bfseries\color{sea}#1\par}\nopagebreak}
+\newcommand{\wh}{\widetilde O}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\poly}{\operatorname{polylog}}
+\newcommand{\wt}{\omega}
+\newcommand{\mass}{\mathcal B}
+\newcommand{\calM}{\mathcal M}
+\newcommand{\Lw}{\preceq_{\log}}
+\newcommand{\aD}{\mathcal D}
+\newcommand{\inn}[2]{\langle #1,#2\rangle_w}
+\newcommand{\half}{\tfrac12}
+\newcommand{\del}{\Delta}
+\newcommand{\barg}{\bar g}
+\newcommand{\Rc}{\mathcal R}
+\newcommand{\Vv}{\mathcal V}
+\newcommand{\Sp}{\mathcal S}
+\begin{document}
+\thispagestyle{plain}
+\pdfbookmark[0]{Theorem and outline}{main}
+{\sffamily\bfseries\color{sea}RESEARCH NOTE\quad / \quad PROPOSED THEOREM\par}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont\color{ink}Damping and local barriers for\\parallel minimum-cost flow\par}
+\medskip
+\textbf{Theorem proposed here.} In the randomized arithmetic PRAM model of [1--3], on $n$ vertices and $m$ directed arcs with polynomially bounded integral capacities, costs and balances, the algorithm returns an exact integral minimum-cost flow or detects infeasibility with high probability in
+\[
+ \boxed{\quad \wh(n+m)\text{ work},\qquad
+       \wh(\sqrt n)\text{ depth}.\quad}
+\]
+The dense branch uses [6]. Section 29 summarizes the final algorithm. The appendix contains the phase reduction from [1]. The powers of logarithms can incorporate the bit scaling of [1, Sections 9--10]. This is a proposed research proof for review. It has not been independently verified.
+
+\sh{What changes}
+The reduction [1] gives a budget of order $N$ on an augmented graph with $N$ vertices and $M$ arcs. Put $D=\lceil M/N\rceil$. The smallest weight can be of order $1/D$. A test in a weighted Euclidean norm alone loses $\sqrt D$ in the depth. Lee and Sidford [4,5] separate the coordinatewise and weighted Euclidean effects of a projected direction. Here the relevant direction comes from an implicit saddle step, with two distinct sources of motion.
+
+First, add a diagonal term to the equation for a \emph{single step}. This controls individual residual changes without changing the endpoint conditions. Second, increase the logarithmic barrier on an arc when an incident constraint starts to move quickly. If $b$ is the level of this increase, two different estimates bound the same relative displacement by a small multiple of
+\[
+                  \min\{b^{-1/2},\sqrt{1+Db}\}\le 2D^{1/4}.
+\]
+The second bound includes the cost of changing barriers on up to $D$ edges. Sections 1--14 therefore first give an intermediate $\wh((n(n+m))^{1/4})$ depth bound. Sections 15--16 develop a leverage lemma. Sections 17 onward replace the uniform levels by a changing projection. They are essential for the stated theorem.
+
+\sh{Dependencies}
+This note uses the outer reduction in the companion note [1] and supplies the inner algorithm for its phase and repair calls. The only external graph primitives needed in the sparse regime are the cut hierarchy and parallel Laplacian solver of [2,3]. The proposed parallel solver of [7] motivates the analysis. The proof does not invoke its claimed solver theorem.
+\newpage
+\hd{1\quad The calls to be solved}
+Use the notation of [1, Sections 1--5]. Let $S=\diag(s)$, let $B$ be incidence, and let $A^0$ have rows $\mathbf1_C^\tr BS/H_C$ for the hierarchy cuts, where $H_C=\sum_{e\in\partial C}s_e$. Each column meets polylogarithmically many cuts. Take $1\le D=\lceil M/N\rceil\le O(\sqrt N)$, with isolated vertices already removed. The dense case uses [6]. Write $a\Lw b$ for $a\le b$ times a fixed polylogarithm of $2+M+N$. All numerical magnitudes, box widths and inverse scales are polynomial. Constant factors may be increased for small sizes.
+
+For the main call take $I_i=[l_i,u_i]$ as in [1, (6)], in normalized trial units. The intervals contain $[-1,1]$. In the following formulas $r_i,d_i,\gamma,\zeta,K$ are from [1]. The linear coefficients are in normalized units. Use
+\[
+ \begin{gathered}
+   w_i=r_i+|d_i|,\quad c_i=d_i/w_i,\quad
+   a_i=(\gamma r_i+\zeta |d_i|)/w_i,\quad k_i=K r_i/(3w_i),\\
+   \min_{A^0x=0,\ x_i\in I_i}\ \sum_i w_i(c_i x_i+a_i|x_i|).       \end{gathered}\tag{1}
+\]
+The reward of [1] will be supplied by the barrier, outside (1). For repair take $I_i=[-1,1]$, $w_i=r_i$, $c_i=a_i=k_i=0$ and the repair right side $b^0$. In either case
+\[
+ w_i\ge \max(1/D,|A^0_{Ci}|),\qquad
+ \sum_i w_i\Lw N,\qquad \sum_i w_i|x_i^*|+\|y^*\|_1\Lw N            \tag{2}
+\]
+for some true saddle witness of the indicated unsmoothed problem.
+
+Indeed a minimizer of (1) satisfies $\gamma\sum r_i|x_i^*|+\zeta\sum|d_i x_i^*|\le2G$ by comparison with zero and feasibility of the half step, where $G$ is the old scaled gap. The total magnitude of the box normals is at most $2G$ by pairing stationarity with $x^*$. The dual representation argument of [1, Section 4] now applies. For repair use the feasible witness and zero prices.
+
+The goal is an inverse-polylogarithmic row error and the relaxed stationarity certificate in Section 14. Exact solution of (1) is unnecessary.
+\newpage
+\hd{2\quad Grouping a cut in blocks of size \texorpdfstring{$D$}{D}}
+For each cut put $\theta_i=s_i/H_C$ on its incidences. Sort them by decreasing $\theta_i/w_i$ and divide into consecutive groups of size $D$, with a possibly shorter last group. Put
+\[
+ \phi_g=\max\left(\sum_{i\in g}\theta_i,\ \max_{i\in g}\theta_i/w_i\right).
+\]
+Then $1\le\sum_g\phi_g\le3$. The sum of group maxima is at most the first maximum plus $D^{-1}\sum_i\theta_i/w_i\le2$. This grouping permits unit weights on \emph{all} auxiliary variables and equations.
+
+At a group introduce $X_g$ and the equation $X_g=\sum_{i\in g}\pm(\theta_i/\phi_g)x_i$. Merge the groups in a balanced binary tree, with internal masses $\phi_u$ equal to sums of child masses, and equations $X_u=\sum_v(\phi_v/\phi_u)X_v$. Set the root to $b_C^0/\phi_{\rm root}$. Use a group variable and a root test even for one group. Denote the expanded equations by $Ax=b$.
+
+The number of unit coordinates (all auxiliary primal variables and all dual variables) is $\wh(N)$. There are $O(N)$ cut rows and $\wh(M/D+N)$ groups. A physical variable meets only group equations and has polylogarithmic degree. A group equation meets at most $D$ physical variables. After deleting physical variables, degrees are bounded. For the primal weight matrix $W_x$ put $A^\dagger=W_x^{-1}A^\tr$. The absolute row sums of $A$ and $A^\dagger$ are polylogarithmic by $\theta_i/\phi_g\le w_i$. Weighted Euclidean operator norms are also polylogarithmic by the row sum bound on both adjoints.
+
+Extending the primal witness increases its norm by only a polylogarithmic factor since $\theta_i/\phi_u\le w_i$ at every ancestor. Extend a physical cut price $y_C^*$ by the root test price $\phi_{\rm root}y_C^*$ and internal prices $-\phi_u y_C^*$, including groups. Their absolute sum per level is at most $3|y_C^*|$. This proves (2) for the expansion.
+
+Conversely an expanded row error $\eps$ gives original error at most $3(1+\text{height})\eps$. Testing stationarity on the homogeneous extension of a physical unit vector cancels internal prices and multiplies a normalized error by at most a polylogarithm. Divide the root test price by $\phi_{\rm root}$ to recover the original row price.
+
+\newpage
+\hd{3\quad A family of scalar gradients}
+Write $p=(x,y)$ for the expanded variables. On every physical coordinate let $0\le\kappa_i\Lw1$ be a parameter. Put $L_i=1+\kappa_i/w_i$, $d_-=x-l_i$, $d_+=u_i-x$, $d_0=L_i+|x|$ and $D_\pm=d_\pm(0)$. Choose a sufficiently small inverse-polylogarithmic $\mu>0$. Suppressing subscripts, use
+\[
+ g(x,\kappa)= c+(a+\mu(1+\log d_0))\frac{x}{d_0}
+      +\mu\log\frac{d_-D_+}{d_+D_-}+(k_i+\mu L)(d_+^{-1}-d_-^{-1}).          \tag{3}
+\]
+Set $g=0$ on unit coordinates. For $G=g_x$, $d_*=\min(d_0,d_-,d_+)$ the following bounds hold uniformly:
+\[
+ \begin{split}
+ G&\gtrsim\mu/d_*,\qquad G\gtrsim\mu L/d_*^2,\\
+ |g_\kappa|&\Lw 1/(w d_*),\qquad
+      w g_\kappa^2/G\Lw 1/(w+\kappa),\qquad
+ |g_\kappa|/(G d_*)\Lw 1/(w+\kappa).                              \end{split}\tag{4}
+\]
+Here and below $\gtrsim$ without a log subscript hides absolute constants. The first response has derivative
+$[L(a+\mu(1+\log d_0))+\mu|x|]/d_0^2$.
+The two wall terms contribute $\mu\sum_\pm 1/d_\pm+(k_i+\mu L)\sum_\pm1/d_\pm^2$. Differentiating in $L$ proves the other bounds. If $|\Delta x|\le\eta d_*$ and $|\Delta\kappa|\le\eta(w+\kappa)$, the relative change of $G$ is $O(\eta)$ for small $\eta$, also across zero.
+
+For a true normalized subgradient $g^*$ at $x^*$ of the unsmoothed objective including normals, monotonicity and the bounded loss of each barrier give
+\[
+ (x-x^*)(g-g^*)\ge -O(k_i+L)-O(\mu\log(2+M+N))|x^*|.
+                                                                    \tag{5}
+\]
+For the sign response use $x^2/d_0\ge |x|-L$. An adverse reciprocal wall contributes at most its coefficient. Each normalized log wall has the sign of $x$. An adverse contribution requires $x^*$ farther out in that direction, so $|x-x^*|\le\min(|x^*|,d_\pm)$. For $d_\pm<1$ also use $d_\pm|\log d_\pm|\le1$. This argument is valid for a witness on the boundary.
+\newpage
+\hd{4\quad Residual and moving barriers}
+Use the diagonal weights $w$ from Section 2 including the unit coordinates. Write $\inn{\cdot}{\cdot}$ for their inner product. Choose dyadic $\tau\ge2$ greater than twice the absolute row sums of $A,A^\dagger$ and put
+\[
+ J=\begin{pmatrix}0&A^\dagger\\-A&0\end{pmatrix},\quad
+ P=\begin{pmatrix}\tau I&-A^\dagger\\-A&\tau I\end{pmatrix},\qquad
+ R=Jp+(0,b)+g(p,\kappa)=P(z-p).                                   \tag{6}
+\]
+Here $P$ is positive definite with spectrum in $[\tau/2,2\tau]$. For fixed $\kappa$, first compute $\tau x+g(x,\kappa)=(Pz)_x$, then put
+\[
+ \beta=y-z_y=(2Ax-Az_x-b)/\tau,\quad
+ R_y=b-Ax,\qquad R_x=\tau(z_x-x)+A^\dagger\beta.                    \tag{7}
+\]
+In particular $\beta=-(P^{-1}R)_y$. The inverse scalar maps exist uniquely, and for fixed parameters the map $z\mapsto R$ is polylogarithmically Lipschitz in the maximum norm.
+
+For target expanded accuracy $\eps$ put $0<r\le\eps/8$ inverse-polylogarithmic, $k=\lceil c_1\log_2(2+M+N)\rceil$ for a sufficiently large constant $c_1$, and
+\[
+ V_j=t(1+R_j^2/r^2)^k,\qquad \Phi=\sum_j w_j V_j,\qquad
+ v_j=\partial_{R_j} V_j,\qquad \Vv=\sum_j w_j V_j .
+\]
+Start with $z=0,\kappa=0$. Take $R_0\ge8+4\|R(0)\|_\infty$ polylogarithmic, $T_*=2^{-k}$ and dyadic $t_0$ with $t_0(1+R_0^2/(4r^2))^k\in[1/2,1]$. Stop at $T_*$. The logarithmic time span is polylogarithmic.
+
+Let $Q$ be a power of two of order $\sqrt N D^{1/4}$ times a sufficiently large polylogarithm. In particular $Q/D$ can dominate any of the fixed polylogarithms needed below. Each group equation $j$ has a level
+\[
+ b_j^{\rm act}=\chi(\max(V_j,|z_j|)/Q),\qquad
+ \kappa_i=\sum_{j\sim i} b_j^{\rm act},                              \tag{8}
+\]
+where $j\sim i$ means a physical incidence. The right side $b$ in (6) is unrelated to these levels. Section 7 explains how the endpoint equations (6)--(8) are solved together.
+\newpage
+\hd{5\quad Damping a single step}
+Take $\chi$ nondecreasing, zero on $[0,1]$, one on $[2,\infty)$ and piecewise smooth with $|\chi'|\Lw\chi+1/D$. For example interpolate $\chi+1/D$ geometrically by powers of two using linear segments, from $1/D$ to $1+1/D$ over this unit interval. Use equal segment lengths and clip the last ordinate.
+
+Call coordinates with $V_j$ or $|z_j|$ at least $Q/8$ large. Constant factor overinclusion is allowed. Form a set $\Sp$ of implicit indices as follows.
+\begin{itemize}
+\item Include the large coordinates. For every large group equation include all incident physical coordinates.
+\item For every included physical coordinate include its averaging ancestors on the primal side. This step adds no group equation. Include the primal ancestors of any other large auxiliary primal variable as well.
+\end{itemize}
+Let $h\le h_0=1/(Q P_0)$, with $P_0$ a large polylogarithm, $t'=(1+h)t$, $\alpha=h/(1+h)$. At the endpoint use (6)--(8), computing $V$ in (8) at $t'$ and the implicit velocity at $t$. The equation is
+\[
+   \Delta z+T\Delta R=-\alpha(z+\widehat v),\qquad
+   \widehat v_j=\begin{cases}v_j(t,R'_j)&j\in\Sp,\\
+              \bar v_j&j\notin\Sp.\end{cases}                      \tag{9}
+\]
+Off $\Sp$ use $T_j=0$ and $|\bar v_j-v_j(t,R_j)|\le\nu\sqrt{1+V_j}$ for a small inverse-polylogarithm $\nu$. The diagonal $T$ is frozen during the step. Use the following entries.
+\begin{itemize}
+\item $T_i=1/w_i$ for an implicit physical coordinate.
+\item $T_j=C(1+D b_j^{\rm act})$ for a large group equation, with $C$ a sufficiently large polylogarithm.
+\item At an included auxiliary primal variable $u$ use
+\[
+   T_u=\sum_{\substack{i\prec u\\i\text{ physical}}}
+       \frac{\lambda_{ui}^2}{w_i}\left(T_i+h_0 V_i\,\mathbf1_{i\in\Sp}\right),
+       \qquad \lambda_{ui}=\theta_i/\phi_u.                         \tag{10}
+\]
+Only implicit leaves contribute. All other entries vanish.
+\end{itemize}
+This term is discarded after the step. It never enters the residual definition (6).
+
+\newpage
+\hd{6\quad Local estimates for the barrier levels}
+For a step write $u=\Delta R$, $d=\Delta p$, $a_z=d+P^{-1}u=\Delta z$. In the displayed estimates below $G$ is the old scalar derivative from (4). Let $H=\diag(\partial_j v_j)$ on $\Sp$, zero outside, and
+\[
+       L=P^{-1}+T+\alpha H,\qquad
+       \Sigma_j=1+T_j+h V_j\mathbf1_{j\in\Sp}.
+\]
+On the bounded residual region $L$ is comparable to $\diag(\Sigma)$ within polylogarithmic factors. Indeed the second derivative of each power lies between $V_j/\poly(M+N)$ and $V_j\poly(M+N)$, with third derivative bounded by the latter. A sufficiently small maximum change in $R$ keeps the powers within a factor two.
+
+In norms below monitor the implicit coordinates and the adjacent unit coordinates, including $\Delta\beta_j$ at all group equations incident to implicit leaves. The precise local domain is given in Section 9. Use the square root of
+\[
+ \mathcal N^2=\sum_{\rm local}w_j\big(\Sigma_j u_j^2+
+                 |(P^{-1}u)_j|^2+G_j d_j^2\big).                    \tag{11}
+\]
+Here $G_j=0$ on unit coordinates. For a correction with homogeneous exterior this norm is bounded by a polylogarithm times the global energy norm. In particular each monitored $u_j$ is $O(\mathcal N)$ since a monitored physical variable is implicit and $w_iT_i=1$.
+
+For a large group equation use $b_j^{\rm act}=B_j$ at the old point. If its level may change, $V_j,|z_j|\le 4Q$ and
+\[
+  |(a_z)_j|\Lw hQ+C(1+DB_j)|u_j|.                                  \tag{12}
+\]
+This is immediate for (9), and holds also for the frozen predictor and iterates below. If $V_j>4Q$ the level stays one by small $u_j$. When $|z_j|>4Q$ and $V_j\le4Q$, (9) keeps $|z'_j|>2Q$ for small monitored changes, since $Q\gg CD$. An unselected group stays at level zero. In solving (8) one may therefore freeze these constant levels.
+
+\sh{A choice that avoids large derivatives in the iteration}
+For the level computation use $z'_j$ from (9) as a function of $u_j$, even on intermediate trial points. This substitution agrees exactly at a solution. For the transition groups this function is Lipschitz with constant at most $T_j+\poly(M+N)hQ$.
+\newpage
+\hd{7\quad A contraction for each accepted step}
+Write $\Delta\kappa$ for the change predicted by (8) using the preceding substitution. The following bounds hold inside a sufficiently small local ball. Given any fixed inverse-polylogarithm $\xi$, take $C$ large and then $Q/D$ sufficiently large. Then
+\[
+ \sum_i\frac{(\Delta\kappa_i)^2}{w_i+\kappa_i}
+       \le \xi^2\mathcal N^2 + h^2 P_1 N.                            \tag{13}
+\]
+Here and below $P_j$ denote fixed polylogarithms. We assume temporarily that the number of large unit coordinates is at most $P_* N/Q$ for a fixed polylogarithm $P_*$. For differences of two trial increments the last term vanishes, with $\mathcal N$ replaced by the norm of the difference.
+
+Indeed each level change is bounded by a polylogarithm times
+$(B_j+1/D)(h+|u_j|+|(a_z)_j|/Q)$ by integrating the log derivative bound. Its relative change in $B_j+1/D$ can be made arbitrarily small on a small ball. Cauchy--Schwarz at each edge and summation over at most $D$ incident leaves per group bound the left side by
+\[
+   P_2\sum_{j\ {\rm transitioning}}(1+DB_j)
+                    \big(h^2+u_j^2+|(a_z)_j|^2/Q^2\big).
+\]
+The $u_j^2$ coefficient relative to $T_j$ is at most
+$P_3(C^{-1}+C D^2/Q^2)$ by (12). The time contribution is at most $P_3 P_*h^2 DN/Q$. This proves (13), including its difference version. One can keep $P_1$ independent of $P_*$ by taking $Q/D$ large.
+
+\sh{The iteration}
+First solve the linear system
+\[
+ u=(J+G)d+f,\qquad d+Lu=b_1,\qquad
+ b_1=-\alpha(z+v_{\Sp}(t,R)+\bar v_{\Sp^c}),\qquad f=0.             \tag{14}
+\]
+Exterior forcing is specified in Section 9. In subsequent solves use the preceding trial $(d,u)$ to set, on implicit physical coordinates,
+\[
+ f=g(x+d,\kappa+\Delta\kappa)-g(x,\kappa)-Gd .
+\]
+On $\Sp$ subtract $\alpha(v(t,R+u)-v(t,R)-Hu)$ from the original $b_1$. Retain the same exterior throughout. For differences of the linear solves the key energy identity is
+\[
+ \|u\|_{L,w}^2+\|d\|_{G,w}^2=\inn{b_1}{u}-\inn{d}{f},              \tag{15}
+\]
+where right sides are also differenced. It follows from skew symmetry and implies invertibility. It bounds the global energy norm by the sum of the $L^{-1}$ and $G^+$ norms of the two inputs.
+\newpage
+\hd{8\quad Why the fourth root appears}
+Set $\theta=D^{-1/4}/P_4$. Test the predictor from (14) by $\mathcal N+h P_5\sqrt N\le\theta$, with slack for rounding. Choose $P_5$ large enough for the time term of (13) after all norm conversions. A sufficiently small inverse-polylogarithmic $\eta$ will be the allowed relative change of scalar distances. We prove that on the iterates, $\mathcal N\le 3\theta$ and $|d_i|/d_{*,i}\le\eta$ on every implicit physical edge.
+
+Fix an edge and put $b_*=\max_{j\sim i} B_j$, with maximum zero on an empty list. By (4) and (11),
+\[
+             |d_i|/d_{*,i}\Lw\theta/\sqrt{w_i+b_*}.                 \tag{16}
+\]
+If $b_*=1$ this suffices. Otherwise all incident dual steps have $|d_j|\Lw hQ+\sqrt{C(1+Db_*)}\,\theta$ by (12) and the monitored $\Delta\beta_j$. For light dual steps use the known $|(a_z)_j|\Lw hQ$. The physical equation in (14), $G_id_i=u_i-(A^\dagger d_y)_i-f_i$, and $G_i d_{*,i}\gtrsim\mu$ give
+\[
+       |d_i|/d_{*,i}\Lw hQ+\sqrt{C(1+Db_*)}\,\theta+
+                           |f_i|/(G_i d_{*,i}).                   \tag{17}
+\]
+The last quotient is bounded by $P_6(\eta^2+|\Delta\kappa_i|/(w_i+\kappa_i))$ for a previous admissible iterate. This follows by (4) and relative variation of $G$. Each relative parameter change is at most $P_7(h+\theta+\sqrt{CD}\,\theta/Q)$ by (12). Use (17) for $b_*\le D^{-1/2}$ and (16) otherwise. Taking $\eta$ small and $P_0,P_4$ sufficiently large closes the bound, even for the predictor.
+
+For differences of admissible iterates, the $G^+$ norm of the difference of $f$ is at most $P_8(\eta+\xi)$ times their distance in (11), by (4), (13) and integration on the segment. The $L^{-1}$ norm of the other remainder difference is at most $P_9\theta$ times this distance by the power derivative bounds. At zero the time-dependent remainder has norm at most $P_{10}h\sqrt N$. By (15), take the Lipschitz ratio below $1/8$. The image stays in the ball by the predictor test. Equation (17) holds for every image, so induction and contraction prove the claim. Components absent from the norm do not enter either remainder. Polylogarithmically many iterations suffice for inverse-polynomial error.
+
+\newpage
+\hd{9\quad Local and global predictors}
+The apparent use of a full vector in (14) does not require a scan. Put $a_z=d+P^{-1}u$. Outside $\Sp$, $a_z$ is prescribed by the stored light formula. Include any auxiliary primal variable incident to an implicit dual in the local system even if it is light. Every omitted primal variable then sees only prescribed $z$ increments. All physical variables incident to an implicit dual are already implicit. Thus every omitted physical increment is known \emph{exactly} from the scalar inverse applied to the continued light formulas. Use these exact exterior increments in (14) by fixing the corresponding scalar remainders to their true values in every solve. The exterior is the same for all iterates at a given $h$.
+
+More explicitly, start with $\Sp$ and all adjacent unit coordinates, and close under four more unit-to-unit hops. Retain exactly the implicit physical coordinates. For the linear algebra also complete each retained internal node to its root, including both variable and equation, and retain the root tests. All retained physical variables have all their occurrences present. The size increases by at most polylogarithms. Use (11) on $\Sp$, on adjacent unit coordinates, and on the unit coordinates within two further unit hops, without including the extra root closure in the test.
+
+To implement exterior forcing, write $P(a_z-d)=u$ before restricting. In the retained equations move omitted entries of $Jd$ and $P(a_z-d)$ to their right sides. Omitted primal inputs are known as above. Omitted dual inputs at a unit boundary are independent of the unknown implicit changes: (7) reads primal formulas within one hop and $z$ within two, and every affected unit lies inside the retained neighborhood. A missing physical incidence at a retained group needs only sums of signed $x$ and $z_x$ increments. Section 13 gives these sums. Invert the \emph{restricted} $P$ after the right sides have been assembled. This gives (14) with known forcing. For any choice of $(a_z)_{\Sp}$ the triangular formulas determine every increment, with the same local answers before and after restriction. This proves the restriction claim and justifies using the full homogeneous identity (15) for differences.
+
+On unmonitored coordinates the actual changes of $R$ are at most a polylogarithm times $hQ+\theta$. Indeed every unmonitored physical input moves by $O(hQ)$ up to logarithms. Its $\beta$ terms are either monitored or use only light formulas. Unmonitored unit residuals use only light formulas by (7). Thus the endpoint powers stay within a factor two. A light scalar displacement is at most $\eta d_*$ by (4) and the scalar mean value theorem, decreasing $h_0$ if needed.
+\newpage
+\hd{10\quad Energy and size bounds}
+Let $E=\Phi+\inn{z}{R}$ and $W=\inn{v(t,R')}{R'}$. Write $e=v(t,R')-\widehat v$ and let $\mathcal B_1$ be the reverse Bregman divergence $\Phi(t,R)-\Phi(t,R')+\inn{v(t,R')}{u}$. Substituting (9) directly gives
+\[
+ \begin{split}
+ \Delta E={}&h\Phi(t,R')-\mathcal B_1
+  -\alpha^{-1}\big(\inn{\Delta z}{u}+\|u\|_{T,w}^2\big)\\
+ &-h(W+\inn{z'}{R'})+\inn{e}{u+hR'}
+                   -(1+h)\inn{Tu}{R'}.                             \end{split}\tag{18}
+\]
+The last term costs at most $\|u\|_{T,w}^2/(8h)+P_{11}h\sum w_iT_i$. By (6),
+\[
+ \inn{\Delta z}{u}=\|u\|_{P^{-1},w}^2+\inn{d}{\Delta g}.
+\]
+Using (4), the small relative displacements and Young's inequality, the last pairing is at least $\frac12\|d\|_{G,w}^2-P_{12}\sum(\Delta\kappa_i)^2/(w_i+\kappa_i)$. Absorb this loss by (13) with sufficiently small $\xi$. The local norm there is dominated by the global norm. The Bregman integral gives $\mathcal B_1\gtrsim\|u\|_{H,w}^2$. Also
+\[
+ \Phi(t,R')\le 3 W/k+1,\qquad
+ \|e\|_w^2\le O(\nu^2)(\textstyle\sum w_i+\Phi(t,R'))+
+                                P_{13}Q^2\|u\|_w^2 .
+\]
+Use $R'_i\partial_i V_i\ge 2kV_i/5$ for $|R'_i|\ge r/2$. Below this threshold $2T_*(5/4)^k$ is negligible. For $e$ use the starting accuracy and the upper curvature bound off $\Sp$. Young's inequality absorbs $\inn{e}{u+hR'}$ by choosing $\nu,h_0 Q$ small. Finally (5) and comparison with the fixed saddle witness yield
+\[
+ \inn{z}{R}\ge -P_{14}\left(N+\sum_i\kappa_i\right)
+\]
+by skew symmetry. Here $i$ ranges over physical coordinates. Put
+$\mathcal E_h=\|u\|_{\Sigma,w}^2+\|d\|_{G,w}^2$ globally. For sufficiently large fixed $k/\log(2+N+M)$ this gives
+\[
+  \Delta E+c_2\mathcal E_h/h+hW/2
+      \le P_{15}h\left(N+\sum_i\kappa'_i+\sum_i w_iT_i\right)        \tag{19}
+\]
+for some inverse-polylogarithmic $c_2>0$.
+\newpage
+\hd{11\quad Closing the estimates and counting steps}
+Here are details on constants in the preceding bootstrap. On a prefix with $\Phi+\sum w_i|z_i|\le P_*N$ at the starting points, there are at most $\wh(P_*N/Q)$ large unit coordinates and $\wh(P_*ND/Q)$ implicit physical coordinates. In these counts log factors are independent of $P_*$. In particular
+\[
+    \sum\kappa'_i+\sum w_iT_i\le P_{16} P_* ND/Q .
+\]
+For the levels use the old large groups, since no other level can become positive. For (10) use $\lambda_{ui}\le w_i$, so $\lambda_{ui}^2/w_i\le w_i$ per ancestor. Also $\sum w_i h_0 V_i\le P_*N/Q$. Take $Q/D$ large enough that the display is at most $N$. The same holds initially.
+
+Summing (19) using $\sum h\le 2\log(2T_*/t_0)$ gives
+\[
+    \Phi+\sum_{\rm steps}(\mathcal E_h/h+h W)\le P_{17}N.            \tag{20}
+\]
+The initial energy is $\wh(N)$. This argument includes the first putative crossing of $3R_0/4$, since changes are small. A single power at the crossing times the minimum weight $1/D$ contradicts (20). At $t\ge T_*$ the same argument with $T_*5^k/D$ gives $\|R\|_\infty<2r$. Equation (9) gives a bound $P_{18}N$ on $\sum w_i |z_i|$: the undamped term contracts, $\sum w_i |\widehat v_i|\Lw \sum w_i+\Phi$, and
+\[
+ \sum_{\rm steps}\sum_i w_i T_i |u_i|
+ \le\left(\sum_{\rm steps}h\sum_i w_iT_i\right)^{1/2}
+     \left(\sum_{\rm steps}\|u\|_{T,w}^2/h\right)^{1/2}\Lw N .
+\]
+Take $P_*$ above the resulting bounds, then increase the polylogarithmic multiplier of $Q$. Comparisons of $\Sigma$ with $L$ do not depend on this multiplier. This closes the bootstrap.
+
+\sh{Charging a rejection}
+For this argument only, define the full predictor by taking $f=0$ even at omitted physical coordinates. Its global norm is dominated up to logarithms by $\sqrt{\mathcal E_h}$ at an accepted step plus $hP_{19}\sqrt N$, by (15) applied to the actual remainders, (4) and (13). Doubling $h$ increases its global norm by at most a polylogarithm. Scale the solution by $\alpha'/\alpha\le2$. Its only defect is $(\alpha'/\alpha)(\alpha'-\alpha)Hu$, bounded in the new $L^{-1}$ norm by $2\sqrt{\alpha}\|u\|_{H,w}$. Use (15) again.
+\newpage
+\hd{12\quad Rejections and the linear systems}
+At the doubled trial the implemented predictor also includes the true exterior scalar remainders. Each omitted physical coordinate has the same prescribed input change in the full predictor and the actual scalar evaluation. The change divided by $\tau+G_i$ is its linear prediction. Since the input change is $\Lw hQ$, (4) implies by scalar inversion that the true displacement differs by a small relative factor from that prediction. The remainder therefore costs at most a polylogarithm times the full predicted $G$ norm in the $G^+$ norm. By (15) the tested local norm is at most a polylogarithm times the full predicted norm.
+
+Consequently a step immediately following a rejected doubling has $\sqrt{\mathcal E_h}+h\sqrt N\ge\theta/\poly(N+M)$. By (20) and Cauchy--Schwarz there are $\wh(\sqrt N/\theta)$ such steps. Full steps number $\wh(Q)$. In each dyadic octave use the largest dyadic time increment below both $h_0t$ and the distance to its end, then halve on rejection. Unrejected boundary steps consume at least half the remaining distance, so add only polylogarithmically many on a sufficiently fine grid. All linear data have polynomial bounds by (20), the box barriers and the operator estimates. Hence a polynomially small relative step passes. A mesh of relative size $(N+M)^{-O(1)}$ suffices.
+
+\sh{Linear systems}
+Eliminating $u$ from (14) requires the inverse of $J+G+L^{-1}$ on the retained coordinates. Use $\Sigma$ to precondition $L$ and $\tau I$ for $P$. Write $\Lambda=G+\Sigma^{-1}$ and choose a polylogarithm $c$ so $c^{-1}\Lambda\preceq G+L^{-1}\preceq c\Lambda$. Richardson correction with $(J+c\Lambda)^{-1}$ contracts the $\Lambda$ norm by at most $1-c^{-2}$. After scaling, skew symmetry bounds the norm of the inverse of the shifted skew operator by $1/c$ and the remaining symmetric factor by $c-1/c$.
+
+Multiply by the weights and eliminate the dual diagonal. Up to polylogarithms, the primal quadratic form, in terms of the internal defects $E_u$ and retained physical variables $X_E$, is
+\[
+ \sum_i \ell_i X_i^2+\sum_u X_u^2/\Sigma_{x_u}
+ +\sum_u\Sigma_{y_u}E_u^2
+ +\sum_C\frac{\Sigma_{y_C}}{\phi_{\rm root}^2}
+    \left((A^0X_E)_C+\sum_{u\in C}\phi_u E_u\right)^2,              \tag{21}
+\]
+where $\ell_i=w_i(G_i+1/\Sigma_{x_i})$, $y_C$ is the root test and the internal sums include group equations. Missing children are zero, with original masses.
+
+\newpage
+\hd{13\quad Elimination and sparse scheduling}
+The second term of (21) is paid by the first and third. Indeed
+\[
+  \sum_{i\prec u}\lambda_{ui}^2/\ell_i\le 1+T_u
+\]
+by (10), $\lambda_{ui}\le w_i$ and $\sum\lambda_{ui}\le1$. Expand $X_u$ as a signed leaf sum and the sum of descendant defects with coefficients $\phi_v/\phi_u$. The latter sum of coefficients is at most one per level. Cauchy--Schwarz and logarithmic overlap prove the claim.
+
+For each row write $J_C=\diag(\Sigma_{y_u})$, $a_C=\Sigma_{y_C}/\phi_{\rm root}^2$ and $l_C=(\phi_u)_{u\in C}$. Complete the square in $E$. The remaining physical form is
+\[
+  X_E^\tr\big[\diag(\ell_i)+(A^0)^\tr\diag(\rho_C)A^0\big]X_E,
+  \qquad \rho_C=(1/a_C+l_C^\tr J_C^{-1}l_C)^{-1}.
+\]
+The defect pivots $J_C+a_C l_C l_C^\tr$ have diagonal-plus-rank-one inverses. This exact elimination avoids propagating a high root multiplier down to every group. If $T_b$ is reduced hierarchy incidence toward its root and $F$ is $BS$ on hierarchy leaves, then $A^0=\diag(1/H_C)T_b^{-1}F$. The inverse formula for a diagonal plus a low-rank product reduces the physical solve to the grounded Laplacian
+\[
+    T_b\diag(H_C^2/\rho_C)T_b^\tr+F\diag(\ell_i^{-1})F^\tr .
+\]
+Keep the root paths of retained endpoints. Rows with no retained crossing may use arbitrary positive tree conductance. Use [3] and polylogarithmically many preconditioned iterations. The systems have polynomial condition bounds by the positive diagonals, the tree inverse and the polynomial bounds on all retained entries. They take $\wh(M/Q)$ work and polylogarithmic depth per round, including halvings.
+
+\sh{Light formulas}
+Off $\Sp$ the exact continuation with fixed velocity is $z_i=c_i'/t-\bar v_i$. After a change of velocity preserve $z_i$ by changing $c_i'$. Interpolate implicit $z$ increments affinely in $1/t$ and $\kappa$ linearly in the same parameter, only for analysis. With dots for $\log t$ derivatives the differential version of (6) and (4) gives
+\[
+ \|\dot R\|_w^2\Lw \inn{\dot z}{\dot R}
+                   + P_{20}\sum_i\dot\kappa_i^2/(w_i+\kappa_i).
+\]
+Here the inequality means an upper bound with a common positive multiplier of the whole right side, choosing $P_{20}$ so that it is nonnegative.
+\newpage
+\hd{13.1\quad Paying for high-degree reads}
+Since $\dot z$ is a positive scalar multiple of $\Delta z$ between $1/(2h)$ and $2/h$, integrate the preceding inequality, using the lower bound on $\inn{\Delta z}{\dot R}$ supplied by the same inequality before bounding that scalar. Equivalently divide by the scalar, integrate, and multiply by $2/h$. By (13), (18)--(20) and local comparability of $G$,
+\[
+       \int\|\dot R\|_w^2\,d\log t\Lw N,\qquad
+       \int\|\dot\beta\|_2^2\,d\log t\Lw N.                         \tag{22}
+\]
+The second follows from $\beta=-(P^{-1}R)_y$. The first uses
+$\inn{\Delta z}{u}\Lw \mathcal E_h+h^2 N$ by (6), (4), (13) and Cauchy--Schwarz.
+
+At a refresh record $V_i^a,R_i^a,t_a,z_i^a$ and the scalar derivative. Use tolerance $\delta_i=\nu_0/\sqrt{1+V_i^a}$ rounded down within a factor two, for sufficiently small inverse-polylogarithmic $\nu_0$. For unit coordinates watch the residual itself and relative time since refresh. For a physical coordinate watch $\tau(z_i-x_i)$ and, separately, each incident $\beta_j$, together with relative time. A change by $\delta_i$ in any watched quantity triggers a refresh. This implies the starting velocity accuracy in (9) by (7), the weighted adjoint row bound and differentiation. Watched values can have constant-factor slack. Store as large any records with $V_i^a$, $|z_i^a|$ or $|\bar v_i|$ above $Q/32$, refreshing these after each step. This covers the large set because the light $z$ stays between its initial value and $-\bar v$. These extra indices obey the same counts up to logarithms. If a group is overincluded, formulas (8)--(10) still use its actual level.
+
+Each forced refresh of an implicit physical variable is already paid for. Unit records are forcibly refreshed only for large unit coordinates or when necessary for a nonlight formula. For an auxiliary primal variable added by (10), charge the refresh as a single bounded-degree operation. Do not refresh a light group equation merely because one of its inputs changed. Changes of its prediction and changes of its stored velocity are separate operations.
+
+Outside forced refreshes the unit expiration count is $\wh(N)$ by integrating
+$\sum_i\sqrt{1+V_i^a}(1+|\dot R_i|)$ on the unit coordinates and using Cauchy--Schwarz and (22). The reference values are comparable at step starts, so their sum is bounded throughout the integration by (20) at those starts. An expiration during a step can be charged to the interpolated displacement up to that event.
+\newpage
+\hd{13.2\quad Event data structures}
+The physical expiration count is $\wh(M)$. Indeed $\sum_{\rm physical}(1+V_i^a)\Lw DN$, and the integrated unweighted sum of squared derivatives of the physical watches is $\wh(DN)$. Use (7), (22), $w_i\ge1/D$, and at most $D$ copies of a group label. The number of physical watches per edge is polylogarithmic. Apply Cauchy--Schwarz as for the unit coordinates.
+
+A large group and a group whose \emph{velocity} changes may each visit all its leaves. By the unit counts and the large-group count this costs $\wh(DN)$. The following implementation avoids such visits for other changes.
+
+\begin{enumerate}
+\item While all its inputs are light a physical $x_i$ uses a fixed scalar inverse of an affine function of $1/t$, with $\kappa_i=0$. Store a piecewise polynomial prediction. For each group maintain sums of the polynomials for $Ax$ and of the affine coefficients for $Az_x$. At an input change or polynomial breakpoint, update only the summands that changed. These sums give the continued $R_y$ and $\beta$ in (7). Auxiliary primal formulas are affine. Their residuals use only boundedly many group sums and unit formulas.
+\item For the separate $\beta_j$ watches, keep the intersection of all unexpired allowed intervals at the group by a binary tree. Search for the first exit from that intersection. If the curve has crossed and returned within a step, report all violated leaves by the range of the curve on the traversed grid segment. Use the same interval tests recursively in the binary tree. Updating a predicted exit time keeps all unexpired reference values. The group has a separate watch for its own residual.
+\item When a step uses implicit changes, treat each group with an altered input individually. Large groups and implicit physical coordinates are already paid for. At a light group with changed inputs, use the true endpoint sums and report all endpoint violations. For the accounting interpolation one need not test interior exits for that group during this step. It suffices to test the endpoint, as the step proof only required starting accuracy. The same rule applies to any interrupted individual prediction. Suppress forecasts that relied on an interrupted input before reporting expirations.
+\end{enumerate}
+To obtain sums at arbitrary trial endpoints without scanning upcoming breakpoints, store the sorted coefficient changes of each group in an augmented ordered tree. A prefix sum evaluates the aggregate polynomial at a query time. Use the next breakpoint as a separate event for forecasts. For a selected group all incident leaves are included. For an unselected group subtract the predicted implicit summands from the aggregate to get the exterior. Polynomial pieces of implicit summands can use any continuation consistently, even a constant.
+
+\newpage
+\hd{13.3\quad Predictions and precision}
+A binary minimum tree reports due forecasts. At a group with a breakpoint due before the accepted endpoint, jump to the endpoint, check all endpoint violations by the interval tree and restart the prediction. The breakpoint pays for this visit. For uninterrupted polynomial segments report genuine violations, with slack for approximation, including interior violations if a prediction has expired. This costs polylogarithmic work per changed summand, breakpoint or reported watch. Lists, interval trees, coefficient trees and minimum trees support batches by sorting and level-wise reductions. For example, represent breakpoints by rounded grid indices in sparse binary tries of polylogarithmic height. Compute all affected prefixes at each level simultaneously. The mask of interrupted groups is obtained from the implicit set and its incidences. A prediction only needs to cover the current octave. An octave boundary can be handled by one full scan.
+
+\sh{Polynomial representations}
+Each light scalar uses $L_i=1$. On either side of zero let $F(x)=\tau x+g(x,0)$. Split the interval at zero, trim inverse-polynomial margins at the walls and split at dyadic levels of $d_0,d_-,d_+$. Trim beyond all possible inverse outputs. The reciprocal terms diverge, while continued inputs and the other terms are polynomially bounded or logarithmic. Subdivide each piece until its length is at most $c d_*$ at its left endpoint $x_0$ for a sufficiently small absolute $c$. There are polylogarithmically many pieces.
+
+On a complex disk of radius $c' d_*$ at $x_0$, with $c'$ a small absolute constant, continue the formula of that side using the analytic logarithms. The derivative formula in Section 3 gives
+$|F'(z)-F'(x_0)|\le F'(x_0)/4$. Each reciprocal varies relatively by $O(c')$ and each log varies additively by $O(c')$. Thus the map $z\mapsto z+(v-F(z))/F'(x_0)$ is a contraction into this disk for $|v-F(x_0)|\le c'd_*F'(x_0)/2$. Choosing $c$ small enough puts the input image in half this radius. Taylor truncation of the analytic inverse to degree $O(\log(N+M))$ gives any required inverse-polynomial accuracy. Compute its coefficients by series substitution, using the nonzero linear coefficient $F'(x_0)$. Logarithms and coefficients can be approximated to $2^{-\poly(N+M)}$ by range reduction and series. Polynomial degree in the logarithm and polynomially bounded coefficients at each elementary input require only polylogarithmic guard bits, even after affine substitution. Allow a tiny overlap at rounded endpoints, using the inverse Lipschitz bound there.
+
+Store all polynomial coefficients on a common sufficiently fine dyadic grid. Their sums and differences can then be maintained exactly. For the first grid crossing of a threshold on a piece use rational univariate root isolation with subresultants and binary search, checking ties at grid endpoints. A range test on a grid segment uses the endpoints and neighbors of derivative roots. These operations cost polynomial time in the degree and coefficient bit length.
+\newpage
+\hd{13.4\quad Rounding and work}
+Use the arithmetic PRAM assumptions of [2,3]. Use inverse-polynomial absolute tolerances with any prescribed exponent, increased by fixed powers where needed. All power evaluations near the trajectory have polynomially bounded absolute derivatives of the required orders by (20). Scalar inputs and the inverses of the minimum distances are polynomially bounded by (3), (6) and the polynomial bounds on the stored variables. The exponents in the time grid need polylogarithmically many bits, including $t_0$. Store $tz$ on a dyadic mesh finer than $t_0(N+M)^{-A}$, for sufficiently large fixed $A$, refining it to include light updates exactly. At a refresh store a dyadic velocity and at an implicit endpoint round the stored $tz$. Charge velocity errors at the actual endpoint using (9), since $1/h$ is polynomially bounded.
+
+For the coupled parameters, store the computed levels at each boundary. Define $p,R$ by (6) with those stored parameters. Evaluate the levels using the final approximate solution, with residual in (8) smaller than any prescribed inverse polynomial. Only selected groups can have nonzero levels. For every other group set zero exactly. At the start of the next step (13) therefore has an extra arbitrarily small inverse-polynomial error. The same holds for (18)--(20) and the comparison of predictors. The difference estimates in the contraction compare two trials with the same starting state. They are unaffected by the old rounding. Use a factor-two gray zone in the predictor test. The additive tolerances may be taken much smaller than all test and event margins after summing polynomially many errors. Scalar evaluations in (7) can use bisection. Linear solves and the outer correction are contractions in norms polynomially equivalent on the monitored coordinates to Euclidean norms. Per-iteration errors accumulate by at most the inverse contraction gap. No forward stability over a long trajectory is assumed.
+
+\sh{Total cost}
+There are $\wh(Q)$ accepted steps, with polylogarithmically many halvings, corrections and linear solves per step. Each has $\wh(M/Q)$ work for the local system, and polylogarithmic depth. The counts of unit and physical expirations are $\wh(N)$ and $\wh(M)$, respectively. Scanning groups on a change of unit velocity costs $\wh(ND)=\wh(M)$ in all, including the forced scans for large groups. A physical formula changes at most once per incident group scan or own refresh, apart from the charged implicit updates. Hence all polynomial pieces and all data structure operations fit in $\wh(M)$ work. With parallel batches the depth is $\wh(Q)$. Amplify small Laplacian calls by independent repetitions and check the grounded residuals directly. Use fresh samples conditional on previous outcomes. Impose the proved budgets as abort limits and take the union bound.
+\newpage
+\hd{14\quad Recovering an exact flow}
+For repair, the row accuracy and the fact that (3) stays in the box suffice. For the main call use the trial $t_i=x_i$ at termination, with $t_i$ here denoting a physical coordinate, distinct from the time parameter. Form the prices and exact repair as in [1, Section 5]. Let $q=d+SB^\tr\pi$ in that notation. Testing stationarity on the averaging extensions gives, up to errors absorbed below,
+\[
+ q_i=r_i\barg_i-\gamma r_i\xi_i+P_i+\eta_i,\qquad
+ \xi_i=\frac{t_i}{L_i+|t_i|},\qquad
+ \barg_i=\min(1,K/(3d_-))-\min(1,K/(3d_+)).
+\]
+Here $|\xi_i|\le1$, $\xi_i t_i\ge |t_i|-L_i$. Put the excesses of the two capped reciprocal terms, with signs, and the $\mu L_i$ wall terms in $P_i$. For $J_i=\max_{\theta\in I_i}P_i(t_i-\theta)$,
+\[
+ \sum_i J_i\le (2K/3)\sum_i r_i +2\mu\sum_i(w_i+\kappa_i)\le F_0 .
+\]
+The last bound uses $\sum\kappa_i\le N$, (2) and the fixed constants of [1]. Absorb the term with $\zeta|d_i|\xi_i$ in $\eta_i$. The two log perturbations, projected residual and price rounding fit in the remaining tolerance $|\eta_i|\le2\zeta w_i$ by taking $\eps,\mu$ sufficiently small. Indeed all relevant distances and their inverses are polynomial with exponents bounded independently of fixed inverse-logarithmic factors. Select the constants in [1] first.
+
+Here are the exact replacements in the outer proof. Put $u_i=x_i(z^*)$ for the normalized displacement to the fixed optimum in [1]. For every arc,
+\[
+ \barg_i t_i\le K/3,\qquad \barg_i(t_i-u_i)\le K/3 .
+\]
+For example if $t_i-u_i>0$, multiply the lower reciprocal by $t_i-u_i\le d_-$, and drop the upper term. In the exceptional lower case of [1, Section 7], $d_-<9+9/a+1/4<K/3$, $d_+>5K/3$, $u_i\ge-9$ and $|t_i|<9/a$. Hence $\barg_i\ge4/5$ and
+$\barg_i(t_i-u_i)\le K/2-|u_i|/2$. Reverse signs for the upper case.
+
+The loss $\gamma\sum r_iL_i\le\gamma(\mass+N)$ fits in the saved reward allowance in both [1, (9)] and [1, (11)]. Thus (11) there holds with $-Z/2$ in place of $-Z$. Its coefficient after adding the distance bound is still negative since $\gamma\beta/2 < a/2$ in [1]. The remaining estimates use only the bounds on $|\xi_i|,|\barg_i|$ and the aggregate normal error. The exact repair, price induction and integral recovery of [1] apply unchanged.
+
+\newpage
+\hd{15\quad Projection sensitivities}
+For a full column rank matrix $F$ and $C=\diag(c_i)>0$, put $\Pi=C^{1/2}F(F^\tr CF)^{-1}F^\tr C^{1/2}$. Then
+\[
+      \sqrt{c_i}|(Fy)_i|\le\sqrt{\Pi_{ii}}\ \|Fy\|_C .
+\]
+In [4,5] the weights bound such projection sensitivities in the current local metric. A fixed cut share is insufficient. For instance the row leverages of a column of $D$ ones start at $1/D$ with $C=I$, but changing its first conductance to $D$ makes the first leverage $D/(2D-1)$. This can happen with unchanged graph incidence.
+
+The analogue here can be seen by considering the physical equation of (14) with $f=0$. Write $F=A^\dagger$ restricted to physical outputs, and let $H_i^0>0$ be a diagonal residual metric. By scalar Cauchy--Schwarz,
+\[
+ \sum_i \frac{w_i}{G_i+1/H_i^0}(F d_y)_i^2
+     \le \sum_i w_i(G_i d_i^2+H_i^0u_i^2).
+\]
+This bound is on the projected input. The independent term $d_i+H_i^0 u_i$ in the scalar solve must be controlled too. Section 16 changes the barrier masses according to sensitivities. The changes of those masses would need an estimate like (13), and the projection would need to be computed within the local work bound, including the effect of the prescribed exterior.
+
+For the uniform levels in (8), the two pointwise estimates meet at $b_*=D^{-1/2}$. The resulting factor is $D^{1/4}$. This limitation is specific to the two inequalities. It is not a lower bound for the algorithm or for the problem.
+
+\sh{Order of choices}
+Fix the outer accuracy, scalar parameters and degree bounds first. Take the relative displacement tolerance and the permitted level-change error $\xi$ small enough for the correction and energy estimates. Take $C$ large in (13), and choose $\nu$, $P_0$, $P_4$, $P_5$ with the stated slack. One may always increase $P_5$ for the time term, compensating by increasing $Q$. Before setting the multiplier of $Q$, derive the energy bounds under the allowances $\sum\kappa_i,\sum w_iT_i\le N$ and a time contribution $\le P_1h^2N$ in (13). Those bounds fix $P_*$. Now choose the multiplier so the allowances hold. Choose numerical tolerances and grid resolution last.
+\newpage
+\hd{16\quad A fixed-matrix leverage lemma}
+Here is a further positive result toward the target. It is separate from the algorithm of Sections 1--14. It deals with simultaneous dependence of the leverage scores and the scalar wall curvature. In this section $m_i$ is an edge mass, and $N,M$ still count vertices and arcs.
+
+Let $F$ be \emph{any fixed} matrix of full column rank, with one row per physical edge. One can always discard dependent columns. Take $\lambda=1/\lceil 4\log_2(2+N+M)\rceil$. For interior $x$, put
+\[
+ \begin{aligned}
+ s_i&=1/d_{+,i}+1/d_{-,i},& l_i^0&=1/d_{+,i}-1/d_{-,i},\\
+ m_i&=w_i+\sigma_i,& L_i&=m_i/w_i,\\
+ p_i&=1+L_i s_i,& a_i^0&=L_i s_i/p_i,\qquad
+ C_i=m_i^{1-\lambda}/p_i^2.                         
+ \end{aligned}                                                       \tag{23}
+\]
+Let $\sigma_i$ be the diagonal of the projector $\Pi$ in Section 15 with $C=\diag(C_i)$. These equations determine positive masses uniquely and smoothly, and $\sum_i(m_i-w_i)=\operatorname{rank} F$.
+
+Use (3) with $\kappa_i=\sigma_i$, making a single modification. In $d_0$ only, replace $L$ by $S=1+\epsilon_0\kappa/w$, with $\epsilon_0$ a sufficiently small inverse polylogarithm. Retain $L$ in both wall terms. Let $G$ denote the scalar derivative with $m$ fixed, let $\mathsf D=\diag(w_iG_i)$, and put $D_i^*=\min(d_{0,i},d_{+,i},d_{-,i})$. Write $B_i=\partial g_i/\partial\log m_i$ at fixed $x$. All coefficients outside the box distances have the bounds in Section 1.
+
+\sh{Lemma}
+For the induced change $q=d\log m[x]\cdot v$ along a physical direction $v$,
+\[
+ \begin{aligned}
+ \|q\|_{\diag(m)}&\Lw\|v\|_{\mathsf D},\\
+ \|\diag(B_i/G_i)q\|_{\mathsf D}
+     &\le(1-\lambda/4)\|v\|_{\mathsf D},\\
+ \frac{|B_i q_i|}{G_i D_i^*}
+     &\le(1-\lambda/4)\frac{|v_i|}{D_i^*}+P_{21}\|v\|_{\mathsf D}.
+ \end{aligned}                                                       \tag{24}
+\]
+The last two estimates give a strict margin in the weighted and coordinatewise estimates for the same derivative.
+\newpage
+\hd{16.1\quad Existence and variation}
+Define $U=\diag(m)$, $A_1=\diag(a_i^0)$, $B_1=(1-\lambda)I-2A_1$, and
+\[
+  K_1=U^{-1}(\diag(\sigma)-\Pi\circ\Pi)
+\]
+where $\circ$ is the entrywise product. Differentiating the projector, the differential of its diagonal is $(\diag(\sigma)-\Pi\circ\Pi)\,d\log C$. In fact the two exterior square-root factors together contribute $\sigma_i\,d\log C_i$ and the derivative of the middle inverse gives $-\sum_j\Pi_{ij}^2\,d\log C_j$.
+
+The operator $K_1$ is positive semidefinite, self-adjoint and at most $I$ in the $U$ inner product. Positivity follows from the Laplacian with weights $\Pi_{ij}^2$ since $\Pi^2=\Pi$. The upper bound follows because $\Pi\circ\Pi$ is a Gram matrix of tensor products and $\sigma_i\le m_i$. Thus at a solution the derivative system is
+\[
+ (I-K_1 B_1)q=-2K_1 A_1 z,\qquad z_i=l_i^0 v_i .                  \tag{25}
+\]
+In the $U$ metric,
+\[
+ R=(I-K_1B_1)^{-1}K_1
+ = K_1^{1/2}(I-K_1^{1/2}B_1K_1^{1/2})^{-1}K_1^{1/2}
+ \preceq (\lambda I+2A_1)^{-1}.
+\]
+The middle inverse exists because $B_1\preceq(1-\lambda)I$. For invertible $K_1$ use $K_1^{-1}\succeq I$ to get the last bound. Approximation by $(1-\delta)K_1+\delta I$ proves the singular case.
+
+For global uniqueness, deform the equations to $m=w+t\sigma$ for $0\le t\le1$, keeping the definitions of $L,p,C$ as functions of $m$. Solutions remain in the compact box $[w,w+\mathbf1]$. At any solution the same argument applies with $tK_1$ in place of $K_1$, since $t\sigma_i\le m_i$. Hence every solution has an invertible derivative in $\log m$ and continues locally uniquely in $t$. The number of solutions is locally constant by compactness and the implicit function theorem. Indeed isolated solutions in the compact box are finite, and a sequence of additional solutions would have a limit outside their uniqueness neighborhoods. At zero there is exactly one. This also proves smooth dependence on $x$.
+
+From (25) and $q=-2 R A_1 z$,
+\[
+ \|q\|_U\le (2/\lambda)\|z\|_U,\qquad
+ \|A_1^{1/2}q\|_U\le\frac{2}{2+\lambda}\|A_1^{1/2}z\|_U .            \tag{26}
+\]
+\newpage
+\hd{16.2\quad Proof of both margins}
+For the wall part of $B_i$ we have $B_i^{\rm wall}=\mu L_i l_i^0$. The wall derivatives give
+\[
+ w_iG_i\ge\mu w_i s_i+\mu m_i(d_{+,i}^{-2}+d_{-,i}^{-2})
+       \ge\mu m_i(l_i^0)^2/a_i^0 .
+\]
+Indeed $1/a_i^0=1+1/(L_i s_i)$ and $|l_i^0|\le s_i$. Thus (26) proves the first line of (24), and
+\[
+ \sum_i w_i (B_i^{\rm wall}q_i)^2/G_i
+ \le \mu\|A_1^{1/2}q\|_U^2
+ \le \left(\frac{2}{2+\lambda}\right)^2\|v\|_{\mathsf D}^2 .
+\]
+For $B_i^s=B_i-B_i^{\rm wall}$ the sign response gives
+\[
+ |B_i^s|\le P_{22}\epsilon_0 L_i/d_{0,i},\qquad
+ G_i\ge\mu S_i/d_{0,i}^2,\qquad
+ w_i (B_i^s)^2/G_i\le P_{23}\epsilon_0 m_i.
+\]
+Here $S_i\ge\epsilon_0 L_i$. The powers of the logarithm in $P_{22},P_{23}$ can be fixed independently of $\epsilon_0$. Hence the sign contribution to the norm is at most $(\lambda/16)\|v\|_{\mathsf D}$ by (26), choosing $\epsilon_0$ small. This proves the second line.
+
+For the pointwise estimate, for any vector $r$ one has
+\[
+ \left|\sum_j \Pi_{ij}^2 r_j/m_i\right|\le \|r\|_U.
+\]
+Use $\sum_j\Pi_{ij}^2/m_i\le1$ and $\Pi_{ij}^2\le\sigma_i\sigma_j\le m_i m_j$. Apply this to $r=B_1q-2A_1z$ in (25). With $t_i=\sigma_i/m_i$ this yields
+\[
+ |q_i|\le
+ \frac{2t_i a_i^0}{1-t_i(1-\lambda-2a_i^0)}\,|l_i^0 v_i|
+             + P_{24}\|v\|_{\mathsf D}.
+\]
+The fraction is at most $2/(2+\lambda)$. For the wall part use $|B_i^{\rm wall} l_i^0|/G_i\le1$, and for the sign part use $|B_i^s l_i^0|/G_i\le\sqrt{P_{23}\epsilon_0/\mu}$. Also $|B_i|/(G_iD_i^*)\Lw1$ by the scalar derivative bounds. This proves the last line of (24).
+\newpage
+\hd{16.3\quad Removing the density factor locally}
+Suppose on these rows we have the physical predictor identity
+\[
+             G_i v_i=u_i-(F y)_i-f_i.
+\]
+Here $y$ is an arbitrary price increment. Write
+\[
+ B_0^2=\sum_i w_i\big(G_i v_i^2+(1+1/w_i)u_i^2+f_i^2/G_i\big).
+\]
+Then
+\[
+ \max_i\frac{|(Fy)_i|}{G_iD_i^*}\Lw B_0,\qquad
+ \frac{|v_i|}{D_i^*}\le P_{25} B_0+\frac{|f_i|}{G_iD_i^*}.          \tag{27}
+\]
+To see this, $m_i^{\pm\lambda}$ is bounded by an absolute constant for the polynomial masses here. By (3) with the modified sign scale,
+\[
+     G_i\Lw p_i^2/L_i,\qquad p_i\Lw G_iD_i^* .
+\]
+For the first bound use $G_i^s\Lw 1/S_i$, $s_i\le p_i/L_i$ and $L_i s_i^2\le p_i^2/L_i$. For the second use $G_iD_i^*\gtrsim\mu$ and $G_i(D_i^*)^2\ge\mu\epsilon_0 L_i$, with $s_i\le2/D_i^*$. It follows that $C_i G_i\Lw w_i$ and $C_i\Lw w_i+1$. Consequently $\|Fy\|_C\Lw B_0$. The projection inequality in Section 15 and $\sigma_i\le m_i$ prove (27).
+
+In particular the system with $f_i=B_i q_i$ satisfies $\max |v_i|/D_i^*\Lw B_0$ by absorption using (24). The weighted pairing with the full derivative of $g$ is at least $(\lambda/4)\|v\|_{\mathsf D}^2$. Thus a fixed projection really does remove the fourth root in these local estimates.
+
+\sh{The localization problem}
+The lemma uses the leverage scores of the entire matrix to which (27) is applied. On all physical edges the corresponding price matrix depends on all group equations. The total excess mass is acceptable, but the unselected scalar inverses then depend on other moving coordinates through (23). The independent light forecasts of Section 13.2 no longer follow. Restricting the projection to a new set of rows each step changes the mass equations even at fixed $x$. Equations (24)--(26) do not bound this change. The rest of this note constructs a different projection to reconcile these requirements.
+
+\newpage
+\hd{17\quad The replacement in the sparse regime}
+We now take $D\le O(\sqrt N)$, $Q_0=\lceil\sqrt N\rceil$ and $Q$ a sufficiently large polylogarithmic multiple of $Q_0$. The maximum step is $1/(P_0 Q)$ and the new predictor threshold is an inverse polylogarithm independent of $D$. We retain (6), (7), (9), the scalar modification in Section 16 and the auxiliary damping (10). Replace (8), the large-group damping and the associated analysis as follows.
+
+In the rest of the note a bound denoted by $P$ may change at each occurrence. It is a fixed polylogarithm. We specify the order of small parameters at the end. Use the exponent $\lambda$ of (23). Let
+\[
+        m_0=1/D,\quad \kappa_i=[s_i']_+,\quad
+        m_i=m_0+\kappa_i,\quad W_i=w_i+\kappa_i,\quad
+        L_i=W_i/w_i .
+\]
+Here $s_i'$ is a signed record, distinct from a flow scale. In (23) keep the two inverse distances, $p_i$, $a_i^0$ and $C_i=m_i^{1-\lambda}/p_i^2$ with these new conventions. Thus the floor in $C_i$ is the same for all edges, even the ones with large physical weight. The moving projection will have physical scores $\sigma_i$. For a sufficiently small inverse polylogarithm $\tau_b$ maintain the band
+\[
+ |s_i'-(\sigma_i-4\tau_b m_0)|\le \tau_b(\sigma_i+m_0).
+                                                                    \tag{28}
+\]
+In particular $\sigma_i\le(1+O(\tau_b))m_i$, $m_i\asymp m_0+\sigma_i$, and $\kappa_i\le 2\sigma_i$. At an identically zero row set $s_i'=-4\tau_b m_0$. This resets no positive mass. We permit an arbitrarily small inverse-polynomial slack.
+
+\sh{Three ingredients}
+The price projection has one column per cut and one common scalar column for the prescribed light drift. Its rows include boundary conditions on the averaging trees. Only a small part of it needs to be represented. Its variation under changes of the selected groups is small in a Frobenius norm. Finally (28) permits tracking changes of scores to high \emph{relative accuracy in the change of a projector row}, even though individual scores are never needed to high precision.
+\newpage
+\hd{18\quad Defining the moving projection}
+Within a cut use $\eta_u=\phi_u/\phi_{\rm root}$. Include the root test as an additional parent above the averaging root, with $\eta=1$. Index this tree by the dual coordinates $j$. Change signs on internal duals to make their homogeneous values $+\eta_j y_C$, using the root test label $y_C$. Write $\varepsilon_j$ for this sign and $f_{ij}$ for the signed coefficient of the resulting price on a physical coordinate in (6). Thus $|f_{ij}|=\theta_i/(\phi_j w_i)\le1$ at group $j$, $\sum_{i\in j} w_i f_{ij}^2\le1$, and $\sum_{j\sim i}\eta_j f_{ij} y_C$ is the original cut action divided by $w_i$ with the additional factor $1/\phi_{\rm root}$ in each cut.
+
+For $0<a<b$ let $\omega_{a,b}$ be zero up to $a$, one from $b$ on and nondecreasing between. Use a linear ramp except in the definition of $H_j$ below. With $Z_j=\max(V_j,|z_j|)/Q_0$ and $n_j=\sum_{i\in j}\kappa_i$ for a group put
+\[
+ \begin{aligned}
+ H_j&=\omega_{1,2}(Z_j) &&\text{on every dual coordinate},\\
+ U_j&=\max\{\omega_{1/2,3/4}(Z_j),\omega_{1,2}(n_j/R_b)\}
+                                              &&\text{on groups},\\
+ E_i&=\max_{j\sim i}\{\omega_{1/4,3/8}(Z_j),
+                             \omega_{1/4,1/2}(n_j/R_b)\}.
+ \end{aligned}
+\]
+Take $R_b$ a large polylogarithm. For $H$ use a ramp with derivative bounded by $P(1-H+(N+M)^{-10})$, obtained by reversing the geometric ramp of Section 5 with this smaller floor. A missing parent has $H=1$. In particular $U_j<1$ implies $H_j=0$ and $n_j\le2R_b$. If $E_i<1$ every incident $U_j$ vanishes.
+
+Let $Q_b$ be a large polylogarithmic multiple of $Q_0$. Set
+\[
+              b_j^v=-\varepsilon_j(z_j+v_j)/Q_b
+                         \qquad (Z_j\le 2).
+\]
+Extend by clipping $z_j$ to $[-2Q_0,2Q_0]$ and replacing $V_j$ by $\min(V_j,2Q_0)$ in $v_j=V_j\,2kR_j/(r^2+R_j^2)$. Write $b_{\max}=P Q_0/Q_b$ for the resulting uniform bound. This extension is used wherever the coefficient of $b_j^v$ vanishes.
+\newpage
+\hd{19\quad Tree rows and the common column}
+Use column variables $Y=(Y_C)_C$ and $t_d\in\mathbb R$. These are arguments of a linear map at a fixed state. Write $X_j=\eta_jY_C$ on a given cut tree. For a large polylogarithm $K_b$ define the rectangular matrix $\mathscr F$ by its action
+\[
+\begin{aligned}
+ \text{physical }i:\quad&
+  \sqrt{C_i}\left(\sum_{j\sim i} U_j f_{ij} X_j
+       + E_i\sum_{j\sim i}(1-U_j) f_{ij} b_j^v t_d\right),\\
+ \text{tree }j:\quad& K_b H_{\mathrm{par}(j)}(1-H_j)(X_j-b_j^v t_d),\\
+ \text{root }C:\quad& (N+M)^{-3}\min(1,2H_{\mathrm{test}(C)})Y_C,\\
+ \text{last row}:\quad& t_d .
+\end{aligned}                                                       \tag{29}
+\]
+Use $\mathcal P=\mathscr F(\mathscr F^\tr\mathscr F)^{-1}\mathscr F^\tr$ and $\sigma_i=\mathcal P_{ii}$ on physical rows only. The test tree row or the small root row controls each $Y_C$, so the map has full column rank and polynomial conditioning. Initially $Z_j$ is small by Section 4 and (28) holds with all $\kappa_i=0$. With no active node or group a cut has just one private test row supported by its column, even if the row also contains $t_d$. Its span splits off exactly by eliminating that column.
+
+\sh{Basic bound}
+For $H_j=0$ some node on the path from the test to $j$ has parent level at least $1/2$ and own level at most $1/2$. Use the first crossing. Its mass dominates $\eta_j$. Consequently
+\[
+  |X_j|\le (4/K_b+b_{\max})\|\mathscr F(Y,t_d)\|_2.
+                                                                    \tag{30}
+\]
+With $t_d=0$, the sum of $X_j^2$ over any set of such groups is bounded by $16/K_b^2$ times the sum of squared tree rows. Charge to the first crossing. Descendant group masses sum to at most its mass. These conclusions also hold for a parent with $H\le1/2$ and any descendant.
+
+When $E_i<1$, the physical row uses only $t_d$. Since $|t_d|\le\|\mathscr F(Y,t_d)\|_2$, its score is at most $P b_{\max}^2m_i$. Take $Q_b$ large enough that (28) forces $\kappa_i=0$ on all these rows.
+
+\newpage
+\hd{20\quad The size of a local solve}
+Let $L_0$ count unit indices with $V_j$ or $|z_j|$ at least $Q_0/64$, permitting a further polylogarithmic factor in this threshold to cover the velocity records of Section 13.1. Let $L_1$ count groups with $n_j\ge R_b/16$. Each cut column visible in the physical rows has some group counted by $L_0+L_1$. The physical block of the projector has operator norm at most one and rank at most $1+L_0+L_1$. Thus
+\[
+ \sum_i\kappa_i\le 2(1+L_0+L_1),\qquad
+ L_1\le (16/R_b)(\max_i\deg i)\sum_i\kappa_i .
+\]
+Choose $R_b$ so the second contribution can be absorbed. Under the bootstrap of Section 11 this gives $L_1+\sum\kappa_i\Lw 1+N/Q_0$.
+
+Use the implicit set of Section 5 with the smaller threshold $Q_0/64$ in place of $Q/8$, overincluding as in Section 13.1 with the record threshold $Q_0/256$. Also include every physical edge of a group counted in $L_1$, with its primal ancestors. The group itself need not be implicit unless large. Take $T_j=C_b$ on \emph{every} large dual coordinate for a large polylogarithm $C_b$, and retain the physical and auxiliary entries as given. For Section 9 include in the monitor the dual parents and children of large duals, as well as all dual group neighbors of implicit leaves. Take two more unit hops for the equations, in addition to the paths for linear algebra.
+
+On a small step no group outside the starting lists can switch on $U_j$ or contribute positively to $E_i$. Indeed $Z_j$ changes by a small relative amount with a floor of one, and $n_j$ changes by at most a small multiple of $1+n_j$ when $|\Delta s'_i|/m_i$ is small, since $\sum_{i\in j}m_i\le1+n_j$. Section 25 establishes the small step estimates. Keep the starting lists throughout a trial, including all potentially nonzero physical rows and all tree rows at large nodes or their children. Include test rows and small root rows of the represented cuts. Every other cut splits off as in Section 19. The resulting representation and the systems of Section 9 have $\wh(M/Q_0)$ entries. No list of all children of a high-degree constraint is required except the charged group scans.
+\newpage
+\hd{21\quad Products by the local projector}
+We need products by $\mathcal P$ to any inverse-polynomial accuracy. First fix $t_d=0$ and consider the column Gram matrix on $Y$. In the physical rows replace every $U_j$ by one on the represented physical edges, including all their occurrences. This changes the form by at most a polylogarithmic factor in either direction. Indeed the squared norm of the difference is at most
+\[
+ P\sum_{j:U_j<1} X_j^2\sum_{i\in j} C_i f_{ij}^2
+       \le P(1+2R_b)\sum_{j:U_j<1}X_j^2 .
+\]
+Here $C_i\le P m_i$. Apply the summed version of (30), retaining the same tree and small root rows on both sides. The argument holds also when a starting list includes zero physical rows. The missing cut columns for such occurrences can be kept with their test rows. Each edge meets only polylogarithmically many cuts.
+
+After this replacement the form is positive diagonal plus a weighted original cut matrix times its transpose. Explicitly, with $D_C=1/(\phi_{\rm root}H_C)$, the added term is
+\[
+ \diag(D_C)\,T_b^{-1}F_b\diag(C_i/w_i^2)
+              F_b^\tr T_b^{-\tr}\diag(D_C),
+\]
+where $F_b$ denotes $BS$ on the hierarchy leaves. Keep all hierarchy paths of represented endpoints. A cut with no crossing contributes only its diagonal. Conjugate by $T_b\diag(D_C)^{-1}$ to obtain a grounded Laplacian, just as in Section 13. Thus iterative correction gives the original $Y$ inverse. Eliminate this block to solve for $t_d$ by one scalar Schur complement. It is at least one by the last row. All these matrices and their inverses have polynomial norm by the test and root rows, the polynomial distance bounds and the tree inverse. Each projector product costs $\wh(M/Q_0)$ work and polylogarithmic depth.
+
+\sh{Rows that enter or leave}
+Use the same lists in the two endpoints of a difference. Elimination of a private test row is independent of the common column since that row has its own unrestricted column. Its projector is the identity on the private row. Therefore the physical rows of the two projectors, including differences on the common ambient row space, are unchanged by padding with unused cuts and zero rows.
+\newpage
+\hd{22\quad The new price estimate}
+In a linear correction let $d,u,f$ have the meanings in Section 7. Use the old design and put $Y_C=d_{y_C}$ on root tests, $t_d=\alpha Q_b$. At every tree node
+\[
+ \varepsilon_j d_{y_j}-X_j
+       =\sum_{v\text{ on the path to }j}\pm(\eta_j/\eta_v)u_{X_v}.
+                                                                    \tag{31}
+\]
+Here $u_{X_v}$ is the change in the residual of the averaging primal variable. The formula is obtained by subtracting neighboring prices in $Jd$. There is no scalar remainder on auxiliary variables. The sum of squares of the right side over all nodes is at most $P\sum_v u_{X_v}^2$ by mass summation per level. For physical rows the squared error after applying $\sqrt{C_i}f_{ij}$ is at most
+$P\sum_v T_v u_{X_v}^2$ on the represented leaves. Indeed $C_i\Lw1$ and (10) contains $\sum_{i\prec v,\ i\in\Sp}\lambda_{vi}^2/w_i^2$. Include all these paths in the monitor with unit neighborhoods, and the paths of all represented tree rows to their tests. Use the corresponding local norm below.
+
+For $H_j<1$, (9), (7) and the light velocity accuracy give
+\[
+ |\varepsilon_j d_{y_j}-b_j^v t_d|
+ \le P\big(|\Delta\beta_j|+(1+C_b+h Q_0)|u_j|
+                 + h\sqrt{1+V_j}\big).
+\]
+For linear correction iterates add the previous velocity Taylor remainder to this estimate. It is at most $P h Q_0 |u_j^{\rm prev}|$ in this range. Use the displayed estimate only at represented nodes or edges. A node with $U_j<1$ has $H_j=0$ and $\sum_{i\in j} C_i f_{ij}^2\Lw1$. Thus replacing its price by the prescribed drift in the selected physical rows costs a squared error bounded by a polylogarithm times $\mathcal N^2+h^2N$ plus the preceding iterate's squared norm. The same argument applies to the drift term of partially included rows, with the following comparison.
+\newpage
+\hd{22.1\quad Rows in the initial part of a ramp}
+It is important to avoid a sum of squared predicted light velocities. Use $E_i U_j=U_j$ at every incidence. Compare the physical row in (29) to
+\[
+        E_i\sqrt{C_i}\sum_{j\sim i} f_{ij}\varepsilon_j d_{y_j}.
+\]
+For $E_i<1$, all $U_j$ vanish, so the whole price is approximated by the drift before multiplying by $E_i$. Since $C_i G_i\Lw w_i$ and $C_i\Lw w_i+1$, the squared norm of the comparison vector is bounded by $P(\mathcal N^2+\|f\|_{G^+,w,\Sp}^2)$ as in (27).
+
+Using (31) for the tree rows, the small root rows and the last row now gives
+\[
+ \|\mathscr F(Y,t_d)\|_2
+ \Lw \mathcal N+\mathcal N_{\rm prev}+h(Q_b+\sqrt N)
+                          +\|f\|_{G^+,w,\Sp}.                     \tag{32}
+\]
+For the small root rows use $|d_{y_C}|\le P(\mathcal N+h(1+|z_{y_C}|+V_{y_C})+(1+hV_{y_C})\mathcal N_{\rm prev})$ from (9) and the monitored price correction, with the velocity remainder bounded by $P h V_{y_C}\mathcal N_{\rm prev}$ when the power is large. In the root-row norm, the factor $(N+M)^{-3}$ absorbs the polynomial size from $\sum_{\rm unit}(|z_j|+V_j)\Lw N$. For unrepresented cuts take $Y_C=b_{\rm test}^v t_d$ to eliminate their private test rows.
+
+On $E_i=1$ the pointwise error in the physical row before multiplication by $\sqrt{C_i}$ is bounded by the right side of (32) up to logarithms. The projection inequality with $\sigma_i\Lw m_i$ gives the same bound on $|\sum f_{ij}\varepsilon_j d_{y_j}|/(G_iD_i^*)$. For $E_i<1$ use the direct price estimate. This proves the counterpart of (27) for every implicit edge.
+
+\newpage
+\hd{23\quad Variation of the design}
+For increments write $q_i=ds'_i/m_i$, $d\log m_i=D_i q_i$ with $D_i\in[0,1]$ the slope of positive part, $U=\diag(m_i)$, $z_i^0=l_i^0\,dx_i$ and $r_i^0=a_i^0 m_i/W_i$. We use these symbols only for the score analysis. Let $\mathsf D=\diag(w_iG_i)$ and set
+\[
+ X=\|dx\|_{\mathsf D},\quad X_\infty=\max |dx_i|/D_i^*,\quad
+ B=\|(u,P^{-1}u)\|_{\rm loc},\quad
+ B^2=\sum_{\rm loc}w_j(\Sigma_j u_j^2+|(P^{-1}u)_j|^2).
+\]
+In a design comparison $u$ is the difference of trial residual increments. Evaluate $Z_j,b_j^v$ using the guessed residuals and (9) as in Section 6. On light coordinates the prescribed $z$ at the trial time is known. For a comparison with the start allow the extra $h$ in the formulas below. For two trials at the same time set this extra $h$ to zero. The physical increments in design comparisons are restricted to represented rows.
+
+Let $\mathscr A$ denote (29) and $\mathscr A^+$ its left pseudoinverse. Vary the design with the $C_i$ held fixed, writing this part of the differential as $d_0\mathscr A$. Given any sufficiently small inverse polylogarithm $\xi$ the parameters can be chosen so
+\[
+ \|(d_0\mathscr A)\mathscr A^+\|_{\rm F}
+        \le \xi(\|q\|_U+B)+P h\sqrt N .                            \tag{33}
+\]
+The Frobenius norm squares and sums the norms of the changed row functionals measured against $\|\mathscr A(Y,t_d)\|$. Use the locally represented matrix, with the always-private cuts eliminated throughout the pair.
+
+\sh{Changes of the levels}
+Where $H$ or a $Z$ ramp changes, the change of its argument is at most $P(h+|u_j|)$ by (12) with $C_b/Q_0$ in place of $CD/Q$. One may take all thresholds multiplied by a common polylogarithm or assume $N$ sufficiently large. Every such node is implicit with $T_j=C_b$. For clipped $b_j^v$ the bound is $b_{\max} P(h+|u_j|)$ wherever a nonconstant row uses it. Only represented test rows need be kept. For the other cuts omit the private test rows throughout this comparison. This avoids any need to compute their drifts.
+\newpage
+\hd{23.1\quad Proof of (33)}
+For group ramps driven by $n_j$ the squared argument change summed over changing groups is at most $P\|q\|_U^2$ since
+\[
+ |dn_j|\le (1+n_j)^{1/2}\left(\sum_{i\in j}m_i q_i^2\right)^{1/2}
+\]
+and each edge has logarithmic overlap. On a changing $U_j$ we have $H_j=0$, $n_j\le 2R_b$. Thus the change of physical rows from $dU_j$ costs at most $P(1+R_b)(K_b^{-1}+b_{\max})^2 |dU_j|^2$ in squared norm by (30). Changes of $b_j^v$ have a bound $P(1+R_b)|db_j^v|^2$ on groups with $U_j<1$. For changes of $E_i$ only, all incident $U_j$ are zero and $\kappa_i=0$ by (28), also on a small neighborhood by the stricter choice of $b_{\max}$. The squared cost is at most $P m_0 b_{\max}^2 |dE_i|^2$. Sum over $D$ leaves with $Dm_0=1$.
+
+For a tree row write $c_j=H_{\rm par}(1-H_j)$. Its drift variation costs at most $K_b^2 |db_j^v|^2$. When $H_{\rm par}\ge 1/2$, varying the parent coefficient costs at most $4|dH_{\rm par}|^2$ by comparison with the row itself. For smaller parent level use (30) at the parent. Varying $1-H_j$ uses the relative derivative of the ramp and the norm bound $|Y_C|\le P(N+M)^3\|\mathscr A(Y,t_d)\|$. The tiny floor in Section 18 absorbs the latter factor. The small root rows vary only when the test row controls $Y_C$. A parent has at most two children. All affected terms are therefore bounded in norm by
+\[
+ P_{26}(K_b^{-1}+b_{\max})\|q\|_U+
+ P_{27}(C_b^{-1/2}+K_b b_{\max}) B+ P h\sqrt N .
+\]
+Here $P_{26}$ can be fixed after $R_b$ and before $K_b$, and $P_{27}$ before $C_b,Q_b$. Choose the constants in this order. This proves (33). For a physical row separately, division by $\sqrt{m_i}$ gives a bound $P(\|q\|_U+B+h)$ from the same argument, using $\sqrt{C_i/m_i}\Lw1$.
+\newpage
+\hd{23.2\quad Projector differentials}
+Put $P_e$ equal to the physical block of $\mathcal P$ and
+\[
+ K=U^{-1}(\diag(\sigma)-P_e\circ P_e),\qquad
+ A=\diag(a_i^0),\quad R=\diag(r_i^0),\quad
+ L=(1-\lambda)I-2R .
+\]
+These letters are local to Sections 23--25. $K$ is self-adjoint in $U$ and $0\preceq K\preceq(1+O(\tau_b))I$ by the principal-block version of Section 16.1. Differentiating the physical coefficients gives
+\[
+ d\log C=L\,d\log m-2A z^0,\qquad
+ U^{-1}d\sigma=K(L\,d\log m-2A z^0)+e .                          \tag{34}
+\]
+The error has $\|e\|_U\le P\xi(\|q\|_U+B)+P h\sqrt N$ and $\|e\|_\infty\le P(\|q\|_U+B+h\sqrt N)$. Indeed for $J_0=(d_0\mathscr A)\mathscr A^+$ the derivative is $(I-\mathcal P)J_0$ plus its transpose. In a diagonal entry there is a factor $\sqrt{\sigma_i}$ since $J_0=J_0\mathcal P$. Use (33) and the individual row estimate.
+
+The projector differential, including changes of $C$, satisfies
+\[
+\begin{aligned}
+ \|d\mathcal P\|_{\rm F}&\le P(X+\|q\|_U+B+h\sqrt N),\\
+ \max_i\frac{\|(d\mathcal P)_{i,*}\|_2}{\sqrt{m_i}}
+     &\le P(X_\infty+\|q\|_\infty+\|q\|_U+B+h\sqrt N).
+\end{aligned}                                                       \tag{35}
+\]
+In fact the extra term in $(d\mathscr A)\mathscr A^+$ is $\frac12\diag(d\log C)\mathcal P$ on physical rows, bounded by summing $\sigma_i(d\log C_i)^2$. Use $w_i G_i\ge\mu m_i(l_i^0)^2/r_i^0$. Multiplying on the left by $\mathcal P$ gives an individual row factor $\sqrt{\sigma_i}$, as does transposition of a term ending in $\mathcal P$. These arguments apply piecewise along line segments and hence to finite differences by integration.
+
+\newpage
+\hd{23.3\quad Freezing the derivative}
+We give details on the uniformity needed in the iterations. All differential estimates are used in a sufficiently small inverse-polylogarithmic neighborhood, with $X_\infty,\|q\|_\infty,X,\|q\|_U,B,h\sqrt N$ for total displacements small. Compare to a point satisfying (28). The scalars $m_i,G_i,D_i^*,C_i$ then have small relative variation, $A,R$ small absolute variation. This follows from their explicit formulas. The row condition $\sigma_i/m_i\le 1+O(\tau_b)$ persists with a possibly increased absolute constant by (35), taking the neighborhood sufficiently small. The proof is by first exit. Until exit the differential bounds use only $\sigma_i/m_i\le2$ and the slack at $E_i<1$, where the old signed record is strictly negative by a multiple of $\tau_b m_0$ whenever all $U_j$ are zero. At a crossing from positive $U_j$ to zero the same slack follows by continuity of the score and the small total variation of $s_i'/m_i$ relative to its starting value. Thus rows with changing $E_i$ have $\kappa_i=0$.
+
+In the frozen $U$ metric the change of $K$ is arbitrarily small. For the squared projector term, if $\Delta P_e$ denotes its underlying projector-block change, then
+\[
+ \sum_j |(\Delta P_e)_{ij}((P_e)_{ij}+(P_e')_{ij})|
+       \le P m_i\max_l\|\Delta\mathcal P_{l,*}\|_2/\sqrt{m_l}.
+\]
+The symmetric row-sum test after division by $m_i$ proves the assertion. This also controls the diagonal scores. Off the diagonal the stronger mapping from the $U$ norm to the maximum norm used in Section 16.2 still holds up to constants.
+
+Consequently for two nearby states (34) holds as a secant equation with $q=U^{-1}\Delta s'$, $d\log m$ replaced by $D q$, $D$ diagonal in $[0,1]$, and all displayed coefficients evaluated at a common reference. The additional $U$ error is at most an arbitrarily small multiple of $X+\|q\|_U$. The maximum error is bounded by a small multiple of $X_\infty+\|q\|_\infty$ plus $P(X+\|q\|_U)$. This follows by integrating (34), taking $D$ as the average slope of positive part. For the maximum bound use the off-diagonal estimate on both endpoints, freezing only the diagonal coefficients there.
+\newpage
+\hd{24\quad Tracking the scores by paired probes}
+We describe a routine for changing $x$ and the external arguments $Z,b^v$ of the design. It begins at a state satisfying (28) and ends at another such state. Fresh probes are used conditionally on all past data. The guarantees below are up to arbitrary inverse-polynomial additive errors.
+
+For a pair of consecutive matrices compute estimates of the two scores and of their difference by applying both projectors to the \emph{same} independent random sign vectors. Write $p_i^a,p_i^b$ for the projector rows in this paragraph. An inverse-polylogarithmic accuracy $\epsilon_J$ with a polylogarithmic number of probes gives
+\[
+ |\widehat{\Delta\sigma_i}-\Delta\sigma_i|\le e_i,\qquad
+ e_i\le O(\epsilon_J)(\|p_i^a\|+\|p_i^b\|)\|p_i^a-p_i^b\| .
+\]
+Indeed the difference is the inner product of the row sum and row difference. Apply norm preservation to the normalized vectors and their sum and difference. Estimate their unnormalized lengths by the same probes with factor-two slack to obtain computable $e_i$. Also estimate the old score to relative accuracy $\epsilon_J\ll\tau_b$. Use arbitrary additive tolerances for nearly zero vectors.
+
+Maintain a signed tracking vector $s$ for the successive matrices, initially $s'$. For each pair update
+\[
+ s_i\gets s_i+\widehat{\Delta\sigma_i}
+ -\operatorname{sign}\big(s_i-\widehat\sigma_i^a+4\tau_b m_0\big)
+          \big(2\tau_b|\widehat{\Delta\sigma_i}|+4 e_i\big).         \tag{36}
+\]
+For sufficiently small changes this preserves the band relative to the new matrix. If the old error exceeds half its allowance the sign is correct and the correction pays for both shrinkage of the allowance and estimation error. The entire error change is less than a quarter of the allowance by (35) and smallness. Below half the allowance either sign is valid.
+
+Thus the change of $s$ differs from the true score change, after dividing by $m_i$, by at most $P(\tau_b+\epsilon_J)$ times the corresponding bounds of (35), in the $U$ and maximum norms. In the first norm use $\sum e_i^2/m_i\le P\epsilon_J^2\|\Delta\mathcal P\|_{\rm F}^2$. Although $s$ satisfies (28) at each stage, the design may use a different input vector. The next page reconciles them.
+\newpage
+\hd{24.1\quad A convergent inner iteration}
+Move first to the new external arguments and $x$, keeping the old $s'$ as design input $a^0$. Apply (36) to this change to obtain $s^0$. Then take
+\[
+ a^{k+1}=(a^k+s^k)/2,\qquad
+ s^{k+1}=\text{update (36) from the design at }a^k
+                            \text{ to that at }a^{k+1}.
+\]
+In all designs use $\kappa=[a^k]_+$. At the end use the tracking vector as the new record. Let $g^k=U^{-1}(a^{k+1}-a^k)$ in the frozen metric. Equations (33)--(36) give
+\[
+ g^{k+1}=\tfrac12(I+K L D_k)g^k+e^k,\qquad
+ \|e^k\|_U\le\delta_1\|g^k\|_U,\quad
+ \|e^k\|_\infty\le\delta_1\|g^k\|_\infty+P\|g^k\|_U .              \tag{37}
+\]
+Here $D_k$ can change arbitrarily in $[0,I]$ diagonally. $\delta_1$ can be any required inverse polylogarithm by the choices above.
+
+Use the norm $\|(K+\nu_1 I)^{-1/2}\,\cdot\,\|_U$ with $\nu_1$ a small fixed power of $\lambda$, say $\lambda^6/100$. Replacing $K$ by $K+\nu_1 I$ makes the middle product similar in this norm to a symmetric matrix with spectrum in
+$[-(1+\lambda)(1+O(\tau_b)+\nu_1),(1-\lambda)(1+O(\tau_b)+\nu_1)]$.
+The replacement error in operator norm is $O(\sqrt{\nu_1})$. Take $\delta_1,\tau_b$ small enough. Thus (37) contracts by $1-\Omega(\lambda)$ in this single norm. In maximum norm isolate the diagonal multiplier of $K$ from (34) and use the off-diagonal bound. This gives
+\[
+ \|g^{k+1}\|_\infty
+       \le(1-\Omega(\lambda))\|g^k\|_\infty+P\|g^k\|_U .
+\]
+Both sequences have summable norms and decay geometrically up to polylogarithmic factors. Starting changes are bounded by (35). This proves by induction that all the required neighborhoods persist if the starting changes are small enough. After polylogarithmically many iterations $s^k-a^k$ is inverse-polynomially small, as required.
+\newpage
+\hd{24.2\quad The secant estimate for the routine}
+Summing the tracking errors along the inner iteration is legitimate because of (37). More precisely, write $B_*=B$ for comparisons at the same trial time. For a comparison from time $t$ to $t'$ treat $h\sqrt N$ as a separate additive term. For the resulting signed change $q$ we obtain
+\[
+ q=K(L Dq-2A z^0)+e,\qquad
+ \begin{cases}
+ \|e\|_U\le\delta_2(X+B)+P h\sqrt N,\\
+ \|e\|_\infty\le\delta_2 X_\infty+P(X+B+h\sqrt N).
+ \end{cases}                                                       \tag{38}
+\]
+Here $\delta_2$ is as small an inverse polylogarithm as needed. To see this, the first update from (35) costs $P(X+B+h\sqrt N)$ in $U$ and $P(X_\infty+X+B+h\sqrt N)$ in maximum norm. By (37) these bounds, up to further fixed logarithms, also hold for the sum of successive changes of the design input. In the $U$ bound the coefficient of $B$ in the first update is in fact $O(\xi)$ by (33). All factors for summing in the $U$ norm depend only on $\lambda$ and the base scalar bounds. Sum the errors in (36) and use (34) on the straight segment between the endpoints, not along the iteration. This gives (38). The coefficients of $X_\infty$ in maximum-norm errors need only the scalar relative variation and diagonal bounds. Other constants may enter the $P(X+B+h\sqrt N)$ term.
+
+The estimates hold also over a succession of routine calls by summing the tracking errors, provided the total changes obey the bounds just used. For later energy estimates one may instead sum the individual inequalities of Section 25 along the correction path, controlling their errors by the sum of path lengths. In this use the main linear terms in (38) must be taken on the endpoint segment. Clipping is continuous and its average slope on that segment lies in $[0,1]$ regardless of the intermediate path.
+
+\sh{Initialization and retirement}
+A zero physical row has both a zero projector row and score zero. On retirement one can restore its default negative record after a completed step. Within an inner or outer iteration keep the signed record, including on temporarily zero rows. When a new coordinate is read the stored default is exact if its row was absent.
+
+\newpage
+\hd{25\quad Two margins with clipped masses}
+The following estimates are the reason for the exponent $1-\lambda$ and the signed records. Put $r=r_i^0$, $a=a_i^0$, $\delta=m_i/W_i$, so $r=a\delta\le a\le1$. With $B_i^m=\partial g_i/\partial\log m_i$, the wall piece is $\mu(m_i/w_i)l_i^0$. We have
+\[
+ w_iG_i\ge\mu m_i(l_i^0)^2/r,\qquad
+ w_i(B_i^{m,\rm wall})^2/G_i\le\mu m_i r .
+\]
+For the sign piece the proof in Section 16.2 applies, with $w_i(B_i^{m,s})^2/G_i\le P\epsilon_0 m_i$. In the following write $Z=\|R^{-1/2}z^0\|_U\le X/\sqrt\mu$.
+
+First discard $e$ in (38). The resulting solution $q_0$ exists with $\|q_0\|_U\le P Z$, by the contraction of (37) for fixed $D$. Since $K^2\preceq (1+O(\tau_b))K$,
+\[
+ \sum_i m_i\big(1-O(\tau_b)-(1-\lambda-2r_i^0)D_i\big)q_{0i}^2
+ \le 2\langle q_0,-A z^0\rangle_U
+ \le 2 Z\,\|A R^{1/2}q_0\|_U .
+\]
+For $d\in[0,1]$,
+\[
+ 1-(1-\lambda-2r)d\ge a^2 r+(1+\lambda)r d^2 .
+\]
+Check the two endpoints and use concavity of the difference. Thus, by completing the square,
+\[
+ (1+\lambda)\|R^{1/2}Dq_0\|_U^2
+         \le Z^2+O(\tau_b)\|q_0\|_U^2 .
+\]
+Choose $\tau_b$ small and then use the bounded inverse in (37) for the error in (38). The sign piece is arbitrarily small in the weighted estimate by choosing $\epsilon_0$ small. We conclude, with $c_0>0$ absolute,
+\[
+ \|\diag(B_i^m/G_i)Dq\|_{\mathsf D}
+     \le (1-c_0\lambda)X+\delta_3 B+P h\sqrt N.                    \tag{39}
+\]
+Here $\delta_3$ can be any required inverse polylogarithm.
+\newpage
+\hd{25.1\quad The pointwise margin}
+Separate the diagonal $\sigma_i/m_i$ in $K$ from $-U^{-1}(P_e\circ P_e)$. The latter sends the $U$ norm to the maximum norm up to an absolute constant. With $t_i=\sigma_i/m_i\le1+O(\tau_b)$,
+\[
+ |D_i q_i|
+ \le \frac{2t_iD_i a_i^0}{1-t_iD_i(1-\lambda-2r_i^0)}\,|z_i^0|
+       + P\delta_2 X_\infty+P(X+B+h\sqrt N).
+\]
+The denominator is positive. Multiply by the wall factor $|B_i^{m,\rm wall}|/(G_i D_i^*)$. The coefficient on $|dx_i|/D_i^*$ is at most
+\[
+       \frac{2t_i D_i r_i^0}{1-t_i D_i(1-\lambda-2r_i^0)}
+       \le \frac{2}{2+\lambda-O(\tau_b)}.
+\]
+We used $|B_i^{m,\rm wall}l_i^0|/G_i\le m_i/W_i$ here. For the sign piece,
+$|B_i^{m,s}l_i^0|/G_i\le\sqrt{P\epsilon_0/\mu}$ as before. The total factor $|B_i^m|/(G_iD_i^*)$ is polylogarithmic. Therefore the same strict margin holds in maximum norm up to the additive $P(X+B+h\sqrt N)$.
+
+Let $\Delta f$ be the change in the scalar remainder of Section 7 across a call of the tracking routine. The mean value theorem applied along the straight segment between the endpoints gives
+\[
+ \begin{aligned}
+ \|\Delta f\|_{G^+,w}&\le(1-c_1\lambda) X+\delta_4 B+P h\sqrt N,\\
+ \max_i\frac{|\Delta f_i|}{G_iD_i^*}
+       &\le (1-c_1\lambda)X_\infty+P(X+B+h\sqrt N).
+ \end{aligned}                                                       \tag{40}
+\]
+Indeed variation of the frozen scalar derivative contributes a small relative factor times $X$ or $X_\infty$. For $B_i^m$ one needs only an additive change at most a small multiple of $\sqrt{m_iG_i/w_i}$ and of $G_iD_i^*$ simultaneously. This follows term by term from the two wall reciprocals and the sign derivative, using small relative changes of all distances and masses. Use the $U$ and maximum bounds for $q$ from Section 24.2 to absorb the resulting errors. $c_1$ is a smaller absolute constant.
+\newpage
+\hd{26\quad The accepted step}
+Use the same linear predictor and exterior as in Sections 7 and 9. Test $\mathcal N+h P_5(Q_b+\sqrt N)\le\theta$ with a sufficiently small inverse-polylogarithmic $\theta$. Start the first correction by moving the design from the actual state to the predictor arguments, including the time change. For trial arguments use $R+u$ and the substitution (9) in the level definitions. At a light dual use the prescribed $z$ increment. After a tracking call form $f$ from its returned scalar masses and the trial $x$, then perform the linear solve with the velocity remainder as in Section 7. At subsequent corrections track from the preceding arguments and records to the new ones. Thus successive differences in (40) have no time term after the initial call.
+
+For two consecutive images let $X',B'$ be the displacement norms defined in Section 23. For the difference of their inputs write $X,B$. By the global identity (15) with identical exterior, and the velocity Taylor estimate with arbitrarily small coefficient $\delta_v$,
+\[
+ X'\le(1-c_1\lambda)X+(\delta_4+\delta_v)B,\qquad
+ B'\le P\big(X+(\delta_4+\delta_v)B\big).
+\]
+In fact the first inequality uses the exact coefficient one on the scalar forcing in (15). The second uses only $P^{-1}$ and the comparison of $L$ in Section 6 to $\Sigma$. Choose an inverse polylogarithm $\omega$ small relative to $c_1\lambda/P$, then choose $\delta_4,\delta_v$ small relative to $\omega c_1\lambda$. Consequently $X+\omega B$ contracts by $1-\Omega(\lambda)$. For the first correction add $P h\sqrt N$ and use $X,B$ of the predictor. The predictor itself is bounded by the test.
+
+For the maximum norm first bound the predictor by (32) and (27) with $f=0$ on implicit leaves. Subsequent \emph{absolute} iterates use (32) for the price contribution. For the scalar contribution from $f$, apply (40) between the starting point and the current trial as justified on the next page. In particular one does not need an estimate of a price difference divided by a changing projection. The weighted contraction controls the sum of the weighted displacements.
+\newpage
+\hd{26.1\quad Staying inside the local neighborhood}
+Here are details for the absolute estimates, including the role of the signed tracking errors. The total $X+B$ length through any number of successive images, including the predictor, is at most $P(\mathcal N_{\rm pred}+h\sqrt N)$. For the first call the additional time term is permitted. In the $U$ norm the record path length is bounded by the same expression by (37). For the maximum norm let $J$ denote the largest relative displacement $|d_i|/D_i^*$ so far. Truncate the correction to $k_*$ iterations, a fixed polylogarithm sufficient for the required precision. Thus its maximum-norm path length is at most $2 k_* J$. By (37) all inner paths together have maximum-norm length at most $P(k_* J+\mathcal N_{\rm pred}+h\sqrt N)$.
+
+For any prefix apply the secant argument of Section 24.2 between its initial and final points. In the tracking error multiply the maximum-norm small coefficient by $2 k_*$ and the corresponding geometric-sum factors. Choose $\tau_b,\epsilon_J$ sufficiently small beforehand. The direct Taylor estimate on that segment does not accumulate a path factor. It follows that (40) on a prefix holds with $X_\infty$ replaced by $J$ and $X+B$ in additive terms replaced by $P(\mathcal N_{\rm pred}+h\sqrt N)$. In the $U$ estimate the corresponding error is at most an arbitrarily small multiple of the total weighted length plus $P h\sqrt N$.
+
+By (32), the maximum displacement of the next image is therefore at most
+\[
+ (1-c_2\lambda)J+P(\mathcal N_{\rm pred}+h(Q_b+\sqrt N)).
+\]
+The scalar $G^+$ norm in (32) is bounded by summing the weighted line of (40). This proves by induction that the absolute displacements and all changes of the records stay in the required small neighborhood. Choose the test threshold after the factors just derived. The weighted contraction gives inverse-polynomial accuracy even in maximum norm, by the polynomial lower bounds on masses and the scalar relative metric. Use the last tracked record and the corresponding primal and residual arguments. The residuals of the step equation and of consistency with the resolvent are inverse-polynomially small. Re-evaluating the resolvent at stored parameters preserves the bands up to the allowed arithmetic slack.
+
+The argument is for successive images. It requires no continuity in the random choices made at different iterations. In particular no adaptive query is answered from an old random sketch.
+
+\newpage
+\hd{27\quad Closing the global estimates}
+Write $Y_h=\sqrt{\mathcal E_h}$ for the actual global energy norm in Section 10. The endpoint form of (40), by the path bounds of Section 26.1, is
+\[
+ \|f\|_{G^+,w,\Sp}
+ \le (1-c_3\lambda)\|d\|_{G,w,\Sp}
+              +\delta_5(B_{\rm actual}+\mathcal N_{\rm pred})+P h\sqrt N ,
+                                                                    \tag{41}
+\]
+for arbitrarily small inverse-polylogarithmic $\delta_5$. Here we used the weighted endpoint segment with the summed estimation errors. To check the small coefficient, the terms from changing the matrix in (33) along that segment use $B_{\rm actual}$. The tracking errors in (36) are proportional to $\tau_b+\epsilon_J$ times the length along the correction path. The weighted path multiplier depends on $\lambda$, scalar norm conversions and the gap of (37), independently of the large damping and the test threshold. For $B_{\rm actual}$ use $B_{\rm actual}\Lw Y_h$.
+
+Compare the actual endpoint and the implemented predictor at the same step. The exterior coincides. Equations (15) and the velocity estimate imply $\mathcal N_{\rm pred}\le P(Y_h+\|f\|_{G^+,w,\Sp})$. Absorb the small term in (41). This gives $\mathcal N_{\rm pred}\Lw Y_h+h\sqrt N$. Hence the pairing with the scalar change, including the exact exterior where the derivative varies little, satisfies
+\[
+         \inn{d}{\Delta g}\ge c_4\lambda\|d\|_{G,w}^2
+                 -\delta_6 Y_h^2-P h^2 N
+\]
+by Young's inequality, for sufficiently small $\delta_6$. Also
+$\sum_i(\Delta\kappa_i)^2/(w_i+\kappa_i)\Lw Y_h^2+h^2N$ by the record path bound. These two conclusions replace the uses of (13) in (18)--(22). For the interpolation of Section 13 use the modified sign scale from Section 16. Its parameter derivative satisfies (4) up to logarithmic factors.
+
+In (19) the terms involving $\kappa$ and $T$ need a slightly different count at density $D$ close to $\sqrt N$. The next page gives this count without assuming that $Q_0/D$ is large.
+\newpage
+\hd{27.1\quad Budgets and rejections}
+In the definitions of large coordinates and of $Z_j$, increase $Q_0$ by a common polylogarithmic factor, keeping $Q_b/Q_0$ and $Q/Q_0$ fixed. In particular all uses of $Q_0$ in (32) and in the step test use this increased value. This was allowed in Section 23. Under the bootstrap of Section 11 the count of Section 20 is at most $P(1+P_* N/Q_0)$, including at the first endpoint by the starting lists. Each selected physical coordinate costs one in $\sum wT$, plus at most a polylogarithm for its ancestors by (10). Each large dual costs $C_b$. Thus
+\[
+       \sum\kappa_i+\sum w_jT_j\le P(1+P_*N/Q_0)D .
+\]
+The constants on the right are fixed before the common increase of the thresholds. As $D\le O(\sqrt N)$, this is at most $N$ for a sufficiently large multiplier and sufficiently large $N$. The energy and $z$ bounds of Sections 10--11 under this allowance give the required $P_*$ independently of that multiplier. Specifically the $h^2N$ coefficients in (41) and the pairing use the time terms of (33), proportional to $h$ per represented unit. They do not involve $Q_b$ itself. The factor $hQ_b$ is used only for the absolute pointwise test. The count $O(N)$ of units up to logarithms holds before increasing $Q_0$. This closes the bootstrap. Small bounded sizes can be solved directly.
+
+At an accepted point the full linear predictor of Section 11 has norm at most $P(Y_h+h\sqrt N)$ by (15), (41) and the scalar remainder on omitted leaves. The proof for a doubling uses the unchanged frozen $T$ and predictor right side. The exterior remains independent of the implicit solve, since all potentially positive physical masses lie in the selected neighborhood. Thus rejection of twice the accepted step implies
+\[
+              Y_h+h(Q_b+\sqrt N)\ge1/P .
+\]
+By (20) the sum of $Y_h$ is $\wh(\sqrt N)$ by Cauchy--Schwarz. Also $\sum h Q_b=\wh(\sqrt N)$. Full and boundary steps have the counts in Section 12. This proves $\wh(\sqrt N)$ accepted steps and trials.
+
+The modified sign term obeys (5) with $S_i\le L_i$. Its final sign surrogate satisfies $\xi_i t_i\ge|t_i|-S_i$. Hence all arguments of Section 14 apply with the same allowances. The graph with active vertices after preprocessing may use the dense algorithm whenever its own edge count exceeds the cutoff. The augmentation in [1] adds only linearly many edges and a single vertex.
+\newpage
+\hd{28\quad Work, precision and parameter choices}
+The work of each trial is $\wh(M/Q_0)$ plus updates to light predictions on accepted steps. In addition to Sections 9 and 12--13 it uses the projector of Section 21 a polylogarithmic number of times. For the levels and drifts on a retained tree row, both endpoint arguments come from monitored residuals and (9). A low group at an implicit edge is queried from its maintained sums. The additional lists require maintaining only $n_j$ at groups. Update these by the changed physical records. They need no scans when their aggregate changes. The groups above threshold are scanned within the size bound of Section 20. The candidates for all nonzero tree rows are obtained by traversing at most one generation from large nodes, and adding the test rows of the retained cuts. Include their unit neighborhoods and paths as in Section 22. No scores of the omitted physical rows need to be read. On such rows $\kappa=0$ exactly. Hence all light scalar forecasts and the counting proofs of Section 13 apply.
+
+For all projection estimates specify the tolerance of the paired products before the probes are drawn. Use independent normalized sign probes and the Johnson--Lindenstrauss bound as in [1]. Conditional on the current two matrices, the required estimates hold with failure probability at most an arbitrary fixed inverse polynomial. Matrix-vector arithmetic errors contribute an additive inverse polynomial throughout (36), also when a probe length is close to zero. Use the polynomial condition bounds of Section 21 to increase inner accuracy. All contractions can stop at any prescribed inverse-polynomial residual in polylogarithmic depth. Allow slack much smaller than $\tau_b m_0$ in (28). The signed tracking error can gain at most the sum of the additive errors across all calls, because (36) points inward whenever the band is nearly tight. At matrix changes suppressed by rounding use (35) with the arithmetic perturbation. Use Section 13.4 for the trajectory, error accumulation, union bound and abort limits.
+
+\sh{Choosing constants}
+Choose the scalar constants, $\lambda$ and $\epsilon_0$ first. The required small weighted errors in (39)--(41) and (37) are fixed using the norm conversions in (15) and the scalar margins. Choose $R_b$ for the count, $K_b$ for (33), $C_b$ for the changing levels, and $Q_b/Q_0$ for the clipped drifts. Make the maximum-norm probe errors and the band width sufficiently small for Section 26.1. Further details on the dependence of these choices appear on the next page.
+\newpage
+\hd{28.1\quad Order of tolerances and conclusion}
+There are two kinds of small estimates. In the weighted norm the gap needed for (37) depends only on $\lambda$. That for the outer correction uses (15), the fixed scalar constants and $\lambda$. Norm conversion to $B$ uses $P^{-1}$ and the curvature comparison in Section 6, independently of the magnitudes of $T$. Thus the required weighted error coefficients can be fixed before the large constants in (33). The small design error is multiplied in (34) by an absolute factor and in (38)--(41) by at most fixed powers of the scalar bounds and $1/\lambda$. Quantities involving the large $C_b$ in the price estimate (32) occur only in the additive weighted-to-maximum bounds.
+
+For clarity, one can first use a provisional upper bound $\tau_b\le\lambda^{20}/10^6$ in all norm comparisons. The weighted and maximum geometric-sum multipliers in (37) are fixed powers of $1/\lambda$, with the off-diagonal bound absolute. Choose the final $\tau_b$ and probe error after the required iteration counts. These counts for a prescribed polynomial accuracy use the contraction gaps times a logarithm of the precision and condition bounds. An extra power of $\log(2+N+M)$ covers any fixed polynomial exponents. Tightening the band does not alter those gaps. The floor in the ramp for $H$ and the regularizing root row are fixed polynomial powers, independently of the band. The drift bound $b_{\max}$ can be decreased again to ensure the negative-record slack in Section 23.3. Doing so only improves (33). Now take the local neighborhoods, test threshold, maximum relative step and $Q/Q_0$ with the slack required by the neighborhood proofs. Increase $Q_0$ as in Section 27.1. Choose the grid and numerical precisions last.
+
+\sh{Conclusion of the proposed proof}
+For a bounded call in the sparse regime there are $\wh(\sqrt N)$ trials, each with $\wh(M/\sqrt N)$ local work and polylogarithmic depth. The remaining events take $\wh(M)$ total work in parallel batches. The phase and repair reductions use polylogarithmically many calls. Together with [6] in the dense regime this gives the bound on page 1. Randomness is used for the hierarchy, Laplacian solves, the estimates in [1] and the paired probes. All error guarantees are with high probability. The argument applies to integral polynomially bounded data in the stated arithmetic model.
+
+This manuscript is a proposed proof. The most consequential new steps for scrutiny are the transition estimates (33)--(35), the paired tracking routine and the use of the endpoint bound (41) in the energy proof.
+
+\newpage
+\hd{29\quad Algorithm at a glance}
+\sh{Outer loop}
+Shift lower bounds, dispose of fixed arcs and loops, test the balances, and discard isolated vertices. Use the active vertex count for the density test. In the dense case use [6, Theorem 1.2]. To reduce balances to minimum-cost maximum flow, add a source feeding the supplies and a sink draining the demands with exact total capacities and zero costs. Full saturation is equivalent to feasibility, and costs of saturated solutions are exactly the original costs up to the lower-bound shift. The bound $\wh(m+n^{3/2})$ for this call is near-linear here. A zero required value still allows circulations. If amplification is needed, check optimality with residual prices as in [1, Section 10]. One can run the same reduction on the always-feasible augmented instance of [1, Section 3] to certify infeasibility by the optimal cost. Use independent trials for both the primal and the price certificate.
+
+In the sparse case use the feasible extension and the updates of [1, Sections 3--8]. For the main trial and each repair solve the calls of Section 1 by the procedure below. Use Section 14 in place of the exact slope certificate of [1]. After the last phase perform dyadic circuit rounding and remove artificial arcs.
+
+\sh{One approximate call}
+\begin{enumerate}
+\item Group the hierarchy as in Section 2. Initialize $z=0$ at $t_0$, with every signed record $-4\tau_b/D$. Use (3) with the sign scale of Section 16 and the masses of Section 17. Initialize the light forecasts.
+\item Until $t=T_*$, form the lists of Section 20 and freeze the damping. Try the largest allowed dyadic increment in the octave. Solve (14) locally with the true omitted leaves. Halve and retry on failure of the Section 26 test. Retries leave all records unchanged.
+\item Starting at the predictor, repeat the tracking call and correction in Section 26. Each tracking call uses (29), (36) and Section 24.1. Evaluate projected probes by Section 21 and corrections by Sections 12--13. Store the resulting $z$ and signed records and advance the time.
+\item Refresh changed inputs and expired watches in parallel by Sections 13.1--13.4 and 28. At termination return the physical coordinates and the test prices, rescaled as in Section 2.
+\end{enumerate}
+The per-step lists include $\wh(\sqrt N)$ large unit coordinates and $\wh(M/\sqrt N)$ physical coordinates. The implicit iteration has polylogarithmic depth. The step count uses (41), (19) and (20), including the rejected trials of Section 27.1.
+\newpage
+\hd{References and scope}
+[1] \emph{A vertex-weighted reduction for exact minimum-cost flow}. Companion research note, 16 pages. Sections 1--10 give the phase invariants, exact repair, and rounding. The inner algorithm here is specific to its two types of calls.
+
+[2] A. Agarwal, S. Khanna, H. Li, P. Patil, C. Wang, N. White and P. Zhong.
+\href{https://arxiv.org/abs/2402.14950}{\emph{Parallel Approximate Maximum Flows in Near-Linear Work and Polylogarithmic Depth}}. Theorem 2.1.
+
+[3] S. Sachdeva and Y. Zhao. \href{https://arxiv.org/abs/2304.14345}{\emph{A Simple and Efficient Parallel Laplacian Solver}}. Theorem 1.1.
+
+[4] Y. T. Lee and A. Sidford. \href{https://arxiv.org/abs/1312.6713}{\emph{Path Finding II}}. See Section 4 for the projected step and mixed norm.
+
+[5] Y. T. Lee and A. Sidford. \href{https://arxiv.org/abs/1910.08033}{\emph{Solving Linear Programs with $\sqrt{\rm rank}$ Linear System Solves}}. Definition 12, Lemma 13 and Section 4 give sensitivity, consistency, and the Lewis weight analysis.
+
+[6] J. van den Brand, H. Gholizadeh, Y. Jiang and T. de Vos.
+\href{https://arxiv.org/abs/2503.13274}{\emph{Parallel Minimum Cost Flow in Near-Linear Work and Square Root Depth for Dense Instances}}. Theorem 1.2.
+
+[7] \emph{Parallel anchored dynamics for exact minimum-cost flow}. Supplied research manuscript, 23 pages. The local resolvent, implicit update, energy and event implementation in Sections 2--11 motivate the changes here.
+
+[8] \emph{Anchored dynamics for exact minimum-cost flow}. Supplied research manuscript, 26 pages. Sections 1--4 and 8--13 give the starting dynamics and direct phase argument.
+
+\sh{Checks}
+The accompanying NumPy script checks small instances of the scalar derivatives, energy identity, predictor, tree eliminations, fixed and moving projector differentials, clipped operator bound and the inward correction in (36). Such checks only test the indicated formulas. They do not validate the algorithmic or asymptotic conclusions.
+
+\sh{Reading the appendix}
+The next ten sections reproduce the phase reduction of [1] with adjusted cross-references. Appendix equations restart at (1). Thus [1, (11)] in the main text refers to (11) of Section A.7. The appendix presents the original sufficient certificate. The proof here uses Section 14 of the main manuscript in its place. It only needs the two types of calls in Section 1.
+
+For the main call, replace the exact sign by the smooth sign, the reward supergradient by the capped expression, and $-Z$ by $-Z/2$ in the appendix contraction argument. Section 14 proves these substitutions and accounts for the errors. The main algorithm makes no assertion about solving Problem W for arbitrary objectives.
+\newpage
+\pdfbookmark[0]{Appendix. Vertex-weighted reduction}{old}
+\rhead{\small\sffamily\color{graytext}Appendix\quad / \quad Vertex-weighted reduction}
+\hd{A.1\quad The weighted approximation problem}
+Write $B$ for vertex-by-edge incidence with a positive tail, $S=\diag(s)$ for positive scales and $N,M$ for the numbers of vertices and arcs in a connected augmented graph. Let $q_0=\min(1,N/M)$. A rooted tree of polylogarithmic height has the vertices as leaves. Its nontrivial nonroot subtrees give cuts $C$, including singletons. Set
+\[
+ H_C=\sum_{e\in\partial C}s_e,\qquad A_{C,*}=\frac{\mathbf1_C^\tr B S}{H_C}.
+\]
+Each row has absolute sum one and each edge occurs only on the path between its endpoints. The tree has the following property for a known $K_0=\poly(N+M)$,
+\[
+ \forall z\quad\exists v\quad BSv=BSz,\qquad \|v\|_\infty\le K_0\|Az\|_\infty . \tag{1}
+\]
+The notation $\poly$ means a fixed power of a logarithm throughout. We use $\widetilde O$ to suppress such factors. All numerical magnitudes and the inverses of the scales in the bounded-data calls are polynomial. Inputs and requested outputs may use polylogarithmically many bits.
+
+\sh{Problem W}
+Minimize $\sum_e F_e(x_e)$ subject to $Ax=b$. Here $\|b\|_\infty\le1$ and $F_e$ is convex piecewise linear with constantly many pieces on a finite interval containing $[-1,1]$, infinite outside. A weight $w_e$ bounds all finite slopes up to an absolute factor. Assume
+\[
+ \begin{gathered}
+ w_e\ge q_0,\quad w_e\ge |A_{Ce}|\quad\text{for all } C,\qquad
+ \sum_e w_e=\wh(N),\\
+ Ax^*=b,\qquad 0\in\partial F(x^*)+A^\tr y^*,\qquad
+ \sum_e w_e |x_e^*|+\|y^*\|_1=\wh(N)
+ \end{gathered}
+\]
+for some witness. Subgradients include interval normals. For inverse-polylogarithmic $\eps$, return $t$ in the intervals and row labels $y$ with
+\[
+ \|At-b\|_\infty\le\eps,\qquad
+ \exists g\in\partial F(t)\quad |g_e+(A^\tr y)_e|\le\eps w_e. \tag{2}
+\]
+This was the sufficient problem in [1]. In the main text, Sections 1 and 14 weaken its certificate and specialize the objective.
+
+\sh{Construction of the rows}
+Use the hierarchical congestion approximator of Agarwal et al. [2, Theorem 2.1] after clearing a common dyadic denominator. Use actual cut capacities. Aggregate parallel arcs for the construction. For probability and weight range in $N+M$ one may attach $N+M$ unit pendant edges to one vertex after clearing. Restrict the tree to original leaves and suppress duplicate cuts. Extending a demand by zero forces zero flow on the pendants, and restriction only decreases cut denominators. Hence the congestion guarantee gives (1). The restricted tree has $O(N)$ nodes. Its rows can be listed in $\wh(M)$ work.
+\newpage
+\hd{A.2\quad Weights that can change between phases}
+Let $\beta$ be the reciprocal of the least power of two at least $\max(2,\lceil\log_2(2M)\rceil)$. Define
+\[
+ a=\beta/256,\quad b_0=1/a,\quad K=32b_0,\quad
+ \ellp=BSB^\tr,\qquad \ell_e=s_e B_e^\tr\ellp^+B_e .
+\]
+Here $B_e$ is a column of $B$ and $+$ denotes the Moore--Penrose inverse. Choose dyadic weights by the same rule in every phase,
+\[
+        2(\ell_e+q_0)^{1-\beta}\le r_e\le
+                2(1+a)(\ell_e+q_0)^{1-\beta}.                       \tag{3}
+\]
+The prefactor two ensures domination also when $\ell_e+q_0>1$. It cancels from ratios.
+
+The projection $S^{1/2}B^\tr\ellp^+BS^{1/2}$ has diagonal $\ell$ and rank $N-1$. Applying the Rayleigh quotient to $\mathbf1_C$ shows $\ell_e\ge s_e/H_C$ for $e\in\partial C$. Since $1/M\le \ell_e+q_0\le 2$ and $M^\beta\le 2$, (3) implies
+\[
+  r_e\ge\max(q_0,\ell_e),\qquad
+  \sum_e r_e\le 16N=:\mass .
+\]
+To obtain (3), multiply the projection by $O(a^{-2}\log(N+M))$ independent normalized random sign probes and estimate each squared row norm. The random-sign Johnson--Lindenstrauss bound and a union bound give relative error $a/16$ with high probability. Each projection uses one parallel Laplacian solve [3]. Polynomially small additive errors suffice since $q_0\ge1/M$. Round upward with slack, using repeated square roots for the power. For $M$ much larger than $N$, repeat independent solves and verify the grounded residual to amplify success. The grounded inverse has polynomial norm by comparison with a spanning tree.
+
+\sh{Ratio lemma}
+Suppose $\rho_e=s'_e/s_e\in[1-2a,8]$. Then
+\[
+ \frac1{16}\le\frac{r'_e}{\rho_e r_e}\le 1+6a,\qquad
+ \frac{r'_e}{\rho_e r_e}\le 1-\beta/2\quad\text{if }\rho_e=8 .       \tag{4}
+\]
+Indeed $(1-2a)\ellp\preceq\ellp'\preceq8\ellp$ gives
+$\rho_e\ell_e/8\le\ell'_e\le \rho_e\ell_e/(1-2a)$. The same bounds hold after adding $q_0$ on both sides inside the comparison. Thus the upper quotient is at most
+$(1+a)(1-2a)^{\beta-1}\rho_e^{-\beta}$, and the lower one is at least
+$(1+a)^{-1}8^{\beta-1}\rho_e^{-\beta}$. For $\rho_e=8$ use $8^{-\beta}\le (1+2\beta)^{-1}$.
+
+\newpage
+\hd{A.3\quad Feasible start and the induction}
+Assume integral bounds $0\le l_i\le u_i\le U$, integral costs $|c_i|\le C$, and integral balances. Reject inconsistent bounds, nonzero total balance and balances outside the possible range. Put loops at a cheapest endpoint, shift fixed arcs into the balances, and check and remove isolated vertices. The empty case is immediate. Count original arcs by $m_0$ before these operations.
+
+Start the remaining arcs at midpoints. At each vertex add two opposite arcs to a new root, each with interval $[0,8m_0 U+4]$ and cost $2m_0 U C+1$. Start both at the midpoint and increase the correcting arc by the absolute imbalance. This is at most $2m_0 U$, by testing balances before shifting fixed arcs and accounting for the original incidences once. The root balances. Every initial slack is at least a quarter of its width and at least $1/2$.
+
+For the augmented network write $N,M$ as above and take $H$ to be the next power of two above $2^{30}+N+M+\sum_i u_i(1+|c_i|)$. Start $\lambda=1/H$, vertex prices $p=0$ and each $s_i$ equal to the smaller current slack. Fix an optimum $z$ for analysis. Maintain an exactly feasible flow $f$ with both slacks at least $s_i>0$. For any feasible $h$, put
+\[
+ \begin{aligned}
+ d&=S(\lambda c+B^\tr p),& x(h)&=S^{-1}(h-f),\\
+ G(h)&=\lambda(c^\tr h-\opt),& V(h)&=\sum_i r_i|x_i(h)|,\\
+ D(h)&=\sum_i |d_i x_i(h)|,& G&=G(f),\qquad V=V(z).
+ \end{aligned}
+\]
+In particular $d^\tr x(h)=G(h)-G$. Define
+\[
+ F_0=K\mass,\quad \gamma=2^{-10},\quad \zeta=2^{-90}b_0^{-4},
+ \quad\delta=\zeta^2,\qquad \calM=2^{50} b_0^2 F_0.
+\]
+The three induction hypotheses are
+\[
+ \begin{aligned}
+ G+\tfrac\gamma2 V &\le 2^{12}F_0,\\
+ \|d\|_1 &\le\calM,\\
+ D(h)&\le\calM+4G(h)+2^{12} V(h)\quad\text{for every feasible }h .
+ \end{aligned}                                                     \tag{5}
+\]
+Initially $G,\|d\|_1,D(h)\le1$ and $V\le4\mass$. The last line of (5) is needed because a small signed cost need not bound the absolute costs of individual edge movements. Both $F_0$ and $\calM$ are $\wh(N)$ and remain fixed.
+
+\newpage
+\hd{A.4\quad The phase objective and the witness}
+Write $A_i^-=(f_i-l_i)/s_i$ and $A_i^+=(u_i-f_i)/s_i$, both at least one. Define
+\[
+ I_i=[-A_i^--1/4,A_i^++1/4],\qquad
+ R_i(t)=\min(A_i^-+t,K)+\min(A_i^+-t,K).
+\]
+Use Problem W with $b=0$, $w_i=r_i+|d_i|$ and
+\[
+ F_i(t)=d_i t+(\gamma r_i+\zeta|d_i|)|t|-r_i R_i(t)\quad (t\in I_i). \tag{6}
+\]
+The slope and total weight conditions follow from (3) and (5). A supergradient $g_i$ of the reward on the real line satisfies $|g_i|\le1$ and $g_i t\le K$ on $I_i$.
+
+\sh{Primal witness}
+If $x^*$ minimizes (6) subject to $Ax=0$, then $f+Sx^*/2$ is feasible. Indeed $\ker A=\ker(BS)$ by the singleton rows, and half the step stays inside the original bounds. Thus $d^\tr x^*\ge-2G$. Comparing the objective with zero yields
+\[
+       \gamma\sum_i r_i|x_i^*|+\zeta\sum_i |d_i x_i^*|
+                 \le 2F_0+2G .                                     \tag{7}
+\]
+In particular the weighted primal norm is $\wh(N)$.
+
+\sh{Dual witness}
+Polyhedral optimality supplies labels $y^*$ such that
+\[
+ d_i+(A^\tr y^*)_i=r_i g_i^*-(\gamma r_i+\zeta|d_i|)\xi_i^*+P_i^*,
+\]
+where $\xi_i^*\in\partial|x_i^*|$ and $P_i^*$ is the negative of an outward normal of $I_i$ at $x_i^*$. Consequently $P_i^*x_i^*\le-|P_i^*|$. Pair the display with $x^*$ and use $Ax^*=0$ to get $\|P^*\|_1\le F_0+2G$. Hence $\|A^\tr y^*\|_1=\wh(N)$.
+
+For $c_0=A^\tr y^*$ define a functional on $\operatorname{im} A$ by $Az\mapsto c_0^\tr z$. Choose $v$ as in (1). Then $Av=Az$, so
+\[
+ |c_0^\tr z|=|c_0^\tr v|\le K_0\|c_0\|_1\|Az\|_\infty .
+\]
+Extending the functional with its norm unchanged gives another representation $c_0=A^\tr y$ with $\|y\|_1\le K_0\|c_0\|_1$. It provides the required witness. No witness is supplied to the solver.
+\newpage
+\hd{A.5\quad Exact repair and the phase certificate}
+Suppose $\|Az\|_\infty\le d_0\le1$. The following subroutine returns $u$ with $BSu=BSz$ and $\|u\|_\infty\le3K_0d_0$. Use dyadic upper bounds for $d_0,K_0$. Return zero if the divergence vanishes. Starting with $z_{\rm rem}=z$, for $d_j=2^{-j}d_0$ solve
+\[
+       Av=Az_{\rm rem}/(K_0d_j),\qquad |v_i|\le1.
+\]
+This is Problem W with zero objective, $w_i=r_i$, and an exact witness by (1) with zero multipliers. Use accuracy $1/(4K_0)$ and round inside the interval within that same tolerance. Subtract $K_0d_j v$ from the remainder and accumulate it in $u$. The absolute row sums one imply $\|Az_{\rm rem}\|_\infty\le d_j/2$ after subtraction.
+
+At the start of a round, singleton tests imply $\|BS z_{\rm rem}\|_1\le 2d_j\sum_i s_i$. When this bound is at most $K_0d_0\min_i s_i$, route the last demand exactly by subtree sums on any spanning tree. In physical units each tree flow has magnitude at most this bound. The geometric sum plus this last routing proves the guarantee. Polynomial scale spread gives $O(\log(N+M))$ calls.
+
+\sh{Sufficient output of one phase}
+Use a trial $t_i\in I_i$, a corrected step $v=t+e$ and vertex labels $\pi$ such that
+\[
+ \begin{gathered}
+ BSv=0,\qquad \|e\|_\infty\le\delta,\qquad q=d+SB^\tr\pi,\\
+ q_i=r_i g_i-\gamma r_i\xi_i+P_i+\eta_i,\qquad
+ |\eta_i|\le2\zeta(r_i+|d_i|),\\
+ \xi_i\in\partial|t_i|,\qquad g_i\in\partial^+ R_i(t_i),\qquad
+ \sum_i L_i\le F_0,\qquad L_i=\max_{\theta\in I_i} P_i(t_i-\theta).
+ \end{gathered}                                                       \tag{8}
+\]
+The last line allows nonzero error in the normal inequalities but keeps the reward supergradient at the actual trial. A value gap for (6) alone does not give that condition.
+
+Problem W implies (8) with $L_i=0$. Take $\eps\le\delta/(100(K_0+1))$ in (2), form $\pi$ by adding $y_C/H_C$ along ancestor paths, and round the labels so every change in $q_i$ is at most $\zeta q_0/4$. Absorb $-\zeta|d_i|\xi_i$ and the stationarity error in $\eta_i$. Round $t$ within $\eps$ on a common dyadic grid and subtract a repair with $d_0=2\eps$. Keep $t$ before rounding in the last line of (8). The stored physical step is dyadic even if division by a tree scale in normalized units is not.
+
+\newpage
+\hd{A.6\quad Bounds before changing units}
+Perform the updates
+\[
+ \begin{aligned}
+ f'&=f+aSv,& \lambda'&=(1+a/4)\lambda,\\
+ p'&=(1+a/4)(p+\pi),&
+ s_i'&=\min(8s_i,f_i'-l_i,u_i-f_i').
+ \end{aligned}
+\]
+Then $f'$ is conservative and each new slack is at least $(1-a-a/4-a\delta)s_i\ge(1-2a)s_i$. This proves the hypothesis of (4). Recompute $r'$ from $s'$ and note $d_i'=(1+a/4)\rho_i q_i$.
+
+Keep the old objective units in $G_1=G(f')$ and denote
+\[
+ T=\sum_i r_i|t_i|,\qquad J=\sum_i |d_i t_i|,\qquad
+ P_0=\sum_i|P_i|,\qquad P_1=\sum_i|P_i t_i|.
+\]
+As $I_i$ contains $[-1,1]$, (8) implies $P_i t_i\le L_i-|P_i|$. Also
+$\|q\|_1\le 2\mass+2\zeta\calM+P_0$. Pairing with $v$ gives $q^\tr v=b_0(G_1-G)$. Thus
+\[
+ \begin{aligned}
+ b_0G_1+\gamma T+(1-\delta)P_0
+   &\le b_0G+3F_0+2\zeta(T+J),\\
+ J&\le b_0D(f')+\delta\calM
+       \le 2b_0\calM+4b_0 G_1+2^{12}T .                            \end{aligned}\tag{9}
+\]
+The first line uses $\sum_i r_i g_i t_i\le F_0$, $\sum L_i\le F_0$ and $\delta(2\mass+2\zeta\calM)\le F_0$. The second uses $V(f')\le a(T+\delta\mass)$. Substitution gives
+\[
+ b_0G_1+\gamma T+P_0\le 2^{14}b_0 F_0,\qquad
+ T\le 2^{24}b_0 F_0,\qquad J\le 4 b_0\calM .
+\]
+Indeed the left coefficients retain at least half their original values and $4\zeta b_0\calM<F_0$. For later use, $P_i t_i\le L_i$ gives
+\[
+ \begin{aligned}
+ P_1&\le 2F_0-P^\tr t\\
+ &\le 2F_0+b_0G+\delta\|q\|_1+2T+2\zeta J
+ \le 2^{27}b_0F_0 .
+ \end{aligned}                                                     \tag{10}
+\]
+Equations (5) and (9) imply
+$|\eta^\tr(t-x(z))|\le2\zeta(T+J+V+D(z))<F_0$ and
+$|q^\tr e|< F_0$. All bounds so far use only the old invariants.
+\newpage
+\hd{A.7\quad Contraction with moving weights}
+Put $u=x(z)$. Call $i$ exceptional if $\rho_i<8$ and $A_i^-+A_i^+>2K$. Set $Z=\sum_{\rm exceptional} r_i|u_i|$. If $\rho_i<8$ and the smaller new slack is the lower one, then
+\[
+     A_i^-+a(t_i+e_i)<8,\qquad t_i\ge-A_i^--1/4.
+\]
+Thus $A_i^-<9$ and $|t_i|<9/a<K$. In particular $A_i^-+t_i<K$. On an exceptional edge the other trial slack exceeds $K$, so $g_i=1$. Also $u_i\ge-9$. Hence $g_i(t_i-u_i)\le K-|u_i|$, since $9/a+18<K$. The upper case follows by changing signs. Off the exceptional set $g_i(t_i-u_i)\le K$ because the comparator slacks are nonnegative and any contributing trial slack is at most $K$.
+
+Using $q^\tr u=-G$, (8), and the error estimates in Section A.6, we get
+\[
+   G+q^\tr v=q^\tr(v-u)\le 4F_0-Z+\gamma(V-T).                     \tag{11}
+\]
+The terms $F_0$ allow for the reward, the box loss, the perturbed slopes and the repair. In particular $P^\tr(t-u)\le F_0$ since $u_i\in I_i$.
+
+For the distance, put $k_i=r_i'/(\rho_i r_i)$. By (4), $k_i\le1-\beta/2$ when $\rho_i=8$. On the remaining edges $k_i\le1+6a$, which exceeds $1-\beta/2$ by at most $\beta$. There $|t_i|\le K$ and off the exceptional set $|u_i|\le2K$. Therefore
+\[
+ \begin{aligned}
+ V'&=\sum_i k_i r_i|u_i-a v_i|\\
+ &\le(1-\beta/2)(V+aT)+\beta Z+5\beta F_0 .                            \end{aligned}\tag{12}
+\]
+In fact the excess for $u$ is at most $\beta(2F_0+Z)$, that for $t$ at most $a\beta F_0$, and the repair adds at most $2a\delta\mass$.
+
+Combine (11)--(12) using $G'=(1+a/4)(G+a q^\tr v)$. The coefficient of $Z$ is $\gamma\beta/2-(1+a/4)a<0$. The $T$ coefficient is nonpositive, while
+$2a(1+a/4)+1-\beta/2\le1-a/2$. Consequently
+\[
+ G'+\tfrac\gamma2 V'\le (1-a/2)(G+\tfrac\gamma2 V)+7aF_0,
+\]
+which closes the first line of (5).
+\newpage
+\hd{A.8\quad Absolute reduced costs and recovery}
+The bound on $\|q\|_1$ and (9) give $\|d'\|_1\le 9\|q\|_1<\calM$. For any feasible $h$ let $j=S^{-1}(h-f')$ and $k=q-P$. Then
+\[
+   q^\tr j=G(h)-G_1,\qquad \sum_i r_i|j_i|\le16V'(h)
+\]
+by the lower bound in (4). Apply (5) and (9) to obtain
+\[
+ \begin{aligned}
+ \sum_i|k_i j_i|&\le32V'(h)+2\zeta (D(h)+D(f'))\\
+ &\le 32V'(h)+2\zeta(4\calM+4G(h)+2^{16}V'(h)).
+ \end{aligned}                                                     \tag{13}
+\]
+Indeed $V(h)\le16V'(h)+a(T+\delta\mass)$ and $G_1\le2^{14}F_0$.
+
+Since $x(h)\in I$ and $j=x(h)-a v$, we have
+$[-P_i j_i]_+\le L_i+(1-a)|P_i t_i|+a\delta|P_i|$.
+Thus $\sum_i|P_i j_i|\le P^\tr j+2(F_0+P_1+a\delta P_0)$. Substituting $P=q-k$ and using (10) and (13) yields
+\[
+ \begin{aligned}
+ D'(h)&=(1+a/4)\sum_i|q_i j_i|\\
+ &\le (1+a/4)\left(G(h)+2(F_0+P_1+a\delta P_0)+2\sum_i |k_i j_i|\right)\\
+ &\le\calM+4G'(h)+2^{12}V'(h).
+ \end{aligned}
+\]
+This proves (5) for the next phase, including the absolute cost bound needed for the next application of Problem W.
+
+\sh{Integral recovery}
+Stop when $\lambda\ge H^4$. There are $O(b_0\log H)$ phases, giving $c^\tr f-\opt\le 2^{12}F_0/H^4<1$. At each dyadic mesh below one the arcs having odd amounts in mesh units have even undirected degree at every vertex by integral balances. Pair incident half-edges and follow the resulting circuits by parallel list ranking. Orient each circuit so adding a signed mesh unit on it does not increase cost. Oddness ensures both choices respect the bounds. All amounts are now even and conservation is exact. Repeating gives an integral flow of no greater cost.
+
+An extreme feasible flow has a forest of strictly interior arcs, since a cycle would permit two-sided perturbation. Leaf elimination gives integrality. Thus the rounded cost is optimal. Any positive integral artificial flow costs more than the original objective range, so it certifies infeasibility. Otherwise remove artificial arcs and restore the fixed entries.
+
+\newpage
+\hd{A.9\quad Numerical range and parallel cost}
+The scale never exceeds the box width. Its lower bound over all phases is
+$\tfrac12(1-2a)^{O(b_0\log H)}=H^{-O(1)}$. Use dyadic arithmetic for the stored $f,s,p,\lambda$ and rounded trial and repair vectors. Before rounding the prices use a common mesh at most $\zeta q_0/(100(1+\max s_i)(1+\text{tree height}))$. Every step increases the common denominator exponent for physical flows by at most an additive polylogarithm. To see this, do the final tree correction in physical units from the divergence of the dyadic remainder. In repair calls the right side can be formed directly using one cut denominator $H_C$ and the factor $K_0d_j$. There is no product of cut denominators. The sums in (3) can be rounded on polynomially fine meshes.
+
+For [2] clear the common dyadic factor and, if its bit length is superlogarithmic, first round each scale down to a power of two \emph{only for constructing the tree}. This changes congestion in either comparison by a factor at most two. Restore the actual denominators $H_C$ in all tests and increase $K_0$ by a constant factor. This keeps the integer weights for the primitive polynomially bounded. The rest of the computation uses parallel sorting, connectivity, tree sums and reductions. Use the arithmetic model of [2,3]. Fresh randomness and a union bound give high probability for polynomially many primitive calls, including adaptive calls conditional on their inputs. This proves the outer reduction in [1].
+
+\sh{Large integral data}
+The bit scaling from [7, Section 15] preserves the vertex parameter. For clarity, shift lower bounds to zero. Add a root with expensive opposite arcs. Read capacities and absolute balances, with fixed balance signs, from the most significant end. At prefix length $j$ give root arcs capacity $8P2^j$ where $P=2+m+n$. Balance the root. Double the old optimum. The remaining imbalance has positive mass $O(P)$ and can be corrected on root arcs. An optimum cancels opposite root flows, so incident original capacities and the balance bound leave ample slack.
+
+Truncate residual capacities at $10P$. In a conformal path and cycle decomposition of any optimal correction, the paths have mass $O(P)$, at most $2P$. Cycles on old residual directions are nonnegative by old optimality and can be dropped. Every other cycle uses a newly opened unit of capacity, giving at most $m$ more mass. Thus the truncation preserves an optimum. Choose the root cost above twice the sum of original absolute cost ranges plus one. At the end any positive root flow in an integral optimum certifies infeasibility.
+
+\newpage
+\hd{A.10\quad Cost bits and price recovery}
+For the truncated residual problem start with the supplied integral feasible correction and zero costs and prices. Read signed cost bits from the top. Doubling the old prices when doubling costs leaves every new reduced residual cost at least $-1$. Clip costs above $2N'$ with $N'$ the current number of vertices. A simple cycle through a clipped arc has positive clipped cost. An optimal circulation for the clipped costs uses none by cycle decomposition, so it is optimal for the true costs as well. Update the flow.
+
+Recover prices in the new clipped residual graph by adding a zero-cost source and demanding one unit per old vertex. Give each present direction capacity $N'+1$. With no negative cycle, an optimal transshipment uses shortest paths and possibly zero-cost cycles. Every used arc is tight for the shortest distances. Recover those distances by signed sums on an undirected spanning tree of the support. Add them to the doubled prices. Restoring clipped costs only increases costs of unused directions. Checking feasibility, integrality and nonnegative reduced residual costs verifies each stage. Fresh retries with a logarithmic cap give high probability by a union bound. There are $O(\log^2(2+n+m+U+C))$ bounded calls before retries. Each uses $O(n+1)$ vertices and $O(n+m)$ arcs.
+
+\end{document}

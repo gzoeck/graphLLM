@@ -111,7 +111,8 @@
 \vspace{12pt}\textcolor{link}{\rule{\linewidth}{.8pt}}\par\vspace{10pt}
 We consider finite integral capacities, demands and costs of polynomial
 magnitude on general directed multigraphs. The computation uses exact
-real arithmetic. The interior-point method chooses its future requests
+real arithmetic. The primal--dual \(\ell_2\) interior-point method uses dynamic Schur
+complement data structures and chooses its future requests
 from the answers it receives. It does not see private observation tapes
 or running times.
 \bigskip
@@ -136,7 +137,7 @@ The probabilistic and graph primitives here need no hierarchy.
 \noindent\textbf{Dependency order.} A supports S. A and S support
 each of P and D independently. I uses the two service theorems.
 The section and equation numbers are the same in the individual papers.
-The shared bibliography lists standard results and attributions.
+The shared bibliography lists prior results and attributions.
 \vfill
 {\small\color{ink}Research draft in the exact-real model. The arguments
 have not been independently refereed or formally verified. No bit
@@ -195,7 +196,7 @@ All hidden logarithmic exponents are fixed.
 \ifdefined\MCFvolume
   \addcontentsline{toc}{part}{I\space Minimum-cost flow from two electrical data structures}
 \fi
-\articletitle{I}{Minimum-cost flow from two electrical data structures}{We reduce capacitated minimum-cost flow to two scheduled operations. One produces a conservative current change and the other reports a candidate voltage gain. A scalar test chooses between them. A potential argument tolerates small circulations introduced when the representation changes. Starting from polynomially bounded integral data, we recover an integral optimum or a violated cut by parallel arithmetic, sorting and sums on trees.}
+\articletitle{I}{Minimum-cost flow from two electrical data structures}{We give a primal--dual \(\ell_2\) interior-point method for exact directed minimum-cost flow. Dynamic Schur complement data structures support changes to primal currents and dual voltages under adaptive updates. A scalar gain test selects the step. A potential argument controls the circulations introduced by changes of representation. For polynomially bounded integral data, the algorithm recovers an integral optimum or a violated cut.}
 \medskip
 \noindent\textbf{Result and dependencies.} Read Theorem~\ref{thm:main} for the reduction and
 Theorem~\ref{thm:result} for the proposed full bound. The only service inputs are

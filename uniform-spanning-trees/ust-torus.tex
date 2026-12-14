@@ -74,7 +74,7 @@
 {\sffamily\bfseries\fontsize{23}{26}\selectfont\raggedright\color{ink}
 Parallel spanning tree sampling\\by a periodic change of variables\par}
 \vspace{4pt}
-A single inverse map generates an observation of all the edges of a hidden tree. Its Jacobian gives the exact probabilities. Computing its inverse requires just a contraction on one vector. This gives a short reduction from sampling to applying a constant-quality Laplacian preconditioner.
+We sample a spanning tree exactly uniformly from a connected unweighted undirected graph in near-linear expected work and polylogarithmic expected depth. The algorithm uses essentially $\widetilde O(1)$ approximate Laplacian solves, each applying a constant-quality preconditioner to a single vector. A periodic change of variables yields an observation of every edge at once, and its Jacobian gives the exact probabilities.
 
 \section{Results and cost model}
 Let $G$ be a connected unweighted undirected graph with $n\ge2$ vertices and $m$ edges. Let $0<\eps<1/2$ and set $K=\lceil C\log(2m/\eps)\rceil$, $h=\log(2K)$ and $g=\log(2h)$ for a sufficiently large constant $C\ge100$. All logarithms are natural unless a base is indicated.
