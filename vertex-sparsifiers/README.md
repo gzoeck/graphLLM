@@ -4,7 +4,7 @@
 
 ## The polynomial-size question
 
-**Does every undirected graph with $n$ vertices and $k$ terminals admit a cut sparsifier of quality $1+\varepsilon$ with $\operatorname{poly}(k,1/\varepsilon)$ vertices?** Theorem 1 of the draft gives a **negative answer**, even with arbitrary Steiner vertices and polynomial dependence on $\log n$.
+**Does every undirected graph with $n$ vertices and $k$ terminals admit a cut sparsifier of quality $1+\varepsilon$ with $\mathrm{poly}(k,1/\varepsilon)$ vertices?** Theorem 1 of the draft gives a **negative answer**, even with arbitrary Steiner vertices and polynomial dependence on $\log n$.
 
 **Moitra’s earlier question.** In the expanded version of his FOCS 2009 paper, [Ankur Moitra asks in Section 8, Open Question 2](https://people.csail.mit.edu/moitra/docs/sicomp-moitra.pdf#page=24) whether adding $k^{O(1)}$ nonterminals can improve the approximation of the terminal cut function. Theorem 1 rules out quality $1+\varepsilon$ with size polynomial in both $k$ and $1/\varepsilon$. It leaves room for other improvements over sparsifiers using only terminals.
 
@@ -54,14 +54,14 @@ $$
 \end{gathered}
 $$
 
-For simple unweighted inputs the corresponding lower bound is $\Omega(m/\log^4 m)$. Both bounds rule out size $\widetilde O(m/k)\operatorname{poly}(1/\varepsilon)$ on this sequence, since $m/k=\Theta(m^{1-c})$ and $1/\varepsilon$ is polylogarithmic in $m$.
+For simple unweighted inputs the corresponding lower bound is $\Omega(m/\log^4 m)$. Both bounds rule out size $\widetilde O(m/k)\,\mathrm{poly}(1/\varepsilon)$ on this sequence, since $m/k=\Theta(m^{1-c})$ and $1/\varepsilon$ is polylogarithmic in $m$.
 
 ## Corollary · Multicommodity flow
 
 For a nonnegative terminal demand matrix $D$ with zero diagonal and total mass one, let $\rho_J(D)$ be the largest $\alpha$ for which $\alpha D$ is simultaneously routable by fractional flows in $J$. For $\varnothing\ne S\subsetneq T$,
 
 $$
-\lambda_J(S)=\max_{\operatorname{supp}D\subseteq S\times(T\setminus S)}\rho_J(D).
+\lambda_J(S)=\max_{\mathrm{supp}(D)\subseteq S\times(T\setminus S)}\rho_J(D).
 $$
 
 Every routing is bounded by the separating cut capacity. If $\lambda_J(S)>0$, decompose a maximum flow from $S$ to $T\setminus S$ into paths and normalize its endpoint demands by $\lambda_J(S)$ to attain equality. For $\lambda_J(S)=0$, the cut bound gives equality directly. Taking maxima therefore transfers both lower bounds to sparsifiers satisfying the corresponding inequalities for $\rho_G(D)$ and $\rho_H(D)$ for every $D$.

@@ -10,7 +10,7 @@ The first manuscript uses **exact real arithmetic**. The second achieves the sam
 
 ## Previous competitive ratios
 
-**Parallel construction of a congestion approximator.** [Henzinger, Münk and Räcke (STOC 2026)](https://doi.org/10.1145/3798129.3800851) construct a hierarchical congestion approximator in **$O(m\,\operatorname{polylog} n)$ work and $O(\operatorname{polylog} n)$ parallel depth**. [Theorem 2](https://arxiv.org/pdf/2511.03716#page=4) gives approximation factor $O(\log^2 n\log\log n)$ for single-commodity congestion with high probability. By the flow–cut gap, the same hierarchy gives $O(\log^3 n\log\log n)$ for multicommodity congestion (Corollary 1).
+**Parallel construction of a congestion approximator.** [Henzinger, Münk and Räcke (STOC 2026)](https://doi.org/10.1145/3798129.3800851) construct a hierarchical congestion approximator in **$O(m\,\mathrm{polylog}(n))$ work and $O(\mathrm{polylog}(n))$ parallel depth**. [Theorem 2](https://arxiv.org/pdf/2511.03716#page=4) gives approximation factor $O(\log^2 n\log\log n)$ for single-commodity congestion with high probability. By the flow–cut gap, the same hierarchy gives $O(\log^3 n\log\log n)$ for multicommodity congestion (Corollary 1).
 
 **Competitive ratio at the same work and depth.** [Lemma 18](https://arxiv.org/pdf/2511.03716#page=58) gives an oblivious routing scheme with competitive ratio at most $8\lambda\alpha$, where $\alpha$ is the single-commodity approximation factor and $\lambda=O(\log n)$ is the multicommodity flow–cut gap. For this comparison, we assume the scheme has the same work and depth bounds as the hierarchy. At $\widetilde O(m)$ work and $\widetilde O(1)$ parallel depth, the competitive ratio thus improves from **$O(\log^3 n\log\log n)$ to $(2+o(1))\ln n$**.
 
@@ -21,7 +21,7 @@ The first manuscript uses **exact real arithmetic**. The second achieves the sam
 Let $G=(V,E)$ be a connected undirected graph with $n\ge2$ vertices, $m$ edges and positive real capacities $c_e$. Fix an orientation and let $B$ be the vertex-by-edge incidence matrix, positive at each tail. For a finite list of balanced demands $d_1,\ldots,d_k\in\mathbf 1^\perp$, define the optimal joint congestion by
 
 $$
-\operatorname{OPT}(d_1,\ldots,d_k)=
+\mathrm{OPT}(d_1,\ldots,d_k)=
 \min_{\substack{f^1,\ldots,f^k\\ Bf^i=d_i\ \forall i}}
 \max_{e\in E}\frac{\sum_{i=1}^k |f^i_e|}{c_e}.
 $$
@@ -30,7 +30,7 @@ For each fixed $a>0$, randomized preprocessing constructs a linear map $R:\mathb
 
 $$
 \max_{e\in E}\frac{\sum_{i=1}^k |(Rd_i)_e|}{c_e}
-\le \alpha_n\,\operatorname{OPT}(d_1,\ldots,d_k),
+\le \alpha_n\,\mathrm{OPT}(d_1,\ldots,d_k),
 $$
 
 where the logarithm is natural and the competitive factor satisfies

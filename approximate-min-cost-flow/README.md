@@ -29,7 +29,7 @@ The algorithm uses $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varep
 
 ## Previous parallel bounds
 
-**General graphs.** [Haeupler, Jiang, Long, Saranurak and Wang, Theorem 1.1](https://arxiv.org/pdf/2510.20456#page=5) achieve $m^{1+o(1)}$ work and $m^{o(1)}$ depth for $\varepsilon>1/\operatorname{polylog}(n)$. They approximate the maximum $s$–$t$ throughput under a cost budget, allowing both edge and vertex capacities. For multiple sources and sinks this guarantee can leave some demand unrouted.
+**General graphs.** [Haeupler, Jiang, Long, Saranurak and Wang, Theorem 1.1](https://arxiv.org/pdf/2510.20456#page=5) achieve $m^{1+o(1)}$ work and $m^{o(1)}$ depth for $\varepsilon>1/\mathrm{polylog}(n)$. They approximate the maximum $s$–$t$ throughput under a cost budget, allowing both edge and vertex capacities. For multiple sources and sinks this guarantee can leave some demand unrouted.
 
 **Exact demand balance.** [Kyng and Sulser, Theorem 1.1, ICALP 2026](https://doi.org/10.4230/LIPIcs.ICALP.2026.136) obtain the simultaneous length and congestion guarantees on graphs of conductance $\phi$ with unit capacities and unit lengths, in $\widetilde O(m/(\varepsilon\phi))$ work and $\widetilde O(1/(\varepsilon\phi))$ depth. The result here removes the conductance dependence and allows polynomially bounded integral capacities and lengths.
 

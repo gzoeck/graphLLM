@@ -8,7 +8,7 @@ Supporting results for [A.2 · Primal-dual ℓ₂ IPM for exact directed minimum
 
 ## Common hypotheses
 
-Consider the scheduled calls of the [primal-dual ℓ₂ IPM](../01-min-cost-flow.tex), under the input conditions of Sections P1 and D1. The graph has at most $m$ live edges, polynomial conductance range and a polylogarithmic number of dyadic input scales. There are $\operatorname{polylog}(m)$ phases and $\widetilde O(\sqrt m)$ steps in total. At step $t$ within a phase, let $p_t$ be the largest power of two dividing $t$. Each aligned interval of length $h$ closes with $\widetilde O(h^2)$ changes and requested addresses. Decisions may depend on past public outputs.
+Consider the scheduled calls of the [primal-dual ℓ₂ IPM](../01-min-cost-flow.tex), under the input conditions of Sections P1 and D1. The graph has at most $m$ live edges, polynomial conductance range and a polylogarithmic number of dyadic input scales. There are $\mathrm{polylog}(m)$ phases and $\widetilde O(\sqrt m)$ steps in total. At step $t$ within a phase, let $p_t$ be the largest power of two dividing $t$. Each aligned interval of length $h$ closes with $\widetilde O(h^2)$ changes and requested addresses. Decisions may depend on past public outputs.
 
 Let $v$ be the current input vector on edges, $B$ the edge-by-vertex incidence matrix and $W$ the positive diagonal conductance matrix. Put
 
@@ -28,7 +28,7 @@ A^\top x=A^\top v,\qquad
 \|x\|_2\le G\|\Pi v\|_2+\xi\|v\|_2,
 $$
 
-where $G=\operatorname{polylog}(m)$ and $\xi$ may be any prescribed inverse polylogarithm. Thus $W^{1/2}(v-x)$ is a circulation. For the structural correction $c_t$, post-step slack $s^+$ and prescribed sufficiently small inverse-polylogarithmic tolerance $\delta$,
+where $G=\mathrm{polylog}(m)$ and $\xi$ may be any prescribed inverse polylogarithm. Thus $W^{1/2}(v-x)$ is a circulation. For the structural correction $c_t$, post-step slack $s^+$ and prescribed sufficiently small inverse-polylogarithmic tolerance $\delta$,
 
 $$
 B^\top c_t=0,\qquad
@@ -40,7 +40,7 @@ Here $\odot$ denotes coordinatewise multiplication. For $w_e=W_{ee}$, a requeste
 
 ## Theorem D1.1 · Voltage increments
 
-For a prescribed $0<\zeta\le1/32$ with $\zeta^{-1}=\operatorname{polylog}(m)$, the algorithm represents a voltage $\phi$ satisfying
+For a prescribed $0<\zeta\le1/32$ with $\zeta^{-1}=\mathrm{polylog}(m)$, the algorithm represents a voltage $\phi$ satisfying
 
 $$
 \|A\phi-\Pi v\|_2\le\zeta\|v\|_2.

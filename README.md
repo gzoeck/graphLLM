@@ -104,7 +104,7 @@ $$
 
 **The flow meets demand exactly, has congestion at most 1 + ε and is at most (1 + ε) OPT(d) in length.** The area-convex solver and recursive graph construction use $\widetilde O(m/\varepsilon)$ work and $\widetilde O(1/\varepsilon)$ depth in the parallel arithmetic model, excluding the cost of reading isolated vertices.
 
-**Previous bounds.** [Haeupler et al., Theorem 1.1](https://arxiv.org/pdf/2510.20456#page=5) approximate throughput under a cost budget in $m^{1+o(1)}$ work and $m^{o(1)}$ depth for $\varepsilon>1/\operatorname{polylog}(n)$. [Kyng and Sulser, Theorem 1.1](https://doi.org/10.4230/LIPIcs.ICALP.2026.136) achieve exact demand balance and both approximation guarantees on unit-capacity, unit-length graphs of conductance $\phi$ in $\widetilde O(m/(\varepsilon\phi))$ work and $\widetilde O(1/(\varepsilon\phi))$ depth.
+**Previous bounds.** [Haeupler et al., Theorem 1.1](https://arxiv.org/pdf/2510.20456#page=5) approximate throughput under a cost budget in $m^{1+o(1)}$ work and $m^{o(1)}$ depth for $\varepsilon>1/\mathrm{polylog}(n)$. [Kyng and Sulser, Theorem 1.1](https://doi.org/10.4230/LIPIcs.ICALP.2026.136) achieve exact demand balance and both approximation guarantees on unit-capacity, unit-length graphs of conductance $\phi$ in $\widetilde O(m/(\varepsilon\phi))$ work and $\widetilde O(1/(\varepsilon\phi))$ depth.
 
 ## [D · Oblivious routing via Laplacian solves](oblivious-routing/README.md)
 
@@ -134,7 +134,7 @@ Our **elementary, self-contained proof** fits in just three pages, including the
 
 [Moitra’s Open Question 2](https://people.csail.mit.edu/moitra/docs/sicomp-moitra.pdf#page=24) asks whether adding $k^{O(1)}$ nonterminals can improve the approximation of terminal cuts. The draft addresses a stronger requirement.
 
-**Can every $k$-terminal graph be compressed to $\operatorname{poly}(k,1/\varepsilon)$ vertices while preserving every terminal minimum cut within a factor $1+\varepsilon$?** [Chen et al., Section 4.2.1](https://arxiv.org/pdf/2005.02368#page=24) and [Liu, Section 1](https://arxiv.org/pdf/2011.15101#page=2) pose this question. The draft gives a **negative answer**, even allowing polynomial dependence on $\log n$ and arbitrary Steiner vertices.
+**Can every $k$-terminal graph be compressed to $\mathrm{poly}(k,1/\varepsilon)$ vertices while preserving every terminal minimum cut within a factor $1+\varepsilon$?** [Chen et al., Section 4.2.1](https://arxiv.org/pdf/2005.02368#page=24) and [Liu, Section 1](https://arxiv.org/pdf/2011.15101#page=2) pose this question. The draft gives a **negative answer**, even allowing polynomial dependence on $\log n$ and arbitrary Steiner vertices.
 
 The first family requires $2^{\Omega(\sqrt{k})}$ Steiner vertices at error $\Theta(k^{-5/2})$. The second has $m$ vertices, $m$ edges and $\lfloor m^c\rfloor$ terminals for fixed $0<c<1$. At two-sided error $\Theta((\log m)^{-6})$, both the vertex and edge lower bounds are $\Omega(m/\log^2 m)$ for weighted inputs and $\Omega(m/\log^4 m)$ for unweighted inputs. [The theorem note](vertex-sparsifiers/README.md) derives the corresponding multicommodity-flow bounds. Both constructions use vanishing error and leave the fixed-error case open.
 

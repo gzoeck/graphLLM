@@ -7,7 +7,7 @@ Supporting results for [A.2 · Primal-dual ℓ₂ IPM for exact directed minimum
 For a weighted graph Laplacian $L$ and terminal set $T$, define the terminal Schur complement by
 
 $$
-x^\top \operatorname{Schur}(L,T)x
+x^\top\,\mathrm{Schur}(L,T)x
 =\min_{y:\,y|_T=x} y^\top Ly .
 $$
 
@@ -18,14 +18,14 @@ Let $m$ bound the global input size. Start with an undirected graph with $M$ edg
 Each batch may depend on all preceding outputs. For any fixed $q>0$, with probability at least $1-m^{-q}$ simultaneously over polynomially many batches, each version admits a maintained nonnegatively weighted terminal graph $H$ satisfying
 
 $$
-(1-\varepsilon)\operatorname{Schur}(L,T)
+(1-\varepsilon)\,\mathrm{Schur}(L,T)
 \preceq L_H\preceq
-(1+\varepsilon)\operatorname{Schur}(L,T).
+(1+\varepsilon)\,\mathrm{Schur}(L,T).
 $$
 
 Here $L$ is the current Laplacian, $T$ includes the auxiliary terminals, and $\preceq$ is the positive semidefinite order. The graph has $\widetilde O_\varepsilon(M/h)$ edges and vertices. A batch of $b\ge1$ events changes $\widetilde O_\varepsilon(b)$ edge or vertex records relative to its parent. These bounds hide powers of $\log m$ and $\varepsilon^{-1}$.
 
-For $P=\operatorname{poly}(h,\varepsilon^{-1},\log m)$, local initialization costs $O(MP)$ work and a batch costs $O(bP)$ work and $O(P)$ depth. The confidence amplification in Lemma A1.1 is charged separately across all calls at a step.
+For $P=\mathrm{poly}(h,\varepsilon^{-1},\log m)$, local initialization costs $O(MP)$ work and a batch costs $O(bP)$ work and $O(P)$ depth. The confidence amplification in Lemma A1.1 is charged separately across all calls at a step.
 
 ## Supporting lemmas from [Shared tools for adaptive graph algorithms](../05-adaptive-tools.tex) · [PDF](../05-adaptive-tools.pdf)
 
@@ -35,12 +35,12 @@ For $P=\operatorname{poly}(h,\varepsilon^{-1},\log m)$, local initialization cos
 
 $$
 \sum_p \nu(p)\,W^{-1/2}\chi_p\chi_p^\top W^{-1/2}
-=\operatorname{proj}_{\ker(A_F^\top)} .
+=\mathrm{proj}_{\ker(A_F^\top)} .
 $$
 
 The sum ranges over all starting terminals and excursions. Here $A_F$ consists of the columns indexed by $F$ and the right side is the orthogonal projector.
 
-**Lemma A4.1 · Parallel pruning.** Let the initial unweighted parts have conductance at least $\varphi>0$, and let $D\ge1$ bound the polylogarithmic version depth. Given the certificates of Section A4, a batch of $b$ deletions permits refinement separating $O(bD/\varphi)$ initial degree volume and creating $\widetilde O(b)$ new crossing edges. Work is $b\operatorname{poly}(\varphi^{-1},\log m,D)$ and depth is $\operatorname{poly}(\varphi^{-1},\log m,D)$.
+**Lemma A4.1 · Parallel pruning.** Let the initial unweighted parts have conductance at least $\varphi>0$, and let $D\ge1$ bound the polylogarithmic version depth. Given the certificates of Section A4, a batch of $b$ deletions permits refinement separating $O(bD/\varphi)$ initial degree volume and creating $\widetilde O(b)$ new crossing edges. Work is $b\,\mathrm{poly}(\varphi^{-1},\log m,D)$ and depth is $\mathrm{poly}(\varphi^{-1},\log m,D)$.
 
 ## Fully dynamic queries
 

@@ -33,7 +33,7 @@ The [family A overview](../README.md) compares this implementation with the [anc
 Let $A=W^{1/2}B$ be the weighted incidence matrix for the current positive diagonal weights $W$, let $v\ne0$ be the scaled gradient in Section I3, and let $\zeta$ be the voltage tolerance specified in Section I1. Under the current and voltage guarantees, the selected direction $q$ satisfies
 
 $$
-q\in\ker(A^\top)\cup\operatorname{im}(A),\qquad
+q\in\ker(A^\top)\cup\mathrm{im}(A),\qquad
 \|q\|_2\le1,\qquad v^\top q\ge\zeta\|v\|_2.
 $$
 
