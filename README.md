@@ -91,6 +91,8 @@ $$
 
 For fixed $0<\beta<1/10$ and $(\log(2n))^{-\beta}\le\varepsilon\le1$, all answers are simultaneously correct with high probability over polynomially many operations on polylogarithmic-bit inputs. An adaptive adversary may choose each operation from all previous answers. Infeasible demands have infinite energy.
 
+The fully dynamic result builds on [*Incremental All-Pairs Effective Resistance in Almost-Linear Time*](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/background/energy/references/839-2.pdf), [STOC 2027 submission 839](https://sigact-stoc.github.io/stoc2027/) by Goranci, Kyng, Probst Gutenberg, Zhao and Zöcklein. Their insertion-only result gives amortized bounds against an oblivious adversary.
+
 ## D · Approximate undirected minimum-cost flow
 
 [PDF](approximate-min-cost-flow/area-polylog-flow.pdf) · [`area-polylog-flow.tex`](approximate-min-cost-flow/area-polylog-flow.tex)
@@ -111,6 +113,8 @@ Demand balance is exact. The two multiplicative allowances apply to edge congest
 ### [F.01 · Counterexamples for cut and flow vertex sparsifiers](vertex-sparsifiers/README.md)
 
 [PDF](vertex-sparsifiers/terminal-cut-counterexamples.pdf) · [`terminal-cut-counterexamples.tex`](vertex-sparsifiers/terminal-cut-counterexamples.tex)
+
+[Moitra’s Open Question 2](https://people.csail.mit.edu/moitra/docs/sicomp-moitra.pdf#page=24) asks whether adding $k^{O(1)}$ nonterminals can improve the approximation of terminal cuts. The draft addresses a stronger requirement.
 
 **Can every $k$-terminal graph be compressed to $\operatorname{poly}(k,1/\varepsilon)$ vertices while preserving every terminal minimum cut within a factor $1+\varepsilon$?** [Chen et al., Section 4.2.1](https://arxiv.org/pdf/2005.02368#page=24) and [Liu, Section 1](https://arxiv.org/pdf/2011.15101#page=2) pose this question. The draft gives a **negative answer**, even allowing polynomial dependence on $\log n$ and arbitrary Steiner vertices.
 

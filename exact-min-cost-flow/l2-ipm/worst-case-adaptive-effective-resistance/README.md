@@ -4,6 +4,16 @@
 
 **Each edge insertion, deletion and query takes $n^{o(1)}$ worst-case time.** The data structure gives a $(1+\varepsilon)$ approximation against an adaptive adversary that can choose the next operation after seeing every previous answer. Theorem 1.1 treats effective resistance. The final paragraph of Section 4 extends the same bounds to electrical energy for sparse demands.
 
+## From incremental to fully dynamic effective resistance
+
+This result builds on [*Incremental All-Pairs Effective Resistance in Almost-Linear Time*](background/energy/references/839-2.pdf) by Gramoz Goranci, Rasmus Kyng, Maximilian Probst Gutenberg, Yibin Zhao and Gernot Zöcklein, [STOC 2027 submission 839](https://sigact-stoc.github.io/stoc2027/).
+
+Their Theorem 1.1 starts with an empty graph and assumes a polynomially bounded conductance ratio. For inverse-polylogarithmic accuracy and a polynomial-length sequence fixed by an oblivious adversary, the amortized time per insertion or query is $n^{o(1)}$.
+
+The [adaptive Schur-complement construction](manuscripts/adaptive-schur-arbitrary-k.tex) uses the random-walk hitting sets described in Definition 3.9 and Lemma 3.11 of that submission, together with the walk-sampling methods of Section 5. The hitting sets control how many distinct vertices a walk visits before reaching a terminal.
+
+The fully dynamic result adds deletions, allows the adversary to use previous answers, and bounds the time of each operation in the worst case. The theorem below specifies its accuracy range.
+
 ## Problem
 
 Let $G=(V,E)$ be an undirected multigraph on $n$ named vertices with positive conductances $w_e$. Orient the edges arbitrarily, let $B$ be the vertex-by-edge incidence matrix and define

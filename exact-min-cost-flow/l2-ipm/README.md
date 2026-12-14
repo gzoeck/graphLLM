@@ -45,6 +45,8 @@ As part of the work on the standard $\ell_2$ IPM, we also obtain a [fully dynami
 
 It supports edge insertions and deletions, $(1+\varepsilon)$-approximate effective resistance between any pair, and $(1+\varepsilon)$-approximate minimum electrical energy for demands of polylogarithmic support. All answers are valid simultaneously with high probability, even when later operations depend on earlier answers. The [eight-page proof](worst-case-adaptive-effective-resistance/worst-case-adaptive-effective-resistance.pdf) specifies the precision and operation limits in Theorem 1.1 and extends the result to sparse demands in Section 4.
 
+The fully dynamic result builds on [*Incremental All-Pairs Effective Resistance in Almost-Linear Time*](worst-case-adaptive-effective-resistance/background/energy/references/839-2.pdf), the STOC 2027 submission by Goranci, Kyng, Probst Gutenberg, Zhao and Zöcklein.
+
 ## Supporting results for the IPM
 
 Theorem I1.1 reduces the optimization problem to the [current and voltage guarantees](currents-and-voltages/README.md). Both constructions use the [adaptive graph results](adaptive-graph-algorithms/README.md). Section I5 establishes their joint use along the interior-point trajectory.
