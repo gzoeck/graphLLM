@@ -4,7 +4,7 @@
 
 The standard $\ell_2$ interior-point method (IPM) uses adaptive data structures to maintain primal currents and dual voltages. At each step a scalar test chooses between a current update and a voltage update.
 
-> **Development history.** This result grew out of many months of iterative collaboration with Astra 6 and Astra 6.2. Astra 6.3 completed the remaining steps of the proof.
+> **Development history.** This result grew out of a month-long collaboration between human researchers, Astra 6 and Astra 6.2. Astra 6.3 completed the remaining steps of the proof.
 
 ## Theorem I1.2 · Exact minimum-cost flow or infeasibility certificate
 

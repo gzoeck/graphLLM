@@ -4,6 +4,8 @@
 
 **Each edge insertion, deletion and query takes $n^{o(1)}$ worst-case time.** The data structure gives a $(1+\varepsilon)$ approximation against an adaptive adversary that can choose the next operation after seeing every previous answer. Theorem 1.1 treats effective resistance. The final paragraph of Section 4 extends the same bounds to electrical energy for sparse demands.
 
+> **Development history.** This result grew out of the same month-long collaboration between human researchers and Astra that produced the [ℓ₂ IPM for exact minimum-cost flow](../README.md).
+
 ## From incremental to fully dynamic effective resistance
 
 This result builds on [*Incremental All-Pairs Effective Resistance in Almost-Linear Time*](background/energy/references/839-2.pdf) by Gramoz Goranci, Rasmus Kyng, Maximilian Probst Gutenberg, Yibin Zhao and Gernot Zöcklein, [STOC 2027 submission 839](https://sigact-stoc.github.io/stoc2027/).

@@ -1,5 +1,7 @@
 # Graph algorithms
 
+> **Development history.** Astra 6.3 obtained each result presented here in one shot, with two exceptions. The [ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
+
 This collection studies routing, flow, spanning trees, matching and the limits of graph compression. Follow each problem link for the theorem claimed in the manuscript, its hypotheses and its computational model. Each section links to the PDFs and TeX sources.
 
 Six papers focus on **exact directed minimum-cost flow**. They propose two algorithms that achieve $\widetilde O(m)$ work and $\widetilde O(\sqrt m)$ depth for polynomially bounded integral data with $n=O(m)$. The [novel anchored interior-point method](exact-min-cost-flow/anchored-ipm/README.md) uses static congestion approximators and parallel Laplacian solves, with no advanced dynamic graph data structures. The [ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md) uses adaptive data structures for currents and voltages. Exact maximum flow follows from either result.
