@@ -1,0 +1,1332 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1.06in,vmargin=1in,headheight=15pt,headsep=16pt,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{17334D}
+\definecolor{accent}{HTML}{00675F}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Electrical oblivious routing for minimum-cost transshipment},
+  pdfsubject={Linear l1 routing in nearly linear work and polylogarithmic depth}]{hyperref}
+\usepackage{titlesec}
+\titleformat*{\section}{\large\bfseries\color{ink}}
+\titleformat*{\subsection}{\normalsize\bfseries\color{ink}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Electrical \(\ell_1\) oblivious routing}
+\fancyhead[R]{\small\color{ink}Minimum-cost transshipment}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.25em}
+\setlist{itemsep=3pt,topsep=5pt,leftmargin=1.7em}
+\setlength{\emergencystretch}{1.75em}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\op}[1]{\norm{#1}_{2\to 2}}
+\newcommand{\width}[1]{\norm{#1}_{1\to 1}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\powtwo}[1]{\left\lceil #1\right\rceil_{\!2}}
+\newcommand{\res}{\mathcal{R}_{\rm eff}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\tO}{\widetilde O}
+\newcommand{\str}{\mathsf{s}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\footnotesize\sffamily\bfseries\color{accent} RESEARCH DRAFT\quad / \quad GRAPH ALGORITHMS}\\[1.0em]
+{\LARGE\bfseries\color{ink} Electrical \(\ell_1\) oblivious routing\\[0.18em]
+for minimum-cost transshipment\par}
+\vspace{0.7em}
+{\small December 15, 2026}
+\end{center}
+
+\begin{abstract}
+We construct a linear oblivious router for undirected transshipment
+with competitive ratio at most \(2\ln n\), nearly linear work and
+polylogarithmic depth. Given a reference flow, our update keeps its
+coordinates on edges of high electrical stretch and electrically
+reroutes the divergence of the remaining coordinates. A second price
+vector measures how much of the reference flow is exposed to this
+choice. A weighted second-moment inequality pays for the retained
+part and bounds the width of the multiplicative-weights update.
+Starting from a minimum spanning tree, we restore the lengths of
+off-tree edges in stages. The construction uses finite random bits
+and produces a fixed dyadic circuit with exact conservation. We
+include the parallel implementation and a small additive refinement
+of the heat-kernel localization bound.
+\end{abstract}
+
+\section{The routing problem}\label{sec:problem}
+Let \(G=(V,E_G)\) be a connected undirected graph with \(n\ge2\)
+vertices, \(m\) edges and positive edge lengths \(\ell_e\).
+Parallel edges are allowed, and loops can be discarded. Orient the
+edges arbitrarily. Delete the column of a ground vertex \(o\) from
+the edge-by-vertex incidence matrix to obtain \(B\), with positive
+sign at the tail. A demand \(d\in\R^{n-1}\) specifies the net outflow
+at each ungrounded vertex. Balance determines the last coordinate.
+With \(C=\diag(\ell_e)\), the transshipment cost is
+\[
+       \OPT_\ell(d)=\min_{B\trans f=d}\norm{Cf}_1.
+\]
+The router is chosen once. It must work for every subsequent demand.
+
+\begin{theorem}[Linear oblivious routing]\label{thm:main}
+Assume \(m\le n^{O(1)}\) and that the lengths are positive rational
+numbers with \(O(\log n)\)-bit numerators and denominators.
+For any fixed \(a>0\), a randomized algorithm constructs a dyadic
+linear circuit \(R\) with \(B\trans R=I\). With probability at least
+\(1-n^{-a}\), simultaneously for all \(d\in\R^{n-1}\),
+\begin{equation}\label{eq:main}
+            \norm{CRd}_1\le 2\ln n\,\OPT_\ell(d).
+\end{equation}
+On a word PRAM with \(\Theta(\log n)\)-bit words, construction and
+each exact application of \(R\) or \(R\trans\) take \(\tO(m)\) work
+and \(\tO(1)\) depth. Exact evaluation is specified for word-size
+dyadic inputs, with all multiword costs charged.
+\end{theorem}
+
+\begin{theorem}[Short answers]\label{thm:compact}
+The same preprocessing also supports a query returning an exactly
+feasible flow with \(O(\log n)\) bits per coordinate for word-size
+dyadic demands. It obeys \eqref{eq:main} on the same success event,
+with \(\tO(m)\) work and \(\tO(1)\) depth. Preprocessing and this
+query need only a constant number of words per scalar. Rounding
+can make the short-answer function nonlinear.
+\end{theorem}
+
+A word-size dyadic vector has integer numerators and a common binary
+scale \(2^{-b}\), with both the numerator bit lengths and \(b\)
+bounded by fixed multiples of \(\log n\). Integer inputs are included.
+A common positive word-size denominator can also be carried separately
+by applying the algorithm to the numerators. Exact outputs have a
+common scale and at most \(\operatorname{polylog}(n)\) bits per entry.
+The simultaneous guarantee permits demand sequences chosen in response
+to earlier answers. For disconnected graphs, apply the construction
+on each nontrivial component with the failure budget divided among
+components. Demands must balance on each component.
+
+\paragraph{Prior work and discussion.}
+Kyng, Probst Gutenberg and Rieder \cite[Theorem 1.4]{kpr} already
+achieved the asymptotically tight \(O(\log n)\) competitive ratio
+for \(\ell_1\) oblivious routing in nearly linear work and
+polylogarithmic depth using random-shift decompositions.
+We give an alternative construction based on electrical flows
+with an explicit competitive ratio of at most \(2\ln n\).
+Each update keeps the flow on edges of high electrical stretch
+and electrically reroutes the imbalance from the remaining edges.
+
+Goranci, Henzinger, R\"acke, Sachdeva and Sricharan
+\cite[Section 6]{ghrss} analyze electrical stretch via multiplicative
+weights and sketches. Our starting point is the
+\(2\ln n\) localization theorem of Gurel-Gurevich, Nachmias and
+Sachdeva \cite[Theorem 1.3]{ggns}. Appendix~\ref{app:local} retains
+a positive constant of slack in their heat-kernel argument. This
+slack covers the approximation errors in \eqref{eq:main}. The
+solver in Appendix~\ref{app:solver} uses block elimination and
+terminal walks in the spirit of Sachdeva and Zhao \cite{sz}.
+
+\paragraph{Road map.}
+Sections~\ref{sec:idea}--\ref{sec:phase} prove the main performance
+bound in terms of a single electrical response and estimates of
+absolute row or column sums. Section~\ref{sec:bootstrap} constructs
+the initial router and explains how to bound every intermediate
+product. Sections~\ref{sec:bits} and \ref{sec:pram} implement these
+operations and prove both theorems. The two appendices give the
+analytical and numerical ingredients.
+
+\section{Rerouting part of a feasible flow}\label{sec:idea}
+
+Suppose \(R_0\) already routes every demand exactly. Let \(R_q\) be
+a second router, chosen using prices \(q\), and let \(D\) be a
+diagonal matrix of zeros and ones. Starting from \(f=R_0 d\),
+perform the update
+\begin{equation}\label{eq:physical}
+ \boxed{\qquad f'=(I-D)f+R_q B\trans D f .\qquad}
+\end{equation}
+For every edge with \(D_{ee}=0\) we keep its contribution to the
+old flow. The other coordinates are removed, and their net divergence
+is routed in a single call to \(R_q\). The electrical flow \(R_q B\trans Df\) can
+use any edge, including an edge whose original flow was kept. Conservation is exact since
+\[
+       B\trans f'= B\trans(I-D)f+B\trans Df=B\trans f .
+\]
+We choose the mask during preprocessing, independently of the demand.
+
+\subsection{The objective is maximum column stretch}
+Write \(x=Cf\) for a normalized flow and \(A=B\trans C^{-1}\), so
+its cost is \(\norm{x}_1\) and its demand is \(Ax\). For a physical
+router \(R\), its transfer matrix is \(P=CRA\). For any rectangular
+matrix \(M\) write
+\[
+   \str_j(M)=\sum_i|M_{ij}|,\qquad
+   \str(M)=|M|\trans\one,\qquad
+   \width{M}=\max_j\str_j(M).
+\]
+Absolute values of matrices and vectors are entrywise.
+
+\begin{lemma}[Column characterization]\label{lem:columns}
+The competitive ratio of \(R\) equals \(\width{CRA}\).
+\end{lemma}
+\begin{proof}
+For any \(Ax=d\), the router pays
+\(\norm{CRd}_1=\norm{Px}_1\le\width{P}\norm{x}_1\).
+Minimizing over \(x\) gives one direction. For the other, take
+\(d=A\mathbf e_j\). Its optimum is at most one and the router pays
+\(\str_j(P)\). Maximize over \(j\).
+\end{proof}
+
+\subsection{The cancellation behind the update}
+For the moment take \(Q=CR_0A\) and \(E=CR_q A\). Then \(AQ=A\)
+and \(EQ=E\). Since \(C\) and \(D\) commute, the normalized update
+on edge vectors is \(F=I-D+ED\). Its transfer satisfies
+\begin{equation}\label{eq:identity}
+              FQ=E+(I-E)(I-D)Q .
+\end{equation}
+Thus we pay the electrical cost plus an error supported, before
+multiplication by \(I-E\), only on retained coordinates.
+The identity holds for every \(Q\) with \(AQ=A\), including
+products of earlier updates. This observation will also control
+the precision required during preprocessing.
+
+\paragraph{Notation for sizes.}
+Set \(L=\lceil\log_2(8m)\rceil\), \(N=2^L\), and \(K=8L\).
+Write \(\powtwo{x}\) for the smallest power of two at least \(x>0\).
+We use natural logarithms in approximation factors. Every parameter
+that the algorithm evaluates can be chosen using integers, short
+rationals and binary shifts.
+
+\section{The electrical response}\label{sec:electric}
+For positive prices \(q\in\R^m\) let \(D_q=\diag(q)\). Use
+conductances \(w_e=q_e/\ell_e^2\), let \(W=\diag(w)\), and put
+\[
+       \LL=B\trans W B,\qquad
+       \Pi=W^{1/2}B\LL^{-1}B\trans W^{1/2}.
+\]
+Here \(\LL\) is grounded, so it is invertible. The exact electrical
+router is \(R_*=WB\LL^{-1}\). Indeed, \(B\trans R_*=I\) and
+\(W^{-1}R_*d\) is orthogonal to all circulations. This is the
+minimum-energy flow for these conductances. The normalization gives
+\[
+         E_*=CR_*A=D_q^{1/2}\Pi D_q^{-1/2}.
+\]
+In particular, the weighted second moment satisfies
+\begin{equation}\label{eq:moment}
+  \sum_e q_e\str_e(E_*)^2
+   =\norm{|\Pi|\trans\sqrt q}_2^2
+   \le\op{|\Pi|}^2\sum_e q_e .
+\end{equation}
+The price in this identity weights the input column. The symmetry
+of \(\Pi\) is consistent with taking column sums after the diagonal
+change of coordinates.
+
+\begin{lemma}[Localization with slack]\label{lem:loc}
+For every set of positive conductances on a connected loopless graph,
+\[
+       \op{|\Pi|}\le 2\ln n-\frac4{25}\ln(5/4).
+\]
+\end{lemma}
+The proof is in Appendix~\ref{app:local}. The following slightly
+weaker bound allows us to use the same estimates on the fixed circuit
+that will answer queries.
+
+\begin{lemma}[Finite electrical oracle]\label{lem:electrical}
+Suppose the current lengths and prices are positive \(O(L)\)-bit
+rationals between fixed powers of \(N\). Put
+\(\Gamma=2\ln n-1/40\). One can construct a fixed dyadic linear
+circuit \(R_q\) with \(B\trans R_q=I\), for which, with arbitrarily
+high polynomial probability,
+\begin{equation}\label{eq:response}
+          E=CR_q A,\qquad
+          \sum_e q_e\str_e(E)^2\le\Gamma^2\sum_e q_e .
+\end{equation}
+The circuit has \(\tO(m)\) gates, polylogarithmic depth and
+\(O(L)\)-bit multipliers. Its construction uses \(\tO(m)\) work
+and \(\tO(1)\) depth. On the same success event, the absolute
+change at any wire induced by a unit additive change at any earlier
+wire is polynomially bounded, also for the transpose.
+\end{lemma}
+\begin{proof}
+Round each conductance to a positive dyadic of relative error at
+most \(\alpha=N^{-10}\), obtaining \(\widetilde W\). Write
+\(\widetilde q_e=\ell_e^2\widetilde w_e\),
+\(G=\widetilde W^{1/2}B\), \(\widetilde\LL=G\trans G\) and
+\(\widetilde\Pi=G\widetilde\LL^{-1}G\trans\).
+Only the analysis uses square roots. Apply Lemma~\ref{lem:solver}
+in Appendix~\ref{app:solver} to get a fixed dyadic circuit \(Y\)
+satisfying
+\[
+ \norm{G(Y-\widetilde\LL^{-1})d}_2
+        \le N^{-5}\norm{G\widetilde\LL^{-1}d}_2
+               \quad\text{for all }d.
+\]
+Let \(J_w\) be tree routing on a maximum spanning tree under
+\(\widetilde w\). This tree is local to the current electrical
+response. The initialization in Section~\ref{sec:bootstrap} uses
+a separate tree chosen by length. Define
+\begin{equation}\label{eq:electric-repair}
+     f_0=\widetilde W BYd,\qquad
+     R_qd=f_0+J_w(d-B\trans f_0).
+\end{equation}
+The last expression routes exactly for every choice of \(Y\).
+
+To bound the repair put \(J_*=\widetilde W^{-1/2}J_w\). On a tree
+edge \(e\), the coordinate of \(J_*G\trans v\) is a signed sum of
+\(\sqrt{\widetilde w_i/\widetilde w_e}\,v_i\) over edges crossing
+its fundamental cut. Each coefficient has magnitude at most one by
+the maximum spanning tree property. Hence
+\(\op{J_*G\trans}\le m\). For an input \(d=G\trans v\), the
+exact flow in energy coordinates is \(\widetilde\Pi v\), of norm
+at most \(\norm v_2\). In these coordinates the tree repair acts
+on the error by \(I-J_*G\trans\). Consequently
+\[
+ \op{D_{\widetilde q}^{-1/2} E D_{\widetilde q}^{1/2}
+                  -\widetilde\Pi}\le(1+m)N^{-5}.
+\]
+The entrywise absolute value of the error has operator norm at most
+its Frobenius norm, hence at most \(\sqrt m(1+m)N^{-5}\).
+Apply the calculation in \eqref{eq:moment} with \(\widetilde q\)
+and this perturbed matrix. Replacing the prices by \(q\) bounds the
+weighted root mean square stretch by
+\[
+ \sqrt{\frac{1+\alpha}{1-\alpha}}\,
+ \left(2\ln n-\frac4{25}\ln(5/4)+\sqrt m(1+m)N^{-5}\right)
+ \le \Gamma .
+\]
+For example, the two perturbations together cost less than \(1/200\)
+using \(N\ge8m\), \(n\le N\) and \(N\ge8\), whereas
+\((4/25)\ln(5/4)> 3/100\). The remaining assertions follow from
+Lemma~\ref{lem:solver} and the tree operations in
+Section~\ref{sec:pram}. The additional multipliers are short and
+the tree sums have polynomial gains.
+\end{proof}
+
+\section{A bounded-width response from one electrical map}\label{sec:width}
+We give a version that controls several demand-preserving maps
+simultaneously. For a first reading one can take just one block,
+\(Q=CR_0A\). More generally let
+\[
+    Q=[Q_1\ \cdots\ Q_k]\in\R^{m\times r},\qquad r=km,
+    \qquad AQ_h=A,\qquad \width{Q}\le K .
+\]
+A probability vector \(p\) on the \(r\) columns specifies which
+input edges currently matter. Split it into \(m\)-vectors \(p_h\)
+and define the two edge vectors by
+\begin{equation}\label{eq:prices}
+         p^\circ=\sum_{h=1}^k p_h,\qquad
+         b=\frac{|Q|p}{K}.
+\end{equation}
+The first is a probability vector. The second has mass at most one
+because \(\width{Q}\le K\). In particular, \(K b_i\) is the expected
+absolute amount on edge \(i\) when a reference column is chosen
+according to \(p\). This is exactly the quantity that enters the
+error term in \eqref{eq:identity}.
+
+Fix a dyadic \(0<\eta\le1/64\) with \(1/\eta=O(L)\). We use the
+following one-sided estimates, constructed in Section~\ref{sec:bits}.
+\begin{equation}\label{eq:bhat}
+       b_i\le\widehat b_i\le2b_i+1/m .
+\end{equation}
+Set
+\begin{equation}\label{eq:q}
+   q=p^\circ+\eta(\widehat b+\one/m),\quad
+   H=8KL/\eta,\qquad V=2K(2H+1).
+\end{equation}
+In particular \(\eta/m\le q_i\) and \(\norm q_1\le1+4\eta\).
+Construct the circuit in Lemma~\ref{lem:electrical}, let
+\(s=\str(E)\), and obtain estimates \(s_i\le\widehat s_i\le2s_i+1\).
+Use the mask and normalized flow transformation
+\begin{equation}\label{eq:mask}
+     D_{ii}=\mathbf 1_{\{\widehat s_i\le2H+1\}},\qquad
+     F=I-D+ED .
+\end{equation}
+Thus any retained coordinate, with \(D_{ii}=0\), has \(s_i>H\).
+On the other coordinates the electrical stretch is at most \(2H+1\).
+
+\begin{lemma}[One response]\label{lem:width}
+On the stated estimation and electrical events, \(AF=A\), and
+\begin{equation}\label{eq:width}
+    \boxed{\qquad
+       \width{FQ}\le V/2,\qquad
+       p\trans\str(FQ)\le(1+2\eta)\Gamma .
+    \qquad}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Since \(AE=A\), the mask preserves demands. Every column of \(F\)
+is either a unit vector or an electrical column of stretch at most
+\(2H+1\). This gives the first inequality.
+
+For each block \(EQ_h=E\). Apply \eqref{eq:identity} separately
+to the blocks, use the triangle inequality and sum over columns
+with weights \(p\). The first term contributes \((p^\circ)\trans s\).
+In the correction, column \(i\) of \(I-E\) has norm at most \(1+s_i\).
+Consequently
+\begin{align}
+ p\trans\str(FQ)
+   &\le (p^\circ)\trans s+
+                K\sum_{i:D_{ii}=0}b_i(1+s_i) \notag\\
+   &\le (p^\circ)\trans s+\frac{2K}{H}\sum_i b_i s_i^2 .
+                  \label{eq:charge}
+\end{align}
+For the last inequality \(s_i>H\ge1\) on the retained coordinates.
+We now charge both terms to a single quadratic bound. For \(t\ge0\),
+\[
+      t\le\frac{\Gamma}{2}+\frac{t^2}{2\Gamma},
+      \qquad \frac{2K}{H}=\frac{\eta}{4L}
+                    \le\frac{\eta}{2\Gamma}.
+\]
+Using \(p^\circ+\eta b\le q\) and \eqref{eq:response} gives
+\begin{align*}
+ p\trans\str(FQ)
+ &\le \frac{\Gamma}{2}
+       +\frac{1}{2\Gamma}\sum_i(p_i^\circ+\eta b_i)s_i^2\\
+ &\le \frac{\Gamma}{2}+\frac{\Gamma}{2}\norm q_1
+ \le (1+2\eta)\Gamma .
+\end{align*}
+The same prices pay for the electrical part and for the retained
+reference flow. This is why one electrical response suffices.
+\end{proof}
+
+\section{A phase of multiplicative weights}\label{sec:phase}
+During a phase the lengths, the reference \(Q\), and \(\eta\)
+remain fixed. Only the prices and the new responses vary. Define
+\[
+ T=\powtwo{\frac{V\lceil\log_2(2r)\rceil}{\eta^2 L}},
+ \qquad
+ 0<\rho\le\frac{\eta^2 L}{r V},
+\]
+where \(\rho\) is the largest power of two satisfying the inequality.
+Write \(\lceil x\rceil_\rho\) for rounding upward to a multiple of
+\(\rho\). Start with \(p_{1,i}=1/r\). In round \(t\) perform the
+following operations.
+\begin{enumerate}
+ \item At prices \(p_t\), form \(F_t\) by
+ \eqref{eq:prices}--\eqref{eq:mask}. Save its mask and electrical circuit.
+ \item Use fresh probes to estimate \(g_t=\str(F_t Q)\), obtaining
+ \begin{equation}\label{eq:ghat}
+       g_{t,i}\le\widehat g_{t,i}
+           \le (1+\eta)g_{t,i}+\eta .
+ \end{equation}
+ \item Set
+ \begin{equation}\label{eq:mw}
+    u_{t,i}=\left\lceil p_{t,i}
+             (1+\eta\widehat g_{t,i}/V)\right\rceil_\rho ,
+       \qquad p_{t+1,i}=\frac{u_{t,i}}{\sum_j u_{t,j}} .
+ \end{equation}
+\end{enumerate}
+Return the average \(\overline F=T^{-1}\sum_{t=1}^T F_t\).
+The power-of-two count makes the average an exact shift.
+
+\begin{proposition}[One phase]\label{prop:phase}
+Suppose the electrical and estimation guarantees hold throughout.
+Then \(A\overline F=A\) and
+\[
+              \width{\overline F Q}\le\Gamma+16\eta L .
+\]
+\end{proposition}
+\begin{proof}
+The identity is linear in \(F\). By Lemma~\ref{lem:width},
+\(0\le\widehat g_{t,i}\le V\) and
+\[
+  p_t\trans\widehat g_t
+   \le(1+\eta)(1+2\eta)\Gamma+\eta=:G .
+\]
+Upward rounding preserves a lower bound on the numerator of every
+updated probability. It adds at most \(r\rho\) to the denominator.
+Thus
+\[
+ \frac{p_{t+1,i}}{p_{t,i}}
+ \ge \frac{1+\eta\widehat g_{t,i}/V}
+           {1+\eta G/V+r\rho}.
+\]
+Take logarithms, using \(\ln(1+z)\ge(1-\eta/2)z\)
+for \(0\le z\le\eta\) and \(\ln(1+z)\le z\) for \(z\ge0\).
+Sum over \(t\), and use \(p_{T+1,i}\le1\) and \(p_{1,i}=1/r\).
+This yields
+\begin{align*}
+ (1-\eta/2)\frac1T\sum_t g_{t,i}
+    &\le G+\frac{V\ln r}{\eta T}+\frac{r\rho V}{\eta}\\
+    &\le (1+\eta)(1+2\eta)\Gamma+\eta+2\eta L .
+\end{align*}
+Dividing by \(1-\eta/2\) bounds the average by
+\(\Gamma+16\eta L\), since \(\eta\le 1/64\) and
+\(\Gamma\le 2L\). Apply the triangle inequality to each column
+of the average. The argument is deterministic on the stated events.
+\end{proof}
+
+\paragraph{How a phase is applied.}
+In physical units each stored map acts by \eqref{eq:physical}.
+Define
+\begin{equation}\label{eq:avgph}
+   U=\frac1T\sum_{t=1}^T (I-D_t+R_{q_t}B\trans D_t),
+    \qquad \overline F=CUC^{-1}.
+\end{equation}
+If the previous physical router is \(R_0\), the new router is
+\(UR_0\). The query first evaluates \(R_0d\) once, then applies
+all terms of the sum in parallel to this same flow. The transpose
+of a summand sends \(v\) to
+\((I-D_t)v+D_t B R_{q_t}\trans v\). Average these answers before
+applying \(R_0\trans\) once. Neither direction incurs a factor of
+\(T\) in the number of calls to the previous router.
+
+\section{Bootstrapping and intermediate products}\label{sec:bootstrap}
+\subsection{A tree on the initial lengths}
+Let \(\mathcal T\) be a minimum spanning tree under \(\ell\), and
+let \(J_{\mathcal T}\) route demands on this tree. Set
+\(J=\lceil\log_2(2m)\rceil\). In stages \(j=0,\ldots,J\) use
+\[
+   \ell_e^{(j)}=
+       \begin{cases}
+          \ell_e,&e\in\mathcal T,\\
+          2^{J-j}\ell_e,&e\notin\mathcal T ,
+       \end{cases}
+   \qquad C_j=\diag(\ell^{(j)}),\qquad A_j=B\trans C_j^{-1}.
+\]
+In the initial normalized transfer matrix
+\(C_0 J_{\mathcal T}B\trans C_0^{-1}\), each tree column has
+norm one. The column of an off-tree edge \(e\) routes its endpoints
+on the tree with scaling \(1/\ell_e^{(0)}\). Every edge on the
+tree path has original length at most \(\ell_e\), by the tree
+exchange property. Thus its column norm is at most \(m/2^J\le1/2\).
+
+\subsection{Controlling all intervals of phases}\label{sec:intervals}
+A product of \(O(\log n)\) factors of norm \(O(\log n)\) need
+not have polynomial norm. We avoid this loss by bounding the
+products over all intervals as the construction proceeds.
+This is the reason for allowing several blocks in
+Section~\ref{sec:width}.
+
+Work with a list \(\mathcal P_j\) of physical edge-to-edge maps.
+Start with \(\mathcal P_0=(J_{\mathcal T}B\trans)\). At stage
+\(j=1,\ldots,J\), do the following.
+\begin{enumerate}
+ \item Prepend \(I\) to \(\mathcal P_{j-1}\). For every resulting
+ map \(P\), include the block \(C_j P C_j^{-1}\) in the horizontal
+ concatenation \(Q\). Each satisfies \(A_j C_j P C_j^{-1}=A_j\)
+ because \(B\trans P=B\trans\).
+ \item Run Section~\ref{sec:phase} with this \(Q\), using
+ \(\eta=1/64\). Let \(U_j\) be the returned physical update
+ \eqref{eq:avgph}. Replace the list by
+ \[
+      \mathcal P_j=(U_j,\ U_j P\text{ for }P\in\mathcal P_{j-1}
+                                      \text{ in order}).
+ \]
+\end{enumerate}
+No dense block is formed. The largest normalized block norm is exactly
+the induced one-norm of the horizontal concatenation. For any
+preceding block,
+\[
+ C_j P C_j^{-1}
+   =(C_j C_{j-1}^{-1})(C_{j-1}P C_{j-1}^{-1})(C_{j-1} C_j^{-1}).
+\]
+The outer diagonal factors have norms at most one and two.
+Consequently an old bound of \(4L\) suffices for the hypothesis
+\(\width{Q}\le K=8L\), also after prepending the identity.
+Proposition~\ref{prop:phase} restores the bound \(4L\), since
+\(\Gamma+16L/64\le 4L\). Induction starts at the tree.
+
+\subsection{The final phase}
+At \(j=J+1\), leave \(C_{J+1}=C_J=C\) and run the same procedure
+with
+\[
+      \eta=\frac{1}{\powtwo{4096L}}.
+\]
+The last block of \(\mathcal P_{J+1}\) is \(RB\trans\), where
+\begin{equation}\label{eq:router}
+             R=U_{J+1}U_J\cdots U_1 J_{\mathcal T}.
+\end{equation}
+Every factor \(U_j\) preserves divergence. By the final phase
+guarantee and Lemma~\ref{lem:columns},
+\begin{equation}\label{eq:slack}
+   B\trans R=I,\qquad
+   \width{CRB\trans C^{-1}}
+       \le \Gamma+16\eta L
+       \le 2\ln n-1/50.
+\end{equation}
+We reserve the last constant of slack for rounding short answers.
+The construction uses only \(L\) and dyadic parameters. The
+quantity \(\Gamma\) appears only in the proof.
+
+\paragraph{Consequences for work and precision.}
+For each completed stage \(j\) and \(1\le h\le j\), the product
+\(U_j\cdots U_h\) is itself a member of \(\mathcal P_j\).
+Therefore
+\begin{equation}\label{eq:interval}
+  \width{C_j U_j\cdots U_h C_j^{-1}}\le4L,\qquad
+  \width{U_j\cdots U_h}\le 4L\,
+          \frac{\max_e\ell_e^{(j)}}{\min_e\ell_e^{(j)}}=N^{O(1)} .
+\end{equation}
+An interval can be long without amplifying local errors by more
+than a polynomial. The list has only \(O(L)\) blocks. Each block
+is given by a range of indices in the stored sequence of updates.
+For example, a product of a horizontal concatenation with a vector
+is a sum of the separate block products with the pieces of the
+vector. One may apply the blocks separately, using only a
+polylogarithmic overhead.
+
+There are \(r=O(mL)\) columns per phase. Equations~\eqref{eq:q}
+and the choice of \(T\) give \(V=O(L^3/\eta)\) and
+\(T=O(L^3/\eta^3)\). Thus all coarse phases together store
+\(O(L^4)\) electrical circuits and the accurate phase stores
+\(O(L^6)\). In particular, the number of circuits in a query is
+the sum of the round counts.
+
+\section{Finite arithmetic and simultaneous accuracy}\label{sec:bits}
+
+We now implement the estimates used to choose masks and update
+weights. All probes of a given map refer to the same fixed circuit.
+We compare each measurement to the true column or row sums of the
+map selected by the algorithm up to that point. This comparison
+does not require approximating a trajectory of exact-real prices.
+
+\subsection{One-sided estimates by finite Cauchy probes}
+\begin{lemma}[Absolute row sums]\label{lem:sketch}
+Let \(M_0\) be a fixed matrix of polynomial dimensions and polynomial
+absolute row sums. Suppose its application to polynomially bounded
+inputs can be computed to any fixed inverse-polynomial absolute
+error. For \(0<\xi\le1\) with \(\xi^{-1}=\operatorname{polylog}N\)
+and any prescribed inverse-polynomial \(\tau>0\), we can obtain,
+with failure probability at most \(N^{-c}\),
+\[
+            y_i\le\widehat y_i\le(1+\xi)y_i+\tau,
+              \qquad y=|M_0|\one .
+\]
+This uses \(O_c(L/\xi^2)\) applications, finite random words and
+polylogarithmic additional work per coordinate. All the applications
+in a single estimate can run in parallel.
+\end{lemma}
+\begin{proof}
+For a vector \(z\) of independent standard Cauchy random variables,
+the \(i\)-th coordinate of \(M_0z\) is Cauchy with scale \(y_i\).
+This follows by multiplying the characteristic functions
+\(\exp(-|t|)\). For a nonzero row, divide its absolute output by
+\(y_i\). The resulting distribution has cumulative distribution
+function \(2\arctan(x)/\pi\) for \(x\ge0\), with median one and
+density bounded below in a fixed neighborhood of one.
+Set \(v=\xi/8\). By binomial concentration the median \(t_i\)
+of an odd number \(k=O_c(L/\xi^2)\) of independent absolute
+outputs lies in \([(1-v)y_i,(1+v)y_i]\) simultaneously for all
+rows with the desired probability. Zero rows have \(t_i=0\).
+Independence among rows is unnecessary.
+
+To simulate the probes, sample a point in the square \([-1,1]^2\)
+and accept it in the unit disk. The ratio of its coordinates given
+acceptance is standard Cauchy by rotation invariance. Couple each
+continuous draw to the midpoint of its cell on a square grid of
+binary mesh \(h=N^{-c_1}\), sampling just the midpoint in the
+algorithm. A decision changes only within an \(O(h)\) boundary
+strip, whose probability is \(O(h)\). Acceptances have constant
+probability. Cap rejection at \(O_c(L)\) trials per draw. For
+a continuous accepted point, the denominator has magnitude less
+than \(N^{-c_2}\) with probability \(O(N^{-c_2})\).
+Outside these exceptions the ratio changes by \(O(h N^{2c_2})\).
+Choose \(c_2\) sufficiently large and then \(c_1\) larger. A union
+bound handles all samples, including caps. Neither the disk test
+nor sampling the midpoints requires any real arithmetic.
+
+Round the simulated ratios to a sufficiently fine dyadic grid.
+By the row-sum assumption and the application accuracy, we may
+make the error in every output at most \(\tau/16\). Taking absolute
+values and medians does not increase this error in maximum norm.
+For the resulting median \(\widetilde t_i\), return
+\((\widetilde t_i+\tau/16)/(1-v)\) rounded upward on a dyadic
+mesh at most \(\tau/4\). This quantity is at least \(y_i\) and at
+most \((1+\xi)y_i+\tau\), since \((1+v)/(1-v)\le1+\xi\).
+We may use dyadic \(\xi\) and a smaller dyadic \(\tau\) throughout.
+All random inputs and all retained outputs use \(O(L)\) bits.
+\end{proof}
+
+The following table lists the three uses. The parameters may be
+rounded down to powers of two.
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Quantity & Matrix \(M_0\) & \(\xi\) & \(\tau\)\\
+\midrule
+\(b\) in \eqref{eq:prices} & \(Q\diag(p)/K\) & \(1\) & \(1/m\)\\
+\(s\) in \eqref{eq:mask} & \(E\trans\) & \(1\) & \(1\)\\
+\(g_t\) in \eqref{eq:ghat} & \((F_t Q)\trans\) & \(\eta\) & \(\eta\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first matrix has row sums in absolute value at most one. In
+the second case \eqref{eq:response} and \(q_i\ge\eta/m\) bound
+every row sum by \(\Gamma\sqrt{m(1+4\eta)/\eta}\).
+The third bound is \(V/2\) by Lemma~\ref{lem:width}. We use fresh
+bits for each of the three measurements.
+
+\subsection{Bounds on prices and internal values}
+Every \(u_{t,i}\) in \eqref{eq:mw} is on the same grid. Its sum is
+at least one and at most \(1+\eta+r\rho\), since
+\(\widehat g_{t,i}\le V\). Thus all probabilities \(p_{t+1,i}\)
+have a common denominator with \(O(L)\) bits. The same holds for
+the sums defining \(p^\circ\). The rounded \(\widehat b_i\) are
+dyadic. Consequently \(q_i\), \(w_i\) and the expressions in
+\eqref{eq:mw} before rounding are rational numbers of \(O(L)\) bits.
+All these bounds are uniform over the rounds, since each round
+writes new grid values. No denominator contains a product of past
+normalization factors.
+
+\begin{lemma}[Stability of the stored maps]\label{lem:gains}
+On successful prefixes, the three matrix applications in the table
+can be performed on polynomially bounded inputs to any fixed
+inverse-polynomial absolute accuracy with \(O(L)\) bits per
+scalar. The same holds for the final router and its transpose.
+\end{lemma}
+\begin{proof}
+For a linear circuit, the coefficient transmitting a unit additive
+perturbation at one wire to any downstream wire is the signed sum
+of products along paths between them. Call its absolute value
+the gain. We exhibit polynomial bounds on these gains.
+
+The local electrical circuits have polynomial gains by
+Lemma~\ref{lem:electrical}. Each \(U_j\) in \eqref{eq:avgph}
+has only parallel branches of this kind followed by averaging.
+Partial sums, incidence operations and masks in one stage therefore
+also have polynomial gains. Between a partial first stage and a
+partial last stage of any circuit path, the entire sequence of
+complete stages acts by one interval product in \eqref{eq:interval}.
+All entries of this product are polynomially bounded, uniformly in
+the length of the interval. Composing with the two partial stages
+preserves the polynomial bound. In a probe of \(Q\) we can compute
+the \(O(L)\) blocks separately and add. A new response being
+measured adds only one local map to previously completed stages.
+The current length matrices and their inverses, as well as the
+price scalings, have polynomial entries.
+
+Use explicit binary sums and copy gates. The transpose is implemented
+by reversing the linear circuit, interchanging addition and copying
+and preserving scalar multiplications. Each pair of corresponding
+wires has the same signed sum of path products in reverse order.
+This proves the bound for both orientations. These gains refer to the exact linear circuits underlying the
+computations.
+
+Round each operation, including external rational scalings, to
+a mesh \(N^{-c_3}\). The effect of each rounding is an additive
+perturbation of size at most one mesh unit. There are polynomially
+many gates with polynomial gains, so for sufficiently large fixed
+\(c_3\) their total effect is below the requested tolerance. The
+same argument bounds intermediate magnitudes by a polynomial for
+polynomial inputs. Thus a fixed \(O(L)\)-bit format suffices.
+\end{proof}
+
+\paragraph{Order of the probability argument.}
+At the beginning of a phase all earlier intervals are controlled.
+A price probe uses only those earlier maps. Its successful estimate
+bounds the new conductances before the solver is constructed.
+The electrical estimate uses the newly fixed solver before clipping.
+The width lemma then applies to the third probe. Finally the
+deterministic phase guarantee proves the next interval bounds.
+This induction conditions only on the past at each call. It uses
+no independence between a final mask and probes that helped choose
+that mask.
+
+There are polynomially many random experiments. For any fixed \(a\)
+we choose each internal failure exponent large enough that a union
+bound on the first failed experiment gives total failure probability
+at most \(n^{-a}\). Cap the lengths of all random loops, array sizes,
+input parameters and numerical formats at the bounds proved here
+and in Appendix~\ref{app:solver}. Where an unknown quantity enters
+a cap, use its fixed a priori upper bound. On detected failure return
+\(J_{\mathcal T}\) as the whole router. Inaccurate undetected samples
+are counted in the failure probability. All circuit choices of the
+prescribed form, even those made on bad samples, preserve conservation
+by \eqref{eq:electric-repair} and \eqref{eq:physical}.
+
+\section{Parallel work, depth and outputs}\label{sec:pram}
+
+We use a randomized concurrent-read, exclusive-write PRAM with
+\(\Theta(\log n)\)-bit words. A word can address polynomially many
+cells. Standard word arithmetic, shifts, comparisons, integer division
+and generation of a uniform random word have constant cost. A
+constant number of words per scalar changes costs by a constant.
+Longer numbers are arrays, and work on those arrays is charged.
+The notation \(\tO\) hides powers of \(\log n\), with fixed
+constants depending on the input and failure exponents.
+
+\subsection{Parallel primitives}
+All sums, products of sparse incidence matrices with vectors, and
+prefix sums use balanced reductions. A list of \(M\le N^{O(1)}\)
+records can be sorted in \(O(M\log^2(2M))\) work and
+\(O(\log^2(2M))\) depth by parallel merge sort. At a merge, break
+ties by unique indices and binary search the other sorted half for
+each rank. Sorted records with a common key then support grouped
+reductions and prefix sums in polylogarithmic depth. In particular
+a sparse matrix and its transpose can be applied without conflicting
+writes by grouping contributions by output index.
+
+For a spanning tree, fix a strict edge order refining the desired
+weight order. In one contraction round each current component selects
+its best edge leaving it. These edges are safe by the cut property
+with the fixed tie breaking. The directed choices have no cycle of
+length greater than two, since such a cycle would give a strict
+improvement of the edge order at every step. Break mutual choices
+at one endpoint to form rooted trees. Pointer doubling identifies
+each new component, and the number of nonisolated components drops
+by at least a factor two. Sorting by current labels and reducing
+each group implements a round in \(\tO(m)\) work and \(\tO(1)\)
+depth. After \(O(L)\) rounds this also tests connectivity. The
+procedure works for either weight order.
+
+For a fixed tree the flow on any oriented tree edge is a signed sum
+of demands in the subtree below it. To obtain the subtree intervals,
+order the neighbors at every vertex cyclically and direct each dart
+\(uv\) to the dart leaving \(v\) immediately after \(vu\). On a tree
+this is a single Euler tour, as one sees by deleting leaves and
+reinserting their two darts. Cut the tour at the ground vertex.
+Pointer doubling computes ranks in this list. The first traversal
+of each edge goes away from the root, and the first visits to a
+subtree are consecutive. Thus interval sums in first-visit order
+implement the tree router. The reversed circuit implements its
+transpose within the same bounds. Once the order is computed, the tree application and its transpose
+are linear circuits of polylogarithmic depth with polynomial gains.
+The circuit uses only subset sums and differences of two such sums.
+
+\subsection{Assembly and exact evaluation}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The solver lemma and the preceding primitives construct each local
+electrical response in \(\tO(m)\) work and \(\tO(1)\) depth.
+There are \(O(L^6)\) rounds in total. In a round there are three
+groups of estimates, each with a polylogarithmic number of probes
+by Lemma~\ref{lem:sketch}. The reference has \(O(L)\) blocks,
+each given by a product of \(O(L)\) completed updates. Each update
+is an average of at most \(O(L^6)\) stored local maps acting on the
+same input. Applying the reference thus costs \(\tO(m)\) work
+and \(\tO(1)\) depth, even by recomputing the separate blocks.
+The same is true for its transpose. All stages and rounds may be
+scheduled sequentially, with all independent electrical terms of
+a completed update applied in parallel. Lemma~\ref{lem:gains}
+and \eqref{eq:mw} allow a constant number of words per scalar
+throughout preprocessing. This proves the work and depth bounds
+for construction. The caps make these bounds hold even on failure.
+
+The stored physical circuit \eqref{eq:router} has \(\tO(m)\)
+gates with polylogarithmic depth. Its only flow multipliers are
+\(O(L)\)-bit dyadics. All rational scalings by lengths or prices
+occur externally in probes or in the selection of dyadic coefficients.
+On any path the binary denominator exponent increases additively
+under multiplications. Addition takes the maximum of the two
+exponents. Thus polylogarithmically many fractional bits suffice
+for exact evaluation. A circuit of binary fan-in increases integer
+bit lengths by at most \(O(L)\) per layer, even using worst-case
+absolute values. The same argument works for the reversed circuit
+with explicit copies. All operands therefore have at most
+polylogarithmically many words. Digit-by-digit operations, even
+scheduled serially within each gate, preserve \(\tO(m)\) total
+work and \(\tO(1)\) depth. There is no rounding of the mathematical
+linear map in this mode.
+
+The success probability follows from Section~\ref{sec:bits}.
+Exact feasibility and the simultaneous ratio follow from
+\eqref{eq:slack} and Lemma~\ref{lem:columns}.
+\end{proof}
+
+\subsection{A short exactly feasible flow}
+\begin{proof}[Proof of Theorem~\ref{thm:compact}]
+For zero demand output zero. Otherwise use Lemma~\ref{lem:gains}
+and final dyadic rounding to compute \(\widehat f\) with
+\(\norm{\widehat f-Rd}_\infty\le\tau\), where
+\(\tau=N^{-c_4}\) for a sufficiently large fixed integer \(c_4\).
+Return
+\[
+           f=\widehat f+J_{\mathcal T}(d-B\trans\widehat f).
+\]
+Use the common binary scale of \(d\) and \(\widehat f\) for the
+residual and tree sum. With \(O(L)\) extra bits for all sums, the
+correction is exact. The result satisfies \(B\trans f=d\).
+Use tree routing on overflow, which cannot occur on the success
+event for the chosen format.
+
+Writing \(e=\widehat f-Rd\) gives
+\(f-Rd=e-J_{\mathcal T}B\trans e\). Every corrected tree coordinate
+is a sum over a cut, so \(\norm{f-Rd}_\infty\le(m+1)\tau\).
+A nonzero demand on grid \(2^{-b}\) satisfies
+\[
+       \OPT_\ell(d)\ge \tfrac12\min_e\ell_e\,\norm{d}_1
+                    \ge \tfrac12\min_e\ell_e\,2^{-b},
+\]
+because \(\norm{B\trans x}_1\le2\norm{x}_1\). Choose \(c_4\) so
+\[
+     \frac{2^{b+1}(m+1)\tau\sum_e\ell_e}{\min_e\ell_e}
+                     \le 1/50 .
+\]
+The input bounds allow a single such constant for all allowed
+demands and graphs. The added weighted cost is at most
+\(\OPT_\ell(d)/50\), which fits the slack in \eqref{eq:slack}.
+This proves the claim with the same parallel bounds.
+\end{proof}
+
+\appendix
+\section{Heat-kernel proof of the localization estimate}\label{app:local}
+This appendix proves Lemma~\ref{lem:loc}. We use the heat-kernel
+argument of Gurel-Gurevich, Nachmias and Sachdeva \cite{ggns},
+keeping a deficit during the initial part of the diffusion.
+
+Let \(B_{\rm f}\) be the full incidence matrix, \(G=W^{1/2}B_{\rm f}\)
+and \(L_{\rm f}=G\trans G\). Adding the omitted column leaves the
+column space unchanged, so \(\Pi\) projects orthogonally onto
+\(\operatorname{im}G\). Fix a test vector \(a>0\) on edges with
+\(\norm a_2=1\), and set
+\[
+    \mu_i=\tfrac12\sum_{e\ni i} a_e^2,\qquad M=\diag(\mu).
+\]
+The graph has no loops. Thus \(\mu\) is a probability measure with
+\(0<\mu_i\le1/2\). For \(t\ge0\), define
+\[
+ H_t=e^{-tM^{-1}L_{\rm f}}M^{-1}
+   =M^{-1/2}e^{-tM^{-1/2}L_{\rm f}M^{-1/2}}M^{-1/2}.
+\]
+It is symmetric and \(H_{2t}=H_t M H_t\). For \(Z=GM^{-1/2}\),
+the integral of \(Z e^{-tZ\trans Z}Z\trans\) from zero to infinity
+equals \(\Pi\). Indeed each positive singular value \(\sigma\)
+contributes \(\int_0^\infty \sigma^2 e^{-t\sigma^2}\dd t=1\).
+Since \(G H_t G\trans=Z e^{-tZ\trans Z}Z\trans\), rescaling
+time by two and expanding \(M\) in \(H_{2t}=H_t M H_t\) gives
+\[
+  \Pi=2\sum_v\mu_v\int_0^\infty g_v(t)g_v(t)\trans\,\dd t,
+          \qquad g_v(t)=GH_t\mathbf e_v .
+\]
+Taking entrywise absolute values and testing on \(a\) yields
+\begin{equation}\label{eq:heat}
+   a\trans|\Pi|a\le 2\sum_v\mu_v\int_0^\infty X_v(t)^2\,\dd t,\qquad
+   X_v(t)=\sum_e a_e\left|(G H_t\mathbf e_v)_e\right|.
+\end{equation}
+
+Fix \(v\), and write \(h=H_t\mathbf e_v\).
+It solves \(M h'=-L_{\rm f}h\), with \(h(0)=\mathbf e_v/\mu_v\).
+It has \(\sum_i\mu_i h_i=1\), satisfies \(0<h_i(t)\le 1/\mu_v\)
+for \(t>0\), and converges to \(\one\). Indeed \(-M^{-1}L_{\rm f}\) has nonnegative
+off-diagonal entries and zero row sums, so its exponential at
+positive times is stochastic and, by connectivity, strictly positive.
+The left stationary vector is \(\mu\). The symmetric spectral
+representation gives convergence to equilibrium.
+The entropy \(\mathcal E(t)=\sum_i\mu_i h_i\ln h_i\), with
+\(0\ln0=0\), decreases from \(\ln(1/\mu_v)\) to zero, since
+\[
+  -\mathcal E'(t)=\sum_{e=ij}w_e(h_i-h_j)(\ln h_i-\ln h_j)
+       \ge 4\sum_{e=ij}w_e(\sqrt{h_i}-\sqrt{h_j})^2 .
+\]
+The scalar inequality follows by Cauchy--Schwarz applied to the
+integral of \(x^{-1/2}\) between two positive numbers.
+Factoring \(h_i-h_j\) and applying Cauchy--Schwarz over the edges
+gives the bound with its deficit
+\begin{align}
+ X_v(t)^2
+ &\le \left(\sum_{e=ij}a_e^2(\sqrt{h_i}+\sqrt{h_j})^2\right)
+                   \frac{-\mathcal E'(t)}4 \notag\\
+ &=\left(1-\frac14\sum_{e=ij}a_e^2
+             (\sqrt{h_i}-\sqrt{h_j})^2\right)(-\mathcal E'(t)).
+                 \label{eq:deficit}
+\end{align}
+The equality uses \(2\sum_{e=ij}a_e^2(h_i+h_j)=4\), by the choice of \(\mu\).
+
+Put \(p=\mu_v h_v\). For \(p\ge4/5\) retain only the edges incident
+to \(v\) in the deficit. Over these edges the vectors with entries
+\(a_e\sqrt{h_v}\) and \(a_e\sqrt{h_u}\), for \(e=vu\), have squared
+norms \(2p\) and at most \(2(1-p)\), respectively. The reverse
+triangle inequality gives
+\[
+ \sum_{e=ij}a_e^2(\sqrt{h_i}-\sqrt{h_j})^2
+     \ge 2(\sqrt p-\sqrt{1-p})^2\ge 2/5 .
+\]
+Let \(\tau\) be the first time \(p=4/5\). It exists since
+\(p(0)=1\) and \(p(\infty)=\mu_v\le1/2\).
+At \(\tau\) the source has value \(4/(5\mu_v)\), and all other
+values are at most \(1/\mu_v\). Hence
+\[
+      \mathcal E(\tau)\le \ln(1/\mu_v)+\tfrac45\ln(4/5).
+\]
+The coefficient of \(-\mathcal E'\) in \eqref{eq:deficit} is at
+most \(9/10\) up to \(\tau\) and at most one subsequently.
+Integrating, first from a positive time and then taking the limit
+to zero, proves
+\[
+   \int_0^\infty X_v(t)^2\,\dd t
+      \le\ln(1/\mu_v)-\tfrac{2}{25}\ln(5/4).
+\]
+By \eqref{eq:heat} and \(\sum_v\mu_v\ln(1/\mu_v)\le\ln n\),
+the Rayleigh quotient is bounded by \(2\ln n-(4/25)\ln(5/4)\).
+Continuity extends the estimate to nonnegative unit vectors.
+For any real \(x\), \(\left|x\trans|\Pi|x\right|\le
+|x|\trans|\Pi|\,|x|\), so symmetry proves the operator norm bound.
+\hfill\(\square\)
+
+\section{A fixed dyadic inverse circuit}\label{app:solver}
+We give a construction to specify precisely which Laplacian
+primitive is required. In particular the electrical probes and
+the final router see the same linear map. Once a sparse random
+elimination chain is chosen, all extension and inverse operations
+below are deterministic. We use only a polylogarithmic work
+overhead, which lets us compute each extension by a simple finite
+series. The block elimination and walk sampling follow the approach
+of Sachdeva and Zhao \cite{sz}.
+
+In this appendix the notation for blocks is local.
+For \(M\succeq0\) write \(\norm{x}_M^2=x\trans Mx\).
+The ground coordinate is interpreted as zero, including the
+convention \(\mathbf e_o=0\) for grounded incidence vectors.
+\begin{lemma}[Inverse circuit]\label{lem:solver}
+Let \(\LL\) be the grounded Laplacian of a connected graph with
+\(O(L)\)-bit positive dyadic conductances between fixed powers of
+\(N\). In \(\tO(m)\) work and \(\tO(1)\) depth we can construct a
+dyadic linear circuit \(Y\) of \(\tO(m)\) gates, polylogarithmic
+depth and \(O(L)\)-bit multipliers. For any fixed \(a>0\), with
+probability at least \(1-N^{-a}\),
+\begin{equation}\label{eq:solver}
+         \norm{Yb-\LL^{-1}b}_{\LL}\le
+               N^{-5}\norm{\LL^{-1}b}_{\LL}\quad\text{for all }b ,
+\end{equation}
+and all gains of the circuit and its transpose are polynomial.
+Construction needs \(O(1)\) words per scalar. On a detected failure
+the procedure reports failure to the calling algorithm.
+\end{lemma}
+
+The proof has three steps. We construct the chain, control the
+quadratic form represented by the chain in the coordinates of the
+initial graph, and convert that form into a dyadic preconditioner.
+
+\subsection{The elimination chain}
+Split every edge into
+\(r=\powtwo{C_a L^2}\) equal parallel copies. At level \(i\), starting
+with \(i=0\), let \(V_i\) be the current vertex set, including \(o\),
+let \(n_i=|V_i|-1\), and let \(L_i\) be the current grounded
+Laplacian. Thus \(L_0=\LL\). We keep at most \(mr\) edges per level.
+Stop when \(n_i=0\).
+
+Select a constant fraction \(F_i\) of the ungrounded vertices so
+that each \(v\in F_i\) has at most \(d_v/16\) incident conductance
+inside \(F_i\), where \(d_v\) is its current weighted degree. Mark
+nonroot vertices independently with probability \(1/64\). Keep a
+marked vertex if its weight to marked vertices is at most \(d_v/16\).
+Conditional on its mark it survives with probability at least
+\(3/4\), by Markov's inequality. Since the count is at most \(n_i\),
+a fixed positive fraction is retained with constant probability.
+For example require at least \(n_i/256\) retained vertices.
+Repeat until this happens, with a cap of \(O_a(L)\) trials and
+failure on exceeding the cap. Hence \(n_i\) decreases geometrically,
+and the number \(l\) of levels is \(O(L)\).
+
+Write \(C_i=V_{i+1}=V_i\setminus F_i\), and let \(W\) denote the
+current weighted adjacency matrix. Define
+\[
+ A_i=\diag(d_v:v\in F_i)-W_{F_i F_i},\quad
+ K_i=W_{F_i C_i},\quad H_i=A_i^{-1}K_i .
+\]
+When \(H_i\) acts on potentials we insert a zero at the root.
+The full row \(p_v\) of \(H_i\) is the hitting distribution in
+\(C_i\) of a conductance-weighted random walk starting at \(v\).
+Indeed these distributions satisfy the first-step equation
+\(A_iH_i=K_i\). Each extra step inside \(F_i\) has probability at
+most \(1/16\). Let \(S_i\) be the grounded Schur complement onto
+\(C_i\). Completing the square gives
+\begin{equation}\label{eq:square}
+ x\trans L_i x=\norm{x_{F_i}-H_i x_{C_i}}_{A_i}^2+
+                         x_{C_i}\trans S_i x_{C_i}.
+\end{equation}
+
+\paragraph{One walk per copy.}
+For each current edge copy start independent walks from both endpoints
+until they hit \(C_i\), stopping at once on \(C_i\). Concatenate the
+reverse of the first walk, the copy, and the second walk.
+For a walk \(Q\) between distinct terminals insert a new edge of
+preliminary conductance \(w(Q)=(\sum_{e\in Q}1/w_e)^{-1}\), with
+occurrences counted with multiplicity. Drop loops. Choices for
+different copies are independent.
+
+The expected preliminary Laplacian is \(S_i\). To see this, order
+two distinct terminals \(s,t\) and orient each walk between them
+from \(s\) to \(t\). For a given sequence \(Q\) of named copies
+with no internal terminals, set
+\[
+             a(Q)=\frac{\prod_{e\in Q}w_e}
+                             {\prod_{v\ {\rm internal\ in}\ Q}d_v}.
+\]
+The probability that the occurrence at position \(j\) is the
+designated copy producing this oriented sequence is \(a(Q)/w_{e_j}\),
+by multiplying the two walk probabilities. The orientation is
+determined by the ordered endpoints, including when an occurrence
+is traversed against its stored orientation. Each outcome has a
+unique designated position. Summing over all positions cancels
+the reciprocal resistance sum in \(w(Q)\). The resulting contribution
+is \(a(Q)\). Summing this over sequences gives the direct edge
+weight from \(s\) to \(t\) plus \(\sum_{v\in F_i}W_{sv}(H_i)_{vt}\),
+the Schur weight, by the same first-step equation. No loop erasure
+or simplicity assumption is used.
+
+\paragraph{Finite implementation.}
+All next-level edge weights are rounded upward with additive error
+at most \(\epsilon_0=N^{-c_0}\) for a sufficiently large integer
+\(c_0\). The maximum weight increases by at most \(\epsilon_0\)
+per level, since \(w(Q)\) is at most each constituent weight.
+Fix an a priori polynomial upper bound \(U_0\ge1\) on this maximum.
+Floor each reciprocal to a fine binary grid of mesh at most
+\(\epsilon_0/(8U_0^2)\). The total resistance then has relative
+error at most \(\epsilon_0/(8U_0)\), regardless of length.
+Invert its rounded value and round up to mesh \(\epsilon_0/2\).
+These operations give the claimed one-sided error and a positive
+grid lower bound on every retained weight. All quantities on walks
+of length \(O_a(L)\) have \(O(L)\) bits.
+
+In analysis use uncapped walks. In the algorithm abort if a walk
+exceeds \(C_a' L\) steps. The geometric tail and a union bound
+over the polynomial number of walks make this event negligible.
+One may sample exactly from the current dyadic weights by prefix
+sums and binary search, drawing a uniform integer below the total
+in common grid units by rejection from the next power of two.
+Cap each rejection loop at \(O_a(L)\) trials and report failure
+on overflow. Each trial accepts with probability at least \(1/2\).
+Check connectivity at every level. A failed check causes an abort.
+All tail bounds refer to the uncapped experiment up to the first
+abort. No sampled distribution is conditioned on passing a cap.
+
+\subsection{Simultaneous spectral control}
+Measure distances throughout in the \emph{initial} graph, writing
+\[
+   \res(u,v)=(\mathbf e_u-\mathbf e_v)\trans
+                    \LL^{-1}(\mathbf e_u-\mathbf e_v).
+\]
+These resistances satisfy the triangle inequality. For example, the
+voltage of a unit current from \(u\) to \(v\) achieves its minimum
+at \(v\) by the maximum principle. The cross term between
+\(\mathbf e_u-\mathbf e_v\) and \(\mathbf e_v-\mathbf e_z\) in
+the inverse quadratic form is therefore nonpositive.
+The maximum resistance is polynomial by a tree path bound.
+Also \(\LL\) and its inverse have polynomial operator norms by the
+weighted degree bound and the path bound on the diagonal of the
+inverse.
+
+Initially \(w_e\res(e)\le 1/r\) for every copy, since the unsplit
+edge is itself a feasible unit route. By the triangle inequality
+\[
+   w(Q)\res(s,t)\le\max_{e\in Q} w_e\res(e).
+\]
+The rounding adds at most \(\epsilon_0\max\res\) per level to this
+bound, so \(w_e\res(e)\le 2/r\) throughout. Choose \(c_0\) large
+enough that even the \emph{sum} of rounding errors times maximum
+resistance over all \(O(mrL)\) edges is below \(1/16\).
+
+Use \(\ext\) for embedding a quadratic form by zeros into the initial
+ungrounded coordinates. Define
+\[
+ M_i=\LL+\sum_{j<i}\ext(L_{j+1}-S_j).
+\]
+Telescoping \eqref{eq:square} gives
+\begin{equation}\label{eq:chain}
+ x\trans M_i x=\sum_{j<i}\norm{x_{F_j}-H_jx_{C_j}}_{A_j}^2
+                              +x_{V_i}\trans L_i x_{V_i}.
+\end{equation}
+We show with high probability that
+\begin{equation}\label{eq:goodchain}
+             \tfrac34\LL\preceq M_i\preceq\tfrac54\LL
+                         \qquad(0\le i\le l).
+\end{equation}
+Stop the analysis before processing a level if this bound fails.
+Before stopping, \(\ext(S_i)\preceq M_i\) by \eqref{eq:square}.
+Normalize all forms by congruence with \(\LL^{-1/2}\).
+Given the current graph and the chosen partition, the preliminary
+edge matrices \(Z\) are independent with \(0\preceq Z\preceq(2/r)I\).
+Their expectations sum to the normalized \(\ext(S_i)\), at most
+\(5I/4\). Reveal the samples one by one, using their centered
+increments. Each has norm at most \(2/r\), and its conditional
+second moment is bounded by \((2/r)\EE Z\) since
+\(Z^2\preceq(2/r)Z\). The total predictable variance is at most
+\(v I\) for \(v=O(L/r)\). Here the expectations are conditional
+on the level data, which are allowed to depend on every preceding
+rounded graph.
+
+The two-sided matrix Freedman inequality
+\cite[Theorem 1.2]{tropp} bounds the probability that the norm of
+any partial sum reaches \(t=1/8\) by
+\[
+       2n\exp\left(-\frac{t^2}{2(v+2t/(3r))}\right).
+\]
+This is at most the desired inverse polynomial for sufficiently
+large \(C_a\). Rounding adds at most \(1/16\) in normalized norm
+over the whole chain. Thus there is no first violation outside
+this event. A disconnected next graph would contradict positive
+definiteness of \(M_{i+1}\), by extending a null vector backward
+harmonically in \eqref{eq:chain}. This proves \eqref{eq:goodchain}.
+
+\subsection{A triangular preconditioner}
+Condition on the event \eqref{eq:goodchain}. Order the ungrounded
+vertices by elimination. Define the unit upper block triangular map
+\(U\) by \((Ux)_{F_i}=x_{F_i}-H_i x_{C_i}\). Let \(D_*\) be the
+diagonal matrix with \((D_*)_{vv}=\powtwo{d_v}\), using the degree
+at the level where \(v\) is eliminated. Write \(D_i=\diag(d_v:v\in
+F_i)\). The internal degree condition implies
+\[
+             (15/16)D_i\preceq A_i\preceq(17/16)D_i .
+\]
+Indeed the contribution from the internal adjacency matrix is bounded
+in absolute value using \(2|x_ux_v|\le x_u^2+x_v^2\) on every edge.
+The block of \(D_*\) lies between \(D_i\) and \(2D_i\).
+At the last level the final Laplacian block in \eqref{eq:chain}
+is empty. It follows that \(P=U\trans D_*U\) satisfies
+\begin{equation}\label{eq:precond}
+        \tfrac12\LL\preceq P\preceq3\LL .
+\end{equation}
+
+\paragraph{A finite harmonic extension.}
+The exact matrices \(H_i\) are never formed. At level \(i\) set
+\[
+      J_i=D_i^{-1}W_{F_iF_i},\qquad T_i=D_i^{-1}K_i .
+\]
+Their entries are nonnegative, \((J_i\ T_i)\) has row sums one,
+and \(J_i\) has row sums at most \(1/16\). We have
+\(H_i=J_iH_i+T_i\). Round each transition probability down to a
+multiple of the dyadic mesh \(\zeta=N^{-c_5}\). This may be done
+on individual edge copies and summed. Denote the resulting sparse
+matrices by \(J_i',T_i'\). For an input \(y\) on the terminals
+insert zero at the ground and return \(z_h\) from
+\begin{equation}\label{eq:extension}
+          z_0=0,\qquad
+          z_{j+1}=J_i'z_j+T_i'y,\quad 0\le j<h .
+\end{equation}
+This fixed circuit defines \(\widehat H_i\). Its coefficients as
+a matrix are nonnegative, with row sums at most one by induction.
+The rounding is performed only on the coefficients. Arithmetic gates
+in \eqref{eq:extension} define the exact linear recursion.
+
+To quantify the error, for \(\norm y_\infty\le1\) we have
+\(\norm{H_i y}_\infty\le1\) from the hitting distribution.
+One iteration leaves error at most \(1/16\) times the preceding
+error plus \(mr\zeta\), since there are at most \(mr\) incident
+edge copies. Thus
+\[
+      \norm{(\widehat H_i-H_i)y}_\infty
+          \le 16^{-h}+(16/15)mr\zeta .
+\]
+For any desired fixed exponent \(c_6\), taking \(h=O(L)\) large
+enough and choosing \(c_5\) sufficiently large bounds this by
+\(N^{-c_6}\). No increased precision of the sampled chain is needed
+when making this last choice.
+
+Let \(\widehat U\) use these approximations in \(U\). Then
+\[
+  \norm{(\widehat U-U)x}_{D_*}
+   \le \sqrt{n\max_v(D_*)_{vv}}\,N^{-c_6}\norm{x}_2
+   \le \tfrac14\norm{x}_P .
+\]
+The last inequality is available for a fixed \(c_6\), since the
+degrees are polynomially bounded by the weight and copy caps and
+\(\op{\LL^{-1}}\) is polynomially bounded. Use the triangle
+inequality in both directions and \eqref{eq:precond} to obtain
+\begin{equation}\label{eq:dyadic-pre}
+    \tfrac14\LL\preceq
+         \widehat P:=\widehat U\trans D_*\widehat U
+         \preceq 5\LL .
+\end{equation}
+Applying \(\widehat P^{-1}\) uses the factorization
+\[
+     \widehat P^{-1}
+       =\widehat U^{-1}D_*^{-1}\widehat U^{-\mathsf T}.
+\]
+The map \(\widehat U^{-1}\) is just backward substitution,
+\(x_{F_i}=b_{F_i}+\widehat H_i x_{C_i}\), in decreasing level order.
+Reverse this circuit to apply its transpose. The diagonal inverse
+is a binary shift on each coordinate.
+
+\subsection{From the preconditioner to an inverse}
+Starting at \(x_0=0\), iterate
+\begin{equation}\label{eq:rich}
+      x_{j+1}=x_j+\tfrac14\widehat P^{-1}(b-\LL x_j)
+\end{equation}
+for a fixed number \(q=O(L)\) of iterations. In the energy
+coordinates of \(\LL\), the error map is
+\(I-\LL^{1/2}\widehat P^{-1}\LL^{1/2}/4\).
+Its eigenvalues are in \([0,19/20]\) by \eqref{eq:dyadic-pre}.
+Taking, for example, \(q=100L\) gives \((19/20)^q\le N^{-5}\).
+This proves \eqref{eq:solver} for the fixed circuit \(Y:b\mapsto
+x_q\) for every right-hand side simultaneously.
+
+\paragraph{Internal gains.}
+Inside \eqref{eq:extension} each row is a nonnegative sum of
+coefficients of total mass at most one. Backward substitution
+therefore increases the maximum norm by at most the magnitude of
+the new right-hand side at each level. In particular its gains
+between any two wires are polynomial, including within a partial
+sum. The same is true of the transpose by reversal, with explicit
+copy and addition gates. The diagonal shifts and sparse
+multiplications by \(\LL\) have polynomial gains. There are a
+constant number of these triangular, diagonal and sparse operations
+in one iteration. For any interval of complete iterations, the
+map applied to an error has energy norm at most one. Converting
+to Euclidean coordinates costs at most
+\(\sqrt{\op{\LL}\op{\LL^{-1}}}\), a polynomial independent of
+interval length. A perturbation at an internal wire passes through
+at most two partial iterations and such an interval. The repeated
+input \(b\) gives at most \(q\) contributions. This proves the
+asserted bounds for \(Y\) and \(Y\trans\).
+
+\paragraph{Resources and caps.}
+Each level has at most \(mr=O_a(mL^2)\) copies. Incidence lists,
+prefix sums for sampling, marked-neighbor totals and connectivity
+tests use the sorting and tree primitives of Section~\ref{sec:pram}.
+All starting copies use independent random bits and simulate
+their walks in parallel. At most \(O_a(L)\) steps per walk and
+\(O_a(L)\) rejection trials per draw suffice under the caps.
+There are \(O_a(L)\) trials for choosing each eliminated set.
+Thus even with the caps, all \(O(L)\) levels together cost
+\(\tO(m)\) work and \(\tO(1)\) depth. The rounded coefficients of
+\(J_i'\) and \(T_i'\) are obtained by short integer arithmetic
+from the dyadic graph. Each sparse multiplication has
+\(\tO(m)\) work and polylogarithmic depth. The number of levels,
+the number of terms in \eqref{eq:extension}, and the number of
+iterations in \eqref{eq:rich} are all \(O(L)\). Unrolling their
+composition still has \(\tO(m)\) gates and \(\tO(1)\) depth.
+All gate multipliers have \(O(L)\) bits.
+
+The set-selection and rejection caps fail with inverse-polynomially
+small probability by geometric tails, as do the walk caps.
+Choosing their constants and \(C_a\) in the concentration argument
+sufficiently large makes their total failure probability, including
+\eqref{eq:goodchain}, at most \(N^{-a}\). These probability estimates
+refer to the first failure of a cap or of the spectral event. All
+computations after a successful chain are deterministic. This
+proves Lemma~\ref{lem:solver}. \hfill\(\square\)
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{5pt}
+\bibitem{kpr}
+Rasmus Kyng, Maximilian Probst Gutenberg, and Tim Rieder.
+\emph{Random-Shift Revisited: Tight Approximations for Tree Embeddings
+and \(\ell_1\)-Oblivious Routings}.
+\href{https://doi.org/10.1109/FOCS63196.2025.00113}{FOCS 2025}, pp.~2132--2142.
+\href{https://arxiv.org/abs/2510.09124}{arXiv:2510.09124}.
+
+\bibitem{ghrss}
+Gramoz Goranci, Monika Henzinger, Harald R\"acke, Sushant Sachdeva,
+and A. R. Sricharan.
+\emph{Electrical Flows for Polylogarithmic Competitive Oblivious Routing}.
+\href{https://arxiv.org/abs/2303.02491}{arXiv:2303.02491}.
+
+\bibitem{ggns}
+Ori Gurel-Gurevich, Asaf Nachmias, and Sushant Sachdeva.
+\emph{A Tight Bound on Localization of Electrical Flows}.
+\href{https://arxiv.org/abs/2605.24130}{arXiv:2605.24130}.
+
+\bibitem{sz}
+Sushant Sachdeva and Yibin Zhao.
+\emph{A Simple and Efficient Parallel Laplacian Solver}.
+\href{https://arxiv.org/abs/2304.14345}{arXiv:2304.14345}.
+
+\bibitem{tropp}
+Joel A. Tropp.
+\emph{Freedman's Inequality for Matrix Martingales}.
+\href{https://arxiv.org/abs/1101.3039}{arXiv:1101.3039}.
+\end{thebibliography}
+\end{document}

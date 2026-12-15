@@ -22,7 +22,9 @@ For **exact directed minimum-cost flow** with polynomially bounded integral data
 | [A.2.1 · Fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) | **$n^{o(1)}$ worst-case time per update and query** for $(1+\varepsilon)$ approximation against an adaptive adversary |
 | [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md) | **Exact sampling in weighted graphs takes near-linear expected work and polylogarithmic expected depth on a word RAM with $\Theta(\log n)$-bit words.** It uses essentially $\widetilde{O}(1)$ approximate Laplacian solves per tree. |
 | [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md) | The flow meets demand exactly, uses at most 1 + ε times the capacity of each edge and is at most (1 + ε) OPT in length. The algorithm uses $\widetilde{O}(m/\varepsilon)$ work and $\widetilde{O}(1/\varepsilon)$ depth. |
-| [D · Oblivious routing](oblivious-routing/README.md) | **$(2+o(1))\ln n$ competitive ratio and $\widetilde{O}(1)$ parallel depth for both construction and application.** Each uses only $\widetilde{O}(1)$ approximate Laplacian solves. Work is $\widetilde{O}(m)$ in expectation for construction and $\widetilde{O}(m)$ per application. |
+| [D · Oblivious routing](oblivious-routing/README.md) | Both competitive bounds have **leading term $2\ln n$**. Construction and application each take **$\widetilde{O}(1)$ parallel depth**. |
+| [D.1 · ℓ∞ multicommodity congestion](oblivious-routing/linf/README.md) | **$(2+o(1))\ln n$** competitive ratio with $\widetilde{O}(m)$ expected construction work and $\widetilde{O}(m)$ work per application. |
+| [D.2 · ℓ₁ minimum-cost transshipment](oblivious-routing/l1/README.md) | Competitive ratio **at most $2\ln n$** with $\widetilde{O}(m)$ work for construction and each application on a word PRAM. |
 | [E · Constructive bipartite matching](bipartite-matching/README.md) | **Outputs the edges of a maximum-cardinality matching in deterministic $\mathrm{NC}^3$.** The elementary, self-contained proof fits in three pages and uses no coding theory. |
 | [F · Vertex sparsifiers](vertex-sparsifiers/README.md) | **Negative answer to the polynomial-size question** for approximate terminal cuts, even with unrestricted Steiner vertices. The lower bounds extend to fractional multicommodity flows |
 | [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time |
@@ -110,15 +112,27 @@ Bf=d,\quad
 
 ## [D · Oblivious routing via Laplacian solves](oblivious-routing/README.md)
 
-[Theorem 1.1](oblivious-routing/README.md) · [PDF](oblivious-routing/electrical-oblivious-routing.pdf) · [TeX](oblivious-routing/electrical-oblivious-routing.tex)
+Both constructions fix a linear router before seeing any demands. **Building the router and applying it or its transpose each take $\widetilde{O}(1)$ parallel depth and $\widetilde{O}(m)$ work.** The ℓ∞ construction work bound holds in expectation.
+
+### [D.1 · ℓ∞ oblivious routing for multicommodity congestion](oblivious-routing/linf/README.md)
+
+[Theorem 1.1](oblivious-routing/linf/README.md) · [PDF](oblivious-routing/linf/electrical-oblivious-routing.pdf) · [TeX](oblivious-routing/linf/electrical-oblivious-routing.tex) · [Word RAM](oblivious-routing/linf/word-ram-oblivious-routing.pdf) · [TeX](oblivious-routing/linf/word-ram-oblivious-routing.tex)
 
 **The multicommodity congestion ratio is at most $2\ln n+O((\ln n)^{2/3})=(2+o(1))\ln n$.** For a connected undirected graph with positive capacities, randomized preprocessing constructs a linear map that routes every balanced demand exactly. With high probability the bound holds simultaneously for every finite list of demands.
 
-**Constructing the router and applying it or its transpose each take $\widetilde{O}(1)$ parallel depth.** The only solver required is an approximate Laplacian solver. With $L=\ln(2m)$, preprocessing uses $O(L^7)$ solver operations, including the final refinement in Appendix A. Applying the router or its transpose uses $O(L^4)$ inverse applications. All randomness is confined to preprocessing.
+In exact real arithmetic, the only solver required is an approximate Laplacian solver. With $L=\ln(2m)$, preprocessing uses $O(L^7)$ solver operations, including the final refinement in Appendix A. Applying the router or its transpose uses $O(L^4)$ inverse applications. All randomness is confined to preprocessing.
 
 **Earlier parallel construction.** [Henzinger, Münk and Räcke, Theorem 2 and Corollary 1 (STOC 2026)](https://arxiv.org/pdf/2511.03716#page=4) construct a hierarchical congestion approximator in **$\widetilde{O}(m)$ work and $\widetilde{O}(1)$ parallel depth**. The approximation factors are $O(\log^2 n\log\log n)$ for one commodity and $O(\log^3 n\log\log n)$ for multiple commodities.
 
 For comparison, we assume that the oblivious routing scheme from [their Lemma 18](https://arxiv.org/pdf/2511.03716#page=58) has the same work and depth bounds as the hierarchy. Under this assumption, the competitive ratio improves from **$O(\log^3 n\log\log n)$ to $(2+o(1))\ln n$**. [Räcke](https://doi.org/10.1145/1374376.1374415) obtained $O(\log n)$ with polynomial preprocessing.
+
+### [D.2 · ℓ₁ oblivious routing for minimum-cost transshipment](oblivious-routing/l1/README.md)
+
+[Theorem 1.1](oblivious-routing/l1/README.md) · [PDF](oblivious-routing/l1/l1-electrical-oblivious-routing.pdf) · [TeX](oblivious-routing/l1/l1-electrical-oblivious-routing.tex)
+
+**The router meets every balanced demand exactly. With high probability, its cost is at most $2\ln n$ times the optimum simultaneously for all demands.** The cost of a flow $f$ is $\sum_e \ell_e\vert f_e\vert$ on a connected undirected graph with positive edge lengths $\ell_e$. The word PRAM bounds assume $m\le n^{O(1)}$, rational lengths with $O(\log n)$-bit numerators and denominators, and word-size dyadic inputs for exact evaluation.
+
+**Prior work and discussion.** [Kyng, Probst Gutenberg and Rieder, Theorem 1.4 (FOCS 2025)](https://arxiv.org/pdf/2510.09124#page=6) achieved the asymptotically tight $O(\log n)$ competitive ratio for ℓ₁ routing in near-linear work and polylogarithmic depth using random-shift decompositions. The manuscript gives an **alternative based on electrical flows**. It keeps the flow on edges of high electrical stretch and electrically reroutes the imbalance from the remaining edges.
 
 ## [E · Constructive bipartite matching in NC](bipartite-matching/README.md)
 
@@ -155,3 +169,20 @@ For a connected undirected graph, write $\Delta^\star$ for the minimum possible 
 For a connected undirected unit-capacity graph undergoing online edge deletions, the fixed-demand test uses $\widetilde{O}(m/\varepsilon^2)$ total time. For a fixed pair $s,t$, the value estimates satisfy $F_i/(1+\varepsilon)\le\widehat F_i\le F_i$ simultaneously over the deletion sequence with high probability, in $\widetilde{O}(m/\varepsilon^3)$ total time. Here $F_i$ is the maximum-flow value after update $i$.
 
 **Previous bound.** [Van den Brand et al., Theorem 1.6](https://arxiv.org/pdf/2407.10830#page=6) give a threshold test that implies $m^{1+o(1)}/\varepsilon$ total time for value estimates, even on directed capacitated graphs. For fixed $\varepsilon$, the result here reduces the overhead on unit-capacity undirected graphs to polylogarithmic factors.
+
+## Results by date added
+
+### December 15, 2026
+
+- [D.2 · ℓ₁ oblivious routing for minimum-cost transshipment](oblivious-routing/l1/README.md)
+
+### December 14, 2026
+
+- [A · Exact directed minimum-cost flow](exact-min-cost-flow/README.md), including the [anchored IPM](exact-min-cost-flow/anchored-ipm/README.md), the [primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md) and its [dynamic resistance and energy result](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md)
+- [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md)
+- [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md)
+- [D.1 · ℓ∞ oblivious routing for multicommodity congestion](oblivious-routing/linf/README.md)
+- [E · Constructive bipartite matching](bipartite-matching/README.md)
+- [F · Cut and flow vertex sparsifiers](vertex-sparsifiers/README.md)
+- [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md)
+- [H · Decremental maximum-flow value](decremental-max-flow/README.md)
