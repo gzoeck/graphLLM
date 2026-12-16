@@ -26,7 +26,7 @@ For **exact directed minimum-cost flow** with polynomially bounded integral data
 | [D.1 · ℓ∞ oblivious routing for multicommodity congestion](oblivious-routing/linf/README.md) | **$(2+o(1))\ln n$** competitive ratio with $\widetilde{O}(m)$ expected construction work and $\widetilde{O}(m)$ work per application. |
 | [D.2 · ℓ₁ oblivious routing for minimum-cost transshipment](oblivious-routing/l1/README.md) | Competitive ratio **at most $2\ln n$** with $\widetilde{O}(m)$ work for construction and each application on a word PRAM. |
 | [E · Constructive bipartite matching](bipartite-matching/README.md) | **Outputs the edges of a maximum-cardinality matching in deterministic $\mathrm{NC}^3$.** The elementary, self-contained proof fits in three pages and uses no coding theory. |
-| [F · Vertex sparsifiers](vertex-sparsifiers/README.md) | **Negative answer to the polynomial-size question** for approximate terminal cuts, even with unrestricted Steiner vertices. The lower bounds extend to fractional multicommodity flows |
+| [F · Vertex sparsifiers](vertex-sparsifiers/README.md) | **No size bound polynomial in $k$ and $1/\varepsilon$** even with unrestricted Steiner vertices and success probability $1-n^{-10}$ for each fixed terminal cut. The flow lower bounds concern simultaneous preservation of all demands. |
 | [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time |
 | [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde{O}(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
 
@@ -152,7 +152,9 @@ Our **elementary, self-contained proof** fits in just three pages, including the
 
 **Can every $k$-terminal graph be compressed to $\mathrm{poly}(k,1/\varepsilon)$ vertices while preserving every terminal minimum cut within a factor $1+\varepsilon$?** [Chen et al., Section 4.2.1](https://arxiv.org/pdf/2005.02368#page=24) and [Liu, Section 1](https://arxiv.org/pdf/2011.15101#page=2) pose this question. The draft gives a **negative answer**, even allowing polynomial dependence on $\log n$ and arbitrary Steiner vertices.
 
-The first family requires $2^{\Omega(\sqrt{k})}$ Steiner vertices at error $\Theta(k^{-5/2})$. The second has $m$ vertices, $m$ edges and $\lfloor m^c\rfloor$ terminals for fixed $0 < c < 1$. At two-sided error $\Theta((\log m)^{-6})$, both the vertex and edge lower bounds are $\Omega(m/\log^2 m)$ for weighted inputs and $\Omega(m/\log^4 m)$ for unweighted inputs. [The theorem note](vertex-sparsifiers/README.md) derives the corresponding multicommodity-flow bounds. Both constructions use vanishing error and leave the fixed-error case open.
+The first family requires $2^{\Omega(\sqrt{k})}$ Steiner vertices at error $\Theta(k^{-5/2})$. The second has $m$ vertices, $m$ edges and $\lfloor m^c\rfloor$ terminals for fixed $0 < c < 1$. At two-sided error $\Theta((\log m)^{-6})$, both the vertex and edge lower bounds are $\Omega(m/\log^2 m)$ for weighted inputs and $\Omega(m/\log^4 m)$ for unweighted inputs. Both constructions use vanishing error and leave the fixed-error case open.
+
+**Both cut lower bounds hold even for a [for-each guarantee](vertex-sparsifiers/README.md#for-each-terminal-cuts).** For every fixed $S\subseteq T$, the sampled graph need only preserve that cut within a factor $1+\varepsilon$ with probability at least $1-n^{-10}$. The proof uses only $O(\log^2 n)$ fixed queries. The [multicommodity-flow bounds](vertex-sparsifiers/README.md) assume simultaneous preservation of all demands.
 
 ## [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md)
 
