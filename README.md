@@ -189,7 +189,7 @@ For a connected undirected unit-capacity graph undergoing online edge deletions,
 
 ## Open problems & failed prompts
 
-We spent at least two hours prompting Astra 6.3 on each of the following problems. It did not solve any of them.
+We spent at least two hours prompting Astra 6.3 on each problem in the table below. It did not solve any of them.
 
 | Problem | Open question |
 | --- | --- |
@@ -198,3 +198,5 @@ We spent at least two hours prompting Astra 6.3 on each of the following problem
 | Decremental expander hierarchy | Can we maintain an expander hierarchy with approximation factor $\widetilde{O}(1)$ using $\widetilde{O}(m)$ total work over all edge deletions, where $m$ is the initial number of edges? |
 | Matching in general graphs | Can we reduce the time for maximum-cardinality matching from almost-linear $m^{1+o(1)}$ to near-linear $\widetilde{O}(m)$? |
 | Maximum flow | Can we compute a maximum flow in $O(n^{1/2-\varepsilon})$ parallel depth for some fixed $\varepsilon>0$ while keeping the work at $m^{1+o(1)}$? |
+
+We also asked Astra 6.3 for a deterministic version of the [anchored IPM in A.1](exact-min-cost-flow/anchored-ipm/README.md). It did not produce one on the first attempt.
