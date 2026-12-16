@@ -189,7 +189,7 @@ For a connected undirected unit-capacity graph undergoing online edge deletions,
 
 ## Open problems & failed prompts
 
-I spent at least two hours prompting Astra 6.3 on each of the following problems. It did not solve any of them.
+We spent at least two hours prompting Astra 6.3 on each of the following problems. It did not solve any of them.
 
 | Problem | Open question |
 | --- | --- |
