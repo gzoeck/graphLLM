@@ -186,3 +186,15 @@ For a connected undirected unit-capacity graph undergoing online edge deletions,
 - [F · Cut and flow vertex sparsifiers](vertex-sparsifiers/README.md)
 - [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md)
 - [H · Decremental maximum-flow value](decremental-max-flow/README.md)
+
+## Open problems & failed prompts
+
+I spent at least two hours prompting Astra 6.3 on each of the following problems. It did not solve any of them.
+
+| Problem | Open question |
+| --- | --- |
+| Approximate sparsest cut | Can we improve the $O(\sqrt{\log m})$ upper bound on the approximation ratio or prove a stronger lower bound on that ratio? |
+| Minimum-cost flow | For polynomially bounded inputs, can we compute a minimum-cost flow with almost-linear work $m^{1+o(1)}$ and parallel depth $n^{o(1)}$? |
+| Decremental expander hierarchy | Can we maintain an expander hierarchy with approximation factor $\widetilde{O}(1)$ using $\widetilde{O}(m)$ total work over all edge deletions, where $m$ is the initial number of edges? |
+| Matching in general graphs | Can we reduce the time for maximum-cardinality matching from almost-linear $m^{1+o(1)}$ to near-linear $\widetilde{O}(m)$? |
+| Maximum flow | Can we compute a maximum flow in $O(n^{1/2-\varepsilon})$ parallel depth for some fixed $\varepsilon>0$ while keeping the work at $m^{1+o(1)}$? |
