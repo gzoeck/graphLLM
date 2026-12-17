@@ -30,7 +30,7 @@ For **exact directed minimum-cost flow** with polynomially bounded integral data
 | [D.3 · Linear-time ℓ∞ oblivious routing and a single weighted Laplacian](oblivious-routing/linear-time/README.md) | **$n^{o(1)}$-competitive** for $u_{\max}/u_{\min}\le n^{O(1)}$. **$O(m)$ work** to construct and to apply, with $n^{o(1)}$ and polylogarithmic depth, respectively. The same preprocessing gives conductances for **one Laplacian solve per demand**. |
 | [E · Constructive bipartite matching](bipartite-matching/README.md) | **Outputs the edges of a maximum-cardinality matching in deterministic $\mathrm{NC}^3$.** The elementary, self-contained proof fits in three pages and uses no coding theory. |
 | [F · Vertex sparsifiers](vertex-sparsifiers/README.md) | **No size bound polynomial in $k$ and $1/\varepsilon$** even with unrestricted Steiner vertices and success probability $1-n^{-10}$ for each fixed terminal cut. The flow lower bounds concern simultaneous preservation of all demands. |
-| [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time |
+| [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time via a **direct reduction to $O(\log^2 m)$ maximum matching instances** on general graphs of size $O(m\log n)$ each. |
 | [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde{O}(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
 | [I · Conditional hardness of high-accuracy Fiedler vectors](laplacian-precision/README.md) | **Sparse linear systems reduce to Fiedler vectors** on connected, simple, unweighted regular graphs. A truly subquadratic vector algorithm with polylogarithmic dependence on precision gives a truly subquadratic solver for polynomially conditioned systems with $\widetilde O(n)$ nonzeros. |
 
@@ -175,9 +175,11 @@ The first family requires $2^{\Omega(\sqrt{k})}$ Steiner vertices at error $\The
 
 [PDF](minimum-degree-spanning-trees/main%2854%29.pdf) · [`main(54).tex`](minimum-degree-spanning-trees/main%2854%29.tex)
 
-For a connected undirected graph, write $\Delta^\star$ for the minimum possible maximum degree of a spanning tree. The Las Vegas algorithm always returns a tree of maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time. Its reduction uses general-graph maximum-cardinality matching.
+For a connected undirected graph, write $\Delta^\star$ for the minimum possible maximum degree of a spanning tree. The Las Vegas algorithm always returns a tree of maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time.
 
-**Previous bound.** [Bhattacharya, Farokhnejad, Saranurak and Wang, Theorem 1.2](https://arxiv.org/pdf/2607.11413#page=4) achieve the same $\Delta^\star+1$ guarantee in $\widetilde{O}(mn^{2/3})$ deterministic time.
+The additive-one approximation **reduces directly to $O(\log^2 m)$ instances of exact maximum-cardinality matching** on general graphs. Each instance has $O(m\log n)$ vertices and edges in total.
+
+**Previous bound.** [Bhattacharya, Farokhnejad, Saranurak and Wang, Theorem 1.1](https://arxiv.org/pdf/2607.11413v2#page=5) achieve the same $\Delta^\star+1$ guarantee deterministically in $\widehat{O}(m\sqrt{n})$ time, where $\widehat{O}$ hides a factor of $n^{o(1)}$.
 
 ## [H · Decremental maximum-flow value](decremental-max-flow/README.md)
 
