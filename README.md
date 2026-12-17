@@ -22,10 +22,10 @@ For **exact directed minimum-cost flow** with polynomially bounded integral data
 | [A.2.1 · Fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) | **$n^{o(1)}$ worst-case time per update and query** for $(1+\varepsilon)$ approximation against an adaptive adversary |
 | [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md) | **Exact sampling in weighted graphs takes near-linear expected work and polylogarithmic expected depth on a word RAM with $\Theta(\log n)$-bit words.** It uses essentially $\widetilde{O}(1)$ approximate Laplacian solves per tree. |
 | [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md) | The flow meets demand exactly, uses at most 1 + ε times the capacity of each edge and is at most (1 + ε) OPT in length. The algorithm uses $\widetilde{O}(m/\varepsilon)$ work and $\widetilde{O}(1/\varepsilon)$ depth. |
-| [D · Oblivious routing for ℓ∞ and ℓ₁](oblivious-routing/README.md) | D.1 and D.2 give competitive bounds with **leading term $2\ln n$** and polylogarithmic depth. D.3 gives **linear-time ℓ∞ routing** for unit capacities. |
+| [D · Oblivious routing for ℓ∞ and ℓ₁](oblivious-routing/README.md) | D.1 and D.2 give competitive bounds with **leading term $2\ln n$** and polylogarithmic depth. D.3 gives **linear-time ℓ∞ routing** for weighted graphs with a polynomial capacity ratio. |
 | [D.1 · ℓ∞ oblivious routing for multicommodity congestion](oblivious-routing/linf/README.md) | **$(2+o(1))\ln n$** competitive ratio with $\widetilde{O}(m)$ expected construction work and $\widetilde{O}(m)$ work per application. |
 | [D.2 · ℓ₁ oblivious routing for minimum-cost transshipment](oblivious-routing/l1/README.md) | Competitive ratio **at most $2\ln n$** with $\widetilde{O}(m)$ work for construction and each application on a word PRAM. |
-| [D.3 · Linear-time ℓ∞ oblivious routing and a single weighted Laplacian](oblivious-routing/linear-time/README.md) | **$n^{o(1)}$-competitive** on unit-capacity graphs. **$O(m)$ work** to construct and to apply, with $n^{o(1)}$ and polylogarithmic depth, respectively. The same preprocessing gives weights for **one Laplacian solve per demand**. |
+| [D.3 · Linear-time ℓ∞ oblivious routing and a single weighted Laplacian](oblivious-routing/linear-time/README.md) | **$n^{o(1)}$-competitive** for $u_{\max}/u_{\min}\le n^{O(1)}$. **$O(m)$ work** to construct and to apply, with $n^{o(1)}$ and polylogarithmic depth, respectively. The same preprocessing gives conductances for **one Laplacian solve per demand**. |
 | [E · Constructive bipartite matching](bipartite-matching/README.md) | **Outputs the edges of a maximum-cardinality matching in deterministic $\mathrm{NC}^3$.** The elementary, self-contained proof fits in three pages and uses no coding theory. |
 | [F · Vertex sparsifiers](vertex-sparsifiers/README.md) | **No size bound polynomial in $k$ and $1/\varepsilon$** even with unrestricted Steiner vertices and success probability $1-n^{-10}$ for each fixed terminal cut. The flow lower bounds concern simultaneous preservation of all demands. |
 | [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time |
@@ -113,7 +113,7 @@ Bf=d,\quad
 
 ## [D · Oblivious routing via Laplacian solves](oblivious-routing/README.md)
 
-Each construction fixes a linear router before seeing any demands. In D.1 and D.2, building the router and applying it or its transpose each take $\widetilde{O}(1)$ parallel depth and $\widetilde{O}(m)$ work. The construction work bound in D.1 holds in expectation. D.3 gives a linear-time construction for unit capacities.
+Each construction fixes a linear router before seeing any demands. In D.1 and D.2, building the router and applying it or its transpose each take $\widetilde{O}(1)$ parallel depth and $\widetilde{O}(m)$ work. The construction work bound in D.1 holds in expectation. D.3 gives a linear-time construction for graphs with a polynomial capacity ratio.
 
 ### [D.1 · ℓ∞ oblivious routing for multicommodity congestion](oblivious-routing/linf/README.md)
 
@@ -139,12 +139,12 @@ For comparison, we assume that the oblivious routing scheme from [their Lemma 18
 
 [Theorems 1 and 2](oblivious-routing/linear-time/README.md) · [PDF](oblivious-routing/linear-time/two-theorems-oblivious-routing.pdf) · [TeX](oblivious-routing/linear-time/two-theorems-oblivious-routing.tex)
 
-**We can construct and apply an $n^{o(1)}$-competitive ℓ∞ oblivious router in linear time.** On a connected undirected graph with unit capacities, randomized preprocessing takes **$O(m)$ work and $n^{o(1)}$ parallel depth**. With high probability, both outputs below achieve the stated congestion bound simultaneously for every list of demands.
+**We can construct and apply an $n^{o(1)}$-competitive ℓ∞ oblivious router in linear time on weighted graphs.** Assume a connected undirected graph with $m\le n^{O(1)}$ edges and positive capacities $u_e$ satisfying $u_{\max}/u_{\min}\le n^{O(1)}$. Randomized preprocessing takes **$O(m)$ work and $n^{o(1)}$ parallel depth**. With high probability, both outputs below achieve the stated congestion bound simultaneously for every list of demands.
 
 - **Theorem 1 · Linear-time routing.** A fixed linear map routes each balanced demand exactly and deterministically in **$O(m)$ work and polylogarithmic depth**.
-- **Theorem 2 · A single weighted Laplacian.** The same preprocessing computes positive conductances in linear time. With only these weights, we can route each demand using **one exact Laplacian solve** on the original graph plus $O(m)$ work. Capacities remain one.
+- **Theorem 2 · A single weighted Laplacian.** The same preprocessing computes positive conductances in linear time. With only these weights, we can route each demand using **one exact Laplacian solve** on the original graph plus $O(m)$ work. Congestion is measured against the input capacities $u_e$.
 
-**Prior work.** [Goranci, Henzinger, Räcke and Sricharan (SODA 2027)](https://meetings.siam.org/sess/dsp_talk.cfm?p=166126) show that a single $O(\log n)$-competitive electrical routing exists for every capacitated undirected graph. Their abstract gives no construction time. Theorem 2 computes the weights in linear time for the weaker $n^{o(1)}$ guarantee on unit-capacity graphs.
+**Prior work.** [Goranci, Henzinger, Räcke and Sricharan (SODA 2027)](https://meetings.siam.org/sess/dsp_talk.cfm?p=166126) show that a single $O(\log n)$-competitive electrical routing exists for every capacitated undirected graph. Their abstract gives no construction time. Theorem 2 computes the weights in linear time for the weaker $n^{o(1)}$ guarantee when the capacity ratio is polynomially bounded.
 
 ## [E · Constructive bipartite matching in NC](bipartite-matching/README.md)
 
@@ -188,7 +188,7 @@ For a connected undirected unit-capacity graph undergoing online edge deletions,
 
 ### December 17, 2026
 
-- [D.3 · Linear-time ℓ∞ oblivious routing and a single weighted Laplacian](oblivious-routing/linear-time/README.md)
+- [D.3 · Linear-time ℓ∞ oblivious routing and a single weighted Laplacian](oblivious-routing/linear-time/README.md) for weighted graphs with a polynomial capacity ratio
 
 ### December 15, 2026
 

@@ -2,7 +2,7 @@
 
 > **Verification status.** All routing results are unverified.
 
-An oblivious router fixes a linear map $R$ before seeing any demands. For each balanced demand $d$, the flow $Rd$ meets that demand exactly. D.1 and D.2 give competitive bounds with **leading term $2\ln n$**. For unit capacities, D.3 gives **linear-time construction and application** with a subpolynomial congestion bound.
+An oblivious router fixes a linear map $R$ before seeing any demands. For each balanced demand $d$, the flow $Rd$ meets that demand exactly. D.1 and D.2 give competitive bounds with **leading term $2\ln n$**. For weighted graphs with a polynomial capacity ratio, D.3 gives **linear-time construction and application** with a subpolynomial congestion bound.
 
 | Problem | Competitive ratio | Construction work | Work per demand | Parallel depth for construction / application |
 | --- | --- | --- | --- | --- |
@@ -27,10 +27,10 @@ For a single demand, the cost is the sum of the absolute flows weighted by edge 
 
 ## [D.3 · Linear-time ℓ∞ oblivious routing and a single weighted Laplacian](linear-time/README.md)
 
-For connected undirected graphs with unit capacities, one randomized construction takes **$O(m)$ work and $n^{o(1)}$ parallel depth**. With high probability, both outputs are $n^{o(1)}$-competitive for every list of demands.
+On connected undirected graphs with positive edge capacities satisfying $u_{\max}/u_{\min}\le n^{O(1)}$, one randomized construction takes **$O(m)$ work and $n^{o(1)}$ parallel depth**. It groups edges by powers of two and samples separately within each capacity class. With high probability, both outputs are $n^{o(1)}$-competitive for every list of demands.
 
 - **Theorem 1.** A fixed linear router routes each demand exactly in $O(m)$ work and polylogarithmic depth. Construction and application both take linear sequential time.
-- **Theorem 2.** Keep only the positive edge conductances. One exact weighted Laplacian solve on the original graph plus $O(m)$ work routes each demand. The capacities remain one.
+- **Theorem 2.** Keep only the computed conductances. One exact weighted Laplacian solve on the original graph plus $O(m)$ work routes each demand. Congestion is measured using the original edge capacities.
 
 [Theorems 1 and 2](linear-time/README.md) · [PDF](linear-time/two-theorems-oblivious-routing.pdf) · [TeX](linear-time/two-theorems-oblivious-routing.tex)
 
@@ -38,6 +38,6 @@ For connected undirected graphs with unit capacities, one randomized constructio
 
 [Kyng, Probst Gutenberg and Rieder, Theorem 1.4 (FOCS 2025)](https://arxiv.org/pdf/2510.09124#page=6) achieved the asymptotically tight $O(\log n)$ competitive ratio for ℓ₁ routing using random-shift decompositions. D.2 gives an alternative based on electrical flows with the explicit bound $2\ln n$. The [ℓ∞ note](linf/README.md) discusses earlier congestion bounds.
 
-[Goranci, Henzinger, Räcke and Sricharan (SODA 2027)](https://meetings.siam.org/sess/dsp_talk.cfm?p=166126) show that every capacitated undirected graph admits a single $O(\log n)$-competitive electrical routing. Their abstract gives no construction time. D.3 computes conductances in linear time for the weaker $n^{o(1)}$ guarantee on unit-capacity graphs.
+[Goranci, Henzinger, Räcke and Sricharan (SODA 2027)](https://meetings.siam.org/sess/dsp_talk.cfm?p=166126) show that every capacitated undirected graph admits a single $O(\log n)$-competitive electrical routing. Their abstract gives no construction time. D.3 computes conductances in linear time for the weaker $n^{o(1)}$ guarantee when the capacity ratio is polynomially bounded.
 
 [Graph algorithms overview](../README.md)

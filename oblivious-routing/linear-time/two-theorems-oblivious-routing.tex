@@ -30,26 +30,26 @@
 \pdfbookmark[1]{Two theorems}{theorems}
 {\fontsize{24}{28}\selectfont\bfseries\color{ink} Linear-time oblivious routing\\[1pt] and a single weighted Laplacian\par}
 \vspace{6pt}
-{\large\color{teal} Two theorems for undirected graphs with unit capacities\par}
+{\large\color{teal} Two theorems for undirected graphs with a polynomial capacity ratio\par}
 \vspace{7pt}
 
-Let \(G=(V,E)\) be connected, with \(n\ge2\) vertices and \(m\le n^{O(1)}\) edges. Orient the edges and use the edge-by-vertex incidence matrix \(B\). A routing \(U\) sends each zero-sum demand \(b\) to a flow with \(B^\top Ub=b\). We compare the total absolute load on each edge with optimal fractional multicommodity congestion on \emph{the original graph}. Both theorems achieve the bound
+Let \(G=(V,E)\) be connected with \(n\ge2\), \(m\le n^{O(1)}\) edges and positive capacities \(u_e\) with \(u_{\max}/u_{\min}\le n^{O(1)}\). Write \(B\) for the edge-by-vertex incidence matrix and \(D_u=\operatorname{diag}(u_e)\). A routing \(U\) sends each zero-sum demand \(b\) to a flow with \(B^\top Ub=b\). We compare \(\max_e\sum_j|f_e^j|/u_e\) with optimal fractional multicommodity congestion under the original capacities. Both theorems achieve
 \[
  \boxed{\displaystyle
   \Gamma(m)=m^{\alpha_m}=n^{o(1)},\qquad
   \alpha_m=(3+o(1))\,\frac{\log\log\log m}{\log\log m}.}
 \]
 \subsection*{\textcolor{teal}{Theorem 1}\quad A routing constructed and applied in linear time}
-Randomized preprocessing in \(O(m)\) work and \(n^{o(1)}\) depth constructs a fixed linear routing \(U\). With high probability \(\|UB^\top\|_{\infty\to\infty}\le\Gamma(m)\). Given any demand \(b\), one can evaluate \(Ub\) deterministically in \(O(m)\) work and polylogarithmic depth. The returned flow is exactly feasible. Both work bounds also give linear sequential time.
+Randomized preprocessing in \(O(m)\) work and \(n^{o(1)}\) depth constructs a fixed linear routing \(U\). With high probability \(\|D_u^{-1}UB^\top D_u\|_{\infty\to\infty}\le\Gamma(m)\). Given any demand \(b\), one can evaluate \(Ub\) deterministically in \(O(m)\) work and polylogarithmic depth. The returned flow is exactly feasible. Both work bounds also give linear sequential time.
 
 For real demands this is an arithmetic bound. For polynomially bounded integer demands, Section 5 gives a word implementation with one record per edge and shared dyadic fractions. It also gives a rounded version with a short number on every edge, exact conservation and the same asymptotic ratio.
 
 \subsection*{\textcolor{teal}{Theorem 2}\quad Weights for a single electrical routing}
 In \(O(m)\) work and \(n^{o(1)}\) depth the same preprocessing computes \(m\) positive dyadic conductances, each using \(O(\log(2m))\) bits. With high probability \(C=\operatorname{diag}(c_e)\) satisfies
 \[
- \boxed{\displaystyle \|CB(B^\top CB)^\dagger B^\top\|_{\infty\to\infty}\le\Gamma(m).}
+ \boxed{\displaystyle \|D_u^{-1}CB(B^\top CB)^\dagger B^\top D_u\|_{\infty\to\infty}\le\Gamma(m).}
 \]
-Discard all auxiliary data. Given \(b\), solve \(B^\top CBp=b\) once on the original graph and return \(CBp\). This costs one exact Laplacian solve plus \(O(m)\) work. The original capacities stay equal to one. Sections 14--16 also give a linear-work numerical solver for these weights.
+Discard all auxiliary data. Given \(b\), solve \(B^\top CBp=b\) once on the original graph and return \(CBp\). This costs one exact Laplacian solve plus \(O(m)\) work. The capacities used to evaluate congestion remain \(u_e\). Sections 14--16 also give a linear-work numerical solver for these conductances.
 
 \vspace{3pt}
 {\small
@@ -62,13 +62,13 @@ Theorem 2 & Conductances only & One solve \(+\,O(m)\)\\
 \bottomrule
 \end{tabular*}\par}
 \vspace{5pt}
-\textbf{Probability and model.} The guarantees hold simultaneously for all demands with probability at least \(1-m^{-a}\) for any fixed \(a>0\), for sufficiently large \(m\). Preprocessing uses a randomized PRAM with \(\Theta(\log(2m))\)-bit words. Section 18 gives a fully deterministic parallel alternative for Theorem 2 with polynomial work.
+\textbf{Probability and model.} The guarantees hold simultaneously for all demands with probability at least \(1-m^{-a}\) for any fixed \(a>0\), for sufficiently large \(m\). Preprocessing uses a randomized PRAM with \(\Theta(\log(2m))\)-bit words and the capacity representation in Section 2. Section 18 gives a fully deterministic parallel alternative for Theorem 2 with polynomial work.
 
 \textbf{How the outputs compare.} The same successful preprocessing gives both outputs at once. Section 17 shows that the first routing has energy within a factor \(1+O(m^{-14})\) of the second for every demand.
 
 \clearpage
 \section{How one sample gives both results}
-Partition a spanning tree into rooted trees. Keep the forest \(D\), contract each tree, and sample crossing edges \(S\). Remember the original endpoints of each sampled edge. All other edges form \(O\). Reweighting and solver construction take place on the much smaller sampled graph.
+Partition a maximum spanning tree by capacity. Keep the forest \(D\), contract each tree, and sample crossing edges \(S\) within dyadic capacity classes. Remember their original endpoints. All other edges form \(O\). Reweighting and solver construction take place on the much smaller sample.
 \begin{center}
 \begin{tikzpicture}[x=0.93cm,y=0.91cm,thick,
    v/.style={circle,draw=ink,fill=white,inner sep=1.9pt,line width=.85pt},
@@ -98,94 +98,122 @@ Partition a spanning tree into rooted trees. Keep the forest \(D\), contract eac
 \textbf{For Theorem 2}, assign high conductance to \(D\), the computed conductances to \(S\), and low positive conductance to \(O\). The first routing suggests a feasible comparison flow. Orthogonality to circulations then transfers its congestion bound to the exact electrical flow.
 
 \subsection*{Why the sample pays for all the work}
-Let \(H=\lceil\log_2(64m)\rceil\). Choose a power of two \(\rho=m^{o(1)}\) growing faster than every fixed power of \(H\). The sample has \(O_a(mH^6/\rho)\) records. Treat their integer multiplicities as parallel unit edges in the proof. Let \(T_0\) be the resulting quotient ratio and \(B(m)\) the total work per record including all reweighting rounds and the query circuit. The common bounds are
+Let \(H=\lceil\log_2(64m)\rceil\). Choose a power of two \(\rho=m^{o(1)}\) growing faster than every fixed power of \(H\). The sample has \(O_a(mH^6/\rho)\) records. Each retained edge has one record regardless of its capacity. Let \(T_0\) be the quotient ratio under the sampled capacities and \(B(m)\) the work per record over all reweighting rounds and solver setup. The common bounds are
 \[
  \text{work}=O_a\!\left(m+\frac{mH^6}{\rho}B(m)\right),\qquad
- \text{ratio}\le 10\rho H^{12}T_0+1 .
+ \text{ratio}\le 2\big(10\rho H^{12}T_0+1\big).
 \]
-Section 12 chooses \(\rho\) and the batch schedule together so that \(H^6 B(m)=o(\rho)\).
+Section 12 chooses \(\rho\) and the batch schedule together so that \(H^6 B(m)=o(\rho)\). The leading constant in \(\alpha_m\) is independent of the fixed polynomial bound on the capacity ratio. Two facts make this possible. A light forest edge only carries traffic from comparably light edges across its branch cut. On the sample, scaling the incidence rows makes the resistance budget proportional to the number of records.
 
 \subsection*{Prior work}
 \href{https://arxiv.org/pdf/1304.2338\#page=17}{Kelner, Lee, Orecchia and Sidford (Theorem 19)}
-gave an \(n^{o(1)}\)-competitive routing with \(m\,n^{o(1)}\) construction and application time for polynomial capacity ratios. Theorem 1 gives \(O(m)\) time for both operations on unit-capacity graphs.
+gave \(m\,n^{o(1)}\) construction and application time for \(n^{o(1)}\)-competitive routing with polynomial capacity ratio. Theorem 1 takes \(O(m)\) time for each.
 
 \href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2024.55}{Goranci et al. (ITCS 2024)}
-constructed a mixture of \(O(\sqrt m)\) electrical routings.
+combined \(O(\sqrt m)\) electrical routings.
 \href{https://meetings.siam.org/sess/dsp_talk.cfm?p=166126}{Goranci, Henzinger, R\"acke and Sricharan (SODA 2027)}
-show that every capacitated undirected graph admits a single choice of resistances with competitive ratio \(O(\log n)\). Their abstract gives no construction time. Theorem 2 computes the weights in \(O(m)\) work for the weaker \(n^{o(1)}\) guarantee on unit-capacity graphs.
+show that one electrical routing achieves \(O(\log n)\) on every capacitated undirected graph. Their abstract gives no construction time. Theorem 2 computes conductances in \(O(m)\) work for the weaker \(n^{o(1)}\) guarantee under the capacity ratio assumption above.
 
 \subsection*{Reading guide}
 Sections 2--5 prove the two routing guarantees given a good sample. Sections 6--13 construct it and complete the cost and probability analysis. Sections 14--19 give refinements. Appendix A bounds electrical transfers as resistances change. Appendix B constructs the fixed linear solver, including its precision bounds.
 \clearpage
 \linespread{1}\selectfont
 
-\section{The routing norm and the tree partition}
-Assume a loopless graph with edge count \(m\). Any loops can be set aside with weight one in a linear scan. A single vertex is trivial. Orient edges arbitrarily, use the edge-by-vertex incidence matrix \(B\), and let \(C\) be the diagonal conductance matrix. Write
+\linespread{1.075}\selectfont
+\section{The weighted norm and the tree partition}
+Ignore loops, giving them conductance one and zero current. A single vertex is trivial. Write \(L=B^\top C B\) for the Laplacian with positive diagonal conductances \(C\). For any linear routing \(V\) and positive capacity vector \(v\), put \(D_v=\operatorname{diag}(v)\) and define
 \[
- L=B^\top C B,\qquad Z=B L^\dagger B^\top,\qquad F=CZ,\qquad
- \ell_e=\sum_f|F_{ef}|.
+ \|F\|_{v}=\|D_v^{-1}F D_v\|_{\infty\to\infty},\qquad
+ T_v(V)=\|VB^\top\|_{v}
+ =\max_e\frac1{v_e}\sum_f |(VB^\top)_{ef}|v_f .                         \tag{A}
 \]
-A zero-sum demand \(b\) is routed by \(CBL^\dagger b\). The exact fractional multicommodity competitive ratio for congestion is
+Equivalently this is the supremum of \(\|D_v^{-1}VB^\top x\|_\infty\) over \(|x_e|\le v_e\). It is the exact fractional multicommodity competitive ratio. Indeed if \(\sum_j |x^j_e|\le v_e\), the routed flows \(VB^\top x^j\) have congestion at most (A) by the triangle inequality. The family of endpoint demands of size \(v_f\) on every edge \(f\) attains the row sums and has a direct routing of congestion one. The electrical choice is \(V=CBL^\dagger\).
+
+\subsection*{Use only the dyadic capacity classes}
+Let \(\chi\) be a power of two between \(u_{\max}/u_{\min}\) and twice this ratio. Put
 \[
- T=\max_e\ell_e=\sup_{\|x\|_\infty\le1}\|Fx\|_\infty.                   \tag{A}
+ \lambda_e=2^{\lfloor\log_2(u_e/u_{\min})\rfloor},\qquad
+ \Lambda=\operatorname{diag}(\lambda_e),\qquad 1\le\lambda_e\le\chi .
 \]
-Indeed, if feasible flows \(x^j\) have \(\sum_j|x^j_e|\le1\) at each edge, their electrical routings \(Fx^j\) have total absolute load at edge \(e\) at most \(\ell_e\). The family of unit demands on all edges attains these loads and has a direct routing of congestion one. The last equality is the row-sum formula. It lets us prove the lifting theorem using just one signed flow \(x\) at a time.
-
-\subsection*{Parameters for the reduction}
-Let \(H=\lceil\log_2(64m)\rceil\), \(M=2^H\). Section 12 specifies a power of two \(\rho=m^{o(1)}\) growing faster than every fixed power of \(H\). Set
+Since \(u_{\min}\lambda_e\le u_e<2u_{\min}\lambda_e\), for every edge operator \(F\) we have
 \[
- k=\rho H^{12}.
+ \boxed{\|F\|_u\le2\|F\|_\lambda.}                                       \tag{A1}
 \]
-We work for sufficiently large \(m\) so \(k\le m\). For fixed small sizes the guarantees can be extended by increasing absolute constants.
+This factor is paid once, at the end. In particular no rounding of demands is involved. Unit capacities are recovered by taking \(\lambda_e=1\).
 
-\subsection*{Contract trees with small branches}
-Root a spanning tree. In preorder take prefix sums of the original degrees. Mark a vertex if its addition increases the integer part of the prefix sum divided by \(k\). Mark the root as well. Add as centers all the marks and every vertex with at least two children whose subtrees contain marks. Delete the parent edge of each center other than the root \emph{from the tree}. Write \(D\) for the retained tree edges. Each resulting component has one center as its root.
+The class indices alone suffice, since one can take \(\chi=2\max_e\lambda_e\). For integers or rationals in a constant number of words, possibly after a common rescaling, one reduction finds the minimum. For a positive ratio \(p/q\), the difference of the leading bit positions determines the class up to one comparison of shifted integers. A shared lookup table for chunks of \(\lfloor H/2\rfloor\) bits takes \(O(2^{H/2}H)=o(m)\) work to build. This gives constant work per input, including the constant-length cross products for rationals. For real capacities the same result uses the supplied class indices or constant-time access to the binary exponent of a ratio. A ratio bound alone does not bound the encoding length of arbitrary reals.
 
-There are at most \(1+2m/k\) marks. The subtree connecting the marks has fewer branching vertices than leaves. Thus contracting \(D\) gives a connected quotient \(G_0\) on \(v_0=O(1+m/k)\) vertices. Delete quotient loops. Remember the original endpoints of each quotient edge.
-
-For any \(e\in D\), let \(U_e\) be its descendant side in its tree component. A noncenter's original subtree can have at most one first center below it, since two incomparable first centers would have a branching center at their common ancestor. Thus \(U_e\) is a preorder interval minus at most one subinterval. It contains no marks. Every unmarked interval has total degree less than \(k\), so
+\subsection*{Separate the size and precision parameters}
+Write
 \[
- \boxed{\operatorname{vol}_G(U_e)<2k.}                                 \tag{B}
+ H=\lceil\log_2(64m)\rceil,\qquad H_+=4(H+\log_2\chi),\qquad
+ M=2^{H_+},\qquad k=\rho H^{12}.
 \]
-This argument permits a center of arbitrarily large degree.
+Then \(H_+=O(H)\), \(M\ge(64m\chi)^4\). Precision estimates use \(M\). Counting records and scheduling updates use \(H\). Constants can depend on the fixed capacity exponent and the success probability parameter. Section 12 chooses the power of two \(\rho=m^{o(1)}\) growing faster than every fixed power of \(H\). We work at sufficiently large sizes so \(k\le m\).
 
 \clearpage
+\pdfbookmark[2]{Cutting the maximum spanning tree}{weightedpartition}
+\subsection*{Cutting the maximum spanning tree}
+Choose a maximum spanning tree \(T\) for \(\lambda\) and root it arbitrarily. In preorder take prefix sums of the \emph{unweighted} degrees in the original graph. Mark each vertex at which the integer part of this sum divided by \(k\) increases. Also mark the root. There are at most \(1+2m/k\) marks. A mark may have arbitrarily large degree.
+
+Let the core be the union of the paths from marks to the root. Declare all marks and all vertices with at least two core children to be centers. The number of centers is at most twice the number of marks, since every leaf of the core is marked. The core is a union of edge-disjoint paths between consecutive centers with no center in the interior.
+
+\textbf{Cut one minimum-capacity edge on each such path}, breaking ties by edge identifier. Retain all other tree edges as \(D\). Each component has exactly one center, since contracting the paths to single edges gives a tree on the centers. Reroot the components at their centers. Contract \(D\) to obtain a connected quotient \(G_0\) with \(v_0=O(1+m/k)\) vertices. Delete quotient loops and keep the original endpoints of crossing edges.
+
+For example, on a path between centers with successive capacities \(8,1,64\), cutting the last edge leaves a branch below the capacity-one edge with a capacity-64 boundary edge. Cutting the middle edge attaches each interior vertex to the center on its stronger side.
+
+\subsection*{Two bounds on each descendant cut}
+For \(e\in D\), let \(U_e\) be the side away from the center in its component. Write \(\partial_G U_e\) for the edges with exactly one endpoint there. Then
+\[
+ \boxed{\begin{aligned}
+ \operatorname{vol}_G(U_e):=\sum_{v\in U_e}\deg_G(v)&<2k,\\
+ \lambda_f&\le\lambda_e\qquad(f\in\partial_G U_e).
+ \end{aligned}}                                                        \tag{B}
+\]
+\textbf{Count.} The connected set \(U_e\) contains no center. Each component of \(T\) after deleting the center vertices is an original rooted subtree minus at most one descendant subtree. Indeed, two incomparable first centers below its top vertex would have a branching center at their common ancestor. Its preorder consists of at most two unmarked intervals. Each has total degree less than \(k\) by the prefix rule. This proof applies even if a retained edge changed orientation on rerooting.
+
+\textbf{Capacity.} If \(e\) is off the core, the only edge of \(T\) across the cut is \(e\). If \(e\) lies on a core path, the only other possible tree edge across the cut is the edge removed on that same path. Its capacity is at most \(\lambda_e\). For every original crossing edge \(f\) the tree path between its endpoints uses a tree edge across this cut. Every edge of the path has capacity at least \(\lambda_f\), by the exchange property of a maximum spanning tree. This proves (B), and in particular
+\[
+ \lambda(\partial_G U_e)<2k\lambda_e ,
+ \qquad\text{where }\lambda(A)=\sum_{f\in A}\lambda_f.
+\]
+\textbf{Parallel implementation.} Subtree mark counts identify core edges. Filter the preorder of tree edges to the core. Paths between consecutive centers are consecutive runs starting at edges whose parent is a center, since a core noncenter has exactly one core child. Segmented minima find the cuts in linear work and logarithmic depth after the traversals of Section 13.
+\linespread{1}\selectfont
+\clearpage
 \section{A comparison flow and the exact electrical routing}
-Suppose the sample \(S\subseteq E(G_0)\) has integer multiplicities \(1\le w_f\le\rho\). For every quotient cut \(X\) and every \(e\in D\) suppose
+Let \(S\) be the sample on \(G_0\). Edge \(f\in S\) has inverse sampling probability \(w_f\in[1,\rho]\) and sampled capacity \(\tau_f=w_f\lambda_f\). Write \(\partial_S U_e\) using the original endpoints when \(U_e\) is a branch. Assume that for every quotient cut \(A\) and every \(e\in D\),
 \[
- \tfrac12|\partial_{G_0} X|\le w(\partial_S X)\le 2|\partial_{G_0} X|,
- \qquad
- \sum_{f\in S:\ f\text{ touches }U_e} w_f\le4k .                       \tag{C}
+ \tfrac12\lambda(\partial_{G_0} A)\le \tau(\partial_S A)\le 2\lambda(\partial_{G_0} A),
+ \qquad \tau(\partial_S U_e)\le4k\lambda_e .                            \tag{C}
 \]
-The second condition uses the original endpoints. The sum of the singleton cut bounds gives \(m':=\sum_{f\in S}w_f\le2m\). Temporarily regard \(f\) as \(w_f\) unit-capacity copies. Suppose each copy has the same resistance \(r_f\in[1,4m']\) and the resulting quotient routing has ratio \(T_0\). For a one-vertex quotient take \(S=\varnothing\), \(T_0=1\). Return the reciprocals of these resistances as conductances on the original edges.
+Sections 6--7 give these properties. In Sections 8--13 each sampled edge receives a normalized resistance \(r_f\in[1,4|S|]\). Let \(T_0\) be the competitive ratio on the quotient with capacities \(\tau_f\) and conductances \(\tau_f^2/r_f\). For a singleton take \(S=\varnothing\), \(T_0=1\). On the original graph return \(C=R^{-1}\) for
 \[
- R_e=\begin{cases}
+ \boxed{R_e=\begin{cases}
     M^{-16} & e\in D,\\
-    r_e/w_e & e\in S,\\
+    r_e/\tau_e^2 & e\in S,\\
     M^{32} & e\in O:=E\setminus(D\cup S).
- \end{cases}                                                          \tag{D}
+ \end{cases}}                                                          \tag{D}
 \]
-Both \(r_e,w_e\) are powers of two. In particular \(M^{-1}\le R_e\le M\) on \(S\).
+All entries are powers of two. Since \(1\le\tau_e\le m\chi\), we have \(M^{-1}\le R_e\le M\) on \(S\) and \(\sum_{S\cup O}c_e\le m(m\chi)^2+mM^{-32}\le M\).
 
 \subsection*{The comparison flow}
-Fix \(\|x\|_\infty\le1\). The quotient demand obtained by summing \(B^\top x\) over each component has absolute imbalance at most \(|\partial_{G_0}X|\) on every cut. By (C) and max-flow min-cut it is routable with congestion two on the copies. Indeed, join a supersource and supersink to the supplies and deficits and give each copy capacity two in both directions. All cuts have capacity at least the total supply. The electrical routing \(y_S\) on the quotient therefore has \(|y_f|\le2T_0w_f\) after summing copies. These sums are exactly the routing with resistances \(r_f/w_f\).
+Fix \(b=B^\top x\) with \(|x_f|\le\lambda_f\). Aggregate the demand within each component of \(D\). The absolute imbalance on a quotient cut \(A\) is at most \(\lambda(\partial_{G_0}A)\). By (C) and max-flow min-cut this demand is routable on \(S\) with congestion two under \(\tau\). Indeed the usual supersource and supersink construction with capacities \(2\tau_f\) in both directions meets every cut constraint. Thus its quotient electrical flow satisfies \(|y_f|\le2T_0\tau_f\).
 
-Set \(y_O=0\) and complete the demand inside each tree using \(D\). The outstanding demand is balanced in each tree. By (B) and (C), its imbalance on \(U_e\) gives
+Set \(y_O=0\) and complete the demand on \(D\). Each component is balanced. Across a descendant cut, (B) and (C) give
 \[
- |y_e|\le 2k+8kT_0\quad(e\in D).
+ |y_e|\le\lambda(\partial_G U_e)+2T_0\tau(\partial_S U_e)
+ \le(2k+8kT_0)\lambda_e \quad(e\in D).
 \]
-Thus \(\|y\|_\infty\le 10kT_0\).
-
+On \(S\) use \(w_f\le\rho\le k\). Hence \(\|\Lambda^{-1}y\|_\infty\le10kT_0\).
 
 \subsection*{Theorem 2 from a projection}
-Let \(B_S\) use original endpoints, \(X\) extend voltages constantly on each tree, \(B_Q=B_S X\), and \(L_Q=B_Q^\top C_S B_Q\). Here \(C=R^{-1}\). For \(b=B^\top x\) put \(q=L_Q^\dagger X^\top b\), so \(y_S=C_S B_Qq\). On a quotient spanning tree each cut imbalance is at most \(m\). In resistance norm \(\|v\|_R^2=v^\top Rv\), minimization gives \(\|y_S\|_R\le m\sqrt{mM}\le M^2\), since \(R_e\le M\) on \(S\).
+Let \(B_S\) use original endpoints, \(X\) extend voltages constantly on each tree, \(B_Q=B_S X\), \(L_Q=B_Q^\top C_S B_Q\), and \(q=L_Q^\dagger X^\top b\). Then \(y_S=C_S B_Qq\). Every quotient tree cut has imbalance at most \(m\chi\). In resistance norm \(\|v\|_R^2=v^\top Rv\), minimization gives \(\|y_S\|_R\le m\chi\sqrt{mM}\le M^2\). Forest loads are at most \(m\chi+\sqrt M\|y_S\|_R\), so \(\|y_D\|_R\le2M^{-5}\). A quotient tree path has voltage drop at most \(\sqrt{mM}\|y_S\|_R\le M^3\).
 
-We have \(\sum_{S\cup O}c_e\le3m\le M\). Thus each forest edge carries at most \(m+\|y_S\|_1\le m+\sqrt M\,M^2\), giving \(\|y_D\|_R\le2M^{-5}\). On a quotient tree path the voltage drop is at most \(\sqrt{mM}\|y_S\|_R\le M^3\). The comparison gradient \(CBXq\) agrees with \(y\) on \(S\). If \(f=CBL^\dagger b\), the circulation \(y-f\) is \(R\)-orthogonal to every \(CBp\). Pythagoras gives
+For \(f=CBL^\dagger b\), the circulation \(y-f\) is \(R\)-orthogonal to every \(CBp\). The gradient \(CBXq\) agrees with \(y\) on \(S\). Pythagoras gives
 \[
- \|y-f\|_R\le\|y-CBXq\|_R
- \le 2M^{-5}+\sqrt{mM^{-32}}\,M^3\le3M^{-5}.
+ \|y-f\|_R\le\|y-CBXq\|_R\le2M^{-5}+\sqrt{mM^{-32}}\,M^3\le3M^{-5}.
 \]
-Hence \(\|(y-f)_{S\cup O}\|_1\le3\sqrt M\,M^{-5}\le M^{-4}\). Each forest edge is the only forest edge crossing its descendant cut. Conservation bounds its error by this same sum. By (A) the exact ratio is at most \(10kT_0+M^{-4}\). All computations of \(y\) here are for the proof. \hfill\(\square\)
+Thus \(\|(y-f)_{S\cup O}\|_1\le3\sqrt M\,M^{-5}\le M^{-4}\). Each forest edge is alone among forest edges across its descendant cut. Conservation bounds its error by this same sum. Since \(\lambda_e\ge1\), (A) gives \(T_\lambda(CBL^\dagger)\le10kT_0+M^{-4}\). Apply (A1) for \(u\). \hfill\(\square\)
 
 \clearpage
 \linespread{1.085}\selectfont
@@ -213,17 +241,17 @@ Let \(\iota_S\) embed sample currents into the original edge set by filling all 
 This gives \(B^\top Ub=b\) exactly. With the exact quotient inverse in place of \(\mathcal H_Q\), each tree is already balanced after placing \(v\). The tree pass then uses zero current on \(J\), and (R1) gives precisely the comparison flow \(y\) from Section 3.
 
 \subsection*{Why the last pass preserves congestion}
-Take \(b=B^\top x\), \(\|x\|_\infty\le1\). Write \(e=v_S-y_S\). Current error in resistance norm equals voltage error in energy norm. Therefore
+Take \(b=B^\top x\), \(|x_f|\le\lambda_f\). Write \(e=v_S-y_S\). Current error in resistance norm equals voltage error in energy norm. Therefore
 \[
  \|e\|_1\le \sqrt M\,\|e\|_R
  \le \sqrt M\,M^{-18}\|y_S\|_R \le M^{-15.5}.
 \]
-On every fundamental cut of \(P\), the change in tree current has magnitude at most \(\|e\|_1\). Thus \(\|Ub-y\|_\infty\le2\|e\|_1\le M^{-15}\). The same row-sum proof as in (A) applies to every fixed linear routing. It gives
+On every fundamental cut of \(P\), the change in tree current has magnitude at most \(\|e\|_1\). Thus \(\|Ub-y\|_\infty\le2\|e\|_1\le M^{-15}\). Using \(\lambda_f\ge1\) and the weighted row sums (A) gives
 \[
- \|UB^\top\|_{\infty\to\infty}\le10kT_0+M^{-15},\qquad
- \|(U-CBL^\dagger)B^\top\|_{\infty\to\infty}\le2M^{-4}.               \tag{R2}
+ \|UB^\top\|_{\lambda}\le10kT_0+M^{-15},\qquad
+ \|(U-CBL^\dagger)B^\top\|_{\lambda}\le2M^{-4}.                         \tag{R2}
 \]
-In particular the two maps are close simultaneously on all unit-congestion inputs.
+By (A1) these bounds increase by at most a factor two under the input capacities. The two maps are therefore close simultaneously on all unit-congestion inputs.
 
 \subsection*{Query cost}
 Tree and incidence sums are reductions or prefix sums on stored arrays. They cost \(O(m)\) work and \(O(\log m)\) depth. Building or applying the quotient circuit costs \(O_a(|S|\operatorname{poly}(H))=o(m)\) work and polylogarithmic depth. These are per-demand bounds when individual commodity flows are requested. Section 13 completes the preprocessing analysis. \hfill\(\square\)
@@ -249,19 +277,21 @@ Each output record now holds a short integer and an index into a shared table of
 For a flat array of \(O(\log m)\)-bit flows, round each sample current in \(v\) to a multiple of \(M^{-10}\) before the final tree pass. This gives exact conservation on that grid. Each edge changes by at most \(2mM^{-10}\) per nonzero demand, including the tree correction. For integral commodities,
 \[
 \#\{j:b^j\ne0\}\le\tfrac12\sum_j\|b^j\|_1
- \le\sum_{j,e}|x_e^j|\le m\,\mathrm{OPT}_G
+ \le\sum_{j,e}|x_e^j|\le m u_{\max}\,\mathrm{OPT}_G
 \]
-for optimal flows \(x^j\). The additive loss in the ratio is at most \(2m^2 M^{-10}\le M^{-8}\).
+for optimal flows \(x^j\). Normalize the error on each edge by at least \(u_{\min}\). The additive loss in the ratio is at most \(2m^2(u_{\max}/u_{\min})M^{-10}\le M^{-8}\).
 
-This rounding is a deterministic numerical convention and need not be additive in \(b\). For pair demands one can fix the rounded flow for every unit pair and scale it linearly with the requested amount. The same congestion proof then uses the total amount of all pairs. For general demands the shared representation above preserves exact linearity.
+This rounding is deterministic and need not be additive in \(b\). For pair demands one can fix the rounded flow for each unit pair and scale it linearly with the requested amount. The same proof uses the total amount of all pairs, at most \(m u_{\max}\mathrm{OPT}_G\). For general demands the shared representation above preserves exact linearity.
 \clearpage
 \linespread{1}\selectfont
 
-\section{Sampling with a linear work budget}
-We give the parallel version of the sampler. All its steps are also linear in total on a sequential RAM. Fix \(a>0\) as in the theorem. All high probability bounds allow failure \(O(M^{-a-3})\) by choosing constants depending on \(a\). Skip sampling if the quotient is a singleton. Put \(b_* = 2^{\lceil 6\log_2 H\rceil}\), and use the dyadic scales \(b_*,2b_*,\ldots,\rho\).
+\section{Sampling separately within capacity classes}
+For every class \(\lambda_f=2^j\), use the subgraph of the quotient consisting of that class alone and all \(v_0\) quotient vertices. There are at most \(1+\log_2\chi=O(H)\) classes. An edge participates in just one class. Tests within that class concern edge counts. We multiply by the common capacity only when combining the cut bounds.
+
+Fix \(a>0\) as in the theorems. All high probability bounds allow failure \(O(M^{-a-3})\) by choosing constants depending on \(a\) and the fixed capacity exponent. Skip the sampler for a singleton. Put \(b_* = 2^{\lceil 6\log_2 H\rceil}\) and use the dyadic scales \(b_*,2b_*,\ldots,\rho\).
 
 \subsection*{Tests and probabilities}
-Give every quotient edge an independent uniform color from \(\{0,\ldots,\rho-1\}\). At scale \(b\) use these colors modulo \(b\). Pick \(t=\lceil C_a H\rceil\) independent uniform test colors at each scale, with replacement and independently of the edge colors. An edge passes at scale \(b\) if its endpoints are connected in the subgraph of \emph{each} tested color at that scale. For every edge \(f\) let \(b_f\) be its largest passing scale, defaulting to \(b_*\) if none passes. Independently keep it with probability
+In each class give every edge an independent uniform color from \(\{0,\ldots,\rho-1\}\). At scale \(b\) use these colors modulo \(b\). Pick \(t=\lceil C_a H\rceil\) independent uniform test colors at each scale, with replacement and independently of the edge colors. An edge passes at scale \(b\) if its endpoints are connected in the class subgraph of \emph{each} tested color at that scale. For every edge \(f\) let \(b_f\) be its largest passing scale, defaulting to \(b_*\) if none passes. Independently keep it with probability
 \[
  p_f=b_*/b_f,\qquad w_f=1/p_f\ \text{if kept}.
 \]
@@ -270,18 +300,21 @@ In particular all retained weights are powers of two. All the randomness for thi
 \subsection*{Two consequences of the tests}
 Conditional on all edge colors, a pair connected in fewer than half of the \(b\) color subgraphs passes with probability at most \(2^{-t}\). A union bound thus gives the following event at all scales. Each edge in \(E_b=\{f:b_f=b\}\) for \(b>b_*\) has its endpoints connected in at least \(b/2\) color subgraphs.
 
-For a specified test at scale \(b\), its graph is a Bernoulli \(1/b\) sample. With high probability at most \(C'_a b(v_0+H)\) original quotient edges have endpoints in different components of that graph. To see this, expose edges in a fixed order. Whenever their endpoints are still disconnected, reveal a fresh Bernoulli coin. Each success merges two components, and every edge with finally disconnected endpoints used one coin. More than \(C'_a b(v_0+H)\) such edges would mean fewer than \(v_0\) successes in the first that many coins of an independent sequence, an event of probability \(O(M^{-a-6})\) by Chernoff. This proof applies to each test marginally, even though tests can overlap.
+For one class and one test at scale \(b\), its graph is a Bernoulli \(1/b\) sample. With high probability at most \(C'_a b(v_0+H)\) edges of that class have endpoints in different components of that graph. To see this, expose edges in a fixed order. Whenever their endpoints are still disconnected, reveal a fresh Bernoulli coin. Each success merges two components, and every edge with finally disconnected endpoints used one coin. More than \(C'_a b(v_0+H)\) such edges would mean fewer than \(v_0\) successes in the first that many coins of an independent sequence, an event of probability \(O(M^{-a-6})\) by Chernoff. This proof applies to each test marginally, even though tests can overlap.
 
-Union bounding, the number failing a scale \(b\) is \(O_a(Hb(v_0+H))\). Every edge assigned to \(b<\rho\) failed at \(2b\). Therefore, conditionally on good tests,
+Within one class, \(O_a(Hb(v_0+H))\) edges fail a scale \(b\), by a union bound. Every edge assigned to \(b<\rho\) failed at \(2b\). Multiplying each such count by \(b_*/b\), then summing over the scales and classes, gives conditionally on good tests
 \[
- \mathbb E|S|\le m b_*/\rho+O_a\big(H^2 b_*(v_0+H)\big)
+ \mathbb E|S|\le m b_*/\rho+O_a\big(H^3 b_*(v_0+H)\big)
    =O_a(m H^6/\rho).
 \]
-Chernoff gives the same upper bound with high probability. For each branch \(U_e\), the incident sampled weight is a sum of independent variables bounded by \(\rho\), of mean in total less than \(2k\) by (B). The chance of exceeding \(4k\) is \(\exp(-\Omega(k/\rho))\). A union bound proves the branch part of (C).
+Here \(v_0=O(1+m/(\rho H^{12}))\) and \(\rho=m^{o(1)}\). Chernoff gives the same bound with high probability.
+
+\subsection*{Branches of the original forest}
+For \(e\in D\), the random quantity \(\tau(\partial_S U_e)/\lambda_e\) is a sum over all classes of independent nonnegative variables conditional on the tests. The term of a crossing edge \(f\) is either zero or \(w_f\lambda_f/\lambda_e\). By (B) it is at most \(\rho\), and the total mean is at most \(\lambda(\partial_G U_e)/\lambda_e<2k\). The probability of exceeding \(4k\) is \(\exp(-\Omega(k/\rho))\). Union bounding over the forest proves the second part of (C). This uses the maximum spanning tree property on the original edges, before any sampling.
 
 \clearpage
 \section{Why all quotient cuts survive}
-Fix good colors and tests and a scale \(b>b_*\). For a cut of size \(s\) in \(G_0\), its projection is the subset of \(E_b\) it crosses. We bound the number of distinct projections arising from cuts of size \(s\). A nonempty projection requires \(s\ge b/2\), since a separated pair connected in at least \(b/2\) colors needs a crossing edge in each of those colors.
+Fix good colors and tests, one class, and a scale \(b>b_*\). For a cut of size \(s\) in the class subgraph, its projection is the subset of \(E_b\) it crosses. We bound the number of distinct projections arising from cuts of size \(s\). A nonempty projection requires \(s\ge b/2\), since a separated pair connected in at least \(b/2\) colors needs a crossing edge in each of those colors.
 
 \subsection*{Counting projections}
 Fix a spanning forest in each of the \(b\) color graphs, just for the proof. For any cut of size \(s\), at most \(b/4\) colors have more than \(4s/b\) crossing edges. Thus each pair in \(E_b\) is connected in at least \(b/4\) of the other colors. Some list of \(O(H)\) such colors covers every pair, by taking independent uniform samples from the other colors and union bounding.
@@ -300,23 +333,28 @@ For a fixed projection of size \(u\le s\), write \(p=b_*/b\). Its sampled mass i
  \Pr\big[|\text{sampled mass}-u|>s/(4H)\big]
  \le2\exp(-\Omega(ps/H^2))\le 2\exp(-\Omega(H^4s/b)).
 \]
-This beats the count above, even after summing over all \(b,s\). Empty projections and the bucket at \(b_*\) have zero error. There are at most \(H\) scales. Adding errors proves the cut part of (C) and hence connectivity.
+Sum the failure bounds over all scales, cut sizes and classes. Within a class the bucket \(b_*\) is exact, and at most \(H\) scales contribute error at most \(s/(4H)\) each. Thus the class cut mass differs from its edge count by at most \(s/4\). Multiplying each class inequality by its capacity \(2^j\) and adding gives the first part of (C), hence connectivity.
 
 \subsection*{Doing the tests without a logarithmic cost per edge}
-Tabulate the list of tests containing each finest color, including repeats, using \(O(\rho H^2)\) work. The total length of the lists read by all quotient edges is \(O_a(m/H^5)\) with high probability. Conditional on the test colors these lengths are independent across edges, bounded by \(O_a(H^2)\) with mean \(\sum_b t/b=O_a(H^{-5})\). Apply Bernstein. Expand by prefix sums. The test graphs have \(O_a(m/H^5+H^2 v_0)\) records including vertices. Find components and label vertices by the ranks of their tuples of test component names at each scale, tying equal tuples. We can afford \(O_a(H^3)\) work per test record. Use the connectivity procedure of Section 13 and a bitonic sorting network comparing tuples of length \(O_a(H)\). Check just the label at \(\rho\) on all edges. Only \(O_a(H\rho(v_0+H))\) failures need the other \(O(H)\) checks. The total is \(O(m)\).
+For each class tabulate the tests containing each finest color, including repeats, using \(O_a(\rho H^3)\) total work. Each original edge directly indexes its own list by class and color. Conditional on the test colors, the list lengths read by the edges are independent, bounded by \(O_a(H^2)\) with mean \(\sum_b t/b=O_a(H^{-5})\). Bernstein bounds their sum by \(O_a(m/H^5)\) with high probability. Expand by prefix sums.
+
+Including the vertices, all test graphs together have \(O_a(m/H^5+H^3v_0)\) records. We can afford \(O_a(H^3)\) work per record. Find components by Section 13. In each class and scale, label vertices by the ranks of their tuples of test component names, tying equal tuples, using bitonic sorting with \(O_a(H)\)-length comparisons. Test only the label at \(\rho\) on every edge. Across all classes at most \(O_a(H^2\rho(v_0+H))\) failures need the other \(O(H)\) checks. The total work is \(O(m)\) and depth is polylogarithmic.
 \clearpage
-\section{Estimating loads without expanding any copies}
-Use the conceptual graph on \(m'=\sum w_e\le2m\) edges from Section 3. Start all resistances at one. Always double an entire group of copies together, so \(r_e\) is the resistance of a single copy. Before a batch we require \(\sum w_e r_e<2m'\). Write \(B_Q\) for the quotient incidence matrix with one row per record. Put
+\section{Capacity scaling and the load estimates}
+On the sample use \(m'=|S|\), \(W=\operatorname{diag}(\tau_e)\), and the scaled incidence matrix \(\mathcal B=W B_Q\). Initialize one normalized resistance \(r_e=1\) per record and double selected \(r_e\)'s. Before a batch require \(\sum_e r_e<2m'\). The physical resistance of the record is \(r_e/\tau_e^2\). Thus for \(D_r=\operatorname{diag}(r_e)\),
 \[
- L_Q=B_Q^\top\operatorname{diag}(w_e/r_e)B_Q,\qquad
- A=\operatorname{diag}(1/r_e)B_Q L_Q^\dagger B_Q^\top\operatorname{diag}(w_e).
+ L_Q=\mathcal B^\top D_r^{-1}\mathcal B,\quad
+ Z=\mathcal B L_Q^\dagger\mathcal B^\top,\quad
+ A=D_r^{-1}Z=W^{-1}C_S B_Q L_Q^\dagger B_Q^\top W .
 \]
-Each copy of \(e\) has row load exactly \(\|A_{e,:}\|_1\). Thus a sketch product \(Az\) costs one Laplacian solve on \(|S|\) records. This use of sketches to estimate electrical loads follows
+The row load \(\ell_e=\|A_{e,:}\|_1\) is already normalized by capacity, by (A). Equivalently, a flow \(x\) in normalized coordinates has physical flow \(Wx\), divergence \(\mathcal B^\top x\) and energy \(\sum_e r_e x_e^2\). In particular \(T_0=\max_e\ell_e\).
+
+A sketch product \(Az\) uses a single ordinary graph solve with demand \(\mathcal B^\top z\), followed by multiplication by \(D_r^{-1}\mathcal B\). This use of sketches to estimate electrical loads follows
 \href{https://arxiv.org/pdf/2303.02491}{Goranci et al., Lemma 4.3}. We give a discrete version to specify the precision needed here.
 
 \subsection*{A bounded integer sketch}
 Independently for each record choose a uniform sign and multiply it by \(V\) with
-\(\Pr[V\ge 2^j]=2^{-j}\) for \(j=0,\ldots,2H\), supported on these powers of two. Use \(2H\) random bits by counting initial zeros. For a fixed nonzero row \(x\), let \(l=\|x\|_1\). Then
+\(\Pr[V\ge 2^j]=2^{-j}\) for \(j=0,\ldots,2H_+\), supported on these powers of two. Use \(2H_+\) random bits by counting initial zeros. For a fixed nonzero row \(x\), let \(l=\|x\|_1\). Then
 \[
  \Pr[|xz|\ge l/4]>0.4,\qquad \Pr[|xz|>64l]<0.05 .
 \]
@@ -329,23 +367,28 @@ Take the \(\lceil q/4\rceil\)-th largest absolute result from \(q=\lceil C_a' H\
 This holds simultaneously throughout any polynomial number of adaptive batches with high probability, choosing the constant large enough. Condition on the past before each batch.
 
 \subsection*{Precision}
-The diagonal contribution gives \(l\ge M^{-2}\). In fact the total conductance is at most \(m'\), so a unit endpoint current needs voltage difference at least \(1/m'\), and \(r_e\le4m'\). For a sketch, sending \(z_e\) on each copy costs energy at most \(2m'M^4\). Thus the exact voltage has energy norm at most \(M^3\). A relative solver error \(M^{-10}\) causes absolute current error at most \(M^{-7}\) on any one copy. Rounding results to a grid of mesh \(M^{-6}\) is sufficient. Batch costs using these estimates fit in \(O(H)\) bits.
+The diagonal term \(\tau_e^2 R_{\rm eff}(e)/r_e\) gives \(l\ge M^{-2}\). Indeed \(\sum_S c_e\le M\), so \(R_{\rm eff}(e)\ge1/M\) by the unit dipole voltage range, and \(r_e\le4m'\le M\). Sending \(Wz\) costs at most \(2m'M^4\) in energy, so the exact voltage has energy norm at most \(M^3\). A relative solver error \(M^{-10}\) gives absolute error at most \(M^{-7}/\sqrt{r_e}\le M^{-7}\) in each normalized current. Rounding to mesh \(M^{-6}\) suffices. Estimated batch costs fit in \(O(H_+)=O(H)\) bits.
 \clearpage
 \section{The total cost of simultaneous updates}
-We now work on the conceptual unit-capacity graph of \(m'\) edges, including copies. All unweighted sums in Sections 9--12 count copies. Use \(Z^t,\ell^t,r^t\) for the transfers, loads and resistances before batch \(S_t\), which doubles a set of distinct edges. Let
+In Sections 9--12 each sampled edge is one record, \(m'=|S|\), and \(Z^t,\ell^t,r^t\) are the normalized quantities of Section 8. A batch \(S_t\) doubles a set of distinct resistances. Put
 \[
  E[u,v)=\sum_{t=u}^{v-1}\sum_{e\in S_t} r_e^t(\ell_e^t)^2 .
 \]
-We first consider any path with total resistance below \(2m'\) before each batch. It ends below \(4m'\) and serializes to at most \(3m'\) individual doublings. A bracketed index \([i]\) refers to the state before one individual update at edge \(e_i\), with resistance \(a_i\).
+We first consider any update sequence with total normalized resistance below \(2m'\) before each batch. It ends below \(4m'\) and serializes to at most \(3m'\) individual doublings. A bracketed index \([i]\) refers to the state before one individual update at edge \(e_i\), with resistance \(a_i\).
 
-\subsection*{The estimate from Appendix A}
-Fix \(N=32m+32\). By (3) and (22) in Appendix A, on any interval of the serialization and for every \(x\ge0\),
+\subsection*{Why capacity scaling preserves the estimate}
+Use ordinary incidence \(B_Q\) and resistances \(\widehat r_f=M r_f/\tau_f^2\) in Appendix A. Their Laplacian is \(L_Q/M\), with transfer matrix \(\widehat Z=M W^{-1} Z W^{-1}\). At every time
+\[
+ \boxed{\displaystyle \frac{\widehat Z_{ef}}{\sqrt{\widehat r_e\widehat r_f}}
+       =\frac{Z_{ef}}{\sqrt{r_e r_f}} .}
+\]
+The same edges double, \(1\le\widehat r_f\le4mM\), and the number of vertices plus updates is at most \(5m+1\). Taking \(N=M^2\) in (3) and (22) of Appendix A gives on any interval and for every \(x\ge0\)
 \[
  \sum_i\frac{1}{a_i}\left(\sum_f
  \frac{|Z^{[i]}_{e_i f}|}{\sqrt{r_f^{[i]}}}x_f\right)^2\le K\|x\|_2^2,
  \qquad \log_2 K=O(H^{2/3}(\log H)^{1/3}).                           \tag{F}
 \]
-Here and below \(K\ge1\) may be chosen uniformly over paths. Appendix A permits arbitrary initial resistances on unchanged edges. Its restrictions hold since \(m'\le 2m\).
+Here \(K\ge1\) is uniform over paths since \(\log N=O(H)\). Only the transfer estimate uses the enlarged scale. The update budget remains \(m'\).
 
 \subsection*{The change from serial to simultaneous loads}
 In one batch starting at time \(t\), put \(z_f=x_f/\sqrt{r_f^t}\) and take
@@ -354,7 +397,7 @@ In one batch starting at time \(t\), put \(z_f=x_f/\sqrt{r_f^t}\) and take
  Z^{[h+1]}=Z^{[h]}+
  \frac{Z^{[h]}_{:,e_h}Z^{[h]}_{e_h,:}}{2a_h-Z^{[h]}_{e_he_h}}.
 \]
-The denominator is at least \(a_h\) by the direct edge. Thus
+The denominator is at least \(a_h\) since \(Z_{ee}^{[h]}=\tau_e^2 R_{\rm eff}^{[h]}(e)\le r_e^{[h]}\) by the direct edge. Thus
 \(y_i^0\le y_i+\sum_{h<i}D_{hi}y_h\), where \(D_{hi}=|Z^{[h]}_{e_h e_i}|/\sqrt{a_h a_i}\).
 All resistances in the batch are at most twice their starting values. Applying (F) with inputs supported on the distinct batch edges gives \(\|D\|_{2\to2}\le\sqrt{2K}\). The same holds for its transpose and any entrywise restriction by nonnegativity. Consequently
 \(\|y^0\|_2\le(1+\sqrt{2K})\|y\|_2\).
@@ -373,7 +416,7 @@ Put \(D=D_*\). For a nominal threshold \(L\), include all edges with \(\widehat\
  F_t=\operatorname{diag}(1/r_e^t)Z^t,\quad
  M_t=\operatorname{diag}(\mathbf1_{S_t}),\qquad P_t=M_tF_t.
 \]
-Each \(F_t\) preserves divergence. Consequently
+Each \(F_t\) preserves physical divergence in normalized coordinates, \(\mathcal B^\top F_t=\mathcal B^\top\). Consequently
 \[
  F_sF_t=F_s\quad\text{for all }s,t.                                     \tag{H}
 \]
@@ -469,15 +512,15 @@ Let \(h=\lceil\log_2 H\rceil\), \(j=\lceil\log_2 h\rceil\). Use separate paramet
  L_i=2^{b_i}\quad(0\le i\le s).
  \end{gathered}                                                         \tag{M}
 \]
-For small sizes use a spanning tree routing in Theorem 1 and unit weights in Theorem 2 if \(s<1\), \(b_s\ge H\), \(k>m\), or \(\rho<b_*\). These are asymptotic choices. For practical sizes the fallback in Theorem 2 can return unit weights, which give \(T\le\sqrt m\) by Cauchy--Schwarz since \(F\) is then an orthogonal projection.
+If \(s<1\), \(b_s\ge H\), \(k>m\), or \(\rho<b_*\), use a spanning tree routing for Theorem 1 and \(c_e=\lambda_e^2\) for Theorem 2. These are asymptotic parameters. For this fallback \(\Lambda^{-1}CBL^\dagger B^\top\Lambda\) is an orthogonal projection, giving \(T_u\le2\sqrt m\) by Cauchy--Schwarz and (A1).
 
 \subsection*{Algorithm on the sample}
-Start from unit resistances on the conceptual copies. For \(i=0,\ldots,s-1\), run a trial from the retained state with \(P\) consecutive windows, each containing \(dR\) batches. In every batch estimate loads as in Section 8, double all groups with \(\widehat\ell_e\ge g L_i\), and return the current state if the batch is empty. If the trial completes, keep the endpoint of the window minimizing
+Start from unit normalized resistances on the sample. For \(i=0,\ldots,s-1\), run a trial from the retained state with \(P\) consecutive windows, each containing \(dR\) batches. In every batch estimate loads as in Section 8, double all records with \(\widehat\ell_e\ge g L_i\), and return the current state if the batch is empty. If the trial completes, keep the endpoint of the window minimizing
 \[
  \widehat W=\sum_{t\ \text{in window}}\ \sum_{\text{updated records }e}
-                   w_e r_e^t(\widehat\ell_e^t)^2 .
+                   r_e^t(\widehat\ell_e^t)^2 .
 \]
-Discard later trial steps. Keep only the current and best states during a trial. After the last phase return the retained state. If a batch would reach total copy resistance \(2m'\), report failure. Section 9 rules this out on the good event for large \(m\).
+Discard later trial steps. Keep only the current and best states during a trial. After the last phase return the retained state. If a batch would reach total normalized resistance \(2m'\), report failure. Section 9 rules this out on the good event for large \(m\).
 
 \subsection*{Analysis}
 We have \(\log_2 D=O(H^{2/3}h^{1/3})=o(b_0)\) and
@@ -498,7 +541,9 @@ Indeed the trial prefix and the new continuation form one valid path. Now \(U_s<
 Work is counted on a concurrent-read, exclusive-write PRAM with random words, adjacency arrays and paired edge identifiers. A word holds \(\Theta(H)\) bits. A sequential word RAM can simulate the work in the same asymptotic time. Arbitrary real query values in Section 4 are counted as arithmetic data.
 
 \subsection*{Operations on the original graph}
-Use \href{https://doi.org/10.1137/S0097539700371065}{Pettie and Ramachandran} for a randomized linear-work parallel spanning tree. One may subdivide every edge once to obtain a simple graph with \(\Theta(m)\) vertices, then keep original edges with both halves in the tree. Compact tree incidences within each adjacency list by prefix sums. An Euler tour gives the preorder, subtree intervals and component labels. A virtual root joins the component roots for a forest traversal. On the small quotient a spanning tree and incidence arrays can use \(O((1+|S|)\operatorname{poly}(H))\) work.
+Use \href{https://doi.org/10.1137/S0097539700371065}{Pettie and Ramachandran} with reversed weight order for a linear-work parallel maximum spanning tree. For parallel edges subdivide every edge once, assigning both halves its capacity class. Every spanning tree uses at least one half of each edge. After subtracting this fixed weight, the edges with both halves form an original spanning tree of precisely the remaining weight. Thus optimality transfers. Break ties by identifiers.
+
+Compact tree incidences with prefix sums. Euler tours give preorder, subtree intervals and component labels. Section 2's segmented reductions find the cuts. Join the centers to a virtual root for a second traversal to reroot the retained trees. The small quotient tree and its incidence arrays cost \(O((1+|S|)\operatorname{poly}(H))\) work.
 
 For clarity, an Euler tour list can be ranked by repeatedly deleting vertices whose independent fresh bit is one and whose successor has bit zero. Preserve endpoints. Disjoint adjacent pairs give a constant fraction of deletions with exponentially small failure in the current length by Chernoff. Splice and compact by scans, saving pointers and adding lengths. Below \(C_aH\) entries finish sequentially. Reverse the deletions to recover all ranks. Geometric shrinkage gives linear work and \(O_a(H^2)\) depth with high probability. Multiple applications use the stored orders.
 
@@ -511,10 +556,10 @@ Appendix B gives a fixed linear solve for each state with inverse-polynomial err
 \]
 This beats every inverse power of \(H\). All batches together and one final circuit take \(o(m)\) work, with \(sdRP\operatorname{poly}(H)=n^{o(1)}\) total depth. A singleton quotient needs no solver. The tree construction, sampling and output scans cost \(O(m)\) work.
 
-Union bound conditional on earlier successes over the \(m^{o(1)}\) stages. Cap work and memory at a sufficiently large multiple of \(m\), and reject a disconnected sample or \(m'>2m\). Overflow or rejection can report failure. These guards are inactive with high probability.
+Union bound conditional on earlier successes over the \(m^{o(1)}\) stages. Cap work and memory at a sufficiently large multiple of \(m\), and reject a disconnected sample or a sample beyond its size bound. Overflow or rejection can report failure. These guards are inactive with high probability.
 
 \subsection*{Competitive ratio}
-Sections 3--4 bound both ratios by \(10kg^2 2^{b_s}+1\). By (M) and Section 12 its logarithm to base two is at most
+By Sections 3--4, (A1) and Section 12 the ratio under the original capacities is at most \(2(10kg^2 2^{b_s}+1)\) for both maps. Its base-two logarithm is at most
 \[
  H/s+4H/h+O(\log H)+b_s=(3+o(1))H\,\frac{\log_2 h}{h}.
 \]
@@ -619,7 +664,7 @@ Let \(\mathcal T_P\) be signed subtree summation on the spanning tree \(P\) from
 \]
 This is a linear routing with \(B^\top f_{\rm fix}=b\). It requires no second Laplacian solve. The tree correction can change the voltage-gradient property.
 
-For \(b=B^\top x\), \(\|x\|_\infty\le1\), sending \(b\) on \(P\) uses at most \(m\) units per edge. Thus \(\|p_*\|_L\le m\sqrt{mM}\le M^2\) by energy minimization. For \(f_*=CBp_*\), (N1) gives
+For \(b=B^\top x\), \(|x_e|\le\lambda_e\), routing on \(P\) uses at most \(m\chi\) units per edge. Thus \(\|p_*\|_L\le m\chi\sqrt{mM}\le M^2\) by energy minimization. For \(f_*=CBp_*\), (N1) gives
 \[
  \|\widetilde f-f_*\|_\infty\le\sqrt{\max_e c_e}\,\|\widetilde p-p_*\|_L
  \le4M^{-4}.
@@ -628,7 +673,7 @@ Each tree correction equals the signed residual across its fundamental cut, of m
 \[
  \|f_{\rm fix}-f_*\|_\infty\le4(m+1)M^{-4}\le M^{-3}.
 \]
-By linearity and the row-sum argument of Section 2 the corrected map has competitive ratio at most \(T+M^{-3}\), where \(T\) is the exact ratio in Theorem 2. This argument applies to any fixed linear full-graph solver satisfying (N1).
+Since \(\lambda_e\ge1\), (A) and (A1) bound the difference of the two edge operators in \(\|\cdot\|_u\) by \(2M^{-3}\). The corrected routing therefore has ratio at most \(T_u(CBL^\dagger)+2M^{-3}\). This applies to any fixed linear full-graph solver satisfying (N1).
 
 
 \subsection*{More accuracy with the same weights}
@@ -683,43 +728,43 @@ One can forgo the sampling, the sketches and the approximate solver by using the
                    {\sqrt{\log\log(4m)}}\right)\right).
  \end{aligned}}
 \]
-Use \(m'=m\), one copy per edge, exact row loads and \(g=1\) in Sections 9--11. In place of (M), with \(h=\lceil\log_2 H\rceil\) take
+Use \(m'=m\), \(W=\Lambda\), \(\mathcal B=\Lambda B\), exact normalized row loads and \(g=1\) in Sections 8--11. In place of (M), with \(h=\lceil\log_2 H\rceil\) take
 \[
  d=s=\max(2,\lfloor\sqrt h\rfloor),\quad P=R=2^{\lceil6H/d\rceil},\quad
  b_0=\lceil(H^2 h^2)^{1/3}\rceil,\quad b_{j+1}=4d b_j,\quad L_j=2^{b_j}.
 \]
-Follow Section 12's trials and retain the cheapest window, breaking ties by earliest time. Return unit weights for exceptional small sizes if \(b_d\ge H\). Section 9 still prevents total resistance from reaching \(2m\). Now \(b_d=(4d)^d b_0=H^{2/3+o(1)}=o(H/d)\), so (I) is at most \(1/2\). Uniformly for \(j<d\), \(\log_2 A_{L_j}\le d b_j\), whence \(L_{j+1}\ge4 A_{L_j}L_j\) and \(16 A_{L_j}^2\le\sqrt R\). The same argument using (K) bounds every continuation's cost at phase \(j\) by \(2mD R^{-j/2}\). At \(j=d\) this is below one. The returned loads are at most \(2^{b_d}\).
+Follow Section 12's trials and retain the cheapest window, breaking ties by earliest time. Use \(c_e=\lambda_e^2\) for exceptional small sizes if \(b_d\ge H\). Section 9 still prevents total normalized resistance from reaching \(2m\). Now \(b_d=(4d)^d b_0=H^{2/3+o(1)}=o(H/d)\), so (I) is at most \(1/2\). Uniformly for \(j<d\), \(\log_2 A_{L_j}\le d b_j\), whence \(L_{j+1}\ge4 A_{L_j}L_j\) and \(16 A_{L_j}^2\le\sqrt R\). The same argument using (K) bounds every continuation's cost at phase \(j\) by \(2mD R^{-j/2}\). At \(j=d\) this is below one. The ratio is at most \(2^{b_d}\) for \(\lambda\), and \(2^{b_d+1}\) for \(u\).
 
 \subsection*{Exact row loads in polylogarithmic depth}
-Delete one column of \(B\) to get \(B_0\), and set \(c=\max_e r_e\). The grounded integer matrix \(A=cB_0^\top\operatorname{diag}(1/r_e)B_0\) has positive determinant and polynomially bounded entries. Compute
+Delete one column of \(\mathcal B=\Lambda B\) to get \(B_0\), and set \(c=\max_e r_e\). The grounded integer matrix \(A=cB_0^\top\operatorname{diag}(1/r_e)B_0\) has positive determinant and polynomially bounded entries. Compute
 \[
  Z=cB_0\operatorname{adj}(A)B_0^\top/\det A.
 \]
 One can use parallel determinants without any graph oracle. For a \(u\)-by-\(u\) matrix \(J\), let \(P(z)=\sum_{j=1}^u(-1)^{j-1}\operatorname{tr}(J^j)z^j/j\). The coefficient of \(z^u\) in \(\sum_{b=0}^u P(z)^b/b!\) is \(\det J\), by the formal log determinant identity. With \(C_*=u!\), compute \(C_*P\) over the integers and scale its \(b\)-th power by \((C_*/b!)C_*^{u-b}\). This gives \(C_*^{u+1}\det J\) at degree \(u\). Handle the empty determinant as one.
 
-Compute powers by repeated squaring, truncating polynomials above degree \(u\). The integer bit lengths are polynomial, as are products of denominators over a window. Balanced arithmetic trees and cross multiplication give exact batch costs and comparisons in polylogarithmic depth. There are at most \(d^2 R^2\) batch slots, giving the stated depth. No matching algorithm is used. The final weights are again positive dyadics with \(O(\log m)\) bits each. \hfill\(\square\)
+Compute powers by repeated squaring, truncating polynomials above degree \(u\). The integer bit lengths are polynomial, as are products of denominators over a window. Balanced arithmetic trees and cross multiplication give exact batch costs and comparisons in polylogarithmic depth. There are at most \(d^2 R^2\) batch slots, giving the stated depth. No matching algorithm is used. The conductances \(c_e=\lambda_e^2/r_e\) are again positive dyadics with \(O(\log m)\) bits each. \hfill\(\square\)
 
 \clearpage
 \section{Other consequences of the transfer estimate}
 \subsection*{A sequential algorithm with no schedule}
-Start with unit resistances and double a maximum-load edge until the sum of resistances is at least \(2m\). Save the state of smallest maximum load before a doubling. Each step costs at least one unit of resistance and the last step less than doubles the total, so there are at most \(m\) steps and \(\sum_f r_f^*<4m\) at the end.
+Use \(\mathcal B=\Lambda B\) on all \(m\) edges. Start with \(r_e=1\), set \(c_e=\lambda_e^2/r_e\), and double the normalized resistance \(r_e\) of a maximum normalized load until \(\sum_e r_e\ge2m\). Save the best pre-update state. Each step adds at least one and less than doubles the total, so there are at most \(m\) steps and \(\sum_f r_f^*<4m\) at the end.
 
-Let \(T_*\) be the best ratio seen. At time \(i\) let \(a_i\) be the resistance being doubled. In (F) take \(x_f=\sqrt{r_f^*}\). Monotonicity of the resistances and the formula for row loads give
+Let \(T_*\) be the smallest \(T_\lambda\) seen. At time \(i\) let \(a_i\) be the resistance being doubled. In (F) take \(x_f=\sqrt{r_f^*}\). Monotonicity of the resistances and the formula for row loads give
 \[
  m T_*^2\le T_*^2\sum_i a_i
  \le \sum_i\frac1{a_i}
  \left(\sum_f\frac{|Z^{[i]}_{e_i f}|x_f}{\sqrt{r_f^{[i]}}}\right)^2
  \le K\sum_f r_f^*<4mK .
 \]
-Thus the ratio is at most \(2\sqrt K=\exp(O((\log m)^{2/3}(\log\log m)^{1/3}))\). The optimizer and the trace power in Appendix A never need to be computed. One can maintain \(Z\) by the rank-one formula of Section 9, using \(O(m^3)\) rational operations in total. Recomputing from the current dyadic resistances shows the reduced rational entries always have polynomial bit length.
+Thus \(T_*\le2\sqrt K\), so the ratio under \(u\) is at most \(4\sqrt K=\exp(O((\log m)^{2/3}(\log\log m)^{1/3}))\). The optimizer and the trace power in Appendix A never need to be computed. One can maintain \(Z\) by the rank-one formula of Section 9, using \(O(m^3)\) rational operations in total. Recomputing from the current dyadic resistances shows the reduced rational entries always have polynomial bit length.
 
 \subsection*{Robustness to changes of conductance}
-For any positive diagonal \(C\), let \(F=CBL^\dagger B^\top\) and \(T=\|F\|_{\infty\to\infty}\). Perturb it to \(C'=(I+D)C\), where \(D\) is diagonal with \(\|D\|_{\infty\to\infty}\le\varepsilon<1/T\). Write \(L'=B^\top C'B\). Then
+For any positive diagonal \(C\), let \(F=D_u^{-1}CBL^\dagger B^\top D_u\) and \(T=\|F\|_{\infty\to\infty}\). Perturb it to \(C'=(I+D)C\), where \(D\) is diagonal with \(\|D\|_{\infty\to\infty}\le\varepsilon<1/T\). Write \(L'=B^\top C'B\). Then
 \[
- Y=CB(L')^\dagger B^\top=F-FDY,\qquad
- F'=C'B(L')^\dagger B^\top=(I+D)Y .
+ Y=D_u^{-1}CB(L')^\dagger B^\top D_u=F-FDY,\qquad
+ F'=D_u^{-1}C'B(L')^\dagger B^\top D_u=(I+D)Y .
 \]
-The first equality follows from the inverse identity on \(\mathbf1^\perp\). Taking induced norms gives the useful local estimate
+The identity for \(Y\) follows by the inverse identity on \(\mathbf1^\perp\), since \(D_u\) and \(D\) commute. Taking induced norms gives
 \[
  \boxed{\displaystyle T'\le\frac{(1+\varepsilon)T}{1-\varepsilon T},
  \qquad \|F'-F\|_{\infty\to\infty}
@@ -728,10 +773,10 @@ The first equality follows from the inverse identity on \(\mathbf1^\perp\). Taki
 In particular a relative error at most \(1/(4T)\) preserves competitiveness within a factor two. This is a bound on the cumulative change from a single reference weighting. It gives no control over a long sequence that has left that neighborhood.
 
 \subsection*{Small exact checks}
-As a check on the routing formulas, enumerate all simple graphs on two to four labeled vertices and all partitions into a forest \(D\), a connected crossing sample \(S\) on the quotient and remaining edges \(O\). Three additional multigraph or larger examples give 1,703 cases with 8,002 input edge columns. Use small power-of-two sample conductances, rational elimination, and \((1-M^{-18})L_Q^\dagger\) as a test circuit. The row bounds (R2), conservation after correction and the energy inequalities (N1), (N5) hold in these checks. For the latter inequalities test the difference of the two Gram matrices on the tree-edge demand basis. The asymptotic claims follow from the proofs above.
+All 131,852 branch cuts in 56,747 graph and threshold pairs satisfied (B). These included every connected simple graph on two to four labeled vertices with capacities in \(\{1,2,16\}\) and thresholds \(1,\ldots,2m+1\). A separate rational test checked the error in (R2), conservation and the energy inequalities (N1), (N5) on 1,703 weighted partitions with 8,002 input edge columns. It used \((1-M^{-18})L_Q^\dagger\) and tested the energy bounds on a tree-edge basis by positive definiteness of the Gram matrix difference. The 125 cases passing the additional branch and cut tests also met the lifted ratio bound. All 526 normalized rank-one updates in another test agreed with fresh solves.
 
 \subsection*{Scope of the results}
-The two theorems concern undirected, unit-capacity, fractional routing. The ratio is subpolynomial. A general polylogarithmic bound by this construction, a fully deterministic linear-time construction, and linear time for an exact full-graph inverse application are separate questions.
+The two theorems concern fractional routing on undirected graphs with polynomial capacity ratio. The ratio is subpolynomial. A general polylogarithmic bound by this construction, a fully deterministic linear-time construction, and linear time for an exact full-graph inverse application are separate questions.
 \clearpage
 
 \linespread{1}\selectfont
@@ -1157,7 +1202,7 @@ For large \(N\), choose \(p\) of order \((\log N/\log\log N)^{1/3}\), rounded to
 We give the details needed to make one circuit work for every future demand, even in the word model. We use the terminal walks and block elimination of \href{https://arxiv.org/pdf/2304.14345}{Sachdeva and Zhao, Sections 3--5}. The sample leaves room to spend extra logarithmic factors. We split every edge uniformly, use a separate concentration bound at each level, and round the constants of a linear circuit only once.
 
 \subsection*{Solver guarantee}
-Let the connected graph have \(s\le m\) records with dyadic power-of-two resistances in \([M^{-1},M]\), \(M=2^H\) as in Section 2. Write \(L\) for its Laplacian. For any fixed \(a>0\), with probability at least \(1-M^{-a}\) we construct a linear circuit \(\mathcal H\) such that
+Let the connected graph have \(s\le m\) records with dyadic power-of-two resistances in \([M^{-1},M]\) and use \(M\) from Section 2. Throughout Appendix B only, write \(H=\log_2 M\), which is \(H_+\) in the main text. Write \(L\) for its Laplacian. For any fixed \(a>0\), with probability at least \(1-M^{-a}\) we construct a linear circuit \(\mathcal H\) such that
 \[
  \boxed{\displaystyle \|\mathcal H b-L^\dagger b\|_L\le M^{-18}\|L^\dagger b\|_L
  \quad\text{for all }b\perp\mathbf1.}                                      \tag{B1}
