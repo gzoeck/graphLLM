@@ -199,7 +199,7 @@ y^\top Ly\le(1+\rho)\lambda_2(L)
 
 for inverse-polynomial $\rho$. The reduction knows $\lambda_2$ in advance. It recovers the solution from the vector’s coordinates, and either sign gives the same answer.
 
-**Running-time consequence.** Suppose the vector algorithm succeeds with probability at least $2/3$ in $\widetilde O(m^{1+\alpha}\operatorname{polylog}(2/\rho))$ time for fixed $0\le\alpha<1$, where $m$ counts graph edges. For a nonsingular real $n\times n$ system with polynomial condition number and $\widetilde O(n)$ nonzeros, this gives inverse-polynomial relative residual and solution error in **$O(n^{2-\delta})$ expected arithmetic time for every fixed $0<\delta<1-\alpha$**.
+**Running-time consequence.** Suppose the vector algorithm succeeds with probability at least $2/3$ in $\widetilde O(m^{1+\alpha}\,\mathrm{polylog}(2/\rho))$ time for fixed $0\le\alpha<1$, where $m$ counts graph edges. For a nonsingular real $n\times n$ system with polynomial condition number and $\widetilde O(n)$ nonzeros, this gives inverse-polynomial relative residual and solution error in **$O(n^{2-\delta})$ expected arithmetic time for every fixed $0<\delta<1-\alpha$**.
 
 **Algebraic connectivity.** A separate reduction uses a scalar $\lambda_2$ estimate to decide a promised rank problem. The manuscript also gives an adaptive algorithm for estimating $\lambda_2$ on positively weighted graphs. It runs in near-linear time at inverse-polynomial accuracy when only polylogarithmically many nonzero eigenvalues lie below $2\lambda_2$, counting multiplicities.
 

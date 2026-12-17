@@ -14,12 +14,12 @@
 
 ## Shared guarantee
 
-Let $G$ be a connected undirected graph with $n\ge 2$ vertices, $m\le n^{O(1)}$ edges and positive capacities $u_e$ satisfying $u_{\max}/u_{\min}\le n^{O(1)}$. Orient the edges, let $B$ be the edge-by-vertex incidence matrix and put $D_u=\operatorname{diag}(u_e)$. For a balanced demand $b$, a feasible flow $f$ satisfies $B^\top f=b$.
+Let $G$ be a connected undirected graph with $n\ge 2$ vertices, $m\le n^{O(1)}$ edges and positive capacities $u_e$ satisfying $u_{\max}/u_{\min}\le n^{O(1)}$. Orient the edges, let $B$ be the edge-by-vertex incidence matrix and put $D_u=\mathrm{diag}(u_e)$. For a balanced demand $b$, a feasible flow $f$ satisfies $B^\top f=b$.
 
 For a finite list of demands, the congestion of flows $f^j$ is the largest fraction of capacity used on any edge,
 
 ```math
-\operatorname{cong}_u(f^1,\ldots,f^k)
+\mathrm{cong}_u(f^1,\ldots,f^k)
 =\max_{e\in E}\frac{\sum_{j=1}^k\vert f^j_e\vert}{u_e}.
 ```
 
@@ -53,7 +53,7 @@ Application is deterministic. For real demands the work bound counts arithmetic 
 
 ## Theorem 2 · Compute weights for one Laplacian solve
 
-Keep only the positive dyadic conductances $c_e$, each encoded in $O(\log(2m))$ bits. Set $C=\operatorname{diag}(c_e)$. For each demand $b$, solve once for the potentials $p$ and return the electrical flow $f$.
+Keep only the positive dyadic conductances $c_e$, each encoded in $O(\log(2m))$ bits. Set $C=\mathrm{diag}(c_e)$. For each demand $b$, solve once for the potentials $p$ and return the electrical flow $f$.
 
 ```math
 (B^\top CB)p=b,\qquad f=CBp,\qquad

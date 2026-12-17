@@ -15,9 +15,9 @@ Let $L$ be the combinatorial Laplacian of a graph with $m$ edges. A Fiedler vect
 y^\top Ly\le(1+\rho)\lambda_2(L).
 ```
 
-Suppose an algorithm returns such a vector with probability at least $2/3$ on every connected, simple, unweighted regular graph in $\widetilde O(m^{1+\alpha}\operatorname{polylog}(2/\rho))$ time for some fixed $0\le\alpha<1$. **Inverse-polynomial relative error in the Rayleigh quotient suffices.**
+Suppose an algorithm returns such a vector with probability at least $2/3$ on every connected, simple, unweighted regular graph in $\widetilde O(m^{1+\alpha}\,\mathrm{polylog}(2/\rho))$ time for some fixed $0\le\alpha<1$. **Inverse-polynomial relative error in the Rayleigh quotient suffices.**
 
-Let $A$ be a nonsingular real $n\times n$ matrix with $\kappa_2(A)\le n^C$ for fixed $C\ge0$, and set $S=n+\operatorname{nnz}(A)$. For any fixed $\beta>0$ and $0<\nu\le1/2$, the reduction solves $Ax=b$ in expected real-arithmetic time
+Let $A$ be a nonsingular real $n\times n$ matrix with $\kappa_2(A)\le n^C$ for fixed $C\ge0$, and set $S=n+\mathrm{nnz}(A)$. For any fixed $\beta>0$ and $0<\nu\le1/2$, the reduction solves $Ax=b$ in expected real-arithmetic time
 
 ```math
 \widetilde O_{C,\beta}\!\left(S^{(1+\beta)(1+\alpha)}\log(2/\nu)\right).
