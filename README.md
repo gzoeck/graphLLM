@@ -12,6 +12,8 @@ Each problem note states the theorem claimed in the manuscript, its hypotheses a
 
 For **exact directed minimum-cost flow** with polynomially bounded integral data, the proposed algorithm achieves **$\widetilde{O}(\sqrt{n})$ depth at every graph density** with $\widetilde{O}(n+m)$ work. It combines a novel anchored interior-point method (IPM) for sparse graphs with an existing solver for dense graphs. A separate primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures. Exact maximum flow follows as a corollary.
 
+**[Computing a high-accuracy Fiedler vector](laplacian-precision/README.md) is at least as hard as solving a polynomially conditioned sparse linear system**, up to an arbitrarily small loss in the running-time exponent. The reduction works even on simple unweighted regular graphs whose second Laplacian eigenvalue is already known.
+
 ## Problems and main results
 
 | Problem | Main guarantee |
@@ -30,6 +32,7 @@ For **exact directed minimum-cost flow** with polynomially bounded integral data
 | [F · Vertex sparsifiers](vertex-sparsifiers/README.md) | **No size bound polynomial in $k$ and $1/\varepsilon$** even with unrestricted Steiner vertices and success probability $1-n^{-10}$ for each fixed terminal cut. The flow lower bounds concern simultaneous preservation of all demands. |
 | [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time |
 | [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde{O}(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
+| [I · High-accuracy Fiedler vectors](laplacian-precision/README.md) | **Sparse linear systems reduce to Fiedler vectors** on connected, simple, unweighted regular graphs. A truly subquadratic vector algorithm with polylogarithmic dependence on precision gives a truly subquadratic solver for polynomially conditioned systems with $\widetilde O(n)$ nonzeros. |
 
 Unless a statement specifies otherwise, $n$ counts vertices and $m$ counts edges or arcs. Work counts all operations, and depth measures the longest chain of dependent operations. The notation $\widetilde{O}$ suppresses polylogarithmic factors specified in each result. A bound of $m^{1+o(1)}$ allows subpolynomial overhead.
 
@@ -184,11 +187,28 @@ For a connected undirected unit-capacity graph undergoing online edge deletions,
 
 **Previous bound.** [Van den Brand et al., Theorem 1.6](https://arxiv.org/pdf/2407.10830#page=6) give a threshold test that implies $m^{1+o(1)}/\varepsilon$ total time for value estimates, even on directed capacitated graphs. For fixed $\varepsilon$, the result here reduces the overhead on unit-capacity undirected graphs to polylogarithmic factors.
 
+## [I · Hardness of computing high-accuracy Fiedler vectors](laplacian-precision/README.md)
+
+[Main theorem](laplacian-precision/README.md) · [PDF](laplacian-precision/Laplacian-precision.pdf#page=9) · [TeX](laplacian-precision/Laplacian-precision.tex)
+
+**Solving a sparse linear system reduces to finding a vector with a nearly optimal Rayleigh quotient.** For the Laplacian $L$ of a connected, simple, unweighted regular graph, it suffices to return a unit vector $y\perp\mathbf 1$ with
+
+```math
+y^\top Ly\le(1+\rho)\lambda_2(L)
+```
+
+for inverse-polynomial $\rho$. The reduction knows $\lambda_2$ in advance. It recovers the solution from the vector’s coordinates, and either sign gives the same answer.
+
+**Running-time consequence.** Suppose the vector algorithm succeeds with probability at least $2/3$ in $\widetilde O(m^{1+\alpha}\operatorname{polylog}(2/\rho))$ time for fixed $0\le\alpha<1$, where $m$ counts graph edges. For a nonsingular real $n\times n$ system with polynomial condition number and $\widetilde O(n)$ nonzeros, this gives inverse-polynomial relative residual and solution error in **$O(n^{2-\delta})$ expected arithmetic time for every fixed $0<\delta<1-\alpha$**.
+
+**Algebraic connectivity.** A separate reduction uses a scalar $\lambda_2$ estimate to decide a promised rank problem. The manuscript also gives an adaptive algorithm for estimating $\lambda_2$ on positively weighted graphs. It runs in near-linear time at inverse-polynomial accuracy when only polylogarithmically many nonzero eigenvalues lie below $2\lambda_2$, counting multiplicities.
+
 ## Results by date added
 
 ### December 17, 2026
 
 - [D.3 · Linear-time ℓ∞ oblivious routing and a single weighted Laplacian](oblivious-routing/linear-time/README.md) for weighted graphs with a polynomial capacity ratio
+- [I · Hardness of computing high-accuracy Fiedler vectors](laplacian-precision/README.md)
 
 ### December 15, 2026
 

@@ -1,0 +1,437 @@
+% Compile twice with pdflatex. The standalone version uses standard running heads.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,top=23.8mm,bottom=24mm,headheight=15pt,headsep=12pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,xcolor,enumitem,fancyhdr}
+\definecolor{ink}{HTML}{162936}
+\definecolor{teal}{HTML}{006764}
+\definecolor{slate}{HTML}{45616F}
+\definecolor{wash}{HTML}{EFF6F5}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal,
+pdftitle={High-accuracy algebraic connectivity},pdfauthor={Research note}]{hyperref}
+\linespread{1.06}
+\setlength\parindent{0pt}
+\setlength\parskip{5.4pt plus .8pt minus .5pt}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=2pt,parsep=1pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\la}{{\lambda_*}}
+\newcommand{\tO}{\widetilde{O}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\nnz}{\operatorname{nnz}}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\head}[2]{\par{\sffamily\bfseries\color{teal}\small #1\par}\vspace{.5pt}
+{\sffamily\bfseries\color{ink}\fontsize{21}{24}\selectfont #2\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\color{teal}\large #1\par}\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\panel}[1]{\par\begingroup\setlength\fboxsep{10pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-20pt\relax}{\setlength\parskip{3pt}#1}}\par\endgroup}
+\newcommand{\tagline}[1]{\textsf{\bfseries\color{teal}#1}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\src}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\ifdefined\NoRunningHeads
+\pagestyle{empty}
+\else
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\textsf{\footnotesize\color{teal} SPECTRAL GRAPH ALGORITHMS}}
+\fancyhead[R]{\textsf{\footnotesize\color{slate}Research note}}
+\fancyfoot[L]{\textsf{\footnotesize\color{slate}High-accuracy algebraic connectivity}}
+\fancyfoot[R]{\textsf{\footnotesize\thepage}}
+\fi
+\begin{document}
+\color{ink}
+\setlength{\abovedisplayskip}{8pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{8pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\raggedbottom
+\head{RESEARCH NOTE}{High-accuracy algebraic connectivity}
+Can we approximate the second eigenvalue of a graph Laplacian in
+$\tO(m\log(2/\eps))$ time for every graph? This note gives an adaptive algorithm and two reductions. The unrestricted algorithm remains unresolved here.
+
+\panel{\tagline{Algorithm}\quad Write $\la=\lambda_2(L)>0$ and let
+$k=\#\{i\ge 2:\lambda_i(L)<2\la\}$, counting multiplicities.
+With high probability the algorithm returns $s$ with
+$\la\le s\le (1+\eps)\la$ in
+\[
+ \tO\!\left((mk+nk^2)\log(2/\eps)\right)
+\]
+arithmetic operations for a connected graph with positive edge weights. It discovers how many vectors it needs. For $k=\poly\log n$ this gives the requested bound. The eigenvalues in this group may coincide or be arbitrarily close.}
+
+\sub{What a general algorithm would imply}
+Consider an integer matrix $A$ with $S=\#\text{rows}+\#\text{columns}+\nnz(A)$ and entries of magnitude at most $S^C$. For fixed $C$, distinguish
+\[
+ \ker A\ne\{0\}
+ \quad\text{from}\quad
+ \smin(A):=\min_{\norm{x}=1}\norm{Ax}\ \ge S^{-C}.
+\]
+Here and throughout, unlabelled norms are Euclidean or induced Euclidean norms. There is no promise on the other singular values in the deficient case.
+
+\panel{\tagline{Reduction}\quad For every fixed $\delta>0$, a randomized reduction uses
+$\tO_{C,\delta}(S^{1+\delta})$ work and one relative eigenvalue estimate, with $\eps=S^{-O_{C,\delta}(1)}$, on a connected simple unweighted regular graph of that many edges or fewer. Even a two-sided factor $1+\eps$ suffices. The graph has $\lambda_{\max}/\lambda_2=O(1)$.}
+
+This implies $O_{C,\delta}(S^{1+\delta})$ time for the promised rank test given the target algorithm, after absorbing logs. A lower bound for this test would be a separate assumption.
+
+\sub{If the algorithm also returns a Fiedler vector}
+A vector with Rayleigh quotient at most $(1+\rho)\lambda_2$ suffices to recover the solution of a polynomially conditioned nonsingular sparse system. For $\tO(n)$ nonzeros and inverse-polynomial accuracy, a $\tO(m^{1+\alpha}\poly\log(2/\rho))$ vector algorithm with fixed $0\le\alpha<1$ gives $O(n^{2-\delta})$ time for every fixed $0<\delta<1-\alpha$. The scalar reduction alone gives a decision procedure.
+
+\sub{Scope and reading guide}
+We use $L=D-A_G$ for undirected graphs, $n\ge2$ and $0<\eps\le1/2$. Return zero if $m<n-1$ or a connectivity test finds a disconnected graph. Pages 2--3 give the adaptive algorithm, pages 4--8 the rank reduction and pages 9--11 the vector reduction. Page 12 discusses limitations. The results count real arithmetic operations. Floating-point stability is outside the analysis.
+\newpage
+\head{01 \quad ALGORITHM}{Find a complement with room to shift}
+Work in $V=\one^\perp$, so $L$ is positive definite there. Throughout, a compression such as $L_W$ means $P_W L|_W$ in Euclidean coordinates, with $P_W$ the orthogonal projector. There is no need to form a basis for $W$.
+
+\sub{One approximate inverse}
+Construct a fixed symmetric operator $H$ in $\tO(m)$ time with
+\[
+ (1-\eta)L^{-1}\preceq H\preceq(1+\eta)L^{-1},
+ \qquad \eta=10^{-4}.
+\]
+Use the sparse approximate Cholesky factorization [1] with tolerance $\eta/2$. Invert on $V$ by triangular solves and project off the constant vector. Inversion reverses the Loewner order, giving the displayed bounds. Application costs $\tO(m)$. All probabilities below include success of this factorization.
+
+For any positive semidefinite operator $T$, write $\operatorname{top}_a(T)$ for a unit vector and its Rayleigh quotient $b$ satisfying
+$(1-a)\norm{T}\le b\le\norm{T}$. For constant $a$, use a fresh Gaussian start and $O(a^{-1}\log n)$ power iterations. Indeed, with high probability its normalized top coordinate has magnitude at least $n^{-O(1)}$. Relative to that coordinate, the squared mass below $(1-a/2)\norm{T}$ drops below $a/2$ in the stated time. The same bound holds conditionally at each adaptive call, so a union bound suffices.
+
+Use $\operatorname{top}_\eta(H)$ to obtain $b$ and set $s_0=(1+\eta)/b$. Then
+\[
+ 1\le s_0/\la \le (1+\eta)/(1-\eta)^2 < 1+1/256 .
+\]
+\sub{A greedy stopping test}
+\panel{Start with $U$ empty. Let $W=V\cap\operatorname{range}(U)^\perp$.
+If $W$ is zero, stop. Otherwise find $(z,b_W)=\operatorname{top}_{0.01}(P_WH|_W)$.
+Stop if $s_0b_W\le0.64$. If it is larger, append $z$ to the orthonormal columns of $U$ and repeat.}
+
+At termination, each unit $w\in W$ satisfies
+$w^\top L^{-1}w\le0.64/[0.99(1-\eta)s_0] < 2/(3s_0)$.
+Cauchy--Schwarz gives $w^\top Lw\ge 1/(w^\top L^{-1}w)$, hence
+\[
+ L_W\succeq \tfrac32s_0 I,\qquad
+ \tfrac13 L_W\preceq L_W-s I\preceq L_W\quad(0\le s\le s_0).                 \tag{1}
+\]
+Why are few columns needed? Each accepted $z$ has
+$\la z^\top H z>0.63$. If $P$ projects onto the $k$ eigenvectors below $2\la$ in $V$, then
+$\la z^\top H z\le(1+\eta)(1+\norm{Pz}^2)/2$.
+Thus $\norm{Pz}^2>1/4$. Bessel's inequality bounds the total by $k$, so $r=\dim U\le4k$. The first vector is always accepted on the success event. Work so far is $\tO(mk+nk^2)$.
+\newpage
+\head{02 \quad ALGORITHM}{Double the correct digits at each update}
+Suppose $\la\le s\le s_0$ and $s/\la-1\le d\le1/256$. For $u\in\R^r$ extend the coordinates on $U$ by solving on $W$,
+\[
+ E_s u = Uu -(L_W-sI)^{-1}P_WLUu.
+\]
+If $v$ is any unit Fiedler vector and $u=U^\top v$, then $E_{\la} u=v$. In fact $P_W(L-\la I)v=0$. Subtraction gives, for $e=E_su-v\in W$,
+\[
+ (L_W-sI)e=(s-\la)P_Wv,\qquad
+ \norm{e}_L\le 3(s-\la)\norm{P_Wv}_{L_W^{-1}}\le3d\sqrt{\la},              \tag{2}
+\]
+where $\norm{x}_M^2=x^\top Mx$. This uses (1) and $L_W\succeq\la I$.
+
+\sub{Precondition on the complement}
+Precompute $HU$ and $(U^\top HU)^{-1}$. Apply the following operator on $W$,
+\[
+ J=H-HU(U^\top HU)^{-1}U^\top H .
+\]
+Block inversion gives $J|_W=((H^{-1})_W)^{-1}$, so
+$(1-\eta)L_W^{-1}\preceq J|_W\preceq(1+\eta)L_W^{-1}$.
+Initialize and iterate on all columns by
+\[
+ Y_0=HU(U^\top HU)^{-1},\qquad Y_{j+1}=Y_j-JP_W(L-sI)Y_j.
+\]
+Then $U^\top Y_j=I$ throughout. For $y=Y_ju$, the fixed point with $U^\top y=u$ is $E_su$. The error lies in $W$. In $L_W^{1/2}$ coordinates the error operator is
+$I-B(I-sL_W^{-1})$ with $B=L_W^{1/2}(J|_W)L_W^{1/2}$ and $\norm{B-I}\le\eta$. Its norm is at most $2/3+\eta<0.7$.
+
+The start keeps the cost independent of the weight range. For $u=U^\top v$, $Y_0u$ minimizes $y^\top H^{-1}y$ subject to $U^\top y=u$. The feasible point $v$ gives
+\[
+ \norm{Y_0u}_L^2\le (1+\eta)\norm{v}_{H^{-1}}^2\le(1+\eta)\la/(1-\eta).
+\]
+By (2) the initial error relative to $E_su$ is at most $3\sqrt{\la}$ in energy norm. Choose $j=\lceil\log(3/d)/\log(1/0.7)\rceil$ and set $\widehat E_s=Y_j$. Then $\norm{\widehat E_su-v}_L\le4d\sqrt{\la}$.
+
+\sub{Update the upper bound}
+For $y=\widehat E_su$, $\norm{y}\ge1-4d$ and
+$y^\top(L-\la I)y\le16d^2\la$ since the cross term vanishes. Minimize the Rayleigh quotient on $\operatorname{range}(\widehat E_s)$ by bisection on the $r\times r$ pencil $\widehat E_s^\top (L-zI)\widehat E_s$ in $z$, keeping an upper endpoint within $d^2s_0$ of the minimum. The bracket $[0,2s_0]$ works. Take the smaller of this endpoint and $s$, and replace $d$ by $64d^2$. The bound holds since $16/(1-4d)^2+s_0/\la<64$.
+
+Start at $(s_0,1/256)$ and stop once $d\le\eps$. The sum of $\log(1/d)$ over executed stages is $O(\log(2/\eps))$. Each block iteration or pencil test costs at most $\tO(mk+nk^2)$, since $r\le4k$ and $r\le n$. Apply $L,H$ columnwise and use $O(nr^2+r^3)$ operations for projections, assembly and dense arithmetic. This proves the bound.
+
+\lead{Vector output.} Run at least one update. At the last bisection upper endpoint, symmetric elimination gives a nonzero direction of nonpositive pencil energy. Map it through $\widehat E_s$ and normalize. This endpoint already meets the new error bound.
+\newpage
+\head{03 \quad REDUCTION}{Build a large, isolated eigenspace}
+We now start from the matrix on page 1. The goal is a graph with a known Fiedler eigenspace of dimension $r$ and a positive semidefinite perturbation that acts injectively on this space exactly in the full-rank case. Uppercase $A$ denotes the input matrix for the rest of the note.
+
+\sub{Keep the coefficients small}
+Replace $Ax=0$ by a homogeneous system $A_0 z=0$ of size $O_C(S\log S)$ with bounded row and column sparsity and entries in $\{0,\pm1,\pm2\}$. A zero column immediately certifies deficiency. Make separate copies of each input variable for its occurrences, tied by equality chains. For each occurrence, compute the product by the magnitude of its coefficient via the binary recurrence $p_{j+1}=2p_j+b_j x_i$ starting at zero. Use a fresh tied copy for each bit. Accumulate signed products by partial sums and constrain the final sum to vanish. Each operation adds a variable and a defining equation. This gives a unique extension of each solution, with constant use of every variable.
+
+For clarity, if $\rho=\norm{A_0z}$, every equation errs by at most $\rho$. Each copy differs from its input by at most $O_C(S\log S)\rho$. Each product amplifies accumulated errors by at most $2^{O_C(\log S)}$, and each row sums at most $S$ products. Thus $\norm{Ax}\le S^{O_C(1)}\rho$ and
+$\norm{z}\le S^{O_C(1)}(\norm{x}+\rho)$. In the full-rank case $\smin(A_0)\ge S^{-O_C(1)}$. For example, for $C\ge1$ the bound $\smin(A_0)\ge S^{-10C-30}$ suffices for large $S$. With at most $S^2$ variables, copy error is at most $S^2\rho$ and product error at most $S^{C+4}\rho$. Thus $\norm{Ax}\le S^{C+7}\rho$, and $\norm{z}\le S^{C+7}(\norm{x}+\rho)$.
+
+\sub{A graph over a finite field}
+Fix an integer $t\ge2$ with $4/t<\delta$. Take $q$ the smallest power of two with $q\ge2t$ and $r=\binom qt$ at least both $S$ and the column count of $A_0$. Pad $A_0$ by an identity block to $r$ columns, calling the result $B$. Write $N=q^t$. Then $r=\Theta_t(N)$ and $N=O_{C,t}(S\log S)$ by minimality. Use a nonzero binary linear functional $\ell:\F_q\to\F_2$.
+
+On vertices $(y,a)\in\F_q^t\times\F_2$ add all neighbors obtained by adding
+\[
+  \big(b(1,x,\dots,x^{t-1}),\ \ell(bx^t)\big),
+       \qquad x\in\F_q,\ b\in\F_q\setminus\{0\}.
+\]
+These distinct nonzero translations are involutions. This defines a simple $q(q-1)$-regular graph. Its orthogonal character basis consists of
+$\chi_{c,e}(y,a)=(-1)^{\ell(c\cdot y)+ea}$ with $c\in\F_q^t$ and $e\in\F_2$. Nondegeneracy follows since multiplying by any nonzero field element is a bijection.
+
+For $p_{c,e}(X)=\sum_{j=0}^{t-1}c_j X^j+eX^t$, the Laplacian eigenvalue is
+\[
+ q\big(q-\#\{x\in\F_q:p_{c,e}(x)=0\}\big).
+\]
+Indeed the sum over $b\ne0$ of $1-(-1)^{\ell(bp_{c,e}(x))}$ is zero at a root and $q$ otherwise.
+\newpage
+\head{04 \quad REDUCTION}{Encode the rank test with positive edges}
+The zero polynomial gives the sole zero eigenvalue. The second eigenvalue
+$\lambda_0=q(q-t)$ occurs for the monic polynomials with $t$ distinct roots, one per $t$-subset. All other nonconstant characters have eigenvalue at least $\lambda_0+q$. Split the vertex space into even and odd vectors under $a\mapsto a+1$. Identify the odd part with $\R^N$ by $v\mapsto (v,-v)/\sqrt{2}$. Our $r$-dimensional space $E$ lies in the odd part. Let $L_-$ be the original odd block.
+
+\sub{A sparse integer change of coordinates}
+Take $h=\lfloor N^{1/(8t)}\rfloor$. Pages 7--8 prove that one can sample an integer $r\times N$ matrix $R$ with $O(h)$ entries per row and column counted before merging duplicates, each in $[1,h^2]$, such that with probability $1-o(1)$,
+\[
+ \min_{v\in E,\,\norm{v}=1}\norm{Rv}\ge N^{-O_t(1)}.
+\]
+The algorithm never builds a basis for $E$. This avoids the quadratic cost of writing a full matrix of characters. Set $M=BR$, $T=M^\top M$ and $D=\max(1,\max_i\sum_j |T_{ij}|)$. Row and column absolute sums of $M$ are $O(h^3)$, so $D=O(h^6)=o(q)$. A column occupancy check can abort a bad sample. Listing all pair products within each row costs $\tO_{C,t}(Nh^2)$.
+
+If $B$ has deficient column rank, $M$ has a unit null vector in $E$ even for a bad sample, by dimension. In the full case on the success event,
+$\norm{Mv}\ge\gamma\norm{v}$ on $E$, for a known $\gamma=N^{-O_{C,t}(1)}\le1$. For example, take $\gamma=S^{-10C-30}\tau^2/4$ with $\tau$ from page 8 and $C$ increased to at least one.
+
+\sub{Make the signed matrix an odd block}
+For each $i<j$ with $T_{ij}\ne0$ join both copies of $i$ to the corresponding copies of $j$ with weight $2|T_{ij}|$. Use the same bit $a$ at both ends for $T_{ij}<0$ and opposite bits for $T_{ij}>0$. Also join $(i,0)$ to $(i,1)$ with weight
+\[
+ D+T_{ii}-\sum_{j\ne i}|T_{ij}|\ \ge 0.
+\]
+Skip zero weights and add coincident weights. The odd off-diagonal entry is $2T_{ij}$. The matching edges contribute $2\sum_{j\ne i}|T_{ij}|$ to the diagonal and the vertical edge twice its weight. The resulting odd block is exactly
+\[
+ L_-+2DI+2T.                                                        \tag{3}
+\]
+The even block received a positive semidefinite Laplacian, so its nonconstant eigenvalues are still at least $\lambda_0+q$. Write $\theta=\lambda_0+2D$. For all sufficiently large inputs $2D+1<q$. Equation (3) gives $\lambda_2=\theta$ in the deficient case. The next page quantifies the separation in the full case.
+\newpage
+\head{05 \quad REDUCTION}{Preserve the gap in a simple regular graph}
+\sub{How much does the eigenvalue move?}
+For any unit odd vector write $x=v+w$, where $v\in E$ and $w\perp E$. Its excess energy over $\theta$ is at least
+\[
+ q\norm{w}^2+2\norm{Mx}^2 .
+\]
+In the full case, $\gamma\norm{v}\le\norm{Mx}+\sqrt D\norm{w}$ since $\norm{M}^2=\norm{T}\le D$. Consequently
+\[
+ \gamma^2\le 2\norm{Mx}^2+(2D+\gamma^2)\norm{w}^2
+ \ \le\ 2\norm{Mx}^2+q\norm{w}^2 .
+\]
+The even block also clears this threshold. Combining both cases gives a known separation
+\[
+ \lambda_2=\theta \quad\text{or}\quad \lambda_2\ge\theta+\gamma^2.       \tag{4}
+\]
+This controls mixing with the higher eigenspaces, which a first-order perturbation argument alone would miss.
+
+\sub{Remove weights and equalize degrees}
+Let $d_i$ be the weighted degree of vertex $i$ in this $2N$-vertex graph. We have $d_i\le q(q-1)+3D\le2q^2$ for large $N$. Take $b=8q^2$ and replace each vertex by $b$ vertices.
+\begin{enumerate}
+\item Replace each integer edge of weight $w$ by a simple $w$-regular bipartite graph between the two clusters. Use the cyclic shifts $0,\ldots,w-1$ as disjoint perfect matchings.
+\item Inside cluster $i$, put a clique with a simple $d_i$-regular graph removed. On the cyclic labels remove shifts $\pm1,\ldots,\pm\lfloor d_i/2\rfloor$ and also the antipodal matching if $d_i$ is odd.
+\end{enumerate}
+Every degree is $b-1$. The cluster-constant subspace is invariant and the Laplacian on it is isometric to the weighted Laplacian, using normalized cluster indicators. Its orthogonal complement consists of vectors summing to zero in each cluster. There the internal edges alone give energy at least $(b-2\max_i d_i)\norm{x}^2\ge4q^2\norm{x}^2$ by the degree bound for the removed graphs. This exceeds $\theta+\gamma^2$, so (4) survives. The graph is connected and $\lambda_2\ge q^2/2$, while $\lambda_{\max}\le 2(b-1)$.
+
+\sub{Size and precision}
+The output has $2Nb$ vertices and $Nb(b-1)=O(N^{1+4/t})$ edges. Explicit enumeration fits the stated time. Field operations use $\poly\log N$ bits of work per operation (an irreducible polynomial can even be found by trial in $O(q^2\poly\log q)$ work). For $\eps=\gamma^2/(8\theta)$, the two-sided multiplicative intervals in (4) are disjoint since $(1+\eps)^2\theta<\theta+\gamma^2$. Compare with any point strictly between them. Bounded exceptional sizes can be handled directly.
+\newpage
+\head{06 \quad CONDITIONING LEMMA}{Why a sparse map works on both sides}
+Let $U\in\R^{N\times r}$ be any fixed orthonormal basis of $E$, where $cN\le r\le N$ for a fixed $c>0$. Sample each of $r$ rows of $R$ independently as
+\[
+ R_{i,:}=\sum_{a=1}^{h}\xi_{ia}\, e_{J_{ia}}^\top,\qquad
+ h=\lfloor N^{1/(8t)}\rfloor,\quad
+ J_{ia}\sim\mathrm{Unif}[N],\quad
+ \xi_{ia}\sim\mathrm{Unif}\{1,\ldots,h^2\}.
+\]
+All draws are independent, with replacement. In particular, collisions in a row are allowed and contribute additively. Here $[N]=\{1,\ldots,N\}$. Binomial tails and a union bound give at most $4h$ draws per column with probability $1-o(1)$. We prove that $\smin(RU)\ge N^{-O_t(1)}$ with probability $1-o(1)$.
+
+\sub{Two bounds for a fixed vector}
+Suppose $x$ has at least $j$ entries of magnitude $\ge a>0$. Constants in this proof may depend on $c$. For $x\in\R^N$ and $R_{-i}$ with one row deleted,
+\[
+ \Pr\{\norm{R_{-i}x}<a/4\}\le \exp[-\Omega(\min(hj,N))].                \tag{5}
+\]
+A surviving row hits one of these coordinates with probability at least $1-\exp(-hj/N)$. Given a hit, expose all coefficients except one such draw. The row product falls in $(-a/4,a/4)$ for at most one value of the remaining coefficient. Use independence across rows.
+
+For $x\in\R^r$ the transposed estimate is
+\[
+ \Pr\{\norm{U^\top R^\top x}<c_0a\}\le \exp[-\Omega(\min(hj,N))],         \tag{6}
+\]
+where $c_0=\min(1/4,\sqrt c/4)$. Inspect the $hj$ random vectors $u_J=U^\top e_J$ contributed by $j$ large entries. Greedily retain a vector if its distance to the previously retained span is at least $\sqrt c/2$, stopping at $\lfloor r/2\rfloor$. For a projector $P$ onto a span of dimension below $r/2$,
+\[
+ \mathbb E_J\norm{(I-P)u_J}^2
+ = (r-\tr P)/N \ge c/2,\qquad \norm{u_J}\le1 .
+\]
+Each trial before stopping therefore succeeds with probability at least $c/4$. A binomial lower-tail bound gives $\Omega(\min(hj,N))$ retained vectors except with exponentially small probability in that minimum.
+
+Condition on all indices and the nonretained coefficients. In the Gram--Schmidt directions of the retained vectors, inspect the coefficients in reverse order. Earlier vectors have zero component in the current direction. Its scalar step size is at least $a\sqrt c/2$, so at most one coefficient value can keep the component strictly below $c_0 a$ in magnitude. Multiplying the conditional bounds proves (6), allowing an adjustment of the exponential constant.
+\newpage
+\head{07 \quad CONDITIONING LEMMA}{From fixed vectors to the least singular value}
+Set $L_0=\lceil 30 N\log N/h\rceil$, which is less than $r$ for sufficiently large $N$. Let
+\[
+ j_0=1,\quad j_{\ell+1}=\min(L_0,\lceil\sqrt h\,j_\ell\rceil),\quad
+ a_\ell=N^{-1-10\ell}.
+\]
+The sequence reaches $L_0$ after $p=O(t)$ steps. Write $\tau=a_p$.
+
+\sub{All near-null vectors must have many large entries}
+Simultaneously for $F=U^\top R^\top$ and for each $F=R_{-i}$, with probability $1-o(1)$, every unit $x$ with $\norm{Fx}\le\tau$ has at least $L_0$ entries of magnitude $\ge\tau$. Here is the net argument.
+
+Every unit vector starts with one entry of size at least $a_0$. If some step fails, it has $j_\ell$ entries of size at least $a_\ell$ but fewer than $j_{\ell+1}$ of size at least $a_{\ell+1}$. Keep the $j_{\ell+1}$ largest entries and round on a grid of mesh $a_{\ell+1}$, obtaining $y$. There are at most $(C_1N/a_{\ell+1})^{j_{\ell+1}}$ such grid points. At least $j_\ell$ coordinates of $y$ have magnitude $\ge a_\ell/2$. Also
+\[
+ \norm{Fy}\le \tau+\norm{F}\,2\sqrt N\,a_{\ell+1}<c_0 a_\ell/2,
+\]
+using the deterministic bound $\norm{F}\le\sqrt N h^3\le N^2$. Equations (5)--(6) bound the probability for each grid point by $\exp[-\Omega(\min(hj_\ell,N))]$. This dominates the entire union bound since
+\[
+ \frac{\min(hj_\ell,N)}{j_{\ell+1}}\ \ge\
+ \min\{\sqrt h/2,N/L_0\}\gg_t\log N.
+\]
+This also covers the $O(t)$ steps and all row deletions.
+
+\sub{A row distance argument with a small integer alphabet}
+Let $G=RU$. For each $i$ choose a unit $v_i\in E\cap\ker R_{-i}$ using only the other rows. This is possible by dimension. Except on the preceding failure event each $v_i$ has $L_0$ large entries. Conditional on those other rows, whenever $v_i$ has this property,
+\[
+ \Pr\{|R_{i,:}v_i|<\tau/4\mid R_{-i}\}\le N^{-30}+h^{-2}.
+\]
+Indeed all draws miss with probability at most $e^{-hL_0/N}$, and one hit suffices for the spacing argument. The expected count of failures \emph{with spread $v_i$} is at most $r(N^{-30}+h^{-2})=o(L_0)$. By Markov, fewer than $L_0$ fail with probability $1-o(1)$.
+
+If a unit $y$ has $\norm{G^\top y}<\tau^2/4$, at least $L_0$ entries satisfy $|y_i|\ge\tau$ by the transposed bound. For each of them,
+$|y_i R_{i,:}v_i|=|\ip{G^\top y}{U^\top v_i}|\le\norm{G^\top y}$.
+All would fail, a contradiction. Thus $\smin(G)\ge\tau^2/4$. Since $G$ is square, the lower bound for the transpose is also the desired lower bound on $R$ restricted to $E$.
+\newpage
+\head{08 \quad FIEDLER VECTORS}{A subquadratic solver from a vector oracle}
+Use $\alpha$ for the graph runtime exponent above one, $\rho$ for the graph tolerance and $\nu$ for the linear system tolerance. In this section $n$ is the matrix dimension and $m$ counts edges in the constructed graph.
+
+\panel{\tagline{Theorem}\quad Suppose that on every connected simple unweighted regular graph one can find, with probability at least $2/3$, a vector $y$ satisfying
+\[
+ \norm{y}=1,\qquad y\perp\one,\qquad y^\top Ly\le (1+\rho)\lambda_2
+\]
+in $\tO(m^{1+\alpha}\poly\log(2/\rho))$ time, for fixed $0\le\alpha<1$.
+Let $A\in\R^{n\times n}$ be nonsingular, $S=n+\nnz(A)$ and $\kappa_2(A)\le K=n^C$ for fixed $C\ge0$. For each fixed $\beta>0$ and $0<\nu\le1/2$, one can solve $Ax=b$ to relative residual and relative solution error at most $\nu$ in expected arithmetic time
+\[
+ \tO_{C,\beta}\!\left(S^{(1+\beta)(1+\alpha)}\log(2/\nu)\right).
+\]
+Only inverse-polynomial $\rho$ is needed.}
+
+\sub{The exponent for sparse systems}
+For $S=\tO(n)$ and $\nu=n^{-O(1)}$, fix any $0<\delta<1-\alpha$. Choose
+\[
+ \beta=\frac{1-\alpha-\delta}{2(1+\alpha)},\qquad
+ (1+\beta)(1+\alpha)=2-\delta-\frac{1-\alpha-\delta}{2}.
+\]
+The strict margin absorbs all polylogarithms, giving $O(n^{2-\delta})$ time. For instance, $\alpha=1/2$ and $\beta=1/12$ give $\tO(n^{13/8})$, hence $O(n^{7/4})$. Pages 4--6 use $t>4/\beta$ to obtain $m=\tO_{C,\beta}(S^{1+\beta})$. Use $\beta$ in place of the size parameter called $\delta$ there.
+
+\sub{Reduce one correction to small integers}
+Let $f\ne0$ be the current residual. Put $F=\norm{A}_{\mathrm F}$, $G=A/F$, $g=f/\norm f$ and $a=1/(\sqrt n K)$. Then $\norm G\le1$ and $\smin(G)\ge a$. For $0<\xi\le1/2$ constant or inverse polynomial, round $PG$ and $Pg$ to their nearest integers $C_1$ and $d$, with $P=\lceil64 n/(a\xi)\rceil$. This preserves sparsity up to the $n$ entries of $d$. Rounding uses $O(\log n)$ comparisons per entry by binary search. Each norm error after dividing by $P$ is at most $n/(2P)\le a\xi/128$.
+
+Thus $\smin(C_1)\ge Pa/2\ge1$ and $x_* = C_1^{-1}d$ satisfies $\norm{x_*}\le4/a$. In particular,
+\[
+ \norm{Gx_*-g}\le (a\xi/128)(1+4/a) < \xi/2.
+\]
+An absolute error $\xi/2$ in $x_*$ therefore suffices to reduce the original residual by a factor $\xi$. Pages 10--11 explain how a vector supplies this approximation.
+\newpage
+\head{09 \quad FIEDLER VECTORS}{An isolated direction encodes the solution}
+\sub{Homogenize and keep the solution coordinates}
+Apply the construction on pages 4--6 to the integer matrix
+\[
+ H_0=[\,C_1\ \ -d\,],\qquad
+ \ker H_0=\operatorname{span}\{(x_*,1)\}.
+\]
+Use the construction itself even though the rank answer is known. In particular, keep the original variables $(x,u)$ in the bounded-coefficient system. The extra variables record copies and intermediate calculations. The padded matrix $B$ has a one-dimensional kernel spanned by the unique extension $z_*$ of $(x_*,1)$. All padding coordinates vanish in this extension. The graph will have a known second eigenvalue. Its eigenvector carries the unknown solution. If the right-hand column is zero the system is trivial. In the correction step $\norm{g}=1$ and the rounding bound ensures $d\ne0$, so the zero-column shortcut on page 4 never applies.
+
+Let $z=(x,u,\text{auxiliary coordinates})$. The bounds on page 4 give a known $P_0=S^{O(1)}$ such that
+\[
+ \norm{C_1x-ud}\le P_0\norm{Bz},\qquad
+ \norm z\le P_0(\norm x+|u|+\norm{Bz}).
+\]
+For example take $P_0=(4S)^{C_0+8}$ if $P\le n^{C_0}$ with $C_0\ge1$. The identity padding contributes at most $\norm{Bz}$ to the norm bound. It follows that
+$\norm{z_*}\le Z:=P_0(1+4/a)$. Since $\smin(C_1)\ge1$, we have
+$\norm{x-u x_*}\le P_0\norm{Bz}$. Apply the second bound to $z-u z_*$ to obtain
+\[
+ \operatorname{dist}(z,\ker B)\le \norm{z-u z_*}
+ \le P_0(P_0+1)\norm{Bz}.                                              \tag{7}
+\]
+
+\sub{Control the gap after the change of coordinates}
+On the event from pages 7--8, $R|_E$ is a bijection onto $\R^r$ with least singular value at least $\sigma=\tau^2/4$. Write $M=BR$ as before. The space $F_0=E\cap\ker M$ is a line and $RF_0=\ker B$. For $v\in E\cap F_0^\perp$,
+\[
+ \operatorname{dist}(Rv,\ker B)
+ =\min_{w\in F_0}\norm{R(v-w)}\ge\sigma\norm v .
+\]
+By (7), $\norm{Mv}\ge\gamma\norm v$ on this subspace, with
+$\gamma=\sigma/[P_0(P_0+1)]$.
+
+The odd block (3) equals $\theta I$ on $F_0$. For an odd vector perpendicular to $F_0$, its projection onto $E$ is still perpendicular to $F_0$. The excess-energy proof on page 6 therefore gives at least $\gamma^2$ excess per unit squared norm there. The nonconstant even modes and the modes orthogonal to cluster constants lie at least one above $\theta$ for large inputs. Thus the final graph satisfies
+\[
+ \boxed{\lambda_2=\theta,\qquad \lambda_3-\lambda_2\ge\gamma^2.}          \tag{8}
+\]
+In particular the eigenvalue is simple, and the relative gap is at least inverse polynomial.
+\newpage
+\head{10 \quad FIEDLER VECTORS}{Decode the vector and refine the solution}
+Let $J$ be the isometry that first sends $v$ to $(v,-v)/\sqrt2$ and then repeats each coordinate across its cluster, divided by the square root of the cluster size. For a unit $v\in F_0$, the unit Fiedler vector is $w=Jv$ up to sign, with
+\[
+ RJ^\top w=Rv=c z_*,\qquad |c|\ge c_{\min}:=\sigma/Z.
+\]
+The lower bound follows from $\norm{Rv}\ge\sigma$ and $\norm{z_*}\le Z$. This ensures that division by the homogenizing coordinate is stable to inverse-polynomial perturbations.
+
+\sub{A Rayleigh quotient guarantee is enough}
+For the oracle output $y$, (8) gives
+$\gamma^2(1-|\ip{y}{w}|^2)\le \rho\theta$.
+Choose the sign of $w$ in the analysis so that $\ip{y}{w}\ge0$. Then
+\[
+ \norm{y-w}\le\sqrt{2\rho\theta}/\gamma,\qquad
+ \norm{RJ^\top y-c z_*}\le \Delta:=L_R\sqrt{2\rho\theta}/\gamma .
+\]
+Here $L_R=2h^3$ bounds $\norm R$ by the geometric mean of its maximum absolute row and column sums, conditioning on the occupancy check on page 7. Choose
+\[
+ \rho=\frac{\gamma^2}{2\theta}
+ \left(\frac{\xi c_{\min}}{4 L_R(1+4/a)}\right)^2=S^{-O_{C,\beta}(1)}
+                                                                    \tag{9}
+\]
+for fixed $\xi=1/2$ (also inverse polynomial for any fixed polynomial accuracy).
+
+\panel{\tagline{Decoder}\quad Form $\tilde z=RJ^\top y$ by taking normalized cluster sums, differencing the two copies, and multiplying by the sparse $R$. Read its original coordinates $(\tilde x,\tilde u)$ and return $\widehat x=\tilde x/\tilde u$. The arbitrary eigenvector sign cancels.}
+
+Indeed $|\tilde u|\ge c_{\min}/2$, so
+$\norm{\widehat x-x_*}\le 2\Delta(1+\norm{x_*})/c_{\min}\le\xi/2$.
+There is no need to construct a basis for $E$ or invert $R$.
+
+\sub{Check every correction on the original system}
+Start at $x=0$. For $f=b-Ax$, try the correction $p=(\norm f/F)\widehat x$. Accept $x\gets x+p$ only if $\norm{f-Ap}\le \norm f/2$. Retry a failed check, a zero denominator or a failed construction with fresh randomness. Each trial succeeds with constant probability conditional on the past, by the lemma and the oracle guarantee. The check costs $O(S)$. The construction and decoding fit the graph size bound on page 9.
+
+Stop when $\norm f\le(\nu/K)\norm b$, immediately if $b=0$. Then
+$\norm{x-A^{-1}b}\le\nu\norm{A^{-1}b}$ by the condition bound. The expected number of trials is $O(\log(2K/\nu))$. This proves the theorem in exact arithmetic. For inverse-polynomial $\nu$, $O(\log n)$ trials with a sufficiently large constant suffice with high probability.
+\newpage
+\head{11 \quad INTERPRETATION}{What the two reductions establish}
+\sub{Where the adaptive algorithm can be slow}
+Preconditioning $L-sI$ on $\one^\perp$ by $L$ gives eigenvalues $1-s/\lambda_i$. At $s=(1-\eps)\la$ the smallest is $\eps$ while the largest can be constant. Page 2 avoids that difficulty on $W$, leaving a dense problem on the selected coordinates.
+
+On the graphs of page 10, every unit vector in $JE$ has energy at most $\theta+2D<2\theta$ by (3). The min--max principle gives $k\ge r$ even though $\lambda_2$ is simple. The adaptive runtime thus supplies no general subquadratic solver by itself.
+
+\sub{Why the output matters}
+For the solve instances, $\lambda_2=\theta$ is already known. The decoder needs coordinates of a vector. No step here extracts them from a scalar estimate. Likewise, [2, Lemma 4.1] uses a linear solver to decide feasibility. The reverse implication would need an additional argument.
+
+For the rank instances, assume for example that the promise problem on page 1 has no bounded-error randomized $O(S^{1+\alpha})$ algorithm for some fixed $C,\alpha>0$. Taking the size overhead $\delta<\alpha$ would exclude even $\tO(m\,\poly\log(2/\eps))$ scalar estimation on simple regular graphs. This hypothesis is related to [2, Definition 4.10], with an explicit sparse size and a polynomial separation. Hardness of unrestricted exact rank alone would not imply it. Neither reduction assumes a lower bound.
+
+\sub{Numerical checks}
+These small examples use dense eigensolvers and fixed coordinate restrictions. For $q=4,t=2$, the second eigenvalues are $10$ and $10.07097705$ for the deficient and full cases both before and after the regular construction.
+
+For $q=16,t=2$, consider the system
+\[
+ \begin{pmatrix}1&1&0\\1&-1&0\\0&0&1\end{pmatrix}x
+ =\begin{pmatrix}1\\0\\-1\end{pmatrix}.
+\]
+The graph has $\lambda_2=234$ and $\lambda_3-\lambda_2\approx0.00765$. Decoding either sign gives $(1/2,1/2,-1)$ to numerical precision. Rotating toward a third eigenvector by $10^{-4}$ radians gives relative Rayleigh error $3.27\cdot10^{-13}$ and relative residual about $3.3\cdot10^{-6}$. These tests check the formulas. They do not measure asymptotic work or the random map's success probability.
+
+\sub{References}
+{\small
+[1] Rasmus Kyng and Sushant Sachdeva.
+\src{1605.02353}{\emph{Approximate Gaussian Elimination for Laplacians: Fast, Sparse, and Simple}}. 2016, Theorem 3.1 and Remark 3.2.
+
+[2] Mitali Bafna and Nikhil Vyas.
+\src{2106.13210}{\emph{Optimal Fine-grained Hardness of Approximation of Linear Equations}}. ICALP 2021, Sections 4.1 and 4.4 of the arXiv version.
+}
+\end{document}
