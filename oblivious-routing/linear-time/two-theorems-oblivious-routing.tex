@@ -1,0 +1,1256 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=22mm,right=22mm,top=21.5mm,bottom=21.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,newpxtext,newpxmath,xcolor,microtype,titlesec}
+\usepackage{booktabs,tikz}
+\definecolor{ochre}{HTML}{BA5918}
+\definecolor{ink}{HTML}{142D3E}
+\definecolor{teal}{HTML}{00665F}
+\usepackage[bookmarksopen=false,hypertexnames=false,colorlinks=true,urlcolor=teal,pdftitle={Linear-time oblivious routing and a single weighted Laplacian}]{hyperref}
+\titleformat{\section}{\large\bfseries\color{ink}}{\textcolor{teal}{\thesection}}{0.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\ifdefined\UseExternalPageFrame
+  \pagestyle{empty}
+\else
+  \pagestyle{plain}
+\fi
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{4pt}
+
+\linespread{1.065}\selectfont
+\pdfbookmark[1]{Two theorems}{theorems}
+{\fontsize{24}{28}\selectfont\bfseries\color{ink} Linear-time oblivious routing\\[1pt] and a single weighted Laplacian\par}
+\vspace{6pt}
+{\large\color{teal} Two theorems for undirected graphs with unit capacities\par}
+\vspace{7pt}
+
+Let \(G=(V,E)\) be connected, with \(n\ge2\) vertices and \(m\le n^{O(1)}\) edges. Orient the edges and use the edge-by-vertex incidence matrix \(B\). A routing \(U\) sends each zero-sum demand \(b\) to a flow with \(B^\top Ub=b\). We compare the total absolute load on each edge with optimal fractional multicommodity congestion on \emph{the original graph}. Both theorems achieve the bound
+\[
+ \boxed{\displaystyle
+  \Gamma(m)=m^{\alpha_m}=n^{o(1)},\qquad
+  \alpha_m=(3+o(1))\,\frac{\log\log\log m}{\log\log m}.}
+\]
+\subsection*{\textcolor{teal}{Theorem 1}\quad A routing constructed and applied in linear time}
+Randomized preprocessing in \(O(m)\) work and \(n^{o(1)}\) depth constructs a fixed linear routing \(U\). With high probability \(\|UB^\top\|_{\infty\to\infty}\le\Gamma(m)\). Given any demand \(b\), one can evaluate \(Ub\) deterministically in \(O(m)\) work and polylogarithmic depth. The returned flow is exactly feasible. Both work bounds also give linear sequential time.
+
+For real demands this is an arithmetic bound. For polynomially bounded integer demands, Section 5 gives a word implementation with one record per edge and shared dyadic fractions. It also gives a rounded version with a short number on every edge, exact conservation and the same asymptotic ratio.
+
+\subsection*{\textcolor{teal}{Theorem 2}\quad Weights for a single electrical routing}
+In \(O(m)\) work and \(n^{o(1)}\) depth the same preprocessing computes \(m\) positive dyadic conductances, each using \(O(\log(2m))\) bits. With high probability \(C=\operatorname{diag}(c_e)\) satisfies
+\[
+ \boxed{\displaystyle \|CB(B^\top CB)^\dagger B^\top\|_{\infty\to\infty}\le\Gamma(m).}
+\]
+Discard all auxiliary data. Given \(b\), solve \(B^\top CBp=b\) once on the original graph and return \(CBp\). This costs one exact Laplacian solve plus \(O(m)\) work. The original capacities stay equal to one. Sections 14--16 also give a linear-work numerical solver for these weights.
+
+\vspace{3pt}
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Output of preprocessing} & \textbf{Kept for queries} & \textbf{Work per demand}\\
+\midrule
+Theorem 1 & Trees and a small linear circuit & \(O(m)\)\\
+Theorem 2 & Conductances only & One solve \(+\,O(m)\)\\
+\bottomrule
+\end{tabular*}\par}
+\vspace{5pt}
+\textbf{Probability and model.} The guarantees hold simultaneously for all demands with probability at least \(1-m^{-a}\) for any fixed \(a>0\), for sufficiently large \(m\). Preprocessing uses a randomized PRAM with \(\Theta(\log(2m))\)-bit words. Section 18 gives a fully deterministic parallel alternative for Theorem 2 with polynomial work.
+
+\textbf{How the outputs compare.} The same successful preprocessing gives both outputs at once. Section 17 shows that the first routing has energy within a factor \(1+O(m^{-14})\) of the second for every demand.
+
+\clearpage
+\section{How one sample gives both results}
+Partition a spanning tree into rooted trees. Keep the forest \(D\), contract each tree, and sample crossing edges \(S\). Remember the original endpoints of each sampled edge. All other edges form \(O\). Reweighting and solver construction take place on the much smaller sampled graph.
+\begin{center}
+\begin{tikzpicture}[x=0.93cm,y=0.91cm,thick,
+   v/.style={circle,draw=ink,fill=white,inner sep=1.9pt,line width=.85pt},
+   d/.style={teal,line width=1.8pt},s/.style={ochre,line width=1.5pt},
+   o/.style={gray!78,densely dashed,line width=.85pt}]
+\foreach \p/\x/\y in {a/0/1.65,b/.6/2.55,c/1.5/1.5,d/2.9/2.7,e/4.2/2.35,f/3.5/1.53,g/1.3/0,h/2.5/.28,i/4/.15}
+  \coordinate (\p) at (\x,\y);
+\draw[o] (a) to[bend right=15] (g) (c)--(d) (e) to[bend left=19] (i) (g) to[bend right=16] (i) (a)--(c);
+\draw[s] (b)--(d) (c)--(f) (c)--(g) (f)--(h);
+\draw[d] (a)--(b)--(c) (d)--(e)--(f) (g)--(h)--(i);
+\foreach \p in {a,b,c,d,e,f,g,h,i} \node[v] at (\p) {};
+\foreach \p/\x/\y in {A/7.2/2.23,B/10.4/2.23,C/8.8/.23}
+  \coordinate (\p) at (\x,\y);
+\draw[->,ink!65,>=stealth] (4.85,1.4)--(6.45,1.4) node[midway,above,font=\footnotesize]{contract};
+\draw[s] (A) to[bend left=22] (B) (A) to[bend right=18] (B) (A)--(C)--(B);
+\foreach \p in {A,B,C} \node[v,fill=teal!10,inner sep=4pt] at (\p) {};
+\node[font=\small\bfseries,text=ink] at (2.05,-.68) {Original endpoints};
+\node[font=\small\bfseries,text=ink] at (8.8,-.68) {Sample on three trees};
+\draw[d] (.15,-1.39)--(.8,-1.39) node[right,ink,font=\small] {Forest \(D\)};
+\draw[s] (3.65,-1.39)--(4.3,-1.39) node[right,ink,font=\small] {Sample \(S\)};
+\draw[o] (7.4,-1.39)--(8.05,-1.39) node[right,ink,font=\small] {Remaining edges \(O\)};
+\end{tikzpicture}
+\end{center}
+
+\textbf{For Theorem 1}, sum the demand on each tree. A fixed circuit gives sample currents. Place them on the original edges and complete the demand by summing the remaining imbalances over subtrees of a spanning tree. This last pass enforces conservation for every input.
+
+\textbf{For Theorem 2}, assign high conductance to \(D\), the computed conductances to \(S\), and low positive conductance to \(O\). The first routing suggests a feasible comparison flow. Orthogonality to circulations then transfers its congestion bound to the exact electrical flow.
+
+\subsection*{Why the sample pays for all the work}
+Let \(H=\lceil\log_2(64m)\rceil\). Choose a power of two \(\rho=m^{o(1)}\) growing faster than every fixed power of \(H\). The sample has \(O_a(mH^6/\rho)\) records. Treat their integer multiplicities as parallel unit edges in the proof. Let \(T_0\) be the resulting quotient ratio and \(B(m)\) the total work per record including all reweighting rounds and the query circuit. The common bounds are
+\[
+ \text{work}=O_a\!\left(m+\frac{mH^6}{\rho}B(m)\right),\qquad
+ \text{ratio}\le 10\rho H^{12}T_0+1 .
+\]
+Section 12 chooses \(\rho\) and the batch schedule together so that \(H^6 B(m)=o(\rho)\).
+
+\subsection*{Prior work}
+\href{https://arxiv.org/pdf/1304.2338\#page=17}{Kelner, Lee, Orecchia and Sidford (Theorem 19)}
+gave an \(n^{o(1)}\)-competitive routing with \(m\,n^{o(1)}\) construction and application time for polynomial capacity ratios. Theorem 1 gives \(O(m)\) time for both operations on unit-capacity graphs.
+
+\href{https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2024.55}{Goranci et al. (ITCS 2024)}
+constructed a mixture of \(O(\sqrt m)\) electrical routings.
+\href{https://meetings.siam.org/sess/dsp_talk.cfm?p=166126}{Goranci, Henzinger, R\"acke and Sricharan (SODA 2027)}
+show that every capacitated undirected graph admits a single choice of resistances with competitive ratio \(O(\log n)\). Their abstract gives no construction time. Theorem 2 computes the weights in \(O(m)\) work for the weaker \(n^{o(1)}\) guarantee on unit-capacity graphs.
+
+\subsection*{Reading guide}
+Sections 2--5 prove the two routing guarantees given a good sample. Sections 6--13 construct it and complete the cost and probability analysis. Sections 14--19 give refinements. Appendix A bounds electrical transfers as resistances change. Appendix B constructs the fixed linear solver, including its precision bounds.
+\clearpage
+\linespread{1}\selectfont
+
+\section{The routing norm and the tree partition}
+Assume a loopless graph with edge count \(m\). Any loops can be set aside with weight one in a linear scan. A single vertex is trivial. Orient edges arbitrarily, use the edge-by-vertex incidence matrix \(B\), and let \(C\) be the diagonal conductance matrix. Write
+\[
+ L=B^\top C B,\qquad Z=B L^\dagger B^\top,\qquad F=CZ,\qquad
+ \ell_e=\sum_f|F_{ef}|.
+\]
+A zero-sum demand \(b\) is routed by \(CBL^\dagger b\). The exact fractional multicommodity competitive ratio for congestion is
+\[
+ T=\max_e\ell_e=\sup_{\|x\|_\infty\le1}\|Fx\|_\infty.                   \tag{A}
+\]
+Indeed, if feasible flows \(x^j\) have \(\sum_j|x^j_e|\le1\) at each edge, their electrical routings \(Fx^j\) have total absolute load at edge \(e\) at most \(\ell_e\). The family of unit demands on all edges attains these loads and has a direct routing of congestion one. The last equality is the row-sum formula. It lets us prove the lifting theorem using just one signed flow \(x\) at a time.
+
+\subsection*{Parameters for the reduction}
+Let \(H=\lceil\log_2(64m)\rceil\), \(M=2^H\). Section 12 specifies a power of two \(\rho=m^{o(1)}\) growing faster than every fixed power of \(H\). Set
+\[
+ k=\rho H^{12}.
+\]
+We work for sufficiently large \(m\) so \(k\le m\). For fixed small sizes the guarantees can be extended by increasing absolute constants.
+
+\subsection*{Contract trees with small branches}
+Root a spanning tree. In preorder take prefix sums of the original degrees. Mark a vertex if its addition increases the integer part of the prefix sum divided by \(k\). Mark the root as well. Add as centers all the marks and every vertex with at least two children whose subtrees contain marks. Delete the parent edge of each center other than the root \emph{from the tree}. Write \(D\) for the retained tree edges. Each resulting component has one center as its root.
+
+There are at most \(1+2m/k\) marks. The subtree connecting the marks has fewer branching vertices than leaves. Thus contracting \(D\) gives a connected quotient \(G_0\) on \(v_0=O(1+m/k)\) vertices. Delete quotient loops. Remember the original endpoints of each quotient edge.
+
+For any \(e\in D\), let \(U_e\) be its descendant side in its tree component. A noncenter's original subtree can have at most one first center below it, since two incomparable first centers would have a branching center at their common ancestor. Thus \(U_e\) is a preorder interval minus at most one subinterval. It contains no marks. Every unmarked interval has total degree less than \(k\), so
+\[
+ \boxed{\operatorname{vol}_G(U_e)<2k.}                                 \tag{B}
+\]
+This argument permits a center of arbitrarily large degree.
+
+\clearpage
+\section{A comparison flow and the exact electrical routing}
+Suppose the sample \(S\subseteq E(G_0)\) has integer multiplicities \(1\le w_f\le\rho\). For every quotient cut \(X\) and every \(e\in D\) suppose
+\[
+ \tfrac12|\partial_{G_0} X|\le w(\partial_S X)\le 2|\partial_{G_0} X|,
+ \qquad
+ \sum_{f\in S:\ f\text{ touches }U_e} w_f\le4k .                       \tag{C}
+\]
+The second condition uses the original endpoints. The sum of the singleton cut bounds gives \(m':=\sum_{f\in S}w_f\le2m\). Temporarily regard \(f\) as \(w_f\) unit-capacity copies. Suppose each copy has the same resistance \(r_f\in[1,4m']\) and the resulting quotient routing has ratio \(T_0\). For a one-vertex quotient take \(S=\varnothing\), \(T_0=1\). Return the reciprocals of these resistances as conductances on the original edges.
+\[
+ R_e=\begin{cases}
+    M^{-16} & e\in D,\\
+    r_e/w_e & e\in S,\\
+    M^{32} & e\in O:=E\setminus(D\cup S).
+ \end{cases}                                                          \tag{D}
+\]
+Both \(r_e,w_e\) are powers of two. In particular \(M^{-1}\le R_e\le M\) on \(S\).
+
+\subsection*{The comparison flow}
+Fix \(\|x\|_\infty\le1\). The quotient demand obtained by summing \(B^\top x\) over each component has absolute imbalance at most \(|\partial_{G_0}X|\) on every cut. By (C) and max-flow min-cut it is routable with congestion two on the copies. Indeed, join a supersource and supersink to the supplies and deficits and give each copy capacity two in both directions. All cuts have capacity at least the total supply. The electrical routing \(y_S\) on the quotient therefore has \(|y_f|\le2T_0w_f\) after summing copies. These sums are exactly the routing with resistances \(r_f/w_f\).
+
+Set \(y_O=0\) and complete the demand inside each tree using \(D\). The outstanding demand is balanced in each tree. By (B) and (C), its imbalance on \(U_e\) gives
+\[
+ |y_e|\le 2k+8kT_0\quad(e\in D).
+\]
+Thus \(\|y\|_\infty\le 10kT_0\).
+
+
+\subsection*{Theorem 2 from a projection}
+Let \(B_S\) use original endpoints, \(X\) extend voltages constantly on each tree, \(B_Q=B_S X\), and \(L_Q=B_Q^\top C_S B_Q\). Here \(C=R^{-1}\). For \(b=B^\top x\) put \(q=L_Q^\dagger X^\top b\), so \(y_S=C_S B_Qq\). On a quotient spanning tree each cut imbalance is at most \(m\). In resistance norm \(\|v\|_R^2=v^\top Rv\), minimization gives \(\|y_S\|_R\le m\sqrt{mM}\le M^2\), since \(R_e\le M\) on \(S\).
+
+We have \(\sum_{S\cup O}c_e\le3m\le M\). Thus each forest edge carries at most \(m+\|y_S\|_1\le m+\sqrt M\,M^2\), giving \(\|y_D\|_R\le2M^{-5}\). On a quotient tree path the voltage drop is at most \(\sqrt{mM}\|y_S\|_R\le M^3\). The comparison gradient \(CBXq\) agrees with \(y\) on \(S\). If \(f=CBL^\dagger b\), the circulation \(y-f\) is \(R\)-orthogonal to every \(CBp\). Pythagoras gives
+\[
+ \|y-f\|_R\le\|y-CBXq\|_R
+ \le 2M^{-5}+\sqrt{mM^{-32}}\,M^3\le3M^{-5}.
+\]
+Hence \(\|(y-f)_{S\cup O}\|_1\le3\sqrt M\,M^{-5}\le M^{-4}\). Each forest edge is the only forest edge crossing its descendant cut. Conservation bounds its error by this same sum. By (A) the exact ratio is at most \(10kT_0+M^{-4}\). All computations of \(y\) here are for the proof. \hfill\(\square\)
+
+\clearpage
+\linespread{1.085}\selectfont
+\section{The linear-time routing in Theorem 1}
+Choose a spanning tree \(J\) in the quotient sample and let \(P=D\cup J\) use the original endpoints. This is a spanning tree of \(G\). For a balanced vector \(r\), let \(\mathcal T_P r\) be its unique tree routing, extended by zero off \(P\). Each tree current is the sum of \(r\) on a subtree, with the sign determined by the edge orientation. Hence \(B^\top\mathcal T_P r=r\).
+
+\subsection*{Preprocess once}
+Store \(X\), the endpoints of \(S\), and traversal orders for the forest and \(P\). Use Appendix B to prepare a \emph{fixed linear} map \(\mathcal H_Q\) with
+\[
+ \|\mathcal H_Q g-L_Q^\dagger g\|_{L_Q}
+ \le M^{-18}\|L_Q^\dagger g\|_{L_Q}
+ \quad\text{for every balanced }g,\qquad
+ \|p\|_L^2=p^\top Lp.
+\]
+The event is a property of the circuit. No randomness, stopping test, or choice of precision depends on a query. For a singleton quotient take the zero map.
+
+\subsection*{Apply to one demand}
+Let \(\iota_S\) embed sample currents into the original edge set by filling all other entries with zeros. Evaluate
+\[
+ \boxed{\begin{aligned}
+ v&=\iota_S C_S B_Q\mathcal H_Q X^\top b,\\
+ Ub&=v+\mathcal T_P(b-B^\top v).
+ \end{aligned}}                                                       \tag{R1}
+\]
+This gives \(B^\top Ub=b\) exactly. With the exact quotient inverse in place of \(\mathcal H_Q\), each tree is already balanced after placing \(v\). The tree pass then uses zero current on \(J\), and (R1) gives precisely the comparison flow \(y\) from Section 3.
+
+\subsection*{Why the last pass preserves congestion}
+Take \(b=B^\top x\), \(\|x\|_\infty\le1\). Write \(e=v_S-y_S\). Current error in resistance norm equals voltage error in energy norm. Therefore
+\[
+ \|e\|_1\le \sqrt M\,\|e\|_R
+ \le \sqrt M\,M^{-18}\|y_S\|_R \le M^{-15.5}.
+\]
+On every fundamental cut of \(P\), the change in tree current has magnitude at most \(\|e\|_1\). Thus \(\|Ub-y\|_\infty\le2\|e\|_1\le M^{-15}\). The same row-sum proof as in (A) applies to every fixed linear routing. It gives
+\[
+ \|UB^\top\|_{\infty\to\infty}\le10kT_0+M^{-15},\qquad
+ \|(U-CBL^\dagger)B^\top\|_{\infty\to\infty}\le2M^{-4}.               \tag{R2}
+\]
+In particular the two maps are close simultaneously on all unit-congestion inputs.
+
+\subsection*{Query cost}
+Tree and incidence sums are reductions or prefix sums on stored arrays. They cost \(O(m)\) work and \(O(\log m)\) depth. Building or applying the quotient circuit costs \(O_a(|S|\operatorname{poly}(H))=o(m)\) work and polylogarithmic depth. These are per-demand bounds when individual commodity flows are requested. Section 13 completes the preprocessing analysis. \hfill\(\square\)
+
+\clearpage
+\section{Linear time with logarithmic-bit words}
+Suppose \(b\) is integral with polynomially bounded entries. A common fixed dyadic grid is equivalent after rescaling. Appendix B implements the circuit by dyadic arithmetic with \(\operatorname{poly}(H)\) bits per number. This is affordable on \(S\). On the original graph we must avoid performing a long addition for every tree edge.
+
+\subsection*{An exact output with shared fractions}
+By linearity the answer in (R1) is
+\[
+ Ub=\mathcal T_P b+v-\mathcal T_P B^\top v .                             \tag{R3}
+\]
+The first term is an ordinary signed integer subtree sum. The second has at most \(|S|\) nonzero values. For the third term mark the endpoints of \(S\) on \(P\). Only marked vertices can contribute to \(B^\top v\). With \(r\le2|S|\) marked vertices, there are at most \(2r\) distinct nonempty sets of marks below tree edges.
+
+Indeed, keep the marked vertices and every vertex with at least two children having a marked descendant, counting a child itself. There are at most \(r-1\) such branching vertices when \(r>0\). A discarded vertex with marks below it has just one child with marks. Its subtree contains the same marks as the first kept descendant in preorder.
+
+Compute the number of marks below each vertex, the kept vertices, and the next kept vertex by scans. Store a pointer and an orientation sign per tree edge. Each kept subtree is an interval in the preorder of marks, so a prefix sum of the long values on the marks computes all its sums using \(O(|S|)\) long additions. This also handles arbitrary high degrees by grouping incidences on \(S\). If \(r=0\), both sample terms vanish.
+
+Each output record now holds a short integer and an index into a shared table of signed dyadics. For edges of \(S\) combine their two long contributions within the table. The representation is exact, the table has \(O(|S|)\) entries, and its total size and evaluation work are \(o(m)\) words. Together with the scans this proves the linear word bound. Expanding every long fraction separately would be a different output cost.
+
+\subsection*{Ordinary short numbers on all edges}
+For a flat array of \(O(\log m)\)-bit flows, round each sample current in \(v\) to a multiple of \(M^{-10}\) before the final tree pass. This gives exact conservation on that grid. Each edge changes by at most \(2mM^{-10}\) per nonzero demand, including the tree correction. For integral commodities,
+\[
+\#\{j:b^j\ne0\}\le\tfrac12\sum_j\|b^j\|_1
+ \le\sum_{j,e}|x_e^j|\le m\,\mathrm{OPT}_G
+\]
+for optimal flows \(x^j\). The additive loss in the ratio is at most \(2m^2 M^{-10}\le M^{-8}\).
+
+This rounding is a deterministic numerical convention and need not be additive in \(b\). For pair demands one can fix the rounded flow for every unit pair and scale it linearly with the requested amount. The same congestion proof then uses the total amount of all pairs. For general demands the shared representation above preserves exact linearity.
+\clearpage
+\linespread{1}\selectfont
+
+\section{Sampling with a linear work budget}
+We give the parallel version of the sampler. All its steps are also linear in total on a sequential RAM. Fix \(a>0\) as in the theorem. All high probability bounds allow failure \(O(M^{-a-3})\) by choosing constants depending on \(a\). Skip sampling if the quotient is a singleton. Put \(b_* = 2^{\lceil 6\log_2 H\rceil}\), and use the dyadic scales \(b_*,2b_*,\ldots,\rho\).
+
+\subsection*{Tests and probabilities}
+Give every quotient edge an independent uniform color from \(\{0,\ldots,\rho-1\}\). At scale \(b\) use these colors modulo \(b\). Pick \(t=\lceil C_a H\rceil\) independent uniform test colors at each scale, with replacement and independently of the edge colors. An edge passes at scale \(b\) if its endpoints are connected in the subgraph of \emph{each} tested color at that scale. For every edge \(f\) let \(b_f\) be its largest passing scale, defaulting to \(b_*\) if none passes. Independently keep it with probability
+\[
+ p_f=b_*/b_f,\qquad w_f=1/p_f\ \text{if kept}.
+\]
+In particular all retained weights are powers of two. All the randomness for this last step is fresh.
+
+\subsection*{Two consequences of the tests}
+Conditional on all edge colors, a pair connected in fewer than half of the \(b\) color subgraphs passes with probability at most \(2^{-t}\). A union bound thus gives the following event at all scales. Each edge in \(E_b=\{f:b_f=b\}\) for \(b>b_*\) has its endpoints connected in at least \(b/2\) color subgraphs.
+
+For a specified test at scale \(b\), its graph is a Bernoulli \(1/b\) sample. With high probability at most \(C'_a b(v_0+H)\) original quotient edges have endpoints in different components of that graph. To see this, expose edges in a fixed order. Whenever their endpoints are still disconnected, reveal a fresh Bernoulli coin. Each success merges two components, and every edge with finally disconnected endpoints used one coin. More than \(C'_a b(v_0+H)\) such edges would mean fewer than \(v_0\) successes in the first that many coins of an independent sequence, an event of probability \(O(M^{-a-6})\) by Chernoff. This proof applies to each test marginally, even though tests can overlap.
+
+Union bounding, the number failing a scale \(b\) is \(O_a(Hb(v_0+H))\). Every edge assigned to \(b<\rho\) failed at \(2b\). Therefore, conditionally on good tests,
+\[
+ \mathbb E|S|\le m b_*/\rho+O_a\big(H^2 b_*(v_0+H)\big)
+   =O_a(m H^6/\rho).
+\]
+Chernoff gives the same upper bound with high probability. For each branch \(U_e\), the incident sampled weight is a sum of independent variables bounded by \(\rho\), of mean in total less than \(2k\) by (B). The chance of exceeding \(4k\) is \(\exp(-\Omega(k/\rho))\). A union bound proves the branch part of (C).
+
+\clearpage
+\section{Why all quotient cuts survive}
+Fix good colors and tests and a scale \(b>b_*\). For a cut of size \(s\) in \(G_0\), its projection is the subset of \(E_b\) it crosses. We bound the number of distinct projections arising from cuts of size \(s\). A nonempty projection requires \(s\ge b/2\), since a separated pair connected in at least \(b/2\) colors needs a crossing edge in each of those colors.
+
+\subsection*{Counting projections}
+Fix a spanning forest in each of the \(b\) color graphs, just for the proof. For any cut of size \(s\), at most \(b/4\) colors have more than \(4s/b\) crossing edges. Thus each pair in \(E_b\) is connected in at least \(b/4\) of the other colors. Some list of \(O(H)\) such colors covers every pair, by taking independent uniform samples from the other colors and union bounding.
+
+Record the list and the at most \(4s/b\) crossing forest edges for each listed color. The record determines the projection. For each pair use a listed forest connecting it and count the parity of crossing edges on its unique path. Since \(s/b\ge1/2\) and there are at most \(m\) edges,
+\[
+ \#\{\text{nonempty projections at size }s\}\le
+ (b(m+1)^{\lfloor4s/b\rfloor+1})^{O(H)}
+ =\exp(O(H^2s/b)).
+\]
+This is a version of the cut projection counting method in
+\href{https://www.math.uwaterloo.ca/~harvey/Publications/Sparsifier/Sparsifier.pdf}{Fung and Harvey}. Here the same colors that certify a projection can depend on the cut.
+
+For a fixed projection of size \(u\le s\), write \(p=b_*/b\). Its sampled mass is a binomial \(\operatorname{Bin}(u,p)\) divided by \(p\). Bernstein's inequality gives
+\[
+ \Pr\big[|\text{sampled mass}-u|>s/(4H)\big]
+ \le2\exp(-\Omega(ps/H^2))\le 2\exp(-\Omega(H^4s/b)).
+\]
+This beats the count above, even after summing over all \(b,s\). Empty projections and the bucket at \(b_*\) have zero error. There are at most \(H\) scales. Adding errors proves the cut part of (C) and hence connectivity.
+
+\subsection*{Doing the tests without a logarithmic cost per edge}
+Tabulate the list of tests containing each finest color, including repeats, using \(O(\rho H^2)\) work. The total length of the lists read by all quotient edges is \(O_a(m/H^5)\) with high probability. Conditional on the test colors these lengths are independent across edges, bounded by \(O_a(H^2)\) with mean \(\sum_b t/b=O_a(H^{-5})\). Apply Bernstein. Expand by prefix sums. The test graphs have \(O_a(m/H^5+H^2 v_0)\) records including vertices. Find components and label vertices by the ranks of their tuples of test component names at each scale, tying equal tuples. We can afford \(O_a(H^3)\) work per test record. Use the connectivity procedure of Section 13 and a bitonic sorting network comparing tuples of length \(O_a(H)\). Check just the label at \(\rho\) on all edges. Only \(O_a(H\rho(v_0+H))\) failures need the other \(O(H)\) checks. The total is \(O(m)\).
+\clearpage
+\section{Estimating loads without expanding any copies}
+Use the conceptual graph on \(m'=\sum w_e\le2m\) edges from Section 3. Start all resistances at one. Always double an entire group of copies together, so \(r_e\) is the resistance of a single copy. Before a batch we require \(\sum w_e r_e<2m'\). Write \(B_Q\) for the quotient incidence matrix with one row per record. Put
+\[
+ L_Q=B_Q^\top\operatorname{diag}(w_e/r_e)B_Q,\qquad
+ A=\operatorname{diag}(1/r_e)B_Q L_Q^\dagger B_Q^\top\operatorname{diag}(w_e).
+\]
+Each copy of \(e\) has row load exactly \(\|A_{e,:}\|_1\). Thus a sketch product \(Az\) costs one Laplacian solve on \(|S|\) records. This use of sketches to estimate electrical loads follows
+\href{https://arxiv.org/pdf/2303.02491}{Goranci et al., Lemma 4.3}. We give a discrete version to specify the precision needed here.
+
+\subsection*{A bounded integer sketch}
+Independently for each record choose a uniform sign and multiply it by \(V\) with
+\(\Pr[V\ge 2^j]=2^{-j}\) for \(j=0,\ldots,2H\), supported on these powers of two. Use \(2H\) random bits by counting initial zeros. For a fixed nonzero row \(x\), let \(l=\|x\|_1\). Then
+\[
+ \Pr[|xz|\ge l/4]>0.4,\qquad \Pr[|xz|>64l]<0.05 .
+\]
+Indeed coordinates with \(|x_f|\ge l/M^2\) carry at least \((1-1/M)l\) mass. If none reaches \(l/4\), each such coordinate independently reaches magnitude \(l/4\) after scaling with probability at least \(2|x_f|/l\). Thus the maximum reaches \(l/4\) with probability at least \(1-\exp(-2(1-1/M))\), and its sign succeeds with probability at least half. For the upper tail, a magnitude above \(64l\) occurs with probability at most \(1/64\) by a union bound. Setting such terms to zero leaves a mean-zero sum with variance at most \(128l^2\), by summing the geometric series for the truncated second moments. Apply Chebyshev.
+
+Take the \(\lceil q/4\rceil\)-th largest absolute result from \(q=\lceil C_a' H\rceil\) fresh sketch products in each batch. Even with additive errors at most \(l/16\), Chernoff and a union bound give
+\[
+ g^{-1}\ell_e\le\widehat\ell_e\le g\ell_e \quad\text{for all records},\qquad g=128 .      \tag{E}
+\]
+This holds simultaneously throughout any polynomial number of adaptive batches with high probability, choosing the constant large enough. Condition on the past before each batch.
+
+\subsection*{Precision}
+The diagonal contribution gives \(l\ge M^{-2}\). In fact the total conductance is at most \(m'\), so a unit endpoint current needs voltage difference at least \(1/m'\), and \(r_e\le4m'\). For a sketch, sending \(z_e\) on each copy costs energy at most \(2m'M^4\). Thus the exact voltage has energy norm at most \(M^3\). A relative solver error \(M^{-10}\) causes absolute current error at most \(M^{-7}\) on any one copy. Rounding results to a grid of mesh \(M^{-6}\) is sufficient. Batch costs using these estimates fit in \(O(H)\) bits.
+\clearpage
+\section{The total cost of simultaneous updates}
+We now work on the conceptual unit-capacity graph of \(m'\) edges, including copies. All unweighted sums in Sections 9--12 count copies. Use \(Z^t,\ell^t,r^t\) for the transfers, loads and resistances before batch \(S_t\), which doubles a set of distinct edges. Let
+\[
+ E[u,v)=\sum_{t=u}^{v-1}\sum_{e\in S_t} r_e^t(\ell_e^t)^2 .
+\]
+We first consider any path with total resistance below \(2m'\) before each batch. It ends below \(4m'\) and serializes to at most \(3m'\) individual doublings. A bracketed index \([i]\) refers to the state before one individual update at edge \(e_i\), with resistance \(a_i\).
+
+\subsection*{The estimate from Appendix A}
+Fix \(N=32m+32\). By (3) and (22) in Appendix A, on any interval of the serialization and for every \(x\ge0\),
+\[
+ \sum_i\frac{1}{a_i}\left(\sum_f
+ \frac{|Z^{[i]}_{e_i f}|}{\sqrt{r_f^{[i]}}}x_f\right)^2\le K\|x\|_2^2,
+ \qquad \log_2 K=O(H^{2/3}(\log H)^{1/3}).                           \tag{F}
+\]
+Here and below \(K\ge1\) may be chosen uniformly over paths. Appendix A permits arbitrary initial resistances on unchanged edges. Its restrictions hold since \(m'\le 2m\).
+
+\subsection*{The change from serial to simultaneous loads}
+In one batch starting at time \(t\), put \(z_f=x_f/\sqrt{r_f^t}\) and take
+\(y_i=|Z^{[i]}_{e_i,:}|z/\sqrt{a_i}\), \(y_i^0=|Z^t_{e_i,:}|z/\sqrt{a_i}\). The inverse update is
+\[
+ Z^{[h+1]}=Z^{[h]}+
+ \frac{Z^{[h]}_{:,e_h}Z^{[h]}_{e_h,:}}{2a_h-Z^{[h]}_{e_he_h}}.
+\]
+The denominator is at least \(a_h\) by the direct edge. Thus
+\(y_i^0\le y_i+\sum_{h<i}D_{hi}y_h\), where \(D_{hi}=|Z^{[h]}_{e_h e_i}|/\sqrt{a_h a_i}\).
+All resistances in the batch are at most twice their starting values. Applying (F) with inputs supported on the distinct batch edges gives \(\|D\|_{2\to2}\le\sqrt{2K}\). The same holds for its transpose and any entrywise restriction by nonnegativity. Consequently
+\(\|y^0\|_2\le(1+\sqrt{2K})\|y\|_2\).
+
+Sum the squares over all batches and apply (F) once to the whole interval, again allowing a factor two within batches. With \(D_*=2K(1+\sqrt{2K})^2\),
+\[
+ \boxed{\sum_{t=u}^{v-1}\sum_{e\in S_t}\frac1{r_e^t}
+ \left(\sum_f\frac{|Z^t_{ef}|x_f}{\sqrt{r_f^t}}\right)^2
+ \le D_* \|x\|_2^2 .}                                                   \tag{G}
+\]
+With \(x_f=\sqrt{r_f^v}\) this implies \(E[u,v)\le D_*\sum_f r_f^v\). If all updated loads are at least \(L_0\), then \(E[0,v)\ge L_0^2(\sum_f r_f^v-m')\). Hence \(L_0^2>4D_*\) prevents a first crossing of \(2m'\). This applies also to tentative paths later discarded.
+\clearpage
+\section{Signed products over a window}
+Put \(D=D_*\). For a nominal threshold \(L\), include all edges with \(\widehat\ell_e\ge g L\) in the batch. Under (E), all included edges have load at least \(L\), and all omitted edges have load at most \(B_L=g^2L\). Use
+\[
+ F_t=\operatorname{diag}(1/r_e^t)Z^t,\quad
+ M_t=\operatorname{diag}(\mathbf1_{S_t}),\qquad P_t=M_tF_t.
+\]
+Each \(F_t\) preserves divergence. Consequently
+\[
+ F_sF_t=F_s\quad\text{for all }s,t.                                     \tag{H}
+\]
+The following products are only used in the analysis.
+
+Consider a window \([a,c)\) of \(dR\) nonempty batches with nominal threshold \(L\). Divide it into \(d\) consecutive blocks \(I_1,\ldots,I_d\) of length \(R\) in chronological order. Define
+\[
+ P_j^{\rm av}=R^{-1}\sum_{t\in I_j}P_t,\qquad
+ Q_j=P_j^{\rm av}\cdots P_d^{\rm av},\qquad Q_{d+1}=I .
+\]
+
+\subsection*{Contraction}
+Write \(\|x\|_r^2=\sum r_ex_e^2\). For \(I_j=[l,h')\), each edge can be updated at most \(H\) times. Cauchy--Schwarz at each output coordinate gives, for \(x\ge0\),
+\[
+ \begin{aligned}
+ \|\,|P_j^{\rm av}|x\|_{r^l}^2
+ &\le \frac H{R^2}\sum_{t\in I_j}\sum_{e\in S_t}
+                 r_e^t\big(|(F_t)_{e,:}|x\big)^2\\
+ &\le \frac{HD}{R^2}\|x\|_{r^{h'}}^2 .
+ \end{aligned}
+\]
+The last step uses (G) on the block with input \((\sqrt{r_f^{h'}}x_f)_f\). The weights agree between consecutive blocks. Since \(r^a\ge\mathbf1\) and \(\sum r_f^c<2m'\), we obtain
+\[
+ \|Q_1\|_{\infty\to\infty}
+ \le\big\||P_1^{\rm av}|\cdots|P_d^{\rm av}|\mathbf1\big\|_{r^a}
+ \le\sqrt{2m'}\,(\sqrt{HD}/R)^d.                                       \tag{I}
+\]
+All absolute values of matrices here are entrywise.
+
+\subsection*{Control of the suffix products}
+For every \(s,e,j\),
+\[
+ \|(F_s Q_j)_{e,:}\|_1\le(1+B_L)^{d-j+1}\ell_e^s.                        \tag{J}
+\]
+At \(j=d+1\) this is equality. For \(t\in I_j\), (H) gives
+\[
+ F_s P_t Q_{j+1}=F_s Q_{j+1}-F_s(I-M_t)F_t Q_{j+1}.
+\]
+By induction, the first term has row norm at most \((1+B_L)^{d-j}\ell_e^s\). In the second term, surviving rows of \(F_t Q_{j+1}\) have norm at most \(B_L(1+B_L)^{d-j}\). Use the triangle inequality and average over \(t\). This proves (J).
+
+\clearpage
+\section{Why a cheap window reduces future work}
+Let \(W=E[a,c)\) and allow any continuation \([c,v)\) updating loads at least \(L'\ge B_L\). Put \(V=E[c,v)\). Assume the right side of (I) is at most \(1/2\). We claim, for a sufficiently large absolute \(C_1\),
+\[
+ A_L=C_1 d\sqrt D(1+B_L)^{d-1},\qquad
+ L'\ge 4 A_L B_L\quad\Longrightarrow\quad V\le16A_L^2W.                \tag{K}
+\]
+All costs use actual loads. The algorithm need only estimate \(W\).
+
+For a family of matrices \(Y_i\) indexed by continuation times write
+\[
+ \mathcal N(Y)=\left(\sum_{i=c}^{v-1}\sum_{e\in S_i}
+                 \frac{\|(Y_i)_{e,:}\|_1^2}{r_e^i}\right)^{1/2}.
+\]
+It is a seminorm with \(\mathcal N(Z)=\sqrt V\). Write \(\mathcal A[t,v)=\bigcup_{h=t}^{v-1}S_h\). Fix \(t\in I_j\). Every changed edge at least doubles. Charging each increase to its own batch gives
+\[
+ \begin{aligned}
+ \sum_{f\in\mathcal A[t,v)}r_f^v&\le2(W/L^2+V/(L')^2),\\
+ \sum_{e\in\mathcal A[c,v)}r_e^t(\ell_e^t)^2&\le W+(B_L/L')^2V .
+ \end{aligned}
+\]
+For the second line, edges in \(S_t\) are paid for by that batch. Others have load at most \(B_L\) and can be charged at their first continuation update.
+
+For \(i\ge c\) put \(D_{ti}=\operatorname{diag}(r_f^t/r_f^i)\). The inverse difference identity after grounding gives \(Z^i=Z^t+Z^i(I-D_{ti})F_t\). Therefore
+\[
+ \begin{aligned}
+ Z^i(I-P_t)Q_{j+1}
+ &= Z^t Q_{j+1}\\
+ &\quad+Z^i(I-D_{ti})(I-M_t)F_t Q_{j+1}\\
+ &\quad-Z^i D_{ti}M_t F_t Q_{j+1}.
+ \end{aligned}                                                         \tag{L}
+\]
+Put \(U=(1+B_L)^{d-j}\), \(W'=W+(B_L/L')^2V\). Bound the squared seminorm of each line.
+\begin{enumerate}
+\setlength\itemsep{2pt}
+\item By (J), row \(e\) of the first term has norm at most \(U r_e^t\ell_e^t\). Since \(\sum_{i\ge c:e\in S_i}1/r_e^i\le2/r_e^t\), this costs at most \(2U^2 W'\).
+\item In the second term, surviving rows after \(Z^i\) have norm at most \(UB_L\), supported on \(\mathcal A[t,v)\). Apply (G) with input \(UB_L\sqrt{r_f^v}\mathbf1_{\mathcal A[t,v)}(f)\). The cost is at most \(2g^4DU^2W'\).
+\item For the last term apply (G) with input \(U\sqrt{r_f^t}\ell_f^t\mathbf1_{S_t}(f)\). This dominates the needed multiplier since \(r_f^t/r_f^i\le\sqrt{r_f^t/r_f^i}\). The cost is at most \(DU^2W\).
+\end{enumerate}
+Average (L) over each block and telescope \(I-Q_1=\sum_j(I-P_j^{\rm av})Q_{j+1}\). By (I), \(\mathcal N(ZQ_1)\le\sqrt V/2\). The triangle inequality gives
+\(\sqrt V\le\sqrt V/2+A_L(\sqrt W+(B_L/L')\sqrt V)\), proving (K).
+
+\clearpage
+\section{Choosing the schedule for total work}
+Let \(h=\lceil\log_2 H\rceil\), \(j=\lceil\log_2 h\rceil\). Use separate parameters for the number of phases, window length and number of candidate windows. For sufficiently large \(m\), set
+\[
+ \begin{gathered}
+ d=h,\qquad s=\left\lfloor\frac{h/3-6j}{j+2}\right\rfloor,\qquad
+ R=2^{\lceil H/h\rceil},\\
+ P=2^{\lceil H/s+H/h\rceil},\qquad
+ \boxed{\rho=2^{\lceil H/s+4H/h\rceil}},\\
+ b_0=\lceil(H^2h^2)^{1/3}\rceil,\qquad b_{i+1}=4d b_i,\qquad
+ L_i=2^{b_i}\quad(0\le i\le s).
+ \end{gathered}                                                         \tag{M}
+\]
+For small sizes use a spanning tree routing in Theorem 1 and unit weights in Theorem 2 if \(s<1\), \(b_s\ge H\), \(k>m\), or \(\rho<b_*\). These are asymptotic choices. For practical sizes the fallback in Theorem 2 can return unit weights, which give \(T\le\sqrt m\) by Cauchy--Schwarz since \(F\) is then an orthogonal projection.
+
+\subsection*{Algorithm on the sample}
+Start from unit resistances on the conceptual copies. For \(i=0,\ldots,s-1\), run a trial from the retained state with \(P\) consecutive windows, each containing \(dR\) batches. In every batch estimate loads as in Section 8, double all groups with \(\widehat\ell_e\ge g L_i\), and return the current state if the batch is empty. If the trial completes, keep the endpoint of the window minimizing
+\[
+ \widehat W=\sum_{t\ \text{in window}}\ \sum_{\text{updated records }e}
+                   w_e r_e^t(\widehat\ell_e^t)^2 .
+\]
+Discard later trial steps. Keep only the current and best states during a trial. After the last phase return the retained state. If a batch would reach total copy resistance \(2m'\), report failure. Section 9 rules this out on the good event for large \(m\).
+
+\subsection*{Analysis}
+We have \(\log_2 D=O(H^{2/3}h^{1/3})=o(b_0)\) and
+\[
+ b_s\le 2^{(j+2)s} b_0\le 2^{h/3-6j} b_0=O(H/h^{16/3}).
+\]
+In particular \(L_0^2>4D\), and \(d\log_2(HD)=o(H)\) while \(d\log_2 R\ge H\). Hence (I) is at most \(1/2\). Uniformly for \(i<s\),
+\(\log_2 A_{L_i}\le d b_i\) for large \(m\), by (K) and \(\log_2 D=o(b_0)\). Thus \(L_{i+1}\ge4A_{L_i}B_{L_i}\) and \(\log_2(16g^4 A_{L_i}^2)\le H/(2h)\).
+
+At phase \(i\), let \(U_i\) bound the true cost of every continuation updating only loads at least \(L_i\). Take \(U_0=2m'D\) by (G). Since (E) distorts costs by at most \(g^2\) in either direction, the retained window costs at most \(g^4 U_i/P\). Applying (K) at its endpoint gives
+\[
+ U_{i+1}=2^{-H/s-H/(2h)}U_i .
+\]
+Indeed the trial prefix and the new continuation form one valid path. Now \(U_s<1\), since \(sH/h\gg\log_2 D\). Even one edge of load at least \(L_s\) would allow a doubling of cost at least one. Early returns have ratio at most \(g^2 L_i\). In all cases \(T_0\le g^2 L_s\).
+\clearpage
+
+\section{Work, depth and probability for both theorems}
+Work is counted on a concurrent-read, exclusive-write PRAM with random words, adjacency arrays and paired edge identifiers. A word holds \(\Theta(H)\) bits. A sequential word RAM can simulate the work in the same asymptotic time. Arbitrary real query values in Section 4 are counted as arithmetic data.
+
+\subsection*{Operations on the original graph}
+Use \href{https://doi.org/10.1137/S0097539700371065}{Pettie and Ramachandran} for a randomized linear-work parallel spanning tree. One may subdivide every edge once to obtain a simple graph with \(\Theta(m)\) vertices, then keep original edges with both halves in the tree. Compact tree incidences within each adjacency list by prefix sums. An Euler tour gives the preorder, subtree intervals and component labels. A virtual root joins the component roots for a forest traversal. On the small quotient a spanning tree and incidence arrays can use \(O((1+|S|)\operatorname{poly}(H))\) work.
+
+For clarity, an Euler tour list can be ranked by repeatedly deleting vertices whose independent fresh bit is one and whose successor has bit zero. Preserve endpoints. Disjoint adjacent pairs give a constant fraction of deletions with exponentially small failure in the current length by Chernoff. Splice and compact by scans, saving pointers and adding lengths. Below \(C_aH\) entries finish sequentially. Reverse the deletions to recover all ranks. Geometric shrinkage gives linear work and \(O_a(H^2)\) depth with high probability. Multiple applications use the stored orders.
+
+For the test graphs of Section 7, sort incidences by component with a bitonic network in every round. Point each nonisolated component along its least outgoing edge in a global order. Only two-cycles can occur by minimality. Break these and compress pointers by repeated doubling. Each round at least halves the number of nonisolated components. The \(O(H)\) rounds use \(O(H^3)\) work per test record in total, as budgeted there.
+
+\subsection*{Everything on the sample}
+Appendix B gives a fixed linear solve for each state with inverse-polynomial error and failure probability at most \(M^{-a-6}\) after adjusting constants. Use fresh preprocessing per adaptive batch. Estimate and round as in Section 8. With high probability \(|S|=O_a(mH^6/\rho)\). Each of at most \(sdRP\) batches costs \(O_a(|S|\operatorname{poly}(H))\) work. By (M),
+\[
+ sdRP/\rho\le 4sd\,2^{-2H/h}.
+\]
+This beats every inverse power of \(H\). All batches together and one final circuit take \(o(m)\) work, with \(sdRP\operatorname{poly}(H)=n^{o(1)}\) total depth. A singleton quotient needs no solver. The tree construction, sampling and output scans cost \(O(m)\) work.
+
+Union bound conditional on earlier successes over the \(m^{o(1)}\) stages. Cap work and memory at a sufficiently large multiple of \(m\), and reject a disconnected sample or \(m'>2m\). Overflow or rejection can report failure. These guards are inactive with high probability.
+
+\subsection*{Competitive ratio}
+Sections 3--4 bound both ratios by \(10kg^2 2^{b_s}+1\). By (M) and Section 12 its logarithm to base two is at most
+\[
+ H/s+4H/h+O(\log H)+b_s=(3+o(1))H\,\frac{\log_2 h}{h}.
+\]
+The powers of two in (D) use \(O(H)\) bits each, or \(O(\log H)\) with signed exponent encoding. This proves both theorems. \hfill\(\square\)
+\clearpage
+
+\linespread{1.09}\selectfont
+\section{A linear-work numerical solve on the original graph}
+Theorem 2 needs only the conductances. We now consider the cost of obtaining voltages to inverse-polynomial accuracy on this particular graph. In the arithmetic PRAM model we can apply a fixed linear map \(b\mapsto\widetilde p\) with
+\[
+ \boxed{\displaystyle
+ \|\widetilde p-L^\dagger b\|_L\le 4M^{-14}\|L^\dagger b\|_L ,
+ \qquad \|p\|_L^2=p^\top Lp .}                                         \tag{N1}
+\]
+Here \(L\) includes every original edge of (D). Internally the algorithm calls a smaller Laplacian solver once. It outputs a voltage at every original vertex, and the raw current is \(CB\widetilde p\) on \emph{every} edge. Section 16 addresses exact conservation.
+
+\subsection*{Tree operations}
+Use \(X\) from Section 3, so \(X^\top\) sums demands within each tree. Write \(B_D,B_S,B_O\) for row restrictions of the original \(B\) throughout Sections 14--16. Let \(A\) map a vertex vector to signed subtree sums on the forest. Each subtree sum is signed to give the prescribed divergence at every nonroot vertex. Its transpose integrates drops along root paths, assigning zero to every root. In particular,
+\[
+ B_D A^\top=I_{|D|},\qquad B_D X=0,\qquad G_D=A^\top R_D A .
+\]
+Applying \(G_D\) consists of subtree sums, multiplication by tree resistances and a path sum. It uses no matrix factorization. Define
+\[
+ B_Q=B_S X,\qquad L_Q=B_Q^\top C_S B_Q,\qquad
+ Y=X-G_D B_S^\top C_S B_Q .
+\]
+The second term in \(Y\) corrects for voltage drops caused by sample currents entering the trees at their original endpoints.
+
+\subsection*{One call to the quotient solver}
+Use the fixed linear solver \(\mathcal H_Q\) with relative \(L_Q\)-norm error at most \(M^{-18}\) on every balanced right-hand side. Use zero for a singleton quotient. Implement
+\[
+ \boxed{\qquad\widetilde p=G_D b+Y\mathcal H_Q Y^\top b .\qquad}          \tag{N2}
+\]
+There is no need to form \(Y\), \(G_D\), or a dense inverse. Evaluate the formula in this order.
+\begin{enumerate}
+\setlength\itemsep{3pt}
+\item Compute \(p_0=G_D b\) and \(g=X^\top b-B_Q^\top C_S B_S p_0\). This is \(Y^\top b\). Since \(Y\mathbf1=\mathbf1\), it is balanced.
+\item Call the quotient solver once to obtain \(q=\mathcal H_Q g\).
+\item Compute \(s=C_S B_Q q\). Return \(\widetilde p=p_0+Xq-G_D B_S^\top s\), subtracting a common mean if desired.
+\end{enumerate}
+The two terms involving \(G_D\) account for the coupling in both directions. The resulting error is quadratic in the size of that coupling, as the energy identity in Section 15 shows.
+
+\subsection*{Why the right-hand side changes}
+Even when \(X^\top b=0\), a tree may have different voltages at the endpoints of two crossing edges. Those drops can drive currents through the quotient. Subtracting \(B_Q^\top C_S B_Sp_0\) passes this information to the quotient solve.
+
+\clearpage
+\section{A quadratic error bound for the full Laplacian}
+To prove (N1), use coordinates \(u=R_D^{-1/2}B_D p\) and the vector \(q\) of voltages at tree roots. Every voltage has a unique representation
+\[
+ p=A^\top R_D^{1/2}u+Xq .
+\]
+An overall additive constant can be ignored. Set
+\[
+ W=C_S^{1/2} B_Q,\qquad
+ K=R_D^{1/2} A B_S^\top C_S^{1/2}.
+\]
+An entry of \(A B_S^\top\) is a signed cut incidence in \(\{0,1,-1\}\). Thus the operator norm obeys
+\[
+ \|K\|_2^2\le\|K\|_{\mathrm F}^2
+ \le mM^{-16}\sum_{e\in S}c_e\le M^{-14}.
+\]
+
+\subsection*{Match the mixed term exactly}
+Compare the energy on \(D\cup S\) with the quadratic form \(E_0(p)=p^\top L_0p\) defined below.
+\[
+ \begin{aligned}
+ E_{D\cup S}(p)&=\|u\|_2^2+\|K^\top u+Wq\|_2^2,\\
+ E_0(p)&=\|u+KWq\|_2^2+\|Wq\|_2^2,\\
+ E_{D\cup S}(p)-E_0(p)&=\|K^\top u\|_2^2-\|KWq\|_2^2 .
+ \end{aligned}                                                        \tag{N3}
+\]
+Set \(z=u+KWq\). Then \(p=A^\top R_D^{1/2}z+Yq\) and \(E_0(p)=\|z\|_2^2+q^\top L_Qq\). The minimizer of \(E_0(p)/2-b^\top p\) is determined by
+\[
+ z=R_D^{1/2}Ab,\qquad L_Qq=Y^\top b .
+\]
+Substituting gives exactly (N2) with \(\mathcal H_Q=L_Q^\dagger\), up to an additive constant. Call this voltage \(\bar p\).
+
+\subsection*{Bound the remaining terms}
+The change from \((z,Wq)\) to \((u,Wq)\) has operator norm at most \(1+\|K\|_2\). Thus \(\|u\|_2^2+\|Wq\|_2^2\le2E_0(p)\), and the last line of (N3) has magnitude at most \(2M^{-14}E_0(p)\). On a spanning tree \(P\) consisting of \(D\) and a lifted quotient tree, the resistance of every path is at most \(mM\). Every edge drop squared is at most \(mM E_{D\cup S}(p)\). Summing over \(O\) gives
+\[
+ E_O(p)\le m^2 M^{-31}E_{D\cup S}(p)\le M^{-29} E_{D\cup S}(p).
+\]
+Consequently \((1-\delta)L_0\preceq L\preceq(1+\delta)L_0\) for \(\delta=3M^{-14}\).
+
+\subsection*{Include numerical error on the quotient}
+Write \(p_*=L^\dagger b\). On \(\mathbf1^\perp\), the eigenvalues of \(L^{1/2}L_0^\dagger L^{1/2}\) lie in \([1-\delta,1+\delta]\). Hence \(\|\bar p-p_*\|_L\le\delta\|p_*\|_L\). Also \(\|\bar p\|_{L_0}^2=b^\top L_0^\dagger b\le(1+\delta)\|p_*\|_L^2\). In the diagonal coordinates only \(q\) incurs numerical error, so
+\[
+ \|\widetilde p-\bar p\|_L
+ \le\sqrt{1+\delta}\,M^{-18}\|\bar p\|_{L_0}
+ \le(1+\delta)M^{-18}\|p_*\|_L .
+\]
+Adding the two bounds proves (N1) for all balanced demands at once. \hfill\(\square\)
+
+\clearpage
+\section{What one solve returns}
+With the exact solve in Theorem 2, the voltage gradient gives an exactly feasible flow. With (N1), the raw currents \(\widetilde f=CB\widetilde p\) satisfy Ohm's law on the entire input, with a possible residual \(b-L\widetilde p\). For example, if two vertices have one forest edge and one parallel edge in \(O\), (N2) sends one unit on the forest edge and \(M^{-48}\) on the other for a unit demand. The exact solution divides both numbers by \(1+M^{-48}\).
+
+\subsection*{Exact conservation if the solve is approximate}
+Let \(\mathcal T_P\) be signed subtree summation on the spanning tree \(P\) from Section 15, extended by zero off the tree. Use the following optional final pass.
+\[
+ \boxed{\displaystyle f_{\rm fix}=\widetilde f+\mathcal T_P(b-B^\top\widetilde f) .}       \tag{N4}
+\]
+This is a linear routing with \(B^\top f_{\rm fix}=b\). It requires no second Laplacian solve. The tree correction can change the voltage-gradient property.
+
+For \(b=B^\top x\), \(\|x\|_\infty\le1\), sending \(b\) on \(P\) uses at most \(m\) units per edge. Thus \(\|p_*\|_L\le m\sqrt{mM}\le M^2\) by energy minimization. For \(f_*=CBp_*\), (N1) gives
+\[
+ \|\widetilde f-f_*\|_\infty\le\sqrt{\max_e c_e}\,\|\widetilde p-p_*\|_L
+ \le4M^{-4}.
+\]
+Each tree correction equals the signed residual across its fundamental cut, of magnitude at most \(\|\widetilde f-f_*\|_1\). Consequently
+\[
+ \|f_{\rm fix}-f_*\|_\infty\le4(m+1)M^{-4}\le M^{-3}.
+\]
+By linearity and the row-sum argument of Section 2 the corrected map has competitive ratio at most \(T+M^{-3}\), where \(T\) is the exact ratio in Theorem 2. This argument applies to any fixed linear full-graph solver satisfying (N1).
+
+
+\subsection*{More accuracy with the same weights}
+One application of (N2) costs two tree evaluations and one call to the prepared quotient circuit, hence \(O(m)\) arithmetic work and polylogarithmic depth. Write \(\mathcal V\) for its linear voltage operator. Starting with \(p^{(0)}=0\), use the same circuit on each residual,
+\[
+ p^{(i+1)}=p^{(i)}+\mathcal V(b-Lp^{(i)}).
+\]
+By (N1) the energy-norm error contracts by \(4M^{-14}\) each time. Any fixed inverse-polynomial tolerance therefore takes a constant number of applications in linear work. The bound (N1) itself uses one application. No iteration is needed in Theorem 2 when an exact solve is available.
+
+\clearpage
+\section{How close are the two routings?}
+Compare the linear map (R1) and the conductances (D) obtained from the same successful construction. For every balanced demand \(b\), even one supported entirely inside a forest component, writing \(f_*=CBL^\dagger b\) gives
+\[
+ \boxed{\displaystyle
+ \|Ub-f_*\|_R\le\varepsilon\|f_*\|_R,\qquad
+ \|Ub\|_R^2\le(1+\varepsilon^2)\|f_*\|_R^2,\qquad \varepsilon=4M^{-7}.}    \tag{N5}
+\]
+
+\subsection*{Match the comparison flow on the forest}
+Let \(y\) be the ideal comparison flow of Section 3 with quotient voltage \(q\). Extend \(q\) by integrating the desired tree drops, using the notation of Sections 14--15,
+\[
+ p=Xq+A^\top R_D y_D,\qquad w=CBp .
+\]
+Then \(w_D=y_D\) and \(R_S^{1/2}(w_S-y_S)=K^\top R_D^{1/2}y_D\). Consequently \(\|(w-y)_S\|_R\le M^{-7}\|y\|_R\). The path bound in Section 15 gives \(\|w_O\|_R^2\le M^{-29}\|w_{D\cup S}\|_R^2\). Since \(y_O=0\), projection as in Section 3 yields
+\[
+ \|y-f_*\|_R\le\|y-w\|_R\le2M^{-7}\|y\|_R.
+\]
+The error \(e\) on \(S\) in Section 4 satisfies \(\|e\|_R\le M^{-18}\|y_S\|_R\). Each tree correction has magnitude at most \(\|e\|_1\le\sqrt M\|e\|_R\). Thus
+\[
+ \|Ub-y\|_R\le(1+\sqrt{mM}\sqrt M) M^{-18}\|y\|_R .
+\]
+Use \((1-2M^{-7})\|y\|_R\le\|f_*\|_R\) to obtain the first bound in (N5). For the second, \(Ub-f_*\) is a circulation, hence orthogonal to \(f_*\) in the \(R\)-inner product.
+
+\subsection*{An exact quadratic objective for the fast routing}
+Set \(\Pi=UB^\top\) and \(F=CBL^\dagger B^\top\). Define the positive definite matrix
+\[
+ G_U=\Pi^\top R\Pi+(I-\Pi)^\top R(I-\Pi).
+\]
+For every \(x\) of divergence \(b\), its objective is \(x^\top G_U x=\|Ub\|_R^2+\|x-Ub\|_R^2\). Hence the unique minimizer is exactly \(Ub\). Moreover, write \(x=f+z\) with \(f=Fx\) and \(z\) a circulation. Then \(d=\Pi x-f\) is a circulation of norm at most \(\varepsilon\|f\|_R\). Expanding gives
+\[
+ |x^\top(G_U-R)x|=\big|2\|d\|_R^2-2\langle z,d\rangle_R\big|
+ \le(\varepsilon+2\varepsilon^2)\|x\|_R^2 .
+\]
+Thus the fast routing minimizes an energy close to the original one. Its matrix \(G_U\) can have off-diagonal entries. The diagonal objective of Theorem 2 is what permits a single graph Laplacian.
+\clearpage
+\section{A deterministic parallel construction of weights}
+One can forgo the sampling, the sketches and the approximate solver by using the batch argument directly on \(G\). This gives a different tradeoff for Theorem 2. In bounded-fan-in Boolean circuits, the work is polynomial and the bounds are
+\[
+ \boxed{\begin{aligned}
+  \text{ratio}&\ \le\ \exp\big((\log m)^{2/3+o(1)}\big),\\
+  \text{depth}&\ \le\ \exp\!\left(O\!\left(\frac{\log(2m)}
+                   {\sqrt{\log\log(4m)}}\right)\right).
+ \end{aligned}}
+\]
+Use \(m'=m\), one copy per edge, exact row loads and \(g=1\) in Sections 9--11. In place of (M), with \(h=\lceil\log_2 H\rceil\) take
+\[
+ d=s=\max(2,\lfloor\sqrt h\rfloor),\quad P=R=2^{\lceil6H/d\rceil},\quad
+ b_0=\lceil(H^2 h^2)^{1/3}\rceil,\quad b_{j+1}=4d b_j,\quad L_j=2^{b_j}.
+\]
+Follow Section 12's trials and retain the cheapest window, breaking ties by earliest time. Return unit weights for exceptional small sizes if \(b_d\ge H\). Section 9 still prevents total resistance from reaching \(2m\). Now \(b_d=(4d)^d b_0=H^{2/3+o(1)}=o(H/d)\), so (I) is at most \(1/2\). Uniformly for \(j<d\), \(\log_2 A_{L_j}\le d b_j\), whence \(L_{j+1}\ge4 A_{L_j}L_j\) and \(16 A_{L_j}^2\le\sqrt R\). The same argument using (K) bounds every continuation's cost at phase \(j\) by \(2mD R^{-j/2}\). At \(j=d\) this is below one. The returned loads are at most \(2^{b_d}\).
+
+\subsection*{Exact row loads in polylogarithmic depth}
+Delete one column of \(B\) to get \(B_0\), and set \(c=\max_e r_e\). The grounded integer matrix \(A=cB_0^\top\operatorname{diag}(1/r_e)B_0\) has positive determinant and polynomially bounded entries. Compute
+\[
+ Z=cB_0\operatorname{adj}(A)B_0^\top/\det A.
+\]
+One can use parallel determinants without any graph oracle. For a \(u\)-by-\(u\) matrix \(J\), let \(P(z)=\sum_{j=1}^u(-1)^{j-1}\operatorname{tr}(J^j)z^j/j\). The coefficient of \(z^u\) in \(\sum_{b=0}^u P(z)^b/b!\) is \(\det J\), by the formal log determinant identity. With \(C_*=u!\), compute \(C_*P\) over the integers and scale its \(b\)-th power by \((C_*/b!)C_*^{u-b}\). This gives \(C_*^{u+1}\det J\) at degree \(u\). Handle the empty determinant as one.
+
+Compute powers by repeated squaring, truncating polynomials above degree \(u\). The integer bit lengths are polynomial, as are products of denominators over a window. Balanced arithmetic trees and cross multiplication give exact batch costs and comparisons in polylogarithmic depth. There are at most \(d^2 R^2\) batch slots, giving the stated depth. No matching algorithm is used. The final weights are again positive dyadics with \(O(\log m)\) bits each. \hfill\(\square\)
+
+\clearpage
+\section{Other consequences of the transfer estimate}
+\subsection*{A sequential algorithm with no schedule}
+Start with unit resistances and double a maximum-load edge until the sum of resistances is at least \(2m\). Save the state of smallest maximum load before a doubling. Each step costs at least one unit of resistance and the last step less than doubles the total, so there are at most \(m\) steps and \(\sum_f r_f^*<4m\) at the end.
+
+Let \(T_*\) be the best ratio seen. At time \(i\) let \(a_i\) be the resistance being doubled. In (F) take \(x_f=\sqrt{r_f^*}\). Monotonicity of the resistances and the formula for row loads give
+\[
+ m T_*^2\le T_*^2\sum_i a_i
+ \le \sum_i\frac1{a_i}
+ \left(\sum_f\frac{|Z^{[i]}_{e_i f}|x_f}{\sqrt{r_f^{[i]}}}\right)^2
+ \le K\sum_f r_f^*<4mK .
+\]
+Thus the ratio is at most \(2\sqrt K=\exp(O((\log m)^{2/3}(\log\log m)^{1/3}))\). The optimizer and the trace power in Appendix A never need to be computed. One can maintain \(Z\) by the rank-one formula of Section 9, using \(O(m^3)\) rational operations in total. Recomputing from the current dyadic resistances shows the reduced rational entries always have polynomial bit length.
+
+\subsection*{Robustness to changes of conductance}
+For any positive diagonal \(C\), let \(F=CBL^\dagger B^\top\) and \(T=\|F\|_{\infty\to\infty}\). Perturb it to \(C'=(I+D)C\), where \(D\) is diagonal with \(\|D\|_{\infty\to\infty}\le\varepsilon<1/T\). Write \(L'=B^\top C'B\). Then
+\[
+ Y=CB(L')^\dagger B^\top=F-FDY,\qquad
+ F'=C'B(L')^\dagger B^\top=(I+D)Y .
+\]
+The first equality follows from the inverse identity on \(\mathbf1^\perp\). Taking induced norms gives the useful local estimate
+\[
+ \boxed{\displaystyle T'\le\frac{(1+\varepsilon)T}{1-\varepsilon T},
+ \qquad \|F'-F\|_{\infty\to\infty}
+ \le\frac{\varepsilon(1+T)T}{1-\varepsilon T}.}                          \tag{R4}
+\]
+In particular a relative error at most \(1/(4T)\) preserves competitiveness within a factor two. This is a bound on the cumulative change from a single reference weighting. It gives no control over a long sequence that has left that neighborhood.
+
+\subsection*{Small exact checks}
+As a check on the routing formulas, enumerate all simple graphs on two to four labeled vertices and all partitions into a forest \(D\), a connected crossing sample \(S\) on the quotient and remaining edges \(O\). Three additional multigraph or larger examples give 1,703 cases with 8,002 input edge columns. Use small power-of-two sample conductances, rational elimination, and \((1-M^{-18})L_Q^\dagger\) as a test circuit. The row bounds (R2), conservation after correction and the energy inequalities (N1), (N5) hold in these checks. For the latter inequalities test the difference of the two Gram matrices on the tree-edge demand basis. The asymptotic claims follow from the proofs above.
+
+\subsection*{Scope of the results}
+The two theorems concern undirected, unit-capacity, fractional routing. The ratio is subpolynomial. A general polylogarithmic bound by this construction, a fully deterministic linear-time construction, and linear time for an exact full-graph inverse application are separate questions.
+\clearpage
+
+\linespread{1}\selectfont
+\appendix
+\renewcommand{\thesection}{A.\arabic{section}}
+\setcounter{section}{0}
+\section{The dynamic transfer estimate}
+Fix integers \(p\ge2\) and \(N\ge4\). All logarithms are natural unless specified. Set \(H=\lceil\log_2(2N)\rceil\). This appendix has its own local notation. Write \(r_e\) for resistance and \(b_e^\top\) for an incidence row as before. We allow any connected loopless graph on \(n\) vertices with positive resistances and any sequence of \(Q\ge1\) doublings satisfying
+\[
+ n+Q\le N,\qquad 1\le a_i\le N\quad (0\le i<Q).\tag{1}
+\]
+Here \(L_i\) is the Laplacian before update \(i\), \(b_i\) denotes its updated edge’s incidence vector and \(a_i\) is that edge’s current resistance. Only the pre-update resistances of edges actually doubled are restricted. Let \(r^{(i)}\) denote the vector at time \(i\), so \(r^{(Q)}=r^*\). Mark an arbitrary nonempty subset \(I\) of the times, and write \(k=|I|\). Unmarked updates still take effect. The notation \(\lesssim\) hides only absolute constants, independent of \(p,N\) and all other parameters.
+
+\subsection*{Absorption}
+Add a common ground with a shunt of conductance \(\eta_v>0\) at each vertex, fixed throughout the sequence. Put \(M=\mathbf1^\top\eta\) and define
+\[
+ K_i=L_i+\operatorname{diag}\eta,\qquad R_i=K_i^{-1},\qquad
+ q_i=R_i b_i,\qquad J_i=J_i(\eta)=\eta^\top |q_i| .
+\]
+Here \(K_i,R_i\) also exist at \(i=Q\). The maximum principle gives entrywise nonnegativity of \(R_i\) and \(R_i\eta=\mathbf1\). Thus \(R_i\operatorname{diag}\eta\) is stochastic, and \(J_i\) is the distance in \(\ell_1\) between the rows at the two endpoints. If \(b_i=\mathbf e_{s_i}-\mathbf e_{t_i}\), the maximum and minimum of \(q_i\) occur at \(s_i,t_i\), and \(\eta^\top q_i=0\). The direct edge implies \(\|q_i\|_\infty\le b_i^\top q_i\le a_i\). Hence
+\[
+ J_i\le\min(2,Ma_i),\qquad
+ K_{i+1}=K_i-\frac{b_i b_i^\top}{2a_i},\qquad
+ R_{i+1}=R_i+\frac{q_i q_i^\top}{2a_i-b_i^\top q_i}.                 \tag{2}
+\]
+We will use monotonicity of \(J_i\) in each shunt. For \(\eta'\ge\eta\), let \(D=\operatorname{diag}\eta\), \(D'=\operatorname{diag}\eta'\) and \(R_i'=(L_i+D')^{-1}\). Then
+\[
+ R_iD = R_i'D'\,\big[(D')^{-1}(D+(D'-D)R_iD)\big].
+\]
+The factor in brackets is stochastic, so it contracts row distances in \(\ell_1\). Thus \(J_i(\eta)\le J_i(\eta')\).
+
+\subsection*{The estimates to prove}
+Take suprema over all graphs, sequences and markings allowed above. In the first also vary the positive shunts. In the second take any nonzero edge vector \(\xi\ge0\) on the graph before shunts are added. Define
+\[
+ \begin{aligned}
+ \mathcal G&=\sup\frac{1}{M k^{1/p}}\sum_{i\in I}\frac{J_i^2}{a_i},\\
+ \mathcal T&=\sup\frac{1}{k^{1/p}\sum_e \xi_e^2}
+     \sum_{i\in I}\frac1{a_i}\left(\sum_e \frac{\xi_e}{\sqrt{r_e^{(i)}}}|b_e^\top L_i^\dagger b_i|\right)^2.
+ \end{aligned}                                                        \tag{3}
+\]
+Both are finite. Indeed \(J_i^2/a_i\le 2M\), and by Cauchy--Schwarz the squared sum in parentheses is at most \((\sum_e \xi_e^2)b_i^\top L_i^\dagger b_i\le(\sum_e \xi_e^2)a_i\).
+
+\textbf{Strategy.} First bound \(\mathcal T\) using \(\mathcal G\). In the other direction we apply \(\mathcal T\) to smaller sets of times. Allowing arbitrary subsets of marks serves two purposes. It controls the changes of a potential on short blocks and bounds a trace moment for the marked endpoints. We track the matrix defining that moment over all the blocks at once. We then absorb the resulting small multiple of \(\mathcal T\) into the left side.
+
+\clearpage
+\section{From absorption to absolute transfers}
+We prove
+\[
+ \boxed{\mathcal T\lesssim H^3(1+\mathcal G).}                        \tag{4}
+\]
+Fix a sequence and its marked set in (3), normalizing \(\sum_e \xi_e^2=1\). Put
+\[
+ \mu_v=1/n+\sum_{e\ni v}\xi_e^2,\qquad
+ \eta(x)=\mu/x^2,\qquad R_i(x)=(L_i+x^{-2}\operatorname{diag}\mu)^{-1}.
+\]
+Then \(\sum_v\mu_v=3\). At each scale \(x>0\), the shunts are fixed throughout the sequence. Define \(\zeta_{i,e}=\xi_e/\sqrt{r_e^{(i)}}\), so that \(r_e^{(i)}\zeta_{i,e}^2=\xi_e^2\) is independent of time. Write \(J_i(x)=\eta(x)^\top |R_i(x)b_i|\).
+
+\subsection*{A single column}
+Let \(h=R_i(x)\mathbf e_w\). Then \(h\ge0\) and \(\mu^\top h=x^2\). Put \(z=x^2/3\), and take \(f=\log(1+h/z)\) coordinatewise. The column equation and \(\mu_v\ge1/n\) give
+\[
+ h^\top L_i f\le f_w\le\lambda:=\log(1+3n).
+\]
+We use the logarithmic-mean argument of \href{https://arxiv.org/pdf/2605.24130}{Gurel-Gurevich, Nachmias and Sachdeva, Lemma 3.1}. For positive \(a,b\), Jensen's inequality for \(1/t\) between the two values gives
+\((a-b)^2\le(a+b)(a-b)(\log a-\log b)/2\).
+Apply this to the endpoint values of \(h+z\mathbf1\), then use Cauchy--Schwarz to obtain
+\[
+ \left(\sum_e\zeta_{i,e}|b_e^\top h|\right)^2
+ \le (h^\top L_i f)\sum_{e=uv} \xi_e^2\left((h_u+h_v)/2+z\right)
+ \le \lambda x^2 .
+\]
+Indeed the sum is bounded by \(\mu^\top h/2+z\).
+
+\subsection*{Integration}
+The inverse derivative is \(R_i'(x)=2x^{-3}R_i(x)\operatorname{diag}(\mu)R_i(x)\). Applying the column bound to its left factor gives
+\[
+ \sum_e\zeta_{i,e}|b_e^\top R_i'(x)b_i|\le 2\sqrt\lambda\,J_i(x).
+\]
+As \(x\) tends to zero the inverse tends to zero. As \(x\) tends to infinity, \(R_i(x)b_i\) converges to the solution of \(L_i q=b_i\) with \(\mu^\top q=0\). Indeed these vectors are bounded by \(a_i\) in maximum norm, and every limit point satisfies both equations. Connectivity gives uniqueness. Edge differences remove the additive constant.
+
+Set \(Y_i=\sum_e\zeta_{i,e}|b_e^\top L_i^\dagger b_i|\). Integration followed by the Euclidean triangle inequality gives
+\[
+ \left(\sum_{i\in I} Y_i^2/a_i\right)^{1/2}
+ \le 2\sqrt\lambda\int_0^\infty\left(\sum_{i\in I} J_i(x)^2/a_i\right)^{1/2}dx.
+\]
+By (2), \(J_i(x)\le\min(2,3a_i/x^2)\). Below \(1/N\) and above \(N^2\) the integrals are bounded by \(2\sqrt k/N\) and \(3\sqrt{kN}/N^2\), respectively. On the middle interval (3) bounds the integrand by \(\sqrt{3\mathcal G}\,k^{1/(2p)}/x\). Squaring proves (4). In particular this argument is independent of resistances on edges that are never updated.
+
+\clearpage
+\section{Using only the marked times in an interval}
+Fix an instance of the first supremum in (3). Regard the network with ground as an ordinary graph on \(n+1\) vertices. Extend potentials by zero at ground and let \(c_e^{(i)}\) denote conductances including the shunts. Write \(\nabla_e\) for an oriented edge difference. Put
+\[
+ U_i(f)=\sum_e c_e^{(i+1)} |\nabla_e f|\, |\nabla_e q_i|,
+ \qquad \|f\|_K^2=f^\top K f .
+\]
+The differences of \(q_i\) are the pre-update transfers on this enlarged graph, since the Laplacian equation holds at ground by \(\eta^\top q_i=0\). On a proper interval \([l,r)\) of length less than \(Q\), the enlarged graph and restricted sequence qualify for (3), since \(n+1+(r-l)\le N\).
+
+Let \(E\subseteq[l,r)\) be any \(b\ge1\) marks. Build a binary tree on the ordered marks alone by padding to the next power of two and recursively halving. A consecutive range of marks decomposes into maximal contained nodes, at most two at any length. For any such family, geometric summation and weighted Cauchy--Schwarz give
+\[
+ \sum_D |D|^{1/(2p)}\lesssim p b^{1/(2p)},\qquad
+ \left(\sum_D x_D\right)^2\lesssim p b^{1/(2p)}\sum_D |D|^{-1/(2p)}x_D^2 .
+\]
+
+\subsection*{A fixed voltage}
+We claim
+\[
+ \sum_{i\in E}U_i(f)^2/a_i\le\mathcal T b^{1/p}\|f\|_{K_l}^2. \tag{5}
+\]
+Use (3) directly on \([l,r)\), marking just \(E\), with the single vector
+\[
+ \xi_e=\sqrt{c_e^{(l)}}\,|\nabla_e f|.
+\]
+Its squared norm is the initial energy \(\|f\|_{K_l}^2\). For all \(i\in E\), decreasing conductances give
+\[
+ c_e^{(i+1)}|\nabla_e f|\le\sqrt{c_e^{(i)}c_e^{(l)}}\,|\nabla_e f|
+   =\xi_e/\sqrt{r_e^{(i)}} .
+\]
+This proves (5) and works equally well with arbitrary nonnegative edge values in place of \(|\nabla_e f|\), with the corresponding change in the energy. The normalization in (3) accounts for every change of an edge's conductance, including updates outside \(E\).
+
+\subsection*{A changing voltage}
+Suppose \(\|u_v-u_a\|_{K_v}^2\le4(\Psi_a-\Psi_v)\) for all \(a<v\). Then
+\[
+ \sum_{i\in E}U_i(u_{i+1}-u_l)^2/a_i
+ \lesssim p^2\mathcal T b^{1/p}(\Psi_l-\Psi_r).                          \tag{6}
+\]
+Give each mark \(i\) the time segment ending at \(i+1\) and starting at the previous mark plus one, or at \(l\) for the first. Decompose each prefix into maximal nodes. The change in \(u\) telescopes over their segments. A node \(D\) spanning \([a,v)\) appears for at most \(|D|\) marks, all at times \(i\ge v-1\), since a longer prefix would contain its parent. The root appears at most once. Apply (5) on \([v-1,r)\) marking just those times and using
+\(\|u_v-u_a\|_{K_{v-1}}^2\le2\|u_v-u_a\|_{K_v}^2\le8(\Psi_a-\Psi_v)\).
+By subadditivity and weighted Cauchy--Schwarz the total is at most a constant times
+\(p b^{1/(2p)}\mathcal T\sum_D |D|^{1/(2p)}(\Psi_a-\Psi_v)\).
+At each length the segments have disjoint interiors. Summing geometrically proves (6).
+
+\clearpage
+\section{A trace moment for the marked endpoints}
+Write \(W_i=J_i^2/a_i\), \(h_i=(q_i)_+\) coordinatewise. For \(j=i+1\), (2) yields
+\[
+ K_j q_i=(1-b_i^\top q_i/(2a_i)) b_i,\qquad
+ (K_j h_i)_v\le0\quad(v\ne s_i),\qquad \eta^\top h_i=J_i/2.           \tag{7}
+\]
+At a positive coordinate, taking the positive part only decreases that row's value because the off-diagonal entries are nonpositive. At all other coordinates the result is nonpositive. Thus if \(0\le f\le1\) and \(f(s_i)=1\),
+\[
+ J_i/2=\mathbf1^\top K_j h_i\le f^\top K_j h_i\le U_i(f).
+\]
+The last step uses \(|\nabla_e h_i|\le |\nabla_e q_i|\).
+
+Fix a proper interval \([l,r)\) and a nonempty subset \(E\) of its times with \(w\le W_i<2w\) for a common \(w>0\). Let \(s=|E|\), \(\pi_E=\sum_{i\in E}W_i\mathbf e_{s_i}\), and define
+\[
+ A_l(\gamma)=R_l^{1/2}\operatorname{diag}(\gamma)R_l^{1/2}.
+ \qquad
+ \boxed{\big(\operatorname{tr} A_l(\pi_E)^p\big)^{1/p}
+ \lesssim p H\mathcal T\,s^{1/p}.}                                 \tag{8}
+\]
+Repeated endpoints are allowed. The matrix has the same nonzero eigenvalues as the \(s\)-by-\(s\) Gram matrix \(D_{ij}=\sqrt{W_iW_j}\,R_l(s_i,s_j)\), by using the columns \(\sqrt{W_i}R_l^{1/2}\mathbf e_{s_i}\).
+
+\subsection*{Row bounds from arbitrary markings}
+For any row \(i\), put \(F=\{j\in E:D_{ij}\ge x\}\), \(x>0\). Then \(R_l(s_j,s_i)\ge x/(2w)\) on \(F\). Use \(f=\min(1,(2w/x)R_l\mathbf e_{s_i})\), which equals one at every such \(s_j\). This nondecreasing truncation is \(2w/x\)-Lipschitz, so summing over edges including shunts gives
+\[
+ f^\top K_l f\le(2w/x) f^\top K_l R_l\mathbf e_{s_i}\le2w/x.
+\]
+Mark just \(F\) in (5). Then \(w|F|\le4\sum_{j\in F}U_j(f)^2/a_j\lesssim \mathcal T |F|^{1/p}w/x\). Thus the \(a\)-th largest entry in any row is at most \(D_0 a^{1/p-1}\), for \(D_0=C_0\mathcal T\) and an absolute \(C_0\). The largest \(b\) entries sum to at most \(pD_0 b^{1/p}\) by integration. Consequently the row sum restricted to entries at least \(x\) is bounded by
+\[
+ pD_0\min\{s^{1/p},(D_0/x)^{1/(p-1)}\}.                              \tag{9}
+\]
+
+\subsection*{Summing the cycles}
+Expand \(\operatorname{tr} D^p\) as a sum of products around closed walks of length \(p\). All entries are nonnegative. Choose a position for a smallest factor, at most \(p\) choices. If this minimum is in \((x,2x]\), remove it at cost \(2x\). Starting at any index, sum along the remaining path using (9) on every step. This costs at most
+\[
+ 2psx\big[pD_0 (D_0/x)^{1/(p-1)}\big]^{p-1}=2s(pD_0)^p.
+\]
+Use \(x=D_0/2,D_0/4,\ldots\) down to \(D_0/s\) or just below. For minima at most \(D_0/s\) the unrestricted row bound gives at most \(ps(D_0/s)(pD_0s^{1/p})^{p-1}\le s(pD_0)^p\). There are \(O(H)\) scales. Taking the \(p\)-th root proves (8).
+
+\clearpage
+\section{A constrained potential}
+For a fixed vector \(\nu\ge0\) of upper bounds and a parameter \(d>0\), define
+\[
+ F_j(\beta)=\frac1p\operatorname{tr} A_j(\beta)^p,\qquad
+ \Psi_j=\max_{0\le\beta\le\nu}
+ \left\{\mathbf1^\top\beta-\tfrac12\beta^\top R_j\beta-F_j(\beta)/d\right\}.    \tag{10}
+\]
+Here \(A_j(\gamma)=R_j^{1/2}\operatorname{diag}(\gamma)R_j^{1/2}\) as in (8). The cap \(\nu\) will let us use a single vector of enlarged shunts throughout the sequence.
+
+\subsection*{Matrix facts}
+For positive semidefinite matrices \(A,D\),
+\[
+ \operatorname{tr}(A^{p-1}D)
+ \le (\operatorname{tr} A^p)^{1-1/p}(\operatorname{tr}D^p)^{1/p}.         \tag{11}
+\]
+Diagonalize \(A\), apply scalar H\"older to its eigenvalues and the diagonal entries of \(D\) in that basis, and use Jensen's inequality \(D_{vv}^p\le (D^p)_{vv}\). Together with scalar Young's inequality, (11) implies
+\[
+ \frac{1}{p}\operatorname{tr}(D^p-A^p)\ge\operatorname{tr}\big(A^{p-1}(D-A)\big).
+\]
+The right side is the directional derivative. This proves convexity and also monotonicity in positive semidefinite order. With \(W=\operatorname{diag}\beta\), the same trace power is obtained from \(W^{1/2}R_jW^{1/2}\) as from \(A_j(\beta)\). Hence \(F_j\) is convex in \(\beta\) and nondecreasing in \(j\), by (2).
+
+\subsection*{Optimality and movement}
+Write \(\beta_j\) for the unique optimizer, \(u_j=R_j\beta_j\), \(w_j=\mathbf1-u_j\), and
+\[
+ X_j=R_j^{1/2} A_j(\beta_j)^{p-1}R_j^{1/2}.
+\]
+The gradient of \(F_j\) at \(\beta_j\) is the diagonal of \(X_j\). First-order optimality gives
+\[
+ \begin{array}{ll}
+ d w_j(v)\le X_j(v,v)&\text{if }\beta_j(v)<\nu_v,\\
+ d w_j(v)\ge X_j(v,v)&\text{if }\beta_j(v)>0 .
+ \end{array}                                                          \tag{12}
+\]
+In particular \(0\le u_j\le1\). Indeed \(R_j\) is entrywise nonnegative and at a positive maximum of \(u_j\) we have \((K_j u_j)_v>0\), so the second inequality applies. Thus
+\[
+ \mathbf1^\top\beta_j=\eta^\top u_j\le M,\qquad
+ \operatorname{tr} A_j(\beta_j)^p\le p d M,\qquad 0\le\Psi_j\le M/2 .
+\]
+The trace bound follows by testing against zero. Dropping the penalty and constraints gives the upper bound \(M/2\) at \(\beta=\eta\). The values \(\Psi_j\) are nonincreasing.
+
+For \(a<v\), the objective gap at time \(a\) between \(\beta_a\) and \(\beta_v\) is at least \(\tfrac12\|\beta_a-\beta_v\|_{R_a}^2\) by optimality and convexity of \(F_a\). Since \(F_v(\beta_v)\ge F_a(\beta_v)\),
+\[
+ 2(\Psi_a-\Psi_v)\ge\|\beta_a-\beta_v\|_{R_a}^2+\beta_v^\top(R_v-R_a)\beta_v .
+\]
+Write \(u_v-u_a=R_a(\beta_v-\beta_a)+(R_v-R_a)\beta_v\). Both \(Z=R_a\) and \(Z=R_v-R_a\) satisfy \(0\preceq Z\preceq R_v\), whence \(ZK_vZ\preceq Z\). Squaring the sum now gives
+\[
+ \|u_v-u_a\|_{K_v}^2\le4(\Psi_a-\Psi_v),                               \tag{13}
+\]
+as required in (6).
+
+\clearpage
+\section{The voltage measured by the optimizer}
+For the optimized potential (10), set \(P_i=\beta_{i+1}^\top h_i\) and \(\Delta_i=\Psi_i-\Psi_{i+1}\). For any \(t>0\) we prove
+\[
+ \boxed{P_i\le \frac{p}{t} J_i(\eta+t\nu)
+             +\sqrt{2a_i M d\, t^{p-1}\Delta_i}.}                       \tag{14}
+\]
+The first term uses the same enlarged shunts for every update. The second term can be summed after squaring because the potential drops telescope.
+
+\subsection*{The trace increment}
+Take \(\beta=\beta_{i+1}\), \(W=\operatorname{diag}\beta\), \(z=W^{1/2}q_i\) and \(S=W^{1/2}R_iW^{1/2}\). Testing the earlier optimum with \(\beta\) gives \(d\Delta_i\ge F_{i+1}(\beta)-F_i(\beta)\), since the quadratic cost also increases. The matrix inside the trace changes from \(S\) to \(S+zz^\top/(2a_i-b_i^\top q_i)\). Use the supporting inequality following (11) to obtain
+\[
+ 2a_i d\Delta_i\ge z^\top S^{p-1} z.                                   \tag{15}
+\]
+
+\subsection*{Separating the residual}
+Put
+\[
+ V=(I_n+tS)^{-1},\qquad D=I_n-V,\qquad
+ \widehat R=(K_i+tW)^{-1},\qquad
+ \|y\|_{\beta,1}=\|W^{1/2} y\|_1 .
+\]
+This last expression can be a seminorm. Direct multiplication gives
+\[
+ Vz=W^{1/2}\widehat R b_i,\qquad
+ D=tW^{1/2}\widehat R W^{1/2}.
+\]
+These identities hold even when some entries of \(\beta\) vanish. Since \(\widehat R\) is entrywise nonnegative and \(\widehat R(\eta+t\beta)=\mathbf1\), we have \(t\beta^\top\widehat R\le\mathbf1^\top\) entrywise. Thus
+\[
+ \begin{aligned}
+ \|Dy\|_{\beta,1}&\le t\beta^\top\widehat R W^{1/2}|y|\le\|y\|_{\beta,1},\\
+ \|Vz\|_{\beta,1}&=\beta^\top|\widehat R b_i|
+ \le t^{-1} J_i(\eta+t\beta)\le t^{-1}J_i(\eta+t\nu).
+ \end{aligned}
+\]
+The last inequality uses the monotonicity proved in Section A.1.
+
+Let \(h=\lceil(p-1)/2\rceil\). Expand \(z=\sum_{a=0}^{h-1}D^a Vz+D^h z\). The first \(h\) terms cost at most \(h J_i(\eta+t\nu)/t\) in the seminorm. For the last term, an eigenvalue \(x\ge0\) of \(S\) gives the eigenvalue \(tx/(1+tx)\) of \(D\), with
+\[
+ \left(\frac{tx}{1+tx}\right)^{2h}\le(tx)^{p-1}.
+\]
+For \(tx\le1\) use \(2h\ge p-1\), and for \(tx\ge1\) use the bound one. Cauchy--Schwarz and (15) therefore give
+\[
+ \|D^h z\|_{\beta,1}\le\sqrt M\,\|D^h z\|_2
+ \le\sqrt{M t^{p-1}z^\top S^{p-1}z}
+ \le\sqrt{2a_i M d\,t^{p-1}\Delta_i}.
+\]
+Since \(P_i\le\beta^\top |q_i|=\|z\|_{\beta,1}\) and \(h\le p\), this proves (14).
+
+\clearpage
+\section{Tracking a matrix power in one coordinate system}
+We now bound the sum of the large deficits over all blocks together. The key is that all the inverses can be realized by vectors with an increasing number of coordinates. Set \(Y_j\) to be the \((n+Q)\)-by-\(n\) matrix whose first \(n\) rows are \(R_0^{1/2}\) and whose subsequent rows, indexed by \(0\le i<Q\), are
+\[
+ (Y_j)_{n+1+i,:}=\begin{cases}
+ q_i^\top/\sqrt{2a_i-b_i^\top q_i},&i<j,\\
+ 0,&i\ge j .
+ \end{cases}
+\]
+Then \(Y_j^\top Y_j=R_j\) by (2), and \(Y_a\) is obtained from \(Y_v\) by zeroing its last coordinates when \(a\le v\). Define
+\[
+ C_j(\beta)=Y_j\operatorname{diag}(\beta)Y_j^\top,\qquad
+ Z_j=C_j(\beta_j)^{(p-1)/2},\qquad s=2p/(p-1).
+\]
+The nonzero eigenvalues of \(C_j(\beta)\) are those of \(A_j(\beta)\). As \(Y_j R_j^{-1/2}\) has orthonormal columns, \(X_j=Y_j^\top Z_j^2 Y_j\). Write \(\|D\|_{S_s}^s=\operatorname{tr}|D|^s\) for the sum of the \(s\)-th powers of the singular values. We claim
+\[
+ \|Z_v-Z_a\|_{S_s}^s\lesssim p^4 d(\Psi_a-\Psi_v),\qquad
+ \|Z_0\|_{S_s}^s\le p d M .                                           \tag{16}
+\]
+
+\subsection*{A power difference inequality}
+For positive semidefinite \(A,B\) let
+\[
+ D_p(B,A)=\operatorname{tr}\left[(B^p-A^p)/p-A^{p-1}(B-A)\right].
+\]
+Put \(r=(p-1)/2\) and \(D=B^r-A^r\). In a left eigenbasis of \(B\) and a right eigenbasis of \(A\), its entries are \((b_i^r-a_j^r)U_{ij}\), where \(U\) is the orthogonal change of basis. Delete the rectangular submatrix with both \(b_i^r,a_j^r\le t/4\). The deleted part has operator norm at most \(t/2\), as it is the difference of two compressed matrices of norm at most \(t/4\). By the singular value min--max principle the number of singular values of \(D\) above \(t\) is at most
+\[
+ \frac4{t^2}\sum_{\max(b_i^r,a_j^r)>t/4}|b_i^r-a_j^r|^2 |U_{ij}|^2.
+\]
+Integrate against \(s t^{s-1}\,dt\) from zero to infinity. Since \(r(s-2)=1\), \(2<s\le4\) and \(s/(s-2)=p\),
+\[
+ \|D\|_{S_s}^s\lesssim p\sum_{i,j}|b_i^r-a_j^r|^2\max(a_j,b_i)|U_{ij}|^2
+ \lesssim p^4 D_p(B,A).                                               \tag{17}
+\]
+For the second inequality scale the larger eigenvalue to 1. For \(0\le x\le1\) we have \(|1-x^r|\le p(1-x)\). The scalar divergence \((b^p-a^p)/p-a^{p-1}(b-a)\) with \(\{a,b\}=\{x,1\}\) is at least \((1-x)^2/p\) in both orders. For \(a=1\) use \(\int_x^1(1-t^{p-1})dt\ge(1-x)^2/2\). For \(b=1\) use \(1-x^p-p x^{p-1}(1-x)\), the probability of at least two failures in \(p\) independent trials with success probability \(x\). Summing the scalar divergences with weights \(|U_{ij}|^2\) gives exactly \(D_p(B,A)\).
+
+\clearpage
+\section{One estimate for all block starts}
+To finish (16), insert \(C_a(\beta_v)\) between \(C_a(\beta_a)\) and \(C_v(\beta_v)\). For the first change, the divergence in (17) divided by \(d\) is at most the objective gap at time \(a\) by first-order optimality in (10). For the second change the old matrix is the compression of the new one to the old coordinates. The linear term in the divergence vanishes, so it equals \(F_v(\beta_v)-F_a(\beta_v)\). The sum of these divergences is at most \(d(\Psi_a-\Psi_v)\), since the quadratic cost also increases at fixed \(\beta_v\). Use the triangle inequality for the Schatten norm with \(s\le4\) and apply (17) twice. The initial bound follows from Section A.5.
+
+\subsection*{Arbitrary earlier times}
+Let \(E\subseteq I\) be a class with \(w\le W_i<2w\), \(w>0\). For every \(i\in E\) choose an arbitrary time \(0\le l_i\le i\). We have
+\[
+ \boxed{\sum_{i\in E} W_i X_{l_i}(s_i,s_i)
+ \lesssim p^5 H^3\mathcal T\, |E|^{1/p}(d M)^{1-1/p}.}                \tag{18}
+\]
+Use a binary tree on all update times. Write \(Z_{l_i}\) as \(Z_0\) plus the increments \(D=Z_v-Z_a\) of the nodes \([a,v)\) in the decomposition of \([0,l_i)\). For a node let \(E_D\) be the marks using it. For the initial term put \(D=Z_0\), \(v=0\), \(E_D=E\). In every case
+\[
+ D Y_{l_i}\mathbf e_{s_i}=D Y_v\mathbf e_{s_i}\quad(i\in E_D),
+\]
+since \(D\) vanishes on the coordinates added after \(v\). By Cauchy--Schwarz on the \(O(H)\) terms of each prefix and \(X_{l_i}=Y_{l_i}^\top Z_{l_i}^2Y_{l_i}\), the left side of (18) is at most a constant times
+\[
+ H\sum_D\sum_{i\in E_D} W_i\|D Y_v\mathbf e_{s_i}\|_2^2
+ = H\sum_D\operatorname{tr}\big(D^2 C_v(\pi_{E_D})\big).
+\]
+Each trace is bounded by (11) and (8) by
+\[
+ O\!\left(p H\mathcal T\, |E_D|^{1/p}
+                      (\|D\|_{S_s}^s)^{1-1/p}\right).
+\]
+Indeed the marks in \(E_D\) are all at least \(v\), so use (8) on \([v,Q)\). For \(v=0\) and \(Q\ge2\), (5) holds up to a factor two on the full interval by summing over two proper halves and comparing each starting energy to the initial one. This proves (8) at time zero as well. We only need (18) when \(Q\ge2\).
+
+At any depth the mark sets \(E_D\) are disjoint, and the time intervals giving the drops in (16) have disjoint interiors. H\"older's inequality therefore gives
+\[
+ \sum_{D\text{ at one depth}}|E_D|^{1/p}(\|D\|_{S_s}^s)^{1-1/p}
+ \lesssim |E|^{1/p}(p^4d M)^{1-1/p}.
+\]
+Sum over \(O(H)\) depths, including the initial term. This proves (18). Its right side has no dependence on the number of different times \(l_i\).
+
+\clearpage
+\section{Capping the auxiliary weights}
+Fix an integer \(B_0\ge2\) and numbers \(t,\Lambda\ge1\). If \(k\le B_0\) then \(\sum_{i\in I}W_i\le2MB_0\). Otherwise split the sequence into \(B_0\) consecutive blocks, each with either \(\lfloor k/B_0\rfloor\) or \(b=\lceil k/B_0\rceil\) marks. Each block is proper. Discard marks with \(W_i\le M/k\) at cost at most \(M\). Let \(I'\) be the retained marks and put
+\[
+ \pi=\sum_{i\in I'}W_i\mathbf e_{s_i},\qquad P=\mathbf1^\top\pi.
+\]
+If \(P=0\) the discarded weight bound suffices. Assume \(P>0\). In (10) choose the same parameters throughout the sequence,
+\[
+ \nu=4B_0 M\,\pi/P,\qquad d=\Lambda/M,\qquad \delta=1/B_0 .
+\]
+The shunts \(\eta+t\nu\) in (14) have mass \(M(1+4tB_0)\). Squaring (14), summing and applying (3) with these shunts gives
+\[
+ \sum_{i\in I'}P_i^2/a_i\lesssim
+ M\left(\frac{p^2 B_0}{t}\,\mathcal G k^{1/p}+\Lambda t^{p-1}\right),  \tag{19}
+\]
+since \(\sum_i\Delta_i\le M/2\).
+
+\subsection*{Two kinds of exceptional marks}
+For each \(i\) let \(l_i\) be the start of its block. In a block starting at \(l\), remove the marks with \(\beta_l(s_i)=\nu_{s_i}\). Their total weight is at most
+\[
+ \sum_{v:\,\beta_l(v)=\nu_v}\pi_v
+ =\frac{P}{4B_0M}\sum_{v:\,\beta_l(v)=\nu_v}\beta_l(v)\le P/(4B_0).
+\]
+Over all blocks this costs at most \(P/4\).
+
+Remove the remaining marks with \(w_{l_i}(s_i)>\delta\). By (12) they satisfy \(X_{l_i}(s_i,s_i)>\delta d\). Partition these marks across the entire sequence into classes with \(w\le W_i<2w\) for dyadic \(w\). There are \(O(H)\) classes, since \(M/k<W_i\le M J_i\) implies \(J_i>1/k\), hence \(N^{-3}\le W_i\le4\). By (18) these removals have total weight at most
+\[
+ O\!\left(p^5 H^4 B_0\Lambda^{-1/p}\mathcal T M k^{1/p}\right).         \tag{20}
+\]
+This is where tracking all block starts simultaneously saves one factor \(B_0\).
+
+\subsection*{Small deficits}
+For the remaining marks in \([l,r)\) set \(f=\min(w_l,\delta)\). Monotone truncation on each edge including shunts gives
+\[
+ \|f\|_{K_l}^2\le f^\top K_l w_l=f^\top(\eta-\beta_l)\le\delta M.
+\]
+Clipping preserves the value at \(s_i\) and decreases only other coordinates. By (7),
+\[
+ J_i/2-P_i=w_{i+1}^\top K_{i+1}h_i
+ \le(f+u_l-u_{i+1})^\top K_{i+1}h_i\le U_i(f)+U_i(u_{i+1}-u_l).
+\]
+Consequently \(W_i\) is at most 12 times the sum of squares of \(P_i\) and the last two terms, divided by \(a_i\). For the latter two use (5), (6) and (13) to get a block cost of at most
+\(O(p^2\mathcal T b^{1/p}(\delta M+\Psi_l-\Psi_r))\).
+
+\clearpage
+\section{Conclusion of the dynamic estimate}
+Summing over blocks uses \(B_0\delta=1\), \(b\le2k/B_0\), and telescoping of the potential drops. Add (19), (20), and the cost \(P/4\), which we move to the left. Include the discarded marks and the case \(k\le B_0\), divide by \(M k^{1/p}\), and take the supremum. We have proved
+\[
+ \mathcal G\lesssim B_0+\Lambda t^{p-1}+\frac{p^2 B_0}{t}\mathcal G
+       +\left(p^2 B_0^{-1/p}+p^5 H^4 B_0\Lambda^{-1/p}\right)\mathcal T .  \tag{21}
+\]
+By (4), for some absolute \(C\ge1\) this bounds \(1+\mathcal G\) by
+\[
+ C(B_0+\Lambda t^{p-1})+
+ C\left(\frac{p^2B_0}{t}+p^2 H^3 B_0^{-1/p}
+                +p^5 H^7 B_0\Lambda^{-1/p}\right)(1+\mathcal G).
+\]
+Choose
+\[
+ B_0=\lceil(6Cp^2 H^3)^p\rceil,\qquad t=6Cp^2 B_0,\qquad
+ \Lambda=(6Cp^5 H^7 B_0)^p.
+\]
+The last coefficient is at most \(1/2\), and finiteness in (3) permits subtraction. Using (4) again gives
+\[
+ \log\mathcal T\le 2p^2(2\log p+3\log H)+O(p^2+p\log(pH)).             \tag{22}
+\]
+Indeed \(\log B_0=p(2\log p+3\log H)+O(p)\), and \(\log(\Lambda t^{p-1})=(2p-1)\log B_0+O(p\log(pH))\).
+
+
+\subsection*{Parameters for Section 9}
+In (3) take every update in the desired interval as marked, so \(k\le N\). It follows from (22) that
+\[
+ \sum_i \frac{1}{a_i}
+ \left(\sum_e\frac{\xi_e}{\sqrt{r_e^{(i)}}}|b_e^\top L_i^\dagger b_i|\right)^2
+ \le K \sum_e \xi_e^2,\qquad
+ \log K\le\frac{\log N}{p}+O(p^2\log(pH)).
+\]
+For large \(N\), choose \(p\) of order \((\log N/\log\log N)^{1/3}\), rounded to an integer. Then \(\log K=O((\log N)^{2/3}(\log\log N)^{1/3})\), proving (F). All optimizers and matrix powers in this appendix are confined to the proof. \hfill\(\square\)
+
+\clearpage
+\renewcommand{\thesection}{B.\arabic{section}}
+\renewcommand{\theHsection}{solver.\arabic{section}}
+\setcounter{section}{0}
+\linespread{1.09}\selectfont
+\section{A fixed linear solver on the sample}
+We give the details needed to make one circuit work for every future demand, even in the word model. We use the terminal walks and block elimination of \href{https://arxiv.org/pdf/2304.14345}{Sachdeva and Zhao, Sections 3--5}. The sample leaves room to spend extra logarithmic factors. We split every edge uniformly, use a separate concentration bound at each level, and round the constants of a linear circuit only once.
+
+\subsection*{Solver guarantee}
+Let the connected graph have \(s\le m\) records with dyadic power-of-two resistances in \([M^{-1},M]\), \(M=2^H\) as in Section 2. Write \(L\) for its Laplacian. For any fixed \(a>0\), with probability at least \(1-M^{-a}\) we construct a linear circuit \(\mathcal H\) such that
+\[
+ \boxed{\displaystyle \|\mathcal H b-L^\dagger b\|_L\le M^{-18}\|L^\dagger b\|_L
+ \quad\text{for all }b\perp\mathbf1.}                                      \tag{B1}
+\]
+Setup and application each take \(O_a(s\operatorname{poly}(H))\) work and \(\operatorname{poly}(H)\) depth, using logarithmic-bit words for integral polynomially bounded inputs. The gate constants and all query intermediates in this case use \(\operatorname{poly}(H)\) bits. Only setup uses randomness. A graph on one vertex is solved by zero. All notation below is local to Appendix B.
+
+\subsection*{A chain of graphs}
+Keep one ground vertex \(o\) throughout. Define \(t_*=256H\), \(\eta=1/(100t_*)\), and let \(q\) be the smallest power of two at least \(C_a H^3\). Split every input record into \(q\) independent edge records, each with \(1/q\) times its conductance. This preserves \(L\). There are at most \(sq\) records at any subsequent level.
+
+To choose vertices to eliminate, let \(k\) count nonground vertices. Select each independently with probability \(1/32\). For this selection test alone use each conductance rounded down to a power of two. Keep a selected vertex if at most \(1/8\) of its rounded incident weight goes to selected neighbors. The expected fraction, given selection, is at most \(1/32\). Markov's inequality gives an expected count of at least \(3k/128\) retained vertices. As the count is at most \(k\), the chance of retaining at least \(k/128\) is at least \(1/64\). Repeat \(O_a(H)\) times and take the first success.
+
+Let \(F\) be the retained set and \(C\) its complement, including \(o\). Each vertex in \(F\) sends at most \(1/4\) of its \emph{true} incident weight into \(F\). At least a \(1/128\) fraction of nonground vertices is eliminated, so \(t_*\) levels suffice. At each step the next graph will approximate the Schur complement onto \(C\). Stop when only \(o\) remains.
+
+\clearpage
+\section{Sampling a Schur complement with short walks}
+Let the current Laplacian be \(L\), with edge conductances \(w_e\) and resistances \(r_e=1/w_e\). Let \(S\) be the Schur complement onto \(C\) before grounding. Independently for each edge \(e=uv\), walk from \(u\) and from \(v\) until first reaching \(C\), using conductance-proportional transitions. A walk starting in \(C\) is empty. Concatenate the reversed first walk, \(e\), and the second walk. If the two terminals differ, add a single edge between them of resistance equal to the sum of resistances along the concatenated walk, counting repetitions.
+
+\subsection*{Unbiasedness}
+For distinct terminals \(x,y\), orient their pair once from \(x\) to \(y\). For any such walk \(P\) with internal vertices in \(F\), let
+\[
+ w(P)=\frac{\prod_{e\in P} w_e}{\prod_{v\ {\rm internal\ in}\ P}d_v},
+ \qquad d_v=\sum_{e\ni v} w_e .
+\]
+Expanding the inverse of \(L_{FF}=D_F-W_{FF}\) as \(\sum_{j\ge0}(D_F^{-1}W_{FF})^j D_F^{-1}\) shows that the \(xy\) conductance in \(S\) is \(\sum_P w(P)\). The series converges since the internal transition row sums are at most \(1/4\). Direct edges give the length-one terms.
+
+For a distinguished occurrence of edge \(e\) in \(P\), the probability of producing that walk with this occurrence as the initial edge is \(w(P)r_e\). Each internal vertex supplies one transition denominator, and the initial edge has no transition numerator. Different occurrences for the same initial edge specify different outcomes of the two stopped walks. Summing over all distinguished positions and multiplying by \(1/\sum_{e\in P}r_e\) gives \(w(P)\). Hence the expected next Laplacian is \(S\).
+
+\subsection*{A uniform bound on each summand}
+The leverage of \(e\) is \(w_e R_{\rm eff}(u,v)\). Initially every leverage is at most \(1/q\) by the parallel copies. If the current maximum is \(\lambda\), any produced walk from \(x\) to \(y\) satisfies
+\[
+ R_{\rm eff}^{S}(x,y)=R_{\rm eff}^{L}(x,y)
+ \le\sum_{e\in P}R_{\rm eff}^{L}(e)\le\lambda\sum_{e\in P}r_e.
+\]
+The equality follows by eliminating the internal voltages. The triangle inequality follows by expanding the energy of two successive unit dipoles. Their cross term is nonpositive since the first voltage attains its minimum at their common vertex. Thus each random edge Laplacian is at most \(\lambda S\) in positive semidefinite order.
+
+On \(\mathbf1^\perp\), conjugate by \(S^{-1/2}\). The independent positive semidefinite summands have expectation summing to the identity and norm at most \(\lambda\). By \href{https://arxiv.org/pdf/1004.4389}{Tropp, Corollary 5.2}, failure of
+\[
+ (1-\eta)S\preceq L_{\rm next}\preceq(1+\eta)S                            \tag{B2}
+\]
+has probability at most \(2M\exp(-\eta^2/(3\lambda))\). On success the new leverage bound is \(\lambda/(1-\eta)\), hence always at most \(2/q\). The choice of \(C_a\) makes the failure probability over the whole chain at most \(M^{-a-3}\). If \(C=\{o\}\), (B2) is automatic.
+
+\clearpage
+\section{Turning the chain into a linear circuit}
+Ground \(o\) throughout the chain. At one level write the grounded matrix and its grounded Schur complement as
+\[
+ A=\begin{pmatrix}M_F&-J\\-J^\top&D\end{pmatrix},\quad
+ M_F=X+Y,\quad S=D-J^\top M_F^{-1}J .
+\]
+Here \(X\) is diagonal with the weight leaving \(F\) at each vertex, including edges to \(o\). The matrix \(Y\) is the internal Laplacian. By the selection rule and the inequality \((s-t)^2\le2s^2+2t^2\), we have \(0\preceq Y\preceq(2/3)X\).
+
+\subsection*{Approximate the internal inverse}
+Use \(Z=\sum_{j=0}^l X^{-1}(-YX^{-1})^j\), for an odd \(l=O(\log H)\) large enough that \(5(2/3)^l\le\eta\). In coordinates scaled by \(X\), for \(0\le x\le2/3\),
+\[
+ 0\le\left(\sum_{j=0}^l(-x)^j\right)^{-1}-(1+x)
+     =\frac{(1+x)x^{l+1}}{1-x^{l+1}}\le\eta x .
+\]
+Hence \(0\preceq Z^{-1}-M_F\preceq\eta Y\). For a remaining matrix \(S'\) define
+\[
+ P(S')=\begin{pmatrix}I&0\\-J^\top Z&I\end{pmatrix}
+       \begin{pmatrix}Z^{-1}&0\\0&S'\end{pmatrix}
+       \begin{pmatrix}I&-ZJ\\0&I\end{pmatrix}.
+\]
+The difference \(P(S)-A\) is block diagonal. The upper block lies between zero and \(\eta Y\), and the negative of the lower block is bounded by
+\[
+ 0\preceq J^\top(M_F^{-1}-Z)J\preceq
+ \eta J^\top M_F^{-1} Y M_F^{-1}J\preceq \eta S .
+\]
+The middle inequality follows by conjugating with \(M_F^{1/2}\) and using \(I-(I+T)^{-1}\preceq T\) for \(T\succeq0\). The last term measures internal energy at the minimizing extension \(M_F^{-1}Jy\) of any terminal vector \(y\). The full energy dominates both internal energy and minimized terminal energy. Thus \((1-\eta)A\preceq P(S)\preceq(1+\eta)A\).
+
+\subsection*{Apply the inverse once per level}
+Use the recursively constructed matrix as \(S'\), ending with the empty matrix. Congruence preserves order. Combining (B2) and the two bounds above at each level gives factors between \((1-\eta)^{2t_*}\) and \((1+\eta)^{2t_*}\) relative to the initial grounded \(A_0\). Apply \(P(S')^{-1}\) to \((b_F,b_C)\) by computing \(y=(S')^{-1}(b_C+J^\top Z b_F)\) and returning \((Z(b_F+Jy),y)\).
+
+For the top inverse \(W\), all eigenvalues of \(A_0^{1/2}W A_0^{1/2}\) lie between \(1/2\) and \(3/2\). From zero, \(24H\) steps \(p\gets p+W(b-A_0p)\) therefore give relative energy error at most \(M^{-24}\). Each step uses a single descent and ascent. The depth is polynomial in \(H\), and work is \(s\operatorname{poly}(H)\).
+
+\clearpage
+\section{Precision, sampling and exact linearity}
+\subsection*{Generating the chain with finite random words}
+Every walk step at an internal vertex exits with probability at least \(3/4\). Truncate each half-walk after \(C'_a H\) steps and report failure if it has not stopped. A union bound makes overflow probability at most \(M^{-a-3}\). Each split resistance is a multiple of \(M^{-1}\). All later resistances are sums of earlier ones, so the common denominator persists. With the length cap the maximum is bounded by
+\[
+ q M(2C'_a H+1)^{t_*}=2^{O_a(H\log H)} .
+\]
+All resistance additions and the power-of-two selection tests in Section B.1 can therefore be performed exactly with polynomially many bits in \(H\).
+
+For the walks, compute each conductance to relative precision \(2^{-b}\), with \(b=C''_a H\), on a common dyadic grid using the above range bound. Normalize their prefix sums and draw a uniform \(b\)-bit fraction to choose a neighbor by binary search. Normalization of the approximated weights changes the transition distribution by \(O(2^{-b})\) in total variation. The grid for the draw changes it by at most \(\deg(v)2^{-b}\), counting records. Couple each step to the ideal one conditional on the history up to the first discrepancy. There are at most \(O_a(sq H^2)\) steps and \(\deg(v)\le sq\). Choosing \(C''_a\) large makes the total mismatch probability at most \(M^{-a-3}\). This argument applies across adaptive levels. Preparatory sorting, prefix sums, and all walks fit the stated budget.
+
+\subsection*{Round constants before the first demand}
+The ideal circuit of Section B.3 consists of additions and multiplications by fixed scalars. Use binary sums. Let its depth be \(d=\operatorname{poly}(H)\), and bound all scalar magnitudes by \(B\ge2\) with \(\log_2 B=\operatorname{poly}(H)\). Such a bound follows from the resistance range and the fact that each diagonal entry of \(X\) includes a positive outgoing weight. Use dyadics with \(p\) fractional bits, for
+\[
+ p=\left\lceil d\log_2(2B)+\log_2(d+1)+40H\right\rceil.
+\]
+Take \(B\) a power of two. Weights and reciprocals of sums such as \(X^{-1}\) can be approximated to absolute error \(2^{-p}\) by dyadic interval arithmetic. For instance for a positive sum at least \(1/B\), input errors totaling \(2^{-p-3}/B^2\) suffice before division. Binary long division and addition require only \(\operatorname{poly}(H)\) bit operations per record.
+
+At each layer, exact and rounded gate values have magnitude at most \((2B)^d\|b\|_\infty\). Telescoping the layers bounds the maximum output error by \(d(2B)^d 2^{-p}\|b\|_\infty\). Since \(\lambda_{\max}(A_0)\le2M^2\), converting to relative energy error costs at most \(\sqrt M\,\lambda_{\max}(A_0)\). Indeed \(\|b\|_\infty\le\sqrt{\lambda_{\max}(A_0)}\|A_0^{-1}b\|_{A_0}\) on grounded coordinates. Together with \(M^{-24}\) this proves (B1).
+
+During evaluation no gate output is rounded. For integral inputs the dyadic denominator divides \(2^{dp}\), and the magnitude bound controls the integer part. Thus all numbers have \(\operatorname{poly}(H)\) bits and the circuit stays exactly linear. Restore zero at ground. Additive constants have zero energy. \hfill\(\square\)
+\end{document}

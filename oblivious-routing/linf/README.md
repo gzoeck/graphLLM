@@ -60,4 +60,4 @@ The depth bound follows by scheduling the word-RAM construction in parallel. The
 
 For word-size dyadic demands, a path in the stored circuit crosses at most one solver per stage. The word-RAM manuscript bounds the number of successive operations on a path by $O(\log^3 m)$ and the bit length of intermediate values by $O(\log^4 m)$. Parallel sums and tree operations therefore give $\widetilde{O}(1)$ depth for exact evaluation in either direction. The work exponents in the table above concern the real-arithmetic implementation.
 
-[Oblivious routing overview](../README.md) · [D.2 · ℓ₁ transshipment](../l1/README.md) · [Graph algorithms overview](../../README.md)
+[Oblivious routing overview](../README.md) · [D.2 · ℓ₁ transshipment](../l1/README.md) · [D.3 · Linear-time ℓ∞ routing](../linear-time/README.md) · [Graph algorithms overview](../../README.md)

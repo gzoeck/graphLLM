@@ -36,4 +36,4 @@ On a randomized PRAM with concurrent reads, exclusive writes and $\Theta(\log n)
 
 The same preprocessing supports a query that returns an exactly feasible flow with $O(\log n)$ bits per coordinate for word-size dyadic demands. It preserves the cost bound on the same success event and has the same work and depth bounds. Rounding can make this query nonlinear. The original linear circuit remains available for exact queries.
 
-[Oblivious routing overview](../README.md) · [D.1 · ℓ∞ congestion](../linf/README.md) · [Graph algorithms overview](../../README.md)
+[Oblivious routing overview](../README.md) · [D.1 · ℓ∞ congestion](../linf/README.md) · [D.3 · Linear-time ℓ∞ routing](../linear-time/README.md) · [Graph algorithms overview](../../README.md)
