@@ -1,0 +1,627 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1.1in,right=1.1in,top=1in,bottom=1.1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\definecolor{ink}{RGB}{13,73,105}
+\hypersetup{pdftitle={Parallel directed reachability below square-root depth},pdfsubject={Contributed by Wuwei Yuan}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\reach}{\leadsto}
+\newcommand{\cost}{\operatorname{cost}}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\newcommand{\soft}{\widetilde O}
+\newcommand{\E}{\mathbb E}
+\setlength{\parskip}{1.7pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Parallel directed reachability\\[3pt] below square-root depth\par}
+\vspace{8pt}
+{\small Contributed by \href{https://ywwywwyww.github.io/}{Wuwei Yuan}}
+\end{center}
+
+\begin{abstract}
+We give a randomized parallel algorithm for exact single-source reachability in a directed graph with $n$ vertices and $m$ edges. With $\varepsilon=10^{-6}$, the work is $(m+n)^{1+o(1)}$ and the depth is $O(n^{1/2-\varepsilon})$ with high probability, including when $m=\Theta(n)$. The main step is a sequential construction of shortcuts for bounded-degree acyclic graphs. We extract ordered chains of intervals and use them to cover paths by small induced subgraphs. A power saving for 2-comparable triples lets us control the total size of these subgraphs even where many interval chains overlap. We give the combinatorial proof and the reduction to parallel reachability.
+\end{abstract}
+
+\section{Results and approach}
+
+Write $x\reach y$ if a directed path from $x$ to $y$ exists, allowing an empty path. A shortcut is an additional edge $(x,y)$ with $x\reach y$. The hopbound of a graph is its largest finite shortest-path distance with unit edge lengths. Our shortcuts preserve reachability and can change distances.
+
+\begin{theorem}[Parallel reachability]\label{thm:main}
+Let $\varepsilon=10^{-6}$. There is a randomized algorithm that, given any directed graph $G=(V,E)$ with $|V|=n$, $|E|=m$ and a source $s\in V$, returns exactly $\{v:s\reach v\}$. With high probability its work is $(m+n)^{1+o(1)}$ and its depth is $O(n^{1/2-\varepsilon})$.
+\end{theorem}
+
+Jambulapati, Liu, and Sidford~\cite{jls} obtain $n^{1/2+o(1)}$ depth with nearly linear work. Ashvinkumar et al.~\cite{abgs} use greater edge density to improve depth. For sparse graphs, the cost of \emph{finding} shortcuts is crucial. For example, Kogan and Parter~\cite{kp} construct linear-size shortcuts of hopbound $\soft(n^{1/3})$ using matrix multiplication. Here the key intermediate result concerns the time to construct shortcuts even on very sparse inputs.
+
+\begin{theorem}[Sequential shortcuts]\label{thm:seq}
+Let $\eta=1/50\,000$. On any $n$-vertex directed acyclic graph (DAG) of maximum total degree three, a randomized sequential algorithm constructs shortcuts in $n^{1+o(1)}$ time giving hopbound $O(n^{1/2-\eta})$ with high probability. The shortcuts are always valid.
+\end{theorem}
+
+A set of triples is \emph{2-comparable} if, for each pair of distinct triples, one is strictly larger than the other in at least two coordinates. We use Sato's grid bound~\cite{sato} in the quantitative form below~\cite[Proposition~6]{median}. We give a self-contained proof in Appendix~\ref{sec:triples}.
+
+\begin{theorem}[Grid bound]\label{thm:triples}
+For $\delta=1/50$ and every positive integer $k$, each 2-comparable subset of $\{1,\ldots,k\}^3$ has at most $k^{2-\delta}$ elements.
+\end{theorem}
+
+\clearpage
+\subsection*{How the improvement arises}
+
+Fix a path in a recursive shortcut construction. Suppose we can route it by $p$ consecutive pieces lying in children that occupy fractions $x_1,\ldots,x_p$ of the parent's vertices. The quantity
+\[
+ \cost=\sum_{j=1}^p\sqrt{x_j}
+ \ \le\ \sqrt{p\sum_j x_j}
+\]
+measures the cost of the route at the square-root exponent. At scale $K$, having $K$ pieces of total mass $1/K$ gives a bound of one. We save a fixed power of $K$ in this bound while keeping the total size of \emph{all} children within a logarithmic factor of the parent size. The distinction between the children used by a single path and those built by the algorithm is central.
+
+\paragraph{Two ways to split a path.}
+Section~\ref{sec:division} samples pairs $a\reach d$ whose ancestor sets differ little and whose descendant sets also differ little. When a path meets the interval between $a$ and $d$, it either gets a short route through an endpoint or splits into just two pieces in small subgraphs. For a missed path, a disjoint collection of cells gives the baseline cost bound up to logarithms.
+
+\paragraph{How to handle missed paths.}
+Section~\ref{sec:brackets} extracts ordered chains of large intervals within the disjoint cells. If a path meets few intervals, we can use much smaller subgraphs for most of the path. Otherwise, a sampled chain gives a coordinate that stays constant on a suffix. The value identifies a small subgraph containing the suffix. Building every such subgraph separately could multiply the work by a power of $K$ at each recursion level.
+
+\paragraph{How to limit overlap.}
+In Section~\ref{sec:coordinate} we group coordinates into two sets and partition by their joint values within each set. We only need to do this where it is expensive to copy every coordinate. The obstruction to grouping three coordinates gives rise to 2-comparable triples. Theorem~\ref{thm:triples} bounds the total mass of the exceptional regions. Section~\ref{sec:seq} combines the covers and proves Theorem~\ref{thm:seq}.
+
+\paragraph{How to obtain parallel depth.}
+Sections~\ref{sec:pivot} and~\ref{sec:lift} run the sequential construction on small subgraphs in parallel and transfer the resulting hopbound from shallow DAGs to general digraphs. We use the following exponents throughout.
+\[
+ \delta=\frac{1}{50},\qquad
+ \lambda=\frac{\delta}{400}=\frac{1}{20\,000},\qquad
+ \eta=\frac{2\lambda}{5}=\frac{1}{50\,000},\qquad
+ \varepsilon=\frac{\eta}{20}=10^{-6}.
+\]
+The parameter $\lambda$ controls the saving per division, $\eta$ is the resulting saving for bounded-degree DAGs and $\varepsilon$ is the saving in parallel depth. The last bound is uniform over all graph densities.
+
+\paragraph{Model and conventions.}
+We count operations and parallel steps on a concurrent-read exclusive-write word PRAM with $\Theta(\log(2n))$-bit words and independent random bits. Sorting, prefix operations and grouping by equal keys have polylogarithmic depth and linear work up to polylogarithmic factors. We write $\soft$ to suppress polylogarithmic factors. With high probability means with failure probability at most $n^{-c}$ for any desired fixed $c>0$, by adjusting the sampling constants. We take $E\subseteq V\times V$ and accept an edge list or adjacency lists. All exponents used by the algorithm can be rational. Integer comparisons suffice for rounding powers, with polylogarithmic overhead. Logarithmic sample sizes can use ceilings of binary logarithms with adjusted constants.
+
+\section{A division by comparable pairs}\label{sec:division}
+
+We use one scale $K$ throughout a sequential construction. Subproblems may overlap. The word \emph{child} will always mean the graph induced on a specified vertex set, which we also identify with the set. Our algorithm creates children without knowing the paths that the proof will route through them.
+
+We first give a grouping rule used twice in the construction. For a vertex set $X$ in a DAG, let $A_X(v)$ and $D_X(v)$ be the sets of ancestors and descendants of $v$ in the graph induced by $X$, including $v$ itself. We drop the subscript for the entire current graph. A set is convex if it contains every path between its vertices.
+
+\begin{lemma}[Priority records]\label{lem:records}
+In a DAG on at most $n$ vertices, give a fixed subset of vertices (by default, all vertices) uniformly random distinct priorities. Label each vertex by its minimum-priority ancestor from this subset, using a common null label if none exists. Each label class is convex, and the class of any nonnull label $z$ is contained in $D(z)$. With high probability every path in a polynomial-size family fixed before choosing priorities meets $O(\log n)$ classes. The labels can be computed in linear sequential time. The same statements hold for minimum-priority descendants, with $A(z)$ in place of $D(z)$.
+\end{lemma}
+
+\begin{proof}
+Along a path, the ancestor sets increase by inclusion. Thus label priorities are nonincreasing, taking the null priority to be $+\infty$, and the classes are convex. Containment follows from the definition. For a fixed path, list the eligible ancestors in order of first appearance, breaking ties deterministically. The first nonnull label and each subsequent change of label require distinct record minima in this list. The rank of entry $i$ among the first $i$ entries is uniform on $\{1,\ldots,i\}$ and independent of earlier ranks, since all sequences of these insertion ranks correspond bijectively to relative orderings. The record count is a sum of independent indicators with total mean at most $1+\log n$. A Chernoff bound and a union bound prove the path guarantee.
+
+In topological order, minimize over the vertex itself if eligible and the labels of its immediate predecessors, starting with the null label. Store the classes in lists indexed by their labels. Independent keys of $O(\log n)$ bits give the required ordering conditional on no collision. Break ties by vertex index and include collisions in the failure probability, choosing the key length for the desired exponent. Reversing all edges gives the descendant version.
+\end{proof}
+
+Let $n$ be the ambient size and $K=2^{\lceil\sqrt{\log_2 n}\rceil}$. Thus $K=n^{o(1)}$ and every fixed power of $\log n$ is $K^{o(1)}$. In the current bounded-degree DAG on $N$ vertices, use the measure $\mu(X)=|X|/N$ even for sets computed within smaller induced subgraphs. A pivot $p$ bridges a path from $x$ to $y$ if $x\reach p\reach y$. Its star consists of the shortcuts from its ancestors to $p$ and from $p$ to its descendants, omitting loops. A bridge gives a route of at most two hops. A pivot can bridge a path without being a vertex of that path.
+
+\begin{lemma}[Band division]\label{lem:divide}
+Let $K^5\le N\le n$. In $NK^{O(1)}$ sequential time one can assign to every vertex an integer rank bin $B(v)\in[-K,K]$, nondecreasing along paths. One can also construct disjoint convex sets called ordinary cells $C$, each contained in one bin, and sample $O(K\log n)$ comparable pairs $a\reach d$ with $B(a)=B(d)$. For each pair construct both endpoint stars and two children induced by the bands
+\[
+ A(d)\setminus A(a),\qquad D(a)\setminus D(d).
+\]
+With high probability each ordinary cell has measure at most $3/K$, and for \emph{every} comparable pair in the same bin the sum of the measures of its bands is at most $2/K$. In particular the sum of the sizes of the band children is $O(N\log n)$.
+
+Fix a polynomial-size family of paths before the division. Say a path is missed if no sampled endpoint bridges it and no sampled pair satisfies $a\reach z\reach d$ for a vertex $z$ of the path. Every path that is not missed can be routed by a bridge or split at a common vertex into a prefix in the first band and a suffix in the second band of a sampled pair. With high probability, simultaneously for all missed paths $P$ of the family, the ordinary cells cover $P$, at most $O(\log^2 K\log n)$ of them meet $P$ in any one bin, and
+\[
+ \sum_{C:\,C\cap P\ne\varnothing}\mu(C)
+ \le O(\log^2 K\log n)/K=K^{-1+o(1)}.
+\]
+\end{lemma}
+
+\begin{proof}
+First check the split at $z$. Write $x,y$ for the path endpoints. If neither $a$ nor $d$ bridges the path, then $x$ cannot reach $a$, and $d$ cannot reach $y$. Every vertex of the prefix through $z$ reaches $d$ and cannot reach $a$. Every vertex of the suffix starting at $z$ is reached by $a$ and cannot be reached by $d$.
+
+\paragraph{Measuring local sets.}
+For a disjoint collection of parts $X$ we can estimate all $\mu(A_X(v))$ simultaneously. Take $\lceil c K^{10}\log n\rceil$ fresh independent uniform samples from the entire parent with replacement. Each sampled point in a part runs a forward search within that part. Divide the number of hits at $v$ by the total sample size, including samples outside its part. Reverse the searches for descendant estimates. For a sufficiently large constant $c$, Hoeffding's inequality gives simultaneous additive error at most $\xi=K^{-5}/100$ with high probability. Here and below such a guarantee is conditional on all previous choices defining the parts. Shared samples make the estimates monotone along paths in each part for every outcome.
+
+\paragraph{Bins and descendant ranges.}
+Let $\widehat A(v),\widehat D(v)$ estimate the ancestor and descendant measures in the parent. Set
+\[
+ B(v)=\left\lfloor K\big(\widehat A(v)-\widehat D(v)\big)\right\rfloor .
+\]
+The bins are convex by monotonicity. If $a\reach d$ in the same bin, the sum of band measures is
+\[
+ \mu(A(d))-\mu(A(a))+\mu(D(a))-\mu(D(d))
+ \le 1/K+4\xi\le 2/K.
+\]
+
+Within each bin $B$, estimate $\mu(D_B(v))$. Separate a small part of vertices with estimate below $K^{-4}$. Group the others by the floor of the base-two logarithm of the estimate. Denote each such nonsmall part by $F$. The parts are convex, and there are $O(\log K)$ per bin. For $a,z\in F$ with $a\reach z$,
+\[
+ \mu(D_B(z))\ge \tfrac14\mu(D_B(a)),
+\]
+since their estimates differ by a factor of at most two and are at least $K^{-4}$.
+
+\paragraph{Sampling.}
+For each pair, independently choose $a$ uniformly from the parent and then $d$ uniformly from $D_B(a)$ in its bin. This set contains $a$ and can be listed by a search. Compute both stars and bands in the parent.
+
+For each path $P$ let $z_F$ be its last vertex in each nonsmall part $F$ it meets. Define
+\[
+ M(P)=\sum_{F:\,F\cap P\ne\varnothing}\mu(A_F(z_F)).
+\]
+These ancestor sets are disjoint. Whenever $a\in A_F(z_F)$, the set $D_B(z_F)$ is contained in $D_B(a)$ and has at least a quarter of its size. Thus with probability at least $M(P)/4$ a single pair witnesses $a\reach z_F\reach d$ for some $F$. Taking $\lceil c'K\log n\rceil$ pairs, with $c'$ sufficiently large, ensures by a union bound that every missed path in the family has $M(P)<1/K$ with high probability.
+
+\paragraph{Ordinary cells.}
+Within each small part use the minimum-priority ancestor classes of Lemma~\ref{lem:records} as cells. Each lies in the bin descendants of its label and has measure at most $K^{-4}+\xi$.
+
+In each $F$ estimate $\mu(A_F(v))$. Omit from the ordinary cells any vertex with estimate above $2/K$. No vertex of a path with $M(P)<1/K$ is omitted, since $A_F(v)\subseteq A_F(z_F)$ for every such path vertex in $F$. Group the remaining vertices by the same dyadic rule as above, with one bottom range for all estimates below $K^{-4}$. Within each range use minimum-priority descendant classes as cells. Every subdivision preserves convexity by monotonicity or Lemma~\ref{lem:records}. A cell with label $w$ lies in $A_F(w)$ and so has measure at most $2/K+\xi$. If it meets $P$ at $v$, its measure is at most
+\[
+ 2\mu(A_F(z_F))+K^{-4}+3\xi.
+\]
+Indeed the estimate at $w$ is below $K^{-4}$ or at most twice the estimate at $v$, which is at most $\mu(A_F(z_F))+\xi$.
+
+Conditional on the ranges, every path cuts out at most one contiguous segment per range by convexity. Fresh priorities and Lemma~\ref{lem:records} give $O(\log n)$ cells per segment simultaneously with high probability. Thus at most $O(\log^2 K\log n)$ cells meet the path in each bin. Summing the measure bounds over these cells and the $2K+1$ bins gives
+\[
+ O(\log^2 K\log n)\big(M(P)+K\cdot K^{-4}\big),
+\]
+as required for missed paths.
+
+The disjoint parts at each stage are handled jointly. Each search costs $O(N)$ time even if it scans the full parent, and the number of searches is $K^{O(1)}$. Uniform choices from lists use rejection sampling on integer indices, with failure after $O(\log n)$ attempts charged to the error probability. All estimates use polynomially bounded integers. The path family is needed only for the analysis.
+\end{proof}
+
+\section{Extracting ordered intervals}\label{sec:brackets}
+
+With $\lambda=1/20\,000$, define
+\[
+ r=2^{\lfloor\lambda\log_2 K\rfloor},\qquad L=K/r^2,\qquad b=1/(K^2 r^2),\qquad T=r^8 .
+\]
+We work for sufficiently large $n$. Then $r=K^{\lambda+o(1)}$, $r^2/\log n\to\infty$ and $bN>2$ whenever $N\ge K^5$. A piece of a path means a contiguous subpath, possibly a singleton. When routing a path by pieces, adjacent pieces may share their boundary vertex or be joined by one original edge. For a list of pieces assigned to children $X_h$, count the children with multiplicity and call $\sum_h\sqrt{\mu(X_h)}$ the cost of this list.
+
+Keep all ordinary cells of Lemma~\ref{lem:divide} as children in addition to the sampled bands. A missed path may meet about $K$ cells. We can afford to pay the ordinary cost on $L$ of them, because $\sqrt{L/K}=1/r$. For the others we seek pieces of mass at most $O(b)$, because $K\sqrt{b}=1/r$ as well. The next step will either achieve this aim or identify a suffix that we can cover differently.
+
+\begin{lemma}[Ordered intervals]\label{lem:brackets}
+In the setting of Lemma~\ref{lem:divide}, in $NK^{O(1)}$ sequential time one can construct further stars, disjoint residual children of measure at most $3b$, and at most $T$ integer coordinates $f_i$ on the parent vertices. With high probability each coordinate takes values in $\{0,\ldots,2L\}$, is nondecreasing along paths, and satisfies $\mu\{v:f_i(v)=t\}\le 2/K$ for each odd $t$. With high probability the following holds for all missed paths of the fixed family. Either one of the new stars bridges the path, or the path has a prefix covered by at most $K^{1+o(1)}$ pieces in ordinary and residual children, of cost at most $K^{o(1)}/r$. The prefix can be the entire path. Otherwise some coordinate is constant at an odd value on the suffix starting at the last vertex of the prefix.
+\end{lemma}
+
+\begin{proof}
+Initially $U$ is the union of the ordinary cells. A bracket in $U$ is an interval
+\[
+ I_X(a,d)=D_X(a)\cap A_X(d),\qquad \mu(I_X(a,d))\ge b,
+\]
+where $X\subseteq U$ lies in one ordinary cell and $a,d\in X$. We use reachability within $X$ for the interval, even when $X$ is not convex in the parent. A chain consists of $L$ brackets such that $d_j\reach a_{j+1}$ in the parent for all $j<L$. In this DAG, a vertex common to two brackets in the chain can only be a shared endpoint of consecutive brackets. Indeed each bracket has distinct endpoints since $bN>2$. Thus their union has size at least $LbN-(L-1)\ge LbN/2$.
+
+Repeatedly attempt to find a chain. On success, add the stars of all its endpoints in the parent and delete the union of its brackets from $U$. On the first unsuccessful attempt, stop and construct residual children. There are at most $2/(Lb)=2Kr^4$ successful attempts. Stars are recorded for output only. No search in a division, and no recursive input, uses a shortcut just constructed by the division.
+
+\paragraph{One attempt.}
+Start with $W=V$, the parent vertex set. In each phase use the disjoint local graphs induced by $X=W\cap U\cap C$ for the ordinary cells $C$. Draw $\lceil c b^{-1}\log n\rceil$ independent uniform samples from $V$, with replacement. With high probability every vertex $v$ in a local graph with $\mu(A_X(v))\ge b$ has a sampled ancestor in that graph, by the bound $(1-b)^{c b^{-1}\log n}\le n^{-c}$. For each sampled $a\in X$ estimate $\mu(I_X(a,v))$ for all $v\in X$ to additive error at most $b/4$. For example, compute $D_X(a)$, then draw $\lceil c' b^{-2}\log n\rceil$ new independent uniform samples from $V$. Run a forward search in $X$ from each sample in $D_X(a)$. Divide the hit count at $v$ by the total number drawn, using Hoeffding's inequality for the claimed accuracy. Use fresh randomness conditional on all choices defining the local graphs and starts.
+
+Mark $v$ if any such estimate is at least $2b$, recording a witnessing $a$. The recorded interval is a bracket on the accuracy event. Let $W'$ be the union in the parent of the descendant sets of all marked vertices. It lies in $W$ since $W$ is successor-closed. If $W'$ is empty the attempt is unsuccessful. Otherwise replace $W$ by $W'$ and continue until there have been $L$ nonempty phases. In that case choose a marked endpoint $d_L$ in the last phase and its witness $a_L$. Each witness after the first phase lies in the successor closure of the preceding marks, so one can trace back through the phases, choosing a preceding $d_j$ reaching $a_{j+1}$ and then its recorded $a_j$. In particular the use of the \emph{parent} for the successor closure lets the chain go from one ordinary cell to another. This constructs the required chain.
+
+For backtracking, use a multi-source search to compute $W'$ and store one originating mark at each vertex it reaches. List an interval by intersecting one forward and one backward search in its recorded local graph. The searches, backtracking and explicit listing of these intervals take $NK^{O(1)}$ time in total since the degree is bounded, and the numbers of phases, attempts and samples are $K^{O(1)}$. Check the lower bound on bracket sizes before deletion and abort on failure. Thus the attempt bound holds even on inaccurate samples. Conditional union bounds give the joint guarantees.
+
+\paragraph{The last attempt.}
+Its at most $L$ differences $W\setminus W'$ partition $V$ into ordered layers. Each is convex since both sets are successor-closed. In every local graph $X$ of a phase consider the vertices in $X\setminus W'$. All their local ancestors lie there as well, since $W'$ is successor-closed. The set $U$ stays fixed throughout this last attempt. Split them into those without and those with a sampled local ancestor. A path in this set has at most one transition, from the first type to the second.
+
+Vertices of the first type have fewer than $bN$ local ancestors. Group them within their induced graph by minimum-priority descendant as in Lemma~\ref{lem:records}. For the second type, group first by the minimum-priority sampled local ancestor using fresh priorities on distinct sampled vertices. A group labeled $a$ consists of descendants of $a$ in $X$. Each of its vertices $v$ has fewer than $3bN$ ancestors within the group, since they belong to $I_X(a,v)$ and $v$ was unmarked. Within the group use fresh minimum-priority descendant labels again. Take all resulting groups of measure at most $3b$ as residual children. They are disjoint. On the accuracy and sampling events the ancestor bound at each label ensures that no group was discarded. All labels use topological order as in Lemma~\ref{lem:records}. With high probability any fixed family path segment lying wholly within $U$, one cell and one layer requires only $O(\log^2 n)$ consecutive pieces in these children. For this assertion use all subpaths of the family and condition on the groups before each fresh choice of priorities.
+
+\paragraph{Contacts and coordinates.}
+A contact means that a path visits a vertex of an extracted bracket itself. For a chain $Q$ write $f_Q(v)$ for the last index in $a_1,d_1,\ldots,a_L,d_L$ whose vertex reaches $v$ in the parent, or zero if none does. This coordinate is nondecreasing along paths. It is available by scanning the endpoint stars and including each endpoint itself. Since the endpoints form a chain in the parent, their descendant sets satisfy
+\[
+ D(a_1)\supseteq D(d_1)\supseteq D(a_2)\supseteq D(d_2)
+ \supseteq\cdots\supseteq D(a_L)\supseteq D(d_L).
+\]
+The class at index $2j-1$ is $D(a_j)\setminus D(d_j)$, of measure at most $2/K$ by Lemma~\ref{lem:divide} since these two endpoints share a bin. We need no bound on the even classes.
+
+Consider a missed path $P$ from $x$ to $y$ with no new bridge. If it visits bracket $j$ at $z$, then $a_j\reach z\reach d_j$ and $d_j$ cannot reach $y$ since $x\reach d_j$. No later endpoint of the chain reaches $y$ either, since $d_j$ reaches all of them. Thus $f_Q$ is identically $2j-1$ from $z$ to $y$. In particular $P$ meets at most one bracket of each chain.
+
+Choose $T$ distinct chains uniformly at random, taking all if fewer are available, and keep their coordinates. One can draw each successive chain by a uniform index in a list, replacing it by the last entry and shortening the list. These choices are fresh conditional on all the extracted chains. If $P$ contacts at least $L$ distinct brackets, consider the first $L$ in order of first contact. Their chains are distinct, so the chance of missing all of them is at most $\exp(-TL/(2Kr^4))=\exp(-r^2/2)$. Take a union bound over the family. End the prefix at the first contact with a selected chain among those first $L$, or use the whole path for fewer than $L$ contacts.
+
+In this prefix, route all cells containing a contact of the prefix by the ordinary children themselves. There are at most $L$ such cells since each bracket is in a single cell, and each meets the path contiguously. By Cauchy--Schwarz and Lemma~\ref{lem:divide} their cost is at most $\sqrt{L K^{-1+o(1)}}=K^{o(1)}/r$. Every other cell segment of the prefix lies wholly in the final $U$. Split these segments at layer boundaries. The number of segments is at most the number of cells visited plus the number of layers, since both change monotonically along the path. By the records bound these segments use at most $K^{1+o(1)}$ residual pieces in total, of cost at most $K^{1+o(1)}\sqrt{3b}=K^{o(1)}/r$. This argument uses only containment of the path segments in their induced graphs. It requires no convexity of $U$.
+\end{proof}
+
+\section{Covering paths with a constant coordinate}\label{sec:coordinate}
+
+We now address the overlap of many narrow bands. Each band will be specified by fixing one coordinate at an odd value. Making a separate recursive call for every odd value of every coordinate could copy the whole graph once per coordinate. The following lemma bounds the total number of copies by allowing a small number of exceptions along each path.
+
+Partition the rank bins $-K,\ldots,K$ in order into \emph{windows} of $r^8$ bins each, with a possibly shorter last window. Use the same word for the corresponding vertex sets. Write $w=r^{12}/K^2$.
+
+\begin{lemma}[Coordinate cover]\label{lem:coordinate}
+Let $t\le T=r^8$ and let $f_1,\ldots,f_t$ be integer functions on the parent vertices, nondecreasing along paths, with values in $[0,2K]$. Suppose every odd value class of every $f_i$ has measure at most $2/K$. In $NK^{O(1)}$ sequential time we can form induced children of total size $O(N)$ and individual measure at most $2/K$ with the following property.
+
+Let $P$ be any path on which some $f_i$ is constant at an odd value. Either one child contains $P$, or, except for $O(K/r^{12})$ windows, the segment in each window met by $P$ is contained in a single child of measure at most $w$.
+\end{lemma}
+
+\begin{proof}
+Set $D=r^{20}$ and $g_i=\lfloor f_i/D\rfloor$. Call these the coarse coordinates. A \emph{box} consists of all vertices with one particular tuple of coarse coordinates. A coarse value $a$ of coordinate $i$ is special if $\mu\{g_i=a\}>r^{30}/K$. For each such value make a child for every odd fine value of $f_i$ within it, using the entire fine value class. The sum of their measures is at most
+\[
+ T(K/r^{30})D(2/K)=2r^{-2}.
+\]
+In every box, consider only indices whose coarse value there is nonspecial. Call these indices eligible. For each box and window, if their intersection has measure at most $w$, make that intersection a child. These children are disjoint. We omit empty children throughout.
+
+Two coordinates can share a partition if fixing both fine values rarely splits a path on which one of them is fixed. The test we use is that their coarse values have sufficiently large joint measure. For a fixed value of the first coordinate, few values of the second can pass this test. Thus the second fine value can change only a limited number of times while both indices are grouped together. When the test fails, we want to put the two indices into different partitions.
+
+For the other intersections we will drop some eligible indices and use only the remaining \emph{active} ones. All decisions about activity depend only on the box. We show that for a path with a given fixed odd value, dropping its index affects very few windows. We next show how to treat all active indices using at most two partitions per intersection, except on boxes of small total measure.
+
+\paragraph{Pair masses and triple states.}
+For two indices at specified coarse values, call the pair narrow if its joint measure in the entire parent is at most $r^{70}/K^2$, and large if it is greater than $r^{120}/K^2$. The intermediate range is intentional. For three distinct indices $i,j,k$, a state $e=(a,b,c)$ denotes the coarse values of these indices in the indicated order. Write $V_e$ for the vertices in the state. Its weight is
+\[
+ u(e)=\#\{\text{windows }W:\mu(W\cap V_e)>w\}.
+\]
+The weight counts only the windows in which it could matter that we drop an index at this state. If the state meets a window in measure at most $w$, then every box within it already has a child for its intersection with that window.
+
+We consider states with all three values nonspecial, a narrow pair among them, and positive weight. Every such state satisfies
+\[
+ w<\mu(V_e)\le r^{70}/K^2,\qquad u(e)\le r^{58}.
+\]
+For any fixed coordinate of the triple and any fixed nonspecial coarse value on that coordinate, the sum of weights of these states is at most
+\[
+ (r^{30}/K)/w=K r^{18}.
+\]
+This follows by disjointness at a fixed triple of indices. Perform the next operations separately for each triple of indices. A drop at a state applies throughout all boxes in that state. An eligible index is active exactly when none of the triples caused it to be dropped. In particular all triples are processed on the original eligible indices, independently of the order of the drops.
+
+\paragraph{States with two large pairs.}
+Drop the common index of the two large pairs. To bound the effect on a path with $g_i=a$ fixed, consider states where $i$ is dropped this way. For either other index, there are at most
+\[
+ (r^{30}/K)/(r^{120}/K^2)=K/r^{90}
+\]
+possible values making a large pair with $(i,a)$. The other two coordinates are nondecreasing, so along the path there are at most $2K/r^{90}$ distinct such states. Each affects at most $r^{58}$ windows in which a box of that state has intersection of measure greater than $w$. In states with exactly one large pair, do nothing.
+
+\paragraph{States with no large pair.}
+For each index $i$ of the triple and each nonspecial value $a$, work on the states of this type with $g_i=a$. Order them by coordinatewise comparison of the other two coarse values, allowing ties in one coordinate. Repeatedly extract and remove a chain of total weight at least $K/r^{30}$ until none remains. There are at most $r^{48}$ extracted chains, by the weight bound. Drop $i$ on the states left over. Carry out the three procedures on independent copies of the same state set, so an extraction in one direction does not affect another direction. A path with $g_i=a$ meets a chain of distinct states. The dropped states on that path affect fewer than $K/r^{30}$ windows with a box intersection of measure greater than $w$.
+
+We bound the number of states of this type extracted in all three directions. On a line of states fixing two coarse values, there are at most $r^{108}$ states since the pair is not large and each state has measure greater than $w$. Greedily color states with $3r^{108}$ colors so that no two on any such line have the same color. There are three lines per state and fewer than $3r^{108}$ other states on their union.
+
+For each state extracted in all three directions, record its color and the three chain numbers. Number chains starting at one separately for each index and fixed value. States with the same four labels form a 2-comparable set. Indeed, two of them cannot agree in two entries by the coloring. If they agree in one entry, they belong to the same extracted chain for that entry, so their other two entries compare strictly in the same direction. If all entries differ then two comparisons agree in direction. By Theorem~\ref{thm:triples}, the number of these states for this triple of indices is therefore at most
+\[
+ 3r^{108}(r^{48})^3\cdot (2K+1)^{2-\delta}=O(r^{252}K^{2-\delta}).
+\]
+Declare a box exceptional if its state for any triple is one of these states. The sum of the measures of exceptional boxes is at most
+\[
+ O(T^3r^{252}K^{2-\delta}\cdot r^{70}/K^2)
+ = O(r^{346}K^{-\delta}).
+\]
+For each exceptional box and window, partition their intersection separately by each eligible fine coordinate, making children out of the classes of measure at most $w$. The sum of their measures is $O(r^{354}K^{-\delta})=O(1)$ since $r\le K^\lambda$ and $354\lambda<\delta$.
+
+\paragraph{Two partitions suffice elsewhere.}
+Fix a nonexceptional box having intersection of measure greater than $w$ with some window. Whenever three active indices include a narrow pair, they have exactly one large pair. Indeed the corresponding state has positive weight. Two large pairs would have caused a drop, and no large pair would have required all three extractions, making the box exceptional.
+
+If there are active indices, choose one of them, $p$. Give one color to $p$ and to all active indices making a large pair with $p$. Give the other color to the remaining active indices. No narrow pair has both endpoints of the same color. This holds immediately for a pair incident to $p$. For any other narrow pair the triple with $p$ has exactly one large pair, so exactly one endpoint has the color of $p$.
+
+For each window and each nonempty color group, partition the box intersection by the full tuple of fine values of that group. Make a child for every class of measure at most $w$. The sum of the measures of these children is at most two. This completes the construction and proves the size bounds.
+
+\paragraph{Path guarantee.}
+Fix a path with $f_i$ constant at an odd value. If the corresponding coarse value is special, we already have a child containing the whole path. Otherwise ignore the windows in which the coarse tuple changes on the path. There are at most $2TK/D=O(K/r^{12})$ such windows by monotonicity. In every remaining window the segment lies in a single box. Intersections of measure at most $w$ are already covered. Among the remaining windows, those where $i$ was dropped number at most
+\[
+ T^2(2Kr^{58}/r^{90}+K/r^{30})=O(K/r^{14})
+\]
+by the bounds for the dropping rules.
+
+In a nonexceptional box consider the color group of $i$. Whenever another index $j$ is in that group, the pair is not narrow. For our fixed nonspecial coarse value of $i$, at most $K/r^{40}$ values of $g_j$ can make such a pair, by the pair threshold and the bound $r^{30}/K$ on the measure of the coarse value of $i$. While $g_j$ has any one of these values, $f_j$ changes at most $D$ times along the whole path. The number of windows where any coordinate of the color group changes on the segment is thus bounded by
+\[
+ T(K/r^{40})D=K/r^{12}.
+\]
+The index $i$ and its coarse value are fixed for the entire argument. The group containing $i$ may change from box to box, since we counted every possible partner of this one index. In exceptional boxes we use just the partition for $i$, requiring no other coordinate to stay fixed.
+
+In every remaining window the segment lies in one class of the indicated partition. If the class has measure greater than $w$, it still lies in our fixed odd value class of $f_i$. The classes in distinct windows are disjoint, so there can be at most $(2/K)/w=2K/r^{12}$ such windows. In every other window the class was made a child. This proves the guarantee for all such paths.
+
+\paragraph{Implementation.}
+We need only the occupied boxes. Grouping their tuples by sorting takes $NK^{O(1)}$ time. For every triple there are $K^{O(1)}$ states and windows, and all counts can be tabulated by scans. In a fixed slice, a maximum-weight chain of states can be found by dynamic programming on the order of the two remaining values, trying all comparable predecessors in a topological ordering. The number of extractions, colorings and activity tests per box is polynomial in $K$. No enumeration of the possible full tuples is needed. Thus the total time, including all tuple partitions, is $NK^{O(1)}$.
+\end{proof}
+
+\section{The sequential shortcut construction}\label{sec:seq}
+
+\begin{proof}[Proof of Theorem~\ref{thm:seq}]
+Use the initial number of vertices $n$ as the ambient size in all calls. Freeze $K$ and $r$ at their root values. At a node on $N\ge K^5$ vertices, apply Lemmas~\ref{lem:divide}, \ref{lem:brackets} and \ref{lem:coordinate}. Recurse on all nonempty band, ordinary, residual and coordinate children. Each child receives the graph induced on its vertices in the parent, using none of the newly constructed shortcuts. Return the union of the stars constructed at all nodes. Every such edge is valid on every random outcome, since it records actual reachability in an induced subgraph of the input. For $N<K^5$ use no shortcuts. The only input to this routine is the graph and the common scale parameters. In particular it does not need to decide which paths are missed.
+
+\paragraph{Work and probability.}
+The bands sum to $O(N\log n)$ vertices. The ordinary cells sum to at most $N$, the residual children to at most $N$ and the coordinate children to $O(N)$. Thus at a node the child sizes sum to $O(N\log n)$, each at most $3N/K$. All input graphs retain the degree bound. We can build each induced graph by scanning incident lists of its vertices, marking membership in a parent array and clearing the marks afterwards. Thus each node takes $NK^{O(1)}$ time outside its recursive calls, including star output. There are $O(1+\log_K n)$ levels, and hence total time and output size at most
+\[
+ nK^{O(1)}(C\log n)^{O(1+\log_K n)}=n^{1+o(1)}.
+\]
+Check the child size bounds before recursion, aborting on violation, and use the sampling and bracket safeguards above. On abort one may return no shortcuts.
+
+Fix in advance one path per reachable ordered pair and include every contiguous subpath of each. Each node uses the members lying wholly in that node. This polynomial-size family is for analysis alone. Conditional on the earlier choices defining any node, we can use its fresh randomness and all the preceding lemmas. The size checks bound the number of visited nodes by a polynomial, so choosing sufficiently large failure exponents gives joint success with high probability.
+
+\paragraph{Cost per path.}
+Work on this joint event. We show that every family path in any nonleaf node is bridged or can be covered by $K^{1+o(1)}$ pieces in children with cost at most $K^{o(1)}/r$. A split by sampled bands uses two children and costs $O(K^{-1/2})$. For a missed path with no bridge, Lemma~\ref{lem:brackets} handles a prefix within the claimed bounds. If a suffix remains, apply Lemma~\ref{lem:coordinate} to it. A single child suffices in the first case. Otherwise the covered windows use at most $O(K/r^8)$ pieces of cost in total
+\[
+ O(K/r^8)\sqrt{r^{12}/K^2}=O(r^{-2}).
+\]
+For each remaining window use the ordinary cells meeting the suffix there. Each lies within one bin, hence within a single window, and intersects the path contiguously. Since each window has at most $r^8$ bins and there are $O(K/r^{12})$ remaining windows, Lemma~\ref{lem:divide} bounds the number of such cells by $K^{1+o(1)}/r^4$. Their total measure is at most $K^{-1+o(1)}$ by the same lemma applied to the entire missed path. By Cauchy--Schwarz the resulting cost is at most $K^{o(1)}/r^2$. The prefix and suffix estimates charge separately even if an ordinary cell is used in both.
+
+The following accounting summarizes the route bounds for a missed, unbridged path. It omits constant and polylogarithmic factors. The last two rows apply when the suffix needs a cover by windows. A suffix in a single child instead costs $O(K^{-1/2})$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lclc@{}}
+\hline
+Portion of the route & Pieces & Child mass bound & Cost \\ \hline
+Prefix cells with a contact & $K/r^2$ & $1/K$ in total & $1/r$\\
+Other prefix cells & $K$ & $1/(K^2r^2)$ each & $1/r$\\
+Covered windows & $K/r^8$ & $r^{12}/K^2$ each & $1/r^2$\\
+Remaining windows & $K/r^4$ & $1/K$ in total & $1/r^2$\\ \hline
+\end{tabular}
+\end{center}
+
+\paragraph{Hop induction.}
+Take $\alpha=1/2-9\lambda/20$. Write $p$ for the number of pieces and $x_h$ for the measure of their respective children, counting repetitions. H\"older's inequality gives
+\[
+ \sum_{h=1}^p x_h^\alpha
+ \le p^{1-2\alpha}\left(\sum_{h=1}^p\sqrt{x_h}\right)^{2\alpha}
+ \le K^{-\lambda(1-9\lambda)/10+o(1)}\le 1
+\]
+for sufficiently large ambient $n$, uniformly across the calls. By induction, every family path at a node of size $N$ has its endpoints joined by a route whose hop count plus one is at most $K^5 N^\alpha$. At a leaf the path has at most $N<K^5$ vertices. A bridge needs at most two hops. Otherwise each piece is a family subpath contained in its assigned child, so the induction hypothesis applies even if the child is not convex. Since joining consecutive routes needs at most one edge, the combined hop count plus one is bounded by
+\[
+ \sum_h K^5 (N x_h)^\alpha\le K^5 N^\alpha.
+\]
+The root contains a path for every reachable pair. Since $K^5=n^{o(1)}$ and $9\lambda/20>2\lambda/5=\eta$, its hopbound is $O(n^{1/2-\eta})$.
+\end{proof}
+
+\clearpage
+\section{From sequential shortcuts to shallow DAGs}\label{sec:pivot}
+We apply Theorem~\ref{thm:seq} only to small graphs, in parallel. To find these graphs we use the pivot recursion of Jambulapati, Liu, and Sidford~\cite{jls}. We adapt the pruning argument of Ashvinkumar et al.~\cite{abgs} to allow an arbitrary local hopbound. We need to count how many local routes a path uses, since each can now cost many hops.
+
+\begin{lemma}[Local substitution]\label{lem:substitution}
+Let $D$ be a DAG on at most $n$ vertices, let $S=|V(D)|+|E(D)|$, let $H$ bound its hopbound, and fix $1\le x\le n$. There is a randomized procedure producing shortcuts and a list of induced subgraphs of $D$. It takes $\soft(S)$ work and $\soft(1+H)$ depth. With high probability the following hold.
+\begin{itemize}
+\item Each listed graph has $\soft(x)$ vertices. The list has $\soft(|V(D)|)$ vertices and $\soft(|E(D)|)$ edges in total, counting copies.
+\item If we also add shortcuts giving each listed graph hopbound at most $b\ge1$, the resulting hopbound of $D$ is at most
+\[
+ n^{O(1/\log\log n)}(1+b)\sqrt{n/x}.
+\]
+\end{itemize}
+The procedure uses only the input edges for its searches. It can also be run sequentially in $\soft(S)$ time with no prior bound on $H$.
+\end{lemma}
+
+\begin{proof}
+Assume $n\ge 4$. Let $N$ be the least power of two at least $n$, and let $k$ be the least power of two at least $\log_2 n$. Each run starts with $D$. At level $i=0,\ldots,L-1$, where $L=\lceil\log_k N\rceil$, sample each vertex of each current instance independently as a pivot with probability $p_i=\min(1,k^{i+1}/N)$. Find all ancestors and descendants of each pivot in its instance by forward and reverse BFS, counting the pivot itself in both sets. Add shortcuts from each ancestor to the pivot and from the pivot to each descendant, omitting loops. Call a level \emph{late} if $p_i\ge 1/x$. At a late level, list for each pivot the subgraph induced by the union of its two sets.
+
+Remove all pivots, partition the remaining vertices by equality of their lists of pivot ancestors and pivot descendants, and continue in parallel on the induced graphs of the classes. Along any path, the ancestor list can only grow and the descendant list can only shrink. If two endpoints have the same lists, each intermediate vertex has those lists, and no pivot can intervene since it would then both reach and be reachable from the first endpoint. Each class is therefore convex in its instance and inherits its hopbound. The last level samples everyone.
+
+\paragraph{Sizes and implementation.}
+The relatives of a vertex are the union of its ancestors and descendants. With high probability, before sampling at level $i$ each vertex has $O(k\log n/p_i)$ relatives. Indeed, the trivial bound $n$ suffices at the root. In any instance with sampling probability $p<1$, consider the first $\lceil C\log n/p\rceil$ descendants of a vertex $v$ in a fixed topological order, provided it has this many. Except with probability at most $n^{-C}$ they include a pivot. No later descendant reaches that pivot, so none stays in the class of $v$. The reverse argument treats ancestors. This order is only for the analysis. No parallel topological sort is needed. Apply a union bound over vertices and levels, using $p_{i+1}\le kp_i$. Conditional on the past at the start of each level satisfying this size bound, binomial tails give at most $A=O(k\log n)$ sampled relatives per vertex, simultaneously with high probability. Constants can be chosen for any desired failure exponent.
+
+Thus late neighborhoods have $\soft(x)$ vertices. Per level, each vertex lies in at most $A$ pivot neighborhoods and its adjacency lists are scanned $O(A)$ times. To create the induced graphs, scan the lists of each copy and retain edges whose other endpoint belongs to the same neighborhood, using sorting on pairs of pivot and vertex identifiers. Recursion instances on a level are disjoint. These observations imply the claimed bounds on total size and work up to polylogarithmic factors.
+
+Run the searches in parallel, grouping candidate discoveries by search identifier and vertex at each BFS round. Use prefix sums of degrees to distribute an entire frontier's incident-edge scans in parallel. Compact away finished searches so that work is charged only to active frontiers. Filter out duplicates and previously visited keys before expanding a frontier. One may store visited keys in sorted runs, inserting a batch as runs of distinct power-of-two sizes and merging equal sizes in parallel by size, as in a binary counter. Each key participates in $O(\log n)$ merges and membership queries search all runs in parallel. This gives polylogarithmic depth per round and polylogarithmic work per candidate, amortized over all rounds. Pivot lists can be sorted internally and padded to length $A$ for grouping. The searches finish within $H+1$ rounds per level. We stop a run when more than $A$ distinct pivots have reached a vertex in the two directions combined, checking before expanding the new frontier. We can keep a counter per vertex for this check, grouping new arrivals by vertex and counting the pivot itself only once. The work of generating that frontier is already covered by previous scans. Such a stop counts as failure. For a sequential implementation one can simply use separate searches and reset only the visited entries.
+
+\paragraph{Cost of routing one path.}
+Fix one path per reachable pair before sampling. Follow one of these paths through a run. A current fragment $Q$ is a contiguous subpath in a single instance. The entire path starts as one fragment. For its endpoints $u,v$, put
+\[
+ R(Q)=\{z:u\reach z\}\cup\{z:z\reach v\},\qquad a=|R(Q)|,
+\]
+where reachability is in that instance. If a pivot $z$ satisfies $u\reach z\reach v$, route the fragment in at most two hops through this \emph{bridge}. Otherwise no path vertex is removed. Each of the $t$ pivots in $R(Q)$ reaches a suffix or is reachable from a prefix, and no other pivot affects the path. The classes therefore split $Q$ into at most $t+1$ consecutive child fragments, with one original edge per boundary. At late levels, immediately finish every child having any pivot in either list. Its entire path lies in that pivot's listed neighborhood, so its endpoints can be joined in at most $b$ hops. At most one child continues, since the empty lists specify one convex class. This rule concerns only the analysis of the route. The algorithm still processes every class.
+
+Let $a_j$ be the relative counts of the continuing children, zero in sum if the fragment finishes. To see why no extra sampling bias enters the analysis, note that the continuing fragments at the start of a level are determined before any samples of that level are drawn. Conditional on the past and $t$, we claim
+\begin{equation}\label{eq:exchange}
+ \E\left[\sum_j a_j\,\middle|\,t\right]\le\frac{2a}{t+1}.
+\end{equation}
+Every relative of a child fragment is related to some vertex of that fragment and hence lies in $R(Q)$. It is unsampled and belongs to just one class meeting the path. Convexity ensures that each class meets the path in at most one fragment, so the sum counts distinct vertices. For $t<a$, expose a uniformly random $(t+1)$-subset of $R(Q)$, omit a uniform element $w$, and use the rest as the sampled relatives. This has the law of drawing the $t$ pivots and then a uniform unsampled relative. Pivots outside $R(Q)$ can only disqualify candidates. If the exposed set includes a bridge, only the omission of a unique bridge can contribute.
+
+Otherwise consider those exposed vertices which reach the path. None is reachable from the path. At most one of these vertices can be a contributing omission. For two comparable candidates, omitting the earlier leaves it reaching the later pivot, which no path vertex does. For incomparable candidates, order them by the first path vertex they reach, breaking ties arbitrarily. If we omit the later candidate, the earlier pivot reaches every path vertex that the omitted one reaches, yet does not reach the omitted one. Thus the omitted vertex cannot share a class with any path vertex it reaches, as required to contribute. Reversing all edges gives at most one possible omission among exposed vertices reachable from the path. The probability of a contributing omission is thus at most $2/(t+1)$. Given the $t$ sampled relatives, the omitted vertex is uniform among the $a-t$ others, so multiplication by $a-t$ gives~\eqref{eq:exchange}. If $t=a$ there is a bridge.
+
+Cauchy--Schwarz and concavity give $\E[\sum_j\sqrt{a_j}\mid t]\le\sqrt{2a}$. For this analysis, a run stopping for excess sampled relatives discards all continuing fragments. One can imagine completing the sampling for that level first, then replacing its child counts by zeros on a stop. This only decreases the sums. The expected sum of $\sqrt a$ at level $i$ is at most $2^{i/2}\sqrt n$. Hence the expected total number of fragments with $a>x$, called large fragments, is at most
+\[
+ L\,2^{L/2}\sqrt{n/x}.
+\]
+Each large fragment has at most $2A+1$ continuing children, since its sampled relatives are relatives of its endpoints and a stopped run has no continuing children. The expected number of first small fragments, meaning the small root if present and the small children of large fragments, is consequently at most $1+(2A+1)L\,2^{L/2}\sqrt{n/x}$.
+
+All descendants of a small fragment are small. At each early level the expected number of continuing children of a small fragment, conditional on the past, is at most $1+xp_i$ by the bound $t+1$. At each late level it is at most one. Thus starting at any first small fragment the expected population at each subsequent level is bounded by
+\[
+ \prod_{i:p_i<1/x}(1+xp_i)\le \exp\left(\sum_{i:p_i<1/x}xp_i\right)\le e^2,
+\]
+using geometric growth before saturation. This is a conditional bound at entry to the small fragment and does not condition on future searches succeeding. Summing over first small fragments and levels, the expected total number of processed fragments is at most $n^{O(1/\log\log n)}\sqrt{n/x}$.
+
+When the run completes, charge each processed fragment for the bridge route, or for its boundary edges and children finished immediately. This costs at most $O((A+1)(1+b))$ hops per fragment. By Markov's inequality on the fragment count and the high probability of avoiding a stop, the asserted route bound holds for the chosen path with probability at least $1/2$, provided the local hopbounds are supplied. This event can be defined entirely in terms of the pivot samples, independently of how the local shortcuts are found. Take the union of $O(\log n)$ independent runs and apply a union bound over endpoint pairs and the size events. This proves the lemma.
+\end{proof}
+
+\begin{lemma}[Shallow DAGs]\label{lem:shallow}
+Let $0<\eta\le 1/4$ be the constant of Theorem~\ref{thm:seq}. In a DAG on at most $n$ vertices of input size $S$ (vertices plus edges) and hopbound at most $H$, we can add shortcuts to achieve hopbound at most
+\[
+ h=\lceil n^{1/2-\eta/16}\rceil
+\]
+with high probability for sufficiently large $n$. Work and output size are $S n^{o(1)}$ and depth is $\soft(1+H)+n^{2/5+o(1)}$ with high probability.
+\end{lemma}
+
+\begin{proof}
+We first obtain a sequential routine for a simple DAG of $q$ vertices and $e$ edges of arbitrary density. All asymptotics and failure probabilities in this routine refer to $q$.
+
+If $e\le q^{1+4\eta/3}$, replace each vertex by an inward binary tree and an outward binary tree, with an edge from the root of the former to the root of the latter. Give each incoming and outgoing edge its own leaf in the respective tree, using a single root for a tree with zero or one such edge. The new graph is a DAG of maximum total degree three and size $O(q+e)$. Every original path lifts between the inward roots of its endpoints. Apply Theorem~\ref{thm:seq}, project the new edges to the original vertices and drop loops. The projection maps walks to walks of no greater length, so shortcuts are valid and the hopbound is
+\[
+ O\left(q^{(1+4\eta/3)(1/2-\eta)}\right)=O\left(q^{1/2-\eta/3}\right).
+\]
+The time is $(q+e)^{1+o(1)}$.
+
+If $e>q^{1+4\eta/3}$, run Lemma~\ref{lem:substitution} sequentially with ambient size $q$, threshold $\lceil q^{2\eta/3}\rceil$, and exact transitive closures on the listed graphs, giving $b=1$. Write $z_j$ for their vertex counts. Repeated BFS in each graph costs in total
+\[
+ O\left(\sum_j z_j^3\right)\le O\left((\max_j z_j)^2\sum_j z_j\right)
+ =\soft(q^{1+4\eta/3})=\soft(e)
+\]
+by the size guarantees. Including the pivot work, the total time is $\soft(q+e)$ and the hopbound is $q^{1/2-\eta/3+o(1)}$. This hopbound thus suffices in both cases. The threshold balances the cost of expanding vertices in the first case against the work for transitive closures in the second.
+
+Now apply Lemma~\ref{lem:substitution} to the given shallow DAG with $x=\lceil n^{1/5}\rceil$. Run the sequential routine in parallel on the listed graphs, leaving those of fewer than $x^{1/4}$ vertices unchanged. For these small graphs the trivial hopbound suffices. For the others $n^{1/20}\le q\le \soft(x)$, so we can choose the failure exponent in $q$ for a union bound in $n$. We may take $b=x^{1/2-\eta/3+o(1)}$. The total work and output size are $S n^{o(1)}$ by the summed size guarantee. Each local sequential call takes at most $x^{2+o(1)}=n^{2/5+o(1)}$ time by simplicity. The final hopbound is at most
+\[
+ n^{o(1)}\sqrt{n/x}\,x^{1/2-\eta/3}
+ =n^{1/2-\eta/15+o(1)}\le h
+\]
+for sufficiently large $n$.
+\end{proof}
+
+\section{Lifting the bound to arbitrary digraphs}\label{sec:lift}
+We adapt the shallow-graph reduction of Haeupler, Jiang, and Saranurak~\cite{hjs}. Our shallow routine may add almost as many shortcuts as its input has edges, even on dense graphs. We use a polynomial branching factor in the ordered merges and shorten paths by a polynomial factor per epoch. This bounds the number of successive increases in graph size by a constant.
+
+\begin{lemma}[Ordered decomposition]\label{lem:ldd}
+For an integer $16\le d\le n^2$, one can order a partition of the vertices of a digraph $J$ on at most $n$ vertices and mark some of its edges so that all unmarked edges go forward or stay within a part. Vertices in each part are mutually reachable in $J$. Each edge is marked with probability $O(\log^2 n/d)$. The work is $\soft(|V(J)|+|E(J)|)$ and the depth is $\soft(d)$.
+\end{lemma}
+
+\begin{proof}
+Here is an unweighted version of the ball-cut construction in~\cite{hjs}. We only need mutual reachability in the input, so a part need not induce a strongly connected subgraph. In a current recursive instance on $q$ vertices, take $R=2^{\lfloor\log_2(d/4)\rfloor}-1$. Estimate, for every vertex, the fractions of vertices in its forward and backward radius-$R$ balls by sampling $\lceil C\log n\rceil$ independent uniform vertices with replacement and running truncated BFS in both directions from each. An estimate at most $0.6$ marks a center as light in that direction. The fraction of samples whose reverse search reaches a vertex estimates its forward ball fraction, and conversely. By Hoeffding's inequality, with high probability all estimates are within $0.05$ of the truth. Then every light ball has size at most $0.65q$, and every vertex light in neither direction has both balls larger than $q/2$.
+
+For each direction, order its light centers arbitrarily. Give each center an independent radius equal to the minimum of $\ell=\lceil C\log n\rceil$ uniform integers in $\{0,\ldots,R\}$. Form the union of the corresponding balls up to the first prefix with union size at least $q/10$, using all centers if no prefix qualifies. A qualifying union has size at most $0.75q$ on the accuracy event. Call the two resulting unions $A^-$ and $A^+$, for backward and forward balls respectively.
+
+If either union has size in $[q/10,0.8q]$, split it from its complement. Place a backward union first and mark its incoming boundary, or place a forward union last and mark its outgoing boundary. Recurse on the two induced subgraphs. If both are smaller than $q/10$, order the parts as
+\[
+ A^-,\quad V\setminus(A^-\cup A^+),\quad A^+\setminus A^-.
+\]
+Mark the incoming boundary of $A^-$ and the outgoing boundary of $A^+$. Recurse only on the two outside parts. All light centers are covered by their own balls in this case. On the accuracy event each central vertex thus has both balls larger than $q/2$, so its forward ball intersects the backward ball of every other central vertex. The implied paths have length at most $2R$ in this instance. Verify mutual reachability of the central part by two radius-$2R$ searches in opposite directions from one of its vertices in the current instance. If this check fails or neither size case applies, use singletons and mark all edges of the instance. This costs an additional $n^{-\Omega(C)}$ per edge in probability, by the estimation bound. Empty sets need no processing and a singleton terminates immediately.
+
+To bound the cut probability of $(x,y)$ for a forward union, expose radii in order. Its first ball covering $x$, if any, must fail to cover $y$ for the edge to leave the union. Whether a center is processed and $x$ is still uncovered is determined by earlier radii. If the distance from the center to $x$ is $j\le R/2$, conditional on reaching $x$ the probability its radius is exactly $j$ is
+\[
+ 1-\left(1-\frac1{R-j+1}\right)^\ell
+ \le \frac{2\ell}{R+1}.
+\]
+A larger radius covers $y$ too. For $j>R/2$, reaching $x$ has probability at most $2^{-\ell}$ per center. Summing over the mutually exclusive first coverings in the first case and over at most $n$ centers in the second gives $O(\log n/d)$, increasing $C$ as needed. Reverse the graph for the other union. This analysis applies to both unions before choosing the split, and each edge belongs to at most one instance per recursion level. The recursion has $O(\log n)$ levels.
+
+For the implementation, binary search on prefix length. A union test is a multi-source BFS with center $v$ released at time $R-R_v$ for its sampled radius $R_v$, stopping at time $R$. Process each vertex only at its earliest arrival. An earlier arrival can propagate on every remaining path at least as far as a later one. Sort release times and skip to the next release when the frontier empties, which avoids work proportional to $R$ in small instances. Each recursion level costs work linear up to logarithmic factors and $\soft(d)$ depth, since the instances are disjoint. Uniform vertex indices can be drawn by rejection with a logarithmic trial cap, treating any cap failure as an exceptional singleton split. Radii use exact binary samples since $R+1$ is a power of two.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use $h$ from Lemma~\ref{lem:shallow} and set
+\[
+ g=\lceil n^{\eta/160}\rceil,\qquad B=h+2,\qquad
+ d=\lceil C_0 gB\log^2(2n)\rceil.
+\]
+We analyze sufficiently large $n$, so that $16\le d\le n^2$. The constant $C_0$ will be chosen below. All graphs are kept simple by sorting and removing duplicate edges and loops.
+
+\paragraph{One decomposition.}
+At the start of an epoch let $J$ be the input augmented by the shortcuts of \emph{all} previous epochs. Apply Lemma~\ref{lem:ldd} to $J$. Within each part add bidirectional star edges through a representative. Form the quotient DAG of the ordered parts using the unmarked crossing edges. All reachability in this DAG lifts to reachability in $J$ for arbitrary choices of endpoints in the two parts, since any two vertices of a part can reach each other in $J$. Add a directed edge between the corresponding representatives for \emph{every} quotient edge, including the original crossing arcs as well as the shortcuts constructed below. This way each hop in the quotient costs one hop between representatives.
+
+Start with singleton groups of quotient vertices in their order. Repeatedly merge consecutive blocks of up to $g$ groups at a time, filling each block except possibly the last. A merged graph includes all quotient edges induced by its vertices and all shortcuts already constructed in the children. The order is topological even after adding shortcuts. If every child has hopbound at most $h$, then every finite distance in this merged input is at most $gh+g-1$, by splitting a path at its at most $g-1$ crossings between children. Apply Lemma~\ref{lem:shallow} with $H=g(h+1)$ to the merged graphs in parallel, starting from the singleton base case of hopbound zero. Keep the added shortcuts and lift them all. On success the root has hopbound at most $h$. Consequently any path of unmarked edges in $J$ has its endpoints joined in at most $B$ hops after this construction, by projecting to the quotient and using at most one star edge at each end. This includes paths staying in a single part.
+
+\paragraph{Epochs.}
+Conditional on $J$, a fixed path of at most $gB$ edges survives entirely unmarked with probability at least $1/2$, by the per-edge guarantee and a union bound for sufficiently large $C_0$. In each epoch use $C_1\log n$ independent decompositions of this same $J$ in parallel, and append the union of the resulting stars and lifted shortcuts at the end. Fix in advance of the epoch one shortest path for each ordered pair at distance at most $gB$ in $J$. With high probability every such path survives intact in some decomposition. Conditional on the decompositions, the fresh random choices in the merges give the required shallow guarantees with high probability. Thus all these distances fall to at most $B$.
+
+If the largest finite distance was $M$, split any shortest path into at most $\lceil M/(gB)\rceil$ pieces of at most $gB$ edges each. The new largest finite distance satisfies
+\[
+ M'\le B\lceil M/(gB)\rceil\le M/g+B.
+\]
+After $\lceil\log_g n\rceil$ epochs the bound is at most $1+B/(1-1/g)\le 3B$. Run BFS from the source for $3B$ rounds in the augmented graph.
+
+\paragraph{Resources.}
+Both the number of merge levels per decomposition and the number of epochs are $O(1/\eta)$, constants. At each merge level the groups are disjoint, and their total input size is bounded by the quotient size plus all shortcuts added so far in this decomposition. The work and output size are at most this total times $n^{o(1)}$. Filtering the quotient edges by group and forming the induced graphs uses sorting. Even with $O(\log n)$ parallel repetitions per epoch, only a constant number of successive multiplications by $n^{o(1)}$ is needed. Hence total work is $(m+n)n^{o(1)}=(m+n)^{1+o(1)}$, including the final BFS. Depth is bounded by
+\[
+ \soft\bigl(g(h+1)+n^{2/5+o(1)}\bigr)
+ \le n^{1/2-9\eta/160+o(1)}
+ = O(n^{1/2-\eta/20}).
+\]
+
+\paragraph{Probability and exactness.}
+All bounds hold with high probability. At each stage we condition on the past before making fresh samples. When a merge needs the previous hopbound guarantee, we bound the probability of the first failure. There are only polynomially many calls, and each invocation of Theorem~\ref{thm:seq} has size at least $n^{1/20}$, so we can increase fixed failure exponents to absorb the union bounds.
+
+For explicit termination safeguards we can abort the construction if a full pivot search discovers a vertex beyond its prescribed $H$ when such a bound is used, or if a sampled-relative or listed-size bound is exceeded. We can cap a sequential call on $q$ vertices at $q^3$ steps for sufficiently large $q$, since the promised time even in the dense case is at most $q^{2+o(1)}$. All these caps hold on the joint success event for suitable constants. They keep data sizes polynomial even on failures. Every shortcut is valid regardless of success, by the searches, the validity guarantee of Theorem~\ref{thm:seq}, and the mutual reachability checks. Accept the set found by the final bounded BFS only if it contains the source and no original edge leaves it. Validity shows every returned vertex is reachable and closure shows every reachable vertex is returned. On an abort or a failed check, use ordinary BFS on the input, which also suffices for the finitely many small sizes. The algorithm is always exact and uses the claimed resources with high probability.
+\end{proof}
+
+\subsection*{Algorithm summary}
+For clarity, the following lists the operations of the parallel algorithm in execution order. The path families in the proofs are never enumerated.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item Set $h,g,B,d$ as above and $J=G$. Run $\lceil\log_g n\rceil$ epochs.
+\item In each epoch run $\lceil C_1\log n\rceil$ independent copies of the following steps in parallel, reading the same $J$.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item Apply Lemma~\ref{lem:ldd}. Record the two-way stars of the parts and the arcs between representatives for all unmarked quotient edges.
+\item Merge consecutive groups of quotient vertices, up to $g$ groups at a time. At each level run Lemma~\ref{lem:shallow} on the merged DAGs in parallel. Keep each shortcut for later merges and record its lift to representatives.
+\end{enumerate}
+\item At the end of each epoch add all recorded edges to $J$ and remove duplicates.
+\item Search $J$ from $s$ to depth $3B$. Return the vertices found if they contain $s$ and are closed under all edges of $G$. On any abort or failed check use ordinary BFS in $G$.
+\end{enumerate}
+
+\clearpage
+\appendix
+\section{The grid estimate}\label{sec:triples}
+
+For completeness we prove the median bound of Sato~\cite[Proposition~6]{median}. The proof uses Sato's weighted extremum and two signs per coordinate. We give a real matrix argument for the covariance estimate, using a reflection and the trace of a product. It avoids any numerical certificate.
+
+\begin{proof}[Proof of Theorem~\ref{thm:triples}]
+Fix a nonempty 2-comparable set $S\subseteq [k]^3$, where $[k]=\{1,\ldots,k\}$. Fixing one entry of a triple orders the other two entries in exactly the same strict order. In particular no two distinct points agree in two entries. Write
+\[
+ \theta=\frac{33}{50},\qquad p=\frac1\theta,\qquad \beta=p-1=\frac{17}{33}.
+\]
+Over triples of probability vectors $u_i$ on $[k]$, maximize the continuous function
+\[
+ Z(u)=\sum_{x\in S}\prod_{i=1}^3 u_i(x_i)^\theta .
+\]
+We will prove that its maximum $Z$ is at most one. Taking uniform vectors then gives $|S|\le k^{3\theta}$.
+
+\paragraph{Consequences of an extremum.}
+Suppose $Z>1$, and use maximizing vectors to give each $x\in S$ probability $\prod_i u_i(x_i)^\theta/Z$. Denote the random point by $X$. Its $i$th marginal equals $u_i$. Indeed on the positive support of $u_i$, moving mass between two entries shows that all partial derivatives agree. The derivative at an entry $a$ is $\theta Z\Pr(X_i=a)/u_i(a)$. Summing the marginal probabilities proves the claim. No marginal is a point mass. Otherwise only one fixed-coordinate section contributes, and the other two axes each use distinct symbols on that section. Cauchy--Schwarz and $2\theta>1$ then give $Z\le 1$.
+
+For nonnegative functions $s_i$ one has
+\begin{equation}\label{eq:product}
+ \E\prod_i s_i(X_i)\le \prod_i\big(\E s_i(X_i)^p\big)^{1/p}.
+\end{equation}
+Indeed, normalize each $s_i$ to have $p$th moment one and use $u_i s_i^p$ as the new probability vectors in the maximization. The zero-norm case is immediate. The same inequality holds when each input is a word formed by independent draws of $X$, reading one coordinate across the draws. To see this, condition on all but the last draw, use~\eqref{eq:product} there and repeat for the resulting $p$-norm functions of the shorter words.
+
+\paragraph{Two signs per axis.}
+Order words lexicographically. Two different triples of words compare strictly in the same direction on at least two axes, as witnessed by their first different letter triple. For words of length $h$, split each axis just after the first word where cumulative probability reaches $1/2$. Label the two intervals by signs $B_i=-1,+1$. With $m<1$ the largest marginal atom among the three axes, each interval has probability within $m^h$ of $1/2$.
+
+Use indices modulo three. For a fixed word on axis $i$, the two other words in its section form a strictly increasing chain. Their sign pairs cannot contain both $(+1,-1)$ and $(-1,+1)$. Thus we can assign to the fixed word a sign $O_i$ equal to the first sign in the unequal pair if it occurs, choosing $+1$ if no such pair occurs. We have
+\begin{equation}\label{eq:sign}
+ O_i(B_{i+1}-B_{i-1})=1-B_{i+1}B_{i-1}.
+\end{equation}
+The state $(B_i,O_i)$ is a function of the word on the single axis $i$. Take a convergent subsequence of the laws of the six signs as $h\to\infty$, possible on this finite space. The limit satisfies~\eqref{eq:sign}, has $\E B_i=0$, and satisfies~\eqref{eq:product} for all nonnegative functions of the respective states, by continuity. We use this limit below.
+
+\paragraph{A quadratic constraint.}
+Apply~\eqref{eq:product} to $1+tY_i$ for any centered real functions $Y_i$ of their respective states and sufficiently small real $t$. The coefficient of $t^2$ on the left is $\sum_{i<j}\E Y_iY_j$, while on the right it is $(\beta/2)\sum_i\E Y_i^2$. The constant and linear coefficients agree, so
+\begin{equation}\label{eq:variance}
+ \sum_{i\ne j}\E Y_iY_j\le\beta\sum_i\E Y_i^2.
+\end{equation}
+Use $\langle z_i\rangle$ for the average over $i=1,2,3$. Set
+\[
+ C=\langle \E B_iB_{i+1}\rangle,\quad
+ D=\langle\operatorname{Cov}(O_i,O_{i+1})\rangle,\quad
+ V=\langle\operatorname{Var}(O_i)\rangle,\quad
+ F=\langle\E B_iO_i\rangle .
+\]
+We have $C\le\beta/2$ by taking $Y_i=B_i$, and $D\ge -V/2$ by nonnegativity of the variance of $\sum_i O_i$.
+
+Take $Y_i$ to be arbitrary linear combinations of $B_i$ and $O_i-\E O_i$. Order the coefficients with all $B$ coefficients first. The matrix of the right side of~\eqref{eq:variance} minus the left side is positive semidefinite. Average over the three cyclic relabelings of the indices to get another positive semidefinite matrix
+\[
+ M=\begin{pmatrix} P&R\\R^{\top}&Q\end{pmatrix}.
+\]
+The diagonal and off-diagonal entries of $P$ are $\beta,-C$, respectively, and those of $Q$ are $\beta V,-D$. The diagonal of $R$ equals $\beta F$. In row $i$ of $R$ the entries in columns $i+1$ and $i-1$ are respectively
+\[
+ -\langle\E B_j O_{j+1}\rangle,\qquad -\langle\E B_j O_{j-1}\rangle.
+\]
+Their difference is $1-C$ by~\eqref{eq:sign}. Interchanging indices two and three on both axes of each block replaces $R$ by $R^{\top}$ and preserves $P,Q$. Now exchange the two coefficient groups and negate one of them. The resulting matrix
+\[
+ M'=\begin{pmatrix} Q&-R\\-R^{\top}&P\end{pmatrix}
+\]
+is still positive semidefinite. Therefore $0\le\operatorname{tr}(MM')=2\operatorname{tr}(PQ)-2\sum_{i,j}R_{ij}^2$, by taking the trace of $M^{1/2}M'M^{1/2}$. Now $\operatorname{tr}(PQ)=3\beta^2 V+6CD$. Each row of $R$ contributes at least $\beta^2 F^2+(1-C)^2/2$ to the sum of squares, since its off-diagonal entries differ by $1-C$. Dividing the trace inequality by six gives
+\begin{equation}\label{eq:cov}
+ \frac{(1-C)^2}{2}\le\beta^2(V-F^2)+2CD .
+\end{equation}
+In particular $C>0$. Otherwise $2CD\le -CV\le -C$, forcing $(1+C^2)/2\le\beta^2<1/2$.
+
+\paragraph{An upper bound on agreement.}
+Let $u$ be the probability that all three $O_i$ agree. On this event all $B_i$ agree too, by summing~\eqref{eq:sign}. Put $e_i=\E O_i$, $f_i=\E B_iO_i$, and write $e_\times=\langle e_ie_{i+1}\rangle$, $f_\times=\langle f_if_{i+1}\rangle$. Since the three products $O_iO_{i+1}$ sum to either $3$ or $-1$,
+\[
+ D=(4u-1)/3-e_\times,\qquad e_\times\ge -(1-V)/2,\qquad f_\times\le F^2.
+\]
+The last two inequalities follow by expanding $(\sum_i e_i)^2\ge 0$ and $\sum_i(f_i-f_{i+1})^2\ge 0$.
+
+For a sign pair $s=(b,o)$ write $m_i(s)=\Pr((B_i,O_i)=s)=(1+oe_i+bof_i)/4$. Then $\sum_s m_i(s)m_{i+1}(s)=(1+e_ie_{i+1}+f_if_{i+1})/4$. Apply~\eqref{eq:product} to the three indicators of each common state. By the arithmetic--geometric mean inequality, with $a=3\theta/2=99/100$,
+\[
+ u\le\sum_s\left(\prod_i m_i(s)\right)^\theta
+ \le\left\langle\sum_s (m_i(s)m_{i+1}(s))^a\right\rangle .
+\]
+The tangent to $t^a$ at $1/16$ gives $t^a\le\gamma((1-a)/16+at)$ for $\gamma=16^{1-a}<26/25$, using $(1+1/25)^{25}>2$. Summing the four terms yields
+\[
+ 4u\le\gamma\big(1+a(e_\times+f_\times)\big).
+\]
+As $0<\gamma a/3<\beta<1$, we conclude
+\[
+ D\le\frac{\gamma-1}{3}-(1-\gamma a/3)e_\times+(\gamma a/3) f_\times
+ \le\frac1{75}+\frac{1-V}{2}+\beta F^2 .
+\]
+Combining with~\eqref{eq:cov} and $0<C\le\beta/2<\beta^2$ gives
+\[
+ \frac{(1-\beta/2)^2}{2}
+ \le \beta^2(V-F^2)+2CD
+ \le \beta^2+\beta/75 .
+\]
+Indeed $C(1-V)\le\beta^2(1-V)$ and $2C\beta F^2\le\beta^2 F^2$. The leftmost quantity exceeds the rightmost by $81/24200$ at $\beta=17/33$. This contradiction proves the bound.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{abgs} V. Ashvinkumar, A. Bernstein, M. Probst Gutenberg, and T. Saranurak. \href{https://doi.org/10.4230/LIPIcs.ICALP.2026.15}{Parallel reachability and shortest paths on non-sparse digraphs: near-linear work and sub-square-root depth}. ICALP 2026. \href{https://arxiv.org/abs/2605.03892}{Full version}, Sections 4--5.
+\bibitem{hjs} B. Haeupler, Y. Jiang, and T. Saranurak. \href{https://doi.org/10.1137/1.9781611978964.30}{Reducing shortcut and hopset constructions to shallow graphs}. SOSA 2026. \href{https://arxiv.org/abs/2508.20302}{Full version}, Section 3 and Appendix A.
+\bibitem{jls} A. Jambulapati, Y. P. Liu, and A. Sidford. \href{https://arxiv.org/abs/1905.08841}{Parallel reachability in almost linear work and square root depth}. FOCS 2019, Section 4.
+\bibitem{kp} S. Kogan and M. Parter. \href{https://arxiv.org/abs/2111.13240}{New diameter-reducing shortcuts and directed hopsets: breaking the $\sqrt n$ barrier}. SODA 2022.
+\bibitem{sato} S. Sato. \href{https://hexagonmath.org/pdf/2611.01237v4}{A constant-factor comparison for 2-comparable sets of triples and color-avoiding paths in three-colored tournaments}. Hexagon preprint 2611.01237v4, December 3, 2026, Theorem~1.
+\bibitem{median} S. Sato. \href{https://hexagonmath.org/pdf/2612.00688v1}{Monotone sections and an entropy formula for 2-comparable triples}. Hexagon preprint 2612.00688v1, December 2026, Section~3.2, Proposition~6.
+\end{thebibliography}
+\end{document}

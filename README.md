@@ -4,9 +4,9 @@
 
 **Project contributors**
 
-[Rasmus Kyng](https://rasmuskyng.com/) · [Maximilian Probst Gutenberg](https://sites.google.com/view/maximilianprobst/) · [Ioannis Dorkofikis](https://algopt.inf.ethz.ch/index.html) · [Aurelio Sulser](https://inf.ethz.ch/utils/search.MjQ3NzQ3.html) · [Gernot Zöcklein](https://gzoeck.github.io/)
+[Rasmus Kyng](https://rasmuskyng.com/) · [Maximilian Probst Gutenberg](https://sites.google.com/view/maximilianprobst/) · [Ioannis Dorkofikis](https://algopt.inf.ethz.ch/index.html) · [Aurelio Sulser](https://inf.ethz.ch/utils/search.MjQ3NzQ3.html) · [Wuwei Yuan](https://ywwywwyww.github.io/) · [Gernot Zöcklein](https://gzoeck.github.io/)
 
-> **Development history.** Astra 6.3 obtained each result presented here in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
+> **Development history.** Astra 6.3 obtained each result in sections A–I in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
 
 Each problem note states the theorem claimed in the manuscript, its hypotheses and its computational model. Each section links to the PDFs and TeX sources.
 
@@ -31,6 +31,7 @@ For **exact directed minimum-cost flow** with polynomially bounded integral data
 | [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time via a **direct reduction to $O(\log^2 m)$ maximum matching instances** on general graphs of size $O(m\log n)$ each. |
 | [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde{O}(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
 | [I · Conditional hardness of high-accuracy Fiedler vectors](laplacian-precision/README.md) | **Sparse linear systems reduce to Fiedler vectors** on connected, simple, unweighted regular graphs. A truly subquadratic vector algorithm with polylogarithmic dependence on precision gives a truly subquadratic solver for polynomially conditioned systems with $\widetilde O(n)$ nonzeros. |
+| [J · Parallel directed reachability](parallel-reachability/README.md) | Exact single-source reachability in **$(m+n)^{1+o(1)}$ work and $O(n^{1/2-\varepsilon})$ depth** with high probability for $\varepsilon=10^{-6}$, even when $m=\Theta(n)$. |
 
 Unless a statement specifies otherwise, $n$ counts vertices and $m$ counts edges or arcs. Work counts all operations, and depth measures the longest chain of dependent operations. The notation $\widetilde{O}$ suppresses polylogarithmic factors specified in each result. A bound of $m^{1+o(1)}$ allows subpolynomial overhead.
 
@@ -203,7 +204,21 @@ for inverse-polynomial $\rho$. The reduction knows $\lambda_2$ in advance. It re
 
 **Algebraic connectivity.** A separate reduction uses a scalar $\lambda_2$ estimate to decide a promised rank problem. The manuscript also gives an adaptive algorithm for estimating $\lambda_2$ on positively weighted graphs. It runs in near-linear time at inverse-polynomial accuracy when only polylogarithmically many nonzero eigenvalues lie below $2\lambda_2$, counting multiplicities.
 
+## [J · Parallel directed reachability](parallel-reachability/README.md)
+
+Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
+
+[Theorem 1](parallel-reachability/parallel-reachability-proof.pdf#page=1) · [PDF](parallel-reachability/parallel-reachability-proof.pdf) · [TeX source](parallel-reachability/parallel-reachability-proof.tex)
+
+**Exact single-source reachability takes almost-linear work and sub-square-root depth even on sparse directed graphs.** Given a source $s$, the randomized algorithm always returns exactly the vertices reachable from $s$. With high probability it uses $(m+n)^{1+o(1)}$ work and $O(n^{1/2-\varepsilon})$ depth for $\varepsilon=10^{-6}$ at every graph density.
+
+**Prior work.** [Jambulapati, Liu and Sidford](https://arxiv.org/pdf/1905.08841#page=2) achieved $n^{1/2+o(1)}$ depth with near-linear work. [Ashvinkumar et al.](https://arxiv.org/pdf/2605.03892#page=5) obtained a polynomial improvement in depth for $m\ge n^{1+\delta}$ with fixed $\delta>0$. The new bound also applies when $m=\Theta(n)$.
+
 ## Results by date added
+
+### December 18, 2026
+
+- [J · Parallel directed reachability](parallel-reachability/README.md)
 
 ### December 17, 2026
 
