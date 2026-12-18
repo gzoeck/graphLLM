@@ -12,8 +12,6 @@ Each problem note states the theorem claimed in the manuscript, its hypotheses a
 
 For **exact directed minimum-cost flow** with polynomially bounded integral data, the proposed algorithm achieves **$\widetilde{O}(\sqrt{n})$ depth at every graph density** with $\widetilde{O}(n+m)$ work. It combines a novel anchored interior-point method (IPM) for sparse graphs with an existing solver for dense graphs. A separate primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures. Exact maximum flow follows as a corollary.
 
-**[Computing a high-accuracy Fiedler vector](laplacian-precision/README.md) is at least as hard as solving a polynomially conditioned sparse linear system**, up to an arbitrarily small loss in the running-time exponent. The reduction works even on simple unweighted regular graphs whose second Laplacian eigenvalue is already known.
-
 ## Problems and main results
 
 | Problem | Main guarantee |
