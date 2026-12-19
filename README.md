@@ -12,6 +12,8 @@ Each problem note states the theorem claimed in the manuscript, its hypotheses a
 
 For **exact directed minimum-cost flow** with polynomially bounded integral data, the proposed algorithm achieves **$\widetilde{O}(\sqrt{n})$ depth at every graph density** with $\widetilde{O}(n+m)$ work. It combines a novel anchored interior-point method (IPM) for sparse graphs with an existing solver for dense graphs. A separate primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures. Exact maximum flow follows as a corollary.
 
+For **directed maximum flow with arbitrary nonnegative real capacities**, [Section K](strongly-polynomial-max-flow/README.md) proposes a deterministic, strongly polynomial algorithm that computes an exact maximum flow and a minimum cut in **$m^{1+o(1)}$ time**.
+
 ## Problems and main results
 
 | Problem | Main guarantee |
@@ -32,6 +34,7 @@ For **exact directed minimum-cost flow** with polynomially bounded integral data
 | [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde{O}(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
 | [I · Conditional hardness of high-accuracy Fiedler vectors](laplacian-precision/README.md) | **Sparse linear systems reduce to Fiedler vectors** on connected, simple, unweighted regular graphs. A truly subquadratic vector algorithm with polylogarithmic dependence on precision gives a truly subquadratic solver for polynomially conditioned systems with $\widetilde O(n)$ nonzeros. |
 | [J · Parallel directed reachability](parallel-reachability/README.md) | Exact single-source reachability in **$(m+n)^{1+o(1)}$ work and $O(n^{1/2-\varepsilon})$ depth** with high probability for $\varepsilon=10^{-6}$, even when $m=\Theta(n)$. |
+| [K · Strongly polynomial maximum flow](strongly-polynomial-max-flow/README.md) | Exact directed maximum flow and a minimum cut in **$m^{1+o(1)}$ deterministic time** for arbitrary finite nonnegative real capacities. |
 
 Unless a statement specifies otherwise, $n$ counts vertices and $m$ counts edges or arcs. Work counts all operations, and depth measures the longest chain of dependent operations. The notation $\widetilde{O}$ suppresses polylogarithmic factors specified in each result. A bound of $m^{1+o(1)}$ allows subpolynomial overhead.
 
@@ -214,7 +217,21 @@ Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
 
 **Prior work.** [Jambulapati, Liu and Sidford](https://arxiv.org/pdf/1905.08841#page=2) achieved $n^{1/2+o(1)}$ depth with near-linear work. [Ashvinkumar et al.](https://arxiv.org/pdf/2605.03892#page=5) obtained a polynomial improvement in depth for $m\ge n^{1+\delta}$ with fixed $\delta>0$. The new bound also applies when $m=\Theta(n)$.
 
+## [K · Strongly polynomial maximum flow in almost-linear time](strongly-polynomial-max-flow/README.md)
+
+[Theorem 1](strongly-polynomial-max-flow/real-capacities-standalone.pdf#page=1) · [PDF](strongly-polynomial-max-flow/real-capacities-standalone.pdf) · [TeX source](strongly-polynomial-max-flow/real-capacities-standalone.tex)
+
+**The proposed deterministic algorithm returns an exact maximum $s$–$t$ flow and a minimum cut in $m^{1+o(1)}$ operations.** The input is a list of $m$ directed arcs with arbitrary finite nonnegative real capacities. The bound is independent of the capacity magnitudes and the gaps between cut values. The algorithm uses only addition, subtraction and exact comparison on capacities.
+
+Each residual step subtracts the same amount from every surviving cut value. This preserves the differences between those values exactly, even though the interior-point method solves auxiliary problems on a bounded grid.
+
+**Prior work.** [Orlin](https://doi.org/10.1145/2488608.2488705) established a strongly polynomial $O(mn)$ time bound for general graphs. [Dadush, Orlin, Sidford and Végh, Theorem 1.4](https://arxiv.org/pdf/2510.20368#page=6) achieve $m^{1+o(1)}D$ time when the input includes a representing tree of depth $D$. The proposed bound requires no such tree.
+
 ## Results by date added
+
+### December 19, 2026
+
+- [K · Strongly polynomial maximum flow in almost-linear time](strongly-polynomial-max-flow/README.md)
 
 ### December 18, 2026
 

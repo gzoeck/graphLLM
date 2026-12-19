@@ -1,0 +1,980 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.03in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor,fancyhdr,enumitem}
+\definecolor{ink}{HTML}{124C5B}
+\usepackage[colorlinks=true,allcolors=ink]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink} Directed maximum flow with real capacities}
+\fancyhead[R]{\small Research draft}
+\fancyfoot[C]{\thepage}
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.6em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Oh}{\widetilde O}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\negp}[1]{[#1]_-}
+\allowdisplaybreaks
+\hypersetup{pdftitle={Exact maximum flow with additive capacity arithmetic},pdfauthor={Research manuscript}}
+\newcommand{\proc}[1]{\textsc{#1}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\wt}{\widetilde}
+\newcommand{\divg}{\partial}
+\usepackage{booktabs}
+\setcounter{tocdepth}{1}
+\begin{document}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\begin{center}
+{\small\bfseries\color{ink} RESEARCH MANUSCRIPT \quad / \quad PROPOSED PROOF}\\[10pt]
+{\LARGE\bfseries Exact maximum flow with additive\\[4pt] capacity arithmetic}\\[9pt]
+{\large One hierarchy for cycles, distances and affine demands}
+\end{center}
+
+\begin{abstract}
+We propose a deterministic strongly polynomial algorithm for arbitrary nonnegative real capacities. A cut identity and a comparison search allow each residual step to work on a bounded grid. Three interior-point states persist across those steps. We construct a dynamic graph hierarchy which searches for signed cycles and routes changing affine demands on the same smaller graph. Its selected edges have fixed prices and short explicit realizations in the preceding graph. Marking separators in static cluster trees permits local rerouting while changing very few projected demands. One delayed scalar per edge integrates both kinds of movement. We give the graph constructions, their update counts and the arithmetic simulation. This is a proposed new proof, without independent review or a full implementation.
+\end{abstract}
+\begin{theorem}[Proposed bound]\label{thm}
+Given an edge list of $m\ge1$ directed arcs on $n$ vertex names with arbitrary finite nonnegative real capacities and distinct vertices $s,t$, one deterministic algorithm returns an exact maximum $s$--$t$ flow and a minimum cut in $m^{1+o(1)}$ operations.
+\end{theorem}
+
+\paragraph{Model.}
+Real registers admit copying, zero, addition, subtraction and comparison. Only comparison bits pass from real registers to discrete computation. A word machine handles graph indices and bounded integer calculations. Every word operation, including work on multiword quantities, is charged. After name compression the word size is $O(\log(m+2))$ bits. Word calculations can instead use elementary bit operations with polylogarithmic overhead. Integer multiples of a real register are formed by repeated additions. No floor, nonintegral scaling, real multiplication, division, logarithm or access to an encoding is used on capacities.
+
+\paragraph{How to check the claim.}
+The proof has two parts. For each fixed integer $k$ it gives a deterministic attempt with worst-case time $m^{1+1/(10k)+o(1)}$ for all sufficiently large reduced inputs. The attempt includes the construction of its own graph subroutines. A single schedule with an exact verifier then gives the claimed exponent. The verifier and the fallback alone prove only a polynomial bound. The improvement depends on the fixed-$k$ proof. The highest-risk steps are the update count in Sections~\ref{app:spanner}--\ref{app:cost} and the interaction of delayed amounts with changes of representation in Section~\ref{meter}.
+
+\paragraph{Scope.}
+Only capacities are arbitrary reals. All prices and profits sent to the hierarchy are auxiliary numbers constructed on bounded grids. The algorithm never calls an oracle for ratios of unrestricted real edge labels. It does use an interior-point method. No claim is made here for general real-cost minimum-cost flow.
+
+\clearpage
+\begingroup\small\tableofcontents\endgroup
+
+\paragraph{Provenance.}
+The starting points are the residual framework of Dadush et al.~\cite{dosv}, the cycle approach of Chen et al.~\cite{ck,chen}, and the compression and distance methods in \cite{kmpg,boot,short}. For routing we use nested clusters as in \cite{rgh,chen}. Our path operations follow Sleator and Tarjan \cite{dt}. These are references for ideas. We do not assume an implementation of any specialized algorithm from those papers. In particular we use neither the portal update interface in \cite{chen} nor a fully dynamic neighborhood cover. This manuscript supersedes the earlier combination of the flow draft and the oracle audit for the specific algorithm presented here.
+
+\paragraph{Reading convention.}
+All polynomial and subpolynomial bounds concern the combinatorial size. The term $n^{o(1)}$ may depend on the fixed parameter in an attempt. We use sufficiently large inputs in that analysis. The final procedure includes all sizes. A displayed expression involving real capacities in an inequality need not be a computed register. Sections~\ref{design}, \ref{scale} and \ref{numbers} specify how the tests are made.
+
+\clearpage
+\section{Design and computational model}\label{design}
+The output consists of the flow per input arc and a list for the source side of a minimum cut. Vertex names can be copied and compared as input labels. Sort the endpoints together with $s,t$ by comparison in $O(m\log(m+2))$ time. Combine parallel edges by addition, deleting loops, zero arcs, arcs into $s$, arcs out of $t$ and isolates other than $s,t$. Cycle removal from a nonnegative optimum permits zero on the omitted arcs. Restore parallel flows greedily using minima and subtraction. A graph of no positive arcs is immediate. If the format requires a scan or explicit labeling of every vertex, add $O(n)$ time. The result refers to the edge-list model throughout.
+
+
+
+\subsection*{How the exponent goes to zero}
+We first give a family of candidate procedures $A_k$, with $k\ge1$ a fixed integer. Use $m,n$ for the reduced sizes in analyzing one candidate. Then $n=O(m)$ and $m\le n^2$. Round the numerical size parameter $n$ up to the next power of $2^{4000k}$, allowing equality, without adding any vertices. This is a factor bounded in terms of $k$ only. Define
+\[
+  \rho=\frac{1}{1000k},\qquad
+  \alpha=\frac{\rho}{1000}=\frac{1}{10^6 k},\qquad
+  B=n^{\rho/2},\qquad K_0=n^{45\rho} .
+\]
+The powers used in parameter tests are now dyadic. Throughout the fixed-$k$ proof, constants, thresholds for sufficiently large $n$ and rates of convergence in $o(1)$ may all depend on $k$. Write $\Oh$ for polylogarithmic overhead.
+
+\begin{lemma}[Fixed parameter bound]\label{fixed}
+For each fixed integer $k\ge1$, $A_k$ succeeds on every sufficiently large reduced input. Its running time satisfies
+\[
+   T_k(m,n) \le m n^{55\rho+45\rho+o(1)}
+       \le m^{1+1/(10k)+o(1)} .
+\]
+All attempts use the same program with integer argument $k$.
+\end{lemma}
+The second inequality uses $n=O_k(m)$. The following accounting summarizes what has to scale with $k$.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\hline
+Quantity & Fixed-$k$ bound \\ \hline
+Total active records, including repeats & $O(m)$\\
+Required profit per unit length & $n^{-10\rho}$\\
+Length budget per move & $n^{-20\rho}$\\
+Number of moves & $O_k(m n^{30\rho})$\\
+Sum of charged movement & $O_k(m n^{10\rho})$\\
+Threshold for reporting weighted changes & $n^{-45\rho}$\\
+Changes fed to data structures & $m n^{55\rho+o(1)}$ or fewer\\
+Hierarchy work per change, amortized & $K_0 n^{o(1)}$\\
+Depth of the graph recursion & $O(k)$\\ \hline
+\end{tabular}
+\end{center}
+
+\paragraph{One algorithm.}
+Try integer parameters from $\lceil\log_2(m+2)\rceil$ down to one. Give $A_k$ a budget of order $m^{1+1/k}$ elementary operations. Accept only an output passing an exact flow and cut test. If all attempts fail, solve by shortest augmenting paths. Section~\ref{uniform} proves the bound, including verification and the cost of unsuccessful attempts. For any fixed $k$ and sufficiently large size, $A_k$ finishes within budget. By that time every attempt has had a budget at most that of $A_k$. This argument avoids any simultaneous assumption on the depth and the subpolynomial factors for a growing parameter.
+
+\paragraph{Algorithmic idea.}
+In the residual network the true optimum can be arbitrarily small and two cut costs can be arbitrarily close. We retain their exact differences on the real side. We ask only for a polynomially accurate assignment at the current scale. On each closed cut the residual step subtracts exactly the same number. Large residual directions then enforce implications between cut memberships. In two steps, every arc with substantial residual capacity in both directions has its endpoints in one strongly connected component. This is the source of the linear count of active records.
+
+To find the assignment without reading the whole graph at each scale, maintain a signed flow whose lower and upper violations are at most one. Grow a multiplier on all current finite capacities, retaining the barrier state on uncapacitated arcs across calls. At the final multiplier extract a small auxiliary support. Convert its amounts into a choice of bounds and a forest of free arcs. Use only these labels to obtain a real assignment by subtree sums. Aggregate cost depends on record insertions and barrier decrease, including between scales with arbitrarily disparate magnitudes.
+
+
+\paragraph{Where the time is saved.}
+Use phases of about $M/B$ changes on a graph of size $M$. A phase can spend $M B^{O(1)}$ locally but has to send only $(M/B)n^{o(1)}$ total records and edits to smaller graphs. Otherwise repeating a polynomial overhead at each of $O(k)$ levels can destroy the exponent. Pivot distances, the cycle search, and the affine demand projection use a common set of pivots. A hierarchy of static spanning trees gives each crossing edge a price that remains valid after its endpoint pieces are split. A spanner and a separate degree argument bound the number of selected incidences that can move. Only stable graphs are passed down.
+
+A second issue is how to apply a direction without expanding long walks. The same degree argument bounds the number of higher-level records using any one edge. Local cluster trees are cut into small parts by additional pivots. We can therefore keep the exact local affine rate at each edge, and use one scalar buffer there for its integrated rate and arrivals. Cost is charged to movement at each level, and the count of levels depends only on $k$.
+
+\subsection{Allowed operations}
+Use ordinary indexed storage, copying, branching and comparison. A real capacity register allows zero, addition and subtraction. Only comparison outcomes enter control flow. No operation reads a digit of a real register. The count includes the discrete part. It suffices to simulate the latter using addition, subtraction and comparison together with ordinary pointer and control operations. If even the integer unit is not supplied in numerical registers, choose an arbitrary positive input register $U_*$ and store an integer $a$ numerically as the sum $a U_*$. The all-zero case is immediate. No decoding by division is used. Alternatively use bits represented by two control states. Keep capacity data and these integer codes logically separate.
+
+\begin{lemma}[Compilation]\label{compile}
+For signed labels of at most $L$ bits the numerical operations below cost $L^{O(1)}$ additions, subtractions, comparisons and elementary moves. In particular no primitive computes the product of two arbitrary input reals.
+\end{lemma}
+\begin{proof}
+On unsigned integer codes form the two lists $2^iU_*,2^iaU_*$ by doubling. Subtract feasible entries of the first in decreasing order from $bU_*$ while adding the corresponding entries of the second to a zero accumulator. The greedy quotient bits give $abU_*$. For division of $a$ by positive $b$, use the lists $2^i bU_*,2^iU_*$ to get quotient and remainder. Signs are separate. Bit tests use the first such decomposition, and comparisons of rational pairs use cross products with positive denominators. Integer roots with rounding can be found by bisection and integer powering with a proved bound on the lengths of all intermediate values. Logarithmic counters are made by doubling. No floating point is required. Addresses may be stored as bit lists with lookup through a binary trie costing one traversal per address bit. This also simulates ordinary finite word operations by their Boolean circuits. The circuits for the arithmetic here have schoolbook polynomial cost in $L$.
+
+Multiplying a capacity by an integer code is permitted by a different use of the same lists. Double the capacity, then add the entries indicated by the integer's bits. The result is an integer linear combination of original inputs. This procedure requires the second operand to be a discrete integer, and cannot be used for an arbitrary real times another arbitrary real.
+\end{proof}
+\paragraph{Precision discipline.}
+A sum of $s$ grid integers grows by at most $\lceil\log_2 s\rceil$ bits beyond the longest addend. Products of $a$ such factors use at most the sum of bit lengths. These elementary facts suffice only if the number of sequential products and the range of grid exponents are bounded. We establish these bounds at the points of use. No sequence of repeated arbitrary rational divisions is allowed. In particular numeric bounds on the magnitudes of the inputs alone would be insufficient.
+Throughout the proof an integer key or an address of $O_k(\log n)$ bits can use a binary trie or a balanced dictionary. A rational comparison is performed on integer codes. Numerical coefficients in the discrete computation do not multiply any input real, with the sole exception of the integer-multiple operation of Lemma~\ref{compile}. We use $\Oh$ to suppress powers of logarithms. A deterministic ordering of record IDs resolves any remaining choices.
+
+\paragraph{Why the interface matters.}
+For contrast within the ratio problem itself, consider two loops with independent positive profit and length pairs $(x,1)$ and $(1,y)$. For fixed graph size no bounded number of additive comparisons suffices even to select a loop within a fixed factor $C\ge1$ of the better ratio on all $x,y>0$. On a bounded decision tree all tests are signs of finitely many affine forms in $x,y$. Put $y=a/x$ and let $x$ tend to infinity. Every test eventually has the same sign for $a=2C$ and $a=1/(2C)$, by the first nonzero coefficient in order $x,1,y$. Yet these choices force opposite loops since the ratio of their scores is $a$. The same example uses two disjoint cycles with the profit on one edge and equal lengths along each cycle. This obstruction explains why the restriction to internally generated labels is essential.
+
+\paragraph{Order of proof.}
+Sections~\ref{scale}--\ref{progress} give the solver assuming the joint data structure in Lemma~\ref{joint}. Sections~\ref{app:integer}--\ref{meter} construct that data structure, including the distance calculations in the spanner. Section~\ref{numbers} checks all numerical ranges. Sections~\ref{time}--\ref{uniform} complete the cost, exact recovery and uniformity proofs. Appendix~\ref{app:basic} supplies the elementary routines.
+
+\section{A sequence of residual networks}\label{scale}
+Identify an $s,t$ cut with its source side. Add artificial infinite arcs from every vertex to $s$ and from $t$ to every vertex. These leave every cut value unchanged. Throughout, \emph{old} arcs have infinite capacity. Their graph $G$ on the original names grows by insertions. Work on its condensation, so each current vertex is a strongly connected component (SCC). Use $s,t$ also for their components. No old arc leaves $s$ or enters $t$ in the condensation, since the reverse direction is always available. These components are distinct as long as the optimum is finite. A cut is \emph{closed} if no old arc leaves it. Closed cuts contain whole components. We freely lift them to the original names.
+
+Finite directed capacities are separate records, called tokens. Discard loops and arcs into $s$ or out of $t$ when they arise. They do not contribute to any cut and can be given zero additional flow. A boundary token has an endpoint in $\{s,t\}$. Others are internal. For computation represent parallel old arcs by one chosen arc and keep the original records for lifting. Write $N_i$ for the network at step $i$, $G_i$ for its old graph, $\nu_i$ for its minimum cut value, and $c_i(C)$ for the cost of a closed cut. Initial finite tokens are the input arcs. The initial bound $E_1$ is their sum. Omit zero capacities. Stop with zero additional flow when no finite tokens remain.
+
+\subsection{The step contract}
+At the start of a step write $E=E_i>0$. We have $\nu_i\le E$, and finite capacities at most $\Gamma E$. Use the magnitudes
+\[
+ \Gamma=n^{50},\quad d=E n^{-120},\quad
+ r=E n^{-200},\quad g=E n^{-220}.
+\]
+We use $n^6$ as a loose upper bound on the total record count, as proved below. Call tokens with capacity at least $r$ active. Let $k_i$ be their number. Their internal endpoints, including internal ends of active boundary tokens, form the terminal set $K$. Inactive tokens are left unchanged in forming the residual. As always, they may be affected by contractions. Dropping them costs at most $n^6 r$ per closed cut.
+
+For $v\ne s,t$ let $A_v,B_v$ be the active capacities from $s$ and into $t$ respectively. Put $b_v=A_v-B_v$. Let $D$ be the active direct capacity from $s$ to $t$. Choose a nonnegative assignment $f$ on active internal and old internal arcs, respecting capacities. Write $\partial f$ for outflow minus inflow. Define
+\[
+  b'_v=b_v-(\partial f)_v,\qquad
+  J(f)= D+\sum_v A_v-\sum_v\pos{b'_v}.
+  \tag{1}\label{eq:j}
+\]
+Here $[z]_+=\max(z,0)$ and $[z]_-=\max(-z,0)$. The step solver must deliver
+\[
+                    J(f)\ \ge\ \nu_i-d.                    \tag{2}\label{eq:contract}
+\]
+An ordinary feasible flow on the active network restricted to internal arcs gives $J$ at least its value. Indeed (1) uses both boundary capacities as fully as possible for the given divergence. Conversely, send signed amounts $A_v-\pos{b'_v}$ from $s$ and $B_v-\negp{b'_v}$ to $t$, and send $D$ directly. Negative amounts use artificial return arcs. This gives a feasible flow of value $J(f)$. Thus $J(f)\le\nu_i$.
+
+In applying (1), include any touched internal vertex outside $K$ with $A_v=B_v=0$. Such a vertex may have a small divergence before normalization. Use actual old arcs. Only the normalized assignment below will be used to undo a step.
+
+\paragraph{Required normalization before updating.}
+We need a stronger mass bound for lifting. Given (2), form the signed feasible flow above on the represented arcs. If its value is negative, use the zero internal assignment instead, which has $J(0)\ge0$. Otherwise remove directed cycles, retaining its value, in near-linear time in the touched support (see Section~\ref{lift}). The acyclic remainder has no returns to $s$ or departures from $t$ and has mass at most $nE$ by path decomposition. Keep its internal assignment. Recomputing (1) can only increase the value. After normalization the divergence outside $K$ is zero because the only remaining boundary edges are active finite arcs. In particular the internal mass before rounding is now at most $nE$ in both cases. Use this after the forest computation of Lemma~\ref{support}.
+
+\subsection{Updating the network}
+For a fixed assignment replace each used internal arc of capacity $c$ and amount $z$ by residual capacities $c-z,z$ in the two directions, with $\infty-z=\infty$. Keep the old graph. Replace the active boundary tokens by the canonical pair $\pos{b'_v},\negp{b'_v}$ and remove direct active tokens. On every closed cut the new cost equals the old cost minus $J(f)$. Indeed let $X$ be the internal vertices on its source side. The internal capacity drops by $\partial f(X)$, since old arcs cannot leave the cut and reverse uses on them add to the new cut. The remaining boundary capacity at $v$ is $\pos{b'_v}$ out of $s$ and $\negp{b'_v}$ into $t$. Accordingly the total drop is
+\[
+ D+\partial f(X)+\sum_{v\notin X}(A_v-\pos{b'_v})+
+                          \sum_{v\in X}(B_v-\negp{b'_v})=J(f),
+\]
+where the two sums range over internal vertices. This holds even with negative signed boundary sends.
+
+\begin{enumerate}
+\item For each used internal arc (including an old arc), if the smaller of $z,c-z$ is less than $4d$, round to the nearer bound. Never select an infinite upper bound. Call the result $\hat f$. Compute (1) again and apply the residual update with $\hat f$. Only touched vertices need processing. The loss in $J$ is at most $8n^6d$ by the triangle inequality.
+\item Call an internal record with both residual directions at least $4d$ after this operation a \emph{split}. Leave both residual capacities in full.
+\item Set $\bar E=n^{9}d$. Promote every finite token of capacity at least $\Gamma\bar E$ to an old arc. Perform this in one batch, before contracting any new components. Contract the resulting SCCs. Discard loops and discard finite tokens into $s$ or out of $t$. Always keep old return arcs. Leave surviving boundary tokens separate.
+\item If tokens remain, let $q$ be their largest capacity. Put $B_{\rm step}=\min\{\bar E,n^6 q\}$. Take $E_{i+1}=2^j q$ for the smallest integer $j$ with $2^j q\ge B_{\rm step}$. Otherwise stop.
+\end{enumerate}
+Before rounding, the residual minimum is at most $d$. Rounding with the boundary adjustment shifts every closed cut cost by the same constant. The new minimum is at most $(1+8n^6)d\le\bar E$. Promotion preserves all minimizing cuts because the threshold exceeds that minimum. Contraction simply represents the remaining closed cuts. In particular every surviving cut has exactly the same gap (cost minus minimum) as before the step. A cut separating the endpoints of a split has gap at least $3d$, since before rounding the same split already contributed at least $4d$ to that cut's residual cost.
+
+There is a closed cut, so the next minimum is at most $B_{\rm step}$. We have $q/\Gamma\le B_{\rm step}\le n^6q$, giving $-\log_2\Gamma\le j\le 6\log_2 n$. Thus $E_{i+1}$ is represented by one actual capacity and a small exponent. Since $B_{\rm step}\le E_{i+1}<2B_{\rm step}$, we have $E_{i+1}\le n^{-110}E_i$, every survivor is at most $\Gamma E_{i+1}$, and some token is active.
+
+\begin{lemma}[Two-step comparison]\label{lem:two}
+Every $G_{i+2}$-closed cut $C$ satisfies
+$c_i(C)-\nu_i \le E_i n^{-162}$.
+\end{lemma}
+\begin{proof}
+The gap at $i+2$ is at most $n^6\Gamma E_{i+2}\le n^{-164}E_i$. The gap of this cut has been preserved exactly in both transitions.
+\end{proof}
+\paragraph{Why split endpoints merge automatically.}
+No cut closed at $i+2$ can separate a split of step $i$, by the $3d$ gap just proved. In the condensation put $t$ first and $s$ last in a topological order, as permitted by the artificial arcs. Its nonempty proper suffixes are closed cuts and distinguish every two different components. Hence the split endpoints belong to the same component by $i+2$. Only threshold promotions enter the old graph.
+
+Statements using two later steps are needed only when they exist. At most two final steps may be charged separately in amortizations.
+
+\subsection{Counting active records and implementing contractions}
+\begin{lemma}\label{lem:count}
+There are $O(m)$ old graph insertions and $\sum_i k_i=O(m)$. Apart from solving, maintaining SCCs and lifting, maintenance costs $m n^{o(1)}$.
+\end{lemma}
+\begin{proof}
+Count \emph{internal} arcs only. Until a finite internal token is split, it keeps its original capacity under rounding to a bound, possibly reversing direction. It can pass to the boundary but never return from there. After a split all descendants have endpoints guaranteed to coalesce by the end of the following step. Hence any old arc available internally for use comes from promotion of an unsplit input token or from a token already guaranteed to coalesce at the end of the current step. In the latter case its use and any further split have no surviving finite descendants. A promoted unsplit input token can be used with positive rounded amount at most twice before its endpoints coalesce. These facts bound all internal splits by $O(m+n)$. Each unsplit input lineage can initiate only one split or one promotion, and each such event creates only constantly many records in the one intervening step. Repeated splits within that step are on already merging pairs. Old arcs created at the boundary are never internal.
+
+A finite unsplit internal token can be active only a constant number of times. After first activation its fixed capacity is at least $n^{-200}E_i$, whereas the promotion threshold two transitions later is at most $n^{-170}E_i$ and three later at most $n^{-280}E_i$. The same argument works for an unchanged boundary token. Boundary records newly exposed by contraction of internal tokens number $O(m)$. In an update, group the active boundary records at a vertex. Replacing two or more by at most one decreases their count. Replacing one by a different amount or creating one from none requires nonzero internal rounded divergence. Its vertex is incident to an active internal token or an old arc carrying positive rounded flow. The total number of such incidences is $O(m)$ by the preceding counts. Direct tokens disappear on activation. This accounts for all boundary creations, changes and activations, hence also all promotions. Each new arc that is used on a contraction batch is inserted between a pair of original names from the two components, so original reachability realizes exactly the updated quotient relation. The bounds apply to prefixes by allowing the last two steps of splits to be outstanding. In particular the loose $n^6$ bounds follow directly, or one may use the first violating prefix. Since each step activates a token, termination follows.
+
+\paragraph{Prefix detail.}
+These counts can be applied before knowing the length of the run. Stop just before a first excessive record count. Through all completed transitions, count unsplit internal lineages by their original tokens. A positive residual on an old internal arc creates a split since the forward capacity is infinite. Once a pair splits, all records on the pair, even if subsequently reversed or promoted, have at most one more transition with surviving distinct endpoints. In the last two transitions one can simply count both children for each split even when the coalescence has not been used yet. This is at most a constant multiplicative increase. If a pair becomes a boundary pair, charge its exposure to the incoming internal record, and treat later replacements with the boundary accounting above. For a boundary vertex losing two or more active records at once, the total consumed is at most twice the decrease in record count. A single record replaced unchanged retains its activation history. Thus also the first allegedly excessive batch starts with $O(m+n_{\rm vert})$ actual records, where $n_{\rm vert}$ counts real vertex names after reduction, and can introduce at most a constant multiple. This is below $n^6$ for large $n$. The same argument bounds recomputed adjacency lists and the additional old copies in Section~\ref{warm} by charging them to finite activations. It does not assume any lower bound on a surviving positive real.
+
+Use a capacity-ordered dictionary for finite tokens. Enumerate active tokens, including those to be promoted after the update. Use incremental SCC maintenance (Section~\ref{time}) on original names, recording component mergers. For each batch retain the union of its mergers. Keep incidence lists of old arcs and tokens on the quotient with dictionaries for parallel classes. Move the incidences of all children except one of greatest original vertex count on a merger. Each record moves $O(\log n)$ times. When a component first joins $s$ or $t$, scan also the incidences newly acquiring that status, once per endpoint. Internalized arcs are found in the moved lists. These rules give the claimed overhead, including reporting the mergers from the SCC partition updates.
+\end{proof}
+
+\paragraph{Comparison interface.}
+A multiple $aX$ of a real register $X$ by a nonnegative $O(\log n)$-bit integer $a$ takes $O(\log n)$ additions by binary doubling. Store $E=2^j Q$ as $(Q,j)$ with $Q$ an actual real register, initially $(E_1,0)$. All threshold tests against $E$ times a power of $n$ use this procedure on the two sides after clearing denominators. This also implements the search for $j$ at each transition. The exponent is always relative to the new maximum $q$, so no long chain of rescalings occurs.
+
+For an active real capacity $u_e$ find the greatest $k_e\in\{0,\dots,n^{270}\}$ for which
+\[
+    n^{220}2^{\max(-j,0)}u_e \ \ge\ k_e 2^{\max(j,0)}Q .
+\]
+Binary search uses $O(\log^2 n)$ real operations. The capacity bound proves that the range suffices. Send only $k_e$ and the graph records to the word machine. In the analysis the rounded real capacity is $k_e g$, with $0\le u_e-k_eg<g$. The program never constructs $g$ or $k_e g$ in a real register. Write $F$ for the resulting finite cut function (in real units), without enforcing old arcs. On closed cuts,
+\[
+            c_i(C)-n^6(r+g)\le F(C)\le c_i(C).             \tag{3}\label{eq:round}
+\]
+The auxiliary capacities are the rational numbers $c_e=k_e/n^{220}$ computed from the integers, so all nonzero finite capacities belong to $[n^{-200}/2,n^{50}]$. This is an integer grid with denominator $n^{220}$.\par
+
+
+\section{Three copies of an auxiliary problem}\label{warm}
+At step $i$ write $c$ for the normalized rounded active capacities, $F$ for their arc set in this section only, $O$ for the old arcs, and $V$ for the optimum of $(O,F,c)$. The old graph includes the artificial return arcs and is acyclic after contraction. Parallel copies of old arcs are harmless. Use $\chi=\mathbf 1_s-\mathbf 1_t$. This section specifies a computation that is \emph{separate} from the actual flow returned to the outer loop.
+
+\paragraph{Auxiliary invariants.}
+Use three independent copies, serving steps by residue modulo three. On entry, after the transfer below if this is a repeated visit, the copy has a circulation $x$ on the old arcs with $1+x_e>0$. Initially use zero. Add the finite arcs with amount zero. During the step maintain variables $x,\tau,y$ satisfying
+\[
+ \partial x=y\chi,\qquad 0\le\tau\le T=n^{145},\qquad
+ y\ge\tau(V-n^{-190}),\qquad y\ge0,
+\]
+\[
+    s_e^- =1+x_e>0\quad(e\in O\cup F),\qquad
+    s_e^+=1+\tau c_e-x_e>0\quad(e\in F).
+\]
+Here $s_e^\pm$ are slacks. The scalar $\tau$ starts at zero with $y=0$. The aim is to reach $T$. We never need to know $V$. Section~\ref{direction} gives a direction that increases $\tau$ at a rate with $\Delta y/\Delta\tau\ge V-n^{-190}$, or improves a barrier while preserving $\tau,y$. All amounts are polynomially bounded. A minimum cut cannot cross any old direction. Summing the boundary slacks of this cut gives $y\le\tau V+O(n^6)$. Finite amounts are bounded by $1+\tau c_e$. Negative old amounts have magnitude at most one, and positive old amounts flow on a DAG with divergence bounded by these quantities. In particular all slacks are at most $n^{230}$ with our loose record bounds.
+
+\begin{lemma}[Recovering the step assignment]\label{support}
+At $\tau=T$ retain all active finite arcs and the old arcs with $x_e\ge n^9$. We may also retain any old arcs with $x_e\ge n^9/3$. From this support of size $a$ one can construct (2) with $\Oh(a+1)$ work. Only additions, subtractions and comparisons are needed on the real data. The total retained size is $O(m)$.
+\end{lemma}
+\begin{proof}
+\emph{1. Work on a copy of the auxiliary numbers.}
+Put $Y=y/T$. On retained edges project $x_e/T$ onto $[0,c_e]$ or $[0,\infty)$ as applicable, giving $p_e$. Regard discarded entries as zero. All this takes place on the word machine. Since each discarded amount before division is in $(-1,n^9)$, and clipping changes retained amounts by at most $1/T$,
+\[
+ \|\partial p-Y\chi\|_1\le \delta,\qquad
+ \delta=2(n^{15}+3n^6)/T,\qquad
+ Y\ge V-n^{-190}.
+\]
+Here and below $\chi=\mathbf 1_s-\mathbf 1_t$. The discarded entries need never be enumerated.
+
+\emph{2. Choose a forest using only rational data.}
+Call edges with amounts strictly between their bounds free. On any undirected cycle of free edges, push a signed circulation until an edge hits a bound. Use a sign decreasing some edge, so the step is finite. Edges at bounds remain fixed. This preserves the divergence. When the free graph is a forest, if $s,t$ are connected, push on their unique path from $s$ to $t$, in the signed sense, until a bound is hit, increasing $Y$ by the pushed amount. This is finite since an unbounded push would be a directed old path from $s$ to $t$. The resulting free forest has no tree containing both $s,t$. Denote the resulting numbers again by $p,Y$. Both inequalities above still hold.
+
+To implement cycle elimination, scan free edges, keeping a forest of processed free edges. A new edge either links trees or closes one cycle. In the latter case orient the push to decrease the new edge, query the minimum residual in the corresponding direction along the path and the new edge, then update the path and the new edge. Cut all newly tight tree edges. If the new edge remains free, link it into the resulting forest. Store the two directional residual minima with lazy signed path additions, swapping directions under path reversal. Zero edges can be removed by repeatedly finding the zero nearest one endpoint and continuing on the remaining path. Each new edge causes one path operation plus work per edge removed permanently. The dynamic trees of Appendix~\ref{app:trees} give $\Oh(a+1)$ time. All additions and minima are on the common rational grid. Intermediate amounts are polynomially bounded since the old edges lie in a DAG and finite capacities and divergences are polynomially bounded.
+
+\emph{3. Return only edge labels to the real computation.}
+The labels are zero, saturated, and free. Set fixed edges to zero or their original active capacity $u_e$, respectively. An old edge can only be fixed at zero. Root each free tree at its terminal $s$ or $t$ if present, arbitrarily otherwise. For each free edge, let $W$ be its child subtree. Choose its signed amount so that the net outflow from $W$ is zero, using the fixed edges crossing $W$. This is one signed subtree sum of the divergences of fixed edges. Compute all such values in linear time, then clip them simultaneously to their real capacity intervals. Denote the resulting assignment on all retained edges by $z$.
+
+For analysis only, compare $z$ with $Ep$. A fixed edge differs by at most $g$. As $W$ contains neither terminal, $|(\partial p)(W)|\le\delta$. The free edge is the unique free edge across this cut. Its amount before clipping thus differs from $Ep_e$ by at most $E\delta+n^6 g$. Clipping cannot increase this error since $Ep_e$ is in the true interval. Consequently
+\[
+  \|\partial z-EY\chi\|_1
+       \le E\delta+2a(E\delta+n^6g)=O(E n^{-124}),
+\]
+using $a=O(n^6)$. The products with $E$ here are comparison quantities in the proof only. This is where constructing an actual real multiple of an auxiliary amount is avoided.
+
+\emph{4. Recover the contract.}
+Take $f$ to be the internal part of $z$, aggregating parallel copies of old arcs by addition. Write $\xi=\partial z-EY\chi$. At an internal vertex $v$ let $a_v$ be the net flow from $s$ to $v$ and $b_v^{\rm out}$ the net flow from $v$ to $t$, counting returns negatively. Then $a_v\le A_v$, $b_v^{\rm out}\le B_v$, and $(\partial f)_v=a_v-b_v^{\rm out}+\xi_v$. Thus the signed source send prescribed in (1) is
+\[
+  \min\{A_v,B_v+(\partial f)_v\}\ge a_v-|\xi_v|.
+\]
+The direct net flow is at most $D$. Summing and using $\xi_s$ gives $J(f)\ge EY-\|\xi\|_1$. By (3),
+\[
+ J(f)\ \ge\ \nu_i-n^6(r+g)-E n^{-190}-O(E n^{-124})
+       \ \ge\ \nu_i-d
+\]
+for sufficiently large $n$. Normalize as in Section~\ref{scale} before rounding. The principal auxiliary copy is unchanged.
+
+\emph{5. Total size.}
+Every cut closed at $i+2$ has normalized rounded cost at most $V+2n^{-162}$ by Lemma~\ref{lem:two} and (3). Across it the sum of all incoming old lower slacks and all finite slacks in their cut directions is at most $T(2n^{-162}+n^{-190})+3n^6$. This follows by subtracting $y$ from the scaled cut capacity. A retained old arc cannot enter such a cut. As no old arc leaves it either, its endpoints coalesce by $i+2$. Indeed different components of a DAG with $t$ first and $s$ last are separated by a suffix cut. Hence every old record can be retained at most twice, apart from the final two steps. The same argument applies to the extra copies described next. Each is backed by an actual old adjacency so parallel uses can be aggregated.
+\end{proof}
+
+\subsection{Transfer at the next use}
+The state at the end of step $i$ waits until $i+3$. At that time contract it by the intervening mergers, dropping loops. Its divergence is still $y\chi$. Add missing new old arcs with amount zero. We now show how to dispose of the finite arcs so as to start the next call with a circulation. The construction keeps most old slacks \emph{exactly}.
+
+For each finite arc with still distinct endpoints select an old direction between the endpoints at $i+3$. Here is why this is available without answering any reachability queries. If either endpoint is distinguished, use the direction into $s$ or out of $t$, always represented by an artificial arc. A pair with both distinguished vertices has the direction $t\to s$. Otherwise the finite token stayed internal. A split in step $i$ or $i+1$ would already have merged it. If it stayed at a bound, its total capacity, at least $n^{-200}E_i$, exceeds the promotion threshold at the transition to $i+3$. A split in step $i+2$ would leave at least one direction with visible capacity at least half the original capacity, again enough for promotion. Follow that token's recorded history, which takes constant many transitions. An earlier promotion already supplies the arc.
+
+In the original direction put amount $x_e$ on a new parallel old copy. If the selected direction is reversed put $Tc_e-x_e$ on it instead. These two cases use precisely one of the two previous slacks. Write $b$ for the total divergence of the resulting old amounts. Across any suffix cut $C$ of the new condensation, with $c(C)$ measured on the step-$i$ normalized finite arcs, we have the exact identity
+\[
+                        b(C)=y-Tc(C).
+\]
+Indeed a finite arc leaving $C$ had to be reversed, and a finite arc entering $C$ had to be kept. The costs $c(C)$ are all within $2n^{-162}$ above $V$. Consecutive suffixes show $|b_v|\le 2Tn^{-162}$ at every internal vertex. In addition $b_t\le T(2n^{-162}+n^{-190})$ by the suffix excluding only $t$. Add a separate copy of $v\to s$ of signed amount $-b_v$ at each nonzero internal imbalance and a copy $t\to s$ of amount $-b_t$. Their slacks are at least $1/2$. Conservation now holds.
+
+This topological order is used only for proof. Compute $b$ starting from $y\chi$ and adding the divergence changes on reversed finite arcs. Thus at most $O(1+|F|)$ corrections are needed. The extra old copies ever inserted in each of the three instances total $O(m)$. The outer residual network never uses the auxiliary amounts as its own flow. It uses only the small support of Lemma~\ref{support}. For a parallel auxiliary copy, index the corresponding ordinary old adjacency on the current quotient. The artificial ones are immaterial to a nonnegative acyclic step flow. Under a contraction, use small-to-large relabeling on each copy, preserving amounts and slacks on surviving records.
+
+\section{Finding a direction without the optimum value}\label{direction}
+Recall that $\alpha=\rho/1000$. Use the decreasing convex barrier
+\[
+                    \Phi=\frac1\alpha\sum_j s_j^{-\alpha},
+\]
+where $j$ ranges over all slack coordinates. A fresh slack one costs $1/\alpha$. At transfer, each retired finite record retains at most one of its slacks. New correction slacks cost at most $2/\alpha$ each. There are $O(m)$ insertions in all copies. As long as every step decreases the barrier, $\Phi=O(m/\alpha)$ over the run and each slack is at least $n^{-10/\alpha}$ for sufficiently large $n$.
+
+At a refresh of the snapshot of the slacks maintain positive dyadic numbers $\ell_j$ within relative $n^{-40\rho}$ of $s_j^{-1}+s_j^{-1-\alpha}$ and $g_j$ within the same relative error of $s_j^{-1-\alpha}$. We allow stale snapshots as specified below. Write $w_e=\ell^-_e+\ell^+_e$, with missing terms zero. For a change $(z,\sigma)$ in $(x,\tau)$, the slack change vector $a$ has coordinates $z_e$ and $\sigma c_e-z_e$ for the applicable bounds. Write
+\[
+          P(a)=\sum_j g_j a_j,\qquad N(a)=\sum_j\ell_j|a_j|.
+\]
+We seek a direction with a computable upper bound $H\ge N(a)$ satisfying $P(a)\ge n^{-10\rho}H>0$. For all nonnegative slack changes, $P(a)\ge n^{-\rho}N(a)$. Indeed the ratio of the ideal profit and length on one coordinate is
+\[
+       \frac{s^{-1-\alpha}}{s^{-1}+s^{-1-\alpha}}
+         =\frac1{1+s^\alpha}\ge\frac1{1+n^{0.23\rho}}.
+\]
+Thus there is room for the stated approximation error, for every fixed $k$ and sufficiently large $n$. The upper slack bound $n^{230}$ is independent of $k$. The lower slack bound $n^{-10/\alpha}$ is polynomially small only with $k$ fixed. This distinction is used in the final schedule.
+
+\subsection{Two oracles}
+A pure circulation has $\sigma=0$, $\partial z=0$, profit $p^\top z$ for $p=g^--g^+$, and $N=\sum w_e|z_e|$. We need to account for the full walk used in updating the flow. Its signed vector can be much shorter after cancellations.
+
+\begin{lemma}[Joint dynamic primitive]\label{joint}
+Fix the attempt parameter $k$ of Section~\ref{design} and put $\theta=n^{-45\rho}$. Consider an undirected multigraph of size at most $M\le n^8$ with a reference orientation per edge, positive prices $w$ and signed profits $p$. Two demand vectors define the affine demand $b(D)=b_0+D b_1$. Both vectors sum to zero in each component at queries. Use dyadic labels with $O_k(\log n)$ bits and the movement precision in Section~\ref{numbers}. An elementary edit inserts or deletes an edge, changes a label by replacement, or changes the demand pair at one vertex. Queries are made after complete transactions. The following operations are deterministic.
+\begin{enumerate}
+\item Obtain a closed walk of positive profit with a price $H$ covering all traversals with multiplicity and profit per price at least $R^*/(B^2 n^{o(1)})$ where
+\[
+ R^*=\max_{\partial z=0,\ z\ne0}\frac{|p^\top z|}{\sum_e w_e |z_e|}.
+\]
+Report zero when this maximum is zero or empty.
+\item Maintain a routing $r(D)$ linear in the two demands, with $\partial r(D)=b(D)$. Evaluate its signed profit and a price $U(D)$ with
+\[
+ \sum_e w_e|r_e(D)|\le U(D)\le n^{o(1)}
+       \min_{\partial u=b(D)}\sum_e w_e|u_e|.
+\]
+\item Apply $h\ge0$ times the reported walk or routing to a signed amount vector. Report edges for refresh so that any unreported accumulated change, times the edge's price, is at most $\theta n^{o(1)}$. Permit exact point reads, and settle amounts before changing edge labels.
+\end{enumerate}
+For $Q$ edits, $J$ searches, applications and reads and weighted movement $W=\sum_{\rm walk}hH+\sum_{\rm route}hU(D)$, total time is at most
+\[
+        (M+Q+J+W/\theta)\, K_0 n^{o(1)}.
+\]
+There are $O(W/\theta)$ root threshold notifications, in addition to scheduled external changes. The horizon is polynomial as in the solver. All estimates are for fixed $k$ and do not require an oblivious update sequence.
+\end{lemma}
+
+The construction is in Sections~\ref{app:integer}--\ref{meter}. The loss $B^2n^{o(1)}=n^{\rho+o(1)}$ fits the available profit margin. In particular we need neither an exact minimum ratio nor exact normalization to a prescribed profit.
+Use this lemma on $w,p$, treating changes as deletions and insertions. A witness of ratio at least $n^{-10\rho}$ is a valid pure direction. Otherwise, for sufficiently large $n$, the approximation loss is at most $n^{2\rho}$ and every circulation $z'$ satisfies
+\[
+             |p^\top z'|\le n^{-8\rho}\sum_e w_e|z'_e| . \tag{4}
+\]
+
+For the routing operation set
+\[
+ q_e=\begin{cases}c_e& e\in F,\ \ell^+_e>\ell^-_e,\\0&\text{otherwise},\end{cases}
+ \qquad K=\sum_{e\in F} c_e\min(\ell_e^-,\ell_e^+).
+\]
+Work in the underlying undirected graph. For scalar $D$ use the demand
+$D\chi-\partial q$. A linear routing from Section~\ref{route} returns $r(D)$ implicitly with precisely this divergence. It also gives a number $U(D)$ such that
+\[
+        \sum_e w_e|r_e(D)|\le U(D)\le
+        n^{o(1)}\min_{\partial u=D\chi-\partial q}\sum_e w_e|u_e|.
+\]
+We use $z=q+r(D)$ and $\sigma=1$, so $H(D)=K+U(D)$ bounds $N$. The graph is connected as an undirected graph by the artificial arcs. We can skip a step with no finite arcs, and otherwise $K>0$.
+
+\begin{lemma}[Scale increase]\label{directionlemma}
+If (4) holds, every $0\le D\le V$ passes the test
+$P(a)\ge n^{-10\rho}H(D)$.
+\end{lemma}
+\begin{proof}
+Choose a nonnegative feasible flow $f$ of value $D$ at unit scale. Its slack changes $a^*$ at $\sigma=1$ are nonnegative. The elementary weighted median choice of $q_e$ gives
+\[
+   K\le N(a^*),\qquad \sum_e w_e|f_e-q_e|\le 2N(a^*).
+\]
+For example when $q_e=c_e$, $w_e\le 2\ell_e^+$ and $0\le f_e\le c_e$. Hence $H(D)\le n^{o(1)}N(a^*)$. The difference $z-f$ is a circulation and has $w$-length at most $U(D)+2N(a^*)$. For the fixed $k$, take $n$ large enough that both $H(D)$ and this length are at most $n^\rho N(a^*)$. The change in profit between the two candidates is $p^\top(z-f)$. Apply (4) to obtain
+\[
+ P(a)\ge (n^{-\rho}-n^{-7\rho})N(a^*)
+       \ge n^{-10\rho}H(D).
+\]
+The same choice of sufficiently large $n$ works for all edits in a run and all choices of $D$ in this interval.
+\end{proof}
+Binary search on a dyadic mesh of spacing at most $n^{-190}$ up to a bound greater than $n^{60}$. Retain a passing lower endpoint, starting at zero. If the upper bound passes use it. Every failure is above $V$, so the returned $D$ is at least $V-n^{-190}$ even if the predicate is nonmonotone above $V$. Now $\Delta y=D\Delta\tau$ preserves the required lower bound. No unknown optimum enters the test.
+
+
+\section{Progress, accuracy and changes in the data}\label{progress}
+Take $\eta=n^{-20\rho}$ and move by a dyadic multiple $h$ of the direction with
+$\eta/(2H)\le h\le\eta/H$. For a scale direction cap the move at $T-\tau$, finishing the step if capped. The slack variables have relative changes bounded by $2\eta$ on a move. While the cached slacks are within relative $O(n^{-40\rho})$ of the true ones, the error in the predicted barrier decrease $hP$ is at most
+\[
+             O(n^{-40\rho}hH)+ O((hH)^2).
+\]
+More precisely we require snapshot error $O(n^{-40\rho})$ in the slack \emph{multiplied by its cached length}, implying the relative guarantee as well. Since $\ell_j$ approximates $s_j^{-1}+s_j^{-1-\alpha}$, it dominates the magnitude of the derivative up to a constant and its square dominates $(1+\alpha)s_j^{-2-\alpha}$ up to a constant even near zero. This proves the estimate by Taylor expansion and $\sum_j(\ell_j ha_j)^2\le(hH)^2$.
+
+More explicitly the decrease for either kind of move is at least
+\[
+  hH\big(n^{-10\rho}-O(n^{-40\rho})-O(n^{-20\rho})\big)
+        \ge \tfrac12 hH n^{-10\rho}.
+\]
+Each uncapped move therefore decreases the barrier by $\Omega(n^{-30\rho})$. A capped move ends a scale, so there are $O(m)$ capped moves. The total increase from all starts and transfers is $O(m/\alpha)=O_k(m)$. Induction starting at fresh slacks thus justifies the assumed polynomial lower bound on slacks, and gives $O_k(m n^{30\rho})$ moves. Every active call terminates, since at any earlier time either a pure direction is used or Lemma~\ref{directionlemma} applies and the nonnegative barrier cannot pay for infinitely many moves. The total length budget $\sum hH$ is $O_k(m n^{10\rho})$.
+
+Refresh both slack coordinates of a record often enough that weighted error is always $O(n^{-40\rho})$ at the next query. Several independent sources of motion are metered separately. A move may cross the threshold, but the gradient is used only at its start. Set
+\[
+                  \theta=n^{-45\rho}.
+\]
+The metering construction in Section~\ref{meter} leaves at most $n^{o(1)}\theta$ in weighted error, and triggers $O(\sum hH/\theta)$ notifications on actual edge records. For a scale move the rates in the two coordinates are $q_e+r_e(D)$ and $c_e-q_e-r_e(D)$. Track the $q_e,c_e-q_e$ contributions separately by a queue of next $\tau$ thresholds. Their total charged length on this move is exactly $hK$. In particular an expensive upper slack on an edge with $q_e=c_e$ receives zero constant motion. The pure and routing contributions move the two coordinates oppositely with combined price $w_e$.
+
+For an edge refreshed at $\tau_e$, keep the actual amount $x_e^0$ then, and interpret the current amount as
+\[
+                   x_e^0+(\tau-\tau_e)q_e+Z_e
+\]
+where $Z_e$ is the total movement through the joint primitive since that refresh, including all pending amounts. Compare $(\tau-\tau_e)c_e\min(\ell_e^-,\ell_e^+)$ with $\theta$ for finite edges. Keep these next thresholds in an ordered dictionary using rational keys. Old edges have no constant term. At either notification obtain $Z_e$ exactly, reset both meters at the same time and change the gradient, price, $q_e$ and affected demands. Scheduled changes of roles follow the same rule. No clock advances during these edits. Each constant trigger consumes $\theta$ of genuine constant movement. Before an edge changes its topological role, collect its exact amount as well. At a transfer all finite records are settled before $\tau$ is reset.
+
+To read out the support in Lemma~\ref{support}, maintain a list using snapshot amounts at least $n^9/2$. It includes all required arcs. Every listed old arc has true amount at least $n^9/3$, so the same merger bound holds. Read the exact auxiliary amounts on these and the active finite records for the forest computation. These reads use the point flushes of Section~\ref{meter} without changing the cached gradients. In particular there is no $m$-cost readout at each scale.
+
+\paragraph{Induction at the lower slack bound.}
+Use the two-sided derivative accuracy at the time an edge was refreshed. For a later true slack with weighted error $\delta_0=O(n^{-40\rho})$, its relative change from the stored reference is at most $2\delta_0$, since the price includes the reciprocal. The mean-value theorem on the interval within this factor gives absolute gradient error $O(n^{-40\rho})\ell_j$. At a move the old lower bound follows from total potential so far. The coordinate step is at most $2\eta$ relative to that slack, so it remains positive. The Taylor bound uses the derivative and curvature just on this short interval. Thus the new potential still satisfies the bound, giving the lower bound anew. Insertions and transfers have separately bounded potential influx. This order avoids assuming a future slack bound in the comparison test.
+
+\section{One hierarchy for three operations}\label{app:integer}
+We now prove Lemma~\ref{joint}. The parameter $k$ remains fixed until Section~\ref{uniform}. The local size parameter is $B=n^{\rho/2}$. The hierarchy has a main chain, with one active child per nonterminal graph. That child serves both the circulation and routing tasks. Auxiliary distance instances branch off this chain only to construct sparse graphs. Distance instances in turn use smaller distance instances. We give the structural proof first, postponing the demand projection to Section~\ref{route}.
+
+\paragraph{Signed walks and distances.}
+Inside a graph write $\ell$ for positive lengths and $g$ for signed profits, initially $w,p$. Traversing an edge backward negates its profit and keeps its length. Write $g(C)$ and $\ell(C)$ for the sums on an oriented walk. Repeated vertices split a closed walk into cycles. A signed circulation can be oriented by its signs and split into positively weighted directed cycles by successive subtraction, as in Appendix~\ref{app:basic}. Thus the maximum absolute profit per length on closed walks equals $R^*$, attained by a simple cycle if positive. We use a nonnegative upper price instead of actual length when certifying a returned walk. Every upper price must pay for traversals with multiplicity before cancellation.
+
+The auxiliary task supplies distances in a graph with unit undirected edges, under changes to edges and vertices. Its estimates are upper bounds within factor $\sigma$ of true distance and infinite across components. We need to report a witnessing walk of at most the estimated number of hops only for estimates $N^{o(1)}$. This task is used inside the sparsification algorithm. Internally we also query weighted distances. All tasks return answers for the current graph, including adaptively chosen updates.
+
+\paragraph{Parameters.}
+Use the following common numbers, independent of capacity values. Here $H$ in exponents in Sections~\ref{app:integer}--\ref{app:cost} is a bit count, unrelated to the direction price.
+\[
+ \begin{split}
+ N&=n^{10},\qquad H=\log_2 N,\qquad J_0=\lceil\log_2(H+2)\rceil,\qquad
+ b=2^{\lceil H/J_0\rceil},\\
+ L&=50000k+10,\qquad Z=2^{\lceil H^{4/5}\rceil},\qquad
+ C_0=10^6(J_0+1)^6,\qquad \sigma_i=Z^{C_0^{L-i+1}}\quad(0\le i\le L).
+ \end{split}
+\]
+Here $i$ denotes depth. We will prove the distance stretch at depth $i$ at most $\sigma_i$. In local estimates $P$ denotes a factor which can grow by fixed powers or products and is bounded by $2^{H^{4/5+o(1)}}$ for fixed $k$. Such factors are $o(b)$, and $b^{O_k(1)}=n^{o(1)}$. In particular $B$ is much larger than these subpolynomial terms. Using $P$ in an estimate entails no machine instruction. All stopping thresholds are specified independently or can use a median. Section~\ref{app:cost} checks the recurrences, including the dependence on the depth of repairs.
+
+A graph has a nominal size $M\le N$ including a fixed pool of vertices and a bound on live edges. The root gets linear slack for incidence ports. A leaf has $M\le B^2$. At larger sizes start a new phase after $h=\lceil M/B\rceil$ edits. Count label changes as deletions and insertions, and allow point demand changes in this clock. Structural spanner changes internal to a phase do not advance this clock. The degree bound at depth $i$ is at most $b^{6i+2}$. Write $D_*$ for a degree bound on a compressed graph before sparsification and $D$ for the current phase input degree bound, unrelated here to the scalar demand probe. Slots without live edges may remain isolated. Use a fresh logical lifetime for an edge that vanishes and is restored.
+
+\paragraph{Degree and scaling at entry.}
+In a root instance make a path of incidence ports at each vertex, keeping a permanent anchor for its demand or distance queries. Use one port for each incidence including incidences of parallel edges. Insert and remove a port by changing constantly many links, and keep an isolated pool for fresh ports. Port links have zero profit and tiny positive length. A graph change gives constantly many elementary edits. Use deletion before insertion to respect the subcubic bound, and treat one compound change as a transaction. The unit calls of the selector use the same device at their entry. Do not expand ports again at every depth along the selected-graph chain.
+
+Let $m_0$ be a fixed positive dyadic lower bound on input lengths, including the unit case $m_0=1$, and use $m_0 N^{-20}$ for port links. At each subsequent compression multiply the current lower bound by $N^{-20}$ for new auxiliary links. Every stage maintains a graph of size at most $N$. A simple path or cycle of positive original length lifts to the port graph with at most twice its cost and unchanged profit, by traversing at most $O(N^2)$ dummy links. Take zero-length identical-endpoint paths directly. For transshipment, decompose an optimum into paths between supply and demand and remove cycles. A lift between anchors has the same factor. Conversely contraction keeps the required divergences, discards only auxiliary length and preserves profit. Thus the port graph suffices for all three tasks. All internal lengths have magnitude and reciprocal at most $2^{O_k(H)}$, as checked below. For the tree construction one may use the weaker span $2^{O(H^{5/4})}$ for sufficiently large $n$.
+
+\subsection{A deterministic tree estimate}
+We need the following elementary construction in a graph with positive lengths as above. For any nonnegative dyadic polylogarithmic-bit weights $w_e$ on edges, produce a spanning forest $T$ and a nested hierarchy of connected subtrees ending in singletons. Each edge $e=uv$ with distinct ends gets a fixed charge $a_e\ge\ell_e$ at least $\ell_e$ plus twice the tree diameter of the smallest block containing both ends. We require
+\[
+                         \sum w_e a_e\ \le\ P\sum w_e\ell_e.                 \tag{5}\label{eq:stretch}
+\]
+It takes $MP$ time.  Give loops charge $\ell_e$.
+
+Here is a construction. Choose $B_0=2^{\lceil H^{2/3}\rceil}$ and group lengths into $(B_0^{j-1},B_0^j]$. There are $s=O(1+H^{7/12})$ consecutive classes. Initially use singleton trees. In round $j$, in the graph contracted by current trees consider surviving inter-tree edges of classes at most $j$. In each nonempty class give its surviving edges normalized masses proportional to $w_e\ell_e$, mixing half with uniform mass (use uniform alone for zero total). Thus each class has total one. In this unweighted-hop graph repeatedly remove a ball of radius at most $O(B_0\log N)$ with crossing mass at most $1/B_0$ times its current incident volume (the sum of current weighted degrees). Such a radius exists since otherwise the next volume grows by a factor greater than $1+1/B_0$ at every step, from at least an inverse polynomial to at most $2s$. Ignore isolated vertices. Use BFS from any remaining nonisolated vertex, maintaining the boundary sum by scanning each admitted vertex's adjacency. At a failed radius all discovered neighbors are admitted next. At success no outside list has been scanned. Thus the work is linear per round up to dictionary and arithmetic factors. The mass surviving the round is at most $2s/B_0$ by summing the volumes of removed balls. In particular in any one class the surviving fraction of its previous $w_e\ell_e$ mass and of its edge count is at most $\theta=4s/B_0$.
+
+Join each ball by its BFS tree, using the actual edges between the previous trees. This creates the new nested blocks. After the last class repeat with the last threshold for $O(1+H/\log B_0)$ more rounds until no edges survive, by the count bound. If $d_j$ bounds a new tree diameter, then
+$d_j\le C B_0\log N\,(B_0^j+d_{j-1})$
+for an absolute $C$, continuing to increase $j$ on extra rounds. From zero initial diameter this gives $d_j\le B_0^j P$, because the number of rounds times $\log\log N$ is $O(H^{3/4})$. Charge an edge at the round its ends first meet. Compute the actual tree diameter of each new block in linear time in its size. A postorder scan keeps the two largest downward branches, allowing zero-length choices at a node. Their maximum sum over the tree is the diameter, by considering the highest vertex of each path. Use the least power of two at least the edge length plus twice this measured diameter. The rounding costs at most a factor two in the following estimates, which first bound the unrounded charges. For class $i$, edges meeting by round $i$ have charge ratio at most $1+2B_0P$. Those meeting $a>0$ rounds later have ratio at most $1+2B_0^{a+1}P$ but mass fraction at most $\theta^a$. Summing costs a further factor at most $O(s+H)(1+4s)^{O(1+H^{7/12})}=P$. This proves (5). The hierarchy has only polylogarithmically many stages. No binary branching bound is needed. For each round the old tree IDs for the original endpoints can be updated by scanning all names, and each joining edge can be recorded with the round of its first common block. The same scan bounds the preprocessing time even when many components have no remaining incident edge.
+
+\paragraph{Preserving a list of walks.}
+For a given list of positive-length walks in the initial graph, weight an edge by the sum of inverse walk lengths over all its occurrences on as yet uncovered walks. To keep denominators short round inverse lengths up to powers of two. The sum of $w_e\ell_e$ is at most twice the number of uncovered walks. By (5), at least half the walks have total charge at most $4P$ times their length. Keep their tree and repeat for uncovered walks. Equivalently use the median charge ratio as the cutoff in each run. This gives $O(\log N)$ forests for any polynomial-size list with one good forest per walk. Work is $P$ times the graph and explicit list size.
+
+\paragraph{Splitting rooted pieces.}
+In one such tree start with one center and a single connected piece. To mark a new center $x$, find the smallest hierarchy block containing it and its present center $y$. Cut a tree edge of the $x,y$ path between distinct children of that block. The two pieces have centers $x$ and $y$. We maintain that every piece meeting a block with an internal cut edge has its center in that block. For the new cut block, the two centers are in it. If other pieces already met it, connectedness implies a previous internal cut and the invariant already applied. For an older block meeting the new $x$-piece, if the old center $y$ was in that block, the path from $y$ to its point in the $x$-piece crosses the cut edge. Thus the block contains the smallest block of the cut edge, hence contains $x$. This proves the invariant also for ancestors of the new block. It follows that for an edge between different pieces, distances from the two ends to their centers plus its own length total at most $a_e$. For an edge inside one piece use the direct tree path between its endpoints instead of going via the center. Its length plus the edge length is also at most $a_e$.
+
+Before processing changes we make every piece have at most $B$ vertices. In a tree of size $q>B$, choose a vertex whose removal leaves sides of size at most $q/2$. It exists by moving toward a side of weight more than half until none exists, since no such move can backtrack. Mark it and all its tree neighbors within the piece. Adjacent centers must be separated, so all resulting pieces other than the singleton lie inside one of the sides. This takes $O(D+1)$ marks. A postorder traversal gives the side weights in linear time. Each center insertion can compute the cut by finding the tree path and inspecting the stored block identifiers along it. There are $O(M\log N/B)$ centroid operations by charging $1/B$ per member of a large piece and using halving. The initial work for these centroid operations is $O(M(D+1)P)$ using tree scans at each halving depth and scanning only the affected piece to mark a vertex. Each subsequent mark costs $O(BP)$ plus scanning its affected incidences. On deleting a tree edge mark both ends first. Thus the active pieces never use a deleted edge.
+
+\subsection{Local paths and pivots}
+At the start of a phase take the first $B$ vertices by distance from each vertex with at least $B$ in its connected component (including the vertex itself). Deterministically hit all these lists by selecting a most frequent element of still unhit lists, removing lists it hits. If $q$ lists remain, this hits at least $Bq/M$ of them. Hence $O(M\log N/B)$ pivots suffice. A heap and reverse lists pay only polylogarithmic time per incidence. The strict ball at $x$ consists of vertices at distance less than $r(x)$, the nearest pivot distance, infinite if none exists. It has size at most $B$. Include in the initial pivot set also the separators of Section~\ref{route}, computed first from the starting graph without using this hierarchy. They number $O((M/B)\operatorname{polylog} n)$ and are unnecessary in distance-only calls. If a vertex is in more than $B^2$ strict balls, make it a pivot, deleting at least $B^2$ memberships. This adds at most $M/B$ pivots. To maintain the lists when marking a pivot, visit the balls containing it, lower their radii to the stored distances and drop all members at least that far away. Precompute the paths, including a path to a nearest pivot, by truncated shortest-path searches. Break ties between initial pivots by name in a multi-source shortest-path search. Prefer older pivots in subsequent ties. For each destination use a single tree of shortest-path predecessors with distinct decreasing distances along the path. For the possible paths to a newly marked vertex one may store reversed paths from searches rooted at the sources. In the former method initialize all pivots with distance zero. The paths to and inside the strict ball have at most $B$ hops. A pivot itself uses the empty path. For small components with no pivot store the whole component's distances locally. Empty lists and isolated vertices pose no exception.
+
+On inserting or deleting an edge mark both endpoints as pivots first. A fresh vertex uses an isolated slot of the pool and becomes a pivot before gaining its first edge. A radius can only decrease. A path broken by deletion contains a newly marked endpoint strictly before the missing edge. A shorter path using an insertion would already encounter a pivot at or before that edge. Thus the current strict ball and its stored distances are obtained simply by shrinking the initial ball. The chosen pivot path stays valid unless replaced by a strictly shorter one. Old endpoints remain as isolated names after retirement. An insertion between marked vertices can be given its own direct representation. These facts hold for an arbitrary update sequence within a phase. The list of possible pivot paths at any vertex consists of its initial choice, paths to members of its initial strict ball and the empty path when marked. Maintain constant or polylogarithmic access to distances in these lists.
+
+Use the following static walk list in (5). From each $x$ take a stored shortest path to a vertex of the initial strict ball, optionally one further initial edge, and prepend and append the possible pivot paths at the two ends (in the appropriate directions). Include the empty initial segment, possible one-edge segments and the corresponding variants without a next edge. Omit zero-length walks. There are $O(M(B+2)^3(D+1))$ walks of $O(B)$ hops. If the list is empty, keep one forest using zero weights. Mark all pivots as centers in every forest after the size cuts. Other centers created for piece size control need not be pivots.
+
+
+\paragraph{A graph of pieces with fixed charges.}
+For each forest make one vertex per piece, whose image is its center. For every current edge $e=(u,v)$ make one record per forest between the corresponding pieces. For a crossing with centers $c_u,c_v$ the realizing walk is
+\[
+                        T[c_u,u]\ \cdot\ e\ \cdot\ T[v,c_v].
+\]
+The walk has at most $2B+1$ edges. Use the fixed upper charge $a_e$ of this forest as length and the actual signed sum on the walk as profit. For an internal edge, keep a loop with walk $e\cdot T[v,u]$ and the same charge rule. Its profit is identical to what a detour via the center would give. Such a loop is used only as a local cycle. If a tree edge is deleted, both its ends have first been marked as centers so that no surviving piece contains it. For an edge inserted during the phase the ends are already centers. Give it its actual price and profit and include it once per forest.
+
+Connect the copies of each pivot by a star with its first copy as hub. Give the star edges the tiny positive price just specified, zero profit and empty realization. The hub name of each pivot stays fixed. A piece split retains the ID of the old center and uses a fresh ID for the new center. All prices remain fixed through these splits. A crossing record with unchanged endpoint IDs and surviving underlying edge has an unchanged walk. Indeed a connected subtree still containing the center and the port must contain their unique old tree path. When an endpoint moves, recompute the profit from the new walk. The spanner selects using only fixed prices. It never uses a price that moves with an attachment. Only records in the stable selected graph are given to the next recursion level.
+
+For each forest take tree integrals $q(v)$ from any fixed root in the initial tree. The profit of a crossing record equals
+\[
+        g_e+q(u)-q(v)-q(c_u)+q(c_v).
+\]
+The internal loop gives $g_e+q(u)-q(v)$. Hence the replacement of a walk inside one copy by its piece records, including loops, preserves its profit whenever its endpoints are centers. The changes telescope even at internal endpoints. New edges connect centers directly and have the same property. This identity is for the proof. The actual field can always be computed by adding along the stored short path. In particular a pivot star has no profit correction.
+
+
+
+\paragraph{Packing and activation.}
+Unmarked small components of the initial graph need no large set of separate vertices in this construction. Pack their trees (those of size at most $B$ with no pivot or size split) into groups of at most $2B$ names by filling to at least $B$ before starting another. Each group initially has only loops. Separate a component by a single vertex split before marking its first pivot or modifying it. Its loops pay their own tree charges and have no connection to other components. No crossing edge or star ever uses a packed vertex. This keeps the initial vertex count $O(h(D+1)P)$ and simplifies to $O(hP)$ when $D$ is constant. A component initially of size at least $B$ is hit by the lists. We refine the size dependence on $D$ in the recursion accounting.
+
+In the small-component packing, keep unmarked initial components separate geometrically even when they share one name in the numerical graph. Each packed name has only loops. Its first activation splits out a new name, retaining an isolated placeholder if necessary. An extra copy for each forest costs a logarithmic factor. Splitting out an activated component only reassigns its old loops. The $O(BD)$ incidence bound holds for the whole pack. Once a pivot is marked it is never moved to a different center. In particular the copy of a pivot used as a star hub never changes its original name. A strict ball at a pivot is empty, and a query from a vertex to itself is answered directly. For a component smaller than $B$ that initially has no pivot, simply store the full component. The reverse lists then involve fewer than $B$ sources there. A record for a new edge is supplied in each sheet at its actual length. Its ends are centers in those sheets. A graph edge that is removed and then restored is a new record.
+
+\subsection{Why the compression works for both tasks}
+Consider a current simple path between pivots. From its first vertex $x$ take a segment up to and including the first edge with which traveled length reaches $r(x)$, using at least one edge. Repeat. An endpoint pivot guarantees the segment can be completed. Replace the prefix before the last edge by the stored shortest path. All vertices of that prefix lie in the strict ball if $r(x)>0$. At radius zero take just the next edge. For a segment of length $d'$ ending at $y$, prepend the reversed path from $x$ to its pivot and append the path from $y$ to its pivot. The resulting walk costs at most $4d'$ since $r(x)\le d'$ and $r(y)\le r(x)+d'$. It is on the static list, except that a new edge can only occur as a singleton between pivots. A nonempty strict prefix cannot touch such an endpoint, nor can its last edge be new unless starting from a pivot. The pivot paths at consecutive joins cancel. For every segment choose a forest satisfying (5)'s list guarantee. Its projection in that copy, with stars to change copies at pivots, gives a walk in the compressed graph. Remove loops for distances. The number of segments is at most the number of edges of a simple path, so star overhead is bounded by the original path length. Therefore pivot distances are preserved within $P$. For arbitrary query endpoints $x,y$, use the local exact path if $y$ is in the strict ball of $x$. Otherwise if connected, $r(x)\le d(x,y)$ and $r(y)\le 2d(x,y)$, and the two pivot paths plus a recursively estimated pivot route give an upper bound with at most a further constant factor. If a required pivot is absent the vertices are disconnected in this latter case. A pivot can be represented by its star hub.
+
+For the ratio task consider a simple cycle $C$. If its length is below the radius at its first point, the cycle lies in that point's strict ball. Otherwise partition the opened cycle by the same rule. A final short remainder from $x$ to the opening point is replaced by the local shortest path with its two pivot paths. Its length including the pivot paths is at most four times the entire cycle length by the triangle inequality from the opening point. For each replaced prefix retain as a correction the old prefix followed by the reverse of its replacement. This is in the strict ball of the segment start, and the sum of correction lengths is at most $2\ell(C)$. The projected segments, including all projected loops and copy changes, form a closed walk. Their total length is at most $P\ell(C)$. Its gradient plus those of the corrections is exactly $g(C)$ since the pivot excursions cancel, the center terms telescope within each chosen copy, and every original edge was either retained or replaced with its difference charged. A nonpivot component of infinite radius is covered by the first case.
+
+We use the elementary averaging principle that if a signed numerator is a sum of numerators whose positive denominators sum to at most $a$ times the original denominator, one summand has absolute ratio at least the original absolute ratio divided by $a$. This follows by the triangle inequality, and zero numerators with no denominator can be discarded. Thus either an internal loop or a local cycle suffices, or a comparable cycle survives in the nonloop graph. We describe below how to retain relevant cycles without enumerating every local cycle.
+
+\paragraph{Small local computations.}
+On a graph of $q$ vertices sort edges by length and join different components whenever possible. A skipped edge's ends are already joined by a tree path of edges no longer than it. Include the skipped edge and the reverse path as a fundamental cycle. Every circulation is the signed sum of these cycles with coefficients its non-tree entries, since subtraction leaves a circulation in a forest and leaf removal forces that to be zero. Thus the best listed ratio is within factor $\max(1,q)$ by averaging. This includes loops and parallel edges. A simple implementation scanning the forest for each edge suffices. Use this procedure in every current strict ball, in the tiny base instances, and cancel or ignore trivial walks. Only $O(B^2+1)$ balls can be changed by a new pivot, and every deleted or inserted edge affects only balls on the reverse lists of its ends before the operation. Recompute the affected lists directly. Store loops of the compression separately as candidates. When a piece splits recompute its affected incidences using $O(B^2(D+1)P)$ work. Candidate lists may be kept in a binary heap with pointers for deletions. A ratio compared by cross products is exact. The candidate loss $B$ enters only at the level where recursion stops. Equivalently the nonleaf recurrence for loss is $P\max\{B,\text{child loss}\}$.
+
+\section{Edge reduction and the recursive cost proof}\label{app:spanner}
+Here is a proof of the sparse embedded subgraph construction used between compression levels. We give the update analysis as well as the size argument. It follows the bootstrapping approach of \cite{boot}. Partition the nonloops into classes of lengths within a factor two using dyadic thresholds. Loops use the empty replacement. Every class is treated as unweighted. The number of classes is polylogarithmic. The subgraph keeps the fixed length and current realized profit of each record. Only lengths and identities enter path selection. A replacement for an edge is a walk between its ends in the retained subgraph. We maintain its explicit edge list. For a replacement of at most $A$ hops within a class, the weighted length is at most $2A$ times the edge length. Distances therefore lose at most $2A$ on replacing edges. For cycles, also keep the candidate consisting of each original edge followed by its reversed replacement. The replaced closed walk plus these differences has the original gradient and total length at most $(1+4A)$ times the original length. This proves the ratio guarantee and explains why we need an explicit embedding with bounded update work.
+
+\subsection{Static path selection}
+Let a request multigraph $J$ use $q$ named vertices. Each request edge has a given realization as a walk of at most $a\ge1$ hops in an ambient graph. Assume all these realizations together visit each ambient vertex at most $\Delta$ times, counting repetitions. Hence request degree is at most $2\Delta$. Use the maximum visit count obtained by one scan of the realization lists for $\Delta$, and the maximum hop count or one for $a$. Count even the sole vertex of an empty path. If there are no requests to process, return immediately. Loops have empty replacements and need no selected edge. We select $\Oh(q)$ requests to route all requests. The algorithm calls distance instances on $O(q)$ vertices with $\Oh(q)$ total insertions and deletions, but can make many more queries. The calls are on a smaller scale in the final recursion. Given estimate factor $\sigma$, let $A=\lceil 8\sigma\log_2(2N)\rceil$, increasing the absolute constant if the nominal vertex bound exceeds $N^2$. Estimates within $A$ give paths of at most $A$ actual hops, shortened to simple paths.
+
+Process pending requests in stages $i=0,1,\ldots$ with $d_i=\Delta/2^i$, using fresh empty selected and searchable graphs in each stage. Stop when $d_i<1$, then select all remaining requests directly. Maintain a load for each selected edge counting uses by routed requests in its stage. An arrival uses one of two rules.
+\begin{enumerate}
+\item Query the searchable graph for the two ends. If the estimate is at most $A$, use the returned path. Increment the used edge loads. Remove an edge from the searchable graph when its load reaches $\lceil 4A d_i\rceil$. It remains selected.
+\item Otherwise consider the ambient realization of this request. If all its vertices have at most $64(a+1)2^i$ visits by realizations of already selected requests of this stage, select the edge, use it directly, and add it to the searchable graph with load one. If the test fails defer the request to the next stage.
+\end{enumerate}
+To see the bounds, assume at most $2qd_i$ requests arrive, true initially. There are at most $q$ load removals. The current searchable graph always has fewer than $4q$ edges. Indeed each inserted edge joins points at distance greater than $A/\sigma$, so no cycle of length at most $\lfloor A/\sigma\rfloor$ is introduced. If there were $4q$ edges, removing vertices of degree less than four would leave a nonempty subgraph of minimum degree four. A breadth-first tree to depth $\lfloor\log_2(2q)\rfloor$ there would have at least three new children per nonroot vertex, or a short cycle, a contradiction. Parallel edges give a cycle of length two. The $5q$ selected requests make at most $5q(a+1)$ ambient visits. At most $q/(8\cdot2^i)$ vertices can have exceeded the test threshold. Each accounts for at most $\Delta$ deferrals, so the arrival bound holds at the next stage. The last stage with $d_i<1$ costs $O(q)$ and contributes at most $\Delta$ congestion. In every other stage the visit count of selected realizations at a vertex is at most $65(a+1)2^i$, and each is used $O(A d_i)$ times. Thus composed routes have length at most $Aa$ and congestion $O(A(a+1)\Delta\log(2\Delta))$. A path may be chosen simple after cycle removal. Total nonrecursive time is $\Oh(q+|J|(a+1)A)$ including path reports up to their additional query factor. In particular for the identity realization we get a static spanner with congestion $P$ times the maximum degree when $\sigma=P$.
+
+\subsection{Repair at a snapshot}
+Take a snapshot with a spanner, replacements of at most $a$ hops, and vertex congestion $C$. Suppose $u$ updates follow, consisting of edge insertions or deletions, isolated vertex changes, or vertex splits distributing incidences. Splits never identify vertices. Preserve the surviving selected edges with their current endpoints. Mark as touched the two ends of each deleted edge just before deletion and the pieces of each split vertex, following them through subsequent splits. At most $O(u)$ current vertices are touched. Keep new nonloops directly, and give new loops empty replacement paths. When one becomes a nonloop at a later split, the empty-path rule below applies. A new edge in a batch can be taken with its final endpoints. For each surviving old request whose path is broken, follow the initial and final surviving portions from the current ends up to the first and last breaks. The reached ends $x,y$ are touched. This also works for a former loop split apart, with empty portions. Make a request between $x,y$ realized by the reversed first portion, the surviving original edge and the reversed final portion. The length is at most $2a+1$. Congestion is $O(C+D_*)$ where $D_*$ bounds the current and snapshot input degrees. Indeed the portions are disjoint parts of each old walk except at their ends, and the middle edges are distinct original requests. A split only distributes old occurrences. Keep unbroken replacements unchanged.
+
+Run static selection on these requests. Adding the middle original edges of the selected requests suffices to realize the new routes. Concatenate the two surviving portions around each new route. Erase repeated-vertex segments with a stack and a dictionary of positions. Recompute the signed correction against the final simple replacement. Erasure cannot increase either hop count or congestion. This adds $\Oh(u)$ spanner edges, plus the new edges. New length is $O(A(a+1))$ and congestion is at most $\Oh(A(a+1)(C+D_*))$. The only old requests to inspect occur on paths through touched snapshot vertices or deleted edges, or are updated edges. Store the single vertex of every empty replacement in the inverse lists, so a former loop is detected even if no path edge broke. There are $O(u(1+C+D_*))$ of them including loops. Inverse lists of path occurrences and of incident records enumerate these. Deleted isolated names can be kept as isolated until the phase ends. The static selector needs only the touched names, so its distance instances have total size and updates $\Oh(u)$. For an initial construction use identity realizations instead, with all names.
+
+\paragraph{Organizing repairs.}
+A class on at most $q$ vertices with at most $q$ changes in a phase has an initial snapshot. Subdivide its update interval into at most $b$ consecutive equal-size subintervals recursively down to unit size (pad or round up, without creating empty intervals). At the start of each child build its snapshot by one repair from the parent snapshot using all changes since the parent's start. Include the single-update answer by one final repair if necessary. Depth is $O(J_0)$ since $q\le N^{O(1)}$. The sum of the charged batch sizes is $O((1+J_0)bq)$ by charging each parent length at a given depth to at most $b$ children. One can use the next larger power of two for $q$ and powers of two for branching. No future changes have to be known. Across a root-to-leaf chain, length stays $P$ and congestion $D_*P$ by the preceding recurrences. Each snapshot adds $\Oh(u)$ selected edges, and the total on a chain is $\Oh(q)$, summing geometrically. Thus the answer subgraph has $\Oh(q)$ edges and a total of $\Oh(bq)$ edge additions and removals, counting endpoint splits separately as split operations. There are $O((1+J_0)q)$ split operations on that class.
+
+For details on implementation, keep the current graph's original edge IDs and occurrence lists at each active snapshot. A child uses dictionaries of the differences from its parent. On a lookup inspect at most the $O(1+J_0)$ dictionaries along the chain. On returning to a parent remove just the child's changes. Forward deletions and splits of underlying names are applied to the selected edges still alive. To change from one child to another, discard the added sets of the old descendants, keep the surviving ancestor sets with \emph{current} endpoints, then add the new small sets. An older selected edge still alive was never removed below that snapshot. Reference counts suppress duplicates. A newly broken path is found by looking up the pre-batch names of the touched endpoints and their incident paths in the snapshot. These names are obtained by following split ancestry recorded in the batch, or assigning each split piece its ancestor for each live snapshot. All such paths are rechecked even if their lists of IDs survive unchanged. For ratio purposes update the corresponding cycle candidates on these same inspections. The time to change dictionaries or candidates is included in the repair cost, times polylogarithms. This implements the bounds without copying an untouched part. If the final snapshot interval ends early the same bounds hold by counting only its started children.
+
+\subsection{Controlling the degree passed to the next phase}
+We give the details of the feedback between compression and sparsification. This also specifies which changes count as one operation for the recursive calls. The input phase has maximum degree $D$. There are at most $O(\log N)$ copies. The compressed graph before edge reduction has maximum degree $D_*=O(B(D+1)\log N)$ by piece sizes and stars. Its initial vertex count and number of changes absent degree corrections are at most $h(D+1)P$. An individual new center costs one split per affected tree, an old tree-edge deletion requiring marks at its two ends. A pivot star costs $O(\log N)$ insertions. An incidence changing endpoints by a split counts as part of that split, and its fixed charge does not change. Recompute its local walk and profit. Keep formerly internal edges as local loops for purposes of this operation.
+
+Choose an advance budget $q$ for vertices and changes in all classes, including initial vertices, external changes and their splits. Take $q=\lceil h(D+1)b\rceil$. For sufficiently large $n$ initial names and external events together use at most $q/4$ by the preceding estimates. Apply the preceding construction with this quota separately to each class (a split is passed to each class). At any stable time examine degrees of selected edges across classes. Whenever a center with more than
+\[
+                         D'=b^4(D+1)
+\]
+selected incidences remains, split its piece by the weighted centroid rule using those incidences as weights at their original ports. Mark the centroid and all neighbors inside its piece as additional centers, without making them pivots. A singleton has at most $D+O(\log N)$ incidences so does not need splitting. Every resulting piece has at most half the old load, apart from the singleton centroid which has at most $D+O(\log N)$. Process these $O(D+1)$ splits together, then repair the spanners, checking again. Packed vertices have no selected nonloop edges. Degrees and violations are tracked by incidence changes, including those of the current batch.
+
+To prove termination, temporarily stop just before exceeding the budget (finish one last centroid action if necessary). Charge one unit per old selected incidence of each heavy piece. During an insertion lifetime of an incidence, its successive charges are on nested regions. The load in its new region right after a charge, counting only the old selected incidences, at most halves. New insertions can refill that region. More precisely use potential
+$\sum_z d_z\log_2(\max(1,d_z))$
+on current selected degrees. Deletions cannot increase it, an insertion adds $O(\log N)$, and refining any piece never increases it on the surviving list. A centroid action drops it by at least the old load before changes in the selected edge set, since the old ports are split into groups of at most half that size. If a selected edge is removed during the split, simply count the split first. Thus the total number of extra splits is at most
+\[
+               O((D+1)\log N)\, bq P/D'=o(q).
+\]
+The arrival budget therefore cannot be the first exceeded bound. This proves simultaneous control of size, changes and maximum degree. The potential argument includes initial selection as insertions. One can process a split action as a single batch even when it changes many incidence lists locally.
+
+Only stable selected graphs are passed to the next recursive graph. Between two such times, forward the net changes, removing changed edges first, creating new isolated names, then inserting the final edges. No intermediate degree above $D'$ is required in the child. Treat a change of the actual connector, weight, or orientation as a removal followed by a new insertion, even when endpoint IDs happen to agree. Permanent records on a given copy keep these fields fixed until their retirement. A surviving selected edge that changes a port's vertex ID can be charged to the first split of its former piece since the previous stable time. There are at most $D'$ such initially selected incidences per split. Unstable edges newly selected in the meantime are charged to the selected-set additions. Maintain a list of changed records to form these differences. Thus at most $q(b+D')P$ elementary changes are sent, including the initial graph. All local work involving a split may scan its $O(B(D+1)\log N)$ ports. This factor affects local time, not the number of recursive changes.
+
+
+\paragraph{Accounting details.}
+An initial vertex count includes isolated placeholders. In each length class the same split affects all incident edges in one operation, including the promotion of a loop to a crossing edge. Treating an internal loop by its tree path in the ratio proof is valid while its two ends remain together. Its candidate is computed with the actual tree-path profit and the fixed charge. If subsequently split, its fixed charge and original identity are retained, and its profit is recomputed. A record retaining the same ports in the same pieces keeps its walk, by uniqueness of the tree path. Ordered incidence lists on the currently selected graph report high degrees and the surviving incidences that have moved. Each scan of one small piece has local cost $O(B(D+1)P)$. No such scan is billed as that many child updates.
+
+The static selector is also used on a graph with parallel requests. The girth argument includes parallel pairs. An input self-loop needs no replacement edges. After a split, endpoints of an empty replacement may separate. The repair procedure uses the two new ends as the touched pair, with empty prefix and suffix. If a nonempty path breaks only at a split, include the two occurrences on the two sides of that split as touched, even if no path edge was deleted. For a deleted edge include both endpoints, tracking their descendants through later splits. The number of these names grows by at most two per event. A surviving selected edge keeps its identity. Its endpoints on the next level are replaced only under the stable degree rule.
+
+During the charge for a centroid operation use the pre-repair incidence list, including any stable selected edges on their way to deletion. The total positive contribution of all additions is $O(\log N)$ per added incidence. A transient degree can be as high as $D_*$, so the phase-local work is accounted at that bound. At the next depth a split may move many records that are subsequently deleted. Count a record that disappears as a deletion, a freshly added one as an insertion and a persistent one whose endpoint moves by its first split after the last stable state. Suppress intermediate changes of records which never reach the child. Incidence identifiers are fixed within a phase. These conventions allow the argument with a first overrun even when the stream is generated adaptively.
+
+\paragraph{Implementing the differences.}
+Here is a precise way of using the snapshot lists when a split changes the signed profit of many records. Keep immutable versions of the maps from a request ID to its path and from each vertex to all path occurrences, including ends and zero-hop occurrences. A binary trie on pairs of IDs supports a prefix scan of one vertex's list. Copy the nodes on the modified key paths for each new version. Endpoint versions are obtained in the same way. To form a new answer, restore the former current paths on the IDs in the discarded difference lists to the common ancestor version and install the new differences. Do this as one transaction, comparing the two live versions on the union of the logged IDs. Forward deletions are respected even when a snapshot used a now-deleted edge. New edges and changes of an old path caused by a split of a name in that path are in the touched lists. Recompute a local difference score even when its hop list has not changed if a hop was incident to such a split. Enumerating all affected paths in the old and new answer uses their congestion bounds times the number of touched names. Newly added identities used during repairs, deletions and their incidence edits are logged separately. Saving old immutable nodes instead of reclaiming them costs only the space already charged for creating them.
+
+In particular, none of this implementation passes a charged group of endpoint changes to the recursive graph as a single operation. Only the local spanner accepts vertex splits. The child sees individual edge records. In a stable state there is a second consequence of the degree bound. In one forest copy a parent edge is used as the central edge of at most one selected record. When internal to a piece it can appear on the tree attachment of only records incident to that piece. There are at most $D'$ such incidences. Stars contribute no physical step. Over the copies, at most
+\[
+                       O\big((D'+1)\log N\big)
+\]
+child path occurrences use any parent edge. We will store their inverse lists. Each individual walk is simple or empty, and each realization carries immutable parent IDs, signs and a length budget at least the sum of the prices on that list. Unselected replacement paths are needed to score local candidates only. Their congestion never enters these inverse lists.
+
+\section{Recursion, reporting and work}\label{app:cost}
+We give all recursion bounds together, since the selector itself uses smaller distance instances. An invocation is either on the main chain or an auxiliary distance invocation. All use the same compression algorithm with the same $B$. The main invocation has one persistent main child for a phase. A distance invocation has one persistent distance child. Each selector in either kind of invocation creates additional, separate distance instances for the duration of a static selection. No selector calls a distance structure on its own ambient graph.
+
+\subsection{Answering the two graph queries}
+At a leaf $M\le B^2$ recompute all distances and paths by shortest-path searches, or list the fundamental cycles above, after every update. For a larger distance instance compare the requested pair locally as above, calling the \emph{one} maintained selected-graph child for a pivot pair when necessary. Return the sum of the two endpoint distances and the child's estimate, or the local exact answer. A query uses only polylogarithmic dictionary work per depth. It does not run a new sparsification. The distance instances \emph{building} the spanner are separate smaller instances. The induction on nominal size proves existence of both types. A main instance uses distance instances for spanner construction and one ratio child on the selected graph. Its answer maximizes over the local lists, replacement differences and the child's answer. These lists are updated when the specified balls, loops or replacements change. If no nonzero numerator exists report zero.
+
+For a unit distance call, the following reporting detail keeps the many queries cheap. In this call's hierarchy a center represents the name obtained by recursively following centers, ultimately a vertex of the unit graph after suppressing ports. Each persistent selected edge has a list of the edges in the next finer graph on its realizing path, stored at creation. The list has $O(B)$ entries by the piece size bound. For reporting store a second list retaining only entries of length at least one. The other entries cannot entail a real unit hop since actual length only decreases under expansion. Likewise store filtered lists on the local shortest paths, pivot paths and leaf paths. A surviving edge's realization stays valid while its port, original edge and center survive because the pieces only split, preserving the tree path between surviving members. If an incidence changes ID, replace the selected edge. A stored list on a surviving edge does not require changes for an unrelated update. The same reasoning with marked endpoints applied to shortest paths was proved above. For lookup in a unit query, concatenate its local and recursive list references. Descend only on retained entries. At every depth there are at most the estimated length many such entries by nonincrease of total length. The cost is $\Oh(1+\text{estimate})$ with a factor $O(L)$ for the depth. Expansion gives a walk between the original names, and deleting repeated-vertex segments gives a simple path if needed. This procedure is local to the unit distance instance, so its test for unit edges never depends on the lengths of the caller. The ratio task uses a separate method of applying long walks in Section~\ref{meter}.
+
+In particular, an edge costing less than one can be skipped in such a report even if the suppressed part contains a complicated sequence of dummy moves. Its endpoints have the same unit-graph image. Store orientation and image information as positions in fixed lists. Constructing the filtered lists is part of the local preprocessing and split cost. Unit edges in the searchable graph represent requests, each costing one there, even when their realizations in a caller have many hops.
+
+The price for a local loop or replacement difference is its sum of compressed charges. Its application list is the concatenation of the current walks in the parent of those records, explicitly expanded by one level only. An internal loop uses its short edge and return path. These lists are closed in the current graph and are paid for by the prices. They have $O(BP)$ steps. Local strict-ball and leaf witnesses have at most $B^2$ steps and use their actual lengths. The winning recursive answer is kept at its own level, with its price there. Recursively expanding the record lists preserves its profit and cannot exceed its price. Thus the representation before application involves only $O(B^2P)$ entries and the level index. The analysis in Section~\ref{meter} will avoid explicitly expanding it down to the original graph.
+
+\subsection{An induction on size}
+Let the current depth be $i$. Use the actual degree allowance $D\le b^{6i+2}$, allowing constant degree at the top and at entry to each unit instance. The child bound $D'=b^4(D+1)$ fits $b^{6(i+1)+2}$. These bounds are below $B^{1/4}$ through depth $L$ for sufficiently large $n$ and fixed $k$. We prove simultaneously the size, stretch and update bounds. At the leaf no recursive call is needed. The comparison to a simple cycle there loses at most $B^2$, and distances are exact apart from a possible port expansion at entry.
+
+For one larger phase, $q=\lceil h(D+1)b\rceil$. A repair on $u$ events calls static selection on $O(u)$ touched names. Its unit graphs have $O(u)$ vertices and accepted searchable edges per stage, and use $O(u)$ changes per stage, even when they receive many more queries. Use a constant factor pool for ports, recycling detached slots. Initial selection has the same bounds with $q$ in place of $u$. In particular use actual $u$, without padding a tiny repair to $q$. The sum of the sizes and updates of these direct unit calls over all classes is $O(bqP)$ by the interval count. There are only polynomially many in $H$ length classes. The persistent child has $\Oh(q)$ live vertices and edges, since each length class contains a single snapshot chain, and the number of structural changes sent there is $q(b+D')P$ at most, by the stable degree count. These statements also hold for a partly used phase. Take an explicit nominal size
+\[
+                        M_{\rm child}=\lceil q b\rceil
+\]
+for the persistent graph, including both isolated slots and edges. This suffices for the subpolynomial overhead in size by the bounds on $P$. For a unit call on $u'$ touched names one can allocate $1000(u'+1)$ slots and edge capacity together per stage, since at most $5u'$ edges ever enter a searchable graph. The last stage with $d_i<1$ needs no searchable graph.
+
+All direct child sizes are therefore at most $M/\sqrt B$ eventually, as $h\le 2M/B$ and $b^{6L+10}=n^{o(1)}$. This size claim uses only the girth and volume bounds on each selection. To avoid any circularity, allocate the appropriate pool at invocation and stop an attempt if any advertised bound is exceeded. The induction hypothesis for the smaller unit calls gives their distance guarantee and hence the girth bound until a first possible overrun. The first-overrun argument of Section~\ref{app:spanner} then handles the number of splits. Thus no such failure occurs for sufficiently large $n$. After $L$ reductions by $\sqrt B$, $N/B^{L/2}<1$. This proves the asserted depth bound, including the calls for static selection.
+
+\paragraph{Stretch and congestion.}
+At depth $i$ use $\sigma_{i+1}$ in the selectors when a distance instance is needed. The constant for the unit ports is included at entry. For a chain of repairs of length at most $J_0+3$ up to an absolute constant, the path bound starts at $A=\lceil 8\sigma_{i+1}\log_2(2N)\rceil$ and a repair changes $a$ to at most $2a+A(2a+1)$. The congestion bound starts at $D_*\,O(A\log N)$ and a repair changes $C$ to at most
+\[
+        O\big((C+D_*+1)(A+1)(a+1)\log N\big).
+\]
+Here one can use simple old paths throughout, so that the number of paths through a vertex never exceeds a polynomial in $N$, and the load-stage logarithms are $O(H)$. Cycle erasure in a new spanner route affects only the choice of replacement. Form its signed correction using the erased route itself. This does not affect the correction identity. The logarithm of both the final length and the factor multiplying $D_*+1$ in congestion is at most
+\[
+             O\big((J_0+1)^2(\log_2\sigma_{i+1}+\log H)\big).
+\]
+The walk-list loss in (5) is at most $Z$ for sufficiently large $n$. Indeed the number of rounds is $O(1+H^{7/12}+H^{1/3})$, the per-round excess over the class growth is $O(H)$, and even including the initial factor $B_0$ and the geometric mass sum the logarithm is $o(H^{4/5})$. To transfer distances one multiplies the one-level losses, a constant for projecting the two endpoints and the bound of the persistent child. All are absorbed into $\sigma_i$ by the explicit choice of $C_0$. Thus the simultaneous induction is valid. In particular
+\[
+              \log_2\sigma_0=H^{4/5+o(1)}
+\]
+for fixed $k$, justifying every use of $P$ and its absorption into $b$. The ratio loss satisfies a maximum with the child loss, multiplied by one local factor $P$. It is at most $B^2 n^{o(1)}$ over the whole chain. A final possible factor two for ports fits this bound. This proves part 1 of Lemma~\ref{joint}.
+
+\paragraph{Numerical span for this induction.}
+Each measured tree diameter is at most $N$ times the maximum current price at the start of the phase. Rounding the sum of the edge length and twice this diameter to the next power of two at most doubles it. Every recorded insertion after the start uses its actual price. The maximum possible price bound therefore increases by at most $O(H)$ bits per level. The minimum positive price bound decreases by $20H$ bits per level. The resulting bit span is $O_k(H)$ and hence within the wider span assumed for (5). Upper signed profits are sums of at most $2B+1$ lower profits. Their denominator stays fixed and their numerator bit length grows by at most $O(H)$ per level. A rebuild starts again from its current input prices. This proves the numerical estimates used in the induction. No estimate relies on an original real-capacity ratio.
+
+\subsection{Charging local work and recursive volume}
+Let the volume of an invocation mean its nominal size plus its number of elementary edits, excluding queries. The demand changes sent to the child will be bounded by $hP$ per phase in Section~\ref{route}. Including those, the sum of volumes of the direct children of one phase is at most
+\[
+                         h b^{20L+50} .                         \tag{6}
+\]
+Indeed add $O(bqP)$ and $q(b+D')P$ and $qb+hP$, then substitute the displayed degree bounds. Selector queries are paid for locally. Their recursive descent uses only one maintained distance answer at each depth. A reported path is requested only when the estimate is at most $A$, costing $P$ in total using the filtered lists. Maintaining the child structures themselves is charged by (6).
+
+Here are generous local bounds per phase, excluding the volumes in (6).
+\begin{itemize}
+\item All strict-ball searches and possible pivot lists can be built by $M$ truncated searches of $O(B(D+1))$ scanned incidences each, plus a multi-source search. The static walk list has $O(M(B+2)^4(D+1))$ entries counting all steps. Greedy tree selection takes a logarithmic number of scans and constructions, each with a $P$ overhead.
+\item A changed endpoint affects at most $B^2+1$ strict balls after initial marking. Each such ball has at most $B$ vertices and $BD$ incidences. Scanning the forest afresh per edge and copying every resulting cycle is bounded by the cube of this local size. Rebuild local candidates only for affected balls. Use a dictionary of edge occurrences and a heap of candidates with handles.
+\item Centroid operations at initialization use tree scans at halving depths. Later splits need only scan $O(B(D+1)\log N)$ incidences or vertices per name. For repairs the number of touched names, including initial scans of names, is at most $O(bqP)$. A touched name requires scanning at most $O((D_*+1)P)$ path occurrences and incidences, with $D_*=O(B(D+1)\log N)$. Each edited path has $P$ hops. Recomputing realizations, filtered lists and exact scores costs at most $O((B+1)P)$ per affected hop. Actual changes from all these operations can be buffered with dictionaries keyed by record ID. The selectors spend local work proportional to these same lists times $P$, including all distance queries.
+\item At a leaf explicit all-pairs paths, sorted-edge fundamental cycles and the local routing below cost at most $O((M+1)^5P)$ per operation or construction. Store all query answers needed for the current graph. Storage initialization, clearing and all path copying can be charged to the entries actually created. No call scans the global pool.
+\end{itemize}
+In particular the sum, also allowing the local routing in Section~\ref{route}, is at most $M B^{40}P$ per nonterminal phase and $B^{40}P$ per leaf edit or initialization. This counts structural calculations and the number of local records that need to be created, updated or retired. We charge their delayed amounts separately in Section~\ref{meter}.
+
+An invocation with $U$ changes has at most $1+UB/M$ phases. Applying (6) gives at most $O((M+U)b^{20L+50})$ child volume \emph{over the invocation}. The sum of volumes through all depths is at most $(M_{\rm root}+Q)n^{o(1)}$, since $L$ is fixed. The $B$ paid for rebuilding locally never multiplies into that recurrence. Thus the total structural work and number of scalar and path-record edits, including ordinary queries from the external user of the structure, are bounded by
+\[
+                 (M_{\rm root}+Q+J)\,B^{41}n^{o(1)}.              \tag{7}
+\]
+This deliberately loose inequality will still leave room to process actual movements.
+
+\section{Affine demands on the same hierarchy}\label{route}
+Only the main chain needs this construction. We use the pivot hubs from Section~\ref{app:integer} as terminals. Every nonleaf phase maintains an explicit local affine rate on each edge. The residual demand passes to the selected graph at its hubs. We prove that a single additional pivot can require many changes to local paths but only polylogarithmically many changes to the projected demand. This is the reason the local cost in (7) need not be paid at every descendant for each of those paths.
+
+\subsection{The initial clusters and separators}
+Take the graph at the beginning of a phase, including the isolated names in its pool. For this static calculation only, scale by the reciprocal of the fixed lower length bound so all lengths are at least one. Return all costs to common units. The number of scales below is $O_k(\log n)$ since price span is polynomial for fixed $k$. We use clusters from a static cover. There is no operation on a dynamic cover.
+At each scale $R$ of a fixed undirected graph build clusters of intrinsic diameter $O(R\log n)$, with a rooted shortest-path tree of that diameter up to a constant, covering the $R$-ball of every vertex. Membership including tree vertices is $O(\log n)$ per scale. Here is a direct construction. In a pass start with the whole graph and a set of still uncovered targets. Pick a remaining target as center. Grow a ball in the current induced graph in increments of $2R$ until its expansion by a further $2R$ multiplies the product of target count and volume by at most four. Volume is the sum of one plus original degree. This takes $O(\log n)$ increments. If the inner radius is $r$, record the ball of radius $r+R$ as a cluster. Remove this cluster from the current graph, and set aside all targets within $r+2R$ for this pass. Targets within $r$ are now covered. Every remaining target still has its original $R$-ball in the induced graph. A path of length at most $R$ meeting the removed ball would have put it in the set-aside ball. At least a quarter of the pass's targets are covered. The clusters of the pass are disjoint. Use $O(\log n)$ passes. Truncated Dijkstra searches, even repeated from scratch at the increments, cost near-linear time by the volume test. Store distances to the cluster complement by multi-source search inside each cluster starting from boundary edges.
+
+Take $R_1=1$ and $R_{j+1}=P_0 R_j$ with $P_0$ the next binary power at least $10^6(\log_2 N+1)^2$, so that a cluster at scale $j$ has diameter at most $R_{j+1}/100$. Take the first such scale $R_{\max}$ above $N$ times the maximum initial rescaled edge length (use one if empty) and use the entire connected component there, with an ordinary shortest-path tree. If the complement is unreachable the truncated distance is the scale. At level zero use singletons. At level $j$ assign each source vertex $u$ a probability vector on clusters $C$ by normalizing
+\[
+       \pos{\min(R_j,\operatorname{dist}(u,\overline C))-R_j/3}.
+\]
+Weights vanish off the cluster. The denominator is at least $2R_j/3$. Thus the $\ell_1$ difference of the distributions at adjacent $u,v$ of edge length $d$ is $O(\log n)d/R_j$. The vector may be rounded to a common fine dyadic grid, distributing leftover units on its positive support. Use mesh $n^{-10}/(4R_{\max}^2)$, so rounding error per coordinate is less than $1/R_{\max}^2$ and less than $n^{-10}$. This preserves the estimate since $d\ge1$. Any supported cluster at the next level contains the entire preceding supported cluster of the same vertex.
+
+
+\paragraph{Outdegree of the nesting relation.}
+Write $\pi_j^u(C)$ for these probabilities. The choices at level zero consist of the unit mass at $\{u\}$. Precompute the set of pairs $(C,C')$ with some $u$ having $\pi_{j-1}^u(C)\pi_j^u(C')>0$, calling the pairs links. Each source is involved in only polylogarithmically many links, so enumeration costs $\Oh(M)$. For such a pair, $C\subseteq C'$ because $C$ has diameter less than $R_j/100$, contains $u$, and $C'$ contains the $R_j/3$-ball about $u$ (the singleton case is immediate). In particular every successor of $C$ contains any one chosen vertex of $C$. Hence the number of outgoing links of \emph{every} cluster is $O(\log n)$, even when the cluster has many incoming links.
+
+The local ball search is bounded because the product grows from at least one to at most the number of vertices times the total volume. Both factors are monotone, so at the stopping test the searched volume is at most four times the removed volume, and at least one quarter of the set-aside targets are credited. A truncated search need scan only the incidences of extracted vertices through the given radius. The probability bound follows since each unnormalized coordinate is 1-Lipschitz in the source and only $O(\log n)$ coordinates are present at either endpoint. Normalization changes the $\ell_1$ bound by at most twice the reciprocal of the smaller normalizing sum, by adding and subtracting one vector divided by the other sum. To round, take floors in units of a dyadic mesh strictly finer than the two indicated errors, then add a single unit to each of as many positive entries as necessary. This need only preserve containment of the support in the original positive support.
+
+\paragraph{Additional initial pivots.}
+These clusters are built before any call to compression in the phase. In each positive-level cluster tree mark vertices so that removing them leaves components of fewer than $B$ vertices. A postorder traversal passes up the number of still unmarked connected vertices in the descendant part. If the count including the present vertex reaches $B$, mark this vertex and pass up zero. At each mark charge the disjoint set of at least $B$ vertices which then cease being counted. Use the union of all marks, projected to the phase input, as additional initial pivots in Section~\ref{app:integer}. Their number is $O((M/B)\operatorname{polylog} n)$ by total cluster membership. Thus in \emph{every} cluster tree the components after removal of all pivots have size below $B$, a property preserved as more pivots are added. In particular any cluster initially without a pivot has size below $B$. At a leaf skip these marks and the entire pivot procedure, use all clusters unmarked and rebuild after each edit. Leaf paths have at most $B^2$ edges.
+
+\subsection{An exact linear description}
+Within a nonleaf phase call the current pivots portals for the local routing. These are precisely the initially selected pivots, including the additional ones above, and all later edit endpoints. Centers used solely for splitting are not portals. Write $S$ for the portals. A positive-level cluster with a portal is marked. Choose one of its portals permanently as its first portal at the time it first has one. Level-zero singletons count as unmarked even at a portal.
+The following unit routing describes a deterministic linear map by taking the exact expectation. Choose a cluster at each level independently according to the source $u$'s probabilities. Start at $u$. On entering an unmarked cluster, go from the preceding cluster's original center to its own original center along its tree. On entering the first marked cluster, walk toward its first portal on its tree and stop at the first portal encountered, including at the start. Project the residual unit to this portal. A source already at a portal therefore has zero local flow. On a component with no portal, stop at its final original center. Such a component has no incident graph edits, so at query time its total demand is zero and there is no residual demand to project.
+
+All walks use only unchanged phase-start edges. A cluster containing a changed edge is marked. In a marked cluster any walk that tried to cross that edge would already have stopped at its first endpoint. This also proves the assertion for an inserted edge which is subsequently changed, since the static walks never use an edge absent in the initial graph. At query time the demand minus the divergence of the local routing is supported on $S$.
+
+\paragraph{Exact link formula.}
+Let $B_u(D)=b_0(u)+D b_1(u)$. For a link from level $j-1$ to $j$, store the raw coefficient
+\[
+       L_{CC'}(D)=\sum_u B_u(D)\pi_{j-1}^u(C)\pi_j^u(C').
+\]
+Its active rate is
+\[
+        a_{CC'}(D)={\bf1}_{C\ {\rm unmarked}} L_{CC'}(D).         \tag{8}\label{eq:links}
+\]
+Indeed a supported unmarked $C$ contains all preceding supported clusters of that source, so none of them could have stopped the walk. If $C$ is marked the walk cannot leave $C$. This proves the formula with no product over the earlier levels. Each link always starts at the original center of $C$ and follows the prescription for $C'$. Its destination and path are independent of which source contributed to it. One may implement the entire map using just the pairs of intercepts and slopes in (8).
+
+Charge each active link its absolute aggregate rate times a fixed bound $D_j=O(R_j\log n)$ on its destination tree diameter. For example, take the next binary power at least the maximum of $R_j$ and twice the largest root-to-vertex distance in any cluster tree of the scale. Convert this bound back to the original length units. Call the sum $U_{\rm loc}(D)$. It pays for the net edge flow on all local trees before any cancellation between different trees.
+
+\begin{lemma}[Local cost]\label{local}
+For any portal set as above, $U_{\rm loc}$ is at most $\operatorname{polylog}(n)$ times the current minimum undirected transshipment cost.
+\end{lemma}
+\begin{proof}
+It suffices by linearity and the triangle inequality to bound the link norm on unit demands at the ends $u,v$ of a current edge of length $d$. For a newly inserted or changed edge both ends are portals, so only level-one links are charged, at most $2D_1=O(\log n)d$. For an unchanged edge the same bound holds at level one. At level $j\ge2$ the absolute link sum is bounded by
+\[
+ \|\pi_{j-1}^u\otimes\pi_j^u-\pi_{j-1}^v\otimes\pi_j^v\|_1
+ \le \|\pi_{j-1}^u-\pi_{j-1}^v\|_1+\|\pi_j^u-\pi_j^v\|_1
+ \le O(\log n)d/R_{j-1}.
+\]
+The indicator in (8) just deletes coordinates of this difference. Multiplying by $D_j$ costs $O(P_0\log^2 n)d$ per level. There are $O_k(\log n)$ levels. Decompose an optimum flow into its signed edge contributions to the demand to conclude.
+\end{proof}
+
+\subsection{Keeping the projection current}
+\begin{lemma}[Few projected changes]\label{few}
+In a nonleaf phase a demand edit or one new portal costs at most $B^2 P$ local work up to an absolute factor and changes only $\operatorname{polylog} n$ projected demand pairs after aggregation. Initialization emits at most one pair per portal.
+\end{lemma}
+\begin{proof}
+Store the raw intercept and slope of every link, including links of zero current value. For each enabled link, meaning that its predecessor is unmarked, store its current vertex and edge sequence and where it stops. Maintain inverse lists by cluster and visited vertex, including for empty walks. Also keep incoming links by cluster, active outgoing links, the portal credits and the signed sum of rates on each physical edge, as pairs. In a marked cluster root the tree at the first portal once. Initially this may be done by scanning the tree. If a previously unmarked cluster gets its first portal it has fewer than $B$ vertices and can be rooted explicitly then. Paths either lie inside an unmarked cluster or follow parent pointers until the first portal, so each has at most $B$ edges. In an unmarked tree ordinary traversal suffices.
+
+An individual change of $b_0(u),b_1(u)$ affects only the links enumerated for $u$, at most polylogarithmically many. Change their raw coefficients, and on each enabled link add the signed rate difference along the saved path and to its stop credit if that stop is a portal. An unmarked final center has no projected coordinate. The stored quantities are exact sums, even at intermediate times of imbalance.
+
+A new portal $v$ lies in only polylogarithmically many clusters. Treat their changes in the following order.
+\begin{enumerate}
+\item Disable the outgoing links of all positive-level clusters getting their first portal. Remove the old path contributions and any old credits first. The number of such links is polylogarithmic by the outdegree bound.
+\item In a cluster getting its first portal, reroute the remaining enabled incoming links toward $v$. There are at most $B\operatorname{polylog} n$ of them since the cluster has fewer than $B$ vertices and each possible starting vertex is center of only polylogarithmically many clusters with polylogarithmically many outgoing links. Their new projected credit goes only to $v$.
+\item In a previously marked cluster inspect the enabled incoming paths passing through $v$. Each starts in the component of $v$ in that tree with its former portals removed. It cannot have passed a portal earlier. Thus there are at most $B\operatorname{polylog} n$ such paths, counted also by the vertex inverse list. Before the edit all ended at the \emph{same} first strict portal ancestor of $v$. Truncate each path at $v$ and transfer the combined credit from that ancestor to $v$. The old ancestor can be found from a path or by at most $B$ parent steps. Other paths are unchanged.
+\end{enumerate}
+Every explicit path deletion, addition or truncation updates the inverse lists and net physical rates. Sum the changes to each projected demand pair before sending any of them to the child. In particular step 3 produces at most two changed pairs per cluster even when every intercepted link has a different coefficient. The deterministic choice at initialization with several portals is arbitrary, made once. Paths from an existing portal stop there even if it is not the first portal. This proves the claimed work and output bounds.
+\end{proof}
+
+Mark both endpoints before a graph edit. The proof of the local routing shows that the deleted edge has zero remaining local rate and is on no enabled current path. A new edge does not occur in the initial graph's paths. Reserve isolated slots throughout a phase. A vertex that is reused after its edges disappear and its demand is cleared remains a portal if it has been marked. A reused isolated vertex with no prior incident edit becomes marked before a new edge is attached. At a phase boundary retire the child with the entire old projection. Initialize the new one on the new aggregate pairs, without sending the individual contributions to those pairs. The number of initial and subsequent demand edits in a phase is $hP$, as promised in (6). Initial construction, including path lists and net coefficients, is at most $M B^2P$. At a leaf explicit rates and paths cost at most $O((M+1)^4P)$ per rebuild.
+
+\subsection{Why the cost bound composes}
+Denote the current local net edge rates by $f_e(D)$ at a level, with the level implicit, and write $U_0(D)=\sum_e\ell_e|f_e(D)|$. We have $U_0\le U_{\rm loc}$ even after aggregation across the trees. The residual demand equals the portal credits at queries. Send them to the corresponding hubs and use zero at every other child vertex. The insertion and deletion convention keeps hub identities fixed. By Section~\ref{app:integer} and the spanner argument, distances between hubs are at most $P$ times distances of their pivots in the current graph. The selected graph realizes its own edges in the parent, so disjoint components cannot be connected through any new link. Packed names have no selected edges. Thus every child component has balanced demand for each of the two vectors. One way to see this is to apply the local linear routing to each vector separately and route the resulting balanced residual within each parent component between pivots. Replace those paths by hub paths. This also proves the assertion inductively for the next depth.
+
+For a fixed $D$ let $\mathrm{OPT}$ be the minimum cost of a parent routing. Subtract the local routing from an optimum. Its difference routes the residual at cost at most $\mathrm{OPT}+U_0(D)$. Orient by signs, drop cycles and decompose into paths between pivots. Replacing these by hub routes gives
+\[
+            \mathrm{OPT}_{\rm child}\le P(\mathrm{OPT}+U_0(D)).
+\]
+Conversely the routing returned at the child, lifted by the stored short walks, has precisely the residual divergence. At a leaf local routing alone is exact in divergence. By linearity the complete rate is the sum of all the local net rates lifted to the root. Set
+\[
+ U(D)=\sum_{\text{main levels}}\sum_{e}\ell_e|f_e(D)|,\qquad
+ p^\top r(D)=\sum_{\text{main levels}}\sum_e g_e f_e(D).
+\]
+Here the top includes the port graph, whose links have zero profit. All prices are measured in common units. The second identity uses the actual signed profit of each realization. The first expression dominates the cost of the lifted rate since recipient prices sum to at most the sending price on each realization. By Lemma~\ref{local} and the displayed child inequality the upper loss over $O(k)$ levels is $n^{o(1)}$ for fixed $k$. This proves part 2 of Lemma~\ref{joint} apart from evaluation, given next.
+
+\section{Integrating rates and walks}\label{meter}
+There is one chain carrying actual amounts. None of the auxiliary unit instances carries any. Each edge record at positive depth maps to the fixed, oriented list of at most $2B+1$ parent records from the stable graph construction. Stars have empty lists. Top port links can drop all amount reaching them. Call this the direction of \emph{release}, from a smaller graph to its parent. The sum of recipient prices counting occurrences is at most the price of the releasing record. The number of records feeding directly into any record is at most $O((D'+1)\log N)=n^{o(1)}$ by Section~\ref{app:spanner}. Use actual inverse lists. The count excludes paths used only for scoring a correction. The only other contribution on a record is its locally summed affine rate and explicit walk increments.
+
+\subsection{Local coefficients and pending scalars}
+Maintain two clocks $A=\sum h$ and $Y=\sum hD$ over scale movements of this auxiliary copy, continuing across phases and uses. A pure move does not advance them. The pending signed amount on record $e$ is the single expression
+\[
+             F_e=a_e A+b_e Y+c_e',\qquad f_e(D)=a_e+b_eD .
+\]
+Here $a_e,b_e$ denote the actual local net rate coefficients, unrelated to tree charges. At birth set the constant to give zero pending amount. A coefficient change at fixed clocks sets $c_e'$ to the old value of $F_e$ minus the new linear part evaluated at those clocks. Thus pending amount is unchanged. An arrival of signed amount $z$ adds $z$ to $c_e'$. A reset chooses the constant giving zero. All these are exact operations on grid data. A nonzero initial amount of a physical flow record is held in its reference amount outside this mechanism.
+
+For a scale move advance both clocks, thereby injecting $h f_e(D)$ at every record. The total weighted absolute injection is $hU(D)$. For a pure move, add signed multiples of $h$ directly to the list at the level where the walk was obtained. This takes $O(B^2P)$ entries and injects at most $hH$ in weighted absolute value. No extra state is attached to a link of the static routing or to a spanner replacement path. In particular a change of many canceling link contributions is processed by changing the net rate at fixed clocks. It never injects their old absolute magnitudes.
+
+\paragraph{Releases.}
+Whenever $|F_e|\ell_e\ge\theta$ at positive depth, pass its entire amount with appropriate signs along its parent list and reset $F_e$ to zero. At an ordinary top edge, instead flag the record for an exact refresh, keeping its pending scalar. No second flag is needed while one is outstanding. An unused top port link can reset for free. Use the same rule for threshold crossings caused by arrivals during a transaction, deferring external notifications until a consistent state. Do not query for a new direction until all flags are settled. The constant part of a top slack is handled separately as in Section~\ref{progress}.
+
+If at any moment one were to distribute all pending amounts by the current maps, the result on physical edges, plus the reference and constant contributions, would be exactly the flow obtained by applying every direction immediately. This invariant holds initially and is preserved by a clock advance, a walk addition, any release and any change of the local coefficients. It continues to hold under changes to the hierarchy by the retirement rule below.
+
+\paragraph{Exact reads.}
+To read an ordinary edge, take all records reaching it under the maps, by inverse lists. Starting with the greatest depth represented, release the full pending amount on each such positive-depth record, including those below threshold. A release must be made to the entire parent list, even when only one occurrence concerns the requested read. The other recipients keep the amounts or release at threshold. Include every path reaching the edge and visit each distinct record once in that order. No remaining outside record could then contribute to the requested amount, since it would have been included. At depth zero the pending value is now exact relative to the reference and the separate constant term. A read without refresh keeps it there. A refresh incorporates it into the exact new reference and resets the scalar.
+
+There are at most $(n^{o(1)})^{O(k)}=n^{o(1)}$ such inverse paths for fixed $k$. Between queries, after all threshold processing, even without making a read, the weighted difference from the reference due to this mechanism is at most $\theta n^{o(1)}$. Indeed each upstream pending amount has absolute value less than $\theta$ divided by its own price, and that price dominates the descendant's price for every occurrence. The count includes the length-zero dependency path at the edge itself. A separate constant term adds at most $\theta$ of weighted error. The required $O(n^{-40\rho})$ bound follows since $\theta=n^{-45\rho}$.
+
+\paragraph{Changing a graph.}
+When retiring a record, first retire or detach all records that directly use it, settling their amounts on their old lists. A realization change is always a retirement and a new birth. To retire a positive-depth edge pass all its remaining amount to its old parent list, including any newly arrived amount, and remove its incidence references. For a top edge obtain its exact amount before changing roles. For a phase rebuild retire the old child from deepest level up. The parent records that remain keep their pending scalars. No part of a previous injection is redirected through a new path merely because the new path realizes the same pair of endpoints.
+
+Here is an explicit update order. Store the lists as immutable references to record objects. On processing an input edit compute the stable structural difference locally, with the old objects available even for names no longer in the active dictionary. Create the new objects, initially empty. Recursively process all deletions to the child before additions, keeping the old parent objects live as recipients. A graph change does not itself advance a clock. Any record in the old child referring to a vanishing parent object must be deleted, because its list would otherwise use an unavailable edge. The unchanged-walk property ensures that every surviving reference still has its original meaning. Once the child changes return, all vanished objects can be settled into their own older lists and retired. At the top one may first collect an exact point as above. No later amount is then owed to that point through any surviving old path in this transaction. Store the net demand changes for a child only after aggregating them, removing a demand before reusing a slot. No solve occurs on an intermediate graph. Deferred notifications address physical edges, not graph slots. A disappearing flagged edge is settled by its scheduled read. New links to a newly introduced object contribute zero until the next movement. This implements the order without a full copy per edit. When further releases are triggered during structural work, they change amounts only and do not call the structural algorithm recursively.
+
+\subsection{Evaluating costs and detecting crossings}
+Keep the two coefficients of the sum of local signed profits by updating the affected terms $g_e(a_e,b_e)$. For a cost term $\ell_e|a_e+b_eD|$ with $b_e\ne0$, its sign changes at $-a_e/b_e$. Store the coefficients to the left and the change to the right in a dictionary with prefix sums at those breakpoints. Query the prefix at $D$ and add all constant contributions. At equality either convention gives the same value. Thus $U(D)$ and the profit require polylogarithmic time. In the solver add the two maintained terms $\sum_{e\in F}c_e g_e^+ +p^\top q$ for total scale profit. All these fields use exact auxiliary arithmetic.
+
+The threshold predicate on a nonflagged record is one of
+\[
+                 \pm\ell_e(a_e A+b_e Y+c_e')\ \ge\ \theta.
+\]
+If the coefficient of $Y$ vanishes keep a one-dimensional bound on $A$ in an ordered dictionary or evaluate a constant immediately. Otherwise this is a lower or upper test on $Y$ against a line in $A$. For example a lower test $Y\ge u A+v$ can hold for some record exactly when it holds for a minimum line at $A$. Negation converts minima to maxima. Store each line with a witness. After a clock advance extract, remove and process a violated record, updating all changed entries until none is violated. Each arrival or coefficient edit updates its own constant number of entries. A flagged physical record is omitted until reset. With clocks fixed, one record can create further violations only by releasing an amount down the chain.
+
+\paragraph{An implementation of the envelopes.}
+We give details to bound both running time and precision. Clear binary denominators in each line's input coefficients before representing a slope and intercept by pairs of integers. They have $O_k(\log n)$ bits as shown in Section~\ref{numbers}. To order bounded rational keys of at most $r$ bits per integer, use integer floors after multiplication by $2^{2r+2}$. Unequal keys differ by at least $2^{-2r}$, so the resulting ordered integer keys distinguish them exactly. Add an offset to use unsigned keys. A binary trie on these keys has logarithmic height for fixed $k$. Keep equal slopes in a bucket of intercepts and IDs, using only the largest intercept for the upper envelope. For rational keys to be modified over time a common bit bound can be fixed in advance, or double the bit allowance and rebuild on overflow, with all past dictionary entries reinserted at most logarithmically many times. In particular this conversion is never performed on a real capacity.
+
+At each internal node of the slope trie, store the envelope of its descendant lines as a persistent ordered subset of slopes. Store counts and first and last winning lines at each node of this subset. An empty child needs no merge. For two nonempty children, the upper envelope of the larger slopes minus the upper envelope of the smaller slopes is strictly increasing, continuous and has limits of opposite signs at the two infinities. Indeed the increment of a maximum of lines over an interval is between its smallest and largest slope times the interval width. There is one crossing. To the left use the first child's winning prefix, to the right the second child's winning suffix.
+
+For an envelope in slope order, adjacent winning lines meet at successive transition points. Drop lines visible only at a single point. By order-statistic search in the subset obtain any two adjacent lines and compute their intersection from the original coefficients. Binary search in this ordered list evaluates an envelope at any rational coordinate. To find the merge crossing, binary search both children's lists for the sign change of their difference using these evaluations. If equality occurs at a breakpoint, use it, keeping the left and right winners on the corresponding open intervals. Otherwise the two active lines between the bracketing breakpoints, allowing unbounded ends, meet at the required crossing. This describes the two cut positions, including singleton children. Restriction to a prefix or suffix copies only a trie search path. The two resulting subsets occupy different child prefixes, so one node joins them. Only ancestors of a modified slope require this merge. Thus an update, witness query or deletion uses polylogarithmic time and new space. This proof works also if many lines meet at one abscissa, since proper interval winners alone attain the value there. No intersection is used as a coefficient of a later line.
+
+\subsection{Charging all releases}
+Price times absolute injected amount sums to at most $W$. At the highest level, all amounts released over time, including forced releases, have total weighted absolute value at most the total arriving there, by the triangle inequality between resets. A parent list has total price at most its sending price. Descending in depth and including injections made directly at each level, the total weighted amount received at any one level is at most $W$. This argument includes retirements and phase changes because each record has a fixed price and is settled before its list changes. It also covers cancellations and thresholds exceeded by a large amount in one arrival. There are therefore at most $O_k(W/\theta)$ nonstructural threshold events overall. For a flagged physical record charge the first flag between exact resets. There was movement of weighted magnitude at least $\theta$ since its last reset, even if later arrivals cancel it.
+
+A release costs $O((B+1)P)$ including recipient and envelope changes, excluding later releases. Extra forced releases for a read or a structural record change cost at most $B n^{o(1)}$ per such operation by the inverse-path count, or are counted individually on retirement. There is no recursive expansion of small arrivals outside the requested inverse set. Search for a fresh violation costs polylogarithmic time once per clock step plus once per violation. Even charging $B^3 n^{o(1)}$ for every structural entry and every action in (7) gives the upper bound
+\[
+        (M_{\rm root}+Q+J+W/\theta)\,B^{44}n^{o(1)}
+       \ \le\ (M_{\rm root}+Q+J+W/\theta)\,K_0 n^{o(1)} .
+\]
+Here $B^{44}=n^{22\rho}$ and $K_0=n^{45\rho}$. This proves part 3 and the running time of Lemma~\ref{joint} subject to the label bounds now checked.
+
+\section{Precision, comparisons and memory}\label{numbers}
+\paragraph{The real interface.}
+The input of the barrier problem consists of graph names, directions, old-edge flags and the integers $k_e$ of Section~\ref{scale}. No scaling unit is passed in. Equal discrete inputs and histories give identical auxiliary computations. Information returned to the real side consists of edge identities, bound and forest labels, and graph decisions. Rounding to a real bound copies zero or the capacity. Threshold tests use positive integer multiples by doubling. The actual residuals, (1), cycle cancellation and all reverse operations use sums, differences and comparisons. Minima and absolute values select between existing values or their negatives. Infinity is a flag. No real register is converted to an address, rounded by a machine instruction or multiplied by a noninteger. On rational input a common input denominator suffices for all real registers. Each sum or difference increases the largest numerator bit length by at most one.
+
+\paragraph{Barrier evaluation.}
+The interior-point computation never evaluates the potential itself. The finite capacities $k_e/n^{220}$ are exact dyadics by our choice of $n$. Every slack at a refresh is a positive dyadic on the word machine. Write $L_{\rm pow}=10^6 k$. To compare a positive dyadic trial value $z$ with $s^{-1-1/L_{\rm pow}}$, test
+\[
+             z^{L_{\rm pow}} s^{L_{\rm pow}+1}\le 1.
+\]
+This is an integer comparison after clearing powers of two. The test for $s^{-1}$ is $zs\le1$. The slack bounds $n^{-10/\alpha}\le s\le n^{230}$ allow binary search on a fixed grid, for example spacing $n^{-400}$ over $[0,n^{11000000k}]$. The absolute error per term is at most $n^{-400}$, hence the relative error is below $n^{-40\rho}$ for each term for large $n$. For a fixed candidate, $L_{\rm pow}$ is a constant. Intermediate integers use a constant multiple of the bit length of the slack and the trial value. No exact root or logarithm is required.
+
+\paragraph{Cycle and distance inputs.}
+Use the same grid at every snapshot. Multiplication by $n^{400}$ on the discrete side makes $w_e$ and $p_e$ integers, with $O_k(\log n)$ bits. Working directly with the dyadic pairs is equivalent. The positive terms have minimum magnitude at least $n^{-231}$ before approximation and $n^{-400}$ is a valid lower unit for a positive snapshot price. Profit differences are taken exactly after rounding the individual terms. No relative error bound on the difference of nearly equal profits is presumed. Walk ratios are compared by discrete cross products with positive denominators. A transmitted weight change is a fresh record. Costs and thresholds can always be kept in the original auxiliary units.
+
+The internal computations of (5) use dyadic weights obtained by rounding reciprocal walk lengths upward to powers of two. Summing a polynomial number of dyadics with exponents $O_k(\log n)$ adds at most $O_k(\log n)$ integer bits. For normalized masses within a class take its total weighted length and its edge count as common factors, omitting a zero total. Use the product of those denominators over all classes active in the round for the ball tests. The number of classes is polynomial in $\log n$. These products have polylogarithmic bit length and do not feed a denominator into the next round. Diameter bounds, scale classes, visit bounds, load cutoffs, quotas and ceilings of rational powers of \emph{integers} use Lemma~\ref{compile}. For example $\lceil H^{4/5}\rceil$ is the smallest integer $z$ with $z^5\ge H^4$. The logarithmic depth and repair constants in Section~\ref{app:cost} have explicit upper formulas. All comparisons of shortest-path distances can be made on an exact common grid, with ties by names and insertion order.
+
+\paragraph{Step size.}
+A successful pure witness has a price bounded below by the minimum positive input price, since its profit is nonzero and all dummy links have zero profit. A price is also polynomially bounded above, by the price span proof, the bound on list lengths and the fixed depth. On a scale move $K>0$ has an inverse polynomial lower bound since at least one active finite capacity is present and both its snapshot prices are positive. The upper endpoint for testing $D$ may be $2n^{60}$. A demand with these coefficients on the connected root graph can be routed on any spanning tree with edge amounts at most the sum of absolute demands, which is polynomial. The approximation bound of Section~\ref{route} then gives a polynomial upper bound on $H(D)$. Find a power of two satisfying the step condition by comparisons in the appropriate direction from one, doubling the numerator or denominator of a trial dyadic. This takes $O_k(\log n)$ tests since the step is bounded above and below by fixed powers of $n$. Cap by the remaining difference from $T$. Scalar probes are dyadics on a grid of spacing $n^{-190}$. Thus one common fractional precision $O_k(\log n)$ suffices for all steps, $hD$, $y,\tau$ and both clocks, including capped steps. This argument bounds the exponent of each new uncapped step directly. It does not divide a current high-precision amount by another such amount to form the next step.
+
+\paragraph{Rates and clocks.}
+In the cluster construction, normalized weights are rounded once by discrete quotient comparisons to dyadics as specified there. One can choose the same precision at all scales of an invocation from its price bound and the size bound. The largest grid exponent needed anywhere is $O_k(\log n)$. The outgoing demand pair at any one depth consists of sums of input coefficients times \emph{two} grid probabilities by (8), even when a path crosses many scales. The depth is $O(k)$. No integrated amount is used as a new demand. At one depth the sum of absolute projected coefficients cannot exceed that of the initial coefficients because each unit stops with nonnegative weights of total at most one. Local rates have polynomial size by the link formula and number of links. During edit transactions one may keep absolute polynomial bounds by replacing each projected pair once with its new value, or treating the transaction as point changes. Each individual stored demand coordinate is an old or a new value or a sum over a subset of the incident links. Even a factor polynomial in $n$ per level gives a polynomial for fixed $k$.
+
+Affine rate changes, arrivals and resets use the grid containing all products of one local coefficient with one clock. Releases change only signs and add amounts. The constants $c_e'$ are reset by affine evaluation and subtraction, and their fractional lengths therefore do not accumulate over time. Cumulative injections and pending amounts have polynomial magnitude by the movement bound and price lower bounds, or simply by adding polynomially many polynomial terms through bounded depth. Changes of interpretation at transfer use $T c_e-x_e$, sums and corrections on the same grid. The support computation divides by $T$ on a separate copy. True slacks at a refresh therefore have $O_k(\log n)$ bits. The rounded snapshots restart on the fixed $n^{-400}$ grid, closing the precision induction. Breakpoint, clock and envelope comparisons use a constant number of products and differences of these numbers. No real logarithms, exponent extraction, or continuous root finding is performed.
+
+\paragraph{Order of the bounds.}
+The numerical estimates only require polynomially many executed operations at the bit-count level, not a prior assumption that a fast attempt succeeds. Equivalently consider the first failure or the first prefix of a fixed-$k$ simulation reaching a budget of $O((m+1)^2)$, as in Section~\ref{uniform}. All received counts up to this point are polynomial. The structural proofs apply to started phases and partial intervals. Partial expansions of an applied move never send more weighted absolute amount than the move injects plus older pending amounts. Step sizes on this prefix are bounded inductively from the current input grids by the estimates above. The fixed-$k$ analysis below bounds even a prefix stopped partway through an operation, by charging the full local work of the last started phase or operation. It will be strictly below the scheduled budget for sufficiently large inputs. This avoids inferring small precision from a running time that itself still needs the precision bound.
+
+\paragraph{Register model.}
+The only numerical registers whose values can depend continuously on capacities contain signed integer linear combinations, including temporary doublings for comparisons. Indexed storage and deterministic control are ordinary machine operations. If only additive numerical instructions are supplied, a bit can be represented by two control states or two registers $0,U_*$ as in Lemma~\ref{compile}. Integer multiplication, quotients, the elementary bit tests, and ordering of encoded keys take polylogarithmically many primitive operations on the bit lengths proved above, charged everywhere. In particular a code for a product of two integers is never the product of their physical register contents. This completes the computational-model part of Lemma~\ref{joint}.
+
+\section{The complete forward algorithm and its cost}\label{time}
+\subsection{Component maintenance with the same arithmetic}
+The insertion-only SCC problem receives just the unweighted old graph. We use only the pure part of Lemma~\ref{joint}, following the idea of contraction in \cite{chen}. No incremental SCC theorem is assumed.
+
+Maintain a separate signed circulation $x$ with $x_e>-1$ on the current quotient. Use only lower slacks $1+x_e$, initially one on newly inserted edges. After a batch, contract endpoints of any edge whose cached amount reaches $n^9/2$. Use the same meters and snapshot accuracy as for the pure direction. The actual amount then exceeds $n^9/3$. If two vertices are in distinct true SCCs, a suffix of the condensation order separates them. For an edge entering this suffix the circulation sums to zero across the cut and all incoming values exceed $-1$. Thus any such amount is less than the number of edges, at most $n^6$. This certifies that each contraction stays inside a true SCC. Dropping loops and identifying endpoints preserves the circulation. Relabel by smaller component size as before.
+
+When no contraction is pending, try the pure direction of Section~\ref{direction}. All slacks are then below $n^{10}$ by the metering bound. If a directed cycle remains, its all-forward traversal increases only lower slacks, so it has snapshot profit at least $n^{-\rho}$ times its length. This contradicts (4) if the test fails. Hence on failure the quotient is acyclic and the partition is exact. After each successful step process refreshes and pending contractions before testing again. The potential increases only on insertions, by $1/\alpha$ each. Its decrease, accuracy and total refresh work have exactly the pure-direction bounds of Section~\ref{progress}. A contraction removes slacks and preserves all other amounts. Each success costs potential at least $\Omega(n^{-30\rho})$ and has weighted motion at most $n^{-20\rho}$. Failed tests occur only once per completed batch. Thus over all batches this costs $O(m n^{100\rho+o(1)})$ including the $K_0 n^{o(1)}$ allowance of Lemma~\ref{joint} and the logarithmic relabeling factor. This procedure requires neither the transshipment oracle nor a numerical real-capacity input.
+
+\subsection{Total work}
+In algorithmic order the main loop is as follows.
+\begin{enumerate}
+\item Pick the next nonempty scale by Section~\ref{scale}. Apply the logged quotient changes to its designated copy. For a reused copy perform the transfer of Section~\ref{warm}. Start the finite records at zero and set $\tau=y=0$. Initialize their snapshots. Update the endpoint coefficient $\chi$ of the demand and the intercept $-\partial q$ by individual incidence edits.
+\item Until $\tau=T$, try the pure cycle. If it passes, apply it without advancing the clocks. If it fails, binary search for the rate $D$, apply the scale direction by advancing both clocks, and update $y$ by $hD$ and $\tau$ by $h$. Drain notifications and refresh before the next test.
+\item Compute the real assignment by Lemma~\ref{support}, normalize and round it, and log the residual updates. Insert the newly promoted old arcs in the component instance and obtain its exact merger batch as above. Log that batch for all copies. Park the auxiliary copy with its numerical state intact. Repeat until no tokens remain.
+\item Run the reverse procedure below and find a minimum cut by residual reachability.
+\end{enumerate}
+
+The three flow copies and the component instance together have $\Oh(m)$ structural insertions, removals and endpoint changes before internal data structure maintenance. Each change of a snapshot costs constantly many edits to the joint hierarchy, including the changes to $q$ and its endpoint demands. Use an initial pool of size $M=O((m+n)\log^2(n+2))$ per copy, for example $(m+n)\lceil\log_2(n+2)\rceil^2$. This dominates the $O(m+n)$ physical records for every sufficiently large input and costs $m n^{o(1)}$. Slots are recycled. The total number of such edits from the moves is at most
+\[
+      n^{o(1)}\sum hH/\theta = O(m n^{55\rho+o(1)}).
+\]
+Clearing a nonstructural notification collects the exact amount at that edge and uses up its triggering budget. External edits tied to a contraction, a finite record or a scheduled insertion are charged separately. A physical record whose amount is merely read need not undergo a new gradient edit. There are $O_k(m n^{30\rho})$ direction searches with $O_k(\log n)$ scalar probes each. The quantity $W/\theta$ is $O_k(m n^{55\rho})$ by Section~\ref{progress}, summed over all copies and the component instance. Lemma~\ref{joint} now gives the bound
+\[
+ \begin{aligned}
+  T_k
+   &\le m n^{55\rho+o(1)} K_0+m n^{55\rho+o(1)}\\
+   &\le m n^{100\rho+o(1)}=m n^{1/(10k)+o(1)} .
+ \end{aligned}
+\]
+Each movement-induced refresh costs one point read and constantly many top edge and demand changes. In particular, changing $q_e$ adds only the two signed endpoint changes. Maintain $K$, the profit of $q$ and the constant term from the finite upper slacks by adding and removing one record contribution at a time. Every read at an endpoint move or old insertion is charged to that structural edit. The support reads are linear in total by Lemma~\ref{support}. The merger logs are applied at most once to each copy using that copy's own small-to-large incidence lists. Dormant amounts undergo no clock advance. A transferred direction represented by a parallel old edge need only keep a pointer to a backing old adjacency, with its own separate amount and price. All other changes to the hierarchy are internal charges of Lemma~\ref{joint}. The forest computations and the real residual operations cost $\Oh(m)$ on total size $O(m)$, including the comparison searches. The bound also covers the SCC computation and reverse work in Section~\ref{lift}. This calculation estimates a fixed candidate. The strict inequality $1/(10k)<1/k$ is used only after accounting for all its costs.
+
+\section{Producing the flow on the input graph}\label{lift}
+The forward run has tracked cut minima. We now justify that all infinite capacities and identifications can actually be undone within the bound. Log all changed records, including their old endpoints, the rounded assignments, signed boundary amounts, and the contraction batches. Index an old arc by its insertion, even when parallel classes are represented by just one adjacency.
+
+\subsection{Reverse operations}
+Start at the final empty finite network with zero flow. Undo one transition at a time. All stored flows here are nonnegative on directed records, with a signed boundary convention implemented by actual artificial return arcs. An expanded boundary vertex has a representative in its original vertex set. The original artificial arcs incident to that representative supply the necessary directions to the components of $s$ and $t$. Keep their identities in the expansion logs. Zero-flow deleted arcs can always be restored with zero before the corresponding operation.
+\begin{enumerate}
+\item Expand the simultaneous contraction batch of the transition. First restore the old endpoints of external arcs, placing zero on discarded records. In each merged component of the precontraction quotient choose an internal root ($s$ or $t$ if present). Route internal imbalance to restore conservation except at $s,t$. Specifically, route each surplus to the root on an in-tree, and from the root to each deficit on an out-tree. These trees use the infinite arcs of the batch and preexisting old arcs. A nondistinguished component has zero total imbalance. Compute both tree routings by summation in linear time in the tree size. This handles one batch on its start-of-batch vertices, avoiding repeated routing through intermediate mergers.
+\item Restore ordinary promoted arcs to finite capacity, keeping their current flow.
+\item Undo the residual step. Add $\hat f$ on each input direction, adding uses of the forward residual and subtracting uses of the reverse residual. If an arc was at a bound the corresponding zero residual has no use. Restore the signed boundary sends described after (2), adding canonical residual flow in the forward directions. Allocate positive totals among the active input boundary tokens in any order up to their capacities, and place negative totals on the artificial return arcs. Unrelated flow on artificial arcs can remain. Restore the active direct amount $D$. Inactive finite tokens pass through unchanged.
+\end{enumerate}
+
+Each operation preserves conservation in the expanded network because residual net changes add linearly. At a boundary the forward capacity after adding the signed amount is bounded by $A_v-\pos{b'_v}+\pos{b'_v}=A_v$, and analogously by $B_v$ at the sink. Internal directions respect the original capacity since the reverse use is at most the original assignment and the forward use is bounded by the remaining capacity. Each reverse step adds $J(\hat f)$ to the value. Promotion and contraction preserved the minimum after the shift by this amount. The restored flow thus has optimum value by induction.
+
+\subsection{Magnitude and work of reversal}
+Here are explicit bounds ensuring that the preceding description does not overload a promoted direction. Let $M_i$ be the sum of nonnegative flow amounts at entry to $N_i$ in reversal. We claim
+\[
+                         M_i\le n^{16} E_i .
+\]
+Use zero for an empty final state. Given $M_{i+1}$, expanding one batch adds at most $4n M_{i+1}$ mass, since the sum of absolute external imbalances is at most twice the external mass, and tree paths have length at most $n$. In particular the amount on any promoted arc is at most
+\[
+                 2(1+4n)n^{16}\bar E .
+\]
+Here $E_{i+1}<2\bar E$ by the exponent selection rule. The bound is smaller than $\Gamma\bar E$. Thus all capacity checks at this batch succeed.
+
+Normalization gives rounded internal mass at most $2nE_i$. The absolute sum of negative boundary sends is at most $\sum_v|(\partial\hat f)_v|\le4nE_i$, by (1) and its signed realization. Since the signed totals on each side including $D$ equal $J(\hat f)\le E_i$, the sum of all absolute boundary sends including $D$ is at most $20nE_i$. Consequently
+\[
+             M_i\le (1+4n)M_{i+1}+30 n^2 E_i
+                         \le n^{16}E_i ,
+\]
+using $E_{i+1}\le n^{-110}E_i$. This proves the induction and justifies the use of infinity.
+
+\paragraph{Lifting time.}
+Maintain per-record amounts and per-vertex net balances. At a simultaneous expansion move back the lists of all but the largest child, computing their external balances by scanning their incidences. Obtain the remaining balance by subtraction from the component total. The moved incidences have the same small-to-large bound as in the forward run. At each batch the connecting old arcs can be found in the lists of internalized arcs saved in the forward run, so the total tree construction and summation time is $O(m+n)$ outside dictionary costs. Update balances locally for each subsequent record change. No unchanged subnetwork needs to be copied or scanned.
+
+\paragraph{Removing cycles.}
+For completeness, cycle removal from a nonnegative flow on $a$ records takes $\Oh(a)$ time by the preferred paths of Appendix~\ref{app:trees}. Keep a forest of chosen successors on the positive support. Each vertex has at most one selected outgoing edge, with all selected edges forming directed trees toward roots. At a root select a positive unexamined outgoing edge. If it joins another tree, link it and continue at the new root. If it closes a cycle, subtract the minimum around the cycle from the candidate and the path from its head to the root using a path minimum and a path update. If the candidate survives, at least one path edge has vanished, so link the candidate after cutting the zero edges. Find all zero edges by repeating path minima on the remaining prefix from the head, cutting the zero edge nearest the root first. The discarded suffix then contains no further zeros. Keep a queue of roots requiring work. When a root has no candidate, finalize it, output its remaining incoming amounts and remove all incident edges, exposing new roots. Finalization is safe because the root has no outgoing edge to a remaining vertex. Skip deleted candidates in adjacency lists. Each edge is selected at most once, each cut or failed link retires an edge, and tree operations take amortized polylogarithmic time. Isolated vertices need not be visited.
+
+Finally remove cycles from the optimum restored on the augmented input. Its nonnegative value and acyclicity leave only $s$--$t$ paths, so no artificial return edge survives. A residual search in the original network gives a minimum cut.
+
+
+
+\section{A single almost-linear algorithm}\label{uniform}
+\begin{proof}[Conclusion of Lemma~\ref{fixed}]
+For fixed $k$, choose the size large enough for the finitely many fixed-$k$ estimates above. The bounds in the active-record analysis hold on prefixes, so each call occurs with the promised sizes. At any such call, failure of the pure direction test implies acceptance of every demand rate below the optimum. The scale reaches $T$ in finitely many moves by Section~\ref{progress}. Lemma~\ref{support} supplies the next real assignment, and the cut argument of Section~\ref{scale} applies. The three-copy transfer preserves the initial conditions when that copy is next used. Section~\ref{lift} yields an exact flow on termination. Section~\ref{time} bounds the running time, including discrete arithmetic. Thus $T_k(m,n)\le m^{1+1/(10k)+o(1)}$ on the reduced graph.
+\end{proof}
+
+\paragraph{Why uniformity needs an argument.}
+A direct substitution such as $k=\lceil\log m\rceil$ into Lemma~\ref{fixed} would be unjustified. Both the geometry of the router and the bit lengths depend on $k$. For example, the product of the bounds on the number of records feeding one edge through $O(k)$ levels was bounded for $k$ fixed only. The following schedule needs no effective rate of convergence for any of these terms.
+
+\begin{lemma}[Uniformization by exact verification]\label{uniflemma}
+Suppose a candidate procedure is given by a fixed program with an integer argument $k$. For each fixed $k\ge1$ it succeeds on all sufficiently large inputs of size $m$ and uses at most $m^{1+c/k+o(1)}$ operations there for an absolute $c<1$. Assume all candidates can be simulated in the allowed model and an answer has a deterministic $m^{1+o(1)}$ verifier. Given a polynomial fallback, a single deterministic program solves the problem in $m^{1+o(1)}$ time.
+\end{lemma}
+\begin{proof}
+Use $L_0=\lceil\log_2(m+2)\rceil$. From $k=L_0$ down to one, simulate the candidate from the original input with the budget
+\[
+                 B_k=(m+1)2^{\lceil L_0/k\rceil}.
+\]
+If the candidate fails, exceeds its budget or returns an answer rejected by the verifier, continue. Accept on the first successful verification. After all failures use the fallback.
+
+Fix \emph{any} positive integer $j$ for analysis. For sufficiently large $m$, the schedule includes $j$ and $m^{1+c/j+o(1)}<B_j$. The $j$th parameter choice therefore succeeds, if reached. Every attempted budget is at most $B_j$. Writing $V_{\rm check}$ for verification time, the total for such $m$ is at most
+\[
+       O\big(L_0(B_j+V_{\rm check})\big)=m^{1+1/j+o(1)}.
+\]
+Taking the limit superior of the logarithm of worst-case time divided by $\log m$ gives at most $1+1/j$ for every $j$. The same single algorithm has exponent at most one in this limit. The fallback is used only for bounded sizes, and its polynomial bound is independent of numerical input magnitudes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm} from the fixed-parameter analysis]
+Apply Lemma~\ref{uniflemma} after the one-time preprocessing. An attempt need return only an array of $m$ real-register flow values. Independently check bounds on every edge, equal inflow and outflow at every internal vertex and opposite net flow at the terminals. Search the ordinary residual graph starting at $s$. Reject if $t$ is reached. Otherwise return the reached vertices as the source side. All outgoing edges of the cut are saturated and all incoming edges carry zero. Conservation then certifies equality of flow and cut values. Verification takes linear time on the compressed graph and uses only the allowed real operations. Restore the original arc amounts and, if desired, repeat the check once on the raw edges.
+
+The candidate code is parameterized by $k$, including the padding, exponent choices and pool sizes. It does not use a lookup table of validity thresholds. Charge real and discrete primitive operations as they are performed, including allocation, preprocessing and all subroutine calls. Attempts have private scratch space and read-only input. Operations on real data are confined to the allowed instructions for \emph{every} attempt. An invalid index, a failed precondition, a missing required witness, or an invalid discrete arithmetic operation can abort the attempt. Use a counter for elementary instructions. A bit-string procedure on a long word is interrupted even inside that procedure when the budget is exhausted. In particular, a failed attempt cannot construct a giant number at unit cost or claim to have initialized an unvisited array. An array whose initialization is implicit can instead be backed by a dictionary of visited cells. The budget is $O(m^2)$, so actual simulated addresses use $O(\log(m+2))$ bits. Virtual indices may be stored as strings, with their processing charged. For each fixed $k$ the resulting overhead is at most polylogarithmic or $m^{o(1)}$ under the same discrete data-structure bounds as Section~\ref{time}. It is included in the exponent of Lemma~\ref{fixed}. Discarding scratch space costs at most the amount already spent creating it. If an attempted answer lacks the required format the verifier rejects it.
+
+For the fallback augment on shortest residual paths in hop count. Distances from $s$ cannot decrease after such an augmentation, as each new reverse arc goes down one old distance level. More explicitly the old distance to the head of every new residual arc is at most the old distance to the tail plus one. Each augmentation eliminates some oriented residual arc. Before it can be eliminated again, flow must first be sent on its opposite residual arc on a shortest path, increasing the distance to its original tail by at least two. This bounds the number of augmentations by $O(mn)$ and yields polynomial time with additions, subtractions and comparisons.
+
+In all cases the number of real operations is polynomial solely in the combinatorial input size. On rational inputs write all inputs over the product of their denominators for analysis, of bit length at most one plus the summed input bit lengths. The initial common numerators have polynomial bit length as well. If the maximum numerator has at most $r$ bits before a real primitive, it has at most $r+1$ afterwards because the only arithmetic primitives are addition and subtraction. Thus even failed attempts have polynomial bit growth, including doublings, the optional integer codes, and the fallback. Every discrete bit written is charged too. For arbitrary reals the operation count is independent of every capacity and every separation between cut costs. By Lemma~\ref{uniflemma} with $c=1/10$ the time on the reduced graph is almost linear. Restoring the original graph adds $O(m_{\rm raw}\log(m_{\rm raw}+2))$. For every $\varepsilon>0$ the reduced bound is at most $C_\varepsilon m^{1+\varepsilon}$ for every size, with $C_\varepsilon$ independent of the graph and capacities, so it also gives the claimed asymptotic bound in the original arc count.
+\end{proof}
+
+\subsection*{Where numerical magnitude could have entered}
+Suppose an iterative routine starts with an objective gap bounded by $G$ and guarantees a reduction factor $1/2$ per round. To certify gap at most $\delta$ from this estimate alone takes $\lceil\log_2(G/\delta)\rceil$ rounds when $G>\delta$. For integral capacities bounded by $U$, cut costs are integers, so for example a cut within $1/2$ of the optimum suffices and $G=mU$ is a natural starting bound. For reals there is no corresponding positive separation. Even the two successive arcs of a path can have capacities $1$ and $1+\epsilon$ for arbitrarily small $\epsilon>0$.
+
+Here the only optimization to high precision is on the auxiliary grid. Its target $T=n^{145}$ and the precision of the derivative tests are chosen in terms of size. If one paid for all old arcs again at each new grid, the resulting bound could still be too large. The proof uses two different savings.
+\begin{enumerate}
+\item The next scale is located relative to the actual surviving maximum $q$. Suppose the largest surviving capacity is smaller than the previous bound by a factor $2^a$. Even with arbitrarily large $a$, one compares only multiples with exponents between $-50\log_2 n$ and $6\log_2 n$ relative to $q$. The program does not step across the $a$ intervening binary scales. Lemma~\ref{lem:count} charges the scales used to actual finite records.
+\item The signed old-edge state persists on each of the three copies. On transfer a surviving finite edge uses an existing slack in either direction. The corrections have total count linear in the number of activated records. Thus the potential available for \emph{all} the auxiliary solves is bounded together. This part uses the barrier and its state explicitly. An interface returning just a maximum flow on a rounded instance would not provide this argument.
+\end{enumerate}
+Finally the normalized assignment can leave real cut gaps of any size. Equality is recovered by the cut shift and reversing the exact residual records. The verifier performs an ordinary residual search at zero tolerance. No separation estimate is used in recovery.
+
+\clearpage
+\section{Dependency checks and scope}\label{checklist}
+The table lists where each computational obligation is discharged. The only parameter used by the attempts besides the graph is the integer $k$ supplied by the schedule. A factor such as $P$ in an estimate is never supplied as advice.
+
+\begin{center}
+\begingroup\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}p{0.239\linewidth} p{0.54\linewidth} p{0.132\linewidth}@{}}
+\toprule
+Operation & Representation and construction & Sections\\
+\midrule
+Scale choice and grid & Compare integer multiples of real registers by doubling. Restart the exponent at an actual token. & \ref{design}, \ref{scale}\\
+State transfer & Keep one existing slack per surviving finite edge. Obtain corrections from changed incidences. & \ref{warm}\\
+Direction and step & Compare integer powers, select a dyadic step and use linear routing with a cost bound. & \ref{direction}, \ref{progress}, \ref{numbers}\\
+Cycle candidates & Price short tree walks at fixed charges. List local fundamental cycles and corrections. & \ref{app:integer}, \ref{app:spanner}\\
+Distance queries & Use smaller unit instances, filtered path lists and explicit leaf searches. & \ref{app:integer}--\ref{app:cost}\\
+Routing changes & Static cluster trees, separators, two probability factors and aggregated portal credits. & \ref{route}\\
+Movement and reads & Maintain signed amounts, line envelopes and inverse lists. Settle before replacement. & \ref{meter}, \ref{numbers}\\
+Component mergers & Apply the pure circulation routine to an independent graph. Relabel by size. & \ref{scale}, \ref{time}\\
+Forest and lifting & Pivot on auxiliary numbers, realize by additive tree sums, undo contractions and cancel cycles. & \ref{warm}, \ref{lift}, \ref{app:basic}\\
+Uniformity & Interrupt at elementary instructions. Verify by conservation and residual reachability. & \ref{uniform}\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{center}
+
+\paragraph{Finite checks.}
+The companion reference scripts use exact integer or rational arithmetic. The capacity test uses an opaque register for $a+b\sqrt2$ and an exact comparator. It checked the returned assignment against exhaustive cuts on 361 graphs, including 180 with irrational capacities, over 1,135 scales. It checked 144 transfers against 288 closed cuts, including both choices of direction and nonzero corrections. Separately, the scripts checked 18,931 compressed cycles, 223,074 repaired paths including tests of opened loops, 3,300 states of the demand projection, 14,000 reconstructions of the delayed amounts and 25,674 envelope probes. The remaining script checks integer operations and examples from the earlier oracle audit.
+
+\paragraph{Limits of these checks.}
+The capacity test substitutes a slow integer flow computation with a signed perturbation for a terminal barrier state. Other tests use explicit lists and ordinary searches. They do not execute the full interior-point method or establish asymptotic bounds. The proof of the time claim rests on the simultaneous size induction, the stable incidence count and the accounting of releases. These arguments have not been independently reviewed. Even if confirmed, the explicit parameters give extremely large thresholds and make this a theoretical construction.
+
+\clearpage
+\appendix
+\section{Elementary graph and data structure facts}\label{app:basic}
+This appendix supplies elementary facts used by the constructions. The implementations can differ from the sources of the ideas. Take a fixed numbering to resolve all ties. Logs used in algorithmic bounds are to base two unless stated otherwise.
+
+\paragraph{Flow, residuals and cuts.}
+For directed flow use net outflow at $s$ as value. Summing conservation over any source side cancels internal contributions. Thus its capacity minus value is its residual capacity, counting forward slack and backward flow separately. A positive residual path from $s$ to $t$ increases value by its bottleneck, using subtraction on reverse edges. If no path exists, the reached set has zero residual capacity. This proves equality of maximum and minimum for integer capacities by starting at zero and increasing by positive integers until bounded by a cut. For real finite bounds one can also take a maximum by compactness, which follows directly by successively extracting convergent subsequences of each bounded coordinate from a sequence of flows approaching the supremum. A bounded sequence has such a subsequence by repeated interval bisection. Its limit respects all the finite equalities and inequalities. In the main construction equality also follows constructively by reversal. With infinite edges and a finite cut, replace infinity by a bound above the sum of all finite capacities. A minimum cut cannot cross a replaced edge. A flow decomposes into directed paths and cycles by following positive edges, subtracting the minimum on a cycle if one repeats a vertex. In a DAG start at positive divergence and stop at negative divergence, taking at most the amounts at both ends. Each subtraction exhausts an edge or a nonzero imbalance. In particular acyclic flow mass is at most the vertex count times total positive divergence. These are existence arguments only.
+
+
+\paragraph{Basic implementations.}
+A queue search marks vertices once and scans each listed incidence once. Ordering the vertices of a DAG by repeatedly removing an indegree-zero vertex works since repeatedly following incoming arcs otherwise finds a cycle. For general graphs one may find SCCs in linear time by depth-first search, then search the transpose in decreasing finishing order, ignoring already assigned vertices. Indeed on any arc between distinct SCCs the maximum finishing time in the tail SCC exceeds that in the head SCC. If the tail is discovered first it can finish only after exploring the head, and if the head is discovered first its search cannot reach the tail. Thus each transpose search starts in a source component among the remaining ones and visits exactly it. Shortest paths with positive costs are found by extracting the smallest tentative distance and relaxing incident edges. The first unextracted vertex of any allegedly shorter path would already have a smaller tentative distance by its extracted predecessor. This proves correctness also for a search stopped after a fixed number of extractions. Binary heaps use a nearly complete binary tree, moving a changed entry up or down against the smaller child as needed, at most its height in swaps. Sorting can recursively halve lists and merge sorted halves with one comparison per removed head, giving $O(a\log(2a))$ work. For pairs of vertex names two stable counting passes suffice for linear sorting. For associative arrays and orders use the search trees below. Timestamped arrays or dictionaries let a local computation avoid clearing an ambient array.
+
+\subsection{Path operations without a dynamic-tree assumption}\label{app:trees}
+We detail a version of the preferred-path construction associated with \cite{dt}. It uses only binary trees. It supports linking two trees, cutting a named edge, reversing the root of a tree, testing connectivity, and exposing the ordered path between endpoints. On that path one can add a signed amount oriented along the path, add an unsigned amount to a second field, and query minima with positions, including a tie broken toward an endpoint. The amortized cost is polylogarithmic in the maximum number $N$ of nodes. For edge variables subdivide an edge by a record node and ignore ordinary vertices in aggregates. Store the sign of the intrinsic orientation relative to the path order. When rerooting, reverse the path and exchange the two sign classes. When a preferred edge changes, orient its record relative to the represented root, unchanged by ordinary preferred-path changes. Initially link a subdivided edge as one oriented path between the chosen endpoints. Cuts can first expose the entire subdivided edge. In particular the endpoints used for rerooting can always be ordinary vertices. An isolated edge record can be initialized afresh when relinked.
+
+Here are details of the amortization. A rotation exchanges a child $x$ with its parent, transferring the intervening subtree to preserve symmetric order. To splay $x$ to the root, for a double step with parent $y$ and grandparent $z$, rotate $y$ then $x$ for two like directions, otherwise rotate $x$ twice. For a final single step rotate $x$. Give each node positive weight, let $s_x$ be the weight of its binary subtree, and put $r_x=\log s_x$. Use potential $\sum r_x$. A double step costs two plus the change of potential, at most $3(r'_x-r_x)$ where primes denote new ranks. In like directions the old subtree of $x$ and the new one of $z$ are disjoint within the new one of $x$, so $r_x+r'_z\le2r'_x-2$. Substitute this, $r'_x=r_z$, $r_y\ge r_x$ and $r'_y\le r'_x$. In opposite directions use $r'_y+r'_z\le 2r'_x-2$ instead. Both inequalities follow from $4ab\le(a+b)^2$. The last single step costs at most $1+r'_x-r_x$ amortized. Summation bounds search and splay by $O(1+\log N)$ for weights at least one and total weight at most $N$, scaling the potential by a constant for pointer work. A search splays the found or last visited node. Splitting at a splayed root only decreases its remaining rank. Joining two ordered trees by splaying the last element of the left one then attaching the right increases that root's rank at most $\log N$. Unit weights give the dictionary operations, and stored subtree sizes give sequence positions by the same search. A subtree tag for a uniform addition or reversal is pushed to the children before changing pointers. Maintaining sums, minima and positions by combining the children and node needs constant work per visited node. For directional addition store the two sign classes separately and reverse their roles on path reversal. One may instead keep the signed value in current path orientation and negate it on reversal.
+
+In the represented rooted forest choose at most one preferred child per vertex. A maximal preferred path is a binary splay tree ordered top to bottom. Its binary root stores a pointer to the represented parent of its top if any. To expose the path to $v$, start at $v$ with empty accumulated suffix. Splay the current node, detach its right subtree as a separate path with a parent pointer to that node, and substitute the accumulated suffix as right subtree. Continue with the path-parent pointer of the resulting tree and this tree as suffix. Finally splay $v$. This makes exactly the root-to-$v$ path preferred. Reversing this exposed path reroots at $v$. Exposing again at $w$ now gives the requested path. The represented root is the leftmost element after an exposure (splay it after searching). To link, reroot the child tree and attach its root as nonpreferred child of an exposed, splayed parent. To cut from a parent, expose the child and separate its left subtree. Each operation uses constantly many exposures.
+
+For the binary potential give each vertex weight one plus all sizes of its nonpreferred child subtrees in the represented forest. The weighted size of a whole auxiliary tree is the size of the represented subtree at its top. Exchanging a right subtree and a suffix after a splay simply transfers weight between the node and its right subtree, preserving its total rank and all other ranks. Rerooting an exposed path preserves the weights and binary subtree sizes under reversal. Links and cuts change the potential outside splays by at most $O(\log N)$ upwards, since the parent to receive weight is splayed. To bound the number of iterations, call an edge heavy if its child has more than half its parent's represented size. There are at most $\log N$ light edges on any root path. Use a second potential equal to the number of nonpreferred heavy edges. An exposure traversing $h$ such edges makes them preferred. A heavy edge can lose preference only where the new preferred child is light or at the endpoint, giving at most $1+\log N$ increases. Under reversal, all changed path edges remain preferred. An off-path heavy child can arise only at a vertex with a light next path edge in the new orientation, or at the bottom. Under link or cut, only the ancestor path changes size and the same count applies since it was exposed, with one extra new edge possible. Thus over $q$ operations starting at isolated vertices the number of path fragments processed is $O(q\log(2N))$. Together with the first potential this proves $O(\log^2(2N))$ amortized time. Fresh isolated nodes have rank zero. Destruction can be done by cuts. This argument also covers an endpoint search with a path aggregate, by splaying the returned witness.
+
+\begin{thebibliography}{10}
+\bibitem{dosv} D. Dadush, J. B. Orlin, A. Sidford and L. A. V\'egh.
+\href{https://arxiv.org/abs/2510.20368}{From Incremental Transitive Cover to Strongly Polynomial Maximum Flow}. SODA 2026.
+\bibitem{rgh} V. Rozho\v n, C. Grunau, B. Haeupler, G. Zuzic and J. Li.
+\href{https://arxiv.org/abs/2204.05874}{Undirected (1+$\epsilon$)-Shortest Paths via Minor-Aggregates: Near-Optimal Deterministic Parallel and Distributed Algorithms}.
+\bibitem{chen} L. Chen, R. Kyng, Y. P. Liu, S. Meierhans and M. Probst Gutenberg.
+\href{https://arxiv.org/abs/2311.18295}{Almost-Linear Time Algorithms for Incremental Graphs: Cycle Detection, SCCs, $s$-$t$ Shortest Path, and Minimum-Cost Flow}. 2023.
+\bibitem{ck} L. Chen, R. Kyng, Y. P. Liu, R. Peng, M. Probst Gutenberg and S. Sachdeva.
+\href{https://arxiv.org/abs/2203.00671}{Maximum Flow and Minimum-Cost Flow in Almost-Linear Time}. 2022.
+\bibitem{kmpg} R. Kyng, S. Meierhans and M. Probst Gutenberg.
+\href{https://arxiv.org/abs/2311.06402}{A Dynamic Shortest Paths Toolbox: Low-Congestion Vertex Sparsifiers and their Applications}. 2023.
+\bibitem{boot} R. Kyng, S. Meierhans and G. Z\"ocklein.
+\href{https://arxiv.org/abs/2408.11375}{Bootstrapping Dynamic APSP via Sparsification}. 2024.
+\bibitem{short} R. Kyng, S. Meierhans, M. Probst Gutenberg and A. Sulser.
+\href{https://arxiv.org/abs/2609.23852}{A Simpler and Faster Min-Cost Flow Solver via Min-Ratio Cycles from Distance Oracles}. 2026.
+\bibitem{dt} D. D. Sleator and R. E. Tarjan.
+\href{https://doi.org/10.1016/0022-0000(83)90006-5}{A Data Structure for Dynamic Trees}. Journal of Computer and System Sciences 26 (1983), 362--391.
+\end{thebibliography}
+\end{document}
