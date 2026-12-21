@@ -1,6 +1,6 @@
 # Graph algorithms
 
-> **All results here are unverified except the primal-dual ℓ₂ IPM and its companion results (A.2).** These results are only partially verified, where during a longer collaboration period some parts of the proofs were checked more thoroughly than others.
+> **All results here are unverified except the primal-dual ℓ₂ IPM and its companion results (A.2).** These results are only partially verified, where during a longer collaboration period some parts of the proofs were checked more thoroughly than others. We make no claim of ownership over these results and welcome anyone to independently write them up, verify them, and publish their findings.
 
 **Project contributors**
 
