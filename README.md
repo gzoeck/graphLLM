@@ -33,7 +33,9 @@ For **directed maximum flow with arbitrary nonnegative real capacities**, [Secti
 | [G · Minimum-degree spanning trees](minimum-degree-spanning-trees/README.md) | Maximum degree at most $\Delta^\star+1$ in $m^{1+o(1)}$ expected time via a **direct reduction to $O(\log^2 m)$ maximum matching instances** on general graphs of size $O(m\log n)$ each. |
 | [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde{O}(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
 | [I · Conditional hardness of high-accuracy Fiedler vectors](laplacian-precision/README.md) | **Sparse linear systems reduce to Fiedler vectors** on connected, simple, unweighted regular graphs. A truly subquadratic vector algorithm with polylogarithmic dependence on precision gives a truly subquadratic solver for polynomially conditioned systems with $\widetilde O(n)$ nonzeros. |
-| [J · Parallel directed reachability](parallel-reachability/README.md) | Exact single-source reachability in **$(m+n)^{1+o(1)}$ work and $O(n^{1/2-\varepsilon})$ depth** with high probability for $\varepsilon=10^{-6}$, even when $m=\Theta(n)$. |
+| [J · Parallel directed reachability and shortest paths](parallel-reachability/README.md) | **Almost-linear work and sub-square-root depth at every density**, including sparse directed graphs. Both algorithms always return exact answers. |
+| [J.1 · Single-source reachability](parallel-reachability/reachability/README.md) | **$n^{0.492+o(1)}$ depth** and $(m+n)^{1+o(1)}$ work simultaneously with high probability. |
+| [J.2 · Exact BFS and signed-integer SSSP](parallel-reachability/sssp/README.md) | **$O(n^{1/2-1/215})$ depth** with high probability and $(m+n)2^{O(\sqrt{\log n})}$ work on every run for polynomially bounded signed integer weights. |
 | [K · Strongly polynomial maximum flow](strongly-polynomial-max-flow/README.md) | Exact directed maximum flow and a minimum cut in **$m^{1+o(1)}$ deterministic time** for arbitrary finite nonnegative real capacities. |
 
 Unless a statement specifies otherwise, $n$ counts vertices and $m$ counts edges or arcs. Work counts all operations, and depth measures the longest chain of dependent operations. The notation $\widetilde{O}$ suppresses polylogarithmic factors specified in each result. A bound of $m^{1+o(1)}$ allows subpolynomial overhead.
@@ -207,15 +209,25 @@ for inverse-polynomial $\rho$. The reduction knows $\lambda_2$ in advance. It re
 
 **Algebraic connectivity.** A separate reduction uses a scalar $\lambda_2$ estimate to decide a promised rank problem. The manuscript also gives an adaptive algorithm for estimating $\lambda_2$ on positively weighted graphs. It runs in near-linear time at inverse-polynomial accuracy when only polylogarithmically many nonzero eigenvalues lie below $2\lambda_2$, counting multiplicities.
 
-## [J · Parallel directed reachability](parallel-reachability/README.md)
+## [J · Parallel directed reachability and shortest paths](parallel-reachability/README.md)
 
-Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
+[Wuwei Yuan](https://ywwywwyww.github.io/) contributed both manuscripts. The algorithms return exact answers on every run. Their strongest depth bounds use [Sato’s Theorem 2 on 2-comparable triples](https://hexagonmath.org/pdf/2612.00688v1#page=2). Each paper also proves its own counting bound that still gives sub-square-root depth.
 
-[Theorem 1](parallel-reachability/parallel-reachability-proof.pdf#page=1) · [PDF](parallel-reachability/parallel-reachability-proof.pdf) · [TeX source](parallel-reachability/parallel-reachability-proof.tex)
+### [J.1 · Single-source reachability](parallel-reachability/reachability/README.md)
 
-**Exact single-source reachability takes almost-linear work and sub-square-root depth even on sparse directed graphs.** Given a source $s$, the randomized algorithm always returns exactly the vertices reachable from $s$. With high probability it uses $(m+n)^{1+o(1)}$ work and $O(n^{1/2-\varepsilon})$ depth for $\varepsilon=10^{-6}$ at every graph density.
+[Theorem 1.1](parallel-reachability/reachability/main.pdf#page=2) · [PDF](parallel-reachability/reachability/main.pdf) · [TeX source](parallel-reachability/reachability/main.tex) · [Bibliography](parallel-reachability/reachability/references.bib)
 
-**Prior work.** [Jambulapati, Liu and Sidford](https://arxiv.org/pdf/1905.08841#page=2) achieved $n^{1/2+o(1)}$ depth with near-linear work. [Ashvinkumar et al.](https://arxiv.org/pdf/2605.03892#page=5) obtained a polynomial improvement in depth for $m\ge n^{1+\delta}$ with fixed $\delta>0$. The new bound also applies when $m=\Theta(n)$.
+Given a source $s$, the randomized algorithm finds exactly the vertices reachable from $s$. It uses **$n^{123/250+o(1)}=n^{0.492+o(1)}$ depth** and $(m+n)^{1+o(1)}$ work simultaneously with high probability, even when $m=\Theta(n)$.
+
+**Prior work.** [Jambulapati, Liu and Sidford](https://arxiv.org/pdf/1905.08841#page=2) achieved $n^{1/2+o(1)}$ depth with near-linear work. [Ashvinkumar et al.](https://arxiv.org/pdf/2605.03892#page=5) obtained a polynomial improvement in depth for $m\ge n^{1+\delta}$ with fixed $\delta>0$. J.1 gives a fixed saving in the exponent at every density.
+
+### [J.2 · Exact parallel BFS and signed-integer SSSP](parallel-reachability/sssp/README.md)
+
+[Theorem 1.1](parallel-reachability/sssp/main.pdf#page=2) · [PDF](parallel-reachability/sssp/main.pdf) · [TeX source](parallel-reachability/sssp/main.tex) · [Bibliography](parallel-reachability/sssp/references.bib)
+
+For polynomially bounded signed integer weights, the randomized algorithm computes exact single-source shortest paths (SSSP) in **$O(n^{1/2-1/215})$ depth with high probability** and $(m+n)2^{O(\sqrt{\log n})}$ work on every run. It returns all distances, a shortest-path tree on the vertices at finite distance and a reachable negative cycle if one exists. Unit weights give exact breadth-first search (BFS) levels and a BFS tree.
+
+**Prior work.** [Fischer et al.](https://arxiv.org/pdf/2410.20959#page=3) achieved $n^{1/2+o(1)}$ depth with near-linear work for signed weights. For nonnegative weights, [Hoppenworth et al., Theorem 4](https://arxiv.org/pdf/2611.05061#page=4) give a density-dependent bound that can be faster on dense graphs. J.2 keeps its depth saving on sparse graphs and handles negative weights.
 
 ## [K · Strongly polynomial maximum flow in almost-linear time](strongly-polynomial-max-flow/README.md)
 
@@ -229,13 +241,20 @@ Each residual step subtracts the same amount from every surviving cut value. Thi
 
 ## Results by date added
 
+### December 21, 2026
+
+[Wuwei Yuan](https://ywwywwyww.github.io/) contributed both results. Astra 6.3 obtained each in one shot.
+
+- [J.1 · Parallel directed reachability](parallel-reachability/reachability/README.md) improves the [December 18 depth bound](parallel-reachability/archive/2026-12-18/README.md) from $O(n^{1/2-10^{-6}})$ to $n^{0.492+o(1)}$ with the same almost-linear work bound.
+- [J.2 · Exact parallel BFS and signed-integer SSSP](parallel-reachability/sssp/README.md) achieves $O(n^{1/2-1/215})$ depth with high probability at every graph density.
+
 ### December 19, 2026
 
 - [K · Strongly polynomial maximum flow in almost-linear time](strongly-polynomial-max-flow/README.md)
 
 ### December 18, 2026
 
-- [J · Parallel directed reachability](parallel-reachability/README.md)
+- [J · Parallel directed reachability](parallel-reachability/archive/2026-12-18/README.md) (archived original)
 
 ### December 17, 2026
 

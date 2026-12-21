@@ -1,0 +1,1771 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype,xcolor}
+\usepackage{mathtools,booktabs,tikz}
+\usepackage[unicode,bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={Exact parallel BFS and signed-integer SSSP below square-root depth},
+  pdfsubject={Manuscript},
+  pdfkeywords={breadth-first search, single-source shortest paths, hopsets, parallel algorithms},
+  pdflang={en},pdfdisplaydoctitle=true,
+  bookmarksdepth=2,linktoc=all,colorlinks=true,linkcolor=blue!40!black,
+  citecolor=blue!40!black,urlcolor=blue!50!black
+}
+
+\setcounter{tocdepth}{1}
+\raggedbottom
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parskip}{1.5pt plus .5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\definecolor{ink}{HTML}{173751}
+\definecolor{teal}{HTML}{076864}
+\definecolor{muted}{RGB}{71,88,99}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\soft}{\widetilde O}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\Bminus}{B^{-}}
+\newcommand{\Bplus}{B^{+}}
+
+\makeatletter
+\renewcommand{\l@section}{\@dottedtocline{1}{0pt}{1.8em}}
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}
+    \ifx\@author\@empty\else
+      \medskip{\large\begin{tabular}{c}\@author\end{tabular}\par}%
+    \fi
+    \medskip{\normalsize\@date\par}
+  \end{center}}
+\makeatother
+
+\title{Exact parallel BFS and signed-integer SSSP\\below square-root depth}
+\author{}
+\date{\textit{Manuscript}\enspace\textperiodcentered\enspace 20 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give randomized CREW PRAM algorithms for exact breadth-first search (BFS) and exact single-source shortest paths (SSSP) in directed graphs with $n$ vertices and $m$ edges. For SSSP the edge weights may be signed integers of polynomially bounded magnitude. At every density, both algorithms use
+\[
+ (m+n)2^{O(\sqrt{\log n})}\ \text{work on every run}
+ \quad\text{and}\quad
+ O(n^{1/2-1/215})\ \text{depth with high probability}.
+\]
+The algorithms always compute exact distances, including $+\infty$ and $-\infty$. They return a shortest-path tree on the finite-distance vertices, if any, and a reachable negative cycle if one exists.
+
+The saving $1/215$ uses Sato's six-interval bound on 2-comparable triples. In our directed hopset construction for positive weights, this bound controls the total size of the subgraphs used to shorten paths. Our self-contained five-interval grid proof gives depth $O(n^{1/2-1/233})$ with high probability and the same work guarantee.
+\end{abstract}
+
+\begingroup
+\setlength{\parskip}{5pt}
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{Exact parallel BFS and signed shortest paths}\label{sec:intro}
+
+\begin{theorem}[Exact directed SSSP and BFS]\label{thm:main}
+Let $G=(V,E,w)$ be a directed graph with $n$ vertices, $m$ edges and source $s$. Fix $\kappa\ge1$ and $c>0$. For integer weights $|w(e)|\le n^\kappa$, a randomized concurrent-read exclusive-write (CREW) word PRAM algorithm always returns the exact distances from $s$, a shortest-path tree on the vertices at finite distance (if any), and a reachable negative cycle if one exists. At every density it uses
+\[
+ (m+n)2^{O(\sqrt{\log n})}\ \text{work on every run}
+ \quad\text{and}\quad
+ O(n^{1/2-1/215})\ \text{depth with probability at least }1-n^{-c}.
+\]
+Unit weights give the exact BFS levels and tree.
+
+More generally, the same guarantees hold with depth $O(n^{1/2-\varepsilon})$ for every fixed
+\[
+  0<\varepsilon<\frac{\delta}{12+2\delta+4\sqrt{9+3\delta+\delta^2}},
+  \qquad \delta=\frac{22822723}{200000000}.
+\]
+\end{theorem}
+
+A walk's length is its total weight and its hop count is its number of edges. Distances are infima over walks, including the empty walk. Unreachable vertices have distance $+\infty$. Repeating a reachable negative cycle gives distance $-\infty$ to its descendants. On walks to all other vertices, deleting cycles never increases length.
+
+The depth saving comes from a counting problem. A set of triples in $\{1,\ldots,k\}^3$ is \emph{2-comparable} if, for any two distinct triples, one is strictly larger in at least two coordinates. Sato's six-interval bound~\mbox{\cite[Theorem 2]{sato}} limits such a set to $k^{2-\delta}$ triples with $\delta$ as in Theorem~\ref{thm:main}.
+
+Appendix~\ref{app:grid} proves $\delta=2/19$ using five intervals. This self-contained grid proof gives Theorem~\ref{thm:main} for every fixed $0<\varepsilon<(116+2\sqrt{3367})^{-1}$, including $1/233$ but excluding $1/215$. Section~\ref{sec:interface} derives both ranges.
+
+\paragraph{Shortcuts for positive weights.}
+We first construct approximate shortcuts, then use them to recover exact distances. An edge $(u,v)$ is \emph{noncontracting} if its weight is at least $\dist_G(u,v)$. An $(h,\eta)$-\emph{hopset} is a set of noncontracting edges whose addition gives every reachable pair $(u,v)$ a route of at most $h$ hops and length at most $(1+\eta)\dist_G(u,v)$.
+
+\begin{theorem}[Hopsets for positive integer weights]\label{thm:hop}
+Choose a rational $\zeta$ in the open interval of \mbox{Theorem~\ref{thm:main}}. For polynomially bounded positive integer weights we can construct an $(h,\eta_n)$-hopset of size $n2^{O(\sqrt{\log n})}$ with
+\[
+ h=\ceil{n^{1/2-\zeta}},\qquad \eta_n=2^{-\lceil\sqrt{\lceil\log_2(2n)\rceil}\rceil}.
+\]
+Each shortcut encodes a walk of equal weight in $G$ that we can report in time linear in its hop count. From one source we can estimate each finite distance $d$ by an integer in $[d,(1+\eta_n)d]$, preserving infinity. Each task succeeds with high probability in
+\[
+ (m+n)2^{O(\sqrt{\log n})}\ \text{work and}\quad
+ h\,2^{O(\sqrt{\log n})}\ \text{depth}.
+\]
+\end{theorem}
+
+As in Theorem~\ref{thm:main}, the full range uses Sato's bound~\cite[Theorem 2]{sato}. The five-interval proof in Appendix~\ref{app:grid} suffices for every rational $0<\zeta<(116+2\sqrt{3367})^{-1}$.
+
+\subsection*{From approximate shortcuts to exact distances}
+\addcontentsline{toc}{subsection}{From approximate shortcuts to exact distances}
+
+\paragraph{Why approximation suffices.}
+For nonnegative integer weights up to $n^\kappa$, Hoppenworth, Li, Mahabadi and Tarnawski~\cite[Lemma 37 and Appendix A]{hlmt} reduce exact SSSP, including tree recovery, to $O(\log^2 n)$ successive approximate queries. Each query uses positive polynomially bounded integer weights on $O(n)$ vertices and $O(m+n)$ edges. A factor of $1+c_\kappa/\log n$ suffices for a constant $c_\kappa>0$. We count auxiliary source arcs explicitly, so the reduction works also for $m<n$. Adding harmless loops meets the convention $m\ge n$ in~\cite{hlmt}.
+
+\phantomsection\label{page:slack}For either grid bound choose a rational $\zeta$ strictly between $\varepsilon$ and the upper endpoint of the corresponding interval. Apply Theorem~\ref{thm:hop}, padding each query to at least $n$ vertices with isolated vertices if necessary. For large $n$ and query size $n'\ge n$,
+\[
+       \eta_{n'}\le\eta_n=o(1/\log n),\qquad \eta_{n'}\le c_\kappa/\log n .
+\]
+Condition on the earlier answers to fix the next query. Fresh randomness and a failure exponent greater than $c+2$ give simultaneous success by a union bound. Including the polylogarithmic overhead, the work is $(m+n)2^{O(\sqrt{\log n})}$ and the depth is
+\[
+ n^{1/2-\zeta}2^{O(\sqrt{\log n})}=O(n^{1/2-\varepsilon}).
+\]
+The gap $\zeta-\varepsilon>0$ absorbs the subpolynomial depth factor. Fixed polylogarithmic increases in the vertex, edge and call counts preserve both bounds.
+
+\paragraph{Certifying exactness.}
+Section~\ref{sec:exact} gives the reduction in full, including integer rounding. Breaking ties by hop count prevents parent cycles, including cycles of zero-weight edges. Edge inequalities certify lower bounds on the distances and the parent paths attain them. If a check fails, Dijkstra's algorithm preserves correctness and the work bound.
+
+\paragraph{Signed weights.}
+The reduction in~\cite[Lemma 37]{hlmt} covers nonnegative inputs. For signed weights, we test each reachable strongly connected component (Sections~\ref{sec:ordered}--\ref{sec:signed}). A potential rules out negative cycles. After a failed test, we verify a negative cycle before marking its descendants $-\infty$. If verification fails, we restart deterministically using the weak-diameter path cover in Appendix~\ref{app:det}. If both bounds are required only with high probability, Bellman--Ford suffices on a restart.
+
+\paragraph{Dependence on the grid bound.}
+The strongest exponent uses Sato's external six-interval certificate~\cite[Theorem~2 and Appendix~A]{sato}, which checks $139{,}207{,}960$ admissible triples. Only the mass bound for separate refinements in Section~\ref{sec:coordinate} needs the grid estimate. Appendix~\ref{app:grid} gives all data for the five-interval alternative, checking four matrices and $2{,}640{,}466$ integer inequalities. Both estimates give the same algorithm with different parameters. Appendix~\ref{app:short} gives a shorter check for $\varepsilon=1/725$ and Appendix~\ref{app:analytic} an analytic proof for $1/1205$. These checks add no work to the algorithm.
+
+\subsection*{How the recursion beats square-root depth}
+\addcontentsline{toc}{subsection}{How the recursion beats square-root depth}
+
+The challenge is to reduce the number of hops without introducing large detours or copying too much of the graph. Suppose we divide a path in an $N$-vertex graph into $K$ pieces and place each in a subgraph on $N/K^2$ vertices. A budget of $\sqrt q$ hops on $q$ vertices then gives
+\[
+                       K\sqrt{N/K^2}=\sqrt N.
+\]
+Our goal is to fit about $K$ pieces into smaller subgraphs, or to use fewer pieces. The local division in Lemma~\ref{lem:division} allows a mixture of both savings. It also bounds the total number of vertices and edges across the subgraphs, counting copies.
+
+\paragraph{Ordering short paths.}
+Routing through a pivot can preserve reachability while replacing a unit edge by two edges of weight $n$. Subdividing a weight-$W$ edge into $W$ unit edges can inflate the graph by a polynomial factor. We search weighted balls directly. A path may enter and leave a ball repeatedly, but if its length is at most $d$ and it reaches a vertex within distance $R-d$ of the center, the entire suffix lies within distance $R$. We choose radii with little mass near the boundary and temporarily omit the boundary vertices. Distances still use the parent graph, so a path can cross the gaps. After grouping small children, we put the omitted vertices into every child.
+
+\paragraph{Dividing a path.}
+After the omissions, short paths encounter small sets in a common order. This lets us trim intervals to at most $4N/(K^2r^2)$ vertices, where $r$ grows as a small positive power of $K$. We delete chains of such intervals. If a path meets few intervals, we restore them in reverse order. Each insertion splits at most one existing piece. If it meets many intervals, a sampled chain supplies a coordinate that stays constant along a suffix. Taking a child for each possible coordinate value could copy a vertex too many times. Section~\ref{sec:coordinate} instead groups vertices by the full tuple of coarse coordinates. A bound on 2-comparable triples limits the cost of refining some coordinates separately.
+
+\paragraph{Bounding detours.}
+When a short path lacks a cheap partition, we connect its endpoints through a center. The detour may be long relative to the path. We use the same center higher in the recursion, where two shortcuts replace a longer segment at once. Each child's length scale is proportional to its target hop count. Section~\ref{sec:scale} bounds the sum of these scales and hence the total error. Individual pieces may be much shorter than their scales.
+
+\paragraph{Prior work.}
+Earlier algorithms achieve depth $n^{1/2+o(1)}$ with near-linear work, including for signed integers~\cite{cf,fischer,smooth}. The table compares randomized algorithms for directed SSSP with polynomially bounded integer weights. For both versions of Theorem~\ref{thm:main}, every run gives the full output within the stated work bound. Only the depth bound is probabilistic. Here $\soft$ hides polylogarithmic factors and w.h.p.\ means \emph{with high probability}. We compare the published $\soft(m)$ work bounds for $m=\Omega(n)$.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Source & Output & Work & Depth\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\itshape SSSP with nonnegative integer weights}\\
+\cite[Thm.~3]{abgs} & Exact w.h.p. & $\soft(m)$ & $(n^{3+o(1)}/m)^{1/4}$\\
+\midrule
+\multicolumn{4}{@{}l@{}}{\itshape SSSP with signed integer weights}\\
+\cite[Thm.~1.2]{fischer} reduction & Tree or cycle & $\soft(W_+)$ & $\soft(D_+)$\\
+\cite[Thm.~1.1]{fischer} & Tree or cycle & $\soft(m)$ & $n^{1/2+o(1)}$\\
+\textbf{This work} via \cite[Thm.~2]{sato} & Full output & $(m+n)2^{O(\sqrt{\log n})}$ & $O(n^{1/2-1/215})$ w.h.p.\\
+\textbf{This work} via App.~\ref{app:grid} & Full output & $(m+n)2^{O(\sqrt{\log n})}$ & $O(n^{1/2-1/233})$ w.h.p.\\
+\bottomrule
+\end{tabular}
+\end{center}
+Fischer et al.~\cite[Definition 2.1]{fischer} ask for a shortest-path tree or a negative cycle anywhere in the graph. Their reduction~\cite[Theorem 1.2]{fischer} takes the work $W_+$ and depth $D_+$ of a nonnegative SSSP algorithm as parameters. For disjoint subproblems, the sum of the work bounds and the maximum of the depth bounds must each fit the corresponding bound for the combined sizes~\cite[Eq.~(1)]{fischer}. Ashvinkumar et al.~\cite[Theorem 3]{abgs} guarantee the distances and tree with high probability.
+
+For nonnegative weights and $m=\Theta(n^{1+\beta})$ with $0\le\beta\le1$, Ashvinkumar et al.\ achieve depth $n^{1/2-\beta/4+o(1)}$. Our depth exponent is smaller for $\beta<4\varepsilon$, in particular for $\beta<4/215$ with Sato's bound. When $m=\Theta(n)$, Theorem~\ref{thm:main} uses $n2^{O(\sqrt{\log n})}$ work for a fixed saving in the depth exponent. Earlier results can be faster on dense graphs with nonnegative weights~\cite{abgs,hlmt}.
+
+The directed reachability shortcuts in Section~J of graphLLM~\cite[Theorem~1]{graphllmj} can change distances. The project credits Wuwei Yuan as the contributor of Section~J and marks its claims as unverified. We adapt the bands, brackets and coordinate cover for DAGs of maximum total degree three~\cite[Sections~2--5]{graphllmj}. Our weighted division assumes none of those claims. We cover full tuples of labels and bound the shortcut count independently of $m$.
+
+Our five-interval proof adapts Sato's covariance method~\cite{sato}. Our stars in ancestor graphs adapt the advance stars of Cao, Fineman and Russell~\cite{cfr}. The exact reduction builds on Klein and Subramanian~\cite{ks}, Rozho\v n et al.~\cite{smooth} and Hoppenworth et al.~\cite{hlmt}. For signed weights we adapt the directed partitions of Ashvinkumar et al.~\cite{negldd} and the bottom-up potentials of Fischer et al.~\cite{fischer}.
+
+\subsection*{Algorithm and proof outline}
+\addcontentsline{toc}{subsection}{Algorithm and proof outline}
+
+The list below follows the algorithm from the signed problem down to a single division. We state the division lemma first, in Section~\ref{sec:interface}. Sections~\ref{sec:scale}--\ref{sec:stages} use it to construct the hopset, Sections~\ref{sec:primitives}--\ref{sec:finish} prove the division lemma, and Sections~\ref{sec:exact}--\ref{sec:signed} recover exact distances. The paths in the analysis are never enumerated.
+
+\begin{enumerate}
+\item \textbf{Signed integer weights} (Sections~\ref{sec:ordered}--\ref{sec:signed}). Restrict to reachable vertices. Test each strongly connected component for a negative cycle, using successive changes of potential. Assign $-\infty$ to the descendants of verified cycles. If $s$ remains, reweight the remaining graph to positive lengths and solve from $s$.
+\item \textbf{Nonnegative weights} (Section~\ref{sec:exact}). Encode hop count in each edge length. Double the new lengths and add expensive arcs from $s$. Starting from zero, improve a feasible potential $O(\log n)$ times. Each improvement uses $O(\log n)$ rounds of smoothing with two approximate calls per round. Decode the final potential, select parents and check the result.
+\item \textbf{Approximate distances} (Section~\ref{sec:stages}). Construct a hopset in $O(\log n)$ stages, each reducing $2h$ hops to $h$. At each stage, try powers of two as distance guesses in parallel. For each guess, round weights upward and call the one-scale procedure. Merge new edges after all guesses finish. After the last stage, round once more and run bounded searches from $s$.
+\item \textbf{One scale} (Section~\ref{sec:scale}). Build a tree of induced graphs. At each level divide the large instances in parallel at their assigned length scales. For each center run bounded searches in both directions in its instance and in a constant number of ancestors. Save the resulting stars with their search trees.
+\item \textbf{One division} (Sections~\ref{sec:primitives}--\ref{sec:finish}).
+  \begin{enumerate}
+  \item Form rank bins by estimating the mass of forward balls. Recursively order small sets, removing vertices that admit short detours through a chosen center.
+  \item Extract chains of trimmed intervals. If their union is large enough, keep the intervals as children. Use the final unsuccessful attempt to partition the remainder.
+  \item Sample chains and form the coordinate cover. Pack small sets and add exceptional vertices. Return the children, the centers chosen during ordering and the endpoints of all chains, including the discarded chains.
+  \end{enumerate}
+\end{enumerate}
+
+\paragraph{Model.}
+Use $\Theta(\log(2n))$-bit words, independent random bits, and an edge list or adjacency lists. Take $E\subseteq V^2$, allowing loops. In a polynomial-size multigraph first sort by endpoints and retain a lightest edge with its identifier for each pair. Work counts active word operations. Sorting, compaction, prefix sums, grouped reductions and arithmetic on polynomially bounded integers take polylogarithmic depth and work per item. Round fixed rational powers by binary search and exact integer comparisons. A constant number of words per quantity suffices.
+
+High probability means probability at least $1-n^{-c}$ for any fixed $c>0$, by adjusting constants. For simultaneous guarantees on polynomial-size families the constants may depend on the polynomial's degree. We argue for sufficiently large $n$. For smaller sizes use Bellman--Ford and propagate from vertices improved in round $n$. An improving walk in that round contains a negative cycle, since deleting only nonnegative cycles would give a walk of no greater length with fewer hops. Extract a cycle by decomposing such a walk. Find the tree on finite-distance vertices by searching tight edges. For the hopset, use the exact distance closure with shortest-path trees.
+
+\section{The local division}\label{sec:interface}
+
+The local division controls both the work across all recursive calls and the number of hops used along a single path. Its parameters depend on the counting bound from Section~\ref{sec:intro}. Suppose every 2-comparable set in $\{1,\ldots,k\}^3$ has size at most $k^{2-\delta}$. Applying Sato's bound~\cite[Theorem 2]{sato} with uniform weights gives $2-\delta=377177277/200000000$, so the main result takes $\delta=22822723/200000000$. The self-contained grid proof (Theorem~\ref{thm:grid}) takes $\delta=2/19$. We keep $\delta$ general in the construction and choose all parameters for the selected estimate.
+
+For rational $\delta\in[1/50,23/200]$ choose positive rationals $\lambda,\nu,\alpha$ with $\nu\le1$ and
+\begin{equation}\label{eq:constants}
+ (6+2\delta+11\nu)\lambda+\frac{6\lambda}{1+2\lambda}\le\delta,
+ \qquad \alpha_0=\frac{1}{2+2\lambda}<\alpha<\frac12-\zeta .
+\end{equation}
+The first inequality bounds the mass in~\eqref{eq:grid-charge}. It forces $\lambda<1/104$ since $6\lambda+6\lambda/(1+2\lambda)\le(1-2\lambda)\delta$ already fails at $\lambda=1/104$ for $\delta\le23/200$. Such parameters exist whenever
+\begin{equation}\label{eq:trade}
+        \zeta<\frac{1}{d_\delta+\sqrt{d_\delta^2+12}},
+       \qquad d_\delta=2+12/\delta .
+\end{equation}
+Indeed, $x=2+2/\lambda$ gives $1/2-\alpha_0=1/x$. At $\nu=0$, equality in the first bound of~\eqref{eq:constants} gives $x^2-2d_\delta x-12=0$. Thus~\eqref{eq:trade} leaves room to decrease $\lambda$ slightly while keeping $\zeta<1/x$, then take $\nu$ small and choose $\alpha$. The upper endpoint in~\eqref{eq:trade} equals the one in Theorem~\ref{thm:main} since
+\[
+ \delta\bigl(d_\delta+\sqrt{d_\delta^2+12}\bigr)
+ =12+2\delta+4\sqrt{9+3\delta+\delta^2}.
+\]
+For $\delta=2/19$ the positive root is $116+2\sqrt{3367}$. In each case we can choose a rational $\zeta$ strictly between $\varepsilon$ and the upper bound in~\eqref{eq:trade}.
+
+Set $L_n=\ceil{\log_2(2n)}$, $K=2^{2\ceil{\sqrt{L_n}}}$ and $r=2^{\floor{\lambda\log_2 K}}$. Polylogarithms are $K^{o(1)}$. In each call $J$ has $N\le n$ vertices, $M$ edges and polynomially bounded positive integer weights. Children $X$ represent induced graphs $J[X]$ and may overlap. We partition paths into nonempty consecutive vertex blocks, each lying in its assigned child, and retain the original edges joining blocks.
+
+\begin{lemma}[Short-path division]
+Suppose\label{lem:division} $N\ge K^3$ and $d\ge1$ is rational with polynomially bounded numerator and denominator. In $(N+M)K^{O(1)}$ work and $(1+d)K^{O(1)}$ depth we can produce a set of $K^{O(1)}$ centers and a list of $K^{O(1)}$ children. They have
+\begin{equation}\label{eq:size}
+ \max_X |X|=O(r^4N/K),\qquad
+ \sum_X |X|=O(N),\qquad \sum_X |E(J[X])|=O(M).
+\end{equation}
+For any fixed polynomial-size family of paths of length at most $d$, with high probability these bounds hold and every family path from $x$ to $y$ satisfies at least one of the following.
+\begin{enumerate}
+\item A center $z$ satisfies $\dist_J(x,z),\dist_J(z,y)\le K^8d$. We call this a bridge.
+\item The path splits into pieces assigned to children $X_i$, with repetitions, satisfying
+\begin{equation}\label{eq:cost}
+   \sum_i (|X_i|/N)^{\alpha_0}\le K^{o(1)} .
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+To see the role of $\alpha_0$, consider $K$ pieces in subgraphs of size $N/(K^2r^2)$. Their sum in~\eqref{eq:cost} is $K(K^2r^2)^{-\alpha_0}=\Theta(1)$ because $r=\Theta(K^\lambda)$. We use a slightly larger exponent $\alpha$ to absorb the $K^{o(1)}$ factor. With a hop budget $a(q)=\ceil{q^\alpha}\le 2q^\alpha$ for $q\ge1$, equations~\eqref{eq:size}--\eqref{eq:cost} give
+\begin{equation}\label{eq:contraction}
+  \sum_i \frac{a(|X_i|)}{a(N)}
+   \le 2\max_i (|X_i|/N)^{\alpha-\alpha_0}\sum_i(|X_i|/N)^{\alpha_0}
+   \le K^{-(1-4\lambda)(\alpha-\alpha_0)+o(1)}
+   \le\tfrac12 .
+\end{equation}
+For large $n$ we also have $a(|X|)/a(N)\le K^{-10/21}$ since $\alpha(1-4\lambda)>(1-4/104)/(2+2/104)=10/21$.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Grid estimate & $\delta$ & Example saving $\varepsilon$\\
+\midrule
+Six intervals (Sato~\cite[Theorem 2]{sato}) & $22822723/200000000$ & $1/215$\\
+Five intervals (Appendix~\ref{app:grid}) & $2/19$ & $1/233$\\
+Three intervals (Appendix~\ref{app:short}) & $1/30$ & $1/725$\\
+Two intervals (Appendix~\ref{app:analytic}) & $1/50$ & $1/1205$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each example $\varepsilon=1/q$ leaves room for $\zeta>\varepsilon$ in~\eqref{eq:trade}, as one can check by $q^2-2d_\delta q-12>0$. For the six-interval row one explicit choice satisfying~\eqref{eq:constants} is
+\[
+   \varepsilon=1/215,\quad \nu=1/2048,\quad \lambda=4/425,\quad
+   \zeta=4/859,\quad \alpha=1/2-8/1717 .
+\]
+For the five-interval row take $\varepsilon=1/233$, $\nu=1/512$, $\lambda=4/461$, $\zeta=4/931$ and $\alpha=1/2-8/1861$.
+
+\section{From a division to short routes at one scale}\label{sec:scale}
+
+Equation~\eqref{eq:contraction} leaves at least half the hop budget unused when we partition a path. A bridge raises a different problem. Its detour can be long compared with the piece it replaces. We therefore use the bridge higher in the recursion and bound the sum of the scales at each level.
+
+Fix a polynomially bounded integer $T\ge1$ and a graph with positive integer weights. We use bounded searches to distance $U$, each costing $\soft(S)$ work and $\soft(1+U)$ depth on a graph of size $S$ (Section~\ref{sec:primitives}).
+
+\begin{lemma}[One scale]\label{lem:scale}
+Given a graph on $n$ vertices and $m$ edges as above, we can add at most $nK^{O(1)}$ noncontracting integer edges in $(m+n)K^{O(1)}$ work and $(1+T)K^{O(1)}$ depth. For any polynomial-size family of simple paths of length at most $3T$ fixed before the construction, with high probability each path $P$ has a replacement between its endpoints with
+\[
+   \text{at most } h=\ceil{n^{1/2-\zeta}}\ \text{hops}
+   \qquad\text{and length at most } w(P)+T/K .
+\]
+Here $w(P)$ denotes length in the input to this construction.
+\end{lemma}
+
+\begin{proof}
+A bridge at scale $d$ can add $2K^8d$ to the length. We charge this error to a segment whose scale is at least $F=K^{10}$ times as large, so the relative cost in units of that scale is at most $2K^{-2}$. By the bound following~\eqref{eq:contraction}, going up $q_0=21$ levels suffices since $K^{-10q_0/21}=1/F$. At an instance with $N$ vertices use the scale
+\begin{equation}\label{eq:scale}
+   d_N=\frac{T}{F}\frac{a(N)}{a(n)} .
+\end{equation}
+Build the tree of Lemma~\ref{lem:division}, stopping when $N<K^3$ or $d_N<1$. Never put output edges into the recursive inputs. At every instance $A$, for each center $z$ chosen there or in any descendant at most $q_0$ levels below it, run forward and reverse searches from $z$ in $A$ up to distance $5T$. Add all corresponding distance edges to and from $z$, omitting loops. These edges are the \emph{star} of $z$ in $A$. Each such center belongs to $A$ because the subgraphs are nested. Each edge weight is the length of a walk in the input.
+
+\paragraph{Resources.}
+By~\eqref{eq:size} every child has at most $N/K^{1/2}$ vertices for large $n$, and the tree has $O(1+\log_K n)$ levels. The total vertex count and total edge count are bounded separately by
+\[
+ n C^{O(1+\log_K n)}=nK^{O(1)},\qquad
+ m C^{O(1+\log_K n)}=mK^{O(1)}
+\]
+for a constant $C$, since $\log_K n=O(\log K)$. Only the constant factor in~\eqref{eq:size} compounds down the tree. The local work factor $K^{O(1)}$ multiplies the sum of sizes once.
+
+The packing in Section~\ref{sec:finish} gives at most $B_*=O(K^2r^8)$ children per instance. Passing center identifiers to ancestors gives each instance at most $K^{O(1)}\sum_{j=0}^{q_0}B_*^j=K^{O(1)}$ identifiers. Its star searches use at most its size times $K^{O(1)}$ work. A star at an instance on $N$ vertices adds at most $2N$ edges, so all stars together add at most $nK^{O(1)}$ edges, independently of $m$. The searches inside a division have radius at most $2K^7d_N\le2T/K^3$, and the stars use radius $5T$. Processing each level in parallel gives the claimed depth.
+
+\paragraph{Which paths must succeed.}
+Include all contiguous subpaths of each prescribed path. In our application there are at most $n^2$ initial paths and at most $n^4$ subpaths. At each instance, condition on the preceding choices and take all subpaths inside that instance of length at most its scale. This fixes a polynomial-size family before the division starts. We choose each path's partition after seeing the whole division. The size checks in Section~\ref{sec:finish} bound the number of calls by a polynomial, so a union bound suffices.
+
+\paragraph{Accounting for path pieces.}
+For the analysis of a fixed $P$, split it greedily at the root into pieces of length at most $d_n$. Always take the longest possible initial block of vertices. A split at length bound $d'$ uses at most $1+w(P)/d'$ pieces, since each piece except the last, together with the following edge, has length greater than $d'$. This also handles an edge longer than $d'$.
+
+Follow the pieces through the tree. Stop at a piece if its instance is terminal or if the piece has a bridge. Otherwise apply the partition in Lemma~\ref{lem:division} and greedily split each resulting piece again at the scale of its assigned child.
+
+The pieces form a forest whose roots are the initial blocks of $P$. Each piece is a contiguous subpath of $P$, and many pieces can belong to one instance. Write $S_i$ for the sum of the assigned scales at level $i$, counting pieces. At the root $S_0\le d_n+w(P)$. If $Q$ at scale $d_N$ is partitioned as $Q_j$ in children of sizes $N_j$, the sum of the new scales after greedy splitting is at most
+\[
+ \sum_j \bigl(1+w(Q_j)/d_{N_j}\bigr)d_{N_j}
+   \le w(Q)+\tfrac12 d_N
+\]
+by~\eqref{eq:contraction} and~\eqref{eq:scale}. At any one level the pieces have disjoint edges of $P$, so
+\[
+  S_{i+1}\le w(P)+\tfrac12 S_i,\qquad
+  S_i\le 6T \quad\text{since } w(P)\le3T.
+\]
+As every scale is at least $T/(Fa(n))$, the forest has $O(Fa(n)\log n)$ pieces in total.
+
+\paragraph{Paying for bridges.}
+At a stopped piece with a bridge, mark its ancestor piece $q_0$ levels up, recording the bridge center. If there are fewer than $q_0$ ancestors, mark the entire path $P$ instead. Keep only outermost marks and choose one witness for each retained mark. Thus the retained pieces are disjoint and cover every stopped bridge piece. If $P$ itself is marked, it alone suffices.
+
+Suppose a retained piece $Q$ has witness $z$ from the subpiece $P[x,y]$ at scale $d'$. In the graph of $Q$ there is a walk from the start of $Q$ to $z$ via $x$, and from $z$ to the end of $Q$ via $y$, of combined length at most
+\begin{equation}\label{eq:detour}
+    w(Q)+2K^8d' .
+\end{equation}
+For an ordinary ancestor mark, $d'\le K^{-10q_0/21}d_{|A|}=d_{|A|}/F$, where $|A|$ denotes the vertex count of the assigned instance. For a whole-path mark, $d'\le T/F$ and the root contains the required star. In either case~\eqref{eq:detour} is at most $3T+2K^{-2}T<5T$. The two star edges therefore exist, using an empty walk for a coincident endpoint. Their combined excess is at most $2K^{-2}$ times the scale of the marked piece, using $T$ for a whole-path mark. Summing over levels gives $O(TK^{-2}\log n)\le T/K$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,thick]
+  \draw[->,muted] (0,0) -- (2,0);
+  \draw[->,ink,line width=1.5pt] (2,0) -- (6,0);
+  \draw[->,muted] (6,0) -- (8,0);
+  \draw[teal,->] (0,0) to[bend left=17] node[above,sloped,pos=.43] {\small star edge} (4,1.65);
+  \draw[teal,->] (4,1.65) to[bend left=17] node[above,sloped,pos=.57] {\small star edge} (8,0);
+  \draw[densely dashed,muted,->] (2,0) -- node[above,sloped,pos=.47] {\small $\le K^8d'$} (4,1.65);
+  \draw[densely dashed,muted,->] (4,1.65) -- node[above,sloped,pos=.53] {\small $\le K^8d'$} (6,0);
+  \foreach \x/\lab in {0/u,2/x,6/y,8/v}{\fill[ink] (\x,0) circle (1.6pt) node[below] {$\lab$};}
+  \fill[teal] (4,1.65) circle (1.8pt) node[above] {$z$};
+  \node[below,ink] at (4,0) {\small descendant piece};
+\end{tikzpicture}
+
+\small A bridge from $x$ to $y$ lets the ancestor's star replace the entire segment from $u$ to $v$.
+\end{center}
+
+Each remaining terminal piece lies in an instance with fewer than $K^3$ vertices or has scale below one. In the latter case it is a singleton because lengths are positive integers. Use its original edges. Restoring one original edge between consecutive retained blocks gives at most $O(K^3 Fa(n)\log n)$ hops. This is $n^{\alpha+o(1)}\le h$ for sufficiently large $n$. The restored edges introduce no error.
+\end{proof}
+
+
+\section{From bounded searches to all distances}\label{sec:stages}
+
+The one-scale construction incurs additive error $T/K$. To convert this to relative error, we guess a path's length to within a factor of two and rescale it to lie between $T$ and $2T$. Rounding up then costs less than one unit per edge. We control this cost by shortening routes in stages, replacing each group of at most $2h$ edges by at most $h$ hops.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hop} assuming Lemma~\ref{lem:division}]
+Let $G$ be the original graph and $h$ as in Lemma~\ref{lem:scale}. Take
+\[
+ g=2,\qquad J_0=L_n,\qquad
+ \rho=1/K,\qquad T=ghK.
+\]
+We use $J_0$ successive stages. The current graph $G'$ starts as $G$. For each original nonloop edge we keep an edge of at most its weight with the same endpoints. Denote the maximum original weight by $W_0$, taking it to be one if there are no edges. Discard new edges heavier than $4nW_0$.
+
+\paragraph{One stage.}
+For all powers of two $\Delta$ from $1$ through $2^{\ceil{\log_2(2nW_0)}}$, work in parallel on the same current graph. Give edge $e$ the integer weight
+\[
+    c_\Delta(e)=\ceil{T w_{G'}(e)/\Delta}.
+\]
+Use Lemma~\ref{lem:scale} at parameter $T$. For each star edge of rounded weight $b$, take the walk selected by its search and give the edge the length of that walk in $G'$. This is at most $\floor{b\Delta/T}$, since each old weight $w$ satisfies $w\le c_\Delta\Delta/T$ and is integral. Append the new edges subject to the cap at the end of the stage. Discard loops and keep the lightest edge per ordered pair. Inductively every edge represents an original walk of its exact weight, so $\dist_{G'}=\dist_G$ at every stage. All retained weights are positive integers of polynomial magnitude.
+
+\paragraph{Stretch in one stage.}
+For the analysis, fix a minimum-weight path of at most $gh$ hops in $G'$ for every ordered pair admitting one. Break ties deterministically. Each such path is simple by positivity. Consider a nonempty one of weight $w\le 2nW_0$, and take $\Delta\le w<2\Delta$. Its rounded length is at most $Tw/\Delta+gh\le3T$. Conditional on the past, apply Lemma~\ref{lem:scale} to the paths assigned to each guess. With high probability each has an $h$-hop replacement of converted length at most
+\begin{equation}\label{eq:stage}
+   w+(gh/T+1/K)\Delta\le (1+2\rho)w.
+\end{equation}
+Indeed, multiplying the rounded bound $Tw/\Delta+gh+T/K$ by $\Delta/T$ pays for every edge of the replacement. For old edges their current weights suffice, and for star edges the search walks give the stated conversion. The whole replacement weighs less than $4nW_0$, so the weight cap keeps all the edges it needs. The guarantee also applies to an arbitrary walk of at most $gh$ hops and weight at most $2nW_0$ by comparing it with the chosen path for the same endpoints.
+
+\paragraph{Progress and size.}
+Start with a simple shortest path for every reachable pair. In each stage, split the current route into consecutive groups of at most $gh$ edges and use~\eqref{eq:stage} on each group. The length increases by a factor at most $1+2\rho$ per stage. Throughout, it is at most $(1+2\rho)^{J_0}nW_0<2nW_0$ for large $n$. For the number of hops after $i$ stages, the values
+\[
+  b_0=n,\qquad b_{i+1}=h\ceil{b_i/(gh)}
+       =h\ceil{n/(g^{i+1}h)}
+\]
+are valid bounds, using $\ceil{\ceil{x}/g}=\ceil{x/g}$ for positive integer $g$. Since $g^{J_0}\ge n$, the final bound is $h$. With high probability all stages succeed by conditioning on the earlier graph at each stage.
+
+Each distance guess uses Lemma~\ref{lem:scale} once. Counting duplicates, the total number of added edges is at most
+\[
+       O(J_0\log(2nW_0))\,nK^{O(1)}=nK^{O(1)} .
+\]
+Every current graph therefore has at most $m+nK^{O(1)}$ edges. A stage costs $(|E(G')|+n)K^{O(1)}$ work. Summing over all stages gives $(m+n)K^{O(1)}$ work and $J_0TK^{O(1)}=hK^{O(1)}$ depth, including sorting and rounding.
+
+\paragraph{Reporting walks.}
+A star search records a parent edge for each reached nonroot vertex, breaking ties by identifier. Rounded distance decreases strictly towards the root. Sum the old weights along all tree paths by pointer doubling in logarithmic depth and logarithmic work per vertex.
+
+Keep a record for each star edge. In a forward search it concatenates the record for the parent with the old edge to the vertex. In a reverse search it concatenates the old edge to the parent with the parent's record. For children of the root use the old edge's record directly. Keep all records, including those of edges discarded later. Their dependencies are acyclic by stage and tree depth and use $O(1)$ words per star edge in addition to the original edges. Each sum is at most $4n^2W_0$. Reusing a root child's old record avoids unary nodes. Unfolding a record therefore traverses a full binary tree with one leaf per reported original edge, proving the time bound.
+
+\paragraph{Single-source distances.}
+In the augmented graph use the same guesses and rounding once more. For each guess search from $s$ to radius $3T$ in rounded units. Take the least actual length of the resulting tree paths to each vertex, using infinity when there is none. This cannot underestimate. For a vertex at finite positive distance, take a guess for the weight of its $h$-hop route as above. The rounded route weighs at most $2T+h\le3T$. The selected tree path has actual length at most the rounded route length times $\Delta/T$, at most $1+\rho$ times the original route length. Return zero at $s$. For both tasks the stretch for large $n$ is at most
+\[
+ (1+2\rho)^{J_0}(1+\rho)\le\exp((2L_n+1)/K)
+      \le 1+2(2L_n+1)/K\le1+\eta_n,
+\]
+since $K=\eta_n^{-2}$ and $L_n=o(\sqrt K)$.
+\end{proof}
+
+\paragraph{Other accuracies.}
+For any integer $1\le q\le L_n$ we may instead request error $2^{-q}$. Taking $K=2^{2\max(q,\ceil{\sqrt{L_n}})}$ gives the same bounds with $2^{O(\sqrt{\log n}+q)}$ in place of $2^{O(\sqrt{\log n})}$. To see uniformity, take a fixed integer $B$ with $14/B<1/2-\zeta-\alpha$. If $K^B\ge n$, use the exact distance closure with trees by running $n$ sequential shortest-path computations, within these bounds since $n\le K^B$. Otherwise $K^{13}a(n)\log n=o(h)$, as required in Lemma~\ref{lem:scale}. Every other estimate uses only $\log n=O(\log^2 K)$, $K\to\infty$ and polynomial magnitudes. The new error bound follows from $K^{-1/2}\le2^{-q}$.
+
+\section{Tools for the division}\label{sec:primitives}
+
+We now prove Lemma~\ref{lem:division}. All searches within a division use the full graph $J$. We may label only a subset of its vertices. Thus a path of length at most $d$ still witnesses short distances between its surviving vertices after we omit others. Only when we recurse on a child do we measure distances in its induced subgraph. We use the integer function
+\[
+    \ell(u,v)=\ceil{\dist_J(u,v)/d},\qquad
+    \ell(u,v)=\infty\text{ if }v\text{ is unreachable from }u .
+\]
+It satisfies the directed triangle inequality. Call a sequence \emph{short} if $\ell(u,v)\le1$ whenever $u$ precedes $v$. Call a path of length at most $d$ a short path. Every subsequence of a short path is short. Tests of $\ell(u,v)\le t$ use a search to integer distance $\floor{td}$, with the original weights in $J$.
+
+\paragraph{Mass.}
+To control the two sums in~\eqref{eq:size} with one measure, give half the mass to vertices uniformly and half to edge tails. For $M>0$ put
+\begin{equation}\label{eq:mass}
+  \mu(v)=\frac{1}{2N}+\frac{\deg_J^+(v)}{2M}.
+\end{equation}
+Recompute this measure at each instance, using uniform mass for $M=0$. We have $|X|\le2N\mu(X)$ and $|E(J[X])|\le2M\mu(X)$ for every $X$. Charge each edge in a child at its tail. Its head may have large indegree and occur in many children.
+
+\paragraph{Exceptional vertices.}
+We will build a set $Z$ of mass at most $\tau=1/(K^2r^8)$. A vertex placed in $Z$ can still be used in every step of the construction. The order arguments will apply to the subsequence outside the \emph{final} $Z$, called the good sequence. At the end we put $Z$ into every child, after bounding the number of children. A run is a maximal consecutive block with one label. Passing to a subsequence cannot increase the number of runs of a monotone label.
+
+\subsection{Bounded searches and priority records}
+
+\begin{lemma}[Bounded propagation]\label{lem:records}
+In a digraph with $N$ vertices, $M$ edges and positive integer weights, fix a subset of sources and give them a uniform random priority order. At each vertex record the changes with integer $t$ in the minimum-priority source reaching it by time $t$, up through a polynomially bounded integer $U$. Use a common null label of priority infinity when no source qualifies. With high probability each vertex has $O(\log n)$ changes. The records can be found in $\soft(N+M)$ work and $\soft(1+U)$ depth. Ordinary single- or multi-source distances up to $U$, with an originating source, have the same bounds deterministically.
+\end{lemma}
+
+\begin{proof}
+Order the sources by increasing distance to a fixed vertex, breaking ties by identifier. A change requires a record minimum in this fixed order. In a random permutation, the rank of the $j$th entry among the first $j$ is uniform on $[j]=\{1,\ldots,j\}$, independently across $j$, since the insertion ranks encode the permutation bijectively. Thus the record count is a sum of independent indicators of total mean at most $1+\ln n$. Chernoff bounds and a union bound suffice.
+
+For the algorithm, a source sends its own label to itself at time zero. Process arrivals in order of time, simultaneously within a time. At a vertex accept the best arriving priority only if it improves the stored one. Send an accepted label along each outgoing edge with delay equal to the edge weight, discarding arrivals beyond $U$. Along a walk from a source, each vertex has accepted that label or a better one by the time the walk reaches it. This follows by induction along the walk since an earlier acceptance already sent its messages. Conversely, each arrival is witnessed by a walk of the indicated length. These two facts give exactly the desired records. This is a bounded version of least-element lists~\cite{cohen}. For distances alone, settle a vertex on its first arrival and break simultaneous ties by source identifier.
+
+There are $O((N+M)\log n)$ messages with high probability. A simultaneous batch is processed by grouping on destination, reducing priorities and using prefix sums to distribute scans.
+
+To avoid any work proportional to empty time steps, recursively bisect the integer time interval. A call takes the arrivals for its interval already generated and returns newly generated messages for later intervals. Skip a call with no input. Process the left half first, split its returned messages between the right half and the times after the interval, then process the right half. All list operations use parallel scans and compaction. Each message travels up and down at most $O(\log(2+U))$ levels. The number of nonempty calls is bounded by the message count times this logarithm, and the full time tree has $O(1+U)$ nodes. These two estimates give the separate work and depth bounds.
+\end{proof}
+
+
+Fix two search radii, an estimation tolerance and two mass thresholds
+\begin{equation}\label{eq:radii}
+   R=K^5,\qquad \Lambda=K^7,\qquad \xi=K^{-3},\qquad \beta=1/(K^2r^2),\qquad \tau=\beta/r^6.
+\end{equation}
+Use $R$ for labels and chains and the larger $\Lambda$ for a rank that controls forward balls. We trim at mass $\beta$ and pack small sets at mass $\tau$, the budget for exclusions. Notice $\xi=o(\tau)$. We adapt the minimum-priority ancestor labels of~\cite[Lemma~4]{graphllmj} to bounded distances. Reversing both the edges and the sequence gives the corresponding descendant labels.
+
+\begin{lemma}[Stable priority labels]\label{lem:labels}
+Given $S\subseteq X$, choose fresh uniform priorities on $S$. We can find an integer $R\le t<2R$ and give each $v\in X$ the label of the minimum-priority $z\in S$ with $\ell(z,v)\le t$, using the null label when necessary. After excluding mass $O(\mu(X)\log n/R)$, priorities are nonincreasing on every remaining short sequence in $X$. For every path in the fixed family there are $O(\log n)$ runs on any such subsequence of the path. The bounds hold with high probability, with the cost of a bounded propagation to radius $2Rd$ up to $K^{O(1)}$ factors.
+\end{lemma}
+
+\begin{proof}
+Let $L_j(v)$ be the winner with $\ell(z,v)\le j$. By Lemma~\ref{lem:records}, with high probability each list changes $O(\log n)$ times. Choose $t$ minimizing the mass in $X$ where $L_t(v)\ne L_{t-1}(v)$ and exclude those vertices. Weighting each change count by $\mu(v)$ and averaging over $R$ choices proves the mass bound. At a remaining vertex a nonnull winner reaches it within $t-1$, hence reaches every later vertex of a short sequence within $t$. This proves monotonicity, with the null label of priority infinity.
+
+For each fixed $t$ and family path, list the sources in $S$ in order of the first path position in $X$ they reach within $t-1$. Omit sources that reach no such position and break ties by identifier. This list is fixed before the priorities and exclusions of this call. At a remaining position the label is the minimum among sources listed through this position. Indeed, they all reach it within $t$, and its winner, if any, qualifies within $t-1$ there. The record bound in Lemma~\ref{lem:records} gives $O(\log n)$ runs, including a possible initial null run. Take a union bound over all paths and choices of $t$ before selecting $t$. This argument allows any subsequent deletions from the sequence.
+\end{proof}
+
+\subsection{One rank and a forward band}
+
+The DAG rank in~\cite[Lemma~5]{graphllmj} controls differences of ancestor and descendant sets. Our rank orders short sequences outside a small exceptional set. For nearby vertices in one bin, we find a radius at which little of the first forward ball lies outside the second.
+
+Write $\Bminus_j(v)=\{u:\ell(u,v)\le j\}$ and $\Bplus_j(v)=\{u:\ell(v,u)\le j\}$. Define
+\[
+ \phi(z)=\frac{1}{\Lambda}\#\{t\in\mathbb Z:\Lambda\le t<2\Lambda,\ z\le t\},
+ \qquad D(v)=\sum_{u}\mu(u)\phi(\ell(v,u)).
+\]
+Here $D$ averages the mass of a forward ball. For integers $z\ge0$ we use $\phi(z)=\max(0,\min(1,2-z/\Lambda))$ and set $\phi(\infty)=0$.
+
+\paragraph{Estimation.}
+Draw $\ceil{C\xi^{-2}L_n}$ independent vertices $u$ from $\mu$. Estimate $D(v)$ by the sample mean $\widehat D(v)$ of $\phi(\ell(v,u))$, using the \emph{same} sample for all $v$. Searches from the samples in the reverse graph suffice. We also estimate ordinary forward and backward ball masses restricted to sets $Y$ using the indicator that the sample lies in $Y$ and in the ball. Use fresh samples conditional on the sets in each estimation call. Hoeffding's inequality bounds failure of additive accuracy $\xi$ for each estimate by $2\exp(-2CL_n)$. For $M>0$ draw from $\mu$ by a fair choice between a uniform vertex and the tail of a uniform edge.
+
+\paragraph{Rank bins.}
+If $\ell(u,v)\le q$, the triangle inequality gives
+\begin{equation}\label{eq:lipschitz}
+ D(v)\le D(u)+q/\Lambda,\qquad
+ \widehat D(v)\le\widehat D(u)+q/\Lambda .
+\end{equation}
+The second inequality holds for every sample, since the first holds term by term. Put $x(v)=1-\widehat D(v)$. For shifts $\theta=j/K^4$ with $0\le j<K^4$ integral, consider the bin index
+\[
+              B(v)=\floor{Kx(v)+\theta}\in\{0,\ldots,K\}.
+\]
+Choose the shift minimizing the mass within $2/\Lambda$ in $x$ of any boundary $(i-\theta)/K$, $i\in\mathbb Z$. Put these vertices in $Z$. The boundaries across all shifts have spacing $K^{-5}>4/\Lambda$, so the minimum mass is at most $K^{-4}$. On a good short sequence $x$ can drop by at most $1/\Lambda$ between any two positions by~\eqref{eq:lipschitz}. Thus bin indices are nondecreasing there.
+
+\begin{lemma}[Forward band]\label{lem:band}
+On the accuracy event, for every $a,b$ in the same bin with $\ell(a,b)\le5R$ we can choose an integer $t\in[\Lambda,2\Lambda)$ satisfying
+\begin{equation}\label{eq:border}
+ \mu\bigl(\Bplus_t(a)\setminus\Bplus_t(b)\bigr)\le8/K,\qquad
+ \mu\{v:t\in\{\ell(a,v),\ell(b,v)\}\}\le8/\Lambda .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For uniform $t$ the expected mass of the reverse difference $\Bplus_t(b)\setminus\Bplus_t(a)$ is at most $5R/\Lambda$. For each vertex $v$ in it we have $\ell(b,v)\le t<\ell(a,v)\le\ell(b,v)+5R$. The expected forward difference is therefore at most
+\[
+           D(a)-D(b)+5R/\Lambda\le1/K+2\xi+5R/\Lambda\le2/K .
+\]
+The expected boundary mass is at most $2/\Lambda$. Markov's inequality gives a simultaneous choice. Enumerate thresholds using searches from $a$ and $b$. The proof holds simultaneously for all qualifying pairs, including those chosen later.
+\end{proof}
+
+\section{An order for trimming intervals}\label{sec:atoms}
+
+We will cut a large set down to mass between $\beta$ and $2\beta$. The cut must take a prefix on each short path through the set. The graph may contain cycles. We first build a common order of small parts, called atoms. The order depends on the graph and the scale, and is independent of which sets we later trim.
+
+\begin{lemma}[Ordered atoms]\label{lem:atoms}
+With high probability we can construct $O(1/\beta)$ centers and a set $U_0$ partitioned into $O(1/\beta)$ ordered atoms of mass at most $\beta$ each. Every short path containing a vertex outside $U_0$ has a bridge. With exclusions of mass $O(\log n/(\beta R))$, atom indices are nondecreasing on every good short sequence in $U_0$.
+\end{lemma}
+
+\begin{proof}
+Start at $Y=V(J)$. At a recursive call let $m_Y=\mu(Y)$. Stop at $m_Y\le\beta$, outputting the nonempty $Y$ as one atom. Otherwise, for each $v\in Y$ estimate the masses of $Y\cap\Bminus_{2R}(v)$ and $Y\cap\Bplus_{2R}(v)$. If the first estimate is at most $3m_Y/5$, put $v$ on an inward list. Otherwise, if the second is at most $3m_Y/5$, put it on an outward list. Call all remaining vertices heavy. On the accuracy event $\xi<m_Y/10$. A listed ball has mass at most $7m_Y/10$ in $Y$, and both balls of a heavy vertex have mass greater than $m_Y/2$ in $Y$.
+
+\paragraph{Removing heavy vertices.}
+If the heavy vertices have mass at least $m_Y/2$, take any one as a center $c$. For every heavy $v$ the forward ball of $v$ and the backward ball of $c$ intersect in $Y$, and conversely. Hence $\ell(v,c),\ell(c,v)\le4R$. Every path of length at most $d$ containing $v$ has a bridge through $c$, since $1+4R<K^8$. Remove all these heavy vertices and recurse on the remainder.
+
+\paragraph{An ordered split.}
+Otherwise one list $S$ has mass at least $m_Y/4$. For the outward list apply Lemma~\ref{lem:labels} with $X=Y$ and sources $S$. In increasing priority order take the shortest prefix of $S$ whose forward balls of the selected radius $t$ cover mass at least $m_Y/10$ inside $Y$. Such a prefix exists since each source covers itself. The union $P$ inside $Y$ has mass at most $8m_Y/10$, by the bound on the last ball. Membership in $P$ is equivalent to having a winning priority at most the last one in the prefix. Thus $P$ is a suffix on good short sequences in $Y$. Recurse on $Y\setminus P$ first and $P$ second.
+
+For the inward list, reverse the graph, making $P$ a prefix in the original direction, and recurse on $P$ first. In both cases keep the label exclusions. The prefix is found by summing the masses of winner classes in priority order.
+
+\paragraph{Size and order.}
+Concatenate the resulting atom lists, and take $U_0$ to be their union. Induction proves the order on good short sequences restricted to $U_0$. All distances still use $J$, so paths may pass through removed vertices. Each child has mass at most $9m_Y/10$, giving depth $O(\log(1/\beta))$. There are at most $2/\beta$ calls that remove heavy vertices, since they remove disjoint sets of mass greater than $\beta/2$. Leaves produced by binary splits have mass greater than $\beta/10$, so there are at most $10/\beta$ such leaves. Any other leaf is the root or a child of a removal call. This bounds the whole tree by $O(1/\beta)$ calls, giving the claimed exclusion bound by Lemma~\ref{lem:labels}.
+\end{proof}
+
+For $A\subseteq U_0$ of mass at least $\beta$, let $\operatorname{trim}(A)$ be its intersection with the shortest prefix of the atom list reaching mass $\beta$ in $A$. The last atom contributes at most $\beta$, so
+\begin{equation}\label{eq:trim}
+         \beta\le\mu(\operatorname{trim}(A))\le2\beta .
+\end{equation}
+On any good short sequence restricted to $A$ the result is a prefix. This applies to arbitrarily many adaptive choices of $A$ without further exclusions.
+
+\section{Chains of intervals in graphs with cycles}\label{sec:chains}
+
+Take a sufficiently large integer $C$ and set
+\begin{equation}\label{eq:bracketparams}
+   L=K,\qquad H=C L_n K,\qquad T_0=r^2 .
+\end{equation}
+We adapt the bracket chains of~\cite[Lemma~6]{graphllmj} to graphs with cycles. Each chain has $L$ intervals. A short path without a bridge can meet at most one interval of each retained chain. If it meets fewer than $H$ distinct retained intervals outside the exceptional set, we restore the entire good sequence by undoing deletions in reverse order. Otherwise a sample of chains is likely to hit one of the first $H$ distinct intervals. At this contact we switch from restoring a prefix to covering a suffix with one fixed coordinate.
+
+\begin{lemma}[Interval chains]\label{lem:chains}
+We can add $O(L/\beta)$ centers, candidate children of individual mass at most $3\beta$ and total mass at most five, and at most $T_0$ integer coordinates $f_i$ in $[0,2L]$. Each coordinate is nondecreasing on good short sequences, and each odd value class has mass at most $8/K$. With high probability, on every family path without a bridge the good sequence splits into a prefix and a suffix as follows.
+\begin{enumerate}
+\item The prefix partitions into at most $K^{1+o(1)}$ pieces in the candidate children.
+\item If the suffix is nonempty, some coordinate is constant at an odd value on it.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Start with the live set $U=U_0$ from Lemma~\ref{lem:atoms}. A \emph{bracket} with endpoints $a,b$ is a set $I\subseteq U$ of mass in $[\beta,2\beta]$ such that $a,b$ and $I$ lie in one rank bin and
+\[
+  \ell(a,u)\le2R,\qquad \ell(u,b)\le3R \qquad (u\in I).
+\]
+The endpoints need not belong to $I$. Any member witnesses $\ell(a,b)\le5R$. A chain consists of $L$ brackets with $\ell(b_j,a_{j+1})\le2R$ for $1\le j<L$. Every successful attempt to find a chain adds all its endpoints as centers. We also make tentative exclusions in each attempt. We keep these exclusions only for retained chains and for the final unsuccessful attempt.
+
+\paragraph{Finding endpoints.}
+An attempt builds possible links forward and chooses a specific chain by tracing them backward. Begin with $W_1=V(J)$. In phase $j$ use $X=U\cap W_j\cap B$ for each rank bin $B$. Skip $X$ of mass less than $\beta$. In each other $X$ use stable ancestor labels with sources $X$. For each label group $G_a$ of mass at least $\beta$, with winner $a\in X$, estimate at every $v\in G_a$ the mass
+\[
+               \mu\bigl(G_a\cap \Bminus_{2R}(v)\bigr).
+\]
+Mark $v$ when the estimate is at least $2\beta$, storing $a$. The label gives $\ell(a,u)\le2R$ for all $u\in G_a$. For every mark $b=v$ the indicated intersection has mass at least $\beta$ on the accuracy event.
+
+If there are no marks, put $W_{j+1}=\varnothing$ and end the attempt unsuccessfully. Otherwise let $h_j(v)$ be the minimum $\ell$-distance to $v$ from a mark. Search to distance $2Rd$ from all marks together, storing an originating mark. Choose an integer $t_j\in[R,2R)$ minimizing $\mu\{h_j=t_j\}$, exclude this boundary of mass at most $1/R$ and set
+\[
+       W_{j+1}=W_j\cap\{v:h_j(v)\le t_j\}.
+\]
+The nested sets $W_j$ record which vertices can follow a mark from every earlier phase. When $L$ phases have marks, choose any last mark $b_L$ with its witness $a_L$. Since $a_L\in W_L$, its originating mark from the preceding phase gives $b_{L-1}$ and a link of length at most $2R$ to $a_L$. Continue backwards to obtain all endpoint pairs.
+
+\paragraph{Trimming.}
+For each selected pair $a,b$ choose an integer $s\in[2R,3R)$ minimizing $\mu\{v:\ell(v,b)=s\}$. Exclude that boundary of mass at most $1/R$. Set
+\[
+         I=\operatorname{trim}\bigl(G_a\cap\Bminus_s(b)\bigr).
+\]
+This is well defined by the mark condition. Equation~\eqref{eq:trim} and the label give all bracket requirements.
+
+If we keep the attempt's exclusions, each selected bracket occupies a single interval on every good short sequence \emph{restricted to the live set just before this deletion}. We will therefore undo deletions in reverse order. First, each $W_j$ is a suffix on the good sequence. This holds for $W_1$, and a good vertex in $W_{j+1}$ has $h_j\le t_j-1$, so all later vertices in $W_j$ belong to $W_{j+1}$. Within the live sequence the bin and this suffix thus give one interval for $X$. Monotone priorities give a single interval for $G_a$ inside $X$. Membership in $\Bminus_s(b)$ is a prefix on good vertices, since a good member reaches $b$ within $s-1$. Finally, trimming takes a prefix within the intersection. The argument allows gaps on the original path left by earlier deletions.
+
+\paragraph{Overlaps and deletion.}
+A chain can wind around a directed cycle. If $v\in I_j\cap I_k$ with $j<k$, then $\ell(v,b_j)\le3R$ and $\ell(b_j,v)\le7LR$ by following the chain via $a_k$. Here a link costs at most $2R$ and crossing a bracket costs at most $5R$. Thus every short path containing $v$ has a bridge through $b_j$, since $1+7LR<K^8$.
+
+If the union of the brackets has mass at least $L\beta/2$, retain the chain, put all its brackets on the candidate list, keep the tentative exclusions and delete the union from $U$. Otherwise discard the chain and delete just the vertices in at least two brackets. In the latter case the sum of bracket masses exceeds the union mass by at least $L\beta/2$. Each repeated vertex accounts for at most $L$ times its mass in this excess, so the deletion removes mass at least $\beta/2$. We need no order statement for this deletion, since every deleted vertex forces a bridge for every choice of exclusions.
+
+Restart with the smaller live set. There are at most $2/\beta$ successes. Of these, at most
+\begin{equation}\label{eq:numberchains}
+                  2/(L\beta)=2Kr^2
+\end{equation}
+are retained. Thus the retained brackets have total mass at most $(2/\beta)2\beta=4$, counting all copies. Eventually an attempt fails.
+
+\paragraph{Residual children.}
+Failure to find a full chain gives a partition of what remains. Keep the exclusions from the final unsuccessful attempt, with $U$ fixed at its last value. The sets $W_j\setminus W_{j+1}$ form at most $L$ layers partitioning the vertices. Their indices are nondecreasing on good short sequences by the suffix property just proved. Every mark stays in $W_{j+1}$, so all vertices of layer $j$ are unmarked in phase $j$.
+
+In phase $j$ restrict each $X$ to layer $j$. For an $X$ of mass less than $\beta$, use this restriction as a residual child. Otherwise do the same for each label group of mass less than $\beta$. In any larger group $G_a$, each $v$ in the layer satisfies
+\[
+        \mu(G_a\cap\Bminus_{2R}(v)) < 2\beta+\xi\le 3\beta .
+\]
+Use stable descendant labels within the layer's portion of $G_a$, with this portion as the source set, keeping the label exclusions. Make each class a residual child. For a class labeled $v$, every member lies in $G_a\cap\Bminus_{2R}(v)$, so the display bounds its mass. All residual children partition the last live set and have total mass at most one.
+
+On a good family sequence restricted to this last $U$, the bin and layer together change at most $K+L$ times, since both indices are nondecreasing. In each resulting interval, Lemma~\ref{lem:labels} gives $O(\log n)$ ancestor runs and then $O(\log n)$ descendant runs in each. Thus $O(K\log^2 n)$ consecutive residual pieces suffice, also on any prefix.
+
+\paragraph{Coordinates from retained chains.}
+For each retained chain apply Lemma~\ref{lem:band} to each $(a_j,b_j)$. Write $t'_j$ for the selected threshold and put the boundary in~\eqref{eq:border} in $Z$. Define $f(v)$ as the maximum of zero and all indices that qualify according to the rule
+\[
+   2j-1 \ \text{if }\ell(a_j,v)\le t'_j,\qquad
+   2j \ \text{if }\ell(b_j,v)\le t'_j .
+\]
+Each index qualifying at a good vertex still qualifies at any later vertex of a short sequence. Hence the maximum is nondecreasing there. The class of value $2j-1$ lies in the forward band of this pair and has mass at most $8/K$. Taking the maximum is essential here because the balls need not be nested.
+
+A path \emph{contacts} $I_j$ at $z$ when $z\in I_j$. On a short path without a bridge, $2j-1$ then qualifies throughout the suffix from $z$ by $2R+1\le\Lambda$. If an index at least $2j$ qualifies anywhere on that suffix, $b_j$ reaches the corresponding endpoint within $7LR$ and thence the end of the path within an additional $2\Lambda+1$. The start reaches $b_j$ via $z$ within $1+3R$. Both bounds are below $K^8$, giving a bridge. Thus $f=2j-1$ on the suffix. Two distinct brackets of one chain cannot both be contacted, since their suffixes would force different values at the end.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,thick]
+  \draw[ink,->] (0,0)--(2.2,0);
+  \draw[ink,->] (2.2,0)--(7.5,0);
+  \draw[ink,->] (7.5,0)--(9.4,0);
+  \draw[teal,->] (0.7,1.25)--node[above,sloped] {\small $\le 2R$} (2.2,0);
+  \draw[teal,->] (2.2,0)--node[above,sloped] {\small $\le 3R$} (3.7,1.25);
+  \draw[teal,->] (3.7,1.25)--node[above] {\small $\le 7LR$} (6.1,1.25);
+  \draw[muted,densely dashed,->] (6.1,1.25)--node[above,sloped] {\small $\le 2\Lambda$} (7.5,0);
+  \foreach \x/\lab in {0/x,2.2/z,7.5/v,9.4/y}{\fill[ink] (\x,0) circle (1.6pt) node[below] {$\lab$};}
+  \foreach \x/\lab in {0.7/a_j,3.7/b_j,6.1/e}{\fill[teal] (\x,1.25) circle (1.6pt) node[above] {$\lab$};}
+  \node[below,ink] at (4.85,0) {\small suffix from $z$};
+\end{tikzpicture}
+
+\small If $e$ qualifies at $v$, the dashed walk completes a bridge through $b_j$. Labels bound $\ell$-distances.
+\end{center}
+
+\paragraph{Choosing coordinates.}
+Finish all exclusions before sampling chains. Sample $T_0$ retained chains uniformly without replacement, or take all if there are fewer. Keep the corresponding coordinates. For a family path with no bridge and at least $H$ distinct retained brackets contacted on its good sequence, take the first $H$ in order of first contact. They come from distinct chains. If we sample all chains we hit one. Otherwise, by~\eqref{eq:numberchains}, the probability of missing them all is at most
+\[
+      \exp\bigl(-T_0 H/(2Kr^2)\bigr)=\exp(-C L_n/2).
+\]
+Take a union bound over the family. Start the suffix at the first sampled contact among these $H$. Its coordinate has the required constant odd value there and thereafter. With fewer than $H$ distinct contacts take the whole good sequence as prefix.
+
+\paragraph{Restoring the prefix in reverse.}
+First restrict the prefix to the last live set and use the residual partition. Undo the deletions in reverse chronological order. Deletions by discarded chains have no effect, since they force bridges. For each retained chain at most one bracket meets the prefix. When we undo its deletion, the vertices of that bracket form a single consecutive block in the sequence now present, by the order property at deletion time. Insert this block as one piece in its own bracket child. At most one old piece splits in two, so the number of pieces increases by at most two. For example, deleting $B$ may bring two parts of $A$ together. We then restore $A$ as one block before inserting $B$ between the two parts.
+
+No vertex outside $U_0$ can occur on this path. The restoration therefore recovers the whole prefix in at most $O(K\log^2 n)+2H=K^{1+o(1)}$ pieces, as claimed.
+\end{proof}
+
+\section{Covering a suffix with one fixed coordinate}\label{sec:coordinate}
+
+By Lemma~\ref{lem:chains}, one of $t$ monotone coordinates stays fixed at an odd value on the suffix. We do not know which one. Taking all odd value classes as children could copy each vertex $t$ times per division. Partitioning by the exact tuple of all coordinates would avoid copying, but the tuple could change up to $2Kt$ times along the suffix.
+
+The coordinate cover in~\cite[Lemma~7]{graphllmj} allows exceptional windows of rank bins. Here we cover the entire suffix. We start with coarse tuples and refine a few groups of coordinates together. When we refine coordinates separately, we charge the extra copies to triples of coordinates.
+
+Recall that two triples are 2-comparable when one is strictly larger in at least two coordinates. Write $[k]=\{1,\ldots,k\}$. For the main result we use Sato's six-interval bound~\cite[Theorem 2]{sato}. It bounds the size of every 2-comparable subset of $[k]^3$ by $k^{2-\delta}$ for $\delta=22822723/200000000$. We also prove the following estimate.
+
+\begin{theorem}[Five-interval grid estimate]\label{thm:grid}
+A 2-comparable subset of $[k]^3$ has size at most $k^{2-\delta}$ for $\delta=2/19$.
+\end{theorem}
+
+Appendix~\ref{app:grid} proves Theorem~\ref{thm:grid}. The coordinate cover below works for any grid estimate with $\delta$ as in Section~\ref{sec:interface}, including Sato's analytic bound~\cite[Proposition 6]{sato} proved in Appendix~\ref{app:analytic}.
+
+\begin{lemma}[Coordinate cover]\label{lem:coordinate}
+Give vertices nonnegative masses summing to one and $t\le r^2$ coordinates $f_i$ with values in $\{0,\ldots,2K\}$. Each odd value of each coordinate has mass at most $8/K$. We can deterministically construct a collection of candidate children of total mass $O(1)$ and individual mass at most $r^4/K$ with the following property. Every sequence nondecreasing in all coordinates, with one coordinate constant and odd, splits into $O(K r^2)$ consecutive pieces contained in respective children $Y_j$ with
+\[
+                         \sum_j\mu(Y_j)^{\alpha_0}=O(1).
+\]
+On $N$ vertices with the masses of Section~\ref{sec:primitives}, the work is $NK^{O(1)}$ and the depth is $K^{O(1)}$.
+\end{lemma}
+
+\begin{proof}
+Assume $t>0$, since otherwise the empty collection suffices. For the analysis, fix a sequence and a coordinate $i$ that takes a constant odd value on it. The construction works for every such choice at once.
+
+To bound the work, sum $\mu(Y)$ over all children $Y$ we produce. To bound the hop count, sum $\mu(Y)^{\alpha_0}$ over the pieces of the fixed sequence, counting a child again for each use. We call the latter sum the \emph{path cost}. Both sums must be $O(1)$.
+
+\subsection{The levels of refinement}
+
+Set
+\[
+ P=2^{\floor{(\log_2 K)/(1+2\lambda)}},\qquad D_0=r^2 K/P,\qquad b=2^{\ceil{\nu\log_2 r}}.
+\]
+Our budget is $O(P)$ pieces for the final partitions inside the fixed odd class. Indeed, $P^{1-\alpha_0}K^{-\alpha_0}\le1$. By concavity, that many disjoint children of total mass $O(1/K)$ have constant path cost. We allow more pieces for some intermediate steps and bound their costs separately.
+
+Starting at $D_0$, use smaller scales down to one. At $D>1$ put $c_D=2^{\floor{\frac12\log_2(D_0/D)}}$. The next scale $D'$ is $D/(b c_D)$ if this is at least 16, and one otherwise. Thus
+\begin{equation}\label{eq:refine}
+        16\le D\le D_0\le r^4,\qquad D/D'\le 16 b c_D,\qquad c_D^2D\le D_0 .
+\end{equation}
+The bound $D_0\le r^4$ holds for large $n$ since $K/P\le2K^{2\lambda/(1+2\lambda)}$. At a nonfinal step $y=\log_2(D_0/D)$ increases by $\log_2 b+\floor{y/2}\ge(y+\log_2 b)/2$. Thus at most $L_*=1+\ceil{\log_{3/2}(1+4/\nu)}$ steps suffice. We test pairs at $D$ and refine groups at $D'$.
+
+\paragraph{Nested intervals.}
+On each axis give each fine value a charge equal to its mass plus $1/K$. The sum is at most four. At scale $D_0$ greedily group consecutive values into maximal initial intervals of charge at most $D_0/K$, allowing an overweight value as a singleton. At each next scale repeat inside every previous interval with the new limit. Let $g_j^D$ be the interval index of $f_j$ at scale $D$, in increasing order. At $D=1$ each interval consists of a single value.
+
+Within a parent of charge $c$, a split at scale $D$ makes at most $1+2cK/D$ intervals because two consecutive intervals in the parent have combined charge above $D/K$. Summing over parents and then over the geometrically decreasing scales gives $O(K/D)$ intervals on each axis. One $D$-interval has $O(D/D')$ children at scale $D'$, with just one if it was overweight. For $D>1$ call a $D$-value eligible if its interval has charge at most $D/K$. Our fixed odd value always lies in an eligible interval because $9\le D$ at every test.
+
+\paragraph{Cells and batches.}
+An index $j$ is \emph{active} in a cell $X$ when we still need to cover the part of a sequence in $X$ for which $j$ could be the fixed odd coordinate. We handle all candidate indices at once. A batch consists of disjoint nonempty cells, with $g_j^D$ fixed on each cell for every index active there. Initially, a single batch consists of the classes of the full tuple $(g_1^{D_0},\ldots,g_t^{D_0})$, with all indices active. At $D=1$ simply use the cells with active indices as children and finish. At every other scale remove indices whose $D$-value is ineligible and omit cells with no indices. Every remaining cell and all its descendants have mass at most $r^4/K$.
+
+Include each cell itself as a child, at total mass at most one per batch. If its mass is at most $w=1/(KP)$, use the whole cell to cover its interval and stop refining it. Call the other cells heavy. For a heavy cell define
+\begin{equation}\label{eq:units}
+    u(X)=\ceil{\sqrt{KP\mu(X)}},\qquad
+    \mu(X)^{\alpha_0}\le u(X)/P,\qquad
+    u(X)\le 2KP\mu(X).
+\end{equation}
+Indeed $(KP\mu(X))^{\alpha_0}\le\sqrt{KP\mu(X)}$ and $(KP)^{\alpha_0}\ge P$. Heavy cells of total $u$-weight at most $P$ therefore contribute at most one to the path cost when used once each.
+
+In each heavy cell a bounded number of rounds settles all active indices. An unresolved index goes to the next round in the same cell. Each settled index takes one of the following four actions.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Decision for an index $j$ in $X$ & How to cover the sequence for $j$\\
+\midrule
+Drop for missing identifiers & Use $X$ itself\\
+Drop for a matching & Use clusters or residual tuple classes\\
+Refine $j$ separately & Partition $X$ by the fine value $f_j$\\
+Refine a group $G$ jointly & Continue on the classes of $(g_k^{D'})_{k\in G}$ in $X$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only joint refinement passes indices to the next level. Exactly the indices of $G$ are active in each resulting cell. We form at most $2P_*$ groups per cell per round for $P_*=1+\ceil{2/\nu}$. Create a separate batch for each round number and group number within the current batch. Its cells are disjoint because each parent contributes at most one partition to it.
+
+\paragraph{Tracking a fixed index.}
+Follow $i$ until every position of the chosen sequence is covered. Initially there are $O(1+tK/D_0)=O(P)$ cell runs by monotonicity. At further steps each cell still meets the sequence in one interval, since the cell was obtained by imposing equalities on monotone entries. The children of a group containing $i$ partition this interval. Hence at any step the intervals passed on for $i$ are pairwise disjoint across all batches. We will bound the extra cuts when passing to a group by $O(P)$ per step. Thus the number of cell intervals reached at any level stays $O(P)$.
+
+\subsection{Paying for missing chain identifiers}
+
+Write $g_j=g_j^D$ at the current step. In each round let $s$ be a common upper bound on the number of active indices per heavy cell, initially $s=t$. Skip empty rounds. Set
+\[
+ h_0=\ceil{s/b},\qquad A=bD_0 D c_D,\qquad
+ B=b^5 D_0^2 K/P.
+\]
+At the end carry at most $5P_*(h_0-1)$ indices per cell to the next round and use this as the new $s$. As $5P_*(h_0-1)<5P_*s/b\le s/r^{\nu/2}$ for large $n$, at most $R_*=1+\ceil{4/\nu}$ rounds suffice. This bounds the total number of batches by $\sum_{\ell=0}^{L_*}(2P_*R_*)^\ell$, independent of $n$.
+
+A pair specifies $g$-values on two different axes. It is \emph{narrow} if the mass of all vertices with the two specified values is at most $A/K^2$. It is \emph{large} if the mass with those values in heavy cells of this batch where both axes start the round active exceeds $B/K^2$. These tests are disjoint since $A/B=(P/K)D c_D/(b^4D_0)\le1$ by~\eqref{eq:refine}. Keep both tables fixed throughout the round. The narrow test uses the whole vertex set because activity may change along the sequence.
+
+\paragraph{Extracting chains on triples.}
+We will encode some cells by three chain identifiers and apply the grid estimate to the resulting triples. To keep the identifier count small, we number only chains that meet a weight threshold. We show that cells missing many identifiers have small path cost. Here a chain is a coordinatewise ordered sequence of grid points, distinct from the chains of intervals in Section~\ref{sec:chains}.
+
+Let $m_j$ be the mass of heavy cells where $j$ starts the round active, so $\sum_jm_j\le s$. For each unordered triple $T$ of axes let $m_T$ be the mass of heavy cells with all three active at the start. Skip triples with $m_T=0$. For each $j\in T$ use the quota
+\begin{equation}\label{eq:quota}
+     Q_{j,T}=P\frac{h_0^2}{6s^2}\frac{m_T}{m_j}.
+\end{equation}
+Project these cells to the three $g$-values of $T$. At each distinct point sum the $u$-weights of all cells projecting to it. In each slice with fixed $g_j$, repeatedly extract and remove a chain of points of total weight at least $Q_{j,T}$ while one exists. Order points coordinatewise. Work on separate copies for every $(j,T)$.
+
+For each pair $(j,T)$, give the extracted chains distinct identifiers in order of slice value, breaking ties arbitrarily. Each point on a chain gives its identifier to all cells projecting to it. By~\eqref{eq:units} the number of identifiers for $(j,T)$ is at most
+\begin{equation}\label{eq:ids}
+        \frac{2KP m_T}{Q_{j,T}}
+           \le 12 b^2 K m_j .
+\end{equation}
+
+In a cell $X$ count for each active $j$ the triples of active indices containing $j$ for which $X$ lacks the $(j,T)$ identifier. Drop $j$ and pay with $X$ itself if its count is at least $h_0^2/12$. This rule allows some missing identifiers among the survivors.
+
+Fix a triple $T$ containing $i$. The visited cells that started with $T$ active and lack the $(i,T)$ identifier project to a single slice because $g_i$ is constant. Monotonicity puts their projections on a chain. All its points survived extraction. Since each point counts all cells projecting to it, the total $u$-weight is less than $Q_{i,T}$. Also $\sum_{T\ni i}m_T\le s^2m_i/2$, by counting triples in each cell. Thus for $m_i>0$,
+\[
+ \frac{h_0^2}{12}\sum_{X:\ i\text{ dropped here on the sequence}}u(X)
+    \le \sum_{T\ni i:\,m_T>0} Q_{i,T}
+    \le \frac{h_0^2}{12}P.
+\]
+By~\eqref{eq:units} the cost is at most one. The ratio $m_T/m_i$ makes the quotas summable while keeping the identifier bound independent of how often a particular triple occurs.
+
+\subsection{A cover in Hamming distance}\label{sec:metric}
+
+The next drop rule uses one child for many consecutive positions where few tuple entries change. Hamming distance controls how many entries can differ within the child. We also partition by the sum of the indices. The construction allows large overlaps. A monotone sequence uses at most one cluster per part, so the chosen clusters are disjoint.
+
+\begin{lemma}[Cover of nearby tuples]\label{lem:carve}
+Suppose each of $N\le n$ vertices has a tuple of $t\le r^2$ indices in $\{0,\ldots,2K\}$. Use Hamming distance, the number of differing entries. For $h_0\ge1$ put
+\[
+     q=\ceil{\log_2(2/\tau)},\qquad \rho=\floor{h_0/(8q)}.
+\]
+Give a tuple $z$ the bucket index $\floor{(\sum_j z_j)/(\rho+1)}$. We can produce a family of clusters and a residual set with the following properties.
+\begin{enumerate}
+\item Each cluster lies in one bucket and has diameter at most $h_0/4$. The sum of the cluster masses plus the mass of the residual set is at most two.
+\item Within a bucket every set of diameter at most $\rho$ is contained in one cluster or lies wholly in the residual set.
+\item The residual set is a union of full tuple classes, each of mass less than $\tau$.
+\end{enumerate}
+The construction uses $NK^{O(1)}$ work and $K^{O(1)}$ depth with the masses of Section~\ref{sec:primitives}.
+\end{lemma}
+
+\begin{proof}
+Start with all vertices live. While some live tuple class has mass at least $\tau$, center a ball at its tuple. Let $V_j$ consist of live vertices in the same bucket at distance at most $j\rho$. Choose $0\le j<q$ with
+\[
+                  \mu(V_{j+1})\le 2\mu(V_j).
+\]
+Such a $j$ exists because $\mu(V_0)\ge\tau$ and $2^q\tau\ge2$. Output $V_{j+1}$ as a cluster and delete the core $V_j$. No operation splits a tuple class. If $\rho=0$ the core and cluster are the same class. The cores and the residual set partition the vertices, so the mass bound follows by summing the display over the steps.
+
+Each cluster lies in one bucket and has diameter at most $2q\rho\le h_0/4$. For a set in one bucket of diameter at most $\rho$, consider the first core deleting any of its vertices. The entire set is live then and lies in the corresponding cluster by the triangle inequality. If no core meets it, the entire set is residual. Termination gives the last property.
+
+Group equal tuples by sorting. Each step deletes mass at least $\tau$, so there are at most $1/\tau$ steps. Compute distances to one center and the $q$ ball masses by parallel comparisons and reductions.
+\end{proof}
+
+\subsection{Paying for a matching}\label{sec:matching}
+
+Suppose $i$ forms large pairs with many other indices. If those partners contain a large matching of narrow pairs, the values on the matching constrain the mass around the sequence. We use two partitions in the analysis. Long intervals keep many witness pairs fixed, which bounds the mass of nearby clusters. Short pieces limit the number of changing coordinates and hence the number of clusters needed. Neither partition needs to be computed.
+
+\paragraph{Types by active mass.}
+Let $m_j(a)$ be the mass of heavy cells with $g_j=a$ and $j$ active at the start of the round. Consider only entries $(j,a)$ present there. By eligibility $m_j(a)\le D/K$. Set
+\[
+ J=\min\{\ell\in\mathbb Z_{\ge0}:b^{-\ell}\le s/t\},\qquad x_\ell=b^{-\ell}\quad(0\le\ell\le J).
+\]
+Assign $(j,a)$ to the smallest $x$ on this list with $m_j(a)\le x D/K$. Call $x$ its type. There are at most $P_*=1+\ceil{2/\nu}$ types since $t\le r^2$ and $b\ge r^\nu$. For each type
+\begin{equation}\label{eq:types}
+       \#\{(j,a)\text{ of type }x\}=O\bigl(bsK/(xD)\bigr).
+\end{equation}
+Indeed, except at $x_J$ each such entry has $m_j(a)>xD/(bK)$ and $\sum_{j,a}m_j(a)\le s$. At $x_J$ use the full $O(tK/D)$ interval count and $x_J\le s/t$.
+
+\paragraph{Rule in a cell.}
+After the identifier drops, work separately within each type of remaining active indices. For each $p$ take its partners, the indices of this type forming large pairs with $p$. Find a greedy maximal matching of narrow pairs among them. If it has size at least $h_0$, drop $p$ with its first $h_0$ edges as a witness. Otherwise store its endpoint set $D_p$ of size at most $2(h_0-1)$. It meets every narrow pair among the partners. Make all drops simultaneously.
+
+\paragraph{Children for one type.}
+On each axis $j$ mark the values $a$ for which $(j,a)$ has this type. Coarsen the ordered set of $g_j$-values into marked singletons and maximal unmarked intervals. Index the parts consecutively starting at zero. In particular, gaps on opposite sides of a marked value remain distinct.
+
+Apply Lemma~\ref{lem:carve} to the tuple of these indices on the entire vertex set. Include each cluster of mass at most $4A/K^2$ as a child. Also include each residual tuple class as its own child. These children have total mass at most two. Their individual masses are at most $r^4/K$ for large $n$.
+
+\paragraph{Long intervals with persistent pairs.}
+Consider the type $x$ of $(i,a)$ for the fixed $g_i=a$, if it is present this round. There are at most $s\,m_i(a) K^2/B\le s x D K/B$ entries $(j,c)$ forming a large pair with $(i,a)$, since each contributing cell counts toward at most $s$ tests. Along the entire sequence list these $(j,c)$ whenever $g_j=c$, without testing activity. Each entry occurs in an interval, so there are at most $2s x D K/B$ insertions and deletions.
+
+Greedily take maximal initial intervals with at most $\floor{h_0/2}$ internal edits. Each except the last costs at least $h_0/2$ edits including the next transition. This gives at most $1+4s x D K/(B h_0)=O(b x D K/B)$ intervals since $x\ge1/(b r^2)$ and $B\le K/r^2$ for large $n$. In each interval containing a matching drop of $i$, fix one such drop and its witness. At most $\floor{h_0/2}$ of the disjoint witness pairs can be affected by the edits. The others keep their specified values throughout the interval.
+
+\paragraph{Mass of intersecting clusters.}
+Let $U$ be the union of the clusters meeting one such interval. Every vertex of $U$ differs in at most $h_0/4$ tuple entries from a point of the interval. Each persistent pair uses two marked values. Since the pairs are disjoint, each vertex satisfies at least $h_0/4$ of them, possibly different pairs at different vertices. Each pair has global mass at most $A/K^2$. Thus $(h_0/4)\mu(U)\le h_0 A/K^2$.
+
+Every such cluster was therefore included. Summing over the relevant long intervals shows that the \emph{union} of all clusters meeting any of them has mass $O(b x D A/(BK))$. We will only charge a disjoint subfamily.
+
+\paragraph{Short pieces and cost.}
+Use the buckets of Lemma~\ref{lem:carve}. The sum of the tuple indices is nondecreasing. Within one bucket its increase is at most $\rho$. Thus any two positions in that bucket differ in at most $\rho$ entries. Over the entire sequence the sum increases by at most twice the number of marked singletons, since each axis with $k$ marks has at most $2k+1$ parts. By~\eqref{eq:types} and $1/(\rho+1)\le8q/h_0$, the number of buckets met is
+\[
+          O\bigl(1+qbsK/(h_0xD)\bigr)=O(qb^2 K/(xD)).
+\]
+There are also $O(1+tK/D)=O(Kr^2)$ tuple runs by the full interval count.
+
+For each bucket containing a matching drop of $i$, consider its entire run. If a core meets the run, use one cluster containing the run by Lemma~\ref{lem:carve}. The cluster meets a long interval with a witness. Otherwise use the residual tuple classes on this run. They cost $O(Kr^2 \tau^{\alpha_0})=O(r^{2-6\alpha_0})=o(1)$, since each occurs once and $K\beta^{\alpha_0}=O(1)$.
+
+The chosen clusters lie in distinct buckets. They are disjoint, so the bound on the union applies to their total mass $S$. Write $J_c$ for their count. As $x\ge1/(br^2)$,
+\[
+ J_c=O(q b^3 P D_0/D),\qquad J_c S=O(q b^3 A/B)
+    =O\bigl((q/b)(P/K)\sqrt{D/D_0}\bigr).
+\]
+The first bound uses $r^2K=PD_0$. The last uses $c_D^2D\le D_0$. By concavity their cost is at most
+\begin{equation}\label{eq:matching}
+ J_c^{1-2\alpha_0}(J_c S)^{\alpha_0}
+  =O\left(q^{1-\alpha_0} b^{3-7\alpha_0}
+      \frac{P^{1-\alpha_0}}{K^{\alpha_0}}
+      (D/D_0)^{5\alpha_0/2-1}\right)=O(1)
+\end{equation}
+since $\alpha_0>3/7$, $q=b^{o(1)}$ and $P^{1-\alpha_0}\le K^{\alpha_0}$. These runs may overlap intervals charged by other rules. We trim them only after taking the union of the covers.
+
+\subsection{Grouping and the grid estimate}
+
+\paragraph{Forming two groups per type.}
+Work separately in each type. In each cell $X$ join remaining active indices of the type by an edge when their pair is \emph{not large}. Write $U$ for the vertex set, $N(p)$ for an open neighborhood and $M_X$ for the triangle count. If $U$ is empty, set $z_X=0$ and skip the cell. Otherwise choose a vertex $p$ incident to the fewest triangles and put
+\[
+              W=N(p),\qquad G_1=(U\setminus W)\setminus D_p .
+\]
+There is no narrow pair in $G_1$. Every pair involving $p$ there is large, and $D_p$ meets every narrow pair among the other members, all of whom were large partners of $p$. Carry $(U\setminus W)\cap D_p$ to the next round.
+
+If $W\ne\varnothing$, choose $q$ of minimum degree in the graph induced by $W$ and put
+\[
+             Z'=W\cap N(q),\qquad G_2=(W\setminus Z')\setminus D_q .
+\]
+Again there is no narrow pair in $G_2$. Carry $(W\setminus Z')\cap D_q$ to the next round. If $W$ is empty take $G_2=Z'=\varnothing$. Pass each nonempty group to the next level by the joint refinement described above.
+
+Put $z_X=|Z'|$. If $z_X<h_0$, carry $Z'$ as well. Including the matching endpoints, at most $5(h_0-1)$ indices are carried per type, hence $5P_*(h_0-1)$ in all. Otherwise partition the cell separately by each individual fine coordinate in $Z'$ and keep those classes as children.
+
+\paragraph{Counting triangles with identifiers.}
+We now bound the total mass copied by the individual refinements. A large remainder $Z'$ forces many triangles in the graph of pairs that are not large. The identifier rule ensures that at least half those triangles can be encoded.
+
+Call a triangle $T$ complete in $X$ if all three $(j,T)$ identifiers exist there, and write $M'_X$ for the number of complete triangles. Suppose $z_X\ge h_0$. The triangles through $p$ correspond to the edges induced by $W$, of which there are at least $|W|z_X/2$ by the minimum degree in $W$. Since $p$ lies in the fewest triangles,
+\[
+              6M_X\ge |U|\,|W|\,z_X .
+\]
+Every member of $U$ lacks fewer than $h_0^2/12$ identifiers among triples in the cell. Thus $M_X-M'_X\le |U| h_0^2/12\le M_X/2$. In particular
+\begin{equation}\label{eq:complete}
+            z_X\le 12 M'_X/h_0^2\qquad (z_X\ge h_0).
+\end{equation}
+
+\paragraph{Applying the grid estimate.}
+The three identifier ranges may differ in size. A 2-comparable set in $[k_1]\times[k_2]\times[k_3]$ has size at most $(k_1k_2k_3)^\gamma$ for $\gamma=(2-\delta)/3$. Take its product with its two cyclic relabelings, ordering each coordinate word lexicographically. The first differing letter triple gives two strict comparisons in the same direction. Apply the grid estimate at side length $k_1k_2k_3$ and take the cube root.
+
+Fix a triple $T=\{j,k,l\}$. Among the cells where it is a complete triangle, greedily select a maximal subcollection in which no two cells agree on any two $g$-values of $T$. Encode each selected cell by its three identifiers for $T$. If two cells shared two identifiers, they would agree on two values. If two cells share exactly one identifier, their projections lie on the same extracted chain. Their other two values must differ strictly in the same direction, and their identifiers respect this order by the slice numbering. When all three identifiers differ, at least two comparisons have the same direction. Thus the encoding is injective and its image is 2-comparable.
+
+By~\eqref{eq:ids} there are at most $(12 b^2 K)^{2-\delta}(m_jm_km_l)^\gamma$ selected cells. By maximality every cell considered agrees on a pair with a selected one. Each such pair has mass at most $B/K^2$ on the cells being counted, since it is not large and both indices started active there. Consequently
+\begin{align*}
+ \sum_X \mu(X)M'_X
+ &\le \frac{3B}{K^2}(12 b^2 K)^{2-\delta}\sum_{j<k<l}(m_jm_km_l)^\gamma\\
+ &\le 72 B b^4 K^{-\delta}\,t^{1+\delta}s^{2-\delta}.
+\end{align*}
+The second line uses $6\sum_{j<k<l}(m_jm_km_l)^\gamma\le(\sum_j m_j^\gamma)^3$, concavity and $\sum_jm_j\le s$. By~\eqref{eq:complete} the total mass of the individual partitions for this type and round is at most
+\begin{equation}\label{eq:grid-charge}
+ \sum_{X:\, z_X\ge h_0} z_X\mu(X)
+ \le 864 b^6 B K^{-\delta} t^{1+\delta}s^{-\delta}
+ =O\left(b^{11} r^{6+2\delta} (K/P)^3 K^{-\delta}\right).
+\end{equation}
+Indeed $h_0\ge s/b$, $B=b^5 r^4(K/P)^3$, $t\le r^2$ and $s\ge1$. Since $b<2r^\nu$, $r\le K^\lambda$ and $K/P\le2K^{2\lambda/(1+2\lambda)}$, the bound is $O(1)$ by~\eqref{eq:constants}. This is the only use of the grid estimate.
+
+\subsection{Finishing the cover}
+
+\paragraph{Joint refinements.}
+Whenever $i$ goes into a group, cut the corresponding cell interval where the group's tuple at scale $D'$ changes. For a partner $j$ grouped with $i$, the current pair of $g$-values is not narrow. For the fixed $g_i$ at most $D K/A$ different values of $g_j$ can therefore occur while grouped with $i$, because the entire $g_i$ class has mass at most $D/K$. Within each such value $g_j^{D'}$ changes at most $O(D/D')$ times on the whole sequence. The bound allows the grouping to change between cells. Summing over all partners at this level bounds the additional cuts by
+\[
+            O\left(t\,\frac{D K}{A}\frac D{D'}\right)
+           =O(t K/D_0)=O(P)
+\]
+by~\eqref{eq:refine} and $A=bD_0 D c_D$. The entry of $i$ itself stays fixed. This proves inductively the claimed $O(P)$ bound on incoming intervals at each level. In this induction the extra cuts for matching drops do not propagate, because those positions are finished.
+
+\paragraph{Path cost and total mass.}
+Light cells over all levels cost $O(Pw^{\alpha_0})=O(1)$. The two drop rules together cost $O(1)$ over the bounded number of rounds and batches and use $O(Kr^2)$ pieces. For an individual partition of $i$ use the single class of its fixed fine value. All these classes and all final cells reached with $i$ active at $D=1$ are disjoint for this sequence. Indeed each current cell with $i$ active either finishes that index or passes it into exactly one partition. These $O(P)$ children lie in the fixed odd class. Their cost is at most $O(P^{1-\alpha_0}(8/K)^{\alpha_0})=O(1)$.
+
+The charged intervals cover all positions. To turn this cover into a partition, at each first uncovered position choose a covering interval with farthest right endpoint, and take the piece through that endpoint. No interval is used twice, and shortening it preserves containment. Thus both bounds hold for the partition as well.
+
+Every batch outputs at most one unit of mass in whole cells. Per type and round we use at most two more for the Hamming cover and the constant in~\eqref{eq:grid-charge} for individual partitions. Since the batch count is bounded in terms of $\nu$, the total mass is at most a constant $C_\nu$. Outside the Hamming cover all children lie in cells of mass at most $r^4/K$.
+
+\paragraph{Parallel implementation.}
+Sort and scan to tabulate the axes, pairs and occupied tuples, using $O(1+t)$ operations per tuple comparison. Compute~\eqref{eq:units} by binary search after squaring. Each batch has at most $KP$ heavy cells. On these cells all projections, matchings, triangle counts and groups take $K^{O(1)}$ sequential operations. In each projected slice, sum weights at ties and find a maximum-weight chain by dynamic programming in lexicographic order over all coordinatewise predecessors. Repeat after each extraction. The maximal subcollections are for analysis only. Sort the marked values on each axis and use Lemma~\ref{lem:carve}. Form all partitions by sorting vertices by key in parallel.
+\end{proof}
+
+\section{Proof of the short-path division}\label{sec:finish}
+
+\begin{proof}[Proof of Lemma~\ref{lem:division}]
+It remains to combine the two covers, limit the number of children and restore the omitted vertices. Build the rank bins, ordered atoms, interval chains, residual sets and coordinates of Sections~\ref{sec:primitives}--\ref{sec:chains}. Apply the coordinate cover of Section~\ref{sec:coordinate}. Include all atom centers and all endpoints of successful chains, including discarded chains, as centers. Use all indicated candidate children. Exclusions do not change the memberships used by any computation.
+
+\paragraph{Exceptional mass.}
+Rank binning costs at most $K^{-4}$ in excluded mass and the atoms cost $O(\log n/(\beta R))$. Keep the exclusions for at most $2/\beta$ phases of retained chains and at most $L$ phases of the final attempt. The sets $X$ are disjoint within a phase, as are all groups used there for residual labels. Both kinds of labels together cost $O(\log n/R)$ per phase by Lemma~\ref{lem:labels}. Each layer and trimming cutoff costs at most $1/R$. The retained brackets need at most $2/\beta$ band thresholds. Thus
+\[
+ \mu(Z)\le K^{-4}+O\left(\frac{\log n}{\beta R}
+                              +\frac{1}{\beta\Lambda}\right)
+       \le\tau
+\]
+for large $n$, since $(\log n)/(\beta\tau R)=r^{10}(\log n)/K=o(1)$. A discarded chain keeps its centers but no exclusions. Only the distance bounds for repeated vertices are used for it.
+
+\paragraph{Cost on a path.}
+Consider a family path with no bridge. On the good sequence apply Lemma~\ref{lem:chains}. Each prefix piece pays at most $(3\beta)^{\alpha_0}$. On any nonempty suffix the coordinates are nondecreasing and one is fixed and odd, so Lemma~\ref{lem:coordinate} applies. The costs count the same candidate again if a partition uses it again.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Part of the good sequence & Pieces & Cost in powers $\alpha_0$\\
+\midrule
+Prefix after reverse restoration & $K^{1+o(1)}$ & $K^{1+o(1)}(3\beta)^{\alpha_0}=K^{o(1)}$\\
+Suffix in the coordinate cover & $O(Kr^2)$ & $O(1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $K\beta^{\alpha_0}=O(1)$ by $r\ge K^\lambda/2$. This gives $O(Kr^2)$ pieces and cost $K^{o(1)}$ before restoring exceptional vertices.
+
+\paragraph{Packing and restoring the full path.}
+Retained brackets have total mass at most four. Residual children use at most one unit. The coordinate cover uses at most $C_\nu$ by Lemma~\ref{lem:coordinate}. Thus the total candidate mass is at most $J_*=5+C_\nu$. The maximum is $O(r^4/K)$.
+
+Keep candidates of mass at least $\tau$ individually. Group the others in any order by the floor of their \emph{preceding} cumulative mass divided by $\tau$. Replace each group by its union, of mass less than $2\tau$. This gives at most $J_*/\tau+1$ sets by charging the two lists to their respective total masses. Add $Z$ to each and include $Z$ itself as a child if nonempty. Omit empty children. The resulting $J_*/\tau+2$ or fewer children have total mass at most $2J_*+2$. Equation~\eqref{eq:mass} proves~\eqref{eq:size} with multiplier $4J_*+4$ in both sum bounds.
+
+Replace each assigned candidate by its enlarged child. Between consecutive good vertices put all skipped vertices into the preceding piece, using the first and last pieces for leading and trailing skipped vertices. These assignments are valid because every skipped vertex is in $Z$. If there were no good vertices, use $Z$ alone. This gives an actual partition of the original path, with the joining edges still present in the parent. Each mass increases by at most $3\tau$. By subadditivity of $x^{\alpha_0}$ the additional cost is at most
+\[
+      O(K r^2)(3\tau)^{\alpha_0}=O(r^{2-6\alpha_0})=o(1).
+\]
+Since $|X|/N\le2\mu(X)$, we obtain~\eqref{eq:cost}. Every bridge leg used above has $\ell$-length at most $K^8$, as required.
+
+\paragraph{Implementation and probability.}
+The number of calls to the search and estimation procedures is $K^{O(1)}$. Search radii are at most $2\Lambda d$ up to rounding. Within a phase find the masses of all groups by one sort and scan. Run whole-graph estimates only for the at most $1/\beta$ large groups. The common denominators of~\eqref{eq:mass} and the estimates are polynomially bounded. Draw uniform integers by rejection from the next power of two, aborting after a logarithmic trial cap. Obtain random orders and uniform subsets by sorting independent $O(\log n)$-bit keys, aborting on ties.
+
+\paragraph{Explicit bounds for one division.}
+For $S=N+M$ each search costs $\soft(S)$ work and $\soft((1+d)K^7)$ depth. Estimating the masses for one set at all vertices uses $O(K^6 L_n)$ searches.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Count before searches per estimate\\
+\midrule
+Rank and atom estimates & $O(1/\beta)$ sets\\
+All attempts including the last & $O(L/\beta)$ phases\\
+Heavy sets or groups in one phase & $O(1/\beta)$ sets\\
+Trimming and retained bands & $O(L/\beta)$ trims, $O(1/\beta)$ bands\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the total search count is $O(LK^6L_n/\beta^2)\le K^{12}$. Threshold comparisons reuse the searches. Scanning all lists once per threshold takes at most $O(K^7)$ scans per set.
+
+Each batch of the cover has at most $K^2$ heavy cells. In each round there are $O((1+t)^3)$ triples and at most $K^2$ nonempty slices and $K^2$ successful extractions per triple and axis. Each dynamic program takes $O(K^4)$ operations. Finding the matchings and counting triangles in all heavy cells takes $O(K^2(1+t)^3)$ per round after tabulation. The number of batches and rounds is constant. Sorting requires one record per vertex for each axis, pair or child. These bounds give at most $S K^{24}$ work and $(1+d)K^{24}$ depth for large $n$, including scans to construct the induced subgraphs.
+
+There are $O(L/\beta)$ local centers. To check the star count of Section~\ref{sec:scale}, an ancestor receives at most the following number of center identifiers
+\[
+          O(L/\beta)\sum_{j=0}^{21}(J_*/\tau+2)^j
+                =O(K^{45}r^{170})\le K^{47}.
+\]
+This is a local factor. Only the sum multiplier $4J_*+4$ compounds through all levels.
+
+\paragraph{Safeguards.}
+Check record counts before forwarding messages. This bounds edge scans on every run, including runs that abort. Enforce the split or removal tests and call bound in Lemma~\ref{lem:atoms}. Check bracket masses and endpoint distances before deletion and cap the attempts as in Section~\ref{sec:chains}. Check candidate masses, $\mu(Z)$ and the packed count before copying $Z$. Check~\eqref{eq:size} with sufficiently large fixed constants before recursing. Abort on a failed selection or check. These checks use the budgeted searches and scans.
+
+Condition on the history before each choice. Sets are fixed before estimation, label bounds hold before threshold selection, and the good sequence is fixed before sampling chains. The coordinate cover is deterministic. The caps and size checks leave polynomially many events. Bound the first failure by summing their conditional bounds, choosing sufficiently large sampling and tail constants. The algorithm need never inspect the paths in the analysis.
+\end{proof}
+
+\section{Exact SSSP for nonnegative integers}\label{sec:exact}
+
+The hopset gives approximate distances for positive weights. To recover exact distances with zero weights, we improve an integer potential until rounding determines the answer. We use the tie-breaking and reachability idea of~\cite[Appendix A]{hlmt}, feasible potentials~\cite{ks} and shifted intervals~\cite{smooth}. A small relative error in the distances to the endpoints of a short edge can translate into an absolute error much larger than its weight. The next lemma bounds how much labels can increase along each edge while keeping all query weights strictly positive.
+
+\begin{lemma}[Integer smoothing]\label{lem:smoothing}
+Let $H$ have $n$ vertices, $O(m+n)$ edges and nonnegative polynomially bounded integer weights. Suppose every source distance is at most an integer $U=n^{O(1)}$, $U\ge2$. Put $k=1+\ceil{\log_2 U}$ and $\eta=1/(100k)$. With $2k$ calls returning integer estimates between the true distance and $1+\eta$ times that distance we can compute integer labels $y$ with
+\[
+  y(s)=0,\qquad y(v)\ge\dist_H(s,v),\qquad
+  y(v)-y(u)\le2w_H(u,v)\quad\text{for all edges }(u,v).
+\]
+The calls have $n+1$ vertices, $O(m+n)$ edges and polynomially bounded positive integer weights. Additional work is $\soft(m+n)$ and additional depth is polylogarithmic.
+\end{lemma}
+
+\begin{proof}[Nonnegative case of Theorem~\ref{thm:main}, assuming Lemma~\ref{lem:smoothing}]
+Let $W_0=\max(\{1\}\cup\{w(e):e\in E\})$ and define
+\[
+   p(e)=nw(e)+1,\qquad Q=n(nW_0+1),\qquad U=2Q.
+\]
+Every simple path $P$ has $p(P)=nw(P)+|P|<Q$, where $|P|<n$ counts hops. Thus minimizing $p$ first minimizes $w$ and then the hop count. Doubling these lengths makes every distance even, so at the end we can tolerate one unit of uncertainty. Give original edges length $2p$ and add any missing arcs from $s$ to other vertices with length $U$. Write $w_0$ for these lengths and $D$ for their source distances. Thus $D(v)/2$ is the exact $p$-distance when reachable, and $Q$ otherwise.
+
+Start at $\pi=0$. Maintain $\pi(s)=0$ and nonnegative integral weights $w_\pi(u,v)=w_0(u,v)+\pi(u)-\pi(v)$. The residual distances are $D(v)-\pi(v)$ by telescoping. Each iteration aims to halve all residuals while keeping the reduced weights nonnegative. Compute $y$ for $w_\pi$ using Lemma~\ref{lem:smoothing} and increase $\pi(v)$ by $\floor{y(v)/2}$. Smoothness gives
+\[
+ \floor{y(v)/2}\le \floor{y(u)/2}+w_\pi(u,v).
+\]
+Hence all new weights remain nonnegative. Since $y(v)\ge D(v)-\pi(v)$, each residual $z$ falls to at most $\ceil{z/2}$. Thus $0\le\pi(v)\le D(v)\le U$ and $w_\pi\le2U$ throughout. After $\ceil{\log_2 U}$ iterations all residuals are zero or one. Since $D$ is even, we recover
+\[
+     b(v)=\ceil{\pi(v)/2}=D(v)/2,\qquad
+     d(v)=\begin{cases}\floor{b(v)/n}& b(v)<Q,\\+\infty& b(v)=Q.\end{cases}
+\]
+
+\paragraph{Certification.}
+Require integral $0\le b\le Q$, with $b(s)=0$ and $b(v)>0$ for $v\ne s$. For each original edge $(u,v)$ with $b(u)<Q$ require $b(v)<Q$ and $b(v)\le b(u)+p(u,v)$. For each $v\ne s$ with $b(v)<Q$, select one incoming edge achieving equality, rejecting if none exists. These checks use scans and grouping.
+
+The inequalities along paths ensure that every reachable vertex is marked finite with a label at most its $p$-distance. Following parents strictly decreases $b$ and ends at $s$, proving attainability. Therefore the selected edges give a shortest-path tree for $p$ and for $w$. The argument allows zero-weight cycles in $G$.
+
+\paragraph{Resources and failures.}
+Invoke Theorem~\ref{thm:hop} with error $\eta_{n+1}\le\eta$ for large $n$, since $k=O_\kappa(\log n)$. There are $2k(k-1)$ calls. Fresh randomness conditional on each history and a union bound give the work and depth bounds on the joint success event as on page~\pageref{page:slack}. Abort on failure of a check in the construction, an infinite answer to a smoothing query, a potential outside $[0,U]$, a negative reduced weight or a failed final certificate. On abort run Dijkstra on $p$ and decode the result. Section~\ref{sec:finish} bounds the work before abort on every run. Dijkstra's $\soft(m+n)$ work preserves this bound.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:smoothing}]
+Write $\delta(u,v)=\dist_H(u,v)$. Initialize $y(s)=0$ and $y(v)=2^k$ elsewhere. At round $j=0,\ldots,k-1$ use
+\[
+    A=1+j/k,\qquad B=A+1/k,\qquad \Gamma=2^{k-j}.
+\]
+At the start of each round we maintain $y(s)=0$, $y\ge\delta(s,\cdot)$ and
+\[
+       y(v)-y(u)\le A\delta(u,v)+\Gamma
+\]
+for every reachable pair. The initialization works since $2^k\ge U$. Each round increases the slope bound by $1/k$ and halves the additive error. Consider the ideal update
+\[
+      y^*(v)=\min_{u:\,\delta(u,v)<\infty}\bigl(y(u)+B\delta(u,v)\bigr).
+\]
+The triangle inequality puts $y^*(v)$ between $\delta(s,v)$ and $y(v)$ and gives $y^*(v)-y^*(u)\le B\delta(u,v)$. We compute rational values $z'(v)$ with
+\begin{equation}\label{eq:smooth}
+      y^*(v)\le z'(v)\le y^*(v)+\Gamma/8 .
+\end{equation}
+
+\paragraph{Localization.}
+If $y^*(v)<y(v)$, choose $u$ attaining the minimum and take a shortest simple $u$--$v$ path. Then
+\[
+ B\delta(u,v)< y(v)-y(u)\le A\delta(u,v)+\Gamma,
+ \qquad\text{so}\quad \delta(u,v)<k\Gamma.
+\]
+At any vertex $z$ of this path,
+\[
+    y(u)-\Gamma < y(z) \le y(u)+2k\Gamma+\Gamma .
+\]
+For the lower bound use $y(z)\ge y(v)-A\delta(z,v)-\Gamma$, the strict improvement at $v$, and $\delta(z,v)\le\delta(u,v)$. The upper bound follows from the invariant from $u$ to $z$. Thus the labels span less than $4k\Gamma$. Partition the line into half-open intervals of width $W=8k\Gamma$, first with boundaries at multiples of $W$, then with boundaries shifted by $W/2$. The two boundary sets are separated by $W/2$. The labels span less than this distance, so at least one partition puts the whole path in one interval.
+
+\paragraph{Two positive-integer queries.}
+For each partition let $l(v)$ be the left boundary for $y(v)$. Subtracting that boundary keeps the relevant query distance small enough for relative error to give~\eqref{eq:smooth}. Keep only edges whose two labels belong to the same interval. With $P=64(n+1)$, assign the lengths
+\[
+ \begin{array}{lll}
+       PkB\,w_H(e)+1 &&\text{to each retained edge } e,\\
+       Pk(y(v)-l(v))+1 &&\text{to an arc from a new source to each }v.
+ \end{array}
+\]
+They are positive integers since $kB=k+j+1$. If $z(v)$ is the oracle answer, use the candidate $l(v)+z(v)/(Pk)$. Every path after its first edge stays in the interval of $v$. After division by $Pk$ and addition of $l(v)$, the length of a route starting through $u$ is at least $y(u)+B\delta(u,v)$. Thus neither candidate underestimates $y^*(v)$.
+
+In the partition that keeps the minimizing path in one interval, the oracle graph has distance to $v$ at most $Pk(y^*(v)-l(v))+n$, counting at most $n$ unit increments. Since $0\le y^*(v)-l(v)\le W$, the candidate is at most
+\[
+    y^*(v)+\eta W+(1+\eta)n/(Pk) < y^*(v)+\Gamma/8 .
+\]
+Indeed $\eta W=0.08\Gamma$, $n/(Pk)<1/(64k)$ and $\Gamma\ge2$. Take $z'(v)$ to be the minimum of both candidates and $y(v)$. This also proves~\eqref{eq:smooth} when there is no strict improvement.
+
+\paragraph{Flooring.}
+Set $y'(v)=\floor{z'(v)}$. This keeps $y'(s)=0$ and preserves the lower bound since $\delta(s,v)$ is integral. Before the last round, $\Gamma\ge4$, so
+\[
+  y'(v)-y'(u)\le B\delta(u,v)+\Gamma/8+1\le B\delta(u,v)+\Gamma/2.
+\]
+This is the next invariant. In the final round $\Gamma=B=2$. Now the ideal update is integral, and~\eqref{eq:smooth} gives $y'=y^*$. Its pairwise inequality implies the desired edge inequalities. All operations outside the oracle are parallel per vertex and per edge. The oracle in Section~\ref{sec:stages} returns polynomially bounded integers. The ideal update is only for analysis. We compare the candidates with common denominator $Pk$ and floor the resulting labels each round.
+\end{proof}
+
+
+
+\section{An ordered partition for the signed case}\label{sec:ordered}
+
+We now use exact nonnegative SSSP to handle signed weights. First we order blocks so that short edges rarely point backward. In Section~\ref{sec:restricted} we build a potential that makes every edge nonnegative except possibly the backward edges. For a fixed short path, with high probability one of several independent partitions leaves only a few negative reduced edges on it. This lets us search larger blocks at the next scale. Section~\ref{sec:signed} turns the resulting potentials into certified distances or negative cycles. The reduction follows the directed low-diameter decomposition of Ashvinkumar et al.~\cite[Section 4]{negldd} and the restricted potentials of Fischer et al.~\cite[Section 3]{fischer}. We include the details to specify the arithmetic, the behavior on graphs with negative cycles and the work at every density.
+
+\paragraph{How we count calls.}
+Throughout the signed reduction, $n$ is the original vertex count. A batch of independent nonnegative SSSP problems of total size $n\log^{O(1)}n$ vertices and $(m+n)\log^{O(1)}n$ edges costs one invocation up to polylogarithmic factors. Take their disjoint union and add a source with a zero arc to each local source. No path can pass from one instance to another. Pad with isolated vertices to at least $n$ vertices, so all weights polynomial in $n$ are allowed and the failure exponents use the original size. For a polylogarithmic number of successive batches, the slack on page~\pageref{page:slack} absorbs all these factors. The work bound holds on every run. A union bound gives the depth bound with high probability. Every nonnegative answer is exact, including those computed sequentially.
+
+\begin{lemma}[Ordered partition]\label{lem:ldd}
+Let $F$ be a digraph on at most $n$ vertices with nonnegative polynomially bounded integer lengths $a$, and let $\Delta\ge1$ be a polynomially bounded integer. In a polylogarithmic number of nonnegative SSSP batches and near-linear additional work of polylogarithmic depth, one can either abort or output an ordered partition $S_1,\ldots,S_k$ of the vertices satisfying
+\[
+    \dist_F(u,v)\le \Delta\quad (u,v\in S_i).
+\]
+These distances are measured in $F$, so a witnessing path may leave its block. Call an edge from $S_i$ to $S_j$ with $i>j$ backward. For an explicit $Q_*=O(\log^2 n)$ and every edge $e$,
+\begin{equation}\label{eq:backward}
+ \Pr[\text{completion and }e\text{ backward}]\le Q_*\,a(e)/\Delta .
+\end{equation}
+The probability of abort can be made at most $n^{-b}$ for any desired fixed $b>0$. Both assertions apply to fixed inputs before new randomness is drawn.
+\end{lemma}
+
+\begin{proof}
+Recurse on induced subgraphs, with the same $\Delta$. A singleton is a block. At an instance on $N>1$ vertices, an inward ball consists of vertices that can reach its center within the radius. An outward ball consists of vertices the center can reach within that radius. Both use distances in that instance and include the center. Put $d_0=\floor{\Delta/4}$, $L_n=\ceil{\log_2(2n)}$ and $H=C L_n$ for a sufficiently large integer $C$.
+
+\paragraph{Finding centers.}
+Take $H$ independent uniform vertex samples with replacement. By forward and reverse shortest paths, estimate for every vertex the fractions of vertices in its inward and outward balls of radius $d_0$. For example the fraction of samples reaching $x$ within $d_0$ estimates its inward fraction. Declare $x$ an inward center if the inward estimate is at most $3/5$, otherwise an outward center if the outward estimate is at most $3/5$. Call the rest heavy. With high probability all errors are at most $1/10$ by Hoeffding's inequality. On this event each center's selected ball has size at most $7N/10$ and both balls of a heavy vertex contain more than half the vertices. Any heavy vertex can then reach any other in length at most $2d_0$ by intersection.
+
+\paragraph{Two prefix unions.}
+For the unweighted version of these prefix unions, see~\cite[Lemma~10, p.~17]{graphllmj}. Here each block must also have bounded weighted diameter in $F$. Order each list of centers by identifier. For each center independently draw a radius $R_i$ between $0$ and $d_0$ as specified below. In each direction, take the shortest prefix whose union of balls has at least $N/10$ vertices, or the entire list if no prefix suffices. Write $A^-$ and $A^+$ for the resulting inward and outward unions. On the accuracy event each union has size at most $8N/10$, since the last ball adds at most $7N/10$ vertices to fewer than $N/10$. Abort if either exceeds $9N/10$.
+
+A prefix union takes one nonnegative search. For the outward list, attach a source with edges of lengths $d_0-R_i$ to the centers of the prefix. The vertices it can reach within $d_0$ form exactly the union. Reverse edges for the inward list. Use binary search on the monotone prefix sizes, keeping the radii fixed. This finds both sets in $O(\log n)$ calls.
+
+\paragraph{Recursion and order.}
+If either union has size at least $N/10$, recurse on it and its complement. Place an inward union first or an outward union last, using either qualifying split. Otherwise take the three parts in order
+\[
+       A^-,\qquad C_0=V_{\rm current}\setminus(A^-\cup A^+),\qquad A^+\setminus A^- .
+\]
+Recurse only on the first and last parts, omitting empty parts. Each list was exhausted, so every member of $C_0$ is heavy. From one representative of $C_0$ check distances in both directions to all of $C_0$ in the current graph. Require them to be at most $\Delta/2$, or abort. This passes on the accuracy event. Keep $C_0$ as one block. The check gives weak diameter at most $\Delta$ by concatenation. Distances in $F$ can only be smaller. Recursive results are concatenated in the indicated order.
+
+\paragraph{Drawing radii with random bits.}
+If $\Delta<4H$, set $R_i=0$. Otherwise choose the largest power of two $q\le\Delta/(4H)$. Draw $J$ equal to the number of tails before the first head in fair coin tosses, aborting if the first $H$ tosses are all tails. With $T'$ independent and uniform in $\{0,\ldots,q-1\}$, use
+\[
+       R_i=qJ+T'.
+\]
+On completion $R_i<qH\le\Delta/4$. For analysis let $R$ have the same law without the abort. For every integer $z\ge0$ its conditional point probability is
+\[
+ \Pr[R=z\mid R\ge z]=\frac{1}{2q-(z\bmod q)}\le \frac{1}{q}.
+\]
+Indeed, write $z=jq+t$. The values at least $z$ comprise the last $q-t$ positions of block $j$ and all later blocks. Those later blocks alone have the mass of $q$ positions in block $j$.
+
+\paragraph{Backward edges.}
+Fix the current instance and its center lists, just before drawing radii. For $e=(u,v)$ to go backward across the split, it must leave $A^+$ or enter $A^-$. The three-part rule satisfies this condition for both disjoint and overlapping unions.
+
+Consider leaving $A^+$. In the full outward list with uncapped draws, let $i$ be the first ball containing $u$. If the split completes with $u$ in the chosen union and $v$ outside it, this $i$ exists and its ball misses $v$. The event that $i$ is first restricts its radius only by $R_i\ge z=\dist(v_i,u)$, where $v_i$ is its center. Earlier misses involve independent draws. Missing $v$ requires $R_i<z+a(e)$. The conditional probability of this interval is at most $a(e)/q$, by summing the point bound. Sum over the disjoint first indices. This reasoning does not condition on the chosen prefix or on completion. The same argument in reverse bounds entering $A^-$. When $\Delta<4H$, zero edges cannot cross in the forbidden direction, and for positive edges $1\le4H a(e)/\Delta$.
+
+Since $1/q\le8H/\Delta$ in the other case, the probability of a backward crossing in either list is at most $16H a(e)/\Delta$ at an instance containing both endpoints. All recursive children have size at most $9N/10$. There are at most $8L_n$ levels since $(9/10)^8<1/2$. At each level the endpoints can share at most one instance. Conditioning on the history down to that instance proves~\eqref{eq:backward} with $Q_*=128HL_n$.
+
+\paragraph{Resources.}
+There are polynomially many draws and estimates over this recursion, with failure per estimate at most $2\exp(-H/50)$ and per capped coin sequence at most $2^{-H}$. Sample uniform vertices by rejection with the same trial cap. Thus $C$ can enforce the stated abort bound. The subgraphs at any one level are disjoint. Binary searches can be run in synchronized rounds, skipping finished ones. Each round has linear total graph size up to the logarithmic sample count. All other operations use per-edge and per-vertex arithmetic, sorting, scans and grouping.
+\end{proof}
+
+\paragraph{Strongly connected components.}
+Give every edge length zero and use $\Delta=1$. A completed partition has no backward edges, since radius balls are closed under further zero-length steps in their chosen direction. Thus a strongly connected component cannot meet two blocks. Conversely every block is contained in one strongly connected component by finite mutual distances. This computes the strongly connected components in topological order, including on graphs with loops.
+
+
+\section{Potentials for restricted weights}\label{sec:restricted}
+
+Say that integral lengths $a$ are \emph{restricted} if $a(e)\ge-1$ for every edge and every directed cycle $C$ satisfies $a(C)\ge |C|$, with $|C|$ the number of edges. Assume polynomial upper bounds. The cycle condition then holds for every closed walk by decomposition into cycles. Write $a^+(e)=\max(0,a(e))$ and $a_\phi(u,v)=a(u,v)+\phi(u)-\phi(v)$.
+
+\begin{lemma}[Restricted potentials]\label{lem:restricted}
+Using a polylogarithmic number of nonnegative SSSP batches and near-linear additional work of polylogarithmic depth we can find an integral potential $\phi$ with $\|\phi\|_\infty\le n^2+n$ and $a_\phi\ge0$ on a restricted input with high probability. We check both inequalities and report failure if necessary. The procedure has the same resource bounds on arbitrary inputs with $a(e)\ge-1$ and polynomial upper bounds, without requiring the cycle promise for termination.
+\end{lemma}
+
+\begin{proof}
+We use the bottom-up construction of~\cite{fischer}. For each vertex we seek the minimum length of a walk ending there, over all starts in its block and all walks confined to that block. These distances give a feasible potential inside the block. An offset then handles edges going forward between blocks. We first describe how to compute the distances given a bound on the number of negative reduced edges in a shortest path.
+
+\paragraph{Paths with few negative reduced edges.}
+Given a block $S$, a previous potential $\psi$, and an integer $t\ge0$, compute for every $v\in S$ the minimum $a$-length of a walk in $G[S]$ ending at $v$, starting anywhere in $S$ and using at most $t$ edges with $a_\psi<0$. Make layers $0,\ldots,t$ of $S$ and let
+\[
+       M=1+2\|\psi\|_\infty+\max(\{1\}\cup\{|a(e)|:e\in E\}).
+\]
+From a new source enter $(u,0)$ at cost $M-\psi(u)$ for each $u$. In every layer include edges with $a_\psi\ge0$ at cost $a_\psi$. Use edges with $a_\psi<0$ only to advance by one layer, at cost $M+a_\psi$. Also include $(u,j)\to(u,j+1)$ at cost $M$ whenever $j<t$. These last edges allow fewer than $t$ negative edges, including a walk with no edges.
+
+All lengths are nonnegative. Projecting a route to $(v,t)$ and dropping the padding gives an eligible walk $P$ and total length
+\[
+      (t+1)M+a(P)-\psi(v)
+\]
+by telescoping. Every eligible walk can be lifted by padding at its end. Thus one nonnegative SSSP call computes the required minimum by subtracting $(t+1)M$ and adding $\psi(v)$. The formula for this constrained minimum holds whether or not the input satisfies the cycle promise. The starting arcs and padding give a route to every target.
+
+\paragraph{Scales.}
+Put $U_+=\max(\{1\}\cup\{a^+(e):e\in E\})$ and $L=\ceil{\log_2(2nU_+)}$. For $\ell=1,\ldots,L-1$ take $R=C'\ceil{\log_2(2n)}$ independent ordered partitions for lengths $a^+$ and diameter $2^\ell$ by Lemma~\ref{lem:ldd}. For level $L$ use one topologically ordered partition into strongly connected components. It has no backward edges and has weak diameter at most $(n-1)U_+\le2^L$ in $a^+$. Draw all partitions independently before computing potentials. Abort on a partition failure.
+
+Keep one potential per partition. At level zero keep only the zero potential. For every block $S_i$ of a level-$\ell$ partition, run the layered computation for each potential $\psi$ of the preceding level, taking
+\[
+                t=4Q_*+2.
+\]
+Let $z_i(v)$ be the pointwise minimum of these answers for $v\in S_i$. Require $-(n-1)\le z_i(v)\le0$, reporting failure for this input if the check fails. Define the partition's potential by
+\begin{equation}\label{eq:offset}
+               \phi(v)=z_i(v)-in\quad(v\in S_i).
+\end{equation}
+Return the last potential after checking it.
+
+\paragraph{Why the preceding scale suffices.}
+Fix a block $S$ at diameter $\Delta=2^\ell$ in a restricted graph and a vertex $v\in S$. Among all walks in $S$ ending at $v$, choose a shortest one $P$ with no repeated vertices. Its length satisfies $a(P)\le0$ since the empty walk is allowed. From $v$ back to the start of $P$, take a walk $Q$ of $a^+$-length at most $\Delta$ in the \emph{ambient graph}. This walk can leave $S$. Although we measured the return walk in $a^+$, closing $P$ with this walk lets us use the cycle promise for $a$. We get
+\begin{equation}\label{eq:closed}
+   |P|\le |P|+|Q|\le a(P)+a(Q)\le a^+(Q)\le\Delta,\qquad
+   a^+(P)\le a(P)+|P|\le\Delta .
+\end{equation}
+In particular at level one this path has at most two edges.
+
+For $\ell>1$, condition only on the current partition and choose such a $P$ by a fixed rule. For an independent preceding partition, count the edges of $P$ that go backward, taking the count as zero on abort. By~\eqref{eq:backward} and~\eqref{eq:closed}, its expectation is at most
+\[
+       Q_*\, a^+(P)/2^{\ell-1}\le 2Q_* .
+\]
+Markov's inequality bounds the probability of a count greater than $t$ by $1/2$. Thus the probability that all $R$ preceding samples exceed $t$ is at most $2^{-R}$. We charge all aborts separately, so on the joint success event the chosen sample is a completed partition. Take a union bound over vertices, partitions and levels. This gives simultaneous success with high probability for sufficiently large $C'$ and abort exponents. The conditioning is valid because the current partition and its choice of $P$ use no previous potentials or partitions.
+
+\paragraph{Induction.}
+We show at every level that each $z_i$ is the exact minimum $a$-length from any start in $S_i$ within $G[S_i]$, and that $\phi$ makes all edges except possibly backward ones nonnegative. At level one the layered computation covers the path just proved to have at most two edges. At later levels take a preceding partition that makes at most $t$ edges of $P$ backward. By induction, at most those edges are negative under its potential. The corresponding layered computation includes $P$. Every layered answer is attained by an actual walk, so taking the minimum gives the exact value.
+
+Since simple paths suffice, $-(n-1)\le z_i\le0$. For an internal edge $(u,v)$ the inequality $z_i(v)\le z_i(u)+a(u,v)$ proves feasibility. For an edge from $S_i$ to $S_j$ with $i<j$, its reduced length by~\eqref{eq:offset} is at least $-1-(n-1)+(j-i)n\ge0$. This proves the induction. At the last level no backward edges remain.
+
+\paragraph{Resources.}
+There are $O(\log n)$ levels and $O(\log n)$ partitions per level. For a fixed partition and a fixed preceding potential, all blocks are disjoint. Their layered graphs together use $O((t+1)n)$ vertices and $O((t+1)(m+n))$ edges. The blocks can use a common auxiliary source. The checks in~\eqref{eq:offset} bound every stored potential by $n^2+n$ in absolute value on all inputs, including those that violate the cycle promise. Thus query weights remain polynomial and failure cannot increase the resource bounds beyond the stated number of batches.
+\end{proof}
+
+
+\section{Signed weights and negative cycles}\label{sec:signed}
+
+The scaling test below has a one-sided guarantee. A potential certifies the absence of negative cycles. A failed test could reflect an unlucky random choice, so we must still find and verify a cycle before assigning any distance $-\infty$. All tests use the original vertex count $n$, including tests on subgraphs.
+
+\begin{lemma}[Scaling test]\label{lem:scale-signed}
+Write $A=8n$. Using a polylogarithmic number of applications of Lemma~\ref{lem:restricted} and near-linear further work in polylogarithmic additional depth, we either report failure or return an integral potential $\pi$ satisfying
+\begin{equation}\label{eq:approxfeas}
+       x(u,v)=Aw(u,v)+\pi(u)-\pi(v)\ge-7\qquad ((u,v)\in E).
+\end{equation}
+A returned potential certifies that there is no negative cycle. If there is no negative cycle then the test returns a potential with high probability. Given this potential, one nonnegative SSSP call gives exact signed distances and a shortest-path tree from any specified source.
+\end{lemma}
+
+\begin{proof}
+The choice $A=8n$ separates a unit of original weight from the accumulated rounding error on any simple path or cycle. A negative simple cycle $C$ would satisfy $\sum_C x=Aw(C)\le-8n$, contradicting $\sum_C x\ge-7|C|\ge-7n$. Thus the certificate is conclusive. With the certificate, solve for lengths $x+8$, which are positive. For any simple path $P$ from $s$ to $v$,
+\[
+        (x+8)(P)=A w(P)+\pi(s)-\pi(v)+8|P|,
+        \qquad 0\le 8|P|<A .
+\]
+Consequently the computed tree is a shortest-path tree in $w$. From its finite distances $d'$ recover
+\begin{equation}\label{eq:decode-signed}
+         d(v)=\floor{(d'(v)-\pi(s)+\pi(v))/A}.
+\end{equation}
+Use mathematical floor also for negative arguments. Unreachability is unchanged.
+
+\paragraph{Finding the certificate.}
+Take $W_0=\max(\{1\}\cup\{|w(e)|:e\in E\})$, $\pi=0$ and $B=AW_0$. Maintain $x\ge-B$. While $B\ge8$, set
+\[
+         b=\ceil{B/3},\qquad a(e)=\floor{x(e)/b}+2 .
+\]
+Then $a(e)\ge-1$. If the input has no negative cycle, every cycle satisfies
+\[
+         \sum_C a\ge \sum_C x/b+|C|=Aw(C)/b+|C|\ge |C|.
+\]
+Apply Lemma~\ref{lem:restricted} to $a$. If it fails, report failure. Otherwise update $\pi\gets\pi+b\phi$ and $B\gets2b$. Indeed the new length on $(u,v)$ satisfies
+\[
+ x(e)+b(\phi(u)-\phi(v))\ge b\bigl(a_\phi(e)-2\bigr)\ge-2b .
+\]
+For $B\ge8$ we have $2\ceil{B/3}\le5B/6$, giving $O(\log(nW_0))$ iterations. The sum of the step sizes $b$ is $O(AW_0)$, so $\|\pi\|_\infty=O(n^3 W_0)$ by the checked bound on $\phi$. All magnitudes thus remain polynomial throughout the test, including on inputs with a negative cycle. Check~\eqref{eq:approxfeas} on termination. Fresh randomness and a union bound prove success when no negative cycle exists.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+Find the set $R$ reachable from $s$ by assigning all edges length one. Return $+\infty$ outside $R$. Decompose $G[R]$ into strongly connected components using the zero-length application of Lemma~\ref{lem:ldd}. A negative cycle is contained in a single component. Run the scaling test independently on the internal graph of each component.
+
+\paragraph{From failed tests to actual cycles.}
+A component with a failed test may have many negative cycles, but one witness suffices because it reaches the entire component. To find one, order the internal edges by identifier. Keep a certificate for the prefix of length $l$ and a longer prefix of length $r$ whose test failed. Initially $l=0$ with the zero potential, and $r$ is the total number of edges. A component with no edges needs no test. Test the middle prefix and move $l$ and its certificate on success, or move $r$ on failure. Continue until $r=l+1$.
+
+Let $e=(u,v)$ be edge $r$. Using the certified prefix of length $l$, solve from $v$ by Lemma~\ref{lem:scale-signed}. Require a finite answer at $u$ and
+\[
+                     \dist_l(v,u)+w(e)<0 .
+\]
+If this check fails, abort the signed procedure. Otherwise the tree path from $v$ to $u$ followed by $e$ is an actual negative cycle, allowing an empty tree path for a loop. If all tests on graphs without negative cycles succeed, the upper prefix really has a negative cycle. It must use $e$ because the lower prefix is certified. Deleting $e$ from a simple negative cycle gives a return path that makes the check pass. Correctness therefore needs no monotonicity assumption on erroneous test outputs.
+
+Recover the ordered tree path in polylogarithmic depth by storing every $2^j$-th parent pointer up to $n$ and the corresponding distances in hops to the root, saturating at the root. Compute these tables by doubling. Then compute each required ancestor of $u$ in parallel by the binary expansion of its position. The total number of hops in the tree paths over disjoint components is at most $n$, giving $\soft(n)$ work.
+
+\paragraph{Determining all distances.}
+To find the set $Z_-$ of vertices reachable from verified cycles, add a source with an arc to one vertex of each witness and run SSSP with unit lengths. Set $d=-\infty$ on $Z_-$. Every marked vertex is reachable from $s$ through a verified negative cycle. Conversely, a component passing the first test contains no negative cycle, and in each failed component a witness reaches every vertex. Thus $Z_-$ contains exactly the descendants of reachable negative cycles.
+
+If $s\in Z_-$, all of $R$ is marked. Otherwise solve on $G[R\setminus Z_-]$ by Lemma~\ref{lem:scale-signed} from $s$, aborting if this final test fails. This graph has no negative cycle and no walk from $s$ to any remaining vertex can visit $Z_-$, since $Z_-$ is closed under outgoing edges. Thus~\eqref{eq:decode-signed} and the returned tree are correct on every remaining vertex.
+
+\paragraph{Parallel resources and probability.}
+Synchronize prefix tests across components, skipping completed instances. Use the original $n$ for caps, probabilities and offsets. Polynomial magnitudes give $O(\log n)$ scaling steps per test and $O(\log n)$ levels per step. Even with $\Theta(n)$ components and different local parameters, disjointness lets us batch their layered copies as in Section~\ref{sec:ordered}. The $O(\log n)$ search rounds require polylogarithmically many successive batches, with $\soft(m+n)$ extra work and polylogarithmic extra depth.
+
+Condition on each test input. With a negative cycle, failure is certain. Otherwise the failure probability can be made smaller than any prescribed inverse polynomial. A union bound over all tests and partitions, the initial component computation and the depth events of the nonnegative calls gives probability at least $1-n^{-c}$ of meeting the depth bound without a signed abort.
+
+Certificates ensure correctness on every completed run. The caps in Section~\ref{sec:finish} bound the work of each nonnegative call, even with Dijkstra's algorithm. The work before an abort therefore satisfies Theorem~\ref{thm:main}.
+
+\paragraph{Worst-case work after an abort.}
+If the signed procedure aborts, restart deterministically. Recompute reachability and strongly connected components in the original graph. Test each reachable component and each required prefix by Lemma~\ref{lem:scale-signed}, replacing Lemma~\ref{lem:restricted} by the deterministic algorithm of Lemma~\ref{lem:det-potential} in Appendix~\ref{app:det}. In the absence of negative cycles, every scaled graph satisfies the cycle condition, yielding a certificate~\eqref{eq:approxfeas}. A negative cycle precludes such a certificate. Thus failure now certifies a negative cycle. For $N$ vertices and $M$ edges, all $O(\log(nW_0))$ scaling steps together take $\soft(M+N)$ sequential time.
+
+Repeat the prefix search in each reachable component that fails this deterministic test. In the last certified prefix, run Dijkstra from the head of the next edge with lengths $x+8$. Its tree gives the return path to the tail, and~\eqref{eq:decode-signed} gives the signed distance. Append the next edge to obtain the negative cycle. Propagate negative marks by graph search. If $s$ remains, run the deterministic test on $G[R\setminus Z_-]$, then use Dijkstra and the same decoding to return all finite distances and their tree.
+
+The total input size per prefix round is $O(m+n)$ over disjoint components. There are $O(\log n)$ rounds, so the extra work is $\soft(m+n)$. This completes the proof of the every-run work bound.
+\end{proof}
+
+\paragraph{Two variants of the fallback rule.}
+If both bounds are required only with high probability, a signed abort can trigger Bellman--Ford from $s$ on the original graph as in Section~\ref{sec:intro}. Every reachable negative cycle has a vertex improved in round $n$. Otherwise the finite labels after round $n-1$ would satisfy all edge inequalities around that cycle, whose sum would contradict its negative weight. Propagation therefore marks exactly the required descendants. Neither the hopset construction nor the nonnegative algorithm uses a signed fallback.
+
+For a fixed depth budget, return a failure symbol at the first request for a sequential fallback, even inside a batch. The checks and caps bound work and depth on every run. The algorithm returns all exact outputs with probability at least $1-n^{-c}$ and never returns incorrect distances.
+
+
+
+
+\appendix
+\section{A five-interval grid certificate}\label{app:grid}
+We prove Theorem~\ref{thm:grid} using the section paths and quadratic scores of Sato~\cite[Sections 3.1 and 3.3, Appendix A]{sato}. We give all coefficients for a smaller test with five equal intervals. We extend the finite-word argument of~\cite[Appendix~A, pp.~20--21]{graphllmj} from two bins to any fixed number. We first treat any $1/2<\theta<2/3$ so that Appendices~\ref{app:analytic} and~\ref{app:short} can use the same reduction.
+
+\paragraph{The maximizing law.}
+Put $p=1/\theta$. Given a 2-comparable set $S\subseteq[k]^3$, maximize
+\[
+        Z=\sum_{x\in S}\prod_{i=1}^3 u_i(x_i)^\theta
+\]
+over probability vectors $u_i$ on $[k]$. A maximum exists by compactness. If $Z\le1$ there, uniform vectors give $|S|\le k^{3\theta}$ as desired.
+
+Suppose instead that the maximum exceeds one. Normalize its summands to probabilities, obtaining a random triple $X$. Its marginals are $u_i$. Indeed, at positive coordinates of $u_i$ the partial derivatives $\theta Z\Pr(X_i=j)/u_i(j)$ agree by perturbing two coordinates in opposite directions. Summing probabilities identifies the common ratio. Zero coordinates have zero marginal. No $u_i$ is a point mass, since in a fixed slice the other two coordinates are both injective and Cauchy--Schwarz with $2\theta>1$ gives $Z\le1$.
+
+For nonnegative functions $s_i$, maximality implies
+\begin{equation}\label{eq:holder}
+      \E\prod_i s_i(X_i)\le\prod_i\big(\E s_i(X_i)^p\big)^{1/p}.
+\end{equation}
+Normalize the three norms to one and use $u_i s_i^p$ in the maximization. A zero norm gives the assertion directly. Inequality~\eqref{eq:holder} holds as well for functions of the respective coordinate words of $h$ independent triples. Apply it to the last letters conditional on the preceding letters and induct on $h$.
+
+\paragraph{Section paths.}
+Order the words on each axis lexicographically. The resulting triples of words are still 2-comparable. For two distinct triples, use the first position where the letter triples differ. Fix a number $a$ of bins. On each axis cut the words at the first cumulative masses at least $j/a$, $1\le j<a$. Since $\max_x u_i(x)<1$, the heaviest word has mass tending to zero as $h\to\infty$. Thus every bin has limiting mass $1/a$. Use bin labels $b_i\in\{0,\ldots,a-1\}$ and read indices $i$ cyclically modulo three.
+
+Fix one word on axis $i$. Among the support triples with that word the other two words increase strictly together, by 2-comparability. Their bin pairs $(b_{i+1},b_{i+2})$ form a weakly increasing chain. Choose for this word one lattice path from $(0,0)$ to $(a-1,a-1)$ visiting every pair in the chain. To do so, add unit steps in the two positive coordinate directions between successive pairs and at the ends. The state $T_i$ of the word consists of its bin and its chosen path. Call a triple of states \emph{admissible} if each path contains the other two bins in the indicated order.
+
+Take a subsequential limit of the joint distributions on the finite space of state triples. The limiting bins are uniform, the law is supported on admissible triples and~\eqref{eq:holder} holds for nonnegative functions of the respective states, since each $T_i$ depends only on its own word. For arbitrary real $g_i=g_i(T_i)$ take $s_i=1+t(g_i-\E g_i)$ for small real $t$. The constant and linear terms on both sides agree. Comparing the quadratic terms gives
+\begin{equation}\label{eq:variance}
+  2\sum_i\operatorname{Cov}(g_i,g_{i+1})\le (p-1)\sum_i\operatorname{Var}(g_i).
+\end{equation}
+
+
+\subsection*{A contradiction from two quadratic scores}
+\addcontentsline{toc}{subsection}{A contradiction from two quadratic scores}
+
+By~\eqref{eq:variance} the score we construct has nonpositive expectation. Yet a finite check shows that it is positive on every admissible triple, contradicting $Z>1$ since the limiting law is supported on these triples.
+
+Take $\theta=12/19$, so $3\theta=36/19$ and $p-1=7/12$. Use $a=5$ bins. Encode a path from $(0,0)$ to $(4,4)$ by its eight steps, using $1$ to increase the first coordinate and $0$ to increase the second. Let $w_0,\ldots,w_{69}$ be the words with four ones in decreasing lexicographic order, from $11110000$ to $00001111$. State $(b,w_j)$ has index $70b+j$.
+
+For $\sigma\in\{+1,-1\}$ use the integer vectors $z_\sigma(T)$ of length eight and matrices $B_\sigma$ given below. Write $z_{\sigma,i}=z_\sigma(T_i)$ and let $D=4204$. For square matrices define
+\[
+ \mathcal C(A,B)=
+ \begin{pmatrix} A&B&B^\top\\ B^\top&A&B\\ B&B^\top&A\end{pmatrix}.
+\]
+Delete the first two rows and columns of $B_\sigma$ to obtain $\widehat B_\sigma$. The matrix tests are
+\begin{equation}\label{eq:gram}
+ M_\sigma=\mathcal C(D I_8,B_\sigma)\succ0,\qquad
+ N_\sigma=\mathcal C(7D I_6,-12\widehat B_\sigma)\succ0.
+\end{equation}
+Here $I_j$ denotes an identity matrix. For a triple $z=(z_1,z_2,z_3)$ of column vectors put
+\[
+ Q_\sigma(z)=\sum_i\bigl(24 z_i^\top B_\sigma z_{i+1}-7D \|z_i\|_2^2\bigr).
+\]
+Write $z_\sigma=(z_{\sigma,1},z_{\sigma,2},z_{\sigma,3})$ for the random triple of vectors. Factor $M_\sigma$ as a Gram matrix of three blocks of columns $X_i$. Thus $X_i^\top X_i=D I_8$ and $X_i^\top X_{i+1}=B_\sigma$. Apply~\eqref{eq:variance} to the same row of $X_i z_{\sigma,i}$ for all three $i$. Multiply by twelve and sum over rows. The result is $\E Q_\sigma(z_\sigma-\E z_\sigma)\le0$, or equivalently
+\[
+                    \E Q_\sigma(z_\sigma)\le Q_\sigma(\E z_\sigma).
+\]
+The first two components depend only on $b$ and sum to zero over the five bins, so they have mean zero. If $v$ stacks the three means with these components deleted, $Q_\sigma(\E z_\sigma)=-v^\top N_\sigma v\le0$. The offsets $H(b)$ below also sum to zero. Hence the score
+\begin{equation}\label{eq:score}
+ \Phi=Q_+(z_+)+Q_-(z_-)+\sum_i H(b_i)
+\end{equation}
+has nonpositive expectation. Yet it is positive at every admissible triple by the finite calculation below. This contradiction bounds the maximum by one and proves $|S|\le k^{36/19}$.
+
+\paragraph{How to verify the matrix tests.}
+Write each matrix in~\eqref{eq:gram} as $\left(\begin{smallmatrix}u&v^\top\\v&W\end{smallmatrix}\right)$. Check $u>0$ and replace the matrix by $W-vv^\top/u$ until empty. Completing the square justifies this step. Exact rational arithmetic gives $24,18,24,18$ positive pivots for $M_+,N_+,M_-,N_-$, respectively.
+
+\subsection*{Integer data for the two scores}\label{app:coeff}
+\addcontentsline{toc}{subsection}{Integer data for the two scores}
+For $b=0,1,2$ and $0\le j<35$, concatenate the two entries for sign $\sigma$ in the bin table on page~\pageref{app:bins} with the six entries in row $j$ of the corresponding table below. To obtain the other words in these bins, use bitwise complement $\bar w$ and set
+\[
+ z_\sigma(b,\bar w)=S z_\sigma(b,w),\qquad S=\operatorname{diag}(1,1,1,1,-1,-1,-1,-1).
+\]
+For $b=3,4$ set $z_\sigma(b,w)=\sigma z_\sigma(4-b,w^R)$, where $w^R$ reverses the steps.
+{\small\setlength{\arraycolsep}{3.4pt}
+\[
+ B_+=\begin{pmatrix}
+ -15&-59&-2600&-429&-2585&555&146&-102\\
+ -59&-15&502&-2587&456&2586&-369&66\\
+ -2600&502&1226&0&-1375&-169&-1144&373\\
+ -429&-2587&0&1226&8&1222&309&1060\\
+ 2585&-456&1375&-8&-908&197&1278&-430\\
+ -555&-2586&169&-1222&197&-1186&604&960\\
+ -146&369&1144&-309&1278&604&-465&-194\\
+ 102&-66&-373&-1060&-430&960&-194&-347
+ \end{pmatrix}.
+\]}
+{\footnotesize\setlength{\arraycolsep}{4.4pt}\renewcommand{\arraystretch}{1.02}
+\[
+\begin{array}{r|rrrrrr|rrrrrr}
+ j & \multicolumn{6}{c|}{z_+(0,w_j)\ \text{coordinates }3\text{--}8} & \multicolumn{6}{c}{z_-(0,w_j)\ \text{coordinates }3\text{--}8}\\
+ \midrule
+ 0&-1034&-210&-765&129&102&-74&-2565&172&-2065&959&179&0\\
+ 1&-290&206&-627&73&155&-14&-2309&99&-1736&212&99&1\\
+ 2&-62&16&-686&639&133&-25&-2129&575&-1465&180&154&0\\
+ 3&-113&253&-857&587&149&-83&-2072&771&-1380&154&152&1\\
+ 4&-135&251&-940&632&122&-35&-2078&737&-1385&65&88&2\\
+ 5&150&74&-398&-341&164&-82&-2258&-361&-1401&22&170&0\\
+ 6&462&-147&-478&101&100&-66&-2047&106&-1096&-18&176&-1\\
+ 7&428&162&-635&23&173&-108&-2003&246&-990&-71&190&2\\
+ 8&402&138&-735&73&134&-44&-2006&225&-1010&-166&115&-1\\
+ 9&654&-647&-445&147&124&-137&-1956&169&-740&260&196&0\\
+ 10&623&-436&-672&31&113&-27&-1897&354&-642&230&116&0\\
+ 11&628&-423&-720&90&121&-11&-1900&316&-650&139&110&1\\
+ 12&623&-348&-853&-395&212&-91&-1907&340&-426&392&43&1\\
+ 13&592&-377&-934&-339&193&-72&-1891&317&-422&314&2&0\\
+ 14&595&-612&-1143&-358&155&-58&-1960&135&-349&193&-106&-2\\
+ 15&303&460&55&-252&80&-81&-2230&-802&-1095&-116&150&0\\
+ 16&583&279&-23&213&28&-112&-2016&-342&-771&-157&159&-1\\
+ 17&574&549&-223&102&39&-104&-1983&-137&-718&-201&99&-1\\
+ 18&570&520&-308&172&-6&-77&-1983&-162&-720&-310&69&0\\
+ 19&794&-257&-40&261&17&-107&-1948&-267&-434&180&220&-1\\
+ 20&780&-27&-268&138&35&-15&-1885&-60&-365&99&173&1\\
+ 21&803&-29&-336&216&24&-8&-1909&-67&-361&13&106&2\\
+ 22&789&7&-493&-309&76&-14&-1903&-51&-169&299&62&0\\
+ 23&767&2&-558&-251&76&-18&-1895&-67&-158&192&-12&0\\
+ 24&761&-240&-792&-284&37&2&-1956&-247&-92&123&-66&0\\
+ 25&783&-257&186&612&59&-37&-1951&-250&-136&427&140&-1\\
+ 26&790&5&-3&542&33&-2&-1894&-73&-53&348&53&-2\\
+ 27&802&-9&-99&590&-7&2&-1899&-68&-60&246&7&-1\\
+ 28&787&-11&-273&108&50&30&-1902&-56&139&550&-18&0\\
+ 29&790&9&-344&171&11&12&-1893&-59&135&462&-83&3\\
+ 30&792&-225&-572&70&97&41&-1957&-246&224&357&-153&0\\
+ 31&566&573&-249&97&27&65&-1960&-174&505&859&-88&-2\\
+ 32&584&578&-341&169&-10&96&-1948&-151&505&750&-131&-3\\
+ 33&593&322&-557&57&19&22&-2011&-349&589&681&-135&-1\\
+ 34&295&488&-649&539&-102&36&-2189&-834&883&648&-116&0
+\end{array}
+\]}
+
+\subsection*{The second matrix and the table for bin one}
+\addcontentsline{toc}{subsection}{The second matrix and the table for bin one}
+{\small\setlength{\arraycolsep}{3.4pt}
+\[
+ B_-=\begin{pmatrix}
+ -25&302&672&-2541&248&-2535&-249&6\\
+ 302&-776&-1899&-898&-2267&-403&-37&-3\\
+ 672&-1899&1226&0&631&-119&-28&-3\\
+ -2541&-898&0&1226&-239&-1343&1166&9\\
+ -248&2267&-631&239&-2065&207&-263&-1\\
+ 2535&403&119&1343&207&-925&-1496&-3\\
+ 249&37&28&-1166&-263&-1496&-199&-16\\
+ -6&3&3&-9&-1&-3&-16&-416
+ \end{pmatrix}.
+\]}
+{\footnotesize\setlength{\arraycolsep}{4.4pt}\renewcommand{\arraystretch}{1.02}
+\[
+\begin{array}{r|rrrrrr|rrrrrr}
+ j & \multicolumn{6}{c|}{z_+(1,w_j)\ \text{coordinates }3\text{--}8} & \multicolumn{6}{c}{z_-(1,w_j)\ \text{coordinates }3\text{--}8}\\
+ \midrule
+ 0&-1172&-197&-478&115&216&-45&-1380&147&-2849&944&119&1\\
+ 1&-328&258&-399&67&191&-46&-1199&73&-2421&60&55&0\\
+ 2&24&-19&-567&677&164&67&-959&669&-1923&68&-61&0\\
+ 3&12&340&-883&550&135&49&-892&965&-1711&35&-172&0\\
+ 4&18&356&-1053&586&34&116&-933&972&-1665&-108&-263&-1\\
+ 5&167&24&-226&-476&212&40&-1220&-466&-1945&-51&5&0\\
+ 6&568&-252&-341&77&250&-16&-992&131&-1450&-80&-21&-1\\
+ 7&643&157&-685&-134&141&-10&-939&447&-1274&-118&-116&4\\
+ 8&616&166&-855&3&68&93&-959&424&-1202&-297&-288&1\\
+ 9&799&-749&-371&103&323&115&-956&178&-1115&237&-45&-1\\
+ 10&861&-454&-714&-72&169&3&-888&512&-868&224&-165&3\\
+ 11&876&-413&-897&-4&102&207&-914&536&-812&18&-226&-2\\
+ 12&864&-373&-934&-555&218&53&-892&538&-596&448&-148&0\\
+ 13&840&-384&-1120&-478&113&76&-896&509&-540&264&-224&-1\\
+ 14&702&-755&-1500&-589&-112&185&-960&130&-283&150&-357&-4\\
+ 15&295&495&312&-324&272&-24&-1253&-942&-1565&-96&87&-1\\
+ 16&723&254&97&264&128&8&-1024&-370&-1092&-132&63&1\\
+ 17&785&651&-268&89&29&98&-976&-41&-899&-188&-63&0\\
+ 18&781&650&-416&199&-24&162&-998&-39&-834&-398&-192&-2\\
+ 19&956&-263&139&256&153&-6&-1013&-368&-711&203&100&2\\
+ 20&1068&97&-250&97&54&9&-944&-12&-496&154&-39&4\\
+ 21&1059&106&-442&189&-28&57&-949&14&-445&-70&-130&1\\
+ 22&1043&141&-478&-376&117&17&-962&42&-249&391&-55&-1\\
+ 23&1019&106&-681&-294&-11&23&-942&12&-186&208&-163&-1\\
+ 24&896&-269&-1042&-386&-89&199&-1017&-359&85&97&-290&-1\\
+ 25&944&-256&377&704&260&-49&-1015&-360&-372&515&194&-1\\
+ 26&1048&84&29&615&148&33&-942&1&-117&429&50&-2\\
+ 27&1060&123&-174&714&14&57&-950&38&-43&240&-54&-4\\
+ 28&1055&121&-197&154&124&-61&-949&3&152&693&77&0\\
+ 29&1043&103&-367&223&18&6&-935&-5&227&479&-62&1\\
+ 30&969&-246&-776&71&-69&43&-1006&-375&455&381&-227&3\\
+ 31&802&681&-202&98&53&-179&-958&-30&562&1006&36&-1\\
+ 32&803&700&-388&189&-37&-130&-945&-40&615&815&-51&-1\\
+ 33&724&293&-721&62&-96&23&-991&-375&841&740&-155&1\\
+ 34&257&491&-951&625&-288&203&-1170&-987&1323&652&-216&2
+\end{array}
+\]}
+
+\paragraph{Example.}
+The states $(0,75,37)$ have bins $(0,1,0)$ and words $11110000$, $11011000$ and $01110010$. They visit $(1,0)$, $(0,0)$ and $(0,1)$, respectively. Use row zero of the first table, row five of the second, then row 32 of the first with the last four signs reversed. In~\eqref{eq:score} this gives
+\[
+   -72\,487\,509\,316 + 21\,848\,246\,172 + 50\,710\,369\,623 = 71\,106\,479.
+\]
+
+\subsection*{Bin data and the table for bin two}\label{app:bins}
+\addcontentsline{toc}{subsection}{Bin data and the table for bin two}
+{\small
+\[
+\begin{array}{r|rr|rr|r}
+ b & \multicolumn{2}{c|}{z_+\ \text{first two}} & \multicolumn{2}{c|}{z_-\ \text{first two}} & H(b)\\
+ \midrule
+ 0&1192&29&-1054&1865&32224538826\\
+ 1&-624&-630&721&1463&-13738708029\\
+ 2&-1136&1202&0&0&-36971661594\\
+ 3&-624&-630&-721&-1463&-13738708029\\
+ 4&1192&29&1054&-1865&32224538826
+\end{array}
+\]}
+{\footnotesize\setlength{\arraycolsep}{4.4pt}\renewcommand{\arraystretch}{1.02}
+\[
+\begin{array}{r|rrrrrr|rrrrrr}
+ j & \multicolumn{6}{c|}{z_+(2,w_j)\ \text{coordinates }3\text{--}8} & \multicolumn{6}{c}{z_-(2,w_j)\ \text{coordinates }3\text{--}8}\\
+ \midrule
+ 0&-1340&-198&0&0&0&0&0&0&-3074&912&-71&0\\
+ 1&-423&248&0&0&0&0&0&0&-2579&23&-114&2\\
+ 2&69&10&-217&623&-111&-68&144&584&-2017&-31&-181&-1\\
+ 3&132&445&-625&454&-209&-101&155&1012&-1712&-62&-135&-1\\
+ 4&69&456&-1068&623&-438&-142&87&984&-1560&-455&-113&1\\
+ 5&69&10&217&-623&111&68&-144&-584&-2017&-31&-181&-1\\
+ 6&504&-245&0&0&0&0&0&0&-1506&-178&-255&-2\\
+ 7&642&224&-456&-199&-97&-1&53&413&-1234&-174&-146&1\\
+ 8&652&231&-856&32&-284&-150&1&419&-1070&-571&-124&0\\
+ 9&712&-842&0&0&0&0&0&0&-1154&252&-271&-1\\
+ 10&882&-362&-472&-216&-46&-51&79&433&-855&172&-131&2\\
+ 11&856&-330&-843&-8&-246&-242&52&428&-676&-208&-77&1\\
+ 12&870&-339&-665&-682&-58&9&61&459&-538&499&-176&-2\\
+ 13&837&-376&-1116&-478&-241&-144&61&438&-341&38&-13&1\\
+ 14&637&-803&-1540&-664&-446&-48&0&0&0&0&0&0\\
+ 15&132&445&625&-454&209&101&-155&-1012&-1712&-62&-135&-1\\
+ 16&642&224&456&199&97&1&-53&-413&-1234&-174&-146&1\\
+ 17&763&629&0&0&0&0&0&0&-903&-274&-224&-1\\
+ 18&793&633&-428&185&-153&-36&-47&20&-719&-683&-51&-1\\
+ 19&882&-362&472&216&46&51&-79&-433&-855&172&-131&2\\
+ 20&987&96&0&0&0&0&0&0&-524&64&0&13\\
+ 21&1002&135&-459&160&-145&6&-22&39&-344&-318&10&2\\
+ 22&1029&107&-213&-473&-26&-4&-14&20&-200&416&-82&2\\
+ 23&980&60&-634&-266&-192&-1&0&0&0&0&0&0\\
+ 24&837&-376&-1116&-478&-241&-144&-61&-438&341&-38&13&-1\\
+ 25&870&-339&665&682&58&-9&-61&-459&-538&499&-176&-2\\
+ 26&1029&107&213&473&26&4&14&-20&-200&416&-82&2\\
+ 27&1028&72&-177&630&-173&-268&0&0&0&0&0&0\\
+ 28&980&115&0&0&0&0&0&0&171&717&-24&1\\
+ 29&1002&135&-459&160&-145&6&22&-39&344&318&-10&-2\\
+ 30&856&-330&-843&-8&-246&-242&-52&-428&676&208&77&-1\\
+ 31&790&673&0&0&0&0&0&0&548&1106&-3&-1\\
+ 32&793&633&-428&185&-153&-36&47&-20&719&683&51&1\\
+ 33&652&231&-856&32&-284&-150&-1&-419&1070&571&124&0\\
+ 34&69&456&-1068&623&-438&-142&-87&-984&1560&455&113&-1
+\end{array}
+\]}
+
+\paragraph{Exhaustive verification.}
+For each $(b_1,b_2,b_3)\in\{0,\ldots,4\}^3$ form three lists $L_i$. Include $70b_i+j$ in $L_i$ exactly when the first $b_{i+1}+b_{i+2}$ steps of $w_j$ contain $b_{i+1}$ ones. This is precisely the test for visiting $(b_{i+1},b_{i+2})$, including both endpoints. Evaluate~\eqref{eq:score} on every element of $L_1\times L_2\times L_3$. Across all bins the count is $2{,}640{,}466$ and the minimum is $71{,}106{,}479$, attained for example at $(0,75,37)$. The check uses the coefficients above and exact arithmetic throughout.
+
+\section{An alternative analytic grid bound}\label{app:analytic}
+\begingroup\small
+
+Sato's median argument~\cite[Proposition~6]{sato} gives $|S|\le k^{99/50}$ and $\varepsilon=1/1205$ without enumeration. For a real matrix proof see~\cite[Appendix~A]{graphllmj}. Use the maximizing law in Appendix~\ref{app:grid} with two bins, $\theta=33/50$ and $b=p-1=17/33$. Suppose the maximum exceeds one.
+
+\begin{proof}[Median calculation]
+Assign $B_i=-1$ to the first bin and $B_i=1$ to the second. For a fixed word on axis $i$, at most one of $(+,-),(-,+)$ occurs among the sign pairs in order $i+1,i-1$. Let $O_i$ be the first sign of that unequal pair if present, and $+1$ otherwise. Pointwise,
+\begin{equation}\label{eq:orientation}
+       O_i(B_{i+1}-B_{i-1})=1-B_{i+1}B_{i-1}.
+\end{equation}
+In the limit, $\E B_i=0$, identity~\eqref{eq:orientation} holds and~\eqref{eq:holder} holds for functions of the states $(B_i,O_i)$. Use~\eqref{eq:variance} for real centered functions $Y_i$ of these states. Adding the inequalities for real and imaginary parts yields the Hermitian version. Write $\langle\cdot\rangle$ for the average over the three cyclic indices and set
+\[
+ C=\langle\E B_i B_{i+1}\rangle,\quad D=\langle\operatorname{Cov}(O_i,O_{i+1})\rangle,\quad
+ V=\langle\operatorname{Var}(O_i)\rangle,\quad F=\langle\E B_i O_i\rangle.
+\]
+Let $U$ be the average of $\E B_i O_j$ over the six ordered pairs $i\ne j$ and put $t_0=(1-C)/2$. By~\eqref{eq:orientation}, the cyclic averages of $\E B_i O_{i+1}$ and $\E O_i B_{i+1}$ are $U-t_0$ and $U+t_0$ respectively. Substitute $Y_i=\omega^i(xB_i+y(O_i-\E O_i))$ for arbitrary complex $x,y$ and a cube root of unity $\omega$. The diagonal coefficients of the resulting nonnegative quadratic form divided by three are $b-2C\Re\omega$ and $bV-2D\Re\omega$. Its mixed entry is $bF-2U\Re\omega+2\mathrm i\,t_0\Im\omega$, up to conjugation. The constant mode gives $C\le b/2$. Nonnegative determinants for the two modes give
+\begin{align*}
+ (b-2C)(bV-2D)&\ge(bF-2U)^2,\\
+ (b+C)(bV+D)&\ge(bF+U)^2+3t_0^2 .
+\end{align*}
+Adding the first inequality to twice the second and dividing by three yields
+\begin{equation}\label{eq:covineq}
+       b^2(V-F^2)+2CD\ \ge\ 2U^2+(1-C)^2/2 .
+\end{equation}
+In particular $C>0$. Otherwise $D\ge -V/2$ by $\operatorname{Var}(\sum_i O_i)\ge0$, so $2CD\le-C$ and~\eqref{eq:covineq} would give $b^2\ge(1+C^2)/2$.
+
+\paragraph{Agreement.}
+Let $q=\Pr(O_1=O_2=O_3)$. On this event the $B_i$ must all agree as well, by summing~\eqref{eq:orientation}. Define $e_i=\E O_i$, $f_i=\E B_i O_i$, $e_\times=\langle e_i e_{i+1}\rangle$ and $f_\times=\langle f_i f_{i+1}\rangle$. The three orientation products sum to $3$ on agreement and $-1$ otherwise. Hence
+\[
+   D=(4q-1)/3-e_\times,\qquad
+   e_\times\ge-(1-V)/2,\qquad f_\times\le F^2 .
+\]
+The inequalities follow by squaring the sum of the $e_i$ and by nonnegativity of the variance of the three numbers $f_i$.
+
+Write $m_i(s)$ for the probability of state $s=(x,y)\in\{-1,1\}^2$ on axis $i$. Then $m_i(s)=(1+ye_i+xyf_i)/4$. Apply~\eqref{eq:holder} to the indicators of each common state. For $a=3\theta/2=99/100$, the arithmetic-geometric mean inequality and concavity give
+\begin{align*}
+ q &\le\sum_s\left(\prod_i m_i(s)\right)^\theta
+    \le\left\langle \sum_s\bigl(m_i(s)m_{i+1}(s)\bigr)^a\right\rangle\\
+   &\le 4\left((1+e_\times+f_\times)/16\right)^a .
+\end{align*}
+Here $\sum_s m_i(s)m_{i+1}(s)=(1+e_i e_{i+1}+f_i f_{i+1})/4$. Using the tangent at one gives $4q\le\gamma(1+a(e_\times+f_\times))$ with $\gamma=16^{1-a}=2^{1/25}<26/25$. Substitution yields
+\[
+ D\le (\gamma-1)/3-(1-\gamma a/3)e_\times+(\gamma a/3)f_\times
+    \le 1/75+(1-V)/2+bF^2 .
+\]
+Since $0<C\le b/2<b^2$, inequality~\eqref{eq:covineq} now implies
+\[
+    (1-b/2)^2/2\le b^2(V-F^2)+2CD\le b^2+b/75 .
+\]
+At $b=17/33$ the left side exceeds the right by $81/24200$. This rules out the supposed maximum and proves the grid estimate.
+\end{proof}
+\endgroup
+
+
+\section{A short grid certificate}\label{app:short}
+\begingroup\small
+Using three equal bins in the argument of Appendix~\ref{app:grid} gives $\delta=1/30$, hence $\varepsilon=1/725$ in Theorem~\ref{thm:main}. Set $\theta=59/90$ and $p-1=31/59$. Number the six paths $0,\ldots,5$ in the order $1100,1010,1001,0110,0101,0011$. Each state $s=(b,w)$ has two vectors $f_+(s),f_-(s)$. For $b\le 1$ and the first three paths use
+\[
+ \begin{array}{cc|rrr|rrr}
+ b&w&\multicolumn{3}{c|}{f_+}&\multicolumn{3}{c}{f_-}\\ \midrule
+ 0&0&2&-3&-2&8&1&6\\
+ 0&1&2&0&-1&8&0&2\\
+ 0&2&2&0&-4&8&0&1\\
+ 1&0&-4&0&0&0&0&8\\
+ 1&1&-4&3&0&0&0&3\\
+ 1&2&-4&3&-4&0&0&0
+ \end{array}
+\]
+Complementing the bits negates the third component of each vector. Reversing the bits and sending $b$ to $2-b$ preserves $f_+$ and negates $f_-$. The rules agree in the middle bin. The first components are centered functions of the bin. Use
+\[
+\begin{array}{c|rrr|rrr}
+ \sigma&\multicolumn{3}{c|}{A_\sigma}&\multicolumn{3}{c}{B_\sigma}\\ \midrule
+ +&96&45&0&-42&-43&-48\\
+ &45&96&0&-43&25&-24\\
+ &0&0&54&48&24&-5\\ \midrule
+ -&59&45&0&26&41&29\\
+ &45&96&0&41&25&7\\
+ &0&0&52&-29&-7&-25
+\end{array}
+\]
+For each sign, $M=\mathcal C(A,B)$ and $N=\mathcal C(31\widehat A,-59\widehat B)$ are positive definite, where hats delete the first row and column. A short check uses the three cube roots of unity $u$. Test $A+uB+\bar u B^\top$ on each mode $(v,uv,u^2v)$, doing the same for the second matrix. For $u=1$ and $u=\exp(2\pi\mathrm i/3)$ the leading principal minors in order are
+\[
+ \begin{array}{c|rrr|rrr|rr|rr}
+    &\multicolumn{3}{c|}{M,1}&\multicolumn{3}{c|}{M,u}&\multicolumn{2}{c|}{N,1}&\multicolumn{2}{c}{N,u}\\ \midrule
+ +&12&71&3124&138&2054&226&26&58864&4451&122761\\
+ -&111&77&154&33&2327&67&26&118612&4451&98080
+ \end{array}
+\]
+The third mode is the conjugate of the second. Set $H=(-6600,13200,-6600)$ and form the pair table
+\[
+ L(s,t)=H(b_s)+\sum_{\sigma=\pm1}\bigl(118 f_\sigma(s)^\top B_\sigma f_\sigma(t)
+                         -31 f_\sigma(s)^\top A_\sigma f_\sigma(s)\bigr).
+\]
+The Gram argument of Appendix~\ref{app:grid}, now multiplying~\eqref{eq:variance} by 59, gives $\E\sum_i L(T_i,T_{i+1})\le0$. The table below gives the minimum of this sum on admissible states. List paths through $(b_{i+1},b_{i+2})$ by the prefix rule of Appendix~\ref{app:grid}, then add three entries of $L$ per choice. Cyclic rotations preserve the sum. Transposing two axes complements all paths and reverses the cyclic order, preserving it since $\operatorname{diag}(1,1,-1)$ conjugates each $B$ to its transpose and preserves $A$. Simultaneous order reversal also preserves it.
+\[
+\begin{array}{c|rrrrrr}
+ (b_1,b_2,b_3)&000&001&002&011&012&111\\ \midrule
+ \text{Path choices}&216&54&6&36&9&64\\
+ \text{One minimizer } (w_1,w_2,w_3)&000&300&502&225&404&111\\
+ \text{Minimum}&408&322&1752&9520&914&756
+\end{array}
+\]
+For example, the minimizing states $(0,3),(0,0),(1,0)$ give $330582-127540-202720=322$. All minima are positive. This contradiction proves $|S|\le k^{59/30}$. The enumeration checks all 1,126 choices without symmetry reduction.
+\endgroup
+
+\section{A deterministic fallback for signed weights}\label{app:det}
+
+The deterministic restart in Section~\ref{sec:signed} requires a feasible potential on restricted inputs. We adapt the path covers and layered graphs of Haeupler, Jiang and Saranurak~\cite[Sections~4--5]{hjsdet}. Following their Remark~4.6, we use weak diameter. We prove the required bounds here. We charge both incoming and outgoing edges, so our starting volume on $N$ vertices and $M$ edges is $N+2M$. We bound the growth of this volume by a factor $1+O(1/\log(2N))$ per level.
+
+\subsection{An ordered cover of short paths}
+
+In a directed graph $H$ let
+\[
+ \mu(v)=1+\deg_H^+(v)+\deg_H^-(v),\qquad
+ \mu(A)=\sum_{v\in A}\mu(v),\qquad U=\mu(V(H)).
+\]
+We keep these masses fixed while building one cover. In this appendix $L$ is a positive integer with $U<2^L$. Put $R=16L^3$ and $\xi=1/(16L^2)$.
+
+\begin{lemma}[Ordered cover]\label{lem:det-cover}
+Give $H$ nonnegative integer lengths and let $d>0$ be rational. Assume $L=O(\log(2n))$ and polynomial bounds in the original $n$ on the lengths and the numerator and denominator of $d$. In deterministic sequential time $\soft(U)$ we can construct an ordered list of sets $S_1,\ldots,S_b$ with the following properties.
+\begin{enumerate}
+\item Each $S_i$ has weak diameter at most $2Rd$, measured in $H$.
+\item Every path of length at most $d$ admits a nondecreasing assignment of its successive vertices to sets containing them.
+\item The volume with multiplicity satisfies $\sum_i\mu(S_i)\le U/(1-7/(16L))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Recurse on vertex sets $A$, starting with $V(H)$. Omit empty sets and output singletons directly. At a larger set choose a vertex $v$ and grow closed inward and outward balls about $v$ in $H[A]$. In each direction take the first $j\ge1$ for which the ball $B$ of radius $jd$ and its core $C$ of radius $(j-1)d$ satisfy
+\[
+                         \mu(B)\le(1+\xi)\mu(C).
+\]
+The radius-zero ball contains $v$. Since $(1+\xi)^R\ge 2^L$ by Bernoulli's inequality applied in groups of $16L^2$ factors, $j\le R$ in each direction. Denote the inward ball and core by $I,I_0$ and the outward ones by $O,O_0$.
+
+\paragraph{Choosing a split.}
+Run Dijkstra searches in both directions. For each settled vertex $u$, count one unit for $u$ and one for each incident edge end in $H$. Scan both adjacency lists and relax only edges of the required direction within $A$. In each round process one unit of each search. Test each radius after scanning all vertices up to it and before scanning any farther vertex. This includes all ties at the radius, even with zero-length edges. Stop at the end of the first round in which a search finishes its ball. The other search has processed the same number of units, so its eventual ball has at least as much mass. Break ties arbitrarily.
+
+If the first ball has mass at most $3\mu(A)/4$, stop the other search and concatenate the recursive lists in the order shown below.
+\[
+ \begin{array}{ll}
+       A\setminus O_0,\ O & \text{for an outward ball},\\
+       I,\ A\setminus I_0 & \text{for an inward ball}.
+ \end{array}
+\]
+For an outward ball, split a short path just before its first vertex in $O_0$. The suffix lies in $O$, since it travels at most $d$ farther. For an inward ball, split just before the first vertex outside $I$. The suffix avoids $I_0$, since otherwise its first vertex could reach $v$ within the radius of $I$. In either case the suffix is empty if the indicated vertex does not occur.
+
+If the first ball has mass greater than $3\mu(A)/4$, finish the other search. Both balls then exceed this threshold. Use the three sets
+\[
+                     I\setminus O_0,\qquad S=I\cap O,\qquad A\setminus I_0
+\]
+in this order, recursing only on the first and last. Output $S$ itself as a leaf. It has mass greater than $\mu(A)/2$ and weak diameter at most $2Rd$ via $v$. For a short path first apply the inward split above. Its prefix lies in $I$. Apply the outward split to this prefix, so the two resulting parts lie in $I\setminus O_0$ and $S$.
+
+All recursive sets are proper subsets of $A$, since both cores contain $v$ and the small ball has at most three quarters of the mass. Each assigned part remains a path of length at most $d$ in the corresponding induced graph. Induction proves the first two properties, including coverage of individual vertices.
+
+\paragraph{Total volume.}
+Write $F$ for the sum of the leaf masses. A split using a small ball $B$ adds at most $\xi\mu(B)$ in duplicate mass. A split using both balls adds
+\[
+ \mu(I\setminus I_0)+\mu\bigl(I\cap(O\setminus O_0)\bigr)
+             \le 2\xi\mu(A)\le4\xi\mu(S).
+\]
+Charge the first bound to the leaves under $B$, which together cover $B$, and the second to the single leaf $S$. Each leaf has at most $3L$ ancestors where its branch enters a small ball, since $(3/4)^3<1/2$ and a nonempty set has mass at least one. The excess volumes telescope, giving
+\[
+                   F-U\le(3L+4)\xi F\le \frac{7}{16L}F .
+\]
+
+\paragraph{Construction time.}
+The two searches together scan at most $2\mu(B)$ units in a small-ball split and at most $2\mu(A)<4\mu(S)$ in the other case. The same leaf charges bound all scanned units by $O(LF)$.
+
+Store $A$ in a balanced search tree. At a small-ball split, build a dictionary for $B$ from the search and delete $C$ from the old dictionary, reusing it for the remaining child. This avoids scanning a large remainder after each deletion. When both balls are large, we can scan all of $A$. Use heaps and temporary labels only for vertices encountered by each search. Each scanned unit takes polylogarithmic time, and testing radii takes at most $O(R)$ additional comparisons per split. Every split has two nonempty children or produces a terminal middle leaf. There are thus $O(F)$ splits. This proves the time bound.
+\end{proof}
+
+\subsection{Restricted potentials by halving the hop bound}
+
+\begin{lemma}[Deterministic restricted potentials]\label{lem:det-potential}
+Let $H$ have $1\le N\le n$ vertices, $M$ edges and integer lengths $a(e)\ge-1$ polynomially bounded in $n$. A deterministic sequential algorithm in $\soft(M+N)$ time either reports failure or returns integers $p(v)\in[-(N-1),0]$ such that $a(u,v)+p(u)-p(v)\ge0$ on every edge. If $a(C)\ge |C|$ on every directed cycle, it always succeeds.
+\end{lemma}
+
+\begin{proof}
+On a restricted input we compute, for every vertex $v$, the value $p(v)=\min_P a(P)$ over all walks $P$ ending at $v$. The starting vertex is free. Equivalently, initialize every vertex at distance zero. Simple paths attain these minima, so they lie in $[-(N-1),0]$, and extending a path by an edge proves feasibility. Maintain a bound $k$ on the number of edges of each such shortest path, initially $N$. For $k\le1$ take the minimum of zero and the incoming edge lengths at each vertex.
+
+Put $U_0=N+2M$ for the initial input and fix $L=\ceil{\log_2(2U_0+2)}$ throughout. Write $H$ also for the current graph. Its vertex count may exceed $N$. Recompute $U$ and $\mu$ in each recursive call, always using the original $n$ for word sizes and logarithmic factors. For $k>1$ construct the ordered cover of Lemma~\ref{lem:det-cover} for the lengths $a^+=\max(a,0)$ with
+\[
+                      d=k/(4R),\qquad 2Rd=k/2 .
+\]
+Radius comparisons can use lengths multiplied by $4R$.
+
+\paragraph{One recursive call.}
+Form the disjoint union of the induced graphs $H[S_i]$, using a separate copy of a vertex in every set containing it and restoring the original lengths $a$. Recurse on this union with bound $\floor{k/2}$. Each cycle lies in a single copy and inherits the cycle inequality. In this union, let $P$ attain the minimum for its endpoint. It stays inside one copy, and $a(P)\le0$ by the empty walk. Weak diameter gives a return path $Q$ in $H$ of $a^+$-length at most $k/2$. This path may leave the set. Closing the projection of $P$ with $Q$ gives
+\[
+              |P|\le |P|+|Q|\le a(P)+a(Q)\le a^+(Q)\le k/2 ,
+\]
+which justifies the smaller bound. By induction on $k$, the recursive call returns exact minima in the union. They form a feasible potential inside each copy.
+
+\paragraph{Lifting short paths.}
+Keep the copies in list order. For each copy of $u$ in $S_i$ and each edge $(u,v)$ of $H$, draw an edge to the copy of $v$ in the first $S_j$ with $j\ge i$ containing $v$, if one exists. Use length $a(u,v)$. This includes exactly the induced edges within each set.
+
+A path of $a^+$-length at most $d$ lifts to this graph starting at the first copy of its initial vertex. Fix a nondecreasing assignment from Lemma~\ref{lem:det-cover}. If the current copy is no later than the set assigned to its vertex, the set assigned to the next vertex is an available destination. Taking the first available copy therefore maintains this invariant.
+
+\paragraph{Joining the lifts.}
+Take $4R+1$ layers of the ordered graph. For each edge $(u,v)$ of $H$ connect each copy of $u$ in a nonfinal layer to the first copy of $v$ in the next layer at cost $a(u,v)$. For any path $P$ attaining the minimum for its endpoint in $H$, the hop bound and $a(e)\ge-1$ give
+\[
+                    a^+(P)\le a(P)+|P|\le k .
+\]
+Split its vertices greedily into longest initial blocks of $a^+$-length at most $d$. Each nonfinal block together with the following edge consumes more than $d$, so there are at most $4R+1$ blocks. Lift each block in its own layer and use the intervening edge to start the next lift. This also handles single edges longer than $d$. Conversely, every walk in the layered graph projects to a walk in $H$ of the same $a$-length. Thus, starting with zero at all copies, the minimum distance over the copies of each vertex equals its desired distance in $H$.
+
+Process layers in order and sets within a layer in list order. On entry to a set, let $D(u)$ denote the tentative distance at $u$, including all previous incoming relaxations. For its recursive potential $p$, run multi-source Dijkstra with initial labels $D(u)-p(u)$ and edge lengths $a(u,v)+p(u)-p(v)$. If necessary, shift all initial labels by a common constant to make them nonnegative and undo the shift afterwards. Add $p(v)$ back at each destination. Relax edges to later sets and layers once in the original lengths. This order is valid since all edges between different copies of sets go forward.
+
+\paragraph{Resources and checks.}
+The volume of the next recursive graph is at most $F=\sum_i\mu(S_i)$, since only internal edges enter that call. There are at most $L$ halvings. As long as $U<2^L$, Lemma~\ref{lem:det-cover} applies. By induction every volume is at most
+\[
+              U_0(1-7/(16L))^{-L}\le (16/9)U_0<2^L
+\]
+by Bernoulli's inequality. In each layer a vertex copy has at most two outgoing edges per original outgoing edge, including the edges to the next layer. Sorted occurrence lists and binary search find their endpoints. Thus the full layered graph has size $O(RF)$ and all work per level is $\soft(U_0)$. Only the disjoint union recurses, so the total time remains $\soft(M+N)$.
+
+Before returning a potential, even in the base case, check all edge inequalities and the stated range for the current vertex count. Propagate failure immediately. In particular, Dijkstra always receives nonnegative internal lengths.
+
+Even if the cycle condition fails, the recursion has the same size bounds. Each finite label, after undoing the checked offsets, comes from a walk through the ordered sets. Within a set Dijkstra needs only simple paths, and the walk cannot reenter a set in the same layer. The $O(RF)$ vertices in the layered graph and the polynomial bound on $|a|$ therefore keep all magnitudes polynomial in the original $n$. This proves the time bound on arbitrary inputs and completes the proof.
+\end{proof}
+
+
+\begingroup
+\small
+\AddToHook{env/thebibliography/begin}{\phantomsection\addcontentsline{toc}{section}{References}}
+\bibliographystyle{alpha}
+\bibliography{references}
+\endgroup
+\end{document}

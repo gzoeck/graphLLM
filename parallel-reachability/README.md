@@ -1,33 +1,46 @@
-# J · Parallel directed reachability
+# J · Parallel directed reachability and shortest paths
 
 Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
 
-> **Verification status.** The claims in this manuscript are unverified.
+> **Verification status.** The claims in both manuscripts are unverified.
 
-[Theorem 1](parallel-reachability-proof.pdf#page=1) · [PDF](parallel-reachability-proof.pdf) · [TeX source](parallel-reachability-proof.tex) · [Algorithm summary, page 19](parallel-reachability-proof.pdf#page=19)
+**Monday, December 21, 2026.** The new reachability algorithm lowers the leading depth exponent from [0.499999](archive/2026-12-18/README.md) to **0.492**. The companion paper gives exact breadth-first search (BFS) and single-source shortest paths (SSSP) below square-root depth, including for signed integer weights. Astra 6.3 obtained each result in one shot.
 
-## Exact single-source reachability
+| Problem | Work | Parallel depth | Manuscript |
+| --- | --- | --- | --- |
+| [J.1 · Directed reachability](reachability/README.md) | $(m+n)^{1+o(1)}$ | $n^{0.492+o(1)}$ | [PDF](reachability/main.pdf) · [TeX](reachability/main.tex) · [BibTeX](reachability/references.bib) |
+| [J.2 · Exact BFS and signed-integer SSSP](sssp/README.md) | $(m+n)2^{O(\sqrt{\log n})}$ | $O(n^{1/2-1/215})$ | [PDF](sssp/main.pdf) · [TeX](sssp/main.tex) · [BibTeX](sssp/references.bib) |
 
-Given a directed graph with $n$ vertices, $m$ edges and a source $s$, the randomized algorithm returns exactly the vertices reachable from $s$, including $s$ itself. It achieves **almost-linear work and sub-square-root depth at every graph density**, even when $m=\Theta(n)$.
+Both randomized algorithms always return exact answers. For J.1 the work and depth bounds hold together with high probability. For J.2 the work bound holds on every run and the depth bound holds with high probability. Both results apply at every density, including $m=\Theta(n)$.
+
+## What the shortcuts must preserve
+
+Consider a directed path $s\to u\to v$ with two unit edges. Adding $s\to v$ leaves the reachable set unchanged. Counting the shortcut as one ordinary edge would give the wrong BFS level for $v$.
+
+- [J.1](reachability/README.md) adds shortcuts between vertices already connected by a directed path. A bounded search can then find the reachable set in fewer rounds.
+- [J.2](sssp/README.md) assigns each shortcut the weight of a walk in the input graph. It uses approximate distances on positive weights to recover exact distances and handles reachable negative cycles separately.
+
+## Depth bounds and their assumptions
+
+Both proofs use a counting bound to limit how many times a path or vertex enters smaller subproblems. The strongest bounds use [Shuma Sato, Theorem 2](https://hexagonmath.org/pdf/2612.00688v1#page=2) on 2-comparable triples. Each paper proves an alternative grid bound in its own Appendix A, with the same work guarantee.
+
+| Input to the proof | Reachability depth | BFS and SSSP depth |
+| --- | --- | --- |
+| Sato’s six-interval bound | $n^{123/250+o(1)}$ | $O(n^{1/2-1/215})$ |
+| Self-contained grid bound | $n^{98/197+o(1)}$ · [Appendix A](reachability/main.pdf#page=89) | $O(n^{1/2-1/233})$ · [Appendix A](sssp/main.pdf#page=38) |
+
+## Comparison with prior work
+
+For $m=\Theta(n^{1+\beta})$ with $0\le\beta\le1$, [Ashvinkumar et al., Theorem 1](https://arxiv.org/pdf/2605.03892#page=5) for reachability and [Hoppenworth et al., Theorem 4](https://arxiv.org/pdf/2611.05061#page=4) for nonnegative integer SSSP give $\widetilde{O}(m)$ work and depth
 
 ```math
-\text{Work}=(m+n)^{1+o(1)},\qquad
-\text{Depth}=O(n^{1/2-\varepsilon}),\qquad
-\varepsilon=10^{-6}.
+n^{1/2-\beta/(2\omega-2)+o(1)},
 ```
 
-The answer is always exact. Both resource bounds hold together with probability at least $1-n^{-c}$ for any fixed $c>0$, after adjusting the sampling constants. The algorithm uses a concurrent-read, exclusive-write (CREW) PRAM with $\Theta(\log(2n))$-bit words. It accepts an edge list or adjacency lists.
+where $\omega$ is the matrix multiplication exponent. When $m=\Theta(n)$, the leading exponent is $1/2$. The two manuscripts give fixed savings of $1/125$ and $1/215$ in this sparse case, with subpolynomial work overhead. The density-dependent bounds can give smaller depth on denser graphs.
 
-## How shortcuts reduce the depth
+## Files and build
 
-A shortcut adds an edge from $u$ to $v$ only if $u$ can already reach $v$. Shortcuts can reduce the number of edges needed to reach a vertex while preserving the reachable set.
+Each paper has its own TeX source and bibliography. From either the [reachability](reachability/) or [SSSP](sssp/) directory, run `latexmk -xelatex main.tex` to build `main.pdf` with BibTeX.
 
-1. **Build shortcuts on small graphs.** Theorem 2 treats directed acyclic graphs on $N$ vertices with maximum total degree three. The sequential construction takes $N^{1+o(1)}$ time. With high probability, every reachable pair then has a path of at most $O(N^{1/2-\eta})$ hops, where $\eta=1/50000$. The construction uses chains of intervals to cover paths by small subgraphs. A bound on 2-comparable triples controls how much these subgraphs overlap.
-2. **Process the subgraphs in parallel.** The algorithm groups mutually reachable vertices and sets aside selected edges to obtain an acyclic graph on the groups. It runs local shortcut constructions in parallel and lifts the shortcuts back to the original graph. With high probability, every pair within the current distance threshold retains a shortest path in at least one of the independent decompositions.
-3. **Check the answer.** A bounded breadth-first search on the augmented graph can only find vertices reachable in the original graph. If the set contains $s$ and no original edge leaves it, it contains every reachable vertex. On a failed check or an aborted construction, the algorithm runs ordinary breadth-first search on the input.
-
-## Prior work
-
-[Jambulapati, Liu and Sidford, Theorem 1](https://arxiv.org/pdf/1905.08841#page=2) give $n^{1/2+o(1)}$ depth with $\widetilde O(m)$ work. [Ashvinkumar, Bernstein, Probst Gutenberg and Saranurak, Theorem 1](https://arxiv.org/pdf/2605.03892#page=5) give a density-dependent bound with $\widetilde O(m)$ work. Their depth drops below $n^{1/2}$ by a polynomial factor when $m\ge n^{1+\delta}$ for fixed $\delta>0$. The manuscript obtains a fixed saving in the depth exponent even for sparse graphs, with $(m+n)^{1+o(1)}$ work.
-
-[Graph algorithms overview](../README.md)
+[December 18 reachability archive](archive/2026-12-18/README.md) · [Graph algorithms overview](../README.md)
