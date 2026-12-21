@@ -1,7 +1,9 @@
 # Graph algorithms
 
-> **All results here are unverified except the primal-dual ℓ₂ IPM and its companion results (A.2).** These results are only partially verified, where during a longer collaboration period some parts of the proofs were checked more thoroughly than others. We make no claim of ownership over these results and welcome anyone to independently write them up, verify them, and publish their findings.
-
+> **The one shot results are here are not verified. We make no claim of ownership over these results and welcome anyone to independently write them up, verify them, and publish their findings.**
+> 
+> All results here are obtained in a one-shot fashion except for the primal-dual ℓ₂ IPM and its companion results (A.2). These results are only partially verified, where during a longer collaboration period some parts of the proofs were checked more thoroughly than others.
+> 
 **Project contributors**
 
 [Rasmus Kyng](https://rasmuskyng.com/) · [Maximilian Probst Gutenberg](https://sites.google.com/view/maximilianprobst/) · [Ioannis Dorkofikis](https://algopt.inf.ethz.ch/index.html) · [Aurelio Sulser](https://inf.ethz.ch/utils/search.MjQ3NzQ3.html) · [Wuwei Yuan](https://ywwywwyww.github.io/) · [Gernot Zöcklein](https://gzoeck.github.io/)
