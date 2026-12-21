@@ -30,4 +30,6 @@ The time analysis depends on the number of updates passed down the hierarchy in 
 
 [Orlin](https://doi.org/10.1145/2488608.2488705) established a strongly polynomial $O(mn)$ time bound for general graphs. [Dadush, Orlin, Sidford and Végh, Theorem 1.4](https://arxiv.org/pdf/2510.20368#page=6) give a deterministic $m^{1+o(1)}D$ time bound when supplied with a rooted tree of depth $D$ in which the endpoints of each arc are related by ancestry. The proposed algorithm applies to arbitrary directed graphs without a supplied tree.
 
+For polynomially bounded nonnegative integer capacities, [Section L](../parallel-max-flow/README.md) gives a separate parallel algorithm with near-linear work and sub-square-root depth.
+
 [Graph algorithms overview](../README.md)

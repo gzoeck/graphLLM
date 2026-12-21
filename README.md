@@ -6,9 +6,11 @@
 
 [Rasmus Kyng](https://rasmuskyng.com/) · [Maximilian Probst Gutenberg](https://sites.google.com/view/maximilianprobst/) · [Ioannis Dorkofikis](https://algopt.inf.ethz.ch/index.html) · [Aurelio Sulser](https://inf.ethz.ch/utils/search.MjQ3NzQ3.html) · [Wuwei Yuan](https://ywwywwyww.github.io/) · [Gernot Zöcklein](https://gzoeck.github.io/)
 
-> **Development history.** Astra 6.3 obtained each result in sections A–K in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
+> **Development history.** Astra 6.3 obtained each result in sections A–L in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
 
 Each problem note states the theorem claimed in the manuscript, its hypotheses and its computational model. Each section links to the PDFs and TeX sources.
+
+For **exact directed maximum flow**, [Section L](parallel-max-flow/README.md) claims **near-linear work and sub-square-root depth at every graph density**. With polynomially bounded nonnegative integer capacities, the algorithm returns an integral maximum flow and a minimum cut. The bounds of $\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth hold together with high probability for an absolute constant $\varepsilon>0$.
 
 For **exact directed minimum-cost flow** with polynomially bounded integral data, the proposed algorithm achieves **$\widetilde{O}(\sqrt{n})$ depth at every graph density** with $\widetilde{O}(n+m)$ work. It combines a novel anchored interior-point method (IPM) for sparse graphs with an existing solver for dense graphs. A separate primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures. Exact maximum flow follows as a corollary.
 
@@ -37,6 +39,7 @@ For **directed maximum flow with arbitrary nonnegative real capacities**, [Secti
 | [J.1 · Single-source reachability](parallel-reachability/reachability/README.md) | **$n^{0.492+o(1)}$ depth** and $(m+n)^{1+o(1)}$ work simultaneously with high probability. |
 | [J.2 · Exact BFS and signed-integer SSSP](parallel-reachability/sssp/README.md) | **$O(n^{1/2-1/215})$ depth** with high probability and $(m+n)2^{O(\sqrt{\log n})}$ work on every run for polynomially bounded signed integer weights. |
 | [K · Strongly polynomial maximum flow](strongly-polynomial-max-flow/README.md) | Exact directed maximum flow and a minimum cut in **$m^{1+o(1)}$ deterministic time** for arbitrary finite nonnegative real capacities. |
+| [L · Exact parallel maximum flow and minimum cut](parallel-max-flow/README.md) | **$\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth** jointly with high probability at every density, for polynomially bounded nonnegative integer capacities and an absolute constant $\varepsilon>0$. |
 
 Unless a statement specifies otherwise, $n$ counts vertices and $m$ counts edges or arcs. Work counts all operations, and depth measures the longest chain of dependent operations. The notation $\widetilde{O}$ suppresses polylogarithmic factors specified in each result. A bound of $m^{1+o(1)}$ allows subpolynomial overhead.
 
@@ -239,12 +242,23 @@ Each residual step subtracts the same amount from every surviving cut value. Thi
 
 **Prior work.** [Orlin](https://doi.org/10.1145/2488608.2488705) established a strongly polynomial $O(mn)$ time bound for general graphs. [Dadush, Orlin, Sidford and Végh, Theorem 1.4](https://arxiv.org/pdf/2510.20368#page=6) achieve $m^{1+o(1)}D$ time when the input includes a representing tree of depth $D$. The proposed bound requires no such tree.
 
+## [L · Exact parallel maximum flow and minimum cut](parallel-max-flow/README.md)
+
+Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
+
+[Theorem 1.1](parallel-max-flow/main.pdf#page=4) · [PDF](parallel-max-flow/main.pdf) · [TeX source](parallel-max-flow/main.tex) · [Bibliography](parallel-max-flow/references.bib) · [Proof guide](parallel-max-flow/main.pdf#page=8)
+
+**Exact directed maximum flow takes near-linear work and sub-square-root depth even on sparse graphs.** The input is a directed multigraph with $m\le n^{O(1)}$ arcs and polynomially bounded nonnegative integer capacities. The randomized algorithm always returns an integral maximum $s$–$t$ flow on the original arcs and a minimum $s$–$t$ cut. With high probability it uses $\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth simultaneously. The same constant $\varepsilon>0$ works at every density.
+
+**Prior work.** [Van den Brand, Gholizadeh, Jiang and de Vos, Theorem 1.2](https://arxiv.org/pdf/2503.13274v3#page=4) give $\widetilde{O}(m+n^{3/2})$ work and $\widetilde{O}(\sqrt n)$ depth for minimum-cost maximum flow, which includes maximum flow by setting all costs to zero. [Section A.1](exact-min-cost-flow/anchored-ipm/README.md) claims near-linear work at every density with the same square-root depth bound. Section L improves the depth exponent for maximum flow and minimum cut. The minimum-cost flow bound remains unchanged.
+
 ## Results by date added
 
 ### December 21, 2026
 
-[Wuwei Yuan](https://ywwywwyww.github.io/) contributed both results. Astra 6.3 obtained each in one shot.
+[Wuwei Yuan](https://ywwywwyww.github.io/) contributed all three results. Astra 6.3 obtained each in one shot.
 
+- [L · Exact parallel maximum flow and minimum cut](parallel-max-flow/README.md) achieves **near-linear work and sub-square-root depth** at every graph density for polynomially bounded integer capacities.
 - [J.1 · Parallel directed reachability](parallel-reachability/reachability/README.md) improves the [December 18 depth bound](parallel-reachability/archive/2026-12-18/README.md) from $O(n^{1/2-10^{-6}})$ to $n^{0.492+o(1)}$ with the same almost-linear work bound.
 - [J.2 · Exact parallel BFS and signed-integer SSSP](parallel-reachability/sssp/README.md) achieves $O(n^{1/2-1/215})$ depth with high probability at every graph density.
 
@@ -278,7 +292,9 @@ Each residual step subtracts the same amount from every surviving cut value. Thi
 
 ## Open problems & failed prompts
 
-We spent at least two hours prompting Astra 6.3 on each problem in the table below. It did not solve any of them.
+**Maximum flow — resolved on December 21, 2026.** Earlier attempts to achieve $O(n^{1/2-\varepsilon})$ parallel depth with almost-linear work failed. [Wuwei Yuan’s new manuscript (Section L)](parallel-max-flow/README.md) achieves this depth with near-linear work for polynomially bounded nonnegative integer capacities. The proof remains unverified.
+
+We spent at least two hours prompting Astra 6.3 on each of the following problems. They remain open in this repository.
 
 | Problem | Open question |
 | --- | --- |
@@ -286,6 +302,5 @@ We spent at least two hours prompting Astra 6.3 on each problem in the table bel
 | Minimum-cost flow | For polynomially bounded inputs, can we compute a minimum-cost flow with almost-linear work $m^{1+o(1)}$ and parallel depth $n^{o(1)}$? |
 | Decremental expander hierarchy | Can we maintain an expander hierarchy with approximation factor $\widetilde{O}(1)$ using $\widetilde{O}(m)$ total work over all edge deletions, where $m$ is the initial number of edges? |
 | Matching in general graphs | Can we reduce the time for maximum-cardinality matching from almost-linear $m^{1+o(1)}$ to near-linear $\widetilde{O}(m)$? |
-| Maximum flow | Can we compute a maximum flow in $O(n^{1/2-\varepsilon})$ parallel depth for some fixed $\varepsilon>0$ while keeping the work at $m^{1+o(1)}$? |
 
 We also asked Astra 6.3 for a deterministic version of the [anchored IPM in A.1](exact-min-cost-flow/anchored-ipm/README.md). It did not produce one on the first attempt.

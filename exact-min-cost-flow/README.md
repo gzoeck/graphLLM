@@ -38,4 +38,6 @@ B^\top f=F(\mathbf{e}_t-\mathbf{e}_s),\quad 0\le f\le u\rbrace.
 
 **Proof.** Set the original costs and all vertex demands to zero. Add an arc $t\to s$ of cost $-1$ and capacity $\sum_{e\in E}u_e$. A flow of value $F$ extends to a circulation by sending $F$ units on the new arc. Conversely, any circulation carrying $F$ units on that arc restricts to a flow of value $F$. The circulation costs $-F$, so the minimum cost is $-F^\star$. The added capacity is at most $mU$ if each original capacity is at most $U$, preserving the stated asymptotic bounds.
 
+For maximum flow and minimum cut, the separate algorithm in [Section L](../parallel-max-flow/README.md) claims near-linear work and sub-square-root depth at every density for polynomially bounded nonnegative integer capacities.
+
 [Repository overview](../README.md)
