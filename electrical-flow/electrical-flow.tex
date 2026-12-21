@@ -1,0 +1,805 @@
+\documentclass[10pt,a4paper]{article}
+\input{glyphtounicode}\pdfgentounicode=1
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools,amsthm,newpxtext,newpxmath,microtype}
+\usepackage{booktabs,longtable,array,calc,enumitem,xcolor,titlesec,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Electrical flow in expected linear time for fixed accuracy}}
+\definecolor{ink}{HTML}{113449}
+\definecolor{teal}{HTML}{096760}
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}}
+\newcommand{\pandocbounded}[1]{#1}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.6em,topsep=2pt}
+\setcounter{tocdepth}{1}
+\titleformat{\section}{\color{ink}\sffamily\bfseries\LARGE}{\thesection}{.65em}{}
+\titleformat{\subsection}{\color{teal}\sffamily\bfseries\large}{\thesubsection}{.7em}{}
+\titleformat{\subsubsection}{\color{ink}\sffamily\bfseries\normalsize}{\thesubsubsection}{.7em}{}
+\titlespacing{\section}{0pt}{4pt}{12pt}
+\titlespacing{\subsection}{0pt}{10pt}{3pt}
+\titlespacing{\subsubsection}{0pt}{7pt}{2pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}ELECTRICAL FLOW \quad / \quad RESEARCH DRAFT}
+\fancyhead[R]{\small\sffamily\color{teal}Recursive moment transfer}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\raggedbottom
+\begin{document}
+
+\hypertarget{solver}{%
+\section{Electrical flow in expected linear time for fixed accuracy}\label{solver}}
+
+\subsection{Main theorem}
+
+\begin{theorem}[Approximate electrical flow]\label{thm:main} Let \(G=(V,E)\) be a connected undirected graph with \(m=|E|\ge1\) edges and arbitrary positive conductances \(w_e\). Give the edges any orientation, let \(B\) be the edge-by-vertex incidence matrix, and set \(D_w=\operatorname{diag}(w_e)\) and \(L=B^TD_wB\). For a demand \(b\in\mathbb R^V\) with \(\mathbf{1}^Tb=0\), write \[
+ i^*=D_wBL^\dagger b,\qquad
+ \|i\|_{D_w^{-1}}^2=\sum_{e\in E}i_e^2/w_e.
+\] There is a randomized algorithm that, given \(G,w,b\) and \(0<\epsilon<1\), returns a flow \(\widehat i\in\mathbb R^E\) satisfying \[
+ B^T\widehat i=b\quad\text{for every realization},\qquad
+ \mathbb E\|\widehat i-i^*\|_{D_w^{-1}}^2
+ \le \epsilon\|i^*\|_{D_w^{-1}}^2
+ =\epsilon b^TL^\dagger b.
+\] Its expected running time, including preprocessing, is \(O(m\log(2/\epsilon))\), hence \(O(m\log(1/\epsilon))\) for \(0<\epsilon\le1/2\). The model charges unit cost for exact real arithmetic, comparisons, square roots and independent uniform real draws. Both expectations are over the algorithm's randomness for each fixed input.
+
+\end{theorem}
+
+\textbf{Energy interpretation.} The electrical flow \(i^*\) is feasible since \(LL^\dagger b=b\). For any other feasible \(i\), we have \((i-i^*)^TD_w^{-1}i^*=(B^T(i-i^*))^TL^\dagger b=0\). Thus \(i^*\) uniquely minimizes energy, and the theorem equivalently gives \[
+ \mathbb E\|\widehat i\|_{D_w^{-1}}^2\le(1+\epsilon)b^TL^\dagger b.
+\]
+
+\textbf{Normalization.} Write \(b_e^T\) for row \(e\) of \(B\). The algorithm uses \(A=D_w^{1/2}B\) with rows \(a_e^T=\sqrt{w_e}b_e^T\) and normalized currents \(f=D_w^{-1/2}i\). Then \(L=A^TA\), feasibility means \(A^Tf=b\), and energy is \(\|f\|_2^2\). We invert Laplacians on \(\mathbf{1}^\perp\). We set loop currents to zero and discard loops. For zero demand, including the one-vertex case, return zero.
+
+The starting points are \href{https://arxiv.org/pdf/2011.08806v2}{Jambulapati and Sidford, Definitions 1.1--1.2 and Lemma 2.2} and the idea of \href{https://arxiv.org/abs/1401.6236}{preconditioning in expectation}. The argument here uses a different recursive invariant. A gradient read from a sampled solve can have a very large error on the unsampled edges. We first control a moment below two on each edge. Medians give a strong estimate of the gradient vector, which might fail Kirchhoff's law. We correct its divergence independently. An equivariant potential routine, used for Gaussian resistance estimation, is maintained separately.
+
+\textbf{Why the recursion can be linear.} At depth \(\ell\) we incur roughly \(k^{0.95}\) calls on graphs with expected compressed size \(O(m/k^{1.15})\), for a parameter \(k\) polynomial in \(\ell+2\). This margin pays for higher accuracy in the recursive solves. The key estimate is \protect\hyperlink{transfer}{moment transfer}. It permits a small loss in moment order on returning to the parent, even for an error depending arbitrarily on the sampled graph. We spend a summable sequence of these losses. Using a second moment at every stage would miss this argument.
+
+\begingroup\small\renewcommand{\contentsname}{Guide to the proof}\tableofcontents\endgroup\clearpage
+\subsection{Induction and amplification}
+
+Write \(P=A L^\dagger A^T\), \(Q=I-P\), and \(f_b=A L^\dagger b\). For any random edge vector define \[
+ N_q(v)=\left(\sum_i\left(\mathbb E |v_i|^q\right)^{2/q}\right)^{1/2}.
+\] It is a norm for \(1\le q\le 2\). If we first condition on earlier randomness, the unconditional norm is at most the root mean square of the conditional norms, by scalar \(L^q\le L^2\) on the space of earlier randomness.
+
+At depth \(l\ge0\) use \[
+ q_l=\tfrac74-\frac1{2(l+1)},\qquad d_l=q_{l+1}-q_l=\frac1{2(l+1)(l+2)}.
+\] One call constructs either of the following routines at tolerance \(\gamma=1/100\).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \(J(b)\) is feasible, with \(N_2(J(b)-f_b)\le\gamma\|f_b\|\).
+\item
+  \(h(z)\) returns potentials, with \(h(z+Au)=h(z)+u\) modulo constants for each random seed and \(N_{q_l}(Ah(z)-Pz)\le\gamma\|Qz\|\).
+\end{enumerate}
+
+Use independent randomness on every call unless expressly conditioning on a fixed backup graph. Costs of both routines will obey the same bound.
+
+\textbf{Median rule.} Given five independent estimates of a vector with \(N_1\) error at most \(s\), their coordinatewise median has \(N_2\) error at most \(4s\) if they have the same law. In coordinate \(i\) the tail is at most \(\min(1,10(s_i/t)^3)\) for mean absolute error \(s_i\). Integrate \(2t\) times the tail above and below \(2s_i\). The result is at most \(14s_i^2\).
+
+\textbf{Amplification.} Given the two routines, set \[
+ D(z)=\operatorname{med}_{j=1}^5 A h_j(z),\qquad
+ C(z)=D(z)+J(A^T(z-D(z))).
+\] Then \(PC(z)=Pz\) exactly. Since the minimum norm flow for the correction is \(P(z-D(z))\), we have \[
+ N_2(C(z)-Pz)\le (2+\gamma)4\gamma\|Qz\|\le\tfrac12\|Qz\|.
+\] Also \(C(z+Au)=C(z)+Au\) with the same seed. Apply \(C\) repeatedly to \(J(b)\) for a stronger flow, or apply \(h\) after repeated corrections to \(z\) for a stronger potential routine. Thus tolerance \(\delta<\gamma\) costs \(O(1+\log(1/\delta))\) basic calls. The final flow uses \(\delta\le\sqrt\epsilon\).
+
+\textbf{Exact compression.} Every recursive input consists of a tree and \(r\) extra edges. Eliminate degree-one and degree-two vertices before recurring. A leaf has a free gradient coordinate. For a degree-two vertex, orient its two edges in series. Rotate their two normalized coordinates so the eliminated coordinate is parallel to \((\sqrt{w_1},-\sqrt{w_2})\) and the remaining unit vector is proportional to \((1/\sqrt{w_1},1/\sqrt{w_2})\). The remaining row is the series edge of conductance \((1/w_1+1/w_2)^{-1}\). A resulting loop is a pure cycle coordinate. In the rotated space, the gradient subspace splits orthogonally into free coordinates, the surviving gradient subspace, and zeros on pure cycles. Project free and zero coordinates exactly, and back substitute to recover potentials. For flows, take any feasible vector by a tree traversal, rotate, retain the free coordinates, set the pure cycles to zero, and give the surviving divergence to the child. Inverting the rotations preserves feasibility. In both routines the only errors are on surviving coordinates. Their lifts have disjoint supports and unit length, so even \(N_q\) is preserved. Equivariance follows from the same splitting. Compression and lifting cost \(O(m)\) with a degree queue, allowing parallel edges. A nonempty core of minimum degree three has at most \(3r\) edges by the degree sum. A tree requires no recursion.
+
+\subsection{One level of the algorithm}
+
+Take \(k=k_l\) large, with growth specified below, and \(\kappa=k^{1.9}\). Construct \(F\) by \protect\hyperlink{multigrid}{the backup construction}, keeping the original weights. For arbitrary real weights use its \protect\hyperlink{comparison}{comparison implementation}. Write \(R\) for restriction to its edge set and use \[
+ W=\begin{pmatrix}A\\\sqrt\kappa R A\end{pmatrix},
+ \quad H=W^TW=L+F_0,\qquad F_0=\kappa A^TR^TRA.
+\] Use one fixed \(F\) for the acceleration at this level. Condition on any such \(F\) for accuracy estimates. The work bound averages over \(F\) as well.
+
+Obtain probabilities \(\pi_e\) as in \protect\hyperlink{scores}{the score lemma}, with \(J_{\rm mom}\) the smallest even integer at least \(256/d_l\), and \(h_{\rm med}=4J_{\rm mom}+8\). Use the amplified child potential routine at accuracy \(k^{-30}\) on the compressed \(F\), restoring the exact eliminated coordinates. With \(\tau_e=a_e^TF_0^\dagger a_e\), we get \[
+ \pi_e\ge k^{-2},\qquad
+ \left\|\mathbf{1}_{\pi_e<1}\tau_e/\pi_e\right\|_{L_j}\le C k^{-0.04}
+ \quad(1\le j\le J_{\rm mom}).
+\] The expected total mass, averaged also over \(F\), is \(O(m k^{-1.15})\) for all sufficiently large \(k\). Draw independent Bernoulli variables of probabilities \(\pi_e\) given the scores, divide by \(\pi_e\) to get \(\xi_e\), and form \[
+ W_\xi=D_\xi W,\quad
+ D_\xi=\operatorname{diag}((\sqrt{\xi_e})_e,I),\quad
+ K_\xi=W_\xi^TW_\xi=F_0+\sum_e\xi_e a_e a_e^T.
+\] Omit the zero rows in computations. Each fresh draw of \(W_\xi\) regenerates the scores. This independence applies to the whole sample, including the calls that produced the scores.
+
+\subsubsection{Calls on a sampled graph}
+
+The \protect\hyperlink{sampling}{one-sample proof} uses \protect\hyperlink{transfer}{moment transfer} with \(p=q_{l+1}\) and \(q=q_l\). The transfer factor is bounded by \(M_l=(C k/d_l)^{C/d_l}\) after increasing a universal constant. Use compressed child routines at tolerance \(\delta=k^{-10}/M_l\). Write \(P_H=W H^\dagger W^T\) and \(f^H_b=W H^\dagger b\). The following three operations each use a constant number of samples.
+
+\begin{itemize}
+\tightlist
+\item
+  \(u(z)\) applies the child potential routine to \(D_\xi z\). It shifts by \(x\) under \(z\mapsto z+Wx\), and \(N_{q_l}(Wu(z)-P_H z)\le2M_l\|(I-P_H)z\|\).
+\item
+  \(D_H(z)\) takes the coordinatewise median of five independent \(Wu(z)\). It shifts by \(Wx\), and \(N_2(D_H(z)-P_Hz)\le\|(I-P_H)z\|/100\).
+\item
+  \(V_H(b)\) computes a feasible child flow on \(K_\xi\) for demand \(b\), applies the child potential routine to that flow, and evaluates the resulting gradient on all rows of \(W\). Take the median of five independent such outputs. Then \(N_2(V_H(b)-f^H_b)\le\|f^H_b\|/100\).
+\end{itemize}
+
+The small median errors use a first-moment estimate on the exact sampled answer. The larger \(M_l\) bound controls the error caused by inexact recursion and permits a final potential output.
+
+\subsubsection{Feasible completion on the regularized graph}
+
+For a fresh sample, lift the child feasible flow \(f_\xi\) for demand \(b\) by returning \(B_H(b)=D_\xi f_\xi\), padding by zeros as needed. Its divergence is exactly \(b\). Since \(\|D_\xi\|\le k\) and the sampled optimum has root mean square norm at most \(2\|f^H_b\|\) by the one-sample proof, we have \[
+ N_2(B_H(b))\le 4k\|f^H_b\|.
+\] To improve this, start with \(g_0=0\) and do \[
+ r_i=b-W^Tg_i,\qquad g_{i+1}=g_i+V_H(r_i).
+\] The optimum for \(r_i\) is \(f^H_b-P_Hg_i\). Its root mean square norm decreases by a factor \(1/100\) at each step. The accumulated cycle component has root mean square norm at most \(\sum_{i\ge0}100^{-i-1}\|f^H_b\|\). Choose the least \(t\) with \((1+4k)100^{-t}\le1/100\) and return \[
+ J_H(b)=g_t+B_H(b-W^Tg_t).
+\] It is feasible, and its root mean square error is at most \((1/99+1/100)\|f^H_b\|\). These estimates use fresh calls conditional on the past.
+
+Now replace \(D,J\) in the amplification map \(C\) by \(D_H,J_H\), with incidence \(W\). This preserves the projection exactly, commutes with gradient shifts and contracts the root mean square cycle norm by at least a factor two. After \(t'\) applications to \(z\), apply one fresh \(u\) to the result to obtain \(h_H(z)\). Its \(N_{q_l}\) gradient error is at most \(2M_l 2^{-t'}\|(I-P_H)z\|\). Thus we can select any inverse polynomial tolerance in \(k\) using \(O(1+\log M_l+\log k)\) iterations. A small cycle component at this last step is the reason we can afford a large moment transfer factor.
+
+\subsubsection{Return to the original graph}
+
+Use \protect\hyperlink{acceleration}{the acceleration argument} with \(W\) above, \(\varepsilon=\gamma\), \(K=1+\kappa\) and \(h_H\) at tolerance \(\varepsilon/(2400K^4)\), with \(J_H\) as the feasible oracle. The algorithm there is an explicit second-order recurrence on edge vectors. It delivers either of the required parent routines at tolerance \(\gamma\). It uses \(O(k^{0.95}\log k)\) regularized oracle calls. All iteration counts are fixed by depth and the parameters, independently of the data \(z,b\). In particular use the least \(t'\) satisfying \(2M_l2^{-t'}\le \varepsilon/(2400K^4)\). Every shift identity uses matching random seeds, with new independent seeds between calls.
+
+\subsection{Work and termination}
+
+For an initial graph with \(m_0\) edges, stop at depth \(L_*=\lceil\log_2(2m_0)\rceil\) and use exact elimination for both routines. Prove correctness by backwards induction on depth. This avoids conditioning any sample on its size. A core may even be larger than its parent. A child always has at most twice as many edges as its parent, since there are at most two copies of each edge before compression.
+
+At a node with \(m\) edges put \(U_l=1+d_l^{-1}\log(Ck/d_l)\), enlarging \(C\) to cover the universal constants above. Then \(\log M_l=O(U_l)\). The number of basic child calls, including the calls for the scores, is at most \(C k^{0.95}U_l^6\). In detail,
+
+\begin{itemize}
+\tightlist
+\item
+  acceleration uses \(O(k^{0.95}U_l)\) regularized calls,
+\item
+  one such call needs at most \(O(U_l^2)\) samples including flow completions,
+\item
+  a sample uses \(O(U_l)\) Gaussian trials and \(O(1)\) sampled-graph solves, each costing \(O(U_l)\) basic child calls after amplification.
+\end{itemize}
+
+The cycle rank of \(F\) has expectation \(O(mk^{-4/3})\). That of \(K_\xi\) is at most the cycle rank of \(F\) plus the number of sampled rows, thus has expectation \(O(mk^{-1.15})\). Both expectations are taken for a fixed input graph and include the backup choice. The number of repetitions can be padded to deterministic bounds, and the graph draws do not depend on parent right-hand sides. After exact compression, the expected sum of sizes of all basic children is at most \[
+ C m k^{-0.20} U_l^6.
+\] Every local operation, including the degree eliminations and scans, costs in total at most \(m\,\operatorname{poly}(k,l+2)\) per node. In particular use the polynomial-in-\(k\) implementation in \protect\hyperlink{comparison}{the comparison appendix} for arbitrary weights. Its power of \(k\) in the local work does not enter the child-size estimate.
+
+Take \(k_l\) to be the smallest power of \(2^{300}\) at least \(k_* (l+2)^{200}\) for a sufficiently large absolute \(k_*\). This makes the last displayed coefficient at most \(1/32\) at every depth, since \(U_l=O((l+2)^2\log(k_l(l+2)))\). It also makes all fixed rational powers of \(k\) used in the construction easy to form. Iteration counts involving logarithms may use dyadic upper bounds within constant factors. All depth-dependent local work factors are bounded by a fixed polynomial in \(l+2\). The initial constant is very large.
+
+Let \(S_l\) be the sum of input edge counts at depth \(l\) for one basic root call. Iterated expectation gives \(\mathbb E S_l\le m_0/32^l\). Hence all local work together costs \(O(m_0)\) in expectation. Each nonempty terminal graph has at most \(2^{L_*}m_0\) edges. Cubic exact elimination on these graphs costs in expectation at most \[
+ O\left((2^{L_*}m_0)^2\,m_0/32^{L_*}\right)=O(m_0).
+\] Empty children cost only their parent-side compression. This proves an expected \(O(m_0)\) bound for each basic root call, uniformly over its input vector.
+
+\clearpage\pdfbookmark[2]{Proof of Theorem 1}{proof-main}
+\begin{proof}[Proof of Theorem~\ref{thm:main}] We first establish the two basic routines by backward induction from the depth cap \(L_*\). At the cap, exact elimination returns \(f_b\) and \(L^\dagger A^Tz\). These give zero error, and \(L^\dagger A^T(z+Au)=L^\dagger A^Tz+u\) modulo constants.
+
+Suppose the two guarantees hold at depth \(l+1\). Exact compression and amplification supply the required tolerances on \(F\) and \(K_\xi\). For each fixed backup \(F\), the \protect\hyperlink{scores}{score estimates} and \protect\hyperlink{sampling}{one-sample bounds} then give \(D_H,V_H\) with relative root mean square error at most \(1/100\) and \(u\) with error factor \(2M_l\) in \(N_{q_l}\). The feasible completion and subsequent corrections give \(J_H\) with root mean square norm at most twice the optimum norm and \(h_H\) with error factor at most \(\gamma/(2400K^4)\). These are exactly the hypotheses of \protect\hyperlink{acceleration}{acceleration} with \(K=1+\kappa\) and target \(\gamma\). Thus both guarantees hold at depth \(l\) conditionally on \(F\), and hence also after averaging over \(F\). This closes the induction. The \protect\hyperlink{comparison}{comparison construction} handles arbitrary conductances, and the \protect\hyperlink{scores}{uniform probe implementation} supplies the score estimates in the stated model.
+
+Set \(f_0=J(b)\) and \(f_{j+1}=C(f_j)\) with fresh randomness. Since \(A^Tf_0=b\) and \(PC(z)=Pz\), every iterate satisfies \(Pf_j=f_b\) and \(A^Tf_j=b\). In particular \(Qf_j=f_j-f_b\). Conditional on \(f_j\), the amplification bound gives \[
+ \mathbb E\!\left[\|f_{j+1}-f_b\|_2^2\mid f_j\right]
+ \le \tfrac14\|f_j-f_b\|_2^2.
+\] For \(t=\max\{0,\lceil\log_2(\gamma/\sqrt\epsilon)\rceil\}\), return \(\widehat i=D_w^{1/2}f_t\). Then \(B^T\widehat i=b\) identically and, since \(i^*=D_w^{1/2}f_b\), \[
+ \mathbb E\|\widehat i-i^*\|_{D_w^{-1}}^2
+ =\mathbb E\|f_t-f_b\|_2^2
+ \le 4^{-t}\gamma^2\|f_b\|_2^2
+ \le \epsilon b^TL^\dagger b.
+\] Here \(\|f_b\|_2^2=b^TL^\dagger L L^\dagger b=b^TL^\dagger b\). Each correction uses five basic potential calls, one basic flow call and \(O(m)\) additional work. The linear expected work bound for each call applies even after conditioning on the previous iterates, since the calls use fresh randomness. Including the initial flow and final conversion, the expected time is \(O(m(1+t))=O(m\log(2/\epsilon))\).
+
+\end{proof}
+
+\subsection{Scope of the bound}
+
+Theorem 1 bounds the expected squared error of the feasible flow for each demand. The potential routine used inside the recursion has a weaker mixed-moment guarantee. The analysis assumes exact arithmetic throughout. The large value required for \(k_*\) makes this a theoretical algorithm, and floating-point stability remains unaddressed.
+
+\clearpage\subsection{Pseudocode}
+
+The following pseudocode collects the calls in execution order. Each call that draws a sample also rebuilds its resistance estimates. A child call first compresses the graph and then uses the basic routine one depth lower as many times as required by amplification. Only the core is passed recursively, even if a particular draw produces a large core. All medians are taken separately on each edge. The subscript on an oracle specifies its graph.
+
+\begin{verbatim}
+Basic(A, mode, input, depth)
+    if at terminal depth or on a tree, solve exactly
+    set k and the moment orders from depth
+    build F once, then W = [A ; sqrt(kappa) R A]
+    define Draw()
+        on F run fresh amplified child potential calls on random probes
+        take the median squared voltage drop on every original edge
+        use the score probabilities to form D and return (D, D W)
+    define u(z)
+        (D, Y) = Draw()
+        return the amplified child potential on Y with input D z
+    define voltage(b)
+        (D, Y) = Draw()
+        f = amplified child flow on Y for b
+        return the amplified child potential on Y with input f
+    define D_H(z) = median of five fresh W u(z)
+    define V_H(b) = median of five fresh W voltage(b)
+    define J_H(b)
+        g = 0
+        repeat t times
+            g = g + V_H(b - W^T g)
+        (D, Y) = Draw()
+        f = amplified child flow on Y for b - W^T g
+        return g + D f
+    define h_H(z)
+        repeat t' times
+            g = D_H(z)
+            z = g + J_H(W^T (z - g))
+        return u(z)
+    define S y = [y ; sqrt(kappa) R y] and U y = [y ; 0]
+    if flow mode, set b = input and z = S^T J_H(b)
+    if potential mode, set z = input
+    old = g = z
+    repeat T times with beta and T from the acceleration lemma
+        v = (1 + beta) g - beta old
+        w = U z + (S - U) v
+        old = g
+        g = median of five fresh U^T W h_H(w)
+    if potential mode, return h_H(S g)
+    if flow mode, return g + S^T J_H(b - A^T g)
+\end{verbatim}
+
+At the root, start with the basic flow routine and apply the amplification map \(\max(0,\lceil\log_2(\gamma/\sqrt\epsilon)\rceil)\) times with fresh calls. Multiply each returned coordinate by \(\sqrt{w_e}\) to recover the physical currents.
+
+\clearpage
+\hypertarget{multigrid}{%
+\section{A sparse backup with small expected capped stretch}\label{multigrid}}
+
+Consider a connected graph with positive conductances \(w_e\) and \(m\) edges. Write \(b_e\) for an oriented incidence vector and \(R_H(e)=b_e^T L_H^\dagger b_e\) for effective resistance. First assume the dyadic exponents of the conductances can be computed and radix sorted in linear time, as for polynomially bounded integer weights on a word RAM. The proof does not depend on the weight ratio. For general real inputs, \protect\hyperlink{comparison}{the comparison appendix} supplies a polynomial-in-\(k\) linear-work implementation with a slightly different parameter choice.
+
+\textbf{Lemma.} For any sufficiently large fixed \(k\), in \(O_k(m)\) time one can generate a spanning tree \(T\) plus a set of additional edges to form \(F\subseteq G\), retaining the original conductances, with \[
+ \mathbb E |F\setminus T|=O(mk^{-4/3}),\qquad
+ \mathbb E\sum_{e\in G}\min\{1,w_e R_F(e)/k^{1.9}\}
+ =O(mk^{-1.9+2/3}\log^5 k+mk^{-14/3}).
+\] Both bounds are \(o(m/k)\) as \(k\) grows. The algorithm does not have to locate the edges whose resistances exceed the thresholds below.
+
+A short tree path gives a direct bound on the resistance of a missing edge. The difficulty is that a large part of the graph can require many short trees. We connect their representatives only indirectly. After projecting away the endpoint paths, the remaining pairs occupy a low dimensional space. If a pair has large resistance even with a random sample of the other edges, adding that pair consumes a constant amount of leverage in this space. This limits how often the sample can miss such pairs.
+
+\subsection{Forest construction}
+
+Set \(s=4\), \(a=k^{-1/3}\), \(\beta=a/6\), \(r=\lceil 6s\log(k)/\beta\rceil\), \(q=\lceil k^6\rceil\) and let \(B\) be the smallest power of two at least \(8r\). Put an edge into bucket \(j\) if its resistance lies in \((B^{j-1},B^j]\). Process stages \(t\) in increasing order, activating new edges from bucket \(t\). An active edge from bucket \(j\) has age \(i=t-j+1\) and is processed for at most \(s\) stages. Empty stages can be skipped. Start with the singleton forest. Every component has a representative, which becomes permanent, or \emph{pinned}, upon first reaching size \(q\). Never merge two pinned components.
+
+At stage \(t\), use the forest components as quotient vertices and set aside edges that are already loops for discharge in this stage. On the quotient of the remaining active edges run \href{https://arxiv.org/pdf/2011.08806v2\#page=12}{Jambulapati and Sidford, Lemma 2.2} with the \(s\) age classes, radius \(r\) and parameter \(\beta\). For \(m_t\) active edges and \(m_{ti}\) of age \(i\) (counted before discharging loops), the partition and its covering trees satisfy the following properties.
+
+\begin{itemize}
+\tightlist
+\item
+  At most \(a m_{ti}+a m_t k^{-6}\) edges of age \(i\) cross partition parts.
+\item
+  The trees in each part partition its vertices and have radius at most \(r\). The sum over parts of the number of trees minus one is at most \(4m_t k^{-6}\).
+\end{itemize}
+
+Here is the ball-growing argument for these two properties. Set \(\lambda=k^{-6}\). In the residual unweighted multigraph let \(V_i(S)\) denote the sum of degrees in class \(i\) over vertices of \(S\), and \(V(S)\) its sum over classes. Use \(C_i(S),C(S)\) for corresponding boundary sizes. From an arbitrary vertex, grow a breadth-first ball \(S\) until \[
+ C_i(S)+\lambda C(S)\le 3\beta (V_i(S)+\lambda V(S))
+ \quad\text{for all }i.
+\] Remove the ball as a part and repeat. Isolates stop immediately. Summing over removed parts gives the asserted crossing bound since each vertex is removed once and residual degrees only decrease. For a stopped ball of radius \(R>r\), each of its last \(r\) growth steps multiplied one of the \(s\) augmented volumes by at least \(1+3\beta\), since every boundary edge contributes to the added volume. One class grew this way at least \(r/s\) times. All its other steps were nondecreasing. As \((1+3\beta)^{r/s}\ge e^{2\beta r/s}\ge k^{12}\), the volume at radius \(R-r\) was at most \(2k^{-6}\) times that at radius \(R\). Delete the edges of the breadth-first tree internal to this inner ball. The remaining trees have radius at most \(r\) and the number of deleted edges is at most the inner volume. Balls of radius at most \(r\) need no deletion. Summation gives the tree count. Maintain the volumes and boundaries by scanning the adjacency lists of newly reached vertices, deleting incident edges from the residual graph on removal. This is linear for fixed \(s\).
+
+For each tree with several pinned vertices, partition the tree by simultaneous breadth-first search from its pinned vertices, with consistent tie breaking, and use the resulting subtrees. Each has one pin and diameter at most \(2r\) because it is a connected subtree. Merge the old forest components within each resulting tree by inserting its edges into the forest. Inherit any pin, otherwise choose a representative and pin it if the new component has size at least \(q\). Discharge all edges internal to a partition part, including those between distinct resulting trees. Keep crossing edges active until their next stage, except that age-\(s\) crossing edges are set aside as leftovers.
+
+\textbf{Timing convention.} All endpoint representatives for a discharge are recorded after every merge and pinning decision in that stage. This includes loops set aside before the decomposition. Their endpoints still have one common representative, so they add no dimension to the span below. Singletons or components that did not merge retain their previous representatives.
+
+A forest component after stage \(t\) has resistance diameter at most \(B^{t+1}\). Indeed a path in it traverses at most \(2r\) new edges of resistance at most \(B^t\) and at most \(2r+1\) old components of diameter at most \(B^t\) by induction. The bound also holds when empty stages are skipped. Consequently for every edge of age \(i\) discharged at stage \(t\), each endpoint is at tree resistance distance at most \(B^{i+1}/w_e\) from the representative of its component at discharge.
+
+Let \(M_i=\sum_t m_{ti}\). As \(\sum_t m_t\le sm\), we have \(M_1=m\) and \(M_{i+1}\le aM_i+asm k^{-6}\), with \(M_{s+1}\) denoting the number of leftovers. Hence \(M_i=O(ma^{i-1})\) for \(1\le i\le s+1\).
+
+Extend the final forest to a spanning tree \(T\) by any spanning tree on its quotient, before sampling. Include all leftovers in \(F\). For every discharged edge outside \(T\), independently include it with probability \(p=k^{-4/3}\). This gives the stated edge count.
+
+\subsection{Projected leverage argument}
+
+For analysis only, let \(H\) have the same edges as \(F\), with full weights on \(T\) and the leftovers and weight \(w_e/D_i\) on each sampled edge discharged at age \(i\), where \(D_i=64B^{i+1}\). Thus \(R_F\le R_H\). Work in the effective resistance embedding \(z_u=(L_H^\dagger)^{1/2}\mathbf e_u\).
+
+There is a single subspace \(U\) of dimension \(O(m k^{-6})\) containing all differences between the embedded representatives of endpoints of edges discharged together in a part (using the representatives as they were at discharge). First include the span of all embedded pins. Each new pin claims at least \(q\) vertices that can never be claimed by another pin, so this costs at most \(n/q\) dimensions. In a part covered by \(h\) original trees, use one representative per original tree, choosing a pin if that tree was split. Include the \(h-1\) differences of these representatives from the first one. Any additional representative arising from a split is a pin. This proves the claim by summing \(h-1\) over the parts and stages. The subspace can depend on the sample.
+
+For each sampling candidate \(e=uv\) define \(H_{-e}\) with its own Bernoulli trial forced off. Call it exceptional if \(w_eR_{H_{-e}}(e)>D_i\). This event is independent of its trial. When an exceptional edge is sampled, the rank-one inverse formula on \(\mathbf 1^\perp\) gives \[
+ \|y_e\|^2=\frac{w_e}{D_i}R_H(e)>1/2,
+ \qquad y_e=\sqrt{w_e/D_i}\,(z_u-z_v).
+\] Each endpoint is within scaled Euclidean distance \(1/8\) of its representative by the tree diameter bound. Thus \(\operatorname{dist}(y_e,U)\le1/4\) and \(\|P_U y_e\|^2\ge 1/2-1/16>1/4\). For every outcome, \[
+ \sum_{e\ \mathrm{sampled}} y_e y_e^T\preceq (L_H^\dagger)^{1/2} L_H (L_H^\dagger)^{1/2}\preceq I.
+\] Taking the trace against \(P_U\) bounds the number of sampled exceptional edges by \(4\dim U\). Independence of each trial from its own exceptional event now bounds the expected number of exceptional candidates by \(O(mk^{-6}/p)\).
+
+Every nonexceptional edge discharged at age \(i\) satisfies \(w_eR_F(e)\le D_i\) by monotonicity, including edges already covered by one tree. Tree and leftover edges have stretch at most one. Charging one for every exceptional edge, the expected capped stretch sum is at most \[
+ O(mk^{-6}/p)+k^{-1.9}\left(m+\sum_{i=1}^{s}M_i D_i\right)
+ =O(mk^{-14/3}+mk^{-1.9+2/3}\log^5 k),
+\] since \(B=O(k^{1/3}\log k)\).
+
+\subsection{Implementation}
+
+All bucket operations take linear time under the stated model. Each edge participates in at most \(s\) stages. Only active quotient vertices need to be initialized per stage. For each unpinned component maintain its list of original vertices and each vertex's current component label. In a nontrivial merge, relabel the members of every affected unpinned component. Pinned labels never change, and every relabeling strictly increases the component size until it reaches \(q\). Thus the total relabeling cost is \(O(nq)\), with constant-time component lookup. This avoids an inverse-Ackermann factor. Construct the final spanning tree extension by a single graph traversal on the quotient. None of the resistance embeddings or exceptional events need to be computed.
+
+\clearpage
+\hypertarget{scores}{%
+\section{Estimating the capped scores using an equivariant solver}\label{scores}}
+
+Use the forest, stages, spanning tree \(T\), and backup graph \(F\) of \protect\hyperlink{multigrid}{the backup construction}, with the original conductances. The argument here uses the dyadic bucket implementation. Let \(K=k^{1.9}\), \(p=k^{-4/3}\), \(Q=\lceil k^6\rceil\), and \(D_i=64B^{i+1}\) as in that construction. In particular \(D_{\max}=O(k^{5/3}\log^5 k)\). Ignore self-loops.
+
+Write \(A_F\) for the incidence matrix with rows \(\sqrt{w_f}b_f^T\) and let \(P_F\) project orthogonally onto its column space. All potentials are taken modulo constants. We assume a randomized routine \(X_F(g)\) with independent internal randomness and the following two properties for each fixed graph \(F\).
+
+\begin{itemize}
+\tightlist
+\item
+  For the same random choices, \(X_F(g+A_F z)=X_F(g)+z\) modulo constants.
+\item
+  For any fixed \(g\), \[
+   \sum_{f\in F}\left\|\left(A_F X_F(g)-P_Fg\right)_f\right\|_{L^q}^2
+   \le \delta^2 \|(I-P_F)g\|_2^2,
+   \qquad q\ge 1.1,\quad \delta\le k^{-8}.
+  \]
+\end{itemize}
+
+The second condition uses the randomness of the routine. We can decrease \(q\) to \(1.1\) by monotonicity of norms on a probability space and do so below.
+
+\textbf{Score lemma.} For any integer \(J\ge1\), draw \(2h+1\) independent trials with \(h\ge4J+8\). Each trial draws an independent standard Gaussian \(g\) on the edges of \(F\) and evaluates \(X_F(g)\) with fresh randomness. For every original edge \(e\) let \(\widehat R_e\) be the median of \((b_e^T X_F(g))^2\) across the trials. There is an absolute constant \(C\) such that \[
+ \mathbb E[(R_F(e)/\widehat R_e)^j\mid F]\le C^j\quad(1\le j\le J),
+\] \[
+ \mathbb E\sum_e\min\{1,w_e\widehat R_e/K\}
+ =O(mk^{-1.9+2/3}\log^5 k+mk^{-5/3}\sqrt{\log k}).
+\] The second expectation includes the random backup. The constants are uniform in \(h\). In particular scores \(s_e=\min\{1,k^{-2}+k^{0.04}w_e\widehat R_e/K\}\) have \(\mathbb E\sum_e s_e=o(m/k)\). The corresponding inverse moment bound is \[
+ \mathbb E\left[\mathbf{1}_{s_e<1}\left(\frac{w_eR_F(e)}{K s_e}\right)^j\mid F\right]\le(C k^{-0.04})^j.
+\] These are individual inverse moment bounds. They require no independence among different edges' scores.
+
+Two different properties of the estimator are needed. Underestimation must be unlikely for \textbf{each} edge, even if it is absent from the backup. Equivariance supplies this through an independent Gaussian component. Overestimation matters only for the \textbf{sum} of the capped scores, which determines the work. We prove that estimate using the dimensions of the representative pairs and the total error on the backup.
+
+\subsection{Gaussian shifts and medians}
+
+Condition on \(F\). Put \(x_*=L_F^\dagger A_F^Tg\) and \(Z=X_F(g)-x_*\). Equivariance gives \(Z=X_F((I-P_F)g)\) modulo constants. Thus \(Z\) is independent of \(x_*\), which is centered Gaussian with covariance \(L_F^\dagger\). Define \(a_e=\|b_e^TZ\|_{L^q}\), now including \(g\) and internal randomness. By Jensen's inequality for the exponent \(2/q\ge1\), \[
+ \sum_{f\in F} w_f a_f^2\le\delta^2\mathbb E\|(I-P_F)g\|_2^2
+ =\delta^2(|F|-n+1)\le\delta^2m. \tag{1}
+\] All \(a_e\) are finite by connectivity. Conditionally on \(Z\), an edge observation is a translate of a normal variable of variance \(R_F(e)\). Hence the chance that its square is below \(R_F(e)/t\) is at most \(c_0 t^{-1/2}\) by the maximum Gaussian density. The chance its square exceeds \(t(R_F(e)+a_e^2)\) is at most \(c_1t^{-q/2}\) by the triangle inequality and Markov's inequality. For an event of one-trial probability \(u\), the probability of at least \(h+1\) occurrences is at most \((4u)^{h+1}\) by a union bound. Choosing an absolute \(c_2\) large enough, both ratios \(R_F(e)/\widehat R_e\) and \(\widehat R_e/(R_F(e)+a_e^2)\) have tail at most \((c_2/t)^{(h+1)/2}\) for \(t\ge c_2\). Integrating proves the inverse moments and the upper bound \(\mathbb E[\widehat R_e\mid F]\le C(R_F(e)+a_e^2)\).
+
+By concavity of the cap and the backup bound on \(R_F\), it remains to control \[
+ \sum_e \min\{1,w_e a_e^2/K\}. \tag{2}
+\]
+
+\subsection{Splitting the endpoint paths}
+
+Condition on the entire forest construction up through extension to \(T\), before the independent Bernoulli samples. Edges guaranteed present in \(F\) contribute at most \(\delta^2m/K\) to (2) by (1). For each remaining discharged edge of age \(i\), route its two endpoints along the stage forest to their respective representatives after all merges and pinning in the discharge stage, also for edges set aside as loops. These paths have resistance length at most \(D_i/w_e\).
+
+Refine the representatives separately at every stage, using the following argument only in the proof. In each stage tree rooted at its representative, mark an endpoint occurrence for each edge discharged in this tree at this stage. Process vertices from children to parent. Whenever the number of unassigned occurrences passed to a vertex, including its own, reaches \(Q\), assign all of them to that vertex and pass none further. At the original root assign all remaining occurrences there. This uses at most \(2m/Q\) extra representatives over all stages. Every path to an assigned representative is a prefix of its original path and each tree edge at that stage is used by fewer than \(Q\) such paths.
+
+For an occurrence \(u\) write \(r(u)\) for its assigned representative and \(c_u=\|Z_u-Z_{r(u)}\|_{L^q}\). The representative depends on the stage. A tree edge \(f\) inserted at stage \(t_f\) can reappear in many stages, including inside a permanent pinned component. At stage \(t\) give it the auxiliary resistance \(2^{t-t_f}/w_f\). The diameter bound \(B^{t+1}\) still holds with these resistances. Indeed each old component now has diameter at most \(2B^t\) and each new edge has resistance at most \(B^t\). The new diameter is at most \((6r+2)B^t\le B^{t+1}\). This induction includes empty stages. By the triangle inequality and weighted Cauchy--Schwarz, for an endpoint of an edge \(e\) discharged at age \(i\), \[
+ w_e c_u^2\le w_e\left(\sum_{f\text{ on path}} 2^{t-t_f}/w_f\right)
+ \left(\sum_{f\text{ on path}} 2^{-(t-t_f)}w_f a_f^2\right)
+ \le D_i \sum_{f\text{ on path}}2^{-(t-t_f)}w_f a_f^2.
+\] Geometric summation and (1) now give, over all occurrences, \[
+ \sum_{e=uv} w_e(c_u^2+c_v^2)\le 2QD_{\max}\delta^2 m=:L. \tag{3}
+\] The differences of the refined representatives of discharged pairs span at most \(d=O(mk^{-6})\) dimensions as formal incidence vectors. When a single old tree in a part receives new representatives, connect each new one to its original representative at that stage, adding one direction per new representative. The old representative differences are covered by the original rank argument, namely the global pin space and \(h'-1\) directions in each part with \(h'\) covering trees. This counts permanent pins just once, irrespective of how many stages they participate in.
+
+\subsection{Transferring capped errors to unsampled pairs}
+
+Let \(I\) be the set of Bernoulli sampling candidates, \(\xi_e\) their independent indicators, and \(d_e=\mathbf e_{r(u)}-\mathbf e_{r(v)}\) for \(e=uv\). Every discharged edge outside \(T\) is sampled with probability \(p\), including edges originally discharged inside one tree. Put \(b'_e=\|d_e^TZ\|_{L^q}\). The triangle inequality in both directions and (1), (3) give \[
+ \sum_{e\in I}\xi_e w_e(b'_e)^2\le3(\delta^2 m+L),\qquad
+ \sum_{e\in I}\min\{1,w_e a_e^2/K\}\le3L/K+3\sum_{e\in I}\min\{1,w_e(b'_e)^2/K\}. \tag{4}
+\] To use sampled observations with \(Z\) depending on the sample, define \[
+ \Delta=\sup_{v\in\mathbb R^n,\ \lambda\ge0}
+ \left|\sum_{e\in I}(\xi_e-p)\mathbf{1}\{(w_e/K)^{q/4}|d_e^Tv|>\lambda\}\right|,
+\] where \(v\) is an unrestricted real vector and only \(\lambda\) is constrained to be nonnegative. Then \[
+ \mathbb E\Delta=O(mk^{-3}\sqrt{\log k}). \tag{5}
+\] Indeed when the rank is zero all the indicators vanish. Otherwise the threshold sets are given by signs of at most \(2m\) linear forms in at most \(d+1\) parameters, with equalities resolved by slightly increasing \(\lambda\). Their number is bounded by \(\sum_{j=0}^{d+1}\binom{2m}{j}\) by the hyperplane region bound, which follows by induction since a new hyperplane splits at most the number of regions restricted to it. Its logarithm is \(O(d\log(em/d))\). Each fixed set has centered sum with moment generating function bounded by \(\exp(m t^2/8)\) by Hoeffding's lemma. Taking the maximum over these sets and both signs gives (5).
+
+For completeness the scalar bound controls the \(L^q\) distances even though their probability space depends on \(F\). For \(0<q<2\) the integral \[
+ C_q=\int_0^\infty(2-2\cos t)t^{-1-q}\,dt
+\] is positive and finite. Map a random variable \(Y\) to \((\cos(tY)-1,\sin(tY))\) in the real Hilbert space with product measure \(d\mathbb P\,dt/(C_q t^{1+q})\). By change of variable, the squared distance between the images of two variables is their \(L^q\) distance raised to power \(q\). Fix a gauge for \(Z\) and apply this to all its vertex entries. Project the finite span of the images onto one standard Gaussian vector, obtaining scalar values \(v\) at the vertices. Then \(d_e^T v\) has variance \((b'_e)^q\).
+
+For \(f(t)=\min\{1,|t|^{4/q}\}\), the layer-cake formula and the definition of \(\Delta\) give for each fixed \(v\) \[
+ p\sum_{e\in I} f((w_e/K)^{q/4}d_e^Tv)
+ \le\sum_{e\in I}\xi_e f((w_e/K)^{q/4}d_e^Tv)+\Delta.
+\] Each Gaussian average is within constant factors of \(\min\{1,w_e(b'_e)^2/K\}\). This follows by the finite \(4/q\) moment and the positive probability that an absolute standard normal is at least one. Integrating, then applying (4) and (5), bounds the expectation of (2) by \[
+ O\left(\frac{\delta^2m+L}{pK}+\frac{mk^{-3}\sqrt{\log k}}{p}\right)
+ =O(mk^{-5/3}\sqrt{\log k}).
+\] This completes the proof.
+
+\subsection{Work and recursion size}
+
+Only the backup construction and \(2h+1\) solver calls and scans of all edges are algorithmic. The refinements, embedding, Gaussian projection of that embedding and threshold classes are only for analysis. With dyadic buckets the forest construction takes \(O(mk^6)\) work and the extra scans and Gaussian draws take \(O(hm)\). If the routine eliminates degree-one and degree-two vertices before recursion, the residual graph has at most \(3(|F|-n+1)\) edges by the minimum degree bound, with isolated final vertices discarded. The cycle rank does not increase during elimination. In particular its expected size is \(O(mk^{-4/3})\).
+
+\subsection{Optional implementation using only uniform random variables}
+
+The Gaussian probes in the algorithm can be replaced by sums of three independent uniforms on \([-1,1]\) in each coordinate. These have mean zero, variance one, and density \(f\) with finite \(I=\int_{f>0}(f')^2/f\). Indeed \(f\) is a piecewise quadratic spline, positive on the interior and vanishing quadratically at both ends. Write \(\rho\) for the product density. For any unit vector \(v\), \[
+ \int |\partial_v \rho|\le\sqrt I
+\] by Cauchy--Schwarz, since the independent scores \(f'/f\) have zero mean and variance \(I\). On each line parallel to \(v\) the density is bounded by the integral of its absolute derivative on the line. For edge \(e\) choose \(v=A_F L_F^\dagger b_e/\sqrt{R_F(e)}\). This is a unit vector. For fixed randomness of the solver, \(b_e^T X_F(g+tv)\) is affine in \(t\) with slope \(\sqrt{R_F(e)}\). The portion of any line giving an absolute value below \(u\sqrt{R_F(e)}\) has length at most \(2u\). Integrating over the orthogonal complement gives probability at most \(2u\sqrt I\). This replaces the Gaussian lower-tail argument. For the upper tail use \(L^q\) triangle inequality, the unchanged covariance of \(x_*\), and (1), which requires only the covariance of \(g\). Independence of \(Z\) from \(x_*\) is unnecessary in this version. All Gaussian variables in the Hilbert space argument are purely for analysis.
+
+\clearpage
+\hypertarget{transfer}{%
+\section{Moment transfer under random sampling}\label{transfer}}
+
+All vector spaces below are finite dimensional. Work on the complement of the constants for a connected Laplacian. Write the backup form and the additional edges as \[
+ F=\sum_f b_f b_f^\top\succ0,\qquad G=\sum_e a_e a_e^\top,\qquad
+ \tau_e=a_e^\top F^{-1}a_e.
+\] The rows already include square roots of conductances. Zero rows may be omitted. For a random vector \(Y\), denote by \[
+ N_r(A,Y)=\left(\sum_i(\mathbb E |a_i^\top Y|^r)^{2/r}\right)^{1/2}
+\] the weak moment for the specified row decomposition of \(A=\sum_i a_i a_i^\top\). A conditional variant takes each inner expectation conditionally.
+
+\subsection{Lemma}
+
+Let \(5/4\le q\le 7/4\), \(q<p\le 2\), \(d=p-q\), and let \(h\) be the smallest even integer at least \(256/d\). Suppose, conditionally on auxiliary information \(P\), the weights \(\xi_e\in[0,B]\) are independent with conditional mean one. Define \[
+ S=\sum_e\xi_e a_e a_e^\top,\qquad
+ D=1+\sqrt h\max_e\sqrt{\tau_e}\,\|\xi_e-1\|_{L_h}.
+\] Here \(B\ge1\), the maximum is zero for an empty index set, and the \(L_h\) norm is unconditional. A random vector \(Y\) can depend arbitrarily on \((P,\xi)\). Assume \[
+ N_p(F+S,Y\mid P,\xi)\le M(P,\xi) \quad\text{almost surely},
+ \qquad M_0=\big(\mathbb E M(P,\xi)^2\big)^{1/2}<\infty,
+\] using the rows of \(F\) and \(\sqrt{\xi_e}a_e\). Then \[
+ N_q(G,Y)\le \left(\frac{C B D}{d}\right)^{C/d} M_0
+\] for a universal numerical constant \(C\). In particular the same bound, adjusting the constant, holds for \(F+G\).
+
+For Bernoulli sampling with probabilities \(\pi_e\) known given \(P\), if \(1/\pi_e\le B\) and \(\|\tau_e\mathbf 1_{\{\pi_e<1\}}/\pi_e\|_{L_{h/2}}\le L\), then \(D\le 1+\sqrt{h B L}\). Indeed \(\tau_e |\xi_e-1|^2\le B\tau_e\mathbf 1_{\{\pi_e<1\}}/\pi_e\). No joint independence of the probabilities is needed.
+
+\subsection{Proof}
+
+The problem is that \(Y\) may put most of its error on coordinates omitted by the sample. We compare the sampled and unsampled moments by swapping independent samples, so that the discrepancy becomes a sum with random signs. For a Lipschitz function we can reduce this sum to linear forms. The function \(|x|^q\) has unbounded slope, so we express it as an integral of Lipschitz ramps and change the linear representation with the ramp height \(t\). At high thresholds the representation uses a small amount of the full form \(G\). Its cost involves the very moment being estimated. The decay in \(t\) below makes the coefficient of this moment small enough to move to the left-hand side.
+
+Scale to \(M_0=1\). The zero case follows from positive definiteness of \(F\). Minkowski's inequality in \(\ell_{2/p}\) applied to the vector of conditional \(p\)-th moments for the backup rows gives \[
+ N_p(F,Y)^p\le \mathbb E N_p(F,Y\mid P,\xi)^p
+ \le\mathbb E M(P,\xi)^p\le1.
+\] If \(G\) has no rows the claim follows immediately. Put \(R=N_q(G,Y)^q\), finite since \(F\succ0\) and \(N_p(F,Y)\le1\). For any deterministic weights \(\nu_e>0\) of sum one, put \(x_e=a_e^\top Y/\sqrt{\nu_e}\). First apply Hölder's inequality over the edges conditionally, using \(\|a_e^\top Y\|_{L_q\mid P,\xi}\le\|a_e^\top Y\|_{L_p\mid P,\xi}\). Then apply Hölder's inequality over the outer randomness with exponents \(2/q\) and \(2/(2-q)\). This gives \[
+ \mathbb E\sum_e\nu_e\xi_e |x_e|^q
+ \le \mathbb E\left[M(P,\xi)^q\left(\sum_e \nu_e\xi_e\right)^{1-q/2}\right]
+ \le M_0^q\left(\mathbb E\sum_e\nu_e\xi_e\right)^{1-q/2}
+ \le 1. \tag{1}
+\] The supremum of \(\mathbb E\sum_e\nu_e |x_e|^q\) over these weights is \(R\). More generally, for any deterministic masses \(m_i\ge0\) of sum at most one, \[
+ \mathbb E\sum_{i:m_i>0} m_i
+ \left|\frac{v_i^\top Y}{\sqrt{m_i}}\right|^r
+ \le N_r\left(\sum_i v_i v_i^\top,Y\right)^r
+ \qquad(1\le r\le2). \tag{2}
+\]
+
+Draw a conditionally independent copy \(\xi'\) given \(P\), independent of \(Y\) given \((P,\xi)\). The discrepancy from (1) equals \(\mathbb E\sum_e\nu_e(\xi'_e-\xi_e)|x_e|^q\). Equivalently, draw two independent copies \(u,v\) of the weights given \(P\), then swap each pair by an independent fair sign \(\sigma_e\), giving \(\xi'_e-\xi_e=\sigma_e (u_e-v_e)\). Generate \(Y\) by its conditional law for the resulting \((P,\xi)\). Write \(w_e=u_e-v_e\).
+
+\subsubsection{Contraction with deterministic costs}
+
+Fix functions \(\psi_e\) of Lipschitz constant one, coordinates \(z_e(y)\), and a cost \(J(y)\), all deterministic given \(P,u,v\). Then \[
+ \mathbb E\sum_e\nu_e\sigma_e w_e\psi_e(z_e(Y))
+ \le \mathbb E J(Y)+
+ \mathbb E\sup_y\left\{\sum_e\nu_e\sigma_e w_e z_e(y)-J(y)\right\}. \tag{3}
+\] Indeed, first subtract the cost inside a supremum and then replace one coordinate at a time. For one coordinate, taking separate maximizing arguments for the two signs gives a difference of two function values. Bound it by the absolute difference of the arguments and interchange the two arguments if necessary. Approximate maximizers suffice. The suprema here can equivalently be taken over the finitely many threshold regions, using separability on each region.
+
+\subsubsection{The bounded-slope part}
+
+Use the identity \[
+ |x|^q=q(q-1)\int_0^\infty (|x|-t)_+ t^{q-2}\,dt .
+\] The portion with \(0<t<T\) is \(qT^{q-1}\)-Lipschitz. Express each \(a_e^\top Y=\sum_f H_{ef} b_f^\top Y\) with \(H_{ef}=a_e^\top F^{-1} b_f\), so \(\sum_f H_{ef}^2=\tau_e\). Define \[
+ m_f=\sum_e\nu_e H_{ef}^2/\tau_e,\quad
+ Z_f=b_f^\top Y/\sqrt{m_f},\quad
+ V_f=\frac{1}{\sqrt{m_f}}\sum_e\sigma_e w_e\sqrt{\nu_e}H_{ef}.
+\] Omit indices of zero mass, whose coefficients vanish. The contracted linear process is \(\sum_f m_f V_f Z_f\). Conditional Khintchine followed by Minkowski in \(L_{h/2}\) gives \[
+ \|V_f\|_{L_h}\le C\sqrt h
+ \left(\frac{1}{m_f}\sum_e \nu_e H_{ef}^2\|w_e\|_{L_h}^2\right)^{1/2}\le C D. \tag{4}
+\] Since \(p/(p-1)\le5\), Young's inequality bounds the linear process by \(C D\sum_f m_f |Z_f|^p\) plus a random term uniform in the argument \(y\) of expectation at most \(C D\). Use the former as the cost in (3) and apply (2). The bounded-slope part contributes at most \(C D T^{q-1}\).
+
+\subsubsection{The tail}
+
+Fix \(t\ge T\ge1\) and \(\alpha=t^{-d/8}\). Use the deterministic matrix \(K=F+\alpha G\) to expand each query \[
+ a_e^\top Y=\sum_f H^F_{ef} b_f^\top Y+\sum_j H^G_{ej} a_j^\top Y,
+ \qquad H^F_{ef}=a_e^\top K^{-1} b_f,\quad
+ H^G_{ej}=\alpha a_e^\top K^{-1}a_j.
+\] The squared row lengths are at most \(\tau_e\) and \(\alpha\tau_e\), respectively. Moreover their Euclidean operator norms are at most \(\alpha^{-1/2}\) and one, respectively, by factoring through \(K^{-1/2}\).
+
+For each block use the following parameters.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule()
+\begin{minipage}[b]{\linewidth}\raggedright
+Block
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rows \(v_i\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Exponent \(r\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Factor \(s\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cutoff \(U\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Budget \(W\)
+\end{minipage} \\
+\midrule()
+\endhead
+\(F\) & \(b_f\) & \(p\) & \(1\) & \(t^{1-d/8}\) & \(1\) \\
+\(G\) & \(a_j\) & \(q\) & \(\sqrt\alpha\) & \(t^{1-d/64}\) & \(R\) \\
+\bottomrule()
+\end{longtable}
+
+For a block with transfer matrix \(H\), put \(m_i=\sum_e\nu_e H_{ei}^2/(s^2\tau_e)\), \(Z_i=v_i^\top Y/\sqrt{m_i}\). Define \(V_i\) as in (4) using this block. Then \(\sum_i m_i\le1\), \(\mathbb E\sum_i m_i|Z_i|^r\le W\), and \(\|V_i\|_{L_h}\le C D s\). Retain only coordinates with \(|Z_i|>U\) in each block. Let \(z_e\) be the sum of their contributions divided by \(\sqrt{\nu_e}\), and let \(\ell_e=x_e-z_e\).
+
+\textbf{Retained coordinates.} Apply (3) to \((|z_e|-t)_+\). For each block, the contracted linear process is bounded by \[
+ \sum_i m_i |V_i Z_i|\mathbf{1}_{|Z_i|>U}
+ \le U^{1-r+r/h}\sum_i m_i
+ \left(C D s |Z_i|^r+(C D s)^{1-h}|V_i|^h\right).
+\] This uses \(r(1-1/h)>1\) and Young's inequality. Choose the numerical constant in \(C D s\) at least as large as in (4). The first term provides the cost in (3). Its expectation and the expectation of the second term together are at most \(C D s (1+W) U^{1-r+r/h}\). Multiplying by \(t^{q-1}\), the exponents of \(t\) for the two blocks are \[
+ q-1+(1-d/8)(1-p+p/h)\le-d/2,
+ \qquad q-1-d/16+(1-d/64)(1-q+q/h)\le-d/32.
+\] Thus the retained contribution, multiplied by \(t^{q-1}\), is at most \(C D(1+R)t^{-d/32}\).
+
+\textbf{Discarded coordinates.} From the operator norms and (2), \[
+ \mathbb E\sum_e \nu_e\ell_e^2
+ \le 2\alpha^{-1} t^{(1-d/8)(2-p)}+2R t^{(1-d/64)(2-q)}.
+\] After multiplication by \(t^{q-2}\) this is at most \(2(1+R)t^{-d/256}\). Indeed the first exponent is at most \(-7d/8\) and the second is \(-d(2-q)/64\). For any real \(x,\ell\), \[
+ |(|x|-t)_+-(|x-\ell|-t)_+|
+ \le |\ell|\mathbf{1}_{|x|\ge t/2}+2\ell^2/t.
+\] Cauchy--Schwarz and \(\mathbb E\sum_e\nu_e\mathbf{1}_{|x_e|\ge t/2}\le 2^q R t^{-q}\) therefore bound the error from discarding, after multiplication by \(t^{q-1}\), by \(C B (1+R)t^{-d/512}\). This uses only \(|w_e|\le B\).
+
+Integrating the two bounds against \(q(q-1)\,dt/t\), the tail contributes at most \(C(B+D)(1+R)T^{-d/512}/d\). All integrals are justified by the finite moments and bounded weights. Take \(T=(C'(B+D)/d)^{512/d}\) for a sufficiently large numerical constant so this coefficient is at most \(1/2\). Taking the supremum over \(\nu\) gives \[
+ R\le1+C D T^{q-1}+\tfrac12(1+R).
+\] This proves the lemma.
+
+\subsection{Scope}
+
+The lemma transfers a recursive error of known weak size through the sampling step. It does not by itself prove a small error for an exact solve on the sampled graph. The loss is deliberately allowed to grow as \(\exp(O(d^{-1}\log(BD/d)))\), so a recursion using this result must independently supply sufficient accuracy and account for its cost.
+
+\clearpage
+\hypertarget{sampling}{%
+\section{Accuracy of one sampled solve}\label{sampling}}
+
+Fix the connected graph and its backup subgraph. Write \(A\) for the weighted incidence matrix of the graph, with rows \(a_e^\top=\sqrt{w_e}b_e^\top\). Let \(R\) restrict to the backup edges, \(F=A^\top R^\top R A\), and \(\kappa=k^{1.9}\). All inverses below are taken on the orthogonal complement of the constants. Define \[
+ W=\begin{pmatrix}A\\ \sqrt\kappa R A\end{pmatrix},
+ \qquad H=W^\top W,\qquad P_H=WH^{-1}W^\top.
+\] Use the probabilities \(\pi_e=s_e\) from \protect\hyperlink{scores}{the score lemma}. Conditional on all score data, draw independent Bernoulli variables of means \(\pi_e\) and divide them by \(\pi_e\) to obtain \(\xi_e\). Set \[
+ D_\xi=\operatorname{diag}((\sqrt{\xi_e})_e,I),
+ \qquad W_\xi=D_\xi W,\qquad K_\xi=W_\xi^\top W_\xi,\qquad
+ P_\xi=W_\xi K_\xi^{-1} W_\xi^\top .
+\] Zero rows can be dropped, with the corresponding coordinates set to zero on lifting. All expectations in this section condition on the fixed graph and backup, and include the randomness in the score estimates. We use \(N_r(Y)=(\sum_i\|Y_i\|_{L_r}^2)^{1/2}\). For \(\tau_e=a_e^\top(\kappa F)^{-1}a_e=w_eR_F(e)/\kappa\), the score lemma gives \[
+ \pi_e\ge k^{-2},\qquad
+ \left\|\frac{\tau_e\mathbf{1}_{\{\pi_e<1\}}}{\pi_e}\right\|_{L_j}
+ \le C k^{-0.04}\qquad (1\le j\le J). \tag{1}
+\] The trial count must support the value of \(J\) specified below.
+
+\subsection{Exact solves}
+
+Use either fixed edge data \(z\) on the rows of \(W\), or a fixed zero-sum demand \(b\). Define the exact solutions and scales as follows.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule()
+\begin{minipage}[b]{\linewidth}\raggedright
+Input
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(x\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(x_\xi\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\(s\)
+\end{minipage} \\
+\midrule()
+\endhead
+Edge data & \(H^{-1}W^\top z\) & \(K_\xi^{-1}W_\xi^\top D_\xi z\) & \(\|z-Wx\|_2\) \\
+Demand & \(H^{-1}b\) & \(K_\xi^{-1}b\) & \(\|Wx\|_2\) \\
+\bottomrule()
+\end{longtable}
+
+Write \(Y=x_\xi-x\). For edge data let \(r=z-Wx\), and for a demand let \(r=-Wx\). In both cases the normal equations give \[
+ K_\xi Y=\sum_e (\xi_e-1)a_e r_e .
+\] The sum uses only the first block of \(r\), since the backup weights are fixed. The sign for demands follows from \(b-K_\xi x=(H-K_\xi)x\). Because \(K_\xi\succeq\kappa F\), conditional centering and independence give \[
+ \begin{aligned}
+ N_2(W_\xi Y)^2
+ &\le \mathbb E\left\|\sum_e(\xi_e-1)a_e r_e\right\|_{(\kappa F)^{-1}}^2\\
+ &=\sum_e r_e^2\tau_e\,\mathbb E(\pi_e^{-1}-1)
+ \le C k^{-0.04}s^2.
+ \end{aligned}\tag{2}
+\] The last step uses (1) at \(j=1\). This estimate does not require independence between the scores for different edges.
+
+We also have \[
+ N_1(WY)\le C k^{-0.02}s . \tag{3}
+\] To see this, fix a deterministic nonnegative vector \(c\) on the rows of \(W\) with \(\|c\|_2=1\). Write \[
+ Z=\sup_{\|u\|_{\kappa F}\le1}\sum_e c_e(1-\xi_e)|a_e^\top u|.
+\] Here and below the edge sum uses the first block only. We first prove \[
+ \mathbb E Z^2\le2\sum_e c_e^2\tau_e\mathbb E(\pi_e^{-1}-1).
+ \tag{4}
+\] Draw a second conditionally independent copy \(\xi'\) given the score data. Jensen's inequality for the squared nonnegative supremum allows us to replace \(1-\xi_e\) by \(\xi'_e-\xi_e\) on the right of the definition of \(Z\) when upper bounding its second moment. By swapping the two observations independently at each edge, the differences can be multiplied by independent fair signs without changing their joint distribution. Conditional on the differences before the swaps, sign contraction allows us to replace \(|a_e^\top u|\) by \(a_e^\top u\) in this second moment.
+
+For completeness, expose all signs but one. Let \(B(u)\) denote the other terms, \(v(u)=a_e^\top u\), and \(a=c_e(\xi'_e-\xi_e)\). Put \(P_\pm=\sup_u(B(u)\pm a|v(u)|)\) and \(Q_\pm=\sup_u(B(u)\pm av(u))\), on the same unit ball. All four suprema are nonnegative by testing zero. The two pairs have equal maxima because the maximum over the two signs at any fixed \(u\) is \(B(u)+|a v(u)|\). Also \[
+ P_++P_-\le \sup_{u,u'}\{B(u)+B(u')+|a|\,|v(u)-v(u')|\}
+ =Q_++Q_-.
+\] Thus \(P_+^2+P_-^2\le Q_+^2+Q_-^2\). Iterating proves the contraction. The resulting linear supremum squared is \(\|\sum_e\sigma_e c_e(\xi'_e-\xi_e)a_e\|_{(\kappa F)^{-1}}^2\). Averaging the signs and then the weights proves (4).
+
+By homogeneity and Cauchy--Schwarz, \[
+ \begin{aligned}
+ \mathbb E\langle c,|WY|\rangle
+ &\le \mathbb E\langle D_\xi c, |W_\xi Y|\rangle
+    +\mathbb E[Z\|Y\|_{\kappa F}]\\
+ &\le \big(1+\|Z\|_{L_2}\big) N_2(W_\xi Y).
+ \end{aligned}
+\] Indeed \(\mathbb E\|D_\xi c\|_2^2=1\) and \(\|Y\|_{\kappa F}\le\|W_\xi Y\|_2\) pointwise. Taking the supremum over \(c\), and using (1), (2) and (4), proves (3).
+
+\subsection{Recursive accuracy}
+
+At depth \(\ell\ge0\), put \[
+ q_\ell=\tfrac74-\frac1{2(\ell+1)},\qquad q=q_\ell,\qquad
+ p=q_{\ell+1},\qquad d_\ell=p-q=\frac1{2(\ell+1)(\ell+2)} .
+\] Let \(h\) be the smallest even integer at least \(256/d_\ell\). Use (1) with \(J\ge h/2\). Apply \protect\hyperlink{transfer}{the transfer lemma} with backup form \(\kappa F\), additional form \(A^\top A\), and \(B=k^2\). Its moment parameter satisfies \(D\le1+\sqrt{C h k^2 k^{-0.04}}\). Consequently, for a sufficiently large absolute constant \(C_0\) the lemma gives \[
+ N_q(WY')\le M_\ell
+ \left(\mathbb E\,N_p(W_\xi Y'\mid\text{score data},\xi)^2\right)^{1/2},
+ \qquad M_\ell=\left(\frac{C_0 k}{d_\ell}\right)^{C_0/d_\ell}. \tag{5}
+\] This holds for any random \(Y'\), including one depending on the sample. In particular (2) implies \(N_q(W(x_\xi-x))\le M_\ell s\) for sufficiently large \(k\). We have used no conditioning on sample size.
+
+Let \(\delta=k^{-10}/M_\ell\). Suppose the recursive edge-data oracle \(h_\xi\), using fresh randomness, is equivariant under shifts by \(W_\xi v\) and satisfies, conditionally on the sampled graph, for every fixed \(g\), \[
+ N_p(W_\xi h_\xi(g)-P_\xi g)\le\delta\|(I-P_\xi)g\|_2.
+\] For demands, suppose a fresh recursive flow oracle \(J_\xi(b)\) satisfies \(W_\xi^\top J_\xi(b)=b\) pathwise and \(N_2(J_\xi(b)-W_\xi K_\xi^{-1}b)\le\delta\|W_\xi K_\xi^{-1}b\|_2\). These child guarantees only concern the sampled graph.
+
+\begin{itemize}
+\tightlist
+\item
+  For edge data, return the single potential \(u(z)=h_\xi(D_\xi z)\). Its conditional \(N_p\) error relative to \(x_\xi\), measured on \(W_\xi\), is at most \(\delta\|(I-P_\xi)D_\xi z\|_2\le\delta\|D_\xi(z-Wx)\|_2\). The root mean square of this bound is at most \(\delta s\). Equivariance gives \(u(z+Wv)=u(z)+v\) modulo constants for the same random choices.
+\item
+  For a demand form \(u_b=h_\xi(J_\xi(b))\), using independent oracle randomness. Feasibility gives \(P_\xi J_\xi(b)=W_\xi x_\xi\). The conditional \(N_p\) error relative to \(x_\xi\), measured on \(W_\xi\), is at most \(\delta^2\|W_\xi x_\xi\|_2\). Indeed, for each coordinate the \(L_p\) norm over the flow randomness of the conditional \(L_p\) norm is bounded by its \(L_2\) norm. Squaring and summing then uses the flow guarantee. By (2) and \(\mathbb E\|W_\xi x\|_2^2=s^2\), the root mean square of this bound is at most \(2\delta^2 s\) for sufficiently large \(k\).
+\end{itemize}
+
+Thus (5), applied to the error of either approximate child solution relative to \(x_\xi\), gives \[
+ N_q(W(u-x_\xi))\le2k^{-10}s, \tag{6}
+\] where \(u\) denotes \(u(z)\) or \(u_b\) as appropriate. In particular \(N_q(W(u(z)-x))\le 2M_\ell s\). Combining (6) with (3) and monotonicity of norms on a probability space gives \[
+ N_1(W(u-x))\le (C k^{-0.02}+2k^{-10})s.
+\]
+
+\subsection{Median edge estimates}
+
+For edge data define \(D_H(z)\) to be the coordinatewise median of five independent copies of \(W u(z)\). For demands define \(V_H(b)\) analogously from \(W u_b\). The backup is fixed across the five copies. Repeat the score estimates, Bernoulli sampling and child calls independently in each copy. If a scalar error has \(L_1\) norm \(a\), the probability that the absolute median error is greater than \(t>0\) is at most \(\min(1,10(a/t)^3)\) by a union bound over triples. Integrating \(2t\) times the tail using the split at \(2a\) gives squared \(L_2\) norm at most \(14a^2\), also valid for \(a=0\). Hence for a sufficiently large absolute \(k\), uniformly in \(\ell\), \[
+ N_2(D_H(z)-P_H z)\le s/100,\qquad
+ N_2(V_H(b)-WH^{-1}b)\le s/100
+\] with the respective scales from the table. The edge-data estimate is equivariant under \(z\mapsto z+Wv\), in the sense that \(D_H(z)\) shifts by \(Wv\). The median vectors need not be gradients. The single call \(u(z)\) supplies an actual potential with the larger \(N_q\) guarantee above.
+
+\clearpage
+\hypertarget{acceleration}{%
+\section{Accelerating the two solvers}\label{acceleration}}
+
+Let \(A\) be the weighted incidence matrix of the connected graph \(G\), with rows \(\sqrt{w_e}b_e^T\). Flows are normalized by dividing physical currents by \(\sqrt{w_e}\). Let \(P\) denote the orthogonal projector onto \(\operatorname{im}A\) and \(Q=I-P\). All potentials are taken modulo constants. For zero-sum \(b\) write \(f_b=A(A^TA)^\dagger b\). For a random vector \(Y\) write \[
+  N_q(Y)=\left(\sum_i (\mathbb E |Y_i|^q)^{2/q}\right)^{1/2}.
+\] In this section \(5/4\le q\le 7/4\).
+
+\subsection{Oracles and claim}
+
+Take a subgraph \(F\subseteq G\) with unchanged edge weights and restriction matrix \(R\). The same proof allows any \(R\) with \(\|R\|\le1\) if the indicated operators can be applied efficiently. For \(\kappa\ge0\) put \[
+ K=1+\kappa,\quad Sx=(x,\sqrt\kappa Rx),\quad Ux=(x,0),\quad
+ W=SA,\qquad P_H=W(W^TW)^\dagger W^T.
+\] Thus \(H=G+\kappa F\) uses separate copies of the edges. Suppose fresh independent oracle calls on \(H\) have the following guarantees.
+
+\begin{itemize}
+\tightlist
+\item
+  The potential oracle \(h\) obeys \(h(w+Wu)=h(w)+u\) pathwise and \(N_q(Wh(w)-P_Hw)\le d\|(I-P_H)w\|_2\).
+\item
+  For every zero-sum \(b\), the flow oracle \(J\) obeys \(W^TJ(b)=b\) pathwise and \(N_2(J(b))\le 2\|W(W^TW)^\dagger b\|_2\). In particular, a relative \(L^2\) error at most one suffices.
+\end{itemize}
+
+For \(0<\varepsilon\le1\), set \(\eta=\varepsilon/(6K)\) and require \(d\le \eta/(400 K^3)\). We obtain both a potential oracle and a flow oracle on \(G\), each using \(O(\sqrt K\log(2K/\varepsilon))\) calls to \(h\), at most two calls to \(J\), and \(O(m)\) work per call. Their guarantees are \[
+ h_G(z+Au)=h_G(z)+u,\qquad
+ N_q(Ah_G(z)-Pz)\le\varepsilon\|Qz\|_2,
+\] \[
+ A^TJ_G(b)=b,\qquad N_2(J_G(b)-f_b)\le\varepsilon\|f_b\|_2.
+\] In particular \(\varepsilon=1/100\) and \(\kappa=k^{1.9}\) require \(O(k^{0.95}\log(2k))\) potential calls with inverse polynomial tolerance in \(k\).
+
+\subsection{A strong estimate on edges}
+
+Let \(M(w)\) be the coordinatewise median of five independent copies of \(U^TWh(w)\). For any coordinate error of \(L^q\) norm \(s\), the median's tail above \(t>0\) in absolute value is at most \(\min(1,10(s/t)^{3q})\), by a union bound over triples. Integrating \(2t\) times this bound, split at \(2s\), gives squared \(L^2\) norm at most \(16s^2\) (zero if \(s=0\)). Consequently \[
+ N_2(M(w)-U^TP_Hw)\le 4d\|(I-P_H)w\|_2.
+\] Also \(M(w+Wu)=M(w)+Au\) exactly. We do not require that \(M\) return a gradient.
+
+For input edge data \(z\) set \[
+ g_{-1}=g_0=z,\qquad \beta=\frac{\sqrt K-1}{\sqrt K+1},\qquad
+ T=\left\lceil 2+2\sqrt K\log(16K/\eta)\right\rceil.
+\] For \(t=0,\ldots,T-1\) compute \[
+ v_t=(1+\beta)g_t-\beta g_{t-1},\qquad
+ w_t=Uz+(S-U)v_t,\qquad g_{t+1}=M(w_t).
+\] All oracle randomness is fresh at every step. Under \(z\mapsto z+Au\), \(w_t\) shifts by \(Wu\) and \(g_t\) by \(Au\), inductively. We claim \[
+ N_2(g_T-Pz)\le\eta\|Qz\|_2. \tag{1}
+\]
+
+\subsubsection{Proof of the estimate}
+
+Write \(x=Pz\), \(c=\|Qz\|_2\), \(e_t=g_t-x\), and \(\xi_t=g_{t+1}-U^TP_Hw_t\). The identity \(W^TUQz=0\) and \(Sx\in\operatorname{im}W\) give \[
+ e_{t+1}=L((1+\beta)e_t-\beta e_{t-1})+\xi_t,\qquad
+ L=U^TP_H(S-U).
+\] Here \(\operatorname{im}L\subseteq\operatorname{im} A\) and \(\|L\|\le\sqrt K\). On \(\operatorname{im} A\), \(L=I-A(W^TW)^\dagger A^T\) is self-adjoint with spectrum in \([0,1-1/K]\), because \(A^TA\preceq W^TW\preceq K A^TA\) with common kernel. By the median bound conditional on the past, then Minkowski, \[
+ N_2(\xi_t)\le 4d\left(c+\sqrt K(2N_2(e_t)+N_2(e_{t-1}))\right). \tag{2}
+\]
+
+The gradient part \(p_t=Pe_t\) starts at \(p_{-1}=p_0=0\) and follows the same second-order recurrence on \(\operatorname{im} A\) with forcing \[
+ r_t=P\xi_t+L((1+\beta)Qe_t-\beta Qe_{t-1}).
+\] Since \(Qe_j=Q\xi_{j-1}\) for \(j\ge1\) and \(Qe_{-1}=Qe_0=Qz\), if all noise terms up through step \(t\) have \(N_2\) norm at most \(a c\), then \[
+ N_2(r_j)\le (4\sqrt K a + \sqrt K\,\mathbf{1}_{j\in\{0,1\}}) c
+ \qquad(0\le j\le t).
+\]
+
+Put \(\rho=1-1/\sqrt K\). In an eigendirection of eigenvalue \(\mu\), the characteristic polynomial is \(r^2-(1+\beta)\mu r+\beta\mu\). Since \(4\beta/(1+\beta)^2=1-1/K\), both roots \(r_1,r_2\) have modulus \(\sqrt{\beta\mu}\le\rho\). The transfer coefficient at lag \(j\) following an impulse is \(\sum_{i=0}^j r_1^i r_2^{j-i}\), also valid at a repeated root. Thus its operator norm on gradients is at most \(D_j=(j+1)\rho^j\), with \(D_0=1\), \(D_{-1}=0\). In particular \(\sum_{j\ge0}D_j=K\) and \(D_j\le\sqrt K\) by comparison to the partial geometric sum. For every \(t\ge1\) with the noise bound through step \(t-1\), summing the impulse responses and adding the cycle error yields \[
+ N_2(e_t)\le \left(\sqrt K(D_{t-1}+D_{t-2})+5 K^{3/2} a\right)c. \tag{3}
+\]
+
+Choose \(a=\eta/(10 K^{3/2})\). The bound (3) gives \(N_2(e_t)\le 3K c\), which holds for the two initial indices as well. Conversely this latter bound gives \(N_2(\xi_t)\le40d K^{3/2}c\le a c\) by (2). Induction proves (3) throughout, including \(c=0\). For \(t\ge2\), \[
+ \sqrt K(D_{t-1}+D_{t-2})\le 2\sqrt K t\exp(-(t-2)/\sqrt K)
+ \le 8K\exp(-(t-2)/(2\sqrt K)).
+\] At \(t=T\) this is at most \(\eta/2\). This proves (1).
+
+\subsection{Returning a potential or a feasible flow}
+
+For potentials return \(h_G(z)=h(Sg_T)\) with fresh randomness. It is equivariant. Conditional on \(g_T\), the \(N_q\) oracle error is at most \(d\|S(g_T-x)\|_2\), because \(Sx\) is a gradient. To average this inequality over \(g_T\), use \(\ell_2(L^q)\le L^2(\ell_2(L^q_{\rm fresh}))\) when the outer \(L^2\) is over the past, by scalar \(L^q\le L^2\) applied to each conditional norm. The deterministic projection error satisfies \(\|U^TP_H Sg_T-x\|_2\le\sqrt K\|g_T-x\|_2\). Hence \[
+ N_q(Ah_G(z)-x)\le (1+d)\sqrt K\,\eta c\le\varepsilon c.
+\]
+
+For flows, form \(z=S^TJ(b)\). It is feasible and \(N_2(z)\le2\sqrt K\|f_b\|_2\) because \(Uf_b\) is a feasible flow on \(H\). Thus \(Pz=f_b\). Apply (1) conditionally on \(z\), then return \[
+ J_G(b)=g_T+S^TJ(b-A^Tg_T).
+\] This is feasible identically. Given \(g_T\), the residual has feasible flow \(U(f_b-g_T)\) on \(H\). The fresh completion consequently contributes at most \(2\sqrt K N_2(g_T-f_b)\) in \(N_2\) norm. The total error is at most \[
+ (1+2\sqrt K)\eta N_2(Qz)\le6K\eta\|f_b\|_2=\varepsilon\|f_b\|_2.
+\]
+
+\clearpage
+\hypertarget{comparison}{%
+\section{Arbitrary conductances without global sorting}\label{comparison}}
+
+This version of \protect\hyperlink{multigrid}{the backup construction} uses exact real arithmetic and comparisons on the weights. It avoids sorting the edge weights and has polynomial dependence on \(k\). It also supports \protect\hyperlink{scores}{the score estimates}. No logarithm or floor of an input weight is needed. The work bound for the forest is \(O(m k^{24})\) with constants independent of the weight ratio. The resulting bounds are \[
+ \mathbb E|F\setminus T|=O(mk^{-4/3}),\qquad
+ \mathbb E\sum_e\min\{1,w_e R_F(e)/k^{1.9}\}
+ =O(mk^{-1.9+2/3}\log^{20}k+mk^{-14/3}).
+\] For \(\widehat R_e\) the right side has one more term \(O(mk^{-5/3}\sqrt{\log k})\). The score inverse moment estimates are unchanged. The proof uses the same \(\delta\le k^{-8}\) as the score lemma, so \(\delta\le k^{-30}\) also suffices.
+
+\subsection{Modified forest rules}
+
+Take \(s=19\), \(Q=\lceil k^6\rceil\), \(a=k^{-1/3}\), \(\beta=a/6\), \(r=\lceil6s\log(k)/\beta\rceil\), and choose \(B\) to be a power of two in \([16r,32r)\). Write \(\rho_e=1/w_e\). Initially pin vertices of degree at least \(Q\), pin components when their size reaches \(Q\), and treat each active incidence in a pinned component as a private pinned leaf in the quotient. A pin keeps its original representative permanently. At a group of events run the same decomposition with the \(s\) age classes. Defer loops inside one unpinned component for discharge at the end of the group. Split covering trees with several pinned leaves as in the backup, merge the resulting subtrees, and identify copies of each pin. In each group add two pinning rules after merging.
+
+\begin{itemize}
+\tightlist
+\item
+  In every part with at least two original covering trees, pin all resulting components there.
+\item
+  For every edge crossing parts at its last age \(s\), pin the components containing its two endpoints and put the edge aside as a leftover.
+\end{itemize}
+
+As in the stage construction, record all representatives, including those for deferred loops, after all merges and pinning decisions in the group. A component that is merely pinned keeps its existing representative.
+
+The age count proof with \(m_t\) denoting active edges of group \(t\) gives \(M_i=O(ma^{i-1})\). For a part with \(h\ge2\) covering trees use \(h\le 2(h-1)\) to count how many new pins its trees can create. The total over such parts is bounded by twice the sum of \(h-1\). It is \(O(mk^{-6})\) over all groups. Splitting a tree makes only components already containing pins. There are \(O(mk^{-19/3})\) leftovers. Thus the number of permanent pins, including the initial and size-triggered pins, is \(O(mk^{-6})\).
+
+These rules have the following consequence. Once an edge is discharged or becomes a leftover, its endpoints either lie in one unpinned component or both lie in pinned components. This property persists. Indeed an edge discharged within a part with one covering tree has both endpoints together unless the tree was split, in which case both are pinned. The new rules cover the other cases.
+
+\subsection{Constructing consistent local scales}
+
+Set \(D=s+Q+6\). Build an auxiliary graph whose vertices are the original edges. For each endpoint of an edge \(e\) and every \(j=0,\ldots,D\), search from the endpoint using edges of resistance at most \(\theta=\rho_e B^{-j}\). Stop and discard this search if the visited component reaches \(Q\) vertices or meets any initially pinned vertex. For a completed search, link \(e\) to every edge incident to this component whose resistance ratio with \(\rho_e\) is at most \(B^D\) in both directions. Each search examines \(O(Q^2)\) incidences, since all vertices examined before stopping have degree less than \(Q\).
+
+For each connected component of the auxiliary graph choose one resistance \(R\) as anchor and round every resistance there to the unique \(U_e\in R B^{\mathbb Z}\) with \(U_e/B<\rho_e\le U_e\). A traversal computes each new value from a neighbor's rounded value in \(O(D+1)\) multiplications or divisions and comparisons. Also store the integer offset of each rounded value from the anchor. It is bounded in absolute value by \((D+1)\) times the number of edges in this auxiliary component, where the count refers to original edges represented by its vertices.
+
+Make potential events \((e,i)\) with thresholds \(h(e,i)=U_e B^{i-1}\), \(1\le i\le s\). Within each auxiliary component, put all events with equal thresholds into one group by their integer offsets. This can be done by direct indexing, using \(O(m(D+s))\) total space and time. Each edge is initially active at age one, and its later events are ignored if it was previously discharged. All potential events remain in the schedule even when ignored.
+
+\subsection{Scheduling without a global sort}
+
+For analysis one could process groups in increasing threshold order. The following implementation gives an equivalent order.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Maintain directed precedence arcs on groups. Initially order all events of each edge by increasing threshold. At each initially unpinned vertex compare all pairs of its incident events and add an arc from the lower to the higher threshold whenever unequal.
+\item
+  Process any remaining group with no incoming arc. Whenever a merge creates an unpinned component, compare all pairs of its remaining incident events and add arcs by the same rule. Use counts of incoming arcs and a queue of groups with count zero, checking the count again when removing a group. Old arcs between unprocessed groups can stay even after pinning.
+\item
+  Remove the processed group and its outgoing arcs. Repeat until no group remains. Every arc strictly increases threshold, so a ready group always exists in a nonempty schedule.
+\end{enumerate}
+
+To verify equivalence, consider any adjacent inversion, with the higher group first. It cannot share an old unpinned component with the lower group, since the incident event pairs in that component already had precedence arcs. This applies even to events that would be ignored. The two groups cannot be successive ages on a common edge either. Their updates therefore commute. Incidences in old pinned components use private leaves, and attachments keep the old pin unchanged. In a swap, the previously lower group is ready even before the higher one, since a direct arc between the groups would contradict their thresholds. It creates no new incoming arc to the higher group, because all new unpinned components consist only of old unpinned components touched by the lower group. Comparisons generated by the higher group are unaffected by the swap for the same reason. Thus the swapped order is legal and has the same result. Repetition gives a nondecreasing threshold order. Choices internal to a group can be fixed by its input labels, so this argument does not depend on tie-breaking between groups of equal threshold.
+
+An unpinned component has fewer than \(Q\) vertices of original degree less than \(Q\). Comparing all incident event pairs costs \(O(s^2Q^4)\) per newly formed unpinned component. There are \(O(m)\) nontrivial merges. Counting duplicate arcs and their removals individually is sufficient. The search construction costs \(O(m D Q^2)\) and even charging \(O(D+1)\) per auxiliary link stays within \(O(mQ^4)\). Components use the list and permanent-label implementation in the backup proof. These bounds establish the stated work estimate.
+
+\subsection{Why consecutive relevant thresholds are separated}
+
+Analyze the sorted order just established. A group is relevant to a vertex \(v\) when its old component is unpinned and some active edge of the group is incident to that component. This includes a group that leaves the component unchanged.
+
+\textbf{Separation claim.} At any active incidence with endpoint \(v\) and threshold \(h\), every earlier group relevant to \(v\) had threshold at most \(h/B\).
+
+Suppose a previous relevant group had threshold \(h'\in(h/B,h]\). Let \(e\) be the current edge, and let \(f\) be an active edge at \(h'\) incident to the previous unpinned component of \(v\). Both \(\rho_e,\rho_f\) lie in \((h/B^{s+1},h]\). There is a path of fewer than \(Q\) edges in that old unpinned component from \(v\) to an endpoint of \(f\). Every path edge has resistance at most \(h\), because it was inserted by an earlier event. The path may be empty.
+
+All edges with \(\rho_g\le h B^{-(s+3)}\) had their last potential threshold \(U_gB^{s-1}<h/B\) and therefore were discharged or made leftovers before \(h'\). By the pinning consequence, every component of these very light resistance edges meeting the old unpinned component is contained in it. In particular such a component has size less than \(Q\) and contains no initially pinned vertex.
+
+Choose an integer \(\ell\) from \(s+3\) through \(s+Q+4\) so that no path-edge resistance lies in \((\lambda/B,\lambda]\) for \(\lambda=hB^{-\ell}\). Such a choice exists by the number of path edges. In the sequence consisting of \(e\), the path, and \(f\), retain only edges with resistance greater than \(\lambda\), including both ends. Two consecutive retained edges are joined by a possibly empty path of edges with resistance at most \(\lambda/B\). For the first retained edge of the pair, of resistance \(\rho\), one of the searched thresholds \(\rho B^{-j}\) lies in \([\lambda/B,\lambda]\) since \(\lambda<\rho\le h\) and \(j\le D\) suffices. That search from the incident endpoint completes by the preceding paragraph and reaches the second retained edge. Their resistance ratio is at most \(B^D\). The auxiliary graph therefore links each consecutive pair, so \(e\) and \(f\) share an anchor. Their thresholds are powers of \(B\) times this anchor, and the assumed ratio forces equality. Equal thresholds with that anchor belong to one group, contradicting the earlier group. This proves the separation claim.
+
+\subsection{Distances and the score argument}
+
+For analysis group the numerical thresholds into bands \([B^t,B^{t+1})\) for integers \(t\). Give an inserted tree edge of band \(t_f\) the auxiliary resistance \(2^{t-t_f}/w_f\) in band \(t\). At a threshold \(h\) in band \(t\), each incident old unpinned component has auxiliary diameter at most \(4h\). Each incident pinned endpoint has auxiliary distance at most \(4h\) to its pin.
+
+The inductive conclusion at threshold \(h\) is that a newly merged unpinned component has diameter at most \(Bh\), and a newly pinned or attached vertex has distance at most \(Bh\) to its pin. Untouched singletons satisfy the initial bound. For an incident old unpinned component consider its last nontrivial merge, and for an incident pinned endpoint consider the group when it joined its permanent pin. The latter path is never changed thereafter. The earlier threshold \(h_0\) is at most \(h/B\) by separation. The auxiliary resistances have grown by at most \(2(h/h_0)^{\log_B 2}\) since then, so the prior bound becomes at most \[
+ 2(h/h_0)^{\log_B 2} B h_0\le4h.
+\] Each covering subtree has at most \(2r\) new edges on any path, each of resistance at most \(h\). Traversing at most \(2r+1\) old components, including an endpoint-to-pin path if applicable, costs at most \((10r+4)h\le Bh\). This proves the induction. In particular for each age-\(i\) endpoint the original and auxiliary paths to its representative at discharge have length at most \(Bh\le B^{i+1}/w_e\).
+
+By separation, a component that is unpinned after participating in a group cannot participate again in that band. Pinned representatives remain fixed. Thus the paths to representatives used at discharge are also paths to the same representatives in the forest at the end of the band. Perform the postorder splitting of the score proof once per band, using all endpoint occurrences in it. The auxiliary path bound continues to hold since the paths have not changed. The estimate (3) in that proof follows with the same geometric summation over integer bands. The projection and rank proofs use one global pin span and the same count of covering trees per group.
+
+Finally \(D_{\max}=64B^{20}=O(k^{20/3}\log^{20}k)\). The local score error term divided by \(m\) is bounded by \[
+ O(QD_{\max}\delta^2/(p k^{1.9}))=O(k^{-3.9}\log^{20}k)
+\] for \(\delta\le k^{-8}\). Also \(\sum_{i=1}^{19}M_i D_i=O(mk^{2/3}\log^{20}k)\), which yields the stated scores and backup bounds.
+
+\end{document}

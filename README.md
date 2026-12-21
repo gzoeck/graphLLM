@@ -40,6 +40,7 @@ For **directed maximum flow with arbitrary nonnegative real capacities**, [Secti
 | [J.2 · Exact BFS and signed-integer SSSP](parallel-reachability/sssp/README.md) | **$O(n^{1/2-1/215})$ depth** with high probability and $(m+n)2^{O(\sqrt{\log n})}$ work on every run for polynomially bounded signed integer weights. |
 | [K · Strongly polynomial maximum flow](strongly-polynomial-max-flow/README.md) | Exact directed maximum flow and a minimum cut in **$m^{1+o(1)}$ deterministic time** for arbitrary finite nonnegative real capacities. |
 | [L · Exact parallel maximum flow and minimum cut](parallel-max-flow/README.md) | **$\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth** jointly with high probability at every density, for polynomially bounded nonnegative integer capacities and an absolute constant $\varepsilon>0$. |
+| [M · Electrical flow](electrical-flow/README.md) | **Expected linear time at fixed accuracy.** The flow meets demand exactly and has expected energy at most $1+\varepsilon$ times the minimum. |
 
 Unless a statement specifies otherwise, $n$ counts vertices and $m$ counts edges or arcs. Work counts all operations, and depth measures the longest chain of dependent operations. The notation $\widetilde{O}$ suppresses polylogarithmic factors specified in each result. A bound of $m^{1+o(1)}$ allows subpolynomial overhead.
 
@@ -252,15 +253,22 @@ Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
 
 **Prior work.** [Van den Brand, Gholizadeh, Jiang and de Vos, Theorem 1.2](https://arxiv.org/pdf/2503.13274v3#page=4) give $\widetilde{O}(m+n^{3/2})$ work and $\widetilde{O}(\sqrt n)$ depth for minimum-cost maximum flow, which includes maximum flow by setting all costs to zero. [Section A.1](exact-min-cost-flow/anchored-ipm/README.md) claims near-linear work at every density with the same square-root depth bound. Section L improves the depth exponent for maximum flow and minimum cut. The minimum-cost flow bound remains unchanged.
 
+## [M · Electrical flow in expected linear time for fixed accuracy](electrical-flow/README.md)
+
+[Theorem 1](electrical-flow/electrical-flow.pdf#page=1) · [Proof](electrical-flow/electrical-flow.pdf#page=5) · [PDF](electrical-flow/electrical-flow.pdf) · [TeX source](electrical-flow/electrical-flow.tex) · [Prompting screenshots](electrical-flow/README.md#prompting)
+
+With **one-shot prompting**, we obtained a candidate reproduction of [Trevor Vaughn’s electrical flow result](https://github.com/t-vaughn/algos_research). On a connected undirected graph with positive conductances, the proposed solver meets any zero-sum demand exactly. Its expected energy is at most $1+\varepsilon$ times the minimum. Including preprocessing, the **expected running time is $O(m\log(2/\varepsilon))$** for $0<\varepsilon<1$ in the exact real-arithmetic model.
+
 ## Results by date added
 
 ### December 21, 2026
 
-[Wuwei Yuan](https://ywwywwyww.github.io/) contributed all three results. Astra 6.3 obtained each in one shot.
+[Wuwei Yuan](https://ywwywwyww.github.io/) contributed L, J.1 and J.2. Astra 6.3 obtained each of these three results in one shot.
 
 - [L · Exact parallel maximum flow and minimum cut](parallel-max-flow/README.md) achieves **near-linear work and sub-square-root depth** at every graph density for polynomially bounded integer capacities.
 - [J.1 · Parallel directed reachability](parallel-reachability/reachability/README.md) improves the [December 18 depth bound](parallel-reachability/archive/2026-12-18/README.md) from $O(n^{1/2-10^{-6}})$ to $n^{0.492+o(1)}$ with the same almost-linear work bound.
 - [J.2 · Exact parallel BFS and signed-integer SSSP](parallel-reachability/sssp/README.md) achieves $O(n^{1/2-1/215})$ depth with high probability at every graph density.
+- [M · Electrical flow in expected linear time for fixed accuracy](electrical-flow/README.md)
 
 ### December 19, 2026
 
