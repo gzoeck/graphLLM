@@ -33,10 +33,12 @@ The table compares exact directed maximum flow for polynomially bounded integer 
 
 When $m=\Theta(n)$, the first work bound is $\widetilde{O}(n^{3/2})$ and the proposed bound is $\widetilde{O}(n)$. When $m=\Theta(n^2)$, all three work bounds are $\widetilde{O}(n^2)$. Section L saves a fixed power of $n$ in depth in both cases. This improvement applies to maximum flow and minimum cut. [Section A](../exact-min-cost-flow/README.md) covers the more general minimum-cost problem.
 
-- **Sequential exact flow.** [Wice, Theorem 2.1](https://arxiv.org/pdf/2612.21496#page=2) gives near-linear expected sequential time for integral maximum flow and minimum cut with polynomially bounded capacities. [Section 2](main.pdf#page=9) explains how the parallel algorithm uses return arcs, capacity splitting and tree coordinates from that approach.
+- **Sequential exact flow.** [Wice, Theorem 2.1 in the first version](https://arxiv.org/pdf/2612.21496v1#page=2) gives near-linear expected sequential time for integral maximum flow and minimum cut with polynomially bounded capacities. [Section 2](main.pdf#page=9) explains how the parallel algorithm uses return arcs, capacity splitting and tree coordinates from that approach. The revised paper gives the maximum-flow bound in [Corollary 5.1](https://arxiv.org/pdf/2612.21496v2#page=20).
 - **Parallel reductions.** [Haeupler, Jiang and Saranurak, Lemma 4.18](https://arxiv.org/pdf/2604.04752#page=22) reduce exact directed maximum flow to an approximate flow and cut oracle on directed acyclic graphs. The resulting work and depth depend on the oracle.
 - **Approximate undirected flow.** [Grunau, Kyng and Zuzic, Theorem 1.1](https://arxiv.org/pdf/2511.06581#page=3) give $\widetilde{O}(m/\delta)$ work and $\widetilde{O}(1/\delta)$ depth for a $(1+\delta)$-approximation on undirected graphs.
 - **Real capacities.** [Karczmarz and Pilarski, Theorem 1.1](https://drops.dagstuhl.de/storage/00lipics/lipics-vol388-esa2026/html/LIPIcs.ESA.2026.147/LIPIcs.ESA.2026.147.html) give a strongly polynomial parallel algorithm with $\widetilde{O}(mn)$ work and $\widetilde{O}(m+n)$ depth for finite real capacities. [Section K](../strongly-polynomial-max-flow/README.md) gives a separate sequential claim for real capacities.
+
+**Related results.** [Section M](../deterministic-max-flow/README.md) gives a deterministic sequential algorithm for the same integer-capacity problem in $O((m+n)\log^{O(1)}n)$ worst-case time. [Section N](../directed-global-min-cut/README.md) uses integral maximum flows to find a directed global or rooted minimum cut, where the input specifies at most one terminal.
 
 ## Why the depth depends on the number of vertices
 

@@ -1,0 +1,768 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,xcolor,booktabs,enumitem,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{112E46}
+\definecolor{accent}{HTML}{006764}
+\usepackage[unicode,bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={A Deterministic Near-Linear Reduction from Directed Global and Rooted Minimum Cut to Maximum Flow},
+  pdfsubject={Manuscript},
+  pdfkeywords={directed global minimum cut, rooted minimum cut, integral maximum flow, deterministic reductions},
+  pdflang={en},pdfdisplaydoctitle=true,
+  bookmarksdepth=2,linktoc=all,colorlinks=true,linkcolor=blue!40!black,
+  citecolor=blue!40!black,urlcolor=blue!50!black
+}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\setlength{\emergencystretch}{2.5em}
+\setlength{\parskip}{1.5pt plus .5pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlist{leftmargin=*,itemsep=3pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\softO}{\widetilde O}
+\newcommand{\lead}[1]{\smallskip\noindent\textbf{#1.}\enspace}
+\AddToHook{env/thebibliography/begin}{\phantomsection\addcontentsline{toc}{section}{References}}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE\bfseries\@title\par}
+    \medskip{\normalsize\@date\par}
+  \end{center}}
+\makeatother
+
+\title{A Deterministic Near-Linear Reduction\\from Directed Global and Rooted Minimum Cut\\to Maximum Flow}
+\author{}
+\date{\textit{Manuscript}\enspace\textperiodcentered\enspace December 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We reduce exact directed global and rooted minimum cut deterministically to integral maximum flow. On a graph with $n\ge2$ vertices, $m$ arcs and positive integer capacities at most $n^{c_0}$ for fixed $c_0\ge0$, we find the minimum value and one optimal side. The total number of vertices and arcs across all flow instances and the number of additional word operations are each
+{\normalsize
+\[
+                   O_{c_0}\bigl((m+n)\log^{20}(2n)\bigr).
+\]}
+The reduction works at every density. Assuming Theorem~1.1 of the unpublished companion manuscript \emph{Deterministic Exact Maximum Flow in Near-Linear Time}, we obtain deterministic worst-case time $O_{c_0,\gamma}((m+n)\log^{20+\gamma}(2n))$, where $\gamma$ is the companion theorem's absolute logarithmic exponent. Published deterministic flow algorithms alone give $(m+n)^{1+o(1)}$ word-RAM time. In the model of the 2024 static minimum-cost flow algorithm the bound is $(m+n)\,2^{O_{c_0}(L^{5/6}\log(2L))}$, where $L=\ceil{\log_2(2n)}$.
+
+We join directed paths between terminals. A failed join yields an ordered split of small backward capacity. Successful joins build a circulation whose undirected cut weights are bounded by outgoing directed capacities. The circulation certifies groups of vertices that we can contract. As we undo these contractions, a bound on how many groups each cut splits keeps the increase in congestion additive. The only oracle output we need is the flow on the supplied arcs.
+\end{abstract}
+
+\begingroup
+\setlength{\parskip}{3pt}
+\makeatletter
+\renewcommand*\l@section{\@dottedtocline{1}{0pt}{2em}}
+\makeatother
+\tableofcontents
+\endgroup
+\clearpage
+
+\section{Introduction}\label{sec:model}
+
+For a directed graph $G=(V,E,c)$, let $c(A,B)$ be the total capacity of the arcs from $A$ to $B$. Write
+\[
+                  \rho(S)=c(S,V\setminus S)
+\]
+for the capacity leaving $S$. A \emph{global minimum cut} minimizes $\rho(S)$ over all nonempty proper subsets of $V$. In the \emph{rooted} problem we fix a sink $r$ and minimize over all nonempty subsets of $U=V\setminus\{r\}$. We denote the rooted minimum by $\lambda$. Reversing the arcs gives the equivalent convention of minimizing the capacity entering a nonempty side that excludes a source root.
+
+Let $n=|V|\ge2$ and $m=|E|$ count vertices and arcs before preprocessing. Fix $c_0\ge0$ and assume that the capacities are positive integers at most $n^{c_0}$. We allow loops, parallel and opposite arcs, isolated vertices and arbitrarily long arc lists. Let $m'$ be the number of distinct ordered pairs of endpoints of nonloop arcs. \par Logarithms are binary unless specified. Set $L=\ceil{\log_2(2n)}$ and \mbox{$z=\ceil{\log_2(2+n+m)}$}. We use a word RAM with $\Theta_{c_0}(z)$-bit words. Subscripts on asymptotic bounds indicate the permitted dependence of the constants.
+
+\begin{theorem}[Deterministic reduction]\label{thm:main}
+On every such graph, a deterministic reduction finds the value and one optimal side of either a global or a rooted minimum cut using only integral maximum flow. Each oracle instance has distinct source and sink, $2\le p\le n+2$ vertices, $q\le2p^2$ arcs and nonnegative integer capacities at most $p^2$. The oracle returns an integral maximum flow on the supplied arcs. The total input size $\sum_{\rm calls}(p+q)$ and the additional number of word operations are each
+\[
+                       O_{c_0}\bigl((m+n)\log^{20}(2n)\bigr).
+\]
+\end{theorem}
+
+No running-time assumption on the oracle enters Theorem~\ref{thm:main}. Any integral maximum flow suffices, and the reduction recovers the cut sides from residual networks. Each call has at least two vertices, so the number of calls is at most half the total input size. The proof allows many small calls and does not require a polylogarithmic bound on their number. Section~\ref{sec:bits} explains how to enforce the local capacity bound even on two-vertex networks.
+
+\begin{corollary}[Conditional near-linear time]\label{cor:time}
+Assume Theorem~1.1 of \emph{Deterministic Exact Maximum Flow in Near-Linear Time}~\cite{MF}, the unpublished companion manuscript dated December~30, 2026. Write its time bound as $O((p+q)\log^\gamma(2p))$ for an absolute exponent $\gamma$. Under the assumptions of Theorem~\ref{thm:main}, both cut problems then admit deterministic algorithms returning the minimum value and one optimal side in worst-case word-RAM time
+\[
+                      O_{c_0,\gamma}\bigl((m+n)\log^{20+\gamma}(2n)\bigr).
+\] For long lists of parallel arcs, the sharper bound is $O_{c_0,\gamma}(m+n+(n+m')L^{20+\gamma})$.
+\end{corollary}
+
+\begin{corollary}[Published flow algorithms]\label{cor:published}
+Under the assumptions of Theorem~\ref{thm:main}, the published deterministic flow algorithm of van den Brand et al.~\cite[Theorem~1.1]{BC23} gives $(m+n)^{1+o(1)}$ word-RAM time for the same outputs on both problems. In the time model of the 2024 static minimum-cost flow algorithm~\cite[Theorem~6.17]{BC24}, the deterministic bound is
+\[
+                   (m+n)\,2^{O_{c_0}(L^{5/6}\log(2L))}.
+\]
+More precisely, the latter time is $O_{c_0}(m+n)+(n+m')\,2^{O_{c_0}(L^{5/6}\log(2L))}$. Both guarantees are independent of the companion theorem.
+\end{corollary}
+
+\subsection{Input size and comparisons}
+
+\lead{Numbered arc lists}
+If the vertices are numbered $1,\ldots,n$, the input is an arc list and the output side is a list of its vertices, we may replace each $m+n$ factor in the three general bounds by $m+1$. For $m<n-1$, mark the tails that occur among the first $m+1$ nonroot labels. At least one of these labels is unmarked. Its singleton has no outgoing arc, so it gives a zero cut for either problem. This takes $O(m+1)$ time including output, without scanning the other vertices. For the global problem we may choose any root. For $m\ge n-1$ we have $n\le m+1$. An explicit membership vector or a required scan of all vertex records costs an additional $O(n)$.
+
+\lead{Reduction costs and running times}
+The first group below counts the total size of the oracle inputs and the work outside the oracles. The second gives the time to return an exact cut and its value. We write $\softO$ to suppress fixed powers of $z$. We use the theorem numbers of the cited full versions.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Result} & \textbf{Method or model} & \textbf{Bound}\\
+\midrule
+\multicolumn{3}{@{}l}{\itshape Reduction for global minimum cut, correct with high probability}\\
+Fleischmann et al.~\cite[Thm.~1.1]{FLSW} & Randomized, flow only & $\softO(m)$\\
+\addlinespace[3pt]\multicolumn{3}{@{}l}{\itshape Deterministic reductions for global and rooted minimum cut}\\ Earlier manuscript~\cite[Secs.~2--5]{DG} & Flow and a cut player & $\softO(m+n)$\\
+\textbf{This work} (Thm.~\ref{thm:main}) & Flow only & $O_{c_0}((m+n)\log^{20}(2n))$\\
+\midrule
+\multicolumn{3}{@{}l}{\itshape Deterministic running times for global and rooted minimum cut}\\
+\textbf{This work} (Cor.~\ref{cor:published}) & Word RAM, using~\cite{BC23} & $(m+n)^{1+o(1)}$\\
+\textbf{This work} (Cor.~\ref{cor:published}) & Static model of~\cite{BC24} & $(m+n)\,2^{O_{c_0}(L^{5/6}\log(2L))}$\\
+\textbf{This work} (Cor.~\ref{cor:time}) & Word RAM, assuming~\cite{MF} & $O_{c_0,\gamma}((m+n)\log^{20+\gamma}(2n))$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Fleischmann, Li, Saranurak and Wang~\cite[Theorem~1.1 and Lemma~2.2]{FLSW} solve the global problem with high probability for $n\le m\le n^{O(1)}$ and polynomially bounded positive integer capacities. They repeatedly update a random arborescence to obtain a tree crossing an optimum once in the required direction. Using the deterministic flow algorithm of~\cite{BC23} gives $m^{1+o(1)}$ time.
+
+The earlier deterministic manuscript~\cite[Sections~2--5]{DG} searches between consecutive scales of marked vertices. Its near-linear reduction uses a cut player on undirected graphs as well as flow. We retain the search and allow a polylogarithmic factor in the number of marks. This relaxation lets us construct the marks using only integral maximum flow. We give the full argument below.
+
+\lead{Prescribed terminals}
+Two unverified graphLLM manuscripts study maximum flow between prescribed terminals. Section~K~\cite[Theorem~1]{GraphReal} proposes a deterministic algorithm using addition, subtraction and comparison on real capacities. Section~L~\cite[Theorem~1.1]{GraphParallel} proposes a randomized parallel algorithm for polynomially bounded integer capacities. Our proofs use neither manuscript.
+
+\subsection{How the reduction works}
+
+\lead{Preprocessing}
+Two stable bucket sorts and a scan remove loops and sum parallel capacities by \emph{ordered} pair in $O(m+n)$ time. This preserves every cut and keeps opposite arcs separate. We use the $m'\le\min\{m,n(n-1)\}$ aggregates for all scans and degrees, retaining their identifiers in quotients. Put $N=n+m'$.
+
+For a rooted run, discard arcs leaving $r$. A reverse search from $r$ detects a zero cut whenever some vertex cannot reach $r$, since the set of all such vertices has no exit. Otherwise every nonempty nonroot side has positive outgoing capacity. For a global cut, fix any $r$ and run the rooted algorithm in both orientations of the full aggregate graph, making the deletions separately. A side containing $r$ has the same capacity as its complement in the reverse graph. Complement the reversed answer and keep the cheaper of the two cuts.
+
+\lead{The rooted search}
+After the zero-cut test, choose a nonroot singleton $Y$ and set $u=1$, $v=1+\rho(Y)$. While $v-u>1$, test whether $\lambda<k$ for $k=u+\lfloor(v-u)/2\rfloor$.
+\begin{enumerate}
+\item Build sets of marked vertices, called \emph{receivers}, at dyadic scales using Lemma~\ref{lem:receiver}. If the construction returns a side of capacity below $k$, use it as a strict witness and end the trial.
+\item Otherwise, for each consecutive pair of scales, search for an optimum meeting the earlier receivers and avoiding the later ones. Bisect the terminal set recursively, restricting both children to the largest minimizer of~\eqref{eq:objective}. Keep the cheapest nonempty side found, if any.
+\end{enumerate}
+A side of value below $k$ gives a yes answer. Set $v=k$ and save this side as $Y$. On a no answer set $u=k$ and keep $Y$. Return $Y$ and its value when the loop ends. Section~\ref{sec:search} shows why saving the witness at each improved upper threshold gives an optimum.
+
+\lead{Finding the receivers}
+Assign supply to the nonroot vertices. Supply must reach the root or a receiver. All supply in a side avoiding both must leave it. A bound on congestion then limits the supply in \emph{every} such side at once. This is how receivers at one scale bound the cost of the searches begun at the preceding scale.
+
+Starting with all nonroot vertices active, we reduce their number by a constant fraction in each round. Section~\ref{sec:join} joins directed paths between active terminals. A failure gives an ordered split with many terminals on both sides and little capacity directed backward. Success yields a circulation on the terminals. Its weight across any cut is the same in both directions, so outgoing capacity alone bounds the cut weight of the resulting undirected graph.
+
+Section~\ref{sec:groups} partitions this graph and bounds how many groups any one cut can split. Section~\ref{sec:rules} either contracts groups or gives many active vertices rules for sending supply to earlier vertices. Section~\ref{sec:lift} undoes the contractions. The bound on split groups keeps the congestion increase additive at each step. Section~\ref{sec:ops} accounts for all flow calls, including those on very small networks with large capacities.
+
+\lead{Notation}
+Write $x(S)=\sum_{v\in S}x_v$. In an auxiliary network, the \emph{ordinary source side} of a cut consists of all vertices on the source side except the auxiliary source. Polynomial bounds refer to $2+n+m$. We fix orders by index. Any optimal integral flow and any minimum cut suffice unless a particular extremal side is specified. For capacities on a common grid we request a flow on that grid.
+
+\section{Exact cuts from sparse sets of receivers}\label{sec:search}
+
+Fix a sink root $r$. Let $d$ be a nonnegative integral supply on $U$, of total $D=d(U)$, and let $d(r)=0$. A set $M\subseteq U$ of \emph{receivers} is allowed to absorb any amount, as is the root. In particular a receiver can absorb its own supply. A routing with congestion allowance $g$ uses at most $gc_e$ units on each arc $e$. For integral $g\ge0$, all supply admits an integral routing to $M\cup\{r\}$ with allowance $g$ if and only if
+\[
+         d(S)\le g\rho(S)
+         \qquad\text{for every } S\subseteq U\setminus M .
+\]
+Indeed, add a new source with spokes of capacities $d_v$ and a new sink with incoming spokes of capacity $D+1$ from $M\cup\{r\}$. A cut with ordinary source side $S$ avoiding all receivers and the root has capacity $D-d(S)+g\rho(S)$. All other cuts cost more than $D$. The integral max-flow min-cut theorem now gives the equivalence.
+
+\lead{Residual networks} An arc of capacity $u$ carrying $f$ contributes residual capacities $u-f$ forward and $f$ backward. For every source side excluding the sink, the outgoing residual capacity equals its cut capacity minus the flow value, by conservation. A maximum flow admits no positive residual path from source to sink. Thus the vertices reachable from the source form a cut whose capacity equals the flow value. The minimum source sides are exactly those closed under positive residual arcs. An integral optimum exists for integral data, since augmenting from zero along residual paths by their bottlenecks strictly increases an integer value bounded by a cut. We use augmentation here only to establish existence.
+
+To decompose a flow of nonnegative value into paths and cycles, add a return arc from sink to source carrying the flow value. In the resulting circulation one can follow positive arcs until a vertex repeats and subtract the minimum on the cycle. Each subtraction eliminates an arc. Cycles using the return arc yield the paths. Section~\ref{sec:ops} obtains the information needed from such decompositions in near-linear time.
+
+\begin{lemma}[Sparse receivers]\label{lem:receiver}
+For a positive integer $k$ and polynomially bounded integral $c,d,k$, one can deterministically return either
+\begin{enumerate}
+\item a nonempty $S\subseteq U$ with $\rho(S)<k$, or
+\item a set $M\subseteq U$ such that
+\begin{equation}\label{eq:receivers}
+       |M|\le BD/k,\qquad d(S)\le C\rho(S)
+                              \quad (S\subseteq U\setminus M).
+\end{equation}
+\end{enumerate}
+In the second outcome $M=\varnothing$ whenever $D<k$. The integers $B,C\ge1$ are explicit polylogarithmic functions of $n,D$ alone, given in~\eqref{eq:budget}. On the working graph the sum of integral maximum-flow input sizes and the additional work are $\softO(N)$.
+\end{lemma}
+
+The construction in Sections~\ref{sec:join}--\ref{sec:lift} may return receivers even when a strict witness exists. We first show how to find an optimum in this case.
+
+\subsection{The last scale meeting an optimum}
+
+Let $m_r$ count the aggregate arcs remaining after the rooted deletions in Section~\ref{sec:model}. Compute once in this orientation
+\[
+      w_v=1+\deg^+(v)\quad(v\in U),\qquad W=w(U)=n-1+m_r\le N .
+\]
+Each outgoing aggregate contributes one to the degree, regardless of capacity or input multiplicity. For example, on a graph with just $r$ and one other vertex, $m\ge1$ parallel unit arcs to $r$ give $W=2$.\par To test whether $\lambda<k$, take $d_v=kw_v$ at every scale. For powers of two $s$ from one through the first exceeding $W$, find $M_s$ by applying Lemma~\ref{lem:receiver} with capacities $sc$, threshold $sk$ and unchanged supply. At $s=1$ simply take $M_1=U$, since $B\ge1$ and $W\ge|U|$. A strict witness at any scale immediately gives an original cut below $k$. Otherwise
+\begin{equation}\label{eq:scale}
+        |M_s|\le BW/s,\qquad
+        w(S)\le Cs\rho(S)/k\quad(S\subseteq U\setminus M_s).
+\end{equation}
+At $s>W$ the total supply $D=kW$ is below $sk$, so the last set is empty by Lemma~\ref{lem:receiver}. Thus $O(L)$ scales suffice, independently of the bit length of $k$, since $W\le n^2$. Stop at the first empty set. The receiver sets need not be nested.
+
+For each consecutive pair $s,2s$ take the domain $R=U\setminus M_{2s}$ and terminal set $T=M_s\cap R$. Suppose $\lambda\le k$ and fix an optimum $S_*$. Since $M_1=U$ and the last set is empty, there is a last scale $s$ with $S_*\cap M_s\ne\varnothing$. At this scale $S_*$ lies in $R$ and meets $T$. Trying every consecutive pair ensures that we search this domain.
+
+\subsection{Localization by terminal groups}
+
+On a domain $R$ with nonempty terminals $T\subseteq R$, take the largest minimizer (by inclusion) $X\subseteq R$ of
+\begin{equation}\label{eq:objective}
+                         \rho(X)-k |X\cap T|.
+\end{equation}
+Include the empty set among the choices. Collapse everything outside $R$ to a sink, keep just the arcs with tails in $R$, and add a new source with spokes of capacity $k$ to the terminals. The objective plus $k|T|$ is exactly the cut capacity. Compute a maximum flow and mark every vertex that can reach the sink in the residual network. The unmarked set is closed under residual arcs and contains every optimal source side. It is therefore the largest optimal source side. Drop the new source to get $X$.
+
+Record $X$ and its original capacity if it is nonempty. Stop if $X=\varnothing$ or $|T|=1$. Otherwise bisect $T$ into sets with sizes differing by at most one. Recurse with domain $X$ on each of the two sets intersected with $X$. Skip empty terminal sets, also at the initial call.
+
+Suppose $S_*\subseteq R$ meets $T$ and $\lambda\le k$. Then $S_*\subseteq X$. Indeed, outgoing cut capacity is submodular. Its slack for $X,S_*$ equals the total capacity in both directions between $X\setminus S_*$ and $S_*\setminus X$. Hence adjoining $S_*$ to $X$ changes~\eqref{eq:objective} by at most
+\[
+              \lambda-\rho(X\cap S_*)-k|(S_*\setminus X)\cap T|.
+\]
+If $X\cap S_*$ is nonempty, it is a rooted side and has capacity at least $\lambda$. Otherwise the terminal reward is at least $k\ge\lambda$. Either way the objective cannot increase. Since $X$ is the largest minimizer, it contains $S_*$ even in a tie.\par At least one child preserves the hypothesis until a singleton terminal set is reached. There $X$ contains the terminal and comparison with $S_*$ gives $\rho(X)\le\lambda$. As $X$ is nonempty, equality holds. Taking the largest minimizer is essential. For one terminal with a single arc of capacity $k$ to $r$, the empty set is also a minimizer.
+
+\subsection{Cost of all searches}
+
+Comparison with the empty set gives $\rho(X)\le k|T|$ at every node. Every domain for the pair $s,2s$ avoids $M_{2s}$, so~\eqref{eq:scale} gives $w(X)\le2Cs|T|$. At one depth the terminal sets are disjoint subsets of $M_s$. The total volume of the next domains, counting up to two copies of each $X$, is at most
+\[
+                         4Cs|M_s|\le4CBW .
+\]
+The initial domain has volume at most $W$. To construct a network in linear time in its domain volume, mark the domain, scan its outgoing aggregate lists and redirect arcs with outside heads to the sink. Use one index array for the original vertices and clear only the entries touched. The volume pays for vertices, arcs, terminal spokes and output cuts. This counts all repetitions even when different children use the same vertices. The depth and the number of scales are logarithmic. Thus the test has the claimed near-linear bounds for both measures of cost.
+
+Every yes is certified by a cut. If no scale returns a strict witness and $\lambda\le k$, the last meeting and containment give an optimum. In particular the trial answers yes exactly when $\lambda<k$. At equality it answers no but finds an optimal side, even in the one-terminal tie above.
+
+For the binary search in Section~\ref{sec:model}, maintain a lower threshold $u$, an upper threshold $v$ and a nonempty side $Y\subseteq U$ with
+\[
+                   u\le\lambda\le\rho(Y)<v .
+\]
+The zero-cut test and the choice $v=1+\rho(Y)$ establish the invariant initially. A yes at $k$ certifies the new upper threshold with its returned side, which need not be optimal yet. A no gives $k\le\lambda$. Each update at least halves the gap up to rounding. \par When $v=u+1$, integrality gives $\rho(Y)=\lambda=u$ and $v=\lambda+1$, the smallest accepting threshold. The initial singleton therefore suffices if no trial answers yes, including when the initial gap is one. Storing a witness takes $O(n)$ space and at most $O(n)$ additional work per trial. This proves the reduction given Lemma~\ref{lem:receiver}.
+
+\section{Joining paths to obtain a circulation}\label{sec:join}
+
+The receiver construction starts by building an undirected graph on terminals. To use this graph for directed cuts, we must bound each of its cut weights by a multiple of the original outgoing capacity. A circulation on the terminals supplies this certificate. Our construction maintains two disjoint sets of terminals. An initial flow supplies transitions in one direction. Each subsequent flow joins the ends of open paths to starts in the opposite set. Before a join we spread the endpoints, losing only a small fraction of the initial transition weight. This makes a failed join useful even late in the process.
+
+Throughout, $n$ bounds the original number of vertices, including in recursive calls. Set
+\[
+ L=\ceil{\log_2(2n)},\qquad a=L+4,\qquad b=32a,\qquad N_0=2^a .
+\]
+Write $F^-(v),F^+(v)$ for incoming and outgoing weights in a directed graph $F$. A graph is Eulerian if the two weights agree at every vertex. Throughout, an undirected certificate $H$ is a loopless weighted multigraph. Its degree sums all incident edge weights, and $\sigma_H(S)$ sums the weights of crossing edges, once per copy.
+
+\begin{lemma}[Circulation or ordered split]\label{lem:join}
+Given a locally numbered directed graph $G[I]$ with nonnegative integral capacities, a list of $p\ge2$ terminals $T\subseteq I$ and positive integers $k,R$, write $\rho_I(X)=c(X,I\setminus X)$ for $X\subseteq I$. For polynomially bounded data we can deterministically find one of the following.
+\begin{enumerate}
+\item An ordered split $(I\setminus X,X)$ with at least $p/(2b)$ terminals on each side and $\rho_I(X)\le pk/R$.
+\item A loopless undirected multigraph $H$ on $T$, with weights in multiples of $1/N_0$, total edge weight at least $pk/4$ and maximum weighted degree at most $2k$, satisfying
+\begin{equation}\label{eq:domination}
+          \sigma_H(X\cap T)\le 2(a+1)R\,\rho_I(X)\qquad(X\subseteq I).
+\end{equation}
+\end{enumerate}
+The additional work and total flow input size are $\softO(|I|+|E(I)|)$, where $E(I)$ consists of arcs with both endpoints in $I$. No connectivity assumption is needed.
+\end{lemma}
+
+\subsection{The first transitions}
+
+Set $K=N_0 k$. Split $T$ into $A,B$ of sizes $\lfloor p/2\rfloor,\ceil{p/2}$ in a fixed order. Every flow in this construction uses the \emph{physical} graph $G[I]$ with capacities $N_0 R c$. First send from $A$ to $B$ with source and sink capacities $K$ per terminal.
+
+If the maximum value is below $pK/4$, the ordinary source side $X$ of a minimum cut satisfies
+\[
+             K|A\setminus X|+ N_0R\rho_I(X)+ K|B\cap X|<pK/4.
+\]
+Since each terminal set has size at least $p/3$, each side of the cut contains at least $p/12$ terminals. This gives the required ordered split.
+
+Otherwise, for each path in a decomposition of the flow, make a directed transition from its starting terminal in $A$ to its ending terminal in $B$, of the path's weight. Ignore cycles. The endpoint routine of Section~\ref{sec:ops} gives this list without enumerating the paths. Call these the forward transitions. We will only add transitions from $B$ to $A$, called return transitions, using further physical flows. Paths may pass through other terminals. Only their two endpoints contribute to the transition graph.
+
+\subsection{Spreading starts and ends}
+
+Keep a graph $F$ of open transitions and an Eulerian graph $Z$ of saved transitions. Initially $F$ consists of all forward transitions and $Z$ is empty. At the start of phase $i=0,\ldots,a-1$ maintain
+\begin{align}
+ s_x&=F^+(x)-F^-(x)\ge0 \quad (x\in A),\qquad
+ t_y=F^-(y)-F^+(y)\ge0 \quad (y\in B),\label{eq:imbalance}\\
+ s(A)&=t(B)\le P_i,\qquad P_i=2^{-i}pK .\label{eq:opentotal}
+\end{align}
+These quantities count path starts and ends by weight in a decomposition of $F$ into paths and cycles. At each terminal, the total incident \emph{forward} weight in $F$ and $Z$ starts at most $K$ and never increases.
+
+First move a circulation from $F$ to $Z$ so that $F$ becomes acyclic, preserving~\eqref{eq:imbalance} and~\eqref{eq:opentotal}. We do this by subtracting the minimum weight on each positive cycle we find, as in Section~\ref{sec:ops}. To limit the concentration of path endpoints, set
+\[
+                       h=\min\{K,bK/2^i\}.
+\]
+The choice of $N_0$ makes this an integer. In topological order of $F$, apply the following steps to the \emph{current} incoming and outgoing weights, decreasing outgoing transitions in a fixed order.
+\begin{enumerate}
+\item At $x\in A$, decrease outgoing weight by $(F^+(x)-F^-(x)-h)_+$, where $u_+=\max\{u,0\}$.
+\item At $y\in B$, decrease outgoing weight by $(F^+(y)-F^-(y))_+$.
+\end{enumerate}
+Before we process $x$ only its incoming weight could have decreased. The step at $x$ therefore leaves an excess between zero and $h$. At $y$ the ending amount remains nonnegative and can only decrease from its value before the scan. Later operations do not affect vertices already scanned. Thus~\eqref{eq:imbalance} holds at the end with $s_x\le h$, and the total in~\eqref{eq:opentotal} has not increased.
+
+If $h=K$ the scan deletes nothing. Otherwise each $x$ losing forward weight ends with exactly $h$ starts. There are at most $P_i/h$ such vertices and each loses at most $K$ forward weight. The forward loss is at most $KP_i/h=pK/b$. Deletions at $y$ affect only return transitions. \par Repeat the scan with all arcs reversed and $A,B$ interchanged. The forward transitions in this description are precisely the reversals of the original forward transitions. Hence the same loss bound applies, and the original starts can only decrease in the second scan. Now both $s_x$ and $t_y$ are at most $h$.
+
+\subsection{Halving the open amount}
+
+Let $P=s(A)=t(B)\le P_i$ after the scans. Send a maximum flow of value $v$ from $B$ with source capacities $t_y$ to $A$ with sink capacities $s_x$. We may skip the call and take zero flow if $P\le P_i/2$. If $P-v>P_i/2$, an ordinary minimum-cut side $X$ satisfies
+\[
+       t(B\setminus X)+N_0 R\rho_I(X)+s(A\cap X)=v<P-P_i/2.
+\]
+Consequently $t(B\cap X)$ and $s(A\setminus X)$ both exceed $P_i/2$. Each side contains at least $P_i/(2h)\ge p/(2b)$ terminals. Since $P\le pK$ the backward capacity $\rho_I(X)$ is at most $pk/R$.
+
+Otherwise insert the flow's endpoint pairs as return transitions in $F$. Each unit inserted eliminates one unit of ending amount and one unit of starting amount, with neither becoming negative. This preserves all forward weights. The remaining open amount is $P-v\le P_{i+1}$, as required. Figure~\ref{fig:joining} shows a local example.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.86cm,y=1.06cm,
+ cell/.style={font=\small,minimum width=20pt,minimum height=18pt,inner sep=1pt},
+ from/.style={cell,rounded corners=2pt,draw=ink,fill=ink!6,text=ink},
+ dest/.style={cell,draw=accent,circle,fill=accent!7,text=accent},
+ trans/.style={-{Stealth[length=4pt]},draw=ink,line width=.6pt},
+ added/.style={-{Stealth[length=4pt]},draw=accent,line width=.85pt},
+ amount/.style={font=\footnotesize,inner sep=1.5pt}]
+\foreach \r/\titletext in {0/Open path,1/After both scans,2/After a join}{
+  \node[anchor=east,font=\small\sffamily,text=ink] at (-.38,-\r) {\titletext};
+  \foreach \x/\idx in {0/1,2/2,4/3}{
+    \node[from] (a\r\idx) at (\x,-\r) {$x_{\idx}$};
+    \node[dest] (b\r\idx) at (\x+1,-\r) {$y_{\idx}$};
+  }
+  \pgfmathtruncatemacro{\w}{\r==0 ? 6 : 4}
+  \foreach \s/\t/\weight in {a\r1/b\r1/\w,b\r1/a\r2/\w,a\r2/b\r2/6,b\r2/a\r3/\w,a\r3/b\r3/\w}{
+    \draw[trans] (\s) -- node[amount,above] {$\weight$} (\t);
+  }
+}
+\draw[added] (b22.south) to[out=-110,in=-70] node[amount,above,text=accent] {$2$} (a22.south);
+\draw[added,rounded corners=5pt] (b23.south) -- (5,-3.12) -- node[amount,below,text=accent] {$4$} (0,-3.12) -- (a21.south);
+\end{tikzpicture}
+\caption{Joining in the transition graph. Squares belong to $A$ and circles to $B$. In units of $h/4$, the first scan advances two starts to $x_2$ and the second moves two ends back to $y_2$. A return flow can now close a cycle of weight four on all six terminals and a cycle of weight two on the middle pair.}
+\label{fig:joining}
+\end{figure}
+
+\subsection{Saving the circulation}
+
+If all $a$ phases finish, perform one last cycle removal into $Z$. The forward weight of $F$ and $Z$ together is still at least
+\[
+                    pK/4-2a pK/b=3pK/16 .
+\]
+The remaining acyclic $F$ decomposes into paths from $A$ to $B$ of total weight at most $P_a$. A path visits at most $p$ vertices. Thus at most $pP_a\le pK/32$ forward weight remains in $F$, since $2^a\ge32n$. In particular $Z$ has at least $pK/8$ forward weight. It has equally much return weight by Eulerian balance.
+
+Make each arc of $Z$ a separate undirected edge of its weight divided by $N_0$. Its endpoints are in opposite terminal sets. In particular there are no loops, and opposite transitions give parallel edges (as on the middle pair in Figure~\ref{fig:joining}). The resulting $H$ has total weight at least $pk/4$. At each terminal the saved forward weight is at most $K$, so balance gives weighted degree at most $2k$ in $H$.
+
+For any $X\subseteq I$, the outgoing weight of $X\cap T$ in $Z$ is at most the total of such transitions ever inserted. Transfers to $Z$ do not copy weight, and the scans only remove weight. Each insertion leaving $X\cap T$ used a physical path with at least one arc leaving $X$. Charge its weight to the first such arc on this path. The $a+1$ physical flows therefore give a bound of $(a+1)N_0R\,\rho_I(X)$ on this outgoing weight. Balance gives the same incoming weight in $Z$. Dividing their sum by $N_0$ proves~\eqref{eq:domination}.
+
+Each flow inserts $O(|E(I)|+|I|)$ transitions by Section~\ref{sec:ops}. During cycle removal we accumulate the total weight subtracted from each arc under its identifier in $Z$. A phase uses a linear scan, topological sorting and the cycle routine on at most $a+1$ such batches. This gives the stated bounds. All amounts until the final scaling are polynomially bounded integers. This proves Lemma~\ref{lem:join}.
+\qed
+
+\section{Partitioning an undirected certificate}\label{sec:groups}
+
+We need a partition that keeps much of the certificate's weight inside parts and bounds how many parts one cut can split. We adapt the procedure of Henzinger, Li, Rao and Wang~\cite[Section~5]{HLRW} that spreads mass from centers in stages. To count split parts, we restart the construction on selected children. Each final part will have its own last restart. At that restart, separating any two vertices of the part already required a substantial cut, even if later steps removed many useful paths. Thus we need no expansion property of the subgraph induced by a final part.
+
+\begin{lemma}[Partition of the certificate]\label{lem:groups}
+Let $H$ be a loopless undirected multigraph on $1\le t_0\le n$ vertices with nonnegative weights on a common grid $1/D$ for a polynomially bounded positive integer $D$. Let $\sigma_H(S)$ denote the total weight of edges with exactly one endpoint in $S$, counting each copy once. Fix an integer $k>0$. With $L$ as in Section~\ref{sec:join} put
+\[
+ \xi=\frac1{1024L},\qquad H'=2^{17}L^3,\qquad P=32H',\qquad \tau=\frac1{256P}.
+\]
+There is a deterministic partition with interpart weight at most $t_0 k/8$. For every vertex set $S$, the number of parts it splits is at most $H'\sigma_H(S)/(\tau k)$. If it splits even one part, then $\sigma_H(S)>\tau k$. For polynomially bounded data the additional work and total flow input size are near-linear in the size of $H$, with logarithms in the original problem size.
+\end{lemma}
+
+\subsection{An invariant between restarts}
+
+Use weights divided by $k$, writing $\delta_I(A)=\sigma_{H[I]}(A)/k$ for $A\subseteq I$. Keep each edge copy in every induced graph containing its endpoints. In a flow network give each copy two arcs, one in each direction at its scaled weight. Exactly one of them leaves any cut separating its endpoints. The recursion begins with a \emph{restart} on all vertices. At a restart on $J$ set $I=J$ and $s=|J|/2$. Until the next restart the current call on $I\subseteq J$ has a bound $s\le |I|/2$ satisfying
+\begin{equation}\label{eq:smallside}
+ \delta_J(S)\le\tau\quad\Longrightarrow\quad
+                \min\{|S\cap I|,|I\setminus S|\}\le s
+                 \qquad (S\subseteq J).
+\end{equation}
+This is immediate at a restart. If $s<1$ return $I$ as a final part. Otherwise $t=|I|\ge2$. We give one of the following steps, with interchild weight at most $t/P$ in the scaled units.
+\begin{enumerate}
+\item Split $I$ into two sets each of size at least $\xi t/2$. Restart separately on both children.
+\item Remove $X$ of size less than $t/4$ and restart on $X$ if nonempty. Continue on $I\setminus X$ with bound $s/2$, taking the minimum with half its size.
+\end{enumerate}
+In the second step $X$ may be empty. We must halve the bound in~\eqref{eq:smallside} for the continuing child. Any restriction $A=S\cap I$ from~\eqref{eq:smallside} satisfies $\delta_I(A)\le\tau$.
+
+Store $s$ as the integer $h=2^{L+1}s$. Initialize $h=2^L|J|$ and on continuation to $I'$ set $h\gets\min\{h/2,2^L|I'|\}$. After $i$ continuations $h$ is divisible by $2^{L-i}$, and $s\le n/2^{i+1}$, so we stop or restart by $i=L$. Thus every halving is exact, $h\le 2^L n$ takes $O(\log(2n))$ bits, and tests involving $s$ use integer cross products independently of the flow grid.
+
+\subsection{Spreading from centers}
+
+Let $q=2^{\ceil{\log_2 t}-1}$, so $t/2\le q<t$. Choose $q$ vertices of $I$ as centers, in a fixed order. Define
+\[
+ a_0=\frac{3t}{4q},\qquad a_j=2^j a_0,\qquad q_j=q/2^j.
+\]
+Stop at the first index $e$ with $a_e\ge 3s/2$. Since $s\le t/2$, this happens by $j=\log_2 q$. We have $3/4<a_0\le3/2$, $a_e\le3s$, $e+1\le L$, and $q_ja_j=3t/4$ throughout.
+
+At stage $j$ there are $q_j$ surviving centers, each with an input distribution of mass at most $a_j$ on $I$. Initially each center has mass $a_0$ at itself. Let $d$ be the sum of the input distributions. Compute a maximum flow with source spokes of capacities $d_v$, unit sink spokes at all vertices and arc capacities $P$ times the scaled weights in $H[I]$. After any nonfinal stage each retained center takes twice its own output distribution as its next input. Thus $d(I)\le3t/4$ and $d_v\le2$ for all $v$ at all stages.
+
+If the unsent mass is at least $\xi t$, the ordinary source side $X$ of a minimum cut satisfies
+\[
+         \xi t\le d(X)-|X|-P\delta_I(X).
+\]
+In particular $\xi t/2\le |X|\le3t/4$ and $\delta_I(X)\le t/P$. Split and restart on both sides.
+
+Otherwise use the endpoints of a decomposition into flow paths, ignoring cycles. At a source spoke assign the delivered path amounts to the contributing centers in a fixed order up to their inputs there. Split an amount when necessary. The amounts arriving at each vertex's sink spoke from paths assigned to a center give its output distribution. If $j<e$, keep the half of the centers with greatest total output, breaking ties by index.
+
+Define a center's relative deficit as its shortfall from the target $a_j$, divided by $a_j$. The average relative deficit increases by at most $\xi t/(3t/4)=4\xi/3$ per stage. Indeed the unsent mass is the increase in the sum of absolute deficits at that stage. Keeping the best half cannot increase the average, and doubling the output and its target leaves relative deficits unchanged. There are at most $L$ stages, so the final average is at most $4L\xi/3=1/768$.\par Drop all centers with final relative deficit greater than $1/10$. At most $10q_e/768$ are dropped. Each remaining center has output at least $0.9a_e$, and the sum $b$ of their output distributions satisfies
+\[
+            b_v\le1,\qquad b(I)\ge(1-11/768)\,3t/4>7t/10 .
+\]
+
+\subsection{Trimming the small sides}
+
+Fix $A\subseteq I$ with $|A|\le s$ and $\delta_I(A)\le\tau$. The final output outside $A$ from centers in $A$ is at most
+\begin{equation}\label{eq:small-escape}
+        P\tau\sum_{j=0}^e 2^{e-j}
+               <2P\tau a_e/a_0\le8P\tau s .
+\end{equation}
+Each stage can at most double the weight that has already left $A$ and add $P\tau$ from paths crossing out. The same upper bound holds in the opposite direction by symmetry. No remaining center is in $A$, since it would have output at least $0.9a_e-8P\tau s>s$ inside $A$, exceeding the available sink capacity. The opposite direction of~\eqref{eq:small-escape} therefore gives $b(A)\le8P\tau s$.
+
+Send one unit per vertex to sink capacities $2b$, again with the scaled edge capacities multiplied by $P$. Let $X$ be the ordinary source side of a minimum cut. Comparison with the empty ordinary side yields
+\[
+              P\delta_I(X)+2b(X)\le |X|.
+\]
+Thus $\delta_I(X)\le t/P$ and $|X|\le2(t-b(I))<3t/5$, the latter by $b_v\le1$ outside $X$. Every vertex outside $X$ sends one unit, since its source spoke crosses a minimum cut. Summing conservation on $A$ bounds
+\[
+ |A\setminus X|\le2b(A)+P\delta_I(A)\le (16s+1)P\tau\le s/2 .
+\]
+If $|X|\ge t/4$, split and restart on both sides. Otherwise use the second step. For a set in~\eqref{eq:smallside}, take its smaller side in $I$ as $A$. The estimate proves the new promise for $I\setminus X$.
+
+\subsection{Counting parts and work}
+
+Between restarts a branch has at most $L$ halving steps. Each move to a restart decreases the current size by a factor at most $1-\xi/2$, giving at most $1+2\ln(n)/\xi$ such moves. Including leaves, the depth is at most $(L+1)(2+2\ln(n)/\xi)<H'$. At a fixed depth all induced graphs are vertex-disjoint. Summing the interchild weight over all splits gives at most $H't_0/P\le t_0/8$ in scaled units.
+
+Associate each final part with its last restart $J$. From any one restart at most one branch continues without another restart, so these associated nodes are distinct. If a set $S$ splits a final part then $\delta_J(S\cap J)>\tau$ by the final promise $s<1$. In particular $\sigma_H(S)>\tau k$. At any fixed depth the sum of the unscaled restricted boundaries is at most $\sigma_H(S)$ by disjointness. This proves the split count at all depths.
+
+There are $O(L)$ flow calculations per call. At a source spoke the assignment of path amounts to input entries is a merge of two lists. It creates at most the combined number of entries, including splits. By Section~\ref{sec:ops} the number of new endpoint pairs per stage is linear in the local network size. Even over all stages the distributions have near-linear size, and sorting suffices to combine entries and select centers. \par If the normalized weights have common integer denominator $D_0$, use denominator $4qD_0$ throughout one call. This represents $a_0$ and is preserved by integral scaled flows, assignment of path amounts and doubling. A new call starts on the original scaled edge weights. This proves Lemma~\ref{lem:groups}.
+\qed
+
+\section{Contractions and ordered routing rules}\label{sec:rules}
+
+We now construct a sequence of quotients. Only active vertices will be contracted. We maintain an ordered list of routing rules. When the construction ends, each remaining nonroot vertex can send a constant fraction of $k$ to earlier vertices or the root. Bounding how many rules list the same arc controls congestion. Section~\ref{sec:lift} then lifts the routing to the original graph.
+
+Keep the root $r$ separate. Retain the identifier of each initial aggregate even when distinct aggregates become parallel after contraction. Discard collapsed loops. Every quotient cut lifts to a cut of the same capacity by expanding each contracted vertex. Write $G$, $U$ and $\rho$ for the current graph, its nonroot set and its outgoing cut function.
+
+\subsection{The alternatives in a quotient}
+
+An arc of an ordered partition is \emph{backward} if its tail belongs to a strictly later part than its head. Keep $L,a,b,N_0$ from Section~\ref{sec:join} and define
+\[
+ J=128L,\quad \alpha=1/(4J),\quad
+ d_0=1+4bL,\quad
+ R=\ceil{16d_0 (J+1)/\alpha},\quad
+ \epsilon=d_0/R .
+\]
+Use $H',\tau$ from Lemma~\ref{lem:groups}, with the original size bound $n$. Put
+\[
+                 \Gamma=2(a+1)R,\qquad \Lambda=H'\Gamma/\tau .
+\]
+All of $J,d_0,R,\Gamma,\Lambda,1/\epsilon,1/\alpha,1/\tau$ are bounded by fixed powers of $L$ up to absolute constants.
+
+\begin{lemma}[Ordering or contraction]\label{lem:alternative}
+For any $p>0$ active vertices in $U$, one can produce one of the following with $\softO(N)$ additional work and $\softO(N)$ total flow input size.
+\begin{enumerate}
+\item An ordered partition of $U$ with backward capacity at most $\epsilon pk$, in which parts with two or more active vertices contain in total at most $p/4$ active vertices.
+\item Disjoint groups of active vertices of size at least two, together containing at least $p/32$ vertices, and a loopless undirected multigraph $H$ of near-linear size with weights in multiples of $1/N_0$. Extend it to the current vertex set by isolated vertices. For $S\subseteq U$ let $\nu(S)$ count the groups split by $S$. Then
+\begin{align}
+ \sigma_H(S)&\le\Gamma\rho(S),\label{eq:symmdom}\\
+ k\nu(S)&\le\Lambda\rho(S),\label{eq:groupcount}\\
+ \nu(S)>0&\ \Longrightarrow\ \sigma_H(S)\ge\tau k .\label{eq:connect}
+\end{align}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Recurse on $G[U]$ using the ordered splits of Lemma~\ref{lem:join}, with the active vertices in each part as terminals. Stop at a single terminal or when the lemma returns a graph. Each split reduces the terminal count along a branch by a factor at most $1-1/(2b)$. Since $n(1-1/(2b))^{4bL}\le ne^{-2L}<1$, there are at most $d_0$ levels including leaves. Charge each backward arc at the first split separating its endpoints. Parts at each level are disjoint, so the total backward capacity is at most $d_0pk/R$.
+
+Let $p_*$ count the terminals in leaves returning graphs. If $p_*\le p/4$, this order suffices. Otherwise take the disjoint union $H$ of the returned multigraphs, retaining all edge copies. Its weight is at least $p_* k/4$, counting undirected edges once. Summing~\eqref{eq:domination} over the disjoint induced subgraphs gives~\eqref{eq:symmdom}.
+
+Apply Lemma~\ref{lem:groups} to $H$ on these $p_*$ terminals before adjoining isolated vertices. The weight inside parts is at least $p_* k/8$. Keep all nonsingleton parts as groups. Since $H$ has no loops, each internal edge copy contributes twice its weight to the degree sum of these groups. The maximum weighted degree is at most $2k$, so they contain at least $p_*/8>p/32$ vertices. The threshold gives~\eqref{eq:connect}, and the split count gives
+\[
+                    \nu(S)\le H'\sigma_H(S)/(\tau k),
+\]
+proving~\eqref{eq:groupcount}. Disjointness at each level of the recursion gives the near-linear bounds for both the recursion and the single call on its output $H$.
+\end{proof}
+
+\subsection{Keeping existing flows usable}
+
+A \emph{rule} assigns a list of allowed arc identifiers to a nonroot vertex, its source. Each nonroot vertex is active or has exactly one rule. Initially all are active. We keep the rules in a linear order with two properties after round $i$.
+\begin{samepage}\begin{enumerate}[nosep]
+\item Each source can individually send at least $(1-i\alpha)k$ at the listed capacities to the root, active vertices or sources of earlier rules.
+\item Each arc occurs in at most one list created per round. Rules may lose arcs or be erased.
+\end{enumerate}\end{samepage}
+The first property guarantees that the individual flows exist. We compute them only at the end. The second bounds the congestion when we combine them.
+
+While $p>0$ active vertices remain, apply Lemma~\ref{lem:alternative}. \par\lead{Contraction} If the lemma returns groups, contract each into one active vertex. Store the quotient map and the graph $H$ on the finer vertices. Drop collapsed loops from all lists. Existing sources remain distinct and their order is unchanged. Every witnessing flow projects to the new graph, with its endpoints still admissible. Even when formerly distinct tails coincide, the multiplicity of an arc identifier does not increase. Since each group loses at least half its vertices, at most $(1-1/64)p$ active vertices remain.
+
+\lead{Reordering} If the lemma returns a partition, let $F$ denote the backward arcs within $U$ and write $f=c(F)\le\epsilon pk$. The following decisions all use the status at the start of the round.
+\begin{enumerate}
+\item If an existing rule lists more than $\alpha k$ of backward capacity, erase it and make its source active. Delete all backward arcs from every other old list.
+\item Leave an old active vertex active if its part has at least two old active vertices or if the total backward capacity with tails in the part exceeds $\alpha k$.
+\item Give every remaining old active vertex a rule listing all nonbackward arcs with tails in its part, including all arcs to the root with those tails.
+\end{enumerate}
+Order all rules by \emph{decreasing} part index of their source. Within a part put the new rule first if present, then the surviving old rules in their old relative order.
+
+Before installing a rule, test whether its source can send $k$ out of its part, using \emph{all} arcs with tails in the part. Compute a maximum flow after collapsing all outside vertices, including the root, to a sink. On failure the minimum-cut source side has full outgoing capacity below $k$. Expand this nonempty subset of the part to return a strict witness in the original graph. Each participating part has just one old active vertex. Thus different parts use disjoint sets of tails for their tests and new rules, giving $O(N)$ total test input per round.
+
+On success take a witnessing flow of value $k$, stopping its paths at first exit. Discard paths using a backward arc, of total weight at most $\alpha k$. Each remaining endpoint is the root or belongs to a strictly later part, hence is admissible. This verifies the new rule.
+
+For a surviving old rule, discard every path of its previous witnessing flow that uses a backward arc. This loses at most $\alpha k$. A remaining path to a nonroot endpoint never decreases the part index. An endpoint in a strictly later part is still allowed. In the same part, an old active endpoint either stays active or receives a new rule preceding all old ones. An earlier old rule either stays earlier or has its source promoted to active. Thus every endpoint stays admissible, proving both requirements.
+
+\lead{Progress} In each of the first $J$ rounds, at most $Jf/(\alpha k)$ old sources become active. Each promotion deletes more than $\alpha k$ of backward capacity, and each backward arc occurs in at most $J$ lists. At most $f/(\alpha k)$ parts retain a single old active vertex because of their backward capacity. The next active count is at most
+\[
+           p/4+(J+1) f/(\alpha k)
+                \le p/4+p/16 <p/2 .
+\]
+Both cases shrink the count by a factor at most $1-1/64$. As $n(1-1/64)^J<1$, at most $J$ rounds suffice. \par We store at most $Jm'$ identifier occurrences across all lists. Bucket arcs by tail part and rules by source part, using stable order for the surviving rules. A table indexed by identifier records the current endpoints and whether to drop that arc. This takes $O(n+Jm')$ work per round for scanning, projection, filtering and ordering. Retaining one copy of the graph per contraction round costs $O(JN)$.
+
+\subsection{Routing on the coarsest graph}
+
+For each final vertex sum the original supplies $d$ of its constituents. Process the rules from last to first. At a source with accumulated amount at least $k$, declare it a receiver and stop its entire amount. Otherwise send that amount to earlier sources or the root using its list with capacities doubled. This is feasible since each rule guarantees at least $3k/4$ before doubling. \par Compute an integral maximum flow. Connect a new source to the rule's source by a spoke of capacity equal to the amount to send. Give each eligible endpoint present in the list a spoke of capacity $k$ to a common sink. Update the amounts at the receiving endpoints from the spoke flows. Flow passing through an intermediate vertex leaves its accumulated amount unchanged, regardless of its position in the order.
+
+Every unit of mass stops exactly once, so at most $D/k$ receivers are opened, where $D=d(U)$ in the original graph. Summing the rule flows cancels every forwarded amount. The aggregate routes all supplies to these receivers and the root with congestion at most $2J$, by identifier multiplicity. Use only the endpoints of each list and its source in its network. The sum of the network sizes is $O(n+Jm')$, also when the input graph is sparse.
+
+\section{Undoing the contractions}\label{sec:lift}
+
+When a vertex receiving $k$ units splits into many children, a single receiver may be far from most of the arriving flow. Opening a receiver at every child could exceed the budget. The symmetric certificate graph allows us to select receivers \emph{after} the flow amounts are known. For lighter vertices we only pay for the number of groups split by a given cut.
+
+\subsection{Concentrating a given supply}
+
+Let $H$ be a loopless undirected multigraph on at most $n$ vertices. As before, $\sigma_H(S)$ counts each crossing copy once, and each orientation of a copy has its full capacity in a flow network. Fix disjoint groups $G_1,\ldots,G_g$ in $H$. In this subsection $B$ and $W$ denote amounts of supply local to the concentration procedure. We only assume the global property that a cut splitting any of these groups has capacity at least $\theta>0$. In particular the groups need not induce connected graphs.
+
+\begin{lemma}[Concentration]\label{lem:concentrate}
+Let $x$ be an integral nonnegative vector of total $B$ supported on $\bigcup_j G_j$, and let the edge weights of $H$ be nonnegative integers. Let $l$ be a positive integer with $B<2^l$ and put $q=(L+1)l$, $h=\min\{l,L\}$ and $K_0=64q^2lh$. There is a deterministic algorithm finding a set $P$ in the support of $x$ with
+\[
+             |P|\le lg+2B/\theta,\qquad
+             x(S)\le K_0\sigma_H(S)\quad(S\cap P=\varnothing).
+\]
+For polynomially bounded data and $l=O(\log(2+n+m))$, the total flow input size and other work are near-linear in the size of $H$ up to logarithmic factors in the original size.
+\end{lemma}
+\begin{proof}
+If $B=0$, use no receivers. Otherwise work in passes. At the start of a pass let $z$ be the vector of outstanding amounts, of total $W>0$. Initially $z=x$. We move whole amounts from their present vertices to vertices already carrying comparable or larger amounts.
+
+Classify positive entries of $z$ by powers of two $u$ with $u\le z_v<2u$. For each nonempty class make the following tests.
+\begin{enumerate}
+\item Send from that class to all vertices of higher classes.
+\item For each of the $L$ bits of distinct vertex names, send from its zero side within this class to its one side within this class.
+\end{enumerate}
+In each test from $A$ to $C$, take source capacities $z_v$ on $A$ and sink capacities $2W$ on $C$. Use the capacities of $H$ on internal arcs. There are at most $q$ tests per round.
+
+If a test has value at least $W/(2q)$, select every sender $v\in A$ delivering at least $z_v/(4q)$. The selected loads total at least $W/(4q)$ because the unselected senders deliver less than this quantity in total. \par Transfer the full selected loads to $C$ by a new integral maximum flow, keeping only the selected source spokes and multiplying the internal capacities by $4q$. Feasibility follows by taking just the selected senders' paths in a decomposition of the test flow and scaling each sender's paths to its load. The scaling factor is at most $4q$ and the total delivery is at most $W$. Integrality then gives a feasible transfer of the full loads. Replace the selected amounts by zero and add the delivered amounts at their endpoints. No new vertex enters the support. Recompute the classes and begin a new round.
+
+Use the potential $\sum_v z_v\ln z_v$, with $0\ln0=0$. An amount $s$ sent from the class of $u$ removes at most $s\ln(2u)$ from the potential. A vertex receiving an amount $y$ adds at least $y(1+\ln u)$ by convexity, since it already carried at least $u$. The increase is at least $(1-\ln2)W/(4q)>W/(16q)$. \par Throughout a pass the total $W$ is fixed, so the potential is at most $W\ln W$. It is nonnegative by integrality and at least $W\ln(W/n)$ by convexity, padding with zeros to $n$ entries. Its range is therefore at most
+\[
+             W\min\{\ln W,\ln n\}\le Wh .
+\]
+Thus a pass makes at most $16qh$ such transfers. Using the range for fixed $W$ saves a factor when the amounts have many more bits than the vertex names. Logarithms are only used for the proof.
+
+If all tests in a round fail, let $X$ be the ordinary source side of a minimum cut in each test. Then $C\cap X=\varnothing$ and
+\[
+        \sum_{\text{tests}} \bigl(z(A\setminus X)+\sigma_H(X)\bigr)<W/2 .
+\]
+Call the vertices in the union of the sets $A\setminus X$ exceptional. Keep their current loads for the next pass and record every other vertex with positive load as a receiver. The next pass starts with less than $W/2$.
+
+To count the receivers, partition all vertices by their membership patterns in the sets $X$. Two recorded vertices of different classes are separated by the test from the smaller class. Two of the same class are separated by a differing bit. Thus each part contains at most one recorded vertex. The sum of the boundary weights of all parts is at most $2\sum_{\text{tests}}\sigma_H(X)<W$, since each crossing edge is separated by some test. A part containing a recorded vertex either contains its entire group or splits that group. There are at most $g$ parts of the first kind and at most $W/\theta$ of the second.
+
+There are at most $l$ passes by integrality, and their initial weights sum to at most $2B$. This proves the receiver count. \par To bound congestion, sum only the flows transferring full loads. At an intermediate vertex the amount left outstanding after one transfer becomes the input to the next step. Setting aside a recorded load removes exactly that amount from subsequent inputs. Thus the sum of these flows routes $x$ to the recorded receivers. On either orientation of each edge copy its congestion is at most $l\cdot16qh\cdot4q=K_0$. For $S$ disjoint from the receivers, conservation gives $x(S)$ as the net amount leaving $S$. Counting just the outgoing orientation of each crossing copy gives the inequality. \par The algorithm uses at most $l(1+16qh)(q+1)$ flow instances and scans, all linear in the size of $H$. This proves the lemma.
+\end{proof}
+
+\subsection{A single refinement}
+
+Let $\widehat G$ be a quotient of $G$ from one contraction step of Section~\ref{sec:rules}. Call each vertex of $\widehat G$ a parent and the vertices of its preimage in $G$ its children. This includes singleton preimages. For this step $d$ denotes the initial supply summed within vertices of $G$, $D=d(U)$, and $\widehat d$ its sums at the parents. Put $d(r)=0$. Fix
+\[
+        l=1+\lfloor \log_2(\max\{1,N_0 D\})\rfloor,
+        \qquad q=(L+1)l,\qquad K_0=64q^2l\min\{l,L\} .
+\]
+
+\begin{lemma}[Refinement]\label{lem:lift}
+Suppose the quotient supply reaches $\widehat M\cup\{r\}$ in $\widehat G$ with integer congestion allowance $g$. Given the certificate graph $H$ of Lemma~\ref{lem:alternative}, one can find a set $M$ of vertices of $G$ with
+\begin{equation}\label{eq:lift}
+ |M|\le|\widehat M|+(l+2/\tau)D/k,\qquad
+ d(S)\le(g+\Lambda+K_0\Gamma)\rho(S)
+           \quad(S\subseteq U\setminus M)
+\end{equation}
+in $\softO(N)$ total flow input size and additional work, for polynomially bounded data.
+\end{lemma}
+\begin{proof}
+Take an integral routing in the quotient at capacities $g\widehat c$, using one maximum flow if needed. Delete flow cycles, and process the vertices in topological order of the positive flow on quotient arcs. When we process a parent $v$, let $m_v$ be the sum of its own supply and the amounts actually retained on incoming arcs.
+\begin{enumerate}
+\item At the root, an old receiver, or any parent with $m_v\ge k$, stop everything there and retain no outgoing flow.
+\item At every other parent greedily retain integral outgoing amounts summing to $m_v$, bounded by the old flow on each arc. This is possible because its original incoming amounts were at least the retained ones, and it was not a receiver.
+\end{enumerate}
+The stopped amounts sum to $D$. Call a nonroot parent heavy if $m_v\ge k$ and light otherwise. Every heavy parent stops, so there are at most $D/k$ heavy parents. Counting before those stops could charge the same mass at every vertex on a long path.
+
+Return each retained arc to its endpoints in $G$ by its identifier. Denote the resulting amounts by $f\le gc$. For a child $u$ define the possibly signed value
+\[
+                       t_u=d(u)+f^-(u)-f^+(u).
+\]
+At a heavy parent the values are nonnegative because it has no retained outgoing flow. Collect the values on children of heavy parents in a vector $x$, zero elsewhere. Then $x(U)\le D$.
+
+Apply Lemma~\ref{lem:concentrate} to $N_0H$ with supply $N_0x$. Use the child sets of the heavy parents as its groups, including singleton sets. By~\eqref{eq:connect}, a cut splitting any of these has capacity at least $\theta=N_0\tau k$, even if the side contains $r$, by symmetry. The supply is integral with sum at most $N_0D<2^l$. The returned receivers number at most
+\[
+                 lD/k+2N_0D/(N_0\tau k)=(l+2/\tau)D/k .
+\]
+After division by $N_0$, their guarantee is $x(S)\le K_0\sigma_H(S)$ on sides avoiding them. Include them in $M$. Also include one arbitrary child of each light old receiver, at a cost of at most $|\widehat M|$.
+
+Fix $S\subseteq U\setminus M$. At a light parent other than an old receiver the sum of $t$ over all its children is zero. At a light old receiver the children cannot all be in $S$. Thus a light parent can contribute positively to $t(S)$ only if $S$ splits its children. Even then the contribution is at most $m_v<k$, since the sum of the positive entries of $t$ among those children is at most their total supply plus retained inflow. The root has no child in $S$. By~\eqref{eq:symmdom} and~\eqref{eq:groupcount} we obtain
+\begin{align*}
+ t(S)&\le x(S)+k\nu(S)\le (K_0\Gamma+\Lambda)\rho(S),\\
+ d(S)&=t(S)+f(S,V\setminus S)-f(V\setminus S,S)
+        \le (g+K_0\Gamma+\Lambda)\rho(S).
+\end{align*}
+In the final inequality $g$ only occurs in the outgoing-flow bound. We charged split light parents by their total available mass after stopping, which is bounded by $k$ independently of $g$. This proves~\eqref{eq:lift}. All scans, cycle removals and concentration calls have the asserted complexity.
+\end{proof}
+
+\lead{Why the split count matters}
+A lower bound on the weight of a cut splitting \emph{one} group is enough for concentration. For light parents we needed the simultaneous estimate~\eqref{eq:groupcount}. To see the distinction, take two disjoint cliques of equal size connected by one bridge, give every edge weight $\theta$, and pair each vertex with a distinct vertex across the bridge. Any cut separating a pair has weight at least $\theta$, but a cut of weight $\theta$ splits every pair. The last-restart argument in Lemma~\ref{lem:groups} rules out this loss. It pays for each split group in a different recursive call, with disjoint charges at any one depth.
+
+\subsection{Completion of the receiver construction}
+
+\begin{proof}[Proof of Lemma~\ref{lem:receiver}]
+For zero supply return no receivers. Otherwise run the procedure of Section~\ref{sec:rules}, including the tests before each new rule. A failed test returns the required strict witness. If all tests succeed, begin with the coarsest routing and undo the contractions in reverse order, applying Lemma~\ref{lem:lift} each time. After each step compute an integral routing from its cut inequality by one maximum flow, rounding the new congestion allowance up. Only the \emph{locations} of the receivers are carried over from the auxiliary undirected calculation. The original integral capacity grid therefore suffices at every step.
+
+The initial number of receivers is at most $D/k$, and the initial congestion allowance is $2J$. There are at most $J$ refinements. The following choices thus work in Lemma~\ref{lem:receiver}.
+\begin{equation}\label{eq:budget}
+     B=1+J(l+2/\tau),\qquad C=2J+J\ceil{\Lambda+K_0\Gamma}.
+\end{equation}
+If $D<k$, the coarsest routing opens no receiver. In each refinement a heavy parent would stop at least $k>D$ units, whereas the stopped amounts total $D$. Thus there are no heavy parents, and without old receivers the new set stays empty. This proves the empty-set guarantee.
+
+All parameters here are fixed by $n,D$ alone. In particular $B,C$ do not grow if we multiply $c$ and $k$ by a common integer and keep $d$ fixed.
+
+All quotients have at most $m'$ arcs and $n$ vertices. A round uses a polylogarithmic number of levels of disjoint calls, at most one auxiliary graph of near-linear size, and lists of total near-linear length. Reversing any one contraction costs near-linear work and total flow size. Multiplying by $J$ preserves both bounds.
+\end{proof}
+
+\section{Implementation and complexity}\label{sec:ops}
+
+\subsection{Flow paths and acyclic support}
+
+We specify two deterministic routines on a directed graph with $v$ vertices and $e$ arcs of nonnegative weight. Each takes $(v+e)\log^{O(1)}(2+v+e)$ work and preserves the input grid. Delete zero arcs and treat loops as cycles of length one. We use a forest of selected positive arcs pointing to roots. We can link a root to another tree, cut a selected arc and find the root of a vertex. On a path from a vertex to its root, we can find the minimum weight or add a common amount to all weights. The next subsection recalls a construction.
+
+\lead{Acyclic support}
+Given arbitrary nonnegative amounts, remove a circulation so that the remaining positive support is acyclic. Keep a set of unfinished vertices, initially all. Pick a root $v_0$ in the forest on the unfinished vertices. Look for a positive outgoing arc $v_0\to y$ to an unfinished vertex.
+\begin{enumerate}
+\item If $y$ has a different root, select this arc and link the two trees.
+\item If $y$ has root $v_0$, subtract the minimum around the cycle consisting of the arc and the path from $y$ to $v_0$. Delete every arc reaching zero, cutting selected ones.
+\item If there is no such arc, finish $v_0$, dropping from the forest all selected arcs entering it but retaining their amounts in the answer.
+\end{enumerate}
+Ignore arcs to finished vertices in all later searches. In a path subtraction, cut zero arcs in order from the one closest to the root. After each cut the other zeros are still on the path from the same starting vertex to its new root. At completion every positive arc goes to a vertex finished earlier than its tail, proving acyclicity. The differences from the original amounts are a circulation.
+
+At a root the tested outgoing arc is unselected. Scan each outgoing list with a cursor, skipping dead arcs and finished heads permanently. A selected arc stays selected until it vanishes or its head finishes. An unselected closing arc can be used several times, but every cycle subtraction permanently erases at least one arc. Maintain incoming selected lists and choose a root by finding the root of any unfinished vertex. There are $O(v+e)$ forest operations and other elementary steps.
+
+\lead{Endpoints of flow paths}
+For a feasible flow with a source having no incoming arcs and a sink having no outgoing arcs, detach each positive source or sink spoke at a separate private source or sink. Start with an empty forest. Take a private source with unreported flow and find its root. If this is a private sink, report the pair of spokes and the minimum on the selected path between them. Subtract this amount from the path and cut all zero arcs as above. \par At any other root there is a positive outgoing arc, by conservation or by the choice of source. Link it or subtract a cycle exactly as above. Continue until no private source has flow left. Any unreported remainder is a circulation. The same accounting gives $O(v+e)$ forest operations and at most $e$ reported pairs, since every subtraction erases an arc. Each reported pair represents an actual path in the flow, even though we never enumerate its intermediate vertices.
+
+\subsection{The forest bound}
+
+For completeness we describe a polylogarithmic implementation of the dynamic tree method of Sleator and Tarjan~\cite{ST}. Keep at most one preferred child of each vertex. The preferred edges form disjoint paths. Store each path in ancestor-first sequence order, keeping a pointer at every vertex to its forest parent. Store the weight of a parent edge at its child, whether preferred or not. A root leaf has an absent weight, denoted by $+\infty$ and implemented by a flag.
+
+Use balanced $2$--$3$ trees with the sequence elements as leaves, parent pointers, subtree minima with the leftmost minimizing leaf, and lazy additions on subtrees containing weights. A minimum ignores absent weights. Even in a mixed subtree, apply a pending addition only to children containing weights. A weightless leaf absorbs no change and stores no tag. Push tags down the search path before changing children or assigning or removing a parent edge at a leaf, so a newly linked edge inherits no past update. \par To concatenate two sequences, attach the shorter tree at its height on the appropriate spine of the taller tree, splitting any four-child nodes into pairs on the way up. Equal heights can take a new parent. This takes logarithmic time since leaves have common depth and every internal node has at least two children. A split at a specified leaf uses at most logarithmically many concatenations of the subtrees along its search path. All required sequence operations thus take $O(\log^2(2+v))$ time.
+
+To expose a vertex, make the path from the root down to that vertex one preferred path ending there. From the vertex ascend by whole preferred paths. Split off the suffix below the current vertex, attach the path assembled so far, and move to the forest parent of the first vertex of the combined path. Each change uses a constant number of sequence operations. This gives the root, path minimum and path addition operations. Link by setting a new parent edge as nonpreferred. To cut, split the sequence if the edge is preferred, and remove the parent entry.
+
+Here is the total bound starting with isolated vertices. Call a child edge heavy if the child's subtree has more than half the vertices of the parent's subtree. Each parent has at most one heavy child, and each root path has at most $\log_2 v$ other edges. Use the number of nonpreferred heavy edges as a potential, only for the analysis.
+\begin{itemize}
+\item An exposure connecting $h$ formerly nonpreferred heavy edges uses $O(1+h+\log(2+v))$ sequence operations. It lowers the potential by $h$ except for at most $1+\log_2 v$ additions, since a displaced heavy edge is at the exposed vertex or is displaced by a light edge on the path.
+\item Linking below $y$ can create heavy edges only at the new edge and at formerly light edges on the old path from $y$ to its root. Cutting below $y$ can create heavy edges only at $y$ or off that path at ancestors where the child on the path is now light. Either update increases the potential by $O(\log(2+v))$ at most.
+\end{itemize}
+Thus $Q$ operations use $O((v+Q)\log^3(2+v))$ time in total. This bound holds for every operation sequence. It yields a worst-case running-time bound on the whole algorithm.
+
+\subsection{Small networks with large capacities}\label{sec:bits}
+
+Even a network on very few vertices can have capacities polynomial in $2+n+m$. We convert a local network on $p$ vertices and $q$ arcs to the oracle format of Theorem~\ref{thm:main}.
+
+Scale rational capacities by their common denominator. Discard loops and zero-capacity arcs, assigning them zero flow in the answer. After local vertex numbering, temporarily combine parallel arcs by two stable bucket sorts. Keep the identifiers for each ordered pair, including those of the oriented copies of certificate edges. This leaves the working graph and its rule lists intact. Let $q'\le p(p-1)$ count the remaining pairs. \par If $q'=0$, return zero flow without reading a capacity bit or making an oracle call. Every source side excluding the sink is optimal, from the source singleton to all vertices except the sink.
+
+Otherwise the maximum aggregate capacity is positive. Pad the shorter capacities with leading zeros and process one bit position at a time, starting at the most significant bit. Start at zero. When passing from $u$ to $2u+\eta$ with $\eta_e\in\{0,1\}$, double the previous integral maximum flow. At the previous minimum cut, the new capacity exceeds twice the old value by at most $q'$. Thus the maximum augmentation has value at most $q'$.\par Form the residual network at the new capacities, with separate forward and reverse arc identifiers for each aggregate. Cap each residual capacity at $q'$. Keep these arcs separate in the oracle input, even when the forward arc of one pair and the reverse arc of the opposite pair coincide in direction. Combining them could exceed $p^2$. Truncation preserves the optimum augmentation value, since an optimum with its cycles removed is a sum of source-to-sink paths of total weight at most $q'$.
+
+Use one integral maximum flow on this truncated network. Add the forward uses to the doubled flow and subtract the reverse uses. This update is feasible even if the oracle returns a flow containing cycles. Any better flow would differ from the doubled flow by a larger augmentation in the full residual network, contradicting the value just computed. \par Recover a minimum cut using reachability in the \emph{full} residual network of the new flow. Finally distribute each amount in list order up to the individual capacities and undo the scaling. This restores the local identifiers and preserves balances. The ordered-pair sums preserve every cut. We never need to expand an initial aggregate into raw input arcs.
+
+For maximum aggregate bit length $b_*$ (zero in the empty case), this costs $b_*$ calls of size $O(p+q')$ and $O(p+q+b_*(p+q'))$ further operations. Each oracle capacity is at most $p^2$. In particular no local network is padded to the original vertex count. Local calls have $O(p^2)$ arcs. We may simulate their $O(\log(2p))$-bit words in the global word size, masking high bits when necessary.
+
+\subsection{End-to-end bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The search of Section~\ref{sec:search} uses Lemma~\ref{lem:receiver}, proved in Section~\ref{sec:lift}. All instructions in its construction admit fixed choices by input order, local indices and the deterministic oracle. The two routines above supply the only needed information about paths and cycles.
+
+In the split recursions of Sections~\ref{sec:groups} and~\ref{sec:rules}, give each call explicit local vertex and edge lists. One scan of the parent lists numbers the vertices in each child and copies an edge precisely when its ends are in the same child. Keep the underlying graph for later rounds. Thus the recursive construction itself costs linear work per parent, including on sparse graphs.
+
+\lead{Bit lengths and parameters}
+Put $\chi=1+c_0$. The total input capacity is at most $mn^{c_0}$. Hence $k\le 1+mn^{c_0}$, the binary search uses $O(\chi z)$ trials, and $D=kW$ with $W\le N\le n^2$. By Section~\ref{sec:search} the largest scale is at most $2W$, giving $O(z)$ scales. In particular $l$, the bit length of $\max\{1,N_0D\}$ in Section~\ref{sec:lift}, is $O(\chi z)$.
+
+Here are the powers in the overhead. The join and order parameters satisfy $a,b,J,\alpha^{-1}=O(z)$, $N_0=O(n)$ and $d_0=O(z^2)$. From Sections~\ref{sec:groups}--\ref{sec:lift},
+\begin{align*}
+ R&=O(z^4), & \Gamma&=O(z^5), & H',P,\tau^{-1}&=O(z^3),\\
+ \Lambda&=O(z^{11}), & q=(L+1)l&=O(\chi z^2), &
+ K_0=64q^2l\min\{l,L\}&=O(\chi^3 z^6).
+\end{align*}
+In particular~\eqref{eq:budget} gives
+\[
+ B=O(\chi z^2+z^4)=O(\chi z^4),\qquad
+ C=O\bigl(J(1+\Lambda+K_0\Gamma)\bigr)=O(\chi^3 z^{12}).
+\]
+The bound on $B$ includes its $Jl$ term.
+
+All working integers use $O(\chi z)$ bits, with an absolute constant. Indeed, the scaled capacities and threshold have this length. Quotients keep aggregate identifiers, and every supply is at most $D$. In joining, each terminal's retained forward weight is at most $K=N_0 k$ in the local notation. The total inserted weight is at most $pK+\sum_{i=0}^{a-1}P_i\le3pK$. Physical transit need not satisfy the terminal bound, but physical arc capacities are just multiplied by $N_0R$. \par In grouping use $D_0=N_0 k$ for the normalized grid and refine it by $4q$ with the local $q$ of Section~\ref{sec:groups}. Concentration uses the integral grid obtained by multiplying by $N_0$, with mass at most $N_0D$. Each refinement returns to the physical grid with integer allowance at most $C$. Thus no denominators compound. Local parallel sums, cross products and ceilings have the same bit bound. So do pending path changes, which sum only polynomially many bounded changes.
+
+\lead{Counting both measures}
+Use words of a sufficiently large constant times $\chi z$ bits for integer arithmetic, comparisons, shifts and indexing. A local network of size $x$ costs $O(x\chi z)$ in total oracle input and additional word operations by Section~\ref{sec:bits}. We count vertices and arcs including all spokes.
+\begin{enumerate}
+\item \textbf{Joining.} In a joining call of local size $x$ there are $O(z)$ phases. The open and saved transitions have size $O(xz)$ including parallel copies. Forest operations, scans and flows together cost $O(x\chi z^5)$. The split recursion has $O(z^2)$ levels with disjoint inputs at each level, giving $O(N\chi z^7)$. The successful leaves are disjoint, so their union graph has size $O(Nz)$.
+\item \textbf{Grouping.} In a grouping call of local size $x$ one stage uses a flow, endpoint extraction in $O(xz^3)$ work and sorting of $O(xz)$ entries. Thus $O(z)$ stages cost $O(x\chi z^4)$. There are $O(z^3)$ levels of disjoint calls on the union graph, giving $O(N\chi z^8)$.
+\item \textbf{Receivers.} Concentration in a refinement uses $O(q^2l\min\{l,L\})=O(\chi^3 z^6)$ flows and scans of size $O(Nz)$, for $O(N\chi^4 z^8)$ total. A scan can classify entries by their bits in $O(\chi z)$ time per vertex. Recomputing a physical routing and removing cycles fit this bound. \par Rule tests, list maintenance and final rule flows cost $O(N\chi z^3)$ together by the list bound of Section~\ref{sec:rules}. At most $J=O(z)$ rounds and as many refinements give $O(N\chi^4 z^9)$ per receiver call. All trials and scales together cost $O(N\chi^5 z^{11})$ for receivers.
+\item \textbf{Localization.} At one search depth for one pair of scales, the volume is at most $4CBW=O(N\chi^4 z^{16})$. Depth and scales each add a factor $O(z)$, and trials and bit scaling each add $O(\chi z)$. Thus localization costs $O(N\chi^6 z^{20})$.
+\end{enumerate}
+This count allows word multiplication. The scaled grids use explicit integer numerators, with denominators common to a call. The divisions in the parameters are by powers of two or cancel against known factors, and all threshold tests can use cross products. The explicit sixth power of $\chi$ below uses the stated word length. For fixed $c_0$, schoolbook arithmetic on a constant number of $z$-bit words also suffices for the $O_{c_0}$ bound.
+
+Each flow network uses at most the original vertex count plus two terminals. The private vertices for path extraction are added only after the call. Section~\ref{sec:bits} therefore gives $p\le n+2$, at most $2p^2$ arcs and capacities at most $p^2$ per oracle input. Including both orientations, the total oracle input is $O(\chi^6 Nz^{20})$, and the additional work is $O(m+n+\chi^6 Nz^{20})$. \par When $m\le n^3$ we have $z=O(L)$. Otherwise $N\le n^2<m^{2/3}$ and $z^{20}=O(m^{1/3})$. Thus both bounds are $O(\chi^6(m+n+NL^{20}))$, also for arbitrarily long parallel lists.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:time}]
+Theorem~1.1 of~\cite{MF} permits opposite and parallel arcs and isolated vertices. It returns the required integral flow on each supplied arc.\par Write its absolute logarithmic exponent as $\gamma$. Since $p\ge2$, replacing $\log p$ by $\log(2p)$ changes the bound by at most an absolute factor. All calls have capacity exponent two and at most $2p^2$ arcs. A single implicit constant therefore covers all calls, including bounded sizes. Their local words fit in the global model by Section~\ref{sec:bits}. Since $\log(2p)=O(L)$, the total worst-case time is $O_{c_0,\gamma}(m+n+Nz^{20}L^\gamma)$. For $m>n^3$ even $z^{20+\gamma}=O(m^{1/3})$. The result follows, with the sharper bound $O_{c_0,\gamma}(m+n+NL^{20+\gamma})$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:published}]
+For a call with source $s$, sink $t$ and size $x=p+q$, use zero demands, zero costs and a return arc $t\to s$ of cost $-1$ and capacity one plus the sum of the capacities. Minimizing circulation cost maximizes the amount returned, precisely the flow value after deleting this arc. \par Drop zero-capacity arcs. Subdivide each remaining arc once using a private vertex, copying capacity and putting the cost on just the first half. Give each original vertex a unit arc of cost zero to a new sink. All these extra arcs carry zero by conservation. This simple graph has between $p$ and $2(q+1)+p$ arcs. Thus the return capacity, at most $1+2p^4$, is polynomial even in the local edge count.
+
+\lead{The word-RAM bound} Theorem~1.1 of~\cite{BC23} gives deterministic exact minimum-cost flow in $x^{1+o(1)}$ time here, taking cost bound two and capacity bound $1+2p^4$. Its Lemma~4.1 gives deterministic integral rounding without increasing cost, so an integral optimum is available. The fixed-point words in Section~2 of~\cite{BC23} have polylogarithmic bit length, hence polylogarithmic simulation cost on our RAM. For every $\delta>0$ the cost per call is at most $A_\delta x^{1+\delta}$, increasing the constant for bounded sizes. As $x=O(n^2)$, summing gives at most $O_{c_0,\delta}(Nz^{20}n^{2\delta})$ plus preprocessing and the reduction work. This gives the almost-linear bound since $\delta$ is arbitrary.
+
+\lead{The explicit exponent} We use the deterministic static result of~\cite[Section~1.2 and Theorem~6.17]{BC24}. The exponent $3/4$ there belongs to the randomized algorithm. The decremental threshold result alone would not return the individual arc flows. The static algorithm computes an exact flow for polynomially bounded integral costs and capacities. Section~6.2 includes extraction and rounding. Appendix~\ref{sec:published-routing} implements the auxiliary undirected routing there deterministically using Theorem~4.4 of the same paper. With $l_x=\ceil{\log_2(2x)}$ its time is $x\,2^{O(l_x^{5/6}\log(2l_x))}$. Here $l_x=O(L)$. Multiplying this per-unit overhead by $O_{c_0}(Nz^{20})$ gives total time
+\[
+                 O_{c_0}(m+n)+N\,2^{O_{c_0}(L^{5/6}\log(2L))}.
+\]
+Indeed, for $m\le n^3$ the exponential absorbs $z^{20}$, and for $m>n^3$ the entire factor multiplying $N$ before absorption is $m^{o(1)}$ and $N<m^{2/3}$. This estimate counts time in the model of~\cite{BC24}. It makes no additional claim about the bit precision of that implementation. Neither published consequence uses the companion.
+\end{proof}
+
+\appendix
+\section{Deterministic routing in the published flow bound}\label{sec:published-routing}
+
+Theorem~6.17 of~\cite{BC24} states the deterministic static bound used in Corollary~\ref{cor:published}. We clarify one detail of the proof because the routing reference immediately before (13) in Section~6.2 of~\cite{BC24} gives a high-probability guarantee~\cite[Theorem~3.3]{Peng}. We give a deterministic implementation using the tree cut sparsifier of~\cite{BC24} and the congestion approximators of Sherman~\cite[Definition~1.1]{Sherman}. This appendix concerns only the arithmetic cost of that step. The reduction in Theorem~\ref{thm:main} and the word-RAM consequence from~\cite{BC23} do not use it.
+
+Orient the edges of an undirected graph arbitrarily, with vertex-by-edge incidence matrix $A$ and positive capacities $c$ on the diagonal of $C$. Given an imbalance $b$, let
+\[
+             \operatorname{opt}(b)=\min_{Af=b}\|C^{-1}f\|_\infty .
+\]
+We need $Af=b$ and congestion at most $2F$ given $\operatorname{opt}(b)\le F$ for a known $F>0$. In~\cite[Section~6.2]{BC24}, $b$ is the gradient, $F$ is the termination bound $\kappa$ and $c_e=s(e)^{-1-\alpha}$ for the slacks $s$, with $0<\alpha\le1$. Theorem~6.3 there bounds $\log(c_{\max}/c_{\min})$ by a polylogarithm of the input size. This range can exceed that allowed by the tree theorem.
+
+Discard loops and work component by component, handling isolated vertices and single edges directly. Write $a\ge2$ for the component's edge count, $M$ for the full instance size and $E(M)=2^{O((\log M)^{5/6}\log\log(4M))}$. For any zero-sum imbalance $b$, $\operatorname{opt}(b)$ is the maximum of $|b(S)|/c(\partial S)$ over nontrivial cuts $S$, by the flow and cut identity applied to both orientations with supply and demand spokes.
+
+\lead{A linear test for congestion}
+For each nonempty capacity class $[d,2d)$ at successive powers of two times $c_{\min}$, contract every edge of capacity at least $2d$. Skip one-vertex quotients. Discard loops, replace each remaining capacity by $\ceil{ac_e/d}$ and sum parallel weights. Attach $a$ unit leaves at any vertex. This gives $\Theta(a)$ edges with integer weights in $[1,2a^2]$, even after substantial contraction. \par Apply Definition~1.4 and Theorem~4.4 of~\cite{BC24} with no subsequent updates. In $aE(M)$ time we obtain a tree containing the quotient vertices, in which the minimum cut between any two disjoint vertex sets is at least its graph value and at most $Q=E(M)$ times that value.
+
+Root each tree. For an edge of tree weight $u$, let $S$ be the original vertices represented below it. Ignore empty and full sides. Stack the rows $b\mapsto ab(S)/(du)$ into a matrix $R$. Every retained edge has positive weight. Subtree sums implement $R$ and root-path sums implement $R^\top$ in time linear in the total representation size, summing at contracted vertices or copying back to their members.
+
+Deleting a tree edge separates the quotient vertices on its two sides, so $u\ge (a/d)c(\partial S)$. Conversely, fix a nontrivial cut $X$ and choose the class of its largest crossing edge. No contraction crosses $X$. Placing the added leaves with their parent, the rounded cut costs at most
+\[
+             (a/d)c(\partial X)+a\le (2a/d)c(\partial X).
+\]
+Hence a tree cut separating the two sets of quotient vertices costs at most $(2aQ/d)c(\partial X)$. Place the summed imbalances at quotient vertices and zero at all other tree vertices. The unique tree routing has edge amounts of magnitude $|b(S)|$. Its net amount across the separating cut has magnitude $|b(X)|$. Summing the edge bounds gives $|b(X)|\le 2Q\|Rb\|_\infty c(\partial X)$. Thus
+\[
+              \|Rb\|_\infty\le\operatorname{opt}(b)\le 2Q\|Rb\|_\infty .
+\]
+
+\lead{Recovering the flow}
+First suppose we know a power of two $D\ge2Q$. For $y\in[-1,1]^a$ let $g(y)$ list both signs of every entry of $R(b/F-ACy)/2$. Write $r$ for its length. Each entry has magnitude at most one by the lower estimate applied to the two terms. Some $y$ makes $g(y)=0$ by the promise on $F$.
+
+Put $\eta=1/(32D)$ and $T=\eta^{-2}\ceil{\log_2(2r)}$. Start $r$ weights at one. In each of $T$ iterations minimize $\sum_i w_i g_i(y)$ over the cube, choosing each coordinate from the sign of its linear coefficient using $R^\top$ and fixing ties by index. Multiply $w_i$ by $1+\eta g_i(y)$ and round up to a multiple of $1/T$. Before rounding the sum cannot increase. Rounding adds at most $r/T$ per iteration, so the sum never exceeds $2r$. Each weight is at least the product of its multipliers. By $\ln(1+t)\ge t-t^2$ for $|t|\le1/2$, at the average $\bar y$ of the iterates we have
+\[
+            g_i(\bar y)\le\frac{\ln(2r)}{\eta T}+\eta\le2\eta .
+\]
+The flow $FC\bar y$ has congestion at most $F$, and the remaining imbalance satisfies
+\[
+ \operatorname{opt}(b-FAC\bar y)\le D\|R(b-FAC\bar y)\|_\infty\le4D\eta F=F/8 .
+\]
+
+Repeat on the residual, dividing the bound by four each time. After $\ceil{\log_4(4a)}$ stages route the residual exactly on a maximum spanning tree for $c$. Each tree edge is largest on its fundamental cut, so this adds congestion at most $aF/(4a)=F/4$ in units of the original $F$. The total is at most $(4/3+1/4)F<2F$.
+
+Try $D=1,2,4,\ldots$ from scratch, aborting if any $|g_i|>1$ or the minimum weighted sum is positive. Accept only a verified routing with the promised bound. An attempt with $D\ge2Q$ succeeds. Thus even in a failed attempt the weights use $O(\log(rT))$ bits and rounding can use binary search. \par There are polylogarithmically many attempts, stages and capacity classes. Each iteration costs $aE(M)$ arithmetic operations, and fixed powers of $E(M)$ are absorbed by changing the absolute constant. This gives $aE(M)$ operations per component and $ME(M)$ overall. This supplies exactly the imbalance and the bound $2\kappa$ used in Lemmas~6.14--6.16 of~\cite{BC24}.
+
+\begingroup
+\small\raggedright
+\bibliographystyle{alpha}
+\bibliography{references}
+\endgroup
+\end{document}
