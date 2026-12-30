@@ -65,4 +65,4 @@ This is a separate result from the work on adaptive electrical data structures f
 
 The reduction uses [Theorem 119 in Section 30 of the Schur manuscript](manuscripts/adaptive-schur-arbitrary-k.pdf) and its [source](manuscripts/adaptive-schur-arbitrary-k.tex). Each level forwards only polylogarithmically many edits per operation. A replacement is built and brought up to date while its predecessor continues to serve queries. This schedule gives the worst-case bound. The [earlier adaptive energy proof](background/energy/README.md) gives a total-work bound.
 
-[A.2 · Primal-dual ℓ₂ IPM](../README.md) · [A · Exact directed minimum-cost flow](../../README.md) · [Graph algorithms overview](../../../README.md)
+[A.2 · Primal-dual ℓ₂ IPM](../README.md) · [A · Exact minimum-cost flow and maximum flow](../../README.md) · [Graph algorithms overview](../../../README.md)

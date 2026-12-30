@@ -10,10 +10,10 @@ Revised December 30, 2026. [December 21 version](../archive/2026-12-21/README.md
 
 ## Exact single-source reachability
 
-Given a directed graph with $n$ vertices, $m$ edges and a source $s$, the randomized algorithm always returns the set $R$ of vertices reachable from $s$, including $s$. The December 30 revision lowers the leading depth exponent **from $0.492$ to approximately $0.114382$** at the same almost-linear work bound, even for $m=\Theta(n)$.
+Given a directed graph with $n$ vertices, $m$ edges and a source $s$, the randomized algorithm always returns the set $R$ of vertices reachable from $s$, including $s$. The December 30 revision lowers the leading depth exponent **from $0.492$ to approximately $0.1144$** at the same almost-linear work bound, even for $m=\Theta(n)$.
 
 ```math
-\beta=2-\frac{4\sqrt{2}}{3},\qquad
+\beta=2-\frac{4\sqrt{2}}{3}\approx 0.1144,\qquad
 \text{Work}=(m+n)^{1+o(1)},\qquad
 \text{Depth}=n^{\beta+o(1)}.
 ```
@@ -29,7 +29,7 @@ The first two rows assume $m=\Omega(n)$ and give polylogarithmic work overhead. 
 | [Jambulapati, Liu and Sidford, Theorem 1](https://arxiv.org/pdf/1905.08841#page=2) | $\widetilde O(m)$ | $n^{1/2+o(1)}$ | With high probability |
 | [Ashvinkumar et al., Theorem 1](https://arxiv.org/pdf/2605.03892#page=5) | $\widetilde O(m)$ | $(n^{\omega+o(1)}/m)^{1/(2\omega-2)}$ | With high probability, both directions |
 | [J.1 · December 21](../archive/2026-12-21/main.pdf#page=2) (unverified) | $(m+n)^{1+o(1)}$ | $n^{123/250+o(1)}$ | Every run |
-| **[J.1 · December 30](main.pdf#page=2)** (unverified) | $(m+n)^{1+o(1)}$ | **$n^{2-4\sqrt{2}/3+o(1)}$** | Every run |
+| **[J.1 · December 30](main.pdf#page=2)** (unverified) | $(m+n)^{1+o(1)}$ | **$n^{\beta+o(1)}$, $\beta\approx 0.1144$** | Every run |
 
 For $m=\Theta(n)$, both literature bounds give depth $n^{1/2+o(1)}$. For $m=\Theta(n^2)$, [Ashvinkumar et al., Table 1](https://arxiv.org/pdf/2605.03892#page=6) give an explicit $n^{0.136}$ bound. Their algorithm also finds the vertices that can reach $s$. Running J.1 on the graph and its reversal gives both sets within the same asymptotic bounds.
 

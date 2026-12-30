@@ -2,7 +2,7 @@
 
 Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/). Astra 6.3 obtained this result in one shot. Added December 30, 2026.
 
-> **Verification status.** The claims in this manuscript are unverified. The near-linear running time in Corollary 1.2 also assumes the unverified [deterministic maximum-flow theorem in M](../deterministic-max-flow/main.pdf#page=3).
+> **Verification status.** The claims in this manuscript are unverified. The near-linear running time in Corollary 1.2 also assumes the unverified [deterministic maximum-flow theorem in A.3](../exact-min-cost-flow/deterministic-max-flow/main.pdf#page=3).
 
 [Theorem 1.1 and Corollaries 1.2–1.3](main.pdf#page=2) · [PDF](main.pdf) · [TeX source](main.tex) · [Bibliography](references.bib) · [Reduction outline](main.pdf#page=3)
 
@@ -34,15 +34,15 @@ The sum allows many small calls. Each instance has distinct terminals, $2\le p_i
 
 ## Running time with different flow algorithms
 
-The reduction stands independently of [Section M](../deterministic-max-flow/README.md). The cost of the flow calls determines the full running time. Write $L=\lceil\log_2(2n)\rceil$.
+The reduction stands independently of [Section A.3](../exact-min-cost-flow/deterministic-max-flow/README.md). The cost of the flow calls determines the full running time. Write $L=\lceil\log_2(2n)\rceil$.
 
 | Flow algorithm | Consequence for either cut problem | Deterministic time |
 | --- | --- | --- |
 | [Van den Brand et al. (2023), Theorem 1.1](https://arxiv.org/pdf/2309.16629#page=4) | Corollary 1.3, word RAM | $(m+n)^{1+o(1)}$ |
 | [Van den Brand et al. (2024), Theorem 6.17](https://arxiv.org/pdf/2407.10830#page=50) | Corollary 1.3, in the model of the static flow algorithm | $(m+n)2^{O_{c_0}(L^{5/6}\log(2L))}$ |
-| **[M · Theorem 1.1](../deterministic-max-flow/main.pdf#page=3)** (unverified) | Corollary 1.2, conditional worst-case word RAM | **$O_{c_0,\gamma}((m+n)\log^{20+\gamma}(2n))$** |
+| **[A.3 · Theorem 1.1](../exact-min-cost-flow/deterministic-max-flow/main.pdf#page=3)** (unverified) | Corollary 1.2, conditional worst-case word RAM | **$O_{c_0,\gamma}((m+n)\log^{20+\gamma}(2n))$** |
 
-**Why the exponents add.** Suppose M takes $O((p+q)\log^\gamma(2p))$ time for an absolute constant $\gamma$. Each call satisfies $\log(2p)=O(\log(2n))$. Multiplying the total input size by the largest overhead per vertex or arc gives Corollary 1.2.
+**Why the exponents add.** Suppose the algorithm in A.3 takes $O((p+q)\log^\gamma(2p))$ time for an absolute constant $\gamma$. Each call satisfies $\log(2p)=O(\log(2n))$. Multiplying the total input size by the largest overhead per vertex or arc gives Corollary 1.2.
 
 For the two published minimum-cost flow algorithms, [Section 7.4](main.pdf#page=21) adds a return arc of cost $-1$ to recover the required flow. [Appendix A](main.pdf#page=23) gives the deterministic routing argument used in the explicit 2024 bound.
 
@@ -66,4 +66,4 @@ For the two published minimum-cost flow algorithms, [Section 7.4](main.pdf#page=
 
 Run `latexmk -xelatex main.tex` in this directory to compile the manuscript with XeLaTeX and BibTeX.
 
-[M · Deterministic exact maximum flow](../deterministic-max-flow/README.md) · [Graph algorithms overview](../README.md)
+[A.3 · Deterministic exact maximum flow](../exact-min-cost-flow/deterministic-max-flow/README.md) · [Graph algorithms overview](../README.md)

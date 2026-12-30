@@ -1,15 +1,16 @@
-# A · Exact parallel minimum-cost flow in directed graphs
+# A · Exact minimum-cost flow and maximum flow in directed graphs
 
-> **Verification status.** The anchored IPM results (A.1) are unverified. The primal-dual ℓ₂ IPM and its companion results (A.2) are only partially verified. Some parts of their proofs received more scrutiny than others during development.
+> **Verification status.** The anchored IPM (A.1) and deterministic maximum-flow algorithm (A.3) are unverified. The primal-dual ℓ₂ IPM and its companion results (A.2) are only partially verified. Some parts of their proofs received more scrutiny than others during development.
 
-For polynomially bounded integral inputs, the proposed algorithm solves exact directed minimum-cost flow in **$\widetilde{O}(n+m)$ work and $\widetilde{O}(\sqrt{n})$ depth at every graph density**. The separate primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures.
+For polynomially bounded integral inputs, A.1 and A.2 solve minimum-cost flow in parallel. A.1 achieves **$\widetilde{O}(\sqrt{n})$ depth at every graph density** with near-linear work. Both methods also solve maximum flow by adding one return arc. A.3 solves maximum flow directly in **deterministic near-linear worst-case time**.
 
-| Method | Work | Depth | Main paper |
+| Method | Parallel work or sequential time | Parallel depth | Main paper |
 | --- | --- | --- | --- |
-| [A.1 · Anchored IPM and dense solver](anchored-ipm/README.md) | $\widetilde{O}(n+m)$ | $\widetilde{O}(\sqrt{n})$ | [PDF](anchored-ipm/Vertex_Depth_Anchored_Flow.pdf) · [TeX](anchored-ipm/Vertex_Depth_Anchored_Flow.tex) |
-| [A.2 · Primal-dual ℓ₂ IPM](l2-ipm/README.md) | $\widetilde{O}(m)$ plus the cost of reading isolated vertices | $\widetilde{O}(\sqrt{m})$ | [PDF](l2-ipm/01-min-cost-flow.pdf) · [TeX](l2-ipm/01-min-cost-flow.tex) |
+| [A.1 · Anchored IPM and dense solver](anchored-ipm/README.md) | $\widetilde{O}(n+m)$ work | $\widetilde{O}(\sqrt{n})$ | [PDF](anchored-ipm/Vertex_Depth_Anchored_Flow.pdf) · [TeX](anchored-ipm/Vertex_Depth_Anchored_Flow.tex) |
+| [A.2 · Primal-dual ℓ₂ IPM](l2-ipm/README.md) | $\widetilde{O}(m)$ work plus the cost of reading isolated vertices | $\widetilde{O}(\sqrt{m})$ | [PDF](l2-ipm/01-min-cost-flow.pdf) · [TeX](l2-ipm/01-min-cost-flow.tex) |
+| [A.3 · Deterministic exact maximum flow](deterministic-max-flow/README.md) | $O((m+n)\log^{O(1)}n)$ worst-case time | Sequential | [PDF](deterministic-max-flow/main.pdf) · [TeX](deterministic-max-flow/main.tex) |
 
-## Common problem
+## Minimum-cost flow in A.1 and A.2
 
 Let $G=(V,E)$ be a directed graph with $n$ vertices and $m\ge1$ arcs. Let $u\in\mathbb Z_{\ge0}^E$, $c\in\mathbb{Z}^E$ and $b\in\mathbb{Z}^V$ denote capacities, costs and balances. Write $B^\top f$ for net inflow. Both methods seek an integral minimizer of
 
@@ -29,7 +30,7 @@ or determine that the instance is infeasible. The anchored IPM (A.1) uses net ou
 
 ## Corollary · Exact maximum flow
 
-For distinct $s,t\in V$, each method retains its respective bounds for computing an integral flow attaining
+For distinct $s,t\in V$, A.1 and A.2 retain their respective bounds for computing an integral flow attaining
 
 ```math
 F^\star=\max\lbrace F\ge0 \mid
@@ -38,6 +39,12 @@ B^\top f=F(\mathbf{e}_t-\mathbf{e}_s),\quad 0\le f\le u\rbrace.
 
 **Proof.** Set the original costs and all vertex demands to zero. Add an arc $t\to s$ of cost $-1$ and capacity $\sum_{e\in E}u_e$. A flow of value $F$ extends to a circulation by sending $F$ units on the new arc. Conversely, any circulation carrying $F$ units on that arc restricts to a flow of value $F$. The circulation costs $-F$, so the minimum cost is $-F^\star$. The added capacity is at most $mU$ if each original capacity is at most $U$, preserving the stated asymptotic bounds.
 
-For maximum flow and minimum cut with polynomially bounded nonnegative integer capacities, [Section L](../parallel-max-flow/README.md) claims near-linear work and sub-square-root depth at every density. [Section M](../deterministic-max-flow/README.md) claims deterministic near-linear worst-case sequential time for the same problem.
+## [A.3 · Deterministic exact maximum flow](deterministic-max-flow/README.md)
+
+For polynomially bounded nonnegative integer capacities, [Theorem 1.1](deterministic-max-flow/main.pdf#page=3) gives an integral maximum flow on the original arcs and a minimum $s$–$t$ cut in **$O((m+n)\log^{O(1)}n)$ deterministic worst-case time** on a word RAM. The algorithm tests integer flow values, rounds along Euler tours and verifies optimality using a residual cut.
+
+[Wuwei Yuan](https://ywwywwyww.github.io/) contributed this manuscript. Astra 6.3 obtained the result in one shot.
+
+For the same integer-capacity problem, [Section L](../parallel-max-flow/README.md) claims near-linear parallel work and sub-square-root depth at every density. The near-linear running time for [directed global and rooted minimum cut in Section N](../directed-global-min-cut/README.md) assumes the bound in A.3.
 
 [Repository overview](../README.md)

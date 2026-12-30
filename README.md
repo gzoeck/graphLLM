@@ -8,15 +8,15 @@
 
 [Rasmus Kyng](https://rasmuskyng.com/) · [Maximilian Probst Gutenberg](https://sites.google.com/view/maximilianprobst/) · [Ioannis Dorkofikis](https://algopt.inf.ethz.ch/index.html) · [Aurelio Sulser](https://inf.ethz.ch/utils/search.MjQ3NzQ3.html) · [Wuwei Yuan](https://ywwywwyww.github.io/) · [Gernot Zöcklein](https://gzoeck.github.io/)
 
-> **Development history.** Astra 6.3 obtained each result in sections A–N in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
+> **Development history.** Astra 6.3 obtained each result in this collection in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
 
 Each problem note states the theorem claimed in the manuscript, its hypotheses and its computational model. Each section links to the PDFs and TeX sources.
 
-For **parallel directed reachability**, the [December 30 revision of J.1](parallel-reachability/reachability/README.md) lowers the leading depth exponent from $0.492$ to **approximately $0.114382$** with almost-linear work, even on sparse graphs.
+For **parallel directed reachability**, the [December 30 revision of J.1](parallel-reachability/reachability/README.md) lowers the leading depth exponent from $0.492$ to **approximately $0.1144$** with almost-linear work, even on sparse graphs.
 
-For **exact directed maximum flow** with polynomially bounded nonnegative integer capacities, [Section M](deterministic-max-flow/README.md) claims **deterministic worst-case time $O((m+n)\log^{O(1)}n)$**. The parallel algorithm in [Section L](parallel-max-flow/README.md) gives $\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth jointly with high probability at every density. Both return an integral maximum flow and a minimum $s$–$t$ cut.
+For **exact directed maximum flow** with polynomially bounded nonnegative integer capacities, [Section A.3](exact-min-cost-flow/deterministic-max-flow/README.md) claims **deterministic worst-case time $O((m+n)\log^{O(1)}n)$**. The parallel algorithm in [Section L](parallel-max-flow/README.md) gives $\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth jointly with high probability at every density. Both return an integral maximum flow and a minimum $s$–$t$ cut.
 
-For **directed global and rooted minimum cut** with polynomially bounded positive integer capacities, [Section N](directed-global-min-cut/README.md) gives a deterministic reduction to integral maximum flow. It yields almost-linear time with published flow algorithms and near-linear time assuming the theorem in M.
+For **directed global and rooted minimum cut** with polynomially bounded positive integer capacities, [Section N](directed-global-min-cut/README.md) gives a deterministic reduction to integral maximum flow. It yields almost-linear time with published flow algorithms and near-linear time assuming the [maximum-flow bound in A.3](exact-min-cost-flow/deterministic-max-flow/main.pdf#page=3).
 
 For **exact directed minimum-cost flow** with polynomially bounded integral data, the proposed algorithm achieves **$\widetilde{O}(\sqrt{n})$ depth at every graph density** with $\widetilde{O}(n+m)$ work. It combines a novel anchored interior-point method (IPM) for sparse graphs with an existing solver for dense graphs. A separate primal-dual $\ell_2$ IPM uses dynamic Schur complement data structures. Exact maximum flow follows as a corollary.
 
@@ -26,10 +26,11 @@ For **directed maximum flow with arbitrary nonnegative real capacities**, [Secti
 
 | Problem | Main guarantee |
 | --- | --- |
-| [A · Exact directed minimum-cost flow](exact-min-cost-flow/README.md) | An optimal integral flow or a determination of infeasibility in near-linear work |
+| [A · Exact directed minimum-cost flow and maximum flow](exact-min-cost-flow/README.md) | Near-linear parallel work for minimum-cost flow (A.1 and A.2) and deterministic near-linear worst-case time for maximum flow (A.3). |
 | [A.1 · Anchored IPM](exact-min-cost-flow/anchored-ipm/README.md) | **$\widetilde{O}(\sqrt{n})$ depth at every graph density** with $\widetilde{O}(n+m)$ work. |
 | [A.2 · Primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md) | $\widetilde{O}(m)$ work and $\widetilde{O}(\sqrt{m})$ depth using dynamic Schur complement data structures for primal currents and dual voltages under adaptive updates |
 | [A.2.1 · Fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) | **$n^{o(1)}$ worst-case time per update and query** for $(1+\varepsilon)$ approximation against an adaptive adversary |
+| [A.3 · Deterministic exact maximum flow](exact-min-cost-flow/deterministic-max-flow/README.md) | An integral maximum flow and a minimum $s$–$t$ cut in **$O((m+n)\log^{O(1)}n)$ worst-case time** for polynomially bounded nonnegative integer capacities. |
 | [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md) | **Exact sampling in weighted graphs takes near-linear expected work and polylogarithmic expected depth on a word RAM with $\Theta(\log n)$-bit words.** It uses essentially $\widetilde{O}(1)$ approximate Laplacian solves per tree. |
 | [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md) | The flow meets demand exactly, uses at most 1 + ε times the capacity of each edge and is at most (1 + ε) OPT in length. The algorithm uses $\widetilde{O}(m/\varepsilon)$ work and $\widetilde{O}(1/\varepsilon)$ depth. |
 | [D · Oblivious routing for ℓ∞ and ℓ₁](oblivious-routing/README.md) | D.1 and D.2 give competitive bounds with **leading term $2\ln n$** and polylogarithmic depth. D.3 gives **linear-time ℓ∞ routing** for weighted graphs with a polynomial capacity ratio. |
@@ -42,18 +43,17 @@ For **directed maximum flow with arbitrary nonnegative real capacities**, [Secti
 | [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde{O}(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
 | [I · Conditional hardness of high-accuracy Fiedler vectors](laplacian-precision/README.md) | **Sparse linear systems reduce to Fiedler vectors** on connected, simple, unweighted regular graphs. A truly subquadratic vector algorithm with polylogarithmic dependence on precision gives a truly subquadratic solver for polynomially conditioned systems with $\widetilde O(n)$ nonzeros. |
 | [J · Parallel directed reachability and shortest paths](parallel-reachability/README.md) | **Almost-linear work and sub-square-root depth at every density**, including sparse directed graphs. Both algorithms always return exact answers. |
-| [J.1 · Single-source reachability](parallel-reachability/reachability/README.md) | **$n^{2-4\sqrt{2}/3+o(1)}$ depth** and $(m+n)^{1+o(1)}$ work simultaneously with high probability. |
+| [J.1 · Single-source reachability](parallel-reachability/reachability/README.md) | **$n^{\beta+o(1)}$ depth with $\beta=2-4\sqrt{2}/3\approx 0.1144$** and $(m+n)^{1+o(1)}$ work simultaneously with high probability. |
 | [J.2 · Exact BFS and signed-integer SSSP](parallel-reachability/sssp/README.md) | **$O(n^{1/2-1/215})$ depth** with high probability and $(m+n)2^{O(\sqrt{\log n})}$ work on every run for polynomially bounded signed integer weights. |
 | [K · Strongly polynomial maximum flow](strongly-polynomial-max-flow/README.md) | Exact directed maximum flow and a minimum cut in **$m^{1+o(1)}$ deterministic time** for arbitrary finite nonnegative real capacities. |
 | [L · Exact parallel maximum flow and minimum cut](parallel-max-flow/README.md) | **$\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth** jointly with high probability at every density, for polynomially bounded nonnegative integer capacities and an absolute constant $\varepsilon>0$. |
-| [M · Deterministic exact maximum flow](deterministic-max-flow/README.md) | An integral maximum flow and a minimum $s$–$t$ cut in **$O((m+n)\log^{O(1)}n)$ worst-case time** for polynomially bounded nonnegative integer capacities. |
 | [N · Directed global and rooted minimum cut](directed-global-min-cut/README.md) | **Deterministic reduction to integral maximum flow** with $O_{c_0}((m+n)\log^{20}(2n))$ total flow input size and additional work for positive integer capacities at most $n^{c_0}$. |
 
 Unless a statement specifies otherwise, $n$ counts vertices and $m$ counts edges or arcs. Work counts all operations, and depth measures the longest chain of dependent operations. **Near-linear** bounds allow polylogarithmic overhead, which $\widetilde{O}$ suppresses. **Almost-linear** bounds such as $m^{1+o(1)}$ allow subpolynomial overhead.
 
-## [A · Exact parallel minimum-cost flow in directed graphs](exact-min-cost-flow/README.md)
+## [A · Exact minimum-cost flow and maximum flow in directed graphs](exact-min-cost-flow/README.md)
 
-For polynomially bounded integral capacities, costs and balances, each algorithm seeks an optimal integral flow or establishes infeasibility. The [exact flow overview](exact-min-cost-flow/README.md) compares the guarantees and derives exact maximum flow by adding a return arc of cost $-1$.
+For polynomially bounded integral capacities, costs and balances, A.1 and A.2 find a minimum-cost integral flow or establish infeasibility. Both also solve maximum flow by [adding a return arc of cost $-1$](exact-min-cost-flow/README.md#corollary--exact-maximum-flow). A.3 solves maximum flow directly and returns a minimum cut.
 
 ### [A.1 · Anchored IPM](exact-min-cost-flow/anchored-ipm/README.md)
 
@@ -93,6 +93,16 @@ The five TeX sources share a directory so the first can include the other four a
 For fixed $0 < \beta < 1/10$ and $(\log(2n))^{-\beta}\le\varepsilon\le1$, all answers are simultaneously correct with high probability over polynomially many operations on polylogarithmic-bit inputs. An adaptive adversary may choose each operation from all previous answers. Infeasible demands have infinite energy.
 
 The fully dynamic result builds on [*Incremental All-Pairs Effective Resistance in Almost-Linear Time*](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/background/energy/references/839-2.pdf), [STOC 2027 submission 839](https://sigact-stoc.github.io/stoc2027/) by Goranci, Kyng, Probst Gutenberg, Zhao and Zöcklein. Their insertion-only result gives amortized bounds against an oblivious adversary.
+
+### [A.3 · Deterministic exact maximum flow in near-linear time](exact-min-cost-flow/deterministic-max-flow/README.md)
+
+Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
+
+[Theorem 1.1](exact-min-cost-flow/deterministic-max-flow/main.pdf#page=3) · [PDF](exact-min-cost-flow/deterministic-max-flow/main.pdf) · [TeX source](exact-min-cost-flow/deterministic-max-flow/main.tex) · [Bibliography](exact-min-cost-flow/deterministic-max-flow/references.bib) · [Algorithm](exact-min-cost-flow/deterministic-max-flow/main.pdf#page=6)
+
+For distinct terminals $s,t$ and polynomially bounded nonnegative integer capacities, the proposed deterministic algorithm returns an integral maximum flow on the original arcs and a minimum $s$–$t$ cut in **$O((m+n)\log^{O(1)}n)$ worst-case word-RAM time**. It tests integer flow values by reducing the flow on artificial arcs, rounds along Euler tours and verifies optimality against a residual cut.
+
+**Prior work.** [Van den Brand et al., Theorem 1.1](https://arxiv.org/pdf/2309.16629#page=4) give deterministic almost-linear time for the more general minimum-cost flow problem with polynomially bounded integral data. [Wice, Corollary 5.1](https://arxiv.org/pdf/2612.21496v2#page=20) gives near-linear expected time for maximum flow and minimum cut. A.3 claims polylogarithmic overhead deterministically in the worst case, including on sparse graphs.
 
 ## [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md)
 
@@ -228,11 +238,11 @@ for inverse-polynomial $\rho$. The reduction knows $\lambda_2$ in advance. It re
 
 [Theorem 1.1](parallel-reachability/reachability/main.pdf#page=2) · [PDF](parallel-reachability/reachability/main.pdf) · [TeX source](parallel-reachability/reachability/main.tex) · [Bibliography](parallel-reachability/reachability/references.bib)
 
-Given a source $s$, the randomized algorithm finds exactly the vertices reachable from $s$. It uses **$n^{2-4\sqrt{2}/3+o(1)}$ depth** and $(m+n)^{1+o(1)}$ work simultaneously with high probability. Adaptive searches on topologically ordered directed acyclic graphs lower the leading exponent from [0.492](parallel-reachability/archive/2026-12-21/README.md) to about $0.114382$.
+Given a source $s$, the randomized algorithm finds exactly the vertices reachable from $s$. It uses **$n^{\beta+o(1)}$ depth** and $(m+n)^{1+o(1)}$ work simultaneously with high probability. Adaptive searches on topologically ordered directed acyclic graphs lower the leading depth exponent from [0.492](parallel-reachability/archive/2026-12-21/README.md) to **$\beta=2-4\sqrt{2}/3\approx 0.1144$**.
 
 [Theorem 9.1](parallel-reachability/reachability/main.pdf#page=43) also gives a [prediction recovery algorithm](parallel-reachability/reachability/README.md#smaller-reachable-sets-and-prediction-errors) whose depth depends on how many errors occur in a reachability interval. For this variant, correctness and both resource bounds hold jointly with high probability.
 
-**Prior work.** [Jambulapati, Liu and Sidford](https://arxiv.org/pdf/1905.08841#page=2) and [Ashvinkumar et al.](https://arxiv.org/pdf/2605.03892#page=5) give $\widetilde O(m)$ work and $n^{1/2+o(1)}$ depth when $m=\Theta(n)$. The latter bound improves with density and covers reachability both from and to $s$. J.1 gives the same depth exponent at every density with subpolynomial work overhead.
+**Prior work.** [Jambulapati, Liu and Sidford](https://arxiv.org/pdf/1905.08841#page=2) and [Ashvinkumar et al.](https://arxiv.org/pdf/2605.03892#page=5) give $\widetilde O(m)$ work and $n^{1/2+o(1)}$ depth when $m=\Theta(n)$. The latter bound improves with density and covers reachability both from and to $s$. J.1 achieves a leading depth exponent of approximately $0.1144$ at every density with subpolynomial work overhead.
 
 ### [J.2 · Exact parallel BFS and signed-integer SSSP](parallel-reachability/sssp/README.md)
 
@@ -262,16 +272,6 @@ Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
 
 **Prior work.** [Van den Brand, Gholizadeh, Jiang and de Vos, Theorem 1.2](https://arxiv.org/pdf/2503.13274v3#page=4) give $\widetilde{O}(m+n^{3/2})$ work and $\widetilde{O}(\sqrt n)$ depth for minimum-cost maximum flow, which includes maximum flow by setting all costs to zero. [Section A.1](exact-min-cost-flow/anchored-ipm/README.md) claims near-linear work at every density with the same square-root depth bound. Section L improves the depth exponent for maximum flow and minimum cut. The minimum-cost flow bound remains unchanged.
 
-## [M · Deterministic exact maximum flow in near-linear time](deterministic-max-flow/README.md)
-
-Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
-
-[Theorem 1.1](deterministic-max-flow/main.pdf#page=3) · [PDF](deterministic-max-flow/main.pdf) · [TeX source](deterministic-max-flow/main.tex) · [Bibliography](deterministic-max-flow/references.bib) · [Algorithm](deterministic-max-flow/main.pdf#page=6)
-
-For distinct terminals $s,t$ and polynomially bounded nonnegative integer capacities, the proposed deterministic algorithm returns an integral maximum flow on the original arcs and a minimum $s$–$t$ cut in **$O((m+n)\log^{O(1)}n)$ worst-case word-RAM time**. It tests integer flow values by reducing the flow on artificial arcs, rounds along Euler tours and verifies optimality against a residual cut.
-
-**Prior work.** [Van den Brand et al., Theorem 1.1](https://arxiv.org/pdf/2309.16629#page=4) give deterministic almost-linear time for the more general minimum-cost flow problem with polynomially bounded integral data. [Wice, Corollary 5.1](https://arxiv.org/pdf/2612.21496v2#page=20) gives near-linear expected time for maximum flow and minimum cut. M claims polylogarithmic overhead deterministically in the worst case, including on sparse graphs.
-
 ## [N · Directed global and rooted minimum cut](directed-global-min-cut/README.md)
 
 Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
@@ -280,7 +280,7 @@ Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
 
 The global problem minimizes the capacity leaving a nonempty proper vertex set. The rooted problem requires the set to exclude a specified sink. For $n\ge2$ and positive integer capacities at most $n^{c_0}$ with fixed $c_0\ge0$, the proposed deterministic reduction finds **the value and one optimal side using only integral maximum flow**. Total input size across all flow calls and additional word operations are each $O_{c_0}((m+n)\log^{20}(2n))$.
 
-**Running time.** With the [published deterministic flow algorithm](https://arxiv.org/pdf/2309.16629#page=4), Corollary 1.3 gives $(m+n)^{1+o(1)}$ word-RAM time. Assuming [M, Theorem 1.1](deterministic-max-flow/main.pdf#page=3) with logarithmic exponent $\gamma$, Corollary 1.2 gives **$O_{c_0,\gamma}((m+n)\log^{20+\gamma}(2n))$ worst-case time**.
+**Running time.** With the [published deterministic flow algorithm](https://arxiv.org/pdf/2309.16629#page=4), Corollary 1.3 gives $(m+n)^{1+o(1)}$ word-RAM time. Assuming [A.3, Theorem 1.1](exact-min-cost-flow/deterministic-max-flow/main.pdf#page=3) with logarithmic exponent $\gamma$, Corollary 1.2 gives **$O_{c_0,\gamma}((m+n)\log^{20+\gamma}(2n))$ worst-case time**.
 
 **Prior work.** [Fleischmann, Li, Saranurak and Wang, Theorem 1.1](https://arxiv.org/pdf/2610.10898v2#page=1) give a randomized reduction for directed global minimum cut with $\widetilde{O}(m)$ total flow input size and additional time for $n\le m\le n^{O(1)}$ and polynomially bounded positive integer capacities. N claims a deterministic reduction of near-linear total size for both problems.
 
@@ -290,8 +290,8 @@ The global problem minimizes the capacity leaving a nonempty proper vertex set. 
 
 [Wuwei Yuan](https://ywwywwyww.github.io/) contributed all three results. Astra 6.3 obtained each in one shot.
 
-- [J.1 · Parallel directed reachability](parallel-reachability/reachability/README.md) lowers the leading depth exponent from [0.492](parallel-reachability/archive/2026-12-21/README.md) to $2-4\sqrt{2}/3\approx 0.114382$ with almost-linear work.
-- [M · Deterministic exact maximum flow](deterministic-max-flow/README.md) gives near-linear worst-case time for polynomially bounded nonnegative integer capacities.
+- [J.1 · Parallel directed reachability](parallel-reachability/reachability/README.md) lowers the leading depth exponent from [0.492](parallel-reachability/archive/2026-12-21/README.md) to $2-4\sqrt{2}/3\approx 0.1144$ with almost-linear work.
+- [A.3 · Deterministic exact maximum flow](exact-min-cost-flow/deterministic-max-flow/README.md) gives near-linear worst-case time for polynomially bounded nonnegative integer capacities.
 - [N · Directed global and rooted minimum cut](directed-global-min-cut/README.md) reduces both problems deterministically to integral maximum flow with near-linear total input size and additional work.
 
 ### December 21, 2026
@@ -321,7 +321,7 @@ The global problem minimizes the capacity leaving a nonempty proper vertex set. 
 
 ### December 14, 2026
 
-- [A · Exact directed minimum-cost flow](exact-min-cost-flow/README.md), including the [anchored IPM](exact-min-cost-flow/anchored-ipm/README.md), the [primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md) and its [dynamic resistance and energy result](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md)
+- [A.1 and A.2 · Exact directed minimum-cost flow](exact-min-cost-flow/README.md), including the [anchored IPM](exact-min-cost-flow/anchored-ipm/README.md), the [primal-dual ℓ₂ IPM](exact-min-cost-flow/l2-ipm/README.md) and its [dynamic resistance and energy result](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md)
 - [B · Weighted and uniform spanning-tree sampling](uniform-spanning-trees/README.md)
 - [C · Approximate capacitated undirected minimum-cost flow](approximate-min-cost-flow/README.md)
 - [D.1 · ℓ∞ oblivious routing for multicommodity congestion](oblivious-routing/linf/README.md)

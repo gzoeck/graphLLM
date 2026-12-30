@@ -2,11 +2,11 @@
 
 > **Verification status.** The claims in both manuscripts are unverified.
 
-**December 30, 2026.** The new reachability manuscript lowers the leading depth exponent from [0.492](archive/2026-12-21/README.md) to **approximately 0.114382**, including on sparse graphs. The bounds for exact breadth-first search (BFS) and single-source shortest paths (SSSP) are unchanged.
+**December 30, 2026.** The new reachability manuscript lowers the leading depth exponent from [0.492](archive/2026-12-21/README.md) to **approximately 0.1144**, including on sparse graphs. The bounds for exact breadth-first search (BFS) and single-source shortest paths (SSSP) are unchanged.
 
 | Problem | Work | Parallel depth | Manuscript |
 | --- | --- | --- | --- |
-| [J.1 · Directed reachability](reachability/README.md) | $(m+n)^{1+o(1)}$ | $n^{2-4\sqrt{2}/3+o(1)}$ | [PDF](reachability/main.pdf) · [TeX](reachability/main.tex) · [BibTeX](reachability/references.bib) |
+| [J.1 · Directed reachability](reachability/README.md) | $(m+n)^{1+o(1)}$ | $n^{\beta+o(1)}$, $\beta\approx 0.1144$ | [PDF](reachability/main.pdf) · [TeX](reachability/main.tex) · [BibTeX](reachability/references.bib) |
 | [J.2 · Exact BFS and signed-integer SSSP](sssp/README.md) | $(m+n)2^{O(\sqrt{\log n})}$ | $O(n^{1/2-1/215})$ | [PDF](sssp/main.pdf) · [TeX](sssp/main.tex) · [BibTeX](sssp/references.bib) |
 
 Both main algorithms are randomized and always return exact answers. For J.1 the work and depth bounds hold together with high probability. For J.2 the work bound holds on every run and the depth bound holds with high probability.
@@ -34,7 +34,7 @@ where $\omega$ is the exponent for parallel matrix multiplication at polylogarit
 | --- | --- | --- |
 | [December 18](archive/2026-12-18/README.md) | $0.499999$ | Sequential shortcut construction on small graphs |
 | [December 21](archive/2026-12-21/README.md) | $123/250=0.492$ | Recursive shortcuts with Sato’s bound, or $98/197$ with the [self-contained argument](archive/2026-12-21/main.pdf#page=89) |
-| [December 30](reachability/README.md) | $2-4\sqrt{2}/3\approx 0.114382$ | Adaptive queries on ordered DAGs |
+| [December 30](reachability/README.md) | $2-4\sqrt{2}/3\approx 0.1144$ | Adaptive queries on ordered DAGs |
 
 [Wuwei Yuan](https://ywwywwyww.github.io/) contributed all three reachability manuscripts and the December 21 BFS and SSSP manuscript. Astra 6.3 obtained each result in one shot.
 

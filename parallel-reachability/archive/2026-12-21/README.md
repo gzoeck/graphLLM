@@ -1,6 +1,6 @@
 # J.1 · Parallel directed reachability (December 21, 2026)
 
-> **Archived version.** This manuscript is dated December 20 and was added on December 21. The [December 30 revision](../../reachability/README.md) lowers the leading depth exponent from $0.492$ to about $0.114382$ at the same work bound.
+> **Archived version.** This manuscript is dated December 20 and was added on December 21. The [December 30 revision](../../reachability/README.md) lowers the leading depth exponent from $0.492$ to about $0.1144$ at the same work bound.
 
 Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
 

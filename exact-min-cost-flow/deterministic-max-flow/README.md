@@ -1,4 +1,4 @@
-# M · Deterministic exact maximum flow in near-linear time
+# A.3 · Deterministic exact maximum flow in near-linear time
 
 Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/). Astra 6.3 obtained this result in one shot. Added December 30, 2026.
 
@@ -24,9 +24,9 @@ O\big((m+n)\log^{O(1)}n\big).
 | --- | --- | --- |
 | [Van den Brand et al., Theorem 1.1](https://arxiv.org/pdf/2309.16629#page=4) | Deterministic exact minimum-cost flow with integral data bounded by $U$ for capacities and demands and $C$ for costs | $m^{1+o(1)}\log U\log C$ for $U,C\ge2$ |
 | [Wice, Theorem 2.1](https://arxiv.org/pdf/2612.21496v1#page=2) | Las Vegas maximum flow and minimum cut for $m\ge1$ and integer capacities in $[0,U_0]$ | $O(m\log^{O(1)}(nU_0))$ in expectation |
-| **[M · Theorem 1.1](main.pdf#page=3)** (unverified) | Deterministic maximum flow and minimum cut for polynomially bounded nonnegative integer capacities | **$O((m+n)\log^{O(1)}n)$ in the worst case** |
+| **[A.3 · Theorem 1.1](main.pdf#page=3)** (unverified) | Deterministic maximum flow and minimum cut for polynomially bounded nonnegative integer capacities | **$O((m+n)\log^{O(1)}n)$ in the worst case** |
 
-For polynomially bounded inputs, [adding a return arc of cost $-1$](../exact-min-cost-flow/README.md) gives maximum flow from the first row in almost-linear time. [Wice’s December 25 revision, Corollary 5.1](https://arxiv.org/pdf/2612.21496v2#page=20) gives polylogarithmic overhead in expectation. The proposed bound gives that overhead deterministically in the worst case, including $O(n)$ time to process the vertices.
+For polynomially bounded inputs, [adding a return arc of cost $-1$](../README.md#corollary--exact-maximum-flow) gives maximum flow from the first row in almost-linear time. [Wice’s December 25 revision, Corollary 5.1](https://arxiv.org/pdf/2612.21496v2#page=20) gives polylogarithmic overhead in expectation. The proposed bound gives that overhead deterministically in the worst case, including $O(n)$ time to process the vertices.
 
 **Sparse graphs.** The [comparison on page 4](main.pdf#page=4) reports two deterministic bounds from an unpublished December 20 manuscript, $\widetilde O(m+n\exp(O(\log n/\log\log n)))$ and $(m+n)\exp(O(\sqrt{\log n}))$. The first already gives near-linear time for $m\ge n^{1+\delta}$ with fixed $\delta>0$. When $m=\Theta(n)$, both bounds retain a superpolylogarithmic factor. The new claim gives $O(n\log^{O(1)}n)$ in that case.
 
@@ -38,12 +38,12 @@ For polynomially bounded inputs, [adding a return arc of cost $-1$](../exact-min
 
 ## Related results
 
-- [K · Strongly polynomial maximum flow](../strongly-polynomial-max-flow/README.md) allows arbitrary finite nonnegative real capacities and claims $m^{1+o(1)}$ operations. M uses integrality in the value search and rounding.
-- [L · Exact parallel maximum flow](../parallel-max-flow/README.md) gives randomized work and depth bounds for the same integer-capacity problem.
-- [N · Directed global and rooted minimum cut](../directed-global-min-cut/README.md) uses the integral flows returned by M. Its near-linear running time is conditional on Theorem 1.1 here.
+- [K · Strongly polynomial maximum flow](../../strongly-polynomial-max-flow/README.md) allows arbitrary finite nonnegative real capacities and claims $m^{1+o(1)}$ operations. A.3 uses integrality in the value search and rounding.
+- [L · Exact parallel maximum flow](../../parallel-max-flow/README.md) gives randomized work and depth bounds for the same integer-capacity problem.
+- [N · Directed global and rooted minimum cut](../../directed-global-min-cut/README.md) can use the integral flows returned by A.3. Its near-linear running time is conditional on Theorem 1.1 here.
 
 ## Build
 
 Run `latexmk -xelatex main.tex` in this directory to compile the manuscript with XeLaTeX and BibTeX.
 
-[Graph algorithms overview](../README.md)
+[A · Exact minimum-cost flow and maximum flow](../README.md) · [Graph algorithms overview](../../README.md)

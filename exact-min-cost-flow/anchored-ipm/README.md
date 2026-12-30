@@ -36,4 +36,4 @@ Section 29 shifts lower bounds, removes fixed arcs and loops, checks balances an
 
 The earlier manuscript develops the implicit updates and the static cut hierarchy. Contracting inactive tree links reduces the preconditioner to a diagonal block and a grounded Laplacian. The later manuscript adds local barriers and a changing projection to control the number of parallel steps.
 
-[Exact minimum-cost flow overview](../README.md) · [Primal-dual ℓ₂ IPM](../l2-ipm/README.md) · [Graph algorithms overview](../../README.md)
+[A · Exact minimum-cost flow and maximum flow](../README.md) · [Primal-dual ℓ₂ IPM](../l2-ipm/README.md) · [Graph algorithms overview](../../README.md)
