@@ -1,6 +1,6 @@
 {
   "process": {
-    "compiler": "xelatex"
+    "compiler": "pdflatex"
   },
   "sources": [
     {

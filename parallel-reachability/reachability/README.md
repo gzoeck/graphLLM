@@ -1,58 +1,52 @@
 # J.1 · Parallel directed reachability
 
-Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/). Astra 6.3 obtained the December 30 result in one shot.
-
-Revised December 30, 2026. [December 21 version](../archive/2026-12-21/README.md) · [December 18 version](../archive/2026-12-18/README.md)
+Revised January 1, 2027. [December 30 version](../archive/2026-12-30/README.md) · [December 21 version](../archive/2026-12-21/README.md) · [December 18 version](../archive/2026-12-18/README.md)
 
 > **Verification status.** The claims in this manuscript are unverified.
 
-[Theorem 1.1](main.pdf#page=2) · [PDF](main.pdf) · [TeX source](main.tex) · [Bibliography](references.bib) · [Algorithm outline](main.pdf#page=3)
+[Theorem 1.1](main.pdf#page=1) · [PDF](main.pdf) · [TeX source](main.tex) · [Proof strategy](main.pdf#page=2) · [Algorithm summary](main.pdf#page=33) · [References](main.pdf#page=34)
 
 ## Exact single-source reachability
 
-Given a directed graph with $n$ vertices, $m$ edges and a source $s$, the randomized algorithm always returns the set $R$ of vertices reachable from $s$, including $s$. The December 30 revision lowers the leading depth exponent **from $0.492$ to approximately $0.1144$** at the same almost-linear work bound, even for $m=\Theta(n)$.
+Given a directed graph with $n$ vertices, $m$ edges and a source $s$, the randomized algorithm always returns exactly the vertices reachable from $s$, including $s$ itself. The leading depth exponent drops from [approximately 0.1144](../archive/2026-12-30/README.md) to **$2/27\approx 0.0741$** at every graph density.
 
 ```math
-\beta=2-\frac{4\sqrt{2}}{3}\approx 0.1144,\qquad
-\text{Work}=(m+n)^{1+o(1)},\qquad
-\text{Depth}=n^{\beta+o(1)}.
+\text{Work}=(n+m)n^{o(1)},\qquad
+\text{Depth}=n^{2/27+o(1)}.
 ```
 
-**Model and probability.** One uniform algorithm runs on a parallel random-access machine (PRAM) with $O(\log n)$-bit words. It counts active work, including sorting and resolving simultaneous writes. For lists with repeated edges the addressability assumption is $m\le n^{O(1)}$. Both bounds hold together with probability at least $1-n^{-c}$ for every fixed $c>0$ and all sufficiently large $n$. The algorithm needs neither a confidence parameter nor predictions. A fallback search can take longer on exceptional runs.
+**Probability.** The two bounds hold together with high probability. For any fixed $\varepsilon,c>0$ and all sufficiently large $n$, the same execution uses at most $(n+m)n^\varepsilon$ work and $n^{2/27+\varepsilon}$ depth with probability at least $1-n^{-c}$. Exceptional runs can take longer.
+
+**Model.** The uniform algorithm runs on a parallel random-access machine (PRAM) with $O(\log(2n))$-bit words and independent fair random bits. [Section 2.1](main.pdf#page=3) explains how to use exclusive reads and writes with polylogarithmic overhead. Loops can be discarded. For polynomial-size inputs, sorting removes duplicate edges.
 
 ## Comparison with prior work
 
-The first two rows assume $m=\Omega(n)$ and give polylogarithmic work overhead. The two J.1 manuscripts allow subpolynomial overhead. Here $\omega$ is the exponent for parallel matrix multiplication at polylogarithmic depth.
+The first two rows assume $m=\Omega(n)$ and allow polylogarithmic work overhead. The two J.1 drafts allow subpolynomial overhead. Here $\omega$ denotes the matrix multiplication exponent at polylogarithmic parallel depth.
 
 | Result | Work | Depth | Correctness |
 | --- | --- | --- | --- |
 | [Jambulapati, Liu and Sidford, Theorem 1](https://arxiv.org/pdf/1905.08841#page=2) | $\widetilde O(m)$ | $n^{1/2+o(1)}$ | With high probability |
 | [Ashvinkumar et al., Theorem 1](https://arxiv.org/pdf/2605.03892#page=5) | $\widetilde O(m)$ | $(n^{\omega+o(1)}/m)^{1/(2\omega-2)}$ | With high probability, both directions |
-| [J.1 · December 21](../archive/2026-12-21/main.pdf#page=2) (unverified) | $(m+n)^{1+o(1)}$ | $n^{123/250+o(1)}$ | Every run |
-| **[J.1 · December 30](main.pdf#page=2)** (unverified) | $(m+n)^{1+o(1)}$ | **$n^{\beta+o(1)}$, $\beta\approx 0.1144$** | Every run |
+| [J.1 · December 30, 2026](../archive/2026-12-30/main.pdf#page=2) (unverified) | $(m+n)^{1+o(1)}$ | $n^{\beta+o(1)}$, $\beta=2-4\sqrt{2}/3\approx 0.1144$ | Every run |
+| **[J.1 · January 1, 2027](main.pdf#page=1)** (unverified) | $(n+m)n^{o(1)}$ | **$n^{2/27+o(1)}$, $2/27\approx 0.0741$** | Every run |
 
-For $m=\Theta(n)$, both literature bounds give depth $n^{1/2+o(1)}$. For $m=\Theta(n^2)$, [Ashvinkumar et al., Table 1](https://arxiv.org/pdf/2605.03892#page=6) give an explicit $n^{0.136}$ bound. Their algorithm also finds the vertices that can reach $s$. Running J.1 on the graph and its reversal gives both sets within the same asymptotic bounds.
+For $m=\Theta(n)$, the first two bounds give $n^{1/2+o(1)}$ depth. For $m=\Theta(n^2)$, [Ashvinkumar et al., Table 1](https://arxiv.org/pdf/2605.03892#page=6) give an explicit $n^{0.136}$ bound. Their algorithm also finds all vertices that can reach $s$. Running J.1 on the graph and its reversal gives both sets within the same asymptotic bounds.
 
-## How adaptive queries reduce the depth
+**Polylogarithmic depth.** [Kogan and Parter, Theorem 1.1](https://arxiv.org/pdf/2608.13231#page=4) achieve polylogarithmic depth with $\widetilde O(T^{\omega/2})$ work, where $T$ counts ordered pairs in the transitive closure. A directed path has only $n-1$ edges but $\Theta(n^2)$ reachable pairs. On this input their work bound becomes $\widetilde O(n^\omega)$, while J.1 claims $n^{1+o(1)}$ work.
 
-The [December 21 proof](../archive/2026-12-21/README.md) builds shortcuts and uses a bound on 2-comparable triples. The new proof is self-contained. It uses the answers to searches on directed acyclic graphs (DAGs) to decide which smaller graphs to search next.
+## How the exponent reaches 2/27
 
-1. **Reduce to ordered DAGs.** [Theorem 2.2](main.pdf#page=5) represents paths in a general digraph using DAGs with supplied topological orders. A query returns just a set of vertices. The reduction transfers any rational depth exponent in $[0,1]$ from an almost-linear-work DAG solver that succeeds with constant probability greater than $1/2$.
-2. **Search at most one interval per chain.** Write $a\leadsto b$ if $a$ reaches $b$ and let $I(a,b)$ consist of all $v$ with $a\leadsto v\leadsto b$. Reaching $a$ settles the entire interval positively. Missing $b$ rules out the entire interval. If each interval ends at a vertex that reaches the start of the next, at most one interval can have a missed start and a reached end. [Sections 3–4](main.pdf#page=9) use this observation to skip subgraphs. [Section 6](main.pdf#page=26) accounts separately for preparing subgraphs and searching the ones selected.
-3. **Check the answer.** On an ordered DAG the answer must contain the source, be closed under outgoing edges and give each other reported vertex a predecessor in the set. Following predecessors proves reachability because the order strictly decreases. [Section 7.3](main.pdf#page=39) explains how the algorithm checks the result on the original graph and falls back to breadth-first search if necessary.
+The draft builds on the [December 30 manuscript contributed by Wuwei Yuan](../archive/2026-12-30/README.md). It includes the reduction from general directed graphs to searches on directed acyclic graphs (DAGs) with a given topological order. Each search can use earlier answers to decide which subgraphs to visit.
 
-## Smaller reachable sets and prediction errors
+1. **Share the preparation.** [Section 4.1](main.pdf#page=11) samples one list of lower endpoints at each stage. Several subgraphs can request the same part of the partition associated with a sampled endpoint. The algorithm prepares that part once for all of them.
+2. **Count preparation and visits separately.** When a search crosses the boundary of a request, it can defer a suffix of a cell. [Lemma 4.1](main.pdf#page=13) limits how many positions on a chain can contribute such a suffix during a search. [Section 8](main.pdf#page=24) accounts for preparing the alternatives and visiting the selected subgraphs.
+3. **Choose the depth exponent.** [Lemma 6.1](main.pdf#page=20) uses the minimum of $1/x+1/v+1/(vu)$ over positive $x,v,u$ with $x+v+u=1$. The minimum is $27/2$, attained at $(2/9,4/9,1/3)$. The analysis first obtains depth $n^{1/d+o(1)}$ for fixed rational $13<d<27/2$. [Section 9.3](main.pdf#page=31) combines these choices into one uniform algorithm with leading exponent $2/27$.
+4. **Verify the answer.** The algorithm checks the topological orders and the reachability equations for the DAG searches. It checks that the final set contains the source and is closed under outgoing edges. If no attempt passes within the allotted budgets, it uses breadth-first search.
 
-**Without predictions**, [Corollaries 8.3 and 9.2](main.pdf#page=43) give depth $(1+\vert R\vert)^\beta n^{o(1)}$ and the sharper $(1+K_s)^\beta n^{o(1)}$, where $K_s=\max_{v\in R}\vert I(s,v)\vert$. For example, in a star with every arc pointing away from $s$, all $n$ vertices are reachable but $K_s=2$. The interval bound then gives $n^{o(1)}$ depth.
-
-**With trusted samples**, [Theorem 8.1](main.pdf#page=40) gives $(n/r)^\beta n^{o(1)}$ additional depth given correct answers for $1\le r\le n$ vertices sampled independently and uniformly with replacement, independently of the algorithm. These three results always return the correct set. Almost-linear work and the depth bound hold jointly with high probability.
-
-**With one predicted bit per vertex**, [Theorem 9.1](main.pdf#page=43) gives $(m+n)^{1+o(1)}$ work and $(1+k)^\beta n^{o(1)}$ depth. Supply a bound $k$ on the number of false positives in any interval whose endpoints are false positives, and likewise for false negatives. Count both endpoints and allow $a=b$. Here correctness and both resource bounds hold jointly with high probability. Exceptional runs can return an incorrect answer.
-
-The [previous Theorem 17.5](../archive/2026-12-21/main.pdf#page=84) used the total error count and exponent $0.492$. For example, on a DAG where no false positive reaches another and no false negative reaches another, the new bound allows $k=1$ regardless of the total number of mistakes.
+The [bounds for smaller reachable sets and prediction errors](../archive/2026-12-30/README.md#smaller-reachable-sets-and-prediction-errors) use the December 30 exponent. The January 1 theorem concerns ordinary single-source reachability.
 
 ## Build
 
-Run `latexmk -xelatex main.tex` in this directory to compile the manuscript with XeLaTeX and BibTeX.
+Run `latexmk -pdf main.tex` in this directory, or run `pdflatex main.tex` three times. The source includes the bibliography.
 
 [J · Overview](../README.md) · [J.2 · Exact BFS and signed-integer SSSP](../sssp/README.md) · [Graph algorithms overview](../../README.md)

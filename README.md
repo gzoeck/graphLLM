@@ -8,11 +8,11 @@
 
 [Rasmus Kyng](https://rasmuskyng.com/) · [Maximilian Probst Gutenberg](https://sites.google.com/view/maximilianprobst/) · [Ioannis Dorkofikis](https://algopt.inf.ethz.ch/index.html) · [Aurelio Sulser](https://inf.ethz.ch/utils/search.MjQ3NzQ3.html) · [Wuwei Yuan](https://ywwywwyww.github.io/) · [Gernot Zöcklein](https://gzoeck.github.io/)
 
-> **Development history.** Astra 6.3 obtained each result in this collection in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
+> **Development history.** Astra 6.3 obtained each result added through December 30, 2026 in one shot, with two exceptions. The [primal-dual ℓ₂ IPM for exact minimum-cost flow](exact-min-cost-flow/l2-ipm/README.md) and [fully dynamic effective resistance and electrical energy](exact-min-cost-flow/l2-ipm/worst-case-adaptive-effective-resistance/README.md) came from a month-long collaboration between human researchers and Astra.
 
 Each problem note states the theorem claimed in the manuscript, its hypotheses and its computational model. Each section links to the PDFs and TeX sources.
 
-For **parallel directed reachability**, the [December 30 revision of J.1](parallel-reachability/reachability/README.md) lowers the leading depth exponent from $0.492$ to **approximately $0.1144$** with almost-linear work, even on sparse graphs.
+For **parallel directed reachability**, the [January 1 revision of J.1](parallel-reachability/reachability/README.md) lowers the leading depth exponent from [approximately 0.1144](parallel-reachability/archive/2026-12-30/README.md) to **$2/27\approx 0.0741$** with almost-linear work, even on sparse graphs.
 
 For **exact directed maximum flow** with polynomially bounded nonnegative integer capacities, [Section A.3](exact-min-cost-flow/deterministic-max-flow/README.md) claims **deterministic worst-case time $O((m+n)\log^{O(1)}n)$**. The parallel algorithm in [Section L](parallel-max-flow/README.md) gives $\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth jointly with high probability at every density. Both return an integral maximum flow and a minimum $s$–$t$ cut.
 
@@ -43,7 +43,7 @@ For **directed maximum flow with arbitrary nonnegative real capacities**, [Secti
 | [H · Decremental maximum flow](decremental-max-flow/README.md) | Fixed-pair value estimates in $\widetilde{O}(m/\varepsilon^3)$ total time on connected unit-capacity graphs |
 | [I · Conditional hardness of high-accuracy Fiedler vectors](laplacian-precision/README.md) | **Sparse linear systems reduce to Fiedler vectors** on connected, simple, unweighted regular graphs. A truly subquadratic vector algorithm with polylogarithmic dependence on precision gives a truly subquadratic solver for polynomially conditioned systems with $\widetilde O(n)$ nonzeros. |
 | [J · Parallel directed reachability and shortest paths](parallel-reachability/README.md) | **Almost-linear work and sub-square-root depth at every density**, including sparse directed graphs. Both algorithms always return exact answers. |
-| [J.1 · Single-source reachability](parallel-reachability/reachability/README.md) | **$n^{\beta+o(1)}$ depth with $\beta=2-4\sqrt{2}/3\approx 0.1144$** and $(m+n)^{1+o(1)}$ work simultaneously with high probability. |
+| [J.1 · Single-source reachability](parallel-reachability/reachability/README.md) | **$n^{2/27+o(1)}$ depth with $2/27\approx 0.0741$** and $(n+m)n^{o(1)}$ work simultaneously with high probability. |
 | [J.2 · Exact BFS and signed-integer SSSP](parallel-reachability/sssp/README.md) | **$O(n^{1/2-1/215})$ depth** with high probability and $(m+n)2^{O(\sqrt{\log n})}$ work on every run for polynomially bounded signed integer weights. |
 | [K · Strongly polynomial maximum flow](strongly-polynomial-max-flow/README.md) | Exact directed maximum flow and a minimum cut in **$m^{1+o(1)}$ deterministic time** for arbitrary finite nonnegative real capacities. |
 | [L · Exact parallel maximum flow and minimum cut](parallel-max-flow/README.md) | **$\widetilde{O}(m+n)$ work and $O(n^{1/2-\varepsilon})$ depth** jointly with high probability at every density, for polynomially bounded nonnegative integer capacities and an absolute constant $\varepsilon>0$. |
@@ -232,19 +232,21 @@ for inverse-polynomial $\rho$. The reduction knows $\lambda_2$ in advance. It re
 
 ## [J · Parallel directed reachability and shortest paths](parallel-reachability/README.md)
 
-[Wuwei Yuan](https://ywwywwyww.github.io/) contributed both manuscripts. The two main algorithms return exact answers on every run. The December 30 reachability proof is self-contained. The strongest BFS and SSSP depth bound uses [Sato’s Theorem 2 on 2-comparable triples](https://hexagonmath.org/pdf/2612.00688v1#page=2), with a self-contained alternative in [Appendix A of J.2](parallel-reachability/sssp/main.pdf#page=38).
+Both algorithms return exact answers on every run. The January 1 reachability draft gives a self-contained proof. The strongest BFS and SSSP depth bound uses [Sato’s Theorem 2 on 2-comparable triples](https://hexagonmath.org/pdf/2612.00688v1#page=2), with a self-contained alternative in [Appendix A of J.2](parallel-reachability/sssp/main.pdf#page=38).
 
 ### [J.1 · Single-source reachability](parallel-reachability/reachability/README.md)
 
-[Theorem 1.1](parallel-reachability/reachability/main.pdf#page=2) · [PDF](parallel-reachability/reachability/main.pdf) · [TeX source](parallel-reachability/reachability/main.tex) · [Bibliography](parallel-reachability/reachability/references.bib)
+[Theorem 1.1](parallel-reachability/reachability/main.pdf#page=1) · [PDF](parallel-reachability/reachability/main.pdf) · [TeX source](parallel-reachability/reachability/main.tex) · [Depth exponent](parallel-reachability/reachability/main.pdf#page=19) · [Algorithm summary](parallel-reachability/reachability/main.pdf#page=33)
 
-Given a source $s$, the randomized algorithm finds exactly the vertices reachable from $s$. It uses **$n^{\beta+o(1)}$ depth** and $(m+n)^{1+o(1)}$ work simultaneously with high probability. Adaptive searches on topologically ordered directed acyclic graphs lower the leading depth exponent from [0.492](parallel-reachability/archive/2026-12-21/README.md) to **$\beta=2-4\sqrt{2}/3\approx 0.1144$**.
+Given a source $s$, the randomized algorithm finds exactly the vertices reachable from $s$. The unverified manuscript claims **$n^{2/27+o(1)}$ depth** and $(n+m)n^{o(1)}$ work simultaneously with high probability. The leading depth exponent is **$2/27\approx 0.0741$** at every graph density.
 
-[Theorem 9.1](parallel-reachability/reachability/main.pdf#page=43) also gives a [prediction recovery algorithm](parallel-reachability/reachability/README.md#smaller-reachable-sets-and-prediction-errors) whose depth depends on how many errors occur in a reachability interval. For this variant, correctness and both resource bounds hold jointly with high probability.
+The [December 30 manuscript contributed by Wuwei Yuan](parallel-reachability/archive/2026-12-30/README.md) reduces reachability to adaptive searches on topologically ordered directed acyclic graphs. The January revision [shares one list of sampled lower endpoints](parallel-reachability/reachability/main.pdf#page=11) across subgraphs so that several searches can reuse the same preparation. The [prediction recovery bounds](parallel-reachability/archive/2026-12-30/README.md#smaller-reachable-sets-and-prediction-errors) retain the December 30 exponent.
 
-**Prior work.** [Jambulapati, Liu and Sidford](https://arxiv.org/pdf/1905.08841#page=2) and [Ashvinkumar et al.](https://arxiv.org/pdf/2605.03892#page=5) give $\widetilde O(m)$ work and $n^{1/2+o(1)}$ depth when $m=\Theta(n)$. The latter bound improves with density and covers reachability both from and to $s$. J.1 achieves a leading depth exponent of approximately $0.1144$ at every density with subpolynomial work overhead.
+**Prior work.** [Jambulapati, Liu and Sidford](https://arxiv.org/pdf/1905.08841#page=2) and [Ashvinkumar et al.](https://arxiv.org/pdf/2605.03892#page=5) give $\widetilde O(m)$ work and $n^{1/2+o(1)}$ depth when $m=\Theta(n)$. The latter bound improves with density and covers reachability both from and to $s$. J.1 allows subpolynomial work overhead and gives the same depth bound on sparse and dense graphs.
 
 ### [J.2 · Exact parallel BFS and signed-integer SSSP](parallel-reachability/sssp/README.md)
+
+Contributed by [Wuwei Yuan](https://ywwywwyww.github.io/).
 
 [Theorem 1.1](parallel-reachability/sssp/main.pdf#page=2) · [PDF](parallel-reachability/sssp/main.pdf) · [TeX source](parallel-reachability/sssp/main.tex) · [Bibliography](parallel-reachability/sssp/references.bib)
 
@@ -286,11 +288,15 @@ The global problem minimizes the capacity leaving a nonempty proper vertex set. 
 
 ## Results by date added
 
+### January 1, 2027
+
+- [J.1 · Parallel directed reachability](parallel-reachability/reachability/README.md) lowers the leading depth exponent from [approximately 0.1144](parallel-reachability/archive/2026-12-30/README.md) to **$2/27\approx 0.0741$** with almost-linear work. The BFS and SSSP bounds in [J.2](parallel-reachability/sssp/README.md) are unchanged.
+
 ### December 30, 2026
 
 [Wuwei Yuan](https://ywwywwyww.github.io/) contributed all three results. Astra 6.3 obtained each in one shot.
 
-- [J.1 · Parallel directed reachability](parallel-reachability/reachability/README.md) lowers the leading depth exponent from [0.492](parallel-reachability/archive/2026-12-21/README.md) to $2-4\sqrt{2}/3\approx 0.1144$ with almost-linear work.
+- [J.1 · Parallel directed reachability](parallel-reachability/archive/2026-12-30/README.md) lowers the leading depth exponent from [0.492](parallel-reachability/archive/2026-12-21/README.md) to $2-4\sqrt{2}/3\approx 0.1144$ with almost-linear work.
 - [A.3 · Deterministic exact maximum flow](exact-min-cost-flow/deterministic-max-flow/README.md) gives near-linear worst-case time for polynomially bounded nonnegative integer capacities.
 - [N · Directed global and rooted minimum cut](directed-global-min-cut/README.md) reduces both problems deterministically to integral maximum flow with near-linear total input size and additional work.
 
